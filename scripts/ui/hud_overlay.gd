@@ -48,18 +48,12 @@ func _refresh_room_info() -> void:
 func _refresh_stats() -> void:
 	var room: Dictionary = DataManager.get_room(GameState.current_room_id)
 	var region_id: String = String(room.get("region", GameConstants.DEFAULT_REGION_ID))
-	var explored: int = GameState.get_explored_count_in_room(GameState.current_room_id)
-	var total_obj: int = GameState.get_total_interactables_in_room(GameState.current_room_id)
 	var region_pct: int = GameState.get_region_progress(region_id)
 
-	stats_label.text = "本区 %d/%d · 绿野图 %d%% · 书 %d/%d · 录 %d/%d · %dG" % [
-		explored,
-		total_obj,
+	stats_label.text = "◆ 探索 %d%%   ·   藏书 %d/%d   ·   %d G" % [
 		region_pct,
 		GameState.unlocked_books.size(),
 		DataManager.books.size(),
-		GameState.unlocked_codex.size(),
-		DataManager.codex_entries.size(),
 		GameState.gold,
 	]
 

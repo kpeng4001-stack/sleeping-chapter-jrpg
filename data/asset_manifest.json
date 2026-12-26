@@ -1,0 +1,764 @@
+{
+  "schema_version": 1,
+  "assets": {
+    "character_hilda": {
+      "path": "assets/sprites/characters/hilda.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        48,
+        96
+      ]
+    },
+    "character_raine": {
+      "path": "assets/sprites/characters/raine.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        48,
+        96
+      ]
+    },
+    "character_roland": {
+      "path": "assets/sprites/characters/roland.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        48,
+        96
+      ]
+    },
+    "character_uncle_ba": {
+      "path": "assets/sprites/characters/uncle_ba.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        48,
+        96
+      ]
+    },
+    "decor_decor_attic_beams": {
+      "path": "assets/sprites/decor/decor_attic_beams.png",
+      "category": "decor",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        256,
+        14
+      ]
+    },
+    "decor_decor_attic_rug": {
+      "path": "assets/sprites/decor/decor_attic_rug.png",
+      "category": "decor",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        96,
+        56
+      ]
+    },
+    "decor_decor_barrels": {
+      "path": "assets/sprites/decor/decor_barrels.png",
+      "category": "decor",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        24,
+        20
+      ]
+    },
+    "decor_decor_bench": {
+      "path": "assets/sprites/decor/decor_bench.png",
+      "category": "decor",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        30,
+        16
+      ]
+    },
+    "decor_decor_book_stack": {
+      "path": "assets/sprites/decor/decor_book_stack.png",
+      "category": "decor",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        16,
+        14
+      ]
+    },
+    "decor_decor_chimney": {
+      "path": "assets/sprites/decor/decor_chimney.png",
+      "category": "decor",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        16,
+        22
+      ]
+    },
+    "decor_decor_cottage_window": {
+      "path": "assets/sprites/decor/decor_cottage_window.png",
+      "category": "decor",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        20,
+        20
+      ]
+    },
+    "decor_decor_desk_stool": {
+      "path": "assets/sprites/decor/decor_desk_stool.png",
+      "category": "decor",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        14,
+        14
+      ]
+    },
+    "decor_decor_door_rug": {
+      "path": "assets/sprites/decor/decor_door_rug.png",
+      "category": "decor",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        36,
+        16
+      ]
+    },
+    "decor_decor_flowerbed": {
+      "path": "assets/sprites/decor/decor_flowerbed.png",
+      "category": "decor",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        32,
+        16
+      ]
+    },
+    "decor_decor_lantern_post": {
+      "path": "assets/sprites/decor/decor_lantern_post.png",
+      "category": "decor",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        14,
+        34
+      ]
+    },
+    "decor_decor_map_basket": {
+      "path": "assets/sprites/decor/decor_map_basket.png",
+      "category": "decor",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        18,
+        20
+      ]
+    },
+    "decor_decor_oak_tree": {
+      "path": "assets/sprites/decor/decor_oak_tree.png",
+      "category": "decor",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        48,
+        56
+      ]
+    },
+    "decor_decor_plaza_compass": {
+      "path": "assets/sprites/decor/decor_plaza_compass.png",
+      "category": "decor",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        96,
+        64
+      ]
+    },
+    "decor_decor_potted_herb": {
+      "path": "assets/sprites/decor/decor_potted_herb.png",
+      "category": "decor",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        16,
+        22
+      ]
+    },
+    "decor_decor_signpost_east": {
+      "path": "assets/sprites/decor/decor_signpost_east.png",
+      "category": "decor",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        20,
+        24
+      ]
+    },
+    "decor_decor_sunbeam": {
+      "path": "assets/sprites/decor/decor_sunbeam.png",
+      "category": "decor",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        80,
+        96
+      ]
+    },
+    "decor_decor_travel_trunk": {
+      "path": "assets/sprites/decor/decor_travel_trunk.png",
+      "category": "decor",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        26,
+        20
+      ]
+    },
+    "decor_decor_uncle_ba_shed": {
+      "path": "assets/sprites/decor/decor_uncle_ba_shed.png",
+      "category": "decor",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        88,
+        60
+      ]
+    },
+    "decor_decor_wall_lantern": {
+      "path": "assets/sprites/decor/decor_wall_lantern.png",
+      "category": "decor",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        12,
+        18
+      ]
+    },
+    "decor_decor_wind_bunting": {
+      "path": "assets/sprites/decor/decor_wind_bunting.png",
+      "category": "decor",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        88,
+        20
+      ]
+    },
+    "enemy_boss_windmill_golem": {
+      "path": "assets/sprites/enemies/boss_windmill_golem.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        320,
+        320
+      ],
+      "protected": true
+    },
+    "portrait_hilda": {
+      "path": "assets/sprites/portraits/hilda.png",
+      "category": "portrait",
+      "region": "copper",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "portrait_narrator": {
+      "path": "assets/sprites/portraits/narrator.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "final",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "portrait_raine": {
+      "path": "assets/sprites/portraits/raine.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "portrait_roland": {
+      "path": "assets/sprites/portraits/roland.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "portrait_uncle_ba": {
+      "path": "assets/sprites/portraits/uncle_ba.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "prop_bed": {
+      "path": "assets/sprites/props/bed.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        24,
+        32
+      ]
+    },
+    "prop_bookshelf": {
+      "path": "assets/sprites/props/bookshelf.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        28,
+        28
+      ]
+    },
+    "prop_cat_dough": {
+      "path": "assets/sprites/props/cat_dough.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        20,
+        16
+      ]
+    },
+    "prop_compass_table": {
+      "path": "assets/sprites/props/compass_table.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        16,
+        16
+      ]
+    },
+    "prop_door_house": {
+      "path": "assets/sprites/props/door_house.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        20,
+        22
+      ]
+    },
+    "prop_drafting_desk": {
+      "path": "assets/sprites/props/drafting_desk.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        32,
+        20
+      ]
+    },
+    "prop_haystack": {
+      "path": "assets/sprites/props/haystack.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        24,
+        18
+      ]
+    },
+    "prop_indicator_done": {
+      "path": "assets/sprites/props/indicator_done.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        12,
+        10
+      ]
+    },
+    "prop_indicator_new": {
+      "path": "assets/sprites/props/indicator_new.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        12,
+        10
+      ]
+    },
+    "prop_mailbox": {
+      "path": "assets/sprites/props/mailbox.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        14,
+        20
+      ]
+    },
+    "prop_map_poster": {
+      "path": "assets/sprites/props/map_poster.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        20,
+        18
+      ]
+    },
+    "prop_notice_board": {
+      "path": "assets/sprites/props/notice_board.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        28,
+        24
+      ]
+    },
+    "prop_pickle_jar": {
+      "path": "assets/sprites/props/pickle_jar.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        20,
+        22
+      ]
+    },
+    "prop_stairs_down": {
+      "path": "assets/sprites/props/stairs_down.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        24,
+        16
+      ]
+    },
+    "prop_wardrobe": {
+      "path": "assets/sprites/props/wardrobe.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        24,
+        30
+      ]
+    },
+    "prop_well": {
+      "path": "assets/sprites/props/well.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        24,
+        24
+      ]
+    },
+    "prop_windmill": {
+      "path": "assets/sprites/props/windmill.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        40,
+        48
+      ]
+    },
+    "prop_window_attic": {
+      "path": "assets/sprites/props/window_attic.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        32,
+        24
+      ]
+    },
+    "sfx_sfx_boost_up": {
+      "path": "assets/audio/sfx/sfx_boost_up.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false
+    },
+    "sfx_sfx_cancel": {
+      "path": "assets/audio/sfx/sfx_cancel.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false
+    },
+    "sfx_sfx_confirm": {
+      "path": "assets/audio/sfx/sfx_confirm.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false
+    },
+    "sfx_sfx_cursor": {
+      "path": "assets/audio/sfx/sfx_cursor.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false
+    },
+    "sfx_sfx_page_turn": {
+      "path": "assets/audio/sfx/sfx_page_turn.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false
+    },
+    "sfx_sfx_shield_break": {
+      "path": "assets/audio/sfx/sfx_shield_break.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false
+    },
+    "sfx_sfx_shield_hit": {
+      "path": "assets/audio/sfx/sfx_shield_hit.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false
+    },
+    "sfx_sfx_toast": {
+      "path": "assets/audio/sfx/sfx_toast.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false
+    },
+    "sfx_sfx_type_hilda": {
+      "path": "assets/audio/sfx/sfx_type_hilda.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false
+    },
+    "sfx_sfx_type_narrator": {
+      "path": "assets/audio/sfx/sfx_type_narrator.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false
+    },
+    "sfx_sfx_type_raine": {
+      "path": "assets/audio/sfx/sfx_type_raine.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false
+    },
+    "tileset_greenfield_tiles": {
+      "path": "assets/tilesets/greenfield_tiles.png",
+      "category": "tileset",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        128,
+        48
+      ]
+    },
+    "ui_ui_btn_disabled": {
+      "path": "assets/sprites/ui/ui_btn_disabled.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        128,
+        128
+      ]
+    },
+    "ui_ui_btn_hover": {
+      "path": "assets/sprites/ui/ui_btn_hover.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        128,
+        128
+      ]
+    },
+    "ui_ui_btn_normal": {
+      "path": "assets/sprites/ui/ui_btn_normal.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        128,
+        128
+      ]
+    },
+    "ui_ui_btn_selected": {
+      "path": "assets/sprites/ui/ui_btn_selected.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        128,
+        128
+      ]
+    },
+    "ui_ui_frame_notice": {
+      "path": "assets/sprites/ui/ui_frame_notice.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        128,
+        128
+      ]
+    },
+    "ui_ui_frame_parchment": {
+      "path": "assets/sprites/ui/ui_frame_parchment.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        128,
+        128
+      ]
+    },
+    "ui_ui_frame_subpanel": {
+      "path": "assets/sprites/ui/ui_frame_subpanel.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        128,
+        128
+      ]
+    },
+    "ui_ui_frame_wood": {
+      "path": "assets/sprites/ui/ui_frame_wood.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        128,
+        128
+      ]
+    },
+    "ui_ui_hud_bottom_strip": {
+      "path": "assets/sprites/ui/ui_hud_bottom_strip.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        256,
+        40
+      ]
+    },
+    "ui_ui_hud_ribbon_left": {
+      "path": "assets/sprites/ui/ui_hud_ribbon_left.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        320,
+        72
+      ]
+    },
+    "ui_ui_hud_ribbon_right": {
+      "path": "assets/sprites/ui/ui_hud_ribbon_right.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        260,
+        52
+      ]
+    },
+    "ui_ui_icons_16x16": {
+      "path": "assets/sprites/ui/ui_icons_16x16.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        192,
+        48
+      ]
+    }
+  }
+}

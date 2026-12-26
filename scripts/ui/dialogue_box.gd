@@ -37,7 +37,7 @@ var _blink_time: float = 0.0
 func _ready() -> void:
 	visible = false
 	choices_panel.visible = false
-	portrait_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	portrait_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	EventBus.dialogue_requested.connect(start_dialogue)
 
 

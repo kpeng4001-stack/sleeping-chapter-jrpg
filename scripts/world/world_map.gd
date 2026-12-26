@@ -7,9 +7,12 @@ const PORTAL_SCENE: PackedScene = preload("res://scenes/entities/portal.tscn")
 @onready var map_root: Node2D = $MapRoot
 @onready var ground_layer: TileMapLayer = $MapRoot/GroundLayer
 @onready var wall_layer: TileMapLayer = $MapRoot/WallLayer
+@onready var decor_back_layer: Node2D = $MapRoot/DecorBack
 @onready var overhead_layer: TileMapLayer = $MapRoot/OverheadLayer
+@onready var decor_front_layer: Node2D = $MapRoot/DecorFront
 @onready var entities_layer: Node2D = $MapRoot/Entities
 @onready var portals_layer: Node2D = $MapRoot/Portals
+@onready var ambience_particles: CPUParticles2D = $MapRoot/AmbienceParticles
 @onready var player: Player = $MapRoot/Entities/Player
 @onready var follower: Follower = $MapRoot/Entities/Follower
 
@@ -38,9 +41,11 @@ func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_
 	_paint_layer(wall_layer, cfg.get("wall_grid", []), legend)
 	_paint_layer(overhead_layer, cfg.get("overhead_grid", []), legend)
 
+	_spawn_decorations(cfg.get("decorations", []))
 	_spawn_interactables(cfg.get("interactables", []))
 	_spawn_npcs(cfg.get("npcs", []))
 	_spawn_portals(cfg.get("portals", []))
+	_apply_ambience(cfg)
 
 	var spawns: Dictionary = cfg.get("spawn_points", {})
 	var spawn_raw: Variant = spawns.get(spawn_key, cfg.get("player_spawn", [64, 64]))
@@ -59,6 +64,10 @@ func _clear_dynamic_nodes() -> void:
 			child.queue_free()
 	for child in portals_layer.get_children():
 		child.queue_free()
+	for child in decor_back_layer.get_children():
+		child.queue_free()
+	for child in decor_front_layer.get_children():
+		child.queue_free()
 
 
 func _paint_layer(layer: TileMapLayer, grid: Array, legend: Dictionary) -> void:
@@ -72,6 +81,56 @@ func _paint_layer(layer: TileMapLayer, grid: Array, legend: Dictionary) -> void:
 			if typeof(atlas_val) == TYPE_ARRAY and (atlas_val as Array).size() >= 2:
 				var arr: Array = atlas_val
 				layer.set_cell(Vector2i(col_idx, row_idx), 0, Vector2i(int(arr[0]), int(arr[1])))
+
+
+func _spawn_decorations(list: Array) -> void:
+	for raw in list:
+		if typeof(raw) != TYPE_DICTIONARY:
+			continue
+		var cfg: Dictionary = raw
+		var sprite_path: String = String(cfg.get("sprite_path", ""))
+		if sprite_path == "":
+			continue
+		var spr := Sprite2D.new()
+		spr.texture = DataManager.load_texture(sprite_path)
+		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		spr.position = _arr_to_vec2(cfg.get("pos", [0, 0]), Vector2.ZERO)
+		spr.flip_h = bool(cfg.get("flip_h", false))
+		spr.z_index = int(cfg.get("z_index", 0))
+		var layer_name: String = String(cfg.get("layer", "back"))
+		if layer_name == "front":
+			decor_front_layer.add_child(spr)
+		elif layer_name == "ysort":
+			entities_layer.add_child(spr)
+		else:
+			decor_back_layer.add_child(spr)
+
+
+func _apply_ambience(cfg: Dictionary) -> void:
+	var amb: Variant = cfg.get("ambience", {})
+	if typeof(amb) != TYPE_DICTIONARY or (amb as Dictionary).is_empty():
+		ambience_particles.emitting = false
+		return
+	var amb_dict: Dictionary = amb
+	var mode: String = String(amb_dict.get("particles", ""))
+	if mode == "":
+		ambience_particles.emitting = false
+		return
+	var w_px: float = float(int(cfg.get("width_tiles", 18)) * int(cfg.get("tile_size", 16)))
+	var h_px: float = float(int(cfg.get("height_tiles", 13)) * int(cfg.get("tile_size", 16)))
+	ambience_particles.position = Vector2(w_px * 0.5, h_px * 0.5)
+	ambience_particles.emission_rect_extents = Vector2(w_px * 0.45, h_px * 0.45)
+	if mode == "wind_petals":
+		ambience_particles.amount = 24
+		ambience_particles.initial_velocity_min = 8.0
+		ambience_particles.initial_velocity_max = 16.0
+		ambience_particles.color = Color(1.0, 0.96, 0.80, 0.68)
+	else:
+		ambience_particles.amount = 16
+		ambience_particles.initial_velocity_min = 2.0
+		ambience_particles.initial_velocity_max = 6.0
+		ambience_particles.color = Color(1.0, 0.94, 0.72, 0.48)
+	ambience_particles.emitting = true
 
 
 func _spawn_interactables(list: Array) -> void:

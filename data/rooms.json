@@ -10,10 +10,13 @@
       "width_tiles": 18,
       "height_tiles": 13,
       "origin": [36, 48],
-      "player_spawn": [128, 124],
+      "player_spawn": [144, 122],
       "spawn_points": {
-        "default": [128, 124],
-        "from_town": [144, 168]
+        "default": [144, 122],
+        "from_town": [144, 166]
+      },
+      "ambience": {
+        "particles": "dust_motes"
       },
       "legend": {
         ".": null,
@@ -32,14 +35,14 @@
         "XTTTTTTTTTTTTTTTTX",
         "XBBBBBBBBBBBBBBBBX",
         "XddddddddddddddddX",
-        "XwawwwssswwwwwawwX",
-        "XawwwwssswwwwwwawX",
-        "XwawwccccccwwwawwX",
-        "XawawccccccwwwwawX",
-        "XwawwccccccwwwawwX",
+        "XwawwwwssswwwwawwX",
+        "XawwwwwssswwwwwawX",
+        "XwawwwwssswwwwawwX",
+        "XawwwwwwwwwwwwwawX",
+        "XwawwwwwwwwwwwawwX",
         "XawawawwwwwwwwwawX",
-        "XwawawawwmmwwwawwX",
-        "XawawawawmmwwwwawX",
+        "XwawawawwwwwwwawwX",
+        "XawawawawwwwwwwawX",
         "XXXXXXXXXXXXXXXXXX"
       ],
       "wall_grid": [
@@ -58,6 +61,20 @@
         "XXXXXXXXXXXXXXXXXX"
       ],
       "overhead_grid": [],
+      "decorations": [
+        { "sprite_path": "res://assets/sprites/decor/decor_attic_rug.png", "pos": [142, 124], "layer": "back" },
+        { "sprite_path": "res://assets/sprites/decor/decor_door_rug.png", "pos": [144, 174], "layer": "back" },
+        { "sprite_path": "res://assets/sprites/decor/decor_wall_lantern.png", "pos": [76, 30], "layer": "back" },
+        { "sprite_path": "res://assets/sprites/decor/decor_wall_lantern.png", "pos": [174, 30], "layer": "back" },
+        { "sprite_path": "res://assets/sprites/decor/decor_travel_trunk.png", "pos": [42, 92], "layer": "ysort" },
+        { "sprite_path": "res://assets/sprites/decor/decor_potted_herb.png", "pos": [26, 172], "layer": "ysort" },
+        { "sprite_path": "res://assets/sprites/decor/decor_map_basket.png", "pos": [256, 166], "layer": "ysort" },
+        { "sprite_path": "res://assets/sprites/decor/decor_book_stack.png", "pos": [84, 152], "layer": "ysort" },
+        { "sprite_path": "res://assets/sprites/decor/decor_desk_stool.png", "pos": [216, 130], "layer": "ysort" },
+        { "sprite_path": "res://assets/sprites/decor/decor_potted_herb.png", "pos": [180, 56], "layer": "ysort" },
+        { "sprite_path": "res://assets/sprites/decor/decor_sunbeam.png", "pos": [144, 90], "layer": "front" },
+        { "sprite_path": "res://assets/sprites/decor/decor_attic_beams.png", "pos": [144, 18], "layer": "front" }
+      ],
       "interactables": [
         {
           "id": "raine_bed",
@@ -71,7 +88,7 @@
         },
         {
           "id": "raine_compass",
-          "pos": [68, 56],
+          "pos": [68, 58],
           "solid": true,
           "collider_size": [14, 12],
           "collider_offset": [0, 2],
@@ -99,7 +116,7 @@
         },
         {
           "id": "raine_bookshelf",
-          "pos": [202, 48],
+          "pos": [206, 50],
           "solid": true,
           "collider_size": [26, 16],
           "collider_offset": [0, 6],
@@ -119,7 +136,7 @@
         },
         {
           "id": "raine_desk",
-          "pos": [242, 126],
+          "pos": [244, 124],
           "solid": true,
           "collider_size": [28, 14],
           "collider_offset": [0, 2],
@@ -156,6 +173,9 @@
         "default": [72, 92],
         "from_house": [72, 84]
       },
+      "ambience": {
+        "particles": "wind_petals"
+      },
       "legend": {
         ".": null,
         "g": [2, 0],
@@ -180,7 +200,7 @@
         "HggggppppppppppppggggH",
         "HggggpoooooooooopggggH",
         "HggfppooooooooooppgggH",
-        "HgggppooooooooooppfggH",
+        "HqqgppooooooooooppfggH",
         "HqqgppooooooooooppgggH",
         "HqqgppooooooooooppgfgH",
         "HqqgppppppppppppppgggH",
@@ -192,8 +212,8 @@
       ],
       "wall_grid": [
         "HHHHHHHHHHHHHHHHHHHHHH",
-        "H.RRRRRR.....SSSSSS..H",
-        "H.rrrrrr.....S....S..H",
+        "H.RRRRRR......SSSS...H",
+        "H.rrrrrr......SSSS...H",
         "H.PP.PPP.....F....F..H",
         "H....................H",
         "H....................H",
@@ -226,10 +246,30 @@
         "......................",
         "......................"
       ],
+      "decorations": [
+        { "sprite_path": "res://assets/sprites/decor/decor_plaza_compass.png", "pos": [186, 132], "layer": "back" },
+        { "sprite_path": "res://assets/sprites/decor/decor_cottage_window.png", "pos": [48, 54], "layer": "back" },
+        { "sprite_path": "res://assets/sprites/decor/decor_cottage_window.png", "pos": [104, 54], "layer": "back" },
+        { "sprite_path": "res://assets/sprites/decor/decor_uncle_ba_shed.png", "pos": [256, 38], "layer": "back" },
+        { "sprite_path": "res://assets/sprites/decor/decor_flowerbed.png", "pos": [168, 76], "layer": "back" },
+        { "sprite_path": "res://assets/sprites/decor/decor_flowerbed.png", "pos": [92, 198], "layer": "back" },
+        { "sprite_path": "res://assets/sprites/decor/decor_flowerbed.png", "pos": [232, 198], "layer": "back" },
+        { "sprite_path": "res://assets/sprites/decor/decor_lantern_post.png", "pos": [126, 80], "layer": "ysort" },
+        { "sprite_path": "res://assets/sprites/decor/decor_lantern_post.png", "pos": [228, 160], "layer": "ysort" },
+        { "sprite_path": "res://assets/sprites/decor/decor_bench.png", "pos": [196, 168], "layer": "ysort" },
+        { "sprite_path": "res://assets/sprites/decor/decor_barrels.png", "pos": [288, 66], "layer": "ysort" },
+        { "sprite_path": "res://assets/sprites/decor/decor_barrels.png", "pos": [34, 88], "layer": "ysort" },
+        { "sprite_path": "res://assets/sprites/decor/decor_signpost_east.png", "pos": [182, 214], "layer": "ysort" },
+        { "sprite_path": "res://assets/sprites/decor/decor_oak_tree.png", "pos": [42, 206], "layer": "ysort" },
+        { "sprite_path": "res://assets/sprites/decor/decor_oak_tree.png", "pos": [316, 204], "layer": "ysort" },
+        { "sprite_path": "res://assets/sprites/decor/decor_oak_tree.png", "pos": [324, 56], "layer": "ysort" },
+        { "sprite_path": "res://assets/sprites/decor/decor_chimney.png", "pos": [108, 22], "layer": "front" },
+        { "sprite_path": "res://assets/sprites/decor/decor_wind_bunting.png", "pos": [174, 42], "layer": "front" }
+      ],
       "interactables": [
         {
           "id": "pickle_jar_01",
-          "pos": [248, 66],
+          "pos": [248, 72],
           "solid": true,
           "collider_size": [18, 16],
           "collider_offset": [0, 3],
@@ -260,7 +300,7 @@
         },
         {
           "id": "town_windmill",
-          "pos": [310, 114],
+          "pos": [312, 124],
           "solid": true,
           "collider_size": [26, 26],
           "collider_offset": [0, 8],
@@ -280,7 +320,7 @@
         },
         {
           "id": "town_well",
-          "pos": [154, 134],
+          "pos": [126, 126],
           "solid": true,
           "collider_size": [20, 16],
           "collider_offset": [0, 4],
@@ -290,7 +330,7 @@
         },
         {
           "id": "town_mailbox",
-          "pos": [112, 66],
+          "pos": [112, 68],
           "solid": true,
           "collider_size": [12, 12],
           "collider_offset": [0, 3],
@@ -302,7 +342,7 @@
       "npcs": [
         {
           "npc_id": "npc_uncle_ba",
-          "pos": [224, 82],
+          "pos": [224, 86],
           "collider_size": [12, 10],
           "collider_offset": [0, 5],
           "trigger_size": [24, 24],

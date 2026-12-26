@@ -4,6 +4,7 @@
 import json
 import pathlib
 import re
+import struct
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -172,6 +173,8 @@ def check_json_data() -> None:
             tr = portal.get("target_room", "")
             if tr not in rooms:
                 ERRORS.append(f"[FK] Portal in '{rid}' targets unknown room '{tr}'")
+        for dec in room.get("decorations", []):
+            check_res_path(dec.get("sprite_path", ""), f"room:{rid}:decor")
 
     for oid, obj in interactables.items():
         if obj.get("room") not in rooms:
@@ -302,10 +305,72 @@ def check_scenes_and_resources() -> None:
             ERRORS.append(f"[UID] Orphan uid file: {uid_file.relative_to(ROOT)}")
 
 
+def _read_png_size(path: pathlib.Path) -> tuple[int, int] | None:
+    try:
+        header = path.read_bytes()[:24]
+        if len(header) < 24 or header[:8] != b"\x89PNG\r\n\x1a\n":
+            return None
+        w, h = struct.unpack(">II", header[16:24])
+        return (w, h)
+    except Exception:
+        return None
+
+
+def check_asset_manifest() -> None:
+    manifest_path = ROOT / "data" / "asset_manifest.json"
+    if not manifest_path.exists():
+        ERRORS.append("[AssetManifest] Missing data/asset_manifest.json")
+        return
+    try:
+        doc = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        ERRORS.append(f"[AssetManifest] Invalid JSON: {exc}")
+        return
+
+    assets = doc.get("assets", {})
+    valid_tiers = {"procedural", "ai_processed", "final"}
+    registered_paths: set[str] = set()
+
+    for key, entry in assets.items():
+        rel = str(entry.get("path", "")).replace("\\", "/")
+        tier = str(entry.get("tier", ""))
+        if not rel:
+            ERRORS.append(f"[AssetManifest] Entry '{key}' missing path")
+            continue
+        registered_paths.add(rel)
+        if tier not in valid_tiers:
+            ERRORS.append(f"[AssetManifest] Entry '{key}' invalid tier '{tier}'")
+        target = ROOT / rel
+        if not target.exists():
+            ERRORS.append(f"[AssetManifest] Entry '{key}' missing file '{rel}'")
+            continue
+        if target.suffix.lower() == ".png":
+            expected = entry.get("expected_size")
+            actual = _read_png_size(target)
+            if actual is None:
+                ERRORS.append(f"[AssetManifest] Invalid PNG header: {rel}")
+            elif not isinstance(expected, list) or len(expected) != 2 or (int(expected[0]), int(expected[1])) != actual:
+                ERRORS.append(f"[AssetManifest] {rel} size {actual} != expected {expected}")
+
+    assets_root = ROOT / "assets"
+    for p in sorted(list(assets_root.rglob("*.png")) + list(assets_root.rglob("*.wav")) + list(assets_root.rglob("*.ogg"))):
+        rel = str(p.relative_to(ROOT)).replace("\\", "/")
+        if rel not in registered_paths:
+            ERRORS.append(f"[AssetManifest] Untracked asset '{rel}' not in data/asset_manifest.json")
+
+    for imp in sorted(assets_root.rglob("*.png.import")):
+        txt = imp.read_text(encoding="utf-8")
+        if "mipmaps/generate=true" in txt:
+            ERRORS.append(f"[Import] {imp.relative_to(ROOT)} has mipmaps enabled (must be false for pixel art)")
+        if "compress/mode=0" not in txt:
+            ERRORS.append(f"[Import] {imp.relative_to(ROOT)} must use Lossless compress/mode=0")
+
+
 def main() -> None:
     check_gd_files()
     check_json_data()
     check_scenes_and_resources()
+    check_asset_manifest()
     if ERRORS:
         print(f"VALIDATION FAILED ({len(ERRORS)} issues):")
         for e in ERRORS:

@@ -1,12 +1,31 @@
 #!/usr/bin/env python3
 """Generate crisp 16-bit pixel-art PNG assets for 《风信纪行：苍环大陆》."""
 
+import json
 import pathlib
 import struct
 import zlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
+MANIFEST_PATH = ROOT / "data" / "asset_manifest.json"
+
+
+def _load_protected_paths() -> set[str]:
+    if not MANIFEST_PATH.exists():
+        return set()
+    try:
+        data = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        return {
+            str(entry.get("path", "")).replace("\\", "/")
+            for entry in data.get("assets", {}).values()
+            if entry.get("protected", False)
+        }
+    except Exception:
+        return set()
+
+
+PROTECTED_PATHS = _load_protected_paths()
 
 
 def hex_rgba(code: str, alpha: int = 255) -> tuple[int, int, int, int]:
@@ -15,6 +34,10 @@ def hex_rgba(code: str, alpha: int = 255) -> tuple[int, int, int, int]:
 
 
 def write_png(path: pathlib.Path, width: int, height: int, pixels: bytearray) -> None:
+    rel = str(path.relative_to(ROOT)).replace("\\", "/")
+    if rel in PROTECTED_PATHS and path.exists():
+        print(f"[Protected] Skipping finalized asset: {rel}")
+        return
     path.parent.mkdir(parents=True, exist_ok=True)
     raw = bytearray()
     stride = width * 4
@@ -670,15 +693,8 @@ def main() -> None:
         shirt="446cb3", pants="374566", accent="e8b948",
     )
 
-    # Portraits (64x64)
-    generate_portrait("sprites/portraits/raine.png", "22363d", "734d34", "9e6c4b", "2f6b53", "d9a84e", emblem="goggles")
-    generate_portrait("sprites/portraits/hilda.png", "3d2422", "993d2e", "c75742", "b85f32", "fff5e6", emblem="chili")
-    generate_portrait("sprites/portraits/uncle_ba.png", "2e2b24", "8c8c94", "b8b8c2", "7a5b3e", "e6dec8", emblem="hat")
-    generate_portrait("sprites/portraits/roland.png", "212d47", "d4a73d", "f5cf67", "e8eef7", "446cb3", emblem="plume")
-    generate_portrait("sprites/portraits/narrator.png", "1e2438", "3a4566", "5b6c99", "2b3452", "e8c56b", skin="c9d4eb")
-
     generate_props()
-    print("Generated all PNG assets cleanly!")
+    print("Generated base tileset, character walk sheets, and props cleanly!")
 
 
 if __name__ == "__main__":

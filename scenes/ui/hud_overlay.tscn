@@ -49,7 +49,7 @@ mouse_filter = 2
 [node name="StatsPanel" type="PanelContainer" parent="TopBar"]
 layout_mode = 2
 size_flags_vertical = 4
-theme_type_variation = &"HudPanel"
+theme_type_variation = &"HudRibbonRight"
 
 [node name="StatsHBox" type="HBoxContainer" parent="TopBar/StatsPanel"]
 layout_mode = 2
@@ -122,7 +122,7 @@ mouse_filter = 2
 [node name="PartyPanel" type="PanelContainer" parent="BottomBar"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"HudPanel"
+theme_type_variation = &"HudBottomStrip"
 
 [node name="PartyLabel" type="Label" parent="BottomBar/PartyPanel"]
 layout_mode = 2
