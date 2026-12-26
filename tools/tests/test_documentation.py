@@ -42,7 +42,8 @@ class DocumentationTests(unittest.TestCase):
         self.assertCountEqual([name for name, _ in rows], [shop["name"] for shop in retail])
         for shop in retail:
             with self.subTest(shop=shop["name"]):
-                goods = [items[key] for key in shop["goods"]]
+                pages = [shop["goods"], *shop.get("shelves", [])]
+                goods = [items[key] for page in pages for key in page]
                 entries = re.split("[、。]", dict(rows)[shop["name"]].rstrip("。"))
                 names = [entry.split("，")[0].split(" ")[0] for entry in entries]
                 self.assertCountEqual(names, [item["name"] for item in goods])

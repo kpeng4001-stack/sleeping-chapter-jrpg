@@ -37,6 +37,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	await _test_trade()
 	await _test_forge()
 	await _test_counters()
+	await _test_services()
 	await _test_letter_revisit()
 	await _test_kerchief()
 	await _test_party_pages()
@@ -378,6 +379,106 @@ func _test_counters() -> void:
 			if item.id.ends_with("_display") and item.id != "inn_display":
 				var description: String = await _read_fixture(item.id)
 				_check.call(not description.is_empty(), "Examine the shop display at " + keeper)
+
+
+func _test_services() -> void:
+	var before: Dictionary = GameState.to_save_dict()
+	var menu: ShopMenu = _main.shop_menu
+	var visited: int = 0
+	for keeper: String in DataManager.shops:
+		var shop: Dictionary = DataManager.get_shop(keeper)
+		if not shop.has("service"):
+			continue
+		visited += 1
+		_world.load_room(DataManager.get_interactable(keeper).room)
+		await _tree.process_frame
+		for key: String in shop.service.offers:
+			var offer: Dictionary = shop.service.offers[key]
+			var save: Dictionary = GameState.to_save_dict()
+			save.gold = 200
+			save.world_minutes = 630
+			save.inventory = offer.costs.duplicate()
+			save.known_weaknesses = {}
+			save.vitals = {"raine": {"hp": 1, "sp": 0}, "hilda": {"hp": 175, "sp": 29}}
+			GameState.from_save_dict(save)
+			menu.open(keeper)
+			_check.call(menu.visible, "Daytime service " + keeper)
+			if key == "supplies":
+				_test_shelves(menu)
+			_press(GameConstants.ACTION_MOVE_LEFT)
+			for index: int in shop.service.offers.keys().find(key):
+				_press(GameConstants.ACTION_MOVE_DOWN)
+			_check.call(menu.action == GameConstants.ShopAction.SERVICE and menu.goods[menu.selected] == key, "Choose service " + key)
+			await _tree.process_frame
+			var detail: Label = menu.get_node("Board/Detail")
+			_check.call(detail.get_rect().end.y <= menu.get_node("Board/Message").position.y, "Trade preview fits " + key)
+			var prior: Dictionary = GameState.to_save_dict()
+			_press(GameConstants.ACTION_INTERACT)
+			_press(GameConstants.ACTION_CANCEL)
+			_check.call(GameState.to_save_dict() == prior and menu.visible, "Cancel service " + key)
+			_press(GameConstants.ACTION_INTERACT)
+			_press(GameConstants.ACTION_INTERACT)
+			var auto: Dictionary = _main.save_system.read_slot(0).data
+			_check.call(auto.gold == 200 - offer.price and auto.world_minutes == 630, "Charge once without skipping time " + key)
+			for id: String in offer.costs:
+				_check.call(not auto.inventory.has(id), "Consume ingredient " + id)
+			if offer.has("items"):
+				_check.call(auto.inventory == offer.items, "Receive the exact bundle or order " + key)
+				if offer.costs:
+					_check.call(not GameState.trade(keeper, key, menu.action), "No missing ingredient trades " + key)
+			elif offer.has("survey"):
+				var tags: Array = DataManager.get_enemy(offer.survey).weaknesses
+				_check.call(auto.known_weaknesses[offer.survey] == [tags[0]], "Survey saved for next fight " + key)
+				for i: int in range(1, tags.size()):
+					_check.call(GameState.trade(keeper, key, menu.action), "Next unknown weakness")
+				_check.call(not GameState.trade(keeper, key, menu.action) and GameState.known_weaknesses[offer.survey] == tags, "No charge for known information")
+			else:
+				_check.call(auto.vitals.raine.hp == 1 + offer.restore.hp and auto.vitals.hilda.hp == 185 and auto.vitals.hilda.sp == 30, "Meal recovery is capped")
+			_press(GameConstants.ACTION_CANCEL)
+	_check.call(visited == 10, "Every non-smith vendor has a specialty")
+	_test_order_checks()
+	GameState.from_save_dict(before)
+
+
+func _test_shelves(menu: ShopMenu) -> void:
+	_check.call(menu.goods.size() == 9, "Grocer has three full shelves")
+	for i: int in range(3):
+		_press(GameConstants.ACTION_MOVE_DOWN)
+	_check.call(menu.goods[menu.selected] == "iron_sand" and "铁砂" in menu._rows[0].text, "Buy material from second shelf")
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(GameState.get_item_count("iron_sand") == 1 and GameState.gold == 186, "Material purchase")
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(GameState.gold == 193 and GameState.get_item_count("iron_sand") == 0, "Resell on same shelf")
+	_press(GameConstants.ACTION_CANCEL)
+	var save: Dictionary = GameState.to_save_dict()
+	save.gold = 200
+	GameState.from_save_dict(save)
+	menu.open("npc_nella")
+
+
+func _test_order_checks() -> void:
+	var save: Dictionary = GameState.to_save_dict()
+	save.current_room_id = "room_blue_stitch"
+	save.inventory = {"linen": 2, "iron_sand": 2, "linen_cape": 1}
+	save.gold = 100
+	GameState.from_save_dict(save)
+	var service: GameConstants.ShopAction = GameConstants.ShopAction.SERVICE
+	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+	_check.call(not GameState.trade("npc_iris", "cloak", service) and GameState.inventory == save.inventory, "Duplicate crafting consumes nothing")
+	save.inventory.erase("linen_cape")
+	GameState.from_save_dict(save)
+	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+	_check.call(GameState.shop_quote("npc_iris", "cloak", service).reason == "", "Valid quote with enough ingredients")
+	GameState.consume_item("iron_sand")
+	_check.call(not GameState.trade("npc_iris", "cloak", service) and GameState.get_item_count("linen") == 2 and GameState.gold == 100, "Recheck all costs before deducting")
+	save.current_room_id = "room_windbell_inn"
+	save.vitals = {}
+	GameState.from_save_dict(save)
+	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+	_check.call(not GameState.trade("npc_maud", "soup", service) and GameState.gold == 100, "No charge at full health")
 
 
 func _check_routes() -> void:

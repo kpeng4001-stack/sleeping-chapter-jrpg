@@ -19,9 +19,46 @@
         "roast_skewer",
         "baked_small_fish"
       ],
-      "caption": "旅途常备。带回来的本店商品按半价收。",
+      "caption": "上下翻看三层货架。买材料和路粮，成包更划算。",
       "rest": false,
-      "resale": 0.5
+      "resale": 0.5,
+      "shelves": [
+        [
+          "iron_sand",
+          "linen",
+          "charcoal"
+        ],
+        [
+          "mint_leaf",
+          "sage_tea",
+          "wind_pickle"
+        ]
+      ],
+      "service": {
+        "name": "打包",
+        "offers": {
+          "supplies": {
+            "name": "行路干粮包",
+            "price": 38,
+            "costs": {},
+            "items": {
+              "wheat_roll": 2,
+              "sage_tea": 1,
+              "baked_small_fish": 1
+            }
+          },
+          "materials": {
+            "name": "匠人材料包",
+            "price": 44,
+            "costs": {},
+            "items": {
+              "iron_sand": 3,
+              "linen": 1,
+              "charcoal": 1
+            }
+          }
+        }
+      }
     },
     "npc_orio": {
       "name": "薄荷药房",
@@ -29,9 +66,25 @@
         "herb_broth",
         "sage_tea"
       ],
-      "caption": "薄荷叶是今早从井边摘的。",
+      "caption": "把药汤和两片嫩薄荷给我。隔壁杂货店就有薄荷。",
       "rest": false,
-      "resale": 0.5
+      "resale": 0.5,
+      "service": {
+        "name": "调配",
+        "offers": {
+          "tonic": {
+            "name": "浓薄荷剂",
+            "price": 6,
+            "costs": {
+              "herb_broth": 1,
+              "mint_leaf": 2
+            },
+            "items": {
+              "mint_tonic": 1
+            }
+          }
+        }
+      }
     },
     "npc_bess": {
       "name": "金穗面包坊",
@@ -39,27 +92,82 @@
         "wheat_roll",
         "berry_tart"
       ],
-      "caption": "麦包补 HP，蓝莓塔补 SP。",
+      "caption": "带个脆红苹果来，我给麦包添一层热果馅。",
       "rest": false,
-      "resale": 0.5
+      "resale": 0.5,
+      "service": {
+        "name": "烘焙",
+        "offers": {
+          "pie": {
+            "name": "苹果麦饼",
+            "price": 5,
+            "costs": {
+              "wheat_roll": 1,
+              "orchard_apple": 1
+            },
+            "items": {
+              "apple_loaf": 1
+            }
+          }
+        }
+      }
     },
     "npc_iris": {
       "name": "蓝线裁缝铺",
       "goods": [
         "quilt_band"
       ],
-      "caption": "夹棉护带占用饰品槽。可在行囊中换人佩戴。",
+      "caption": "杂货店有亚麻布。加一点铁砂，把披肩下摆压稳。",
       "rest": false,
-      "resale": 0.5
+      "resale": 0.5,
+      "service": {
+        "name": "缝制",
+        "offers": {
+          "cloak": {
+            "name": "双层披肩",
+            "price": 32,
+            "costs": {
+              "linen": 2,
+              "iron_sand": 2
+            },
+            "items": {
+              "linen_cape": 1
+            }
+          }
+        }
+      }
     },
     "npc_soren": {
       "name": "北辰地图店",
       "goods": [
         "route_pin"
       ],
-      "caption": "黄铜路针让你在战斗中更快出手。回到街上按 M 查路线。",
+      "caption": "每份笔记揭示一项还没发现的弱点。下次战斗能直接看到。",
       "rest": false,
-      "resale": 0.5
+      "resale": 0.5,
+      "service": {
+        "name": "查阅",
+        "offers": {
+          "road": {
+            "name": "驿道稻草人",
+            "price": 8,
+            "costs": {},
+            "survey": "grumpy_scarecrow"
+          },
+          "bees": {
+            "name": "牧场护蜜蜂",
+            "price": 10,
+            "costs": {},
+            "survey": "honey_guard"
+          },
+          "ruins": {
+            "name": "旧风车守卫",
+            "price": 24,
+            "costs": {},
+            "survey": "windmill_golem"
+          }
+        }
+      }
     },
     "npc_maud": {
       "name": "风铃驿站 · 餐厅",
@@ -67,9 +175,32 @@
         "roast_skewer",
         "sage_tea"
       ],
-      "caption": "右上角楼梯通往客房。上楼调查客床，免费休整。",
+      "caption": "趁热吃，不耽误赶路。想睡到明早就去二楼，客房免费。",
       "rest": false,
-      "resale": 0.5
+      "resale": 0.5,
+      "service": {
+        "name": "用餐",
+        "offers": {
+          "soup": {
+            "name": "一桌热汤",
+            "price": 12,
+            "costs": {},
+            "restore": {
+              "hp": 45,
+              "sp": 15
+            }
+          },
+          "dinner": {
+            "name": "驿站大餐",
+            "price": 26,
+            "costs": {},
+            "restore": {
+              "hp": 110,
+              "sp": 35
+            }
+          }
+        }
+      }
     },
     "npc_wade": {
       "name": "蓝篷鲜鱼摊",
@@ -77,9 +208,25 @@
         "baked_small_fish",
         "smoked_trout"
       ],
-      "caption": "河里捞的鱼，清晨送到集市东北角。",
+      "caption": "带一条香烤小鱼和一块硬木炭，换两份耐放的熏鱼。",
       "rest": false,
-      "resale": 0.5
+      "resale": 0.5,
+      "service": {
+        "name": "熏制",
+        "offers": {
+          "fish": {
+            "name": "熏香鳟鱼两份",
+            "price": 6,
+            "costs": {
+              "baked_small_fish": 1,
+              "charcoal": 1
+            },
+            "items": {
+              "smoked_trout": 2
+            }
+          }
+        }
+      }
     },
     "inn_west_bed": {
       "host": "npc_maud",
@@ -102,18 +249,49 @@
       "goods": [
         "orchard_apple"
       ],
-      "caption": "自家果园刚摘的脆苹果。",
+      "caption": "两颗脆红苹果，连皮榨一大杯。",
       "rest": false,
-      "resale": 0.5
+      "resale": 0.5,
+      "service": {
+        "name": "榨汁",
+        "offers": {
+          "juice": {
+            "name": "鲜榨苹果汁",
+            "price": 3,
+            "costs": {
+              "orchard_apple": 2
+            },
+            "items": {
+              "apple_juice": 1
+            }
+          }
+        }
+      }
     },
     "npc_violet": {
       "name": "紫罗鲜花摊",
       "goods": [
         "daisy_dew"
       ],
-      "caption": "花婆婆的雏菊露能恢复 SP。",
+      "caption": "雏菊露浸过的花冠轻得像风。记得带块亚麻布。",
       "rest": false,
-      "resale": 0.5
+      "resale": 0.5,
+      "service": {
+        "name": "编花",
+        "offers": {
+          "crown": {
+            "name": "雏菊花冠",
+            "price": 22,
+            "costs": {
+              "daisy_dew": 3,
+              "linen": 1
+            },
+            "items": {
+              "flower_crown": 1
+            }
+          }
+        }
+      }
     },
     "npc_tarek": {
       "name": "红篷炭烤摊",
@@ -121,9 +299,26 @@
         "roast_skewer",
         "baked_small_fish"
       ],
-      "caption": "现烤肉串和小鱼，都用麦秸引火。",
+      "caption": "硬木炭在杂货店有卖。串儿和鱼一起烤，包好带走。",
       "rest": false,
-      "resale": 0.5
+      "resale": 0.5,
+      "service": {
+        "name": "炭烤",
+        "offers": {
+          "grill": {
+            "name": "炭火拼盘",
+            "price": 4,
+            "costs": {
+              "charcoal": 1,
+              "roast_skewer": 1,
+              "baked_small_fish": 1
+            },
+            "items": {
+              "coal_platter": 1
+            }
+          }
+        }
+      }
     }
   }
 }

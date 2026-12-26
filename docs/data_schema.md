@@ -203,7 +203,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 
 每项含与键相同的 `id`、非空敌人 ID 数组 `enemies`、布尔值 `can_escape`。固定编队另填已登记的独立胜利开关 `clear_flag`。按数组顺序生成，允许同种敌人重复出现。`windbell_slimes` 包含两只麦田史莱姆，可撤退。`windmill_guardian` 包含一只风车傀儡，不可撤退。
 
-游荡编队可用 `gear_drop` 指定一件武器或固定属性饰品。每场胜利按 `battle_rules.field_loot` 单独结算一次。材料 `material` 指向无装备、战斗效果的物品，重复拆解额外给正整数 `salvage` 份。装备概率 `chance` 在 0 与 1 之间。品质数组 `grades` 含唯一名称、总和为 100 的正整数权重和从 0 严格递增的整数属性加成。
+游荡编队可用 `gear_drop` 指定一件武器或固定属性饰品。每场胜利按 `battle_rules.field_loot` 单独结算一次。材料 `material` 指向带材料标记且不含装备或战斗效果的物品，重复拆解额外给正整数 `salvage` 份。装备概率 `chance` 在 0 与 1 之间。品质数组 `grades` 含唯一名称、总和为 100 的正整数权重和从 0 严格递增的整数属性加成。
 
 游荡编队改填正整数 `respawn_minutes`，单位为游戏内分钟，必须可撤退，禁止 `story` 和 `clear_flag`。房间里的对应明雷须配置 `patrol`，含每秒 1～100 逻辑像素的整数 `speed` 和非空坐标列表 `points`。从 `pos` 依次走到各点后返回起点。静态校验检查边界、重复点和出生点间距，实机测试用玩家碰撞体沿每段扫过。
 
@@ -229,7 +229,11 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 ### 2.15 `data/shops.json`（商店、休整与导览）
 
 - `data/shops.json` 的 `shops` 以交互物 ID 为键。`name`、`caption` 是非空名称与提示，`rest` 是布尔值。`resale` 在 0 和 1 之间，回收价向下取整，至少 1 G。
-- 零售点的键同时是所在房间登记的 NPC ID。`goods` 为一至三件不重复的物品 ID，只允许有战斗效果的消耗品、`town_craft` 饰品或 `weapon` 主武器。买价取物品的正整数 `price`，乘以 `resale` 后至少为 1 G。仅允许卖回货架内物品。
+- 零售点的键同时是所在房间登记的 NPC ID。`goods` 为一至三件不重复的物品 ID，可用 `shelves` 追加货架，每架也是一至三件，同店货品不重复。只允许标记 `material: true` 的材料、有战斗效果的消耗品、`town_craft` 饰品或 `weapon` 主武器。买价取物品的正整数 `price`，乘以 `resale` 后至少为 1 G。仅允许卖回货架内物品。
+- 可选的 `service` 含标签名 `name` 和非空服务表 `offers`，与强化或休整互斥。服务 ID 不与物品重名。每项有 `name`、正整数 `price`、材料或消耗品用量表 `costs`（可空），并且仅选择一种结果。数量都用正整数。
+  - `items` 列出产物，可发材料、消耗品和限一件的固定属性饰品，不可与原料重复。
+  - `survey` 引用敌人 ID，查阅只写入下一项未知弱点，共用 `known_weaknesses`。
+  - `restore` 含 `hp` 和 `sp`，用餐按各队员缺口实际回复，不推进世界时间。
 - 铁匠铺填 `forge: true`，货架至少有一件主武器。可强化已持有的全部武器，包含野外专属掉落。
 - 休整点的键是已置入对应房间的交互物，`host` 引用提供服务的 NPC，`goods` 为空数组。确认后免费恢复同行队员的 HP、SP。
 - `rooms.*.guide` 可选。`roads / water` 由图例字符组成，`pins` 按显示顺序将本房间传送门、交互物或 NPC ID 映射为地名，最多 15 处。坐标取实体的 `pos`。麦穗镇室外的 `home_*` 交互物另绘民宅图标，不占用地标编号。传送门的 `target_spawn` 必须存在于目标房间的 `spawn_points`。

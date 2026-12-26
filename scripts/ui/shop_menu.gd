@@ -36,7 +36,8 @@ func open(id: String) -> void:
 	$Board/Portrait.texture = DataManager.load_texture(npc.portrait)
 	$Board/Keeper.text = npc.name
 	$Board/Tabs.visible = not shop.rest
-	$Board/Tabs/Service.visible = shop.get("forge", false)
+	$Board/Tabs/Service.visible = shop.get("forge", false) or shop.has("service")
+	$Board/Tabs/Service.text = shop.service.name if shop.has("service") else "强化"
 	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
 	show()
 	_set_action(GameConstants.ShopAction.REST if shop.rest else GameConstants.ShopAction.BUY)
@@ -96,17 +97,24 @@ func _refresh(message: String = "") -> void:
 			button.theme_type_variation = &"OrderChosen" if i == selected else &"Order"
 		if resting:
 			button.text = GameState.wake_label(i)
+		elif quote.has("name"):
+			button.text = "%s　　%d G" % [quote.name, quote.price]
 		elif service:
 			button.text = "%s　　%s" % [PartyPanel.gear_label(id), "已满级" if quote.level == quote.max else "%d G" % quote.price]
 		else:
 			button.text = "%s　　持有 %d　　%d G" % [GameState.item_info(id).name, GameState.get_item_count(id), quote.price]
 	var item: Dictionary = DataManager.get_item(goods[selected])
 	var current: Dictionary = GameState.shop_quote(keeper, goods[selected], action)
-	$Board/Detail.text = "全体同行伙伴恢复全部 HP 与 SP。\n休整后自动保存进度。" if resting else item.description
 	$Board/Caption.text = DataManager.get_shop(keeper).caption
-	if service:
-		_show_service(GameState.item_info(item.id), current)
-	elif item.has("passive"):
+	if resting:
+		$Board/Detail.text = "全体同行伙伴恢复全部 HP 与 SP。\n休整后自动保存进度。"
+	elif current.has("name"):
+		_show_offer(current)
+	elif service:
+		_show_forge(GameState.item_info(item.id), current)
+	else:
+		$Board/Detail.text = item.description
+	if item.has("passive") and not service:
 		$Board/Detail.text = PartyPanel.gear_description(item.id)
 		if action == GameConstants.ShopAction.BUY:
 			_preview_gear(item)
@@ -119,7 +127,46 @@ func _refresh(message: String = "") -> void:
 	$Board/Help.text = "↑ ↓ 选择起床时间　　 Z 确认　　 X 取消或离开" if resting else "↑ ↓ 选货　　 ← → 切换服务　　 Z 预览 / 确认　　 X 返回"
 
 
-func _show_service(item: Dictionary, quote: Dictionary) -> void:
+func _show_offer(quote: Dictionary) -> void:
+	var lines: Array[String] = []
+	if quote.has("restore"):
+		lines.append("全队回复 HP %d、SP %d，不推进时间。" % [quote.restore.hp, quote.restore.sp])
+		for actor: String in quote.recovery:
+			var after: Dictionary = quote.recovery[actor]
+			lines.append("%s　HP %d→%d　SP %d→%d" % [DataManager.get_character(actor).name,
+				GameState.vitals[actor].hp, after.hp, GameState.vitals[actor].sp, after.sp])
+	elif quote.has("survey"):
+		var foe: Dictionary = DataManager.get_enemy(quote.survey)
+		var known: Array = GameState.known_weaknesses.get(quote.survey, [])
+		var tags: Array[String] = []
+		for tag: String in known:
+			tags.append(GameConstants.BATTLE_TAGS[tag])
+		lines.append("%s　已知弱点 %d / %d" % [foe.name, known.size(), foe.weaknesses.size()])
+		if tags:
+			lines.append("已记录　" + "、".join(tags))
+		if quote.has("reveal"):
+			lines.append("查阅后永久揭示一项新弱点。")
+	else:
+		var outputs: Array[String] = []
+		for id: String in quote.items:
+			outputs.append("%s×%d" % [DataManager.get_item(id).name, quote.items[id]])
+		lines.append("获得　" + "  ".join(outputs))
+		if outputs.size() == 1:
+			var id: String = quote.items.keys()[0]
+			var item: Dictionary = DataManager.get_item(id)
+			if item.has("passive"):
+				lines.append("饰品　%s +%d" % [PartyPanel.STATS[item.passive.stat], item.passive.value])
+			else:
+				lines.append(item.description)
+	if quote.costs:
+		var costs: Array[String] = []
+		for id: String in quote.costs:
+			costs.append("%s %d/%d" % [DataManager.get_item(id).name, GameState.get_item_count(id), quote.costs[id]])
+		lines.append("材料　" + "  ".join(costs))
+	$Board/Detail.text = "\n".join(lines)
+
+
+func _show_forge(item: Dictionary, quote: Dictionary) -> void:
 	$Board/Caption.text = "游荡怪会掉落铁砂。\n强化必定成功，换装和品质提升都保留强化等级。"
 	var value: int = item.passive.value
 	var level: int = quote.level
@@ -159,7 +206,8 @@ func _activate() -> void:
 	if not visible or $Board/Trade.disabled:
 		return
 	var id: String = goods[selected]
-	var name_text: String = DataManager.get_item(id).get("name", "")
+	var quote: Dictionary = GameState.shop_quote(keeper, id, action)
+	var name_text: String = quote.get("name", DataManager.get_item(id).get("name", ""))
 	if not _pending:
 		_pending = true
 		if action == GameConstants.ShopAction.SERVICE:
@@ -182,7 +230,14 @@ func _activate() -> void:
 	var host: String = DataManager.get_shop(keeper).get("host", keeper)
 	$Board/Portrait.texture = DataManager.get_portrait_texture(host.trim_prefix("npc_"), GameConstants.MOOD_HAPPY)
 	if action == GameConstants.ShopAction.SERVICE:
-		_refresh("强化成功　%s" % GameState.item_info(id).name)
+		if quote.has("reveal"):
+			_refresh("新弱点　%s · %s" % [DataManager.get_enemy(quote.survey).name, GameConstants.BATTLE_TAGS[quote.reveal]])
+		elif quote.has("restore"):
+			_refresh("全队用餐完毕。")
+		elif quote.has("items"):
+			_refresh("已领取「%s」。" % name_text)
+		else:
+			_refresh("强化成功　%s" % GameState.item_info(id).name)
 		return
 	_refresh("已%s「%s」，现有 %d 件。" % ["买入" if action == GameConstants.ShopAction.BUY else "卖出", name_text, GameState.get_item_count(id)])
 
@@ -196,7 +251,9 @@ func _cancel() -> void:
 
 
 func handle_input(event: InputEvent) -> void:
-	if event.is_action_pressed(GameConstants.ACTION_CANCEL):
+	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_pick(selected + (1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1))
+	elif event.is_action_pressed(GameConstants.ACTION_CANCEL):
 		_cancel()
 	elif event.is_action_pressed(GameConstants.ACTION_INTERACT):
 		_activate()

@@ -367,12 +367,125 @@
     },
     "iron_sand": {
       "id": "iron_sand",
+      "material": true,
       "name": "铁砂",
       "category": "材料",
       "description": "在红砧铁匠铺强化武器。击败游荡怪必得，重复装备也能拆出铁砂。",
       "roast": "希尔达说，今晚的麦包里最好一粒也别有。",
-      "price": 0,
+      "price": 14,
       "initial_qty": 0
+    },
+    "linen": {
+      "id": "linen",
+      "name": "亚麻布",
+      "category": "材料",
+      "description": "裁缝铺缝制披肩，鲜花摊编花冠。",
+      "roast": "十字路口的风把它吹成了帆。",
+      "price": 8,
+      "initial_qty": 0,
+      "material": true
+    },
+    "charcoal": {
+      "id": "charcoal",
+      "name": "硬木炭",
+      "category": "材料",
+      "description": "交给鲜鱼摊或炭烤摊，现场熏鱼、烤肉。",
+      "roast": "手指黑了。正好给地图添一条小路。",
+      "price": 5,
+      "initial_qty": 0,
+      "material": true
+    },
+    "mint_leaf": {
+      "id": "mint_leaf",
+      "name": "嫩薄荷",
+      "category": "材料",
+      "description": "在薄荷药房调配浓缩药剂。",
+      "roast": "莱恩嚼了一片，连呼吸都带着北风。",
+      "price": 4,
+      "initial_qty": 0,
+      "material": true
+    },
+    "mint_tonic": {
+      "id": "mint_tonic",
+      "name": "浓薄荷剂",
+      "category": "料理",
+      "description": "战斗中为一名伙伴恢复 90 点 HP。",
+      "roast": "奥里说只喝一口。希尔达问能不能用汤勺。",
+      "price": 0,
+      "initial_qty": 0,
+      "battle_effect": {
+        "type": "heal_hp",
+        "value": 90
+      }
+    },
+    "apple_loaf": {
+      "id": "apple_loaf",
+      "name": "苹果麦饼",
+      "category": "料理",
+      "description": "战斗中为一名伙伴恢复 34 点 SP。",
+      "roast": "沿着烤纹掰开，苹果馅正好一人一半。",
+      "price": 0,
+      "initial_qty": 0,
+      "battle_effect": {
+        "type": "heal_sp",
+        "value": 34
+      }
+    },
+    "apple_juice": {
+      "id": "apple_juice",
+      "name": "鲜榨苹果汁",
+      "category": "料理",
+      "description": "战斗中为一名伙伴恢复 32 点 HP。",
+      "roast": "萝文说杯底的果肉也得吃完。",
+      "price": 0,
+      "initial_qty": 0,
+      "battle_effect": {
+        "type": "heal_hp",
+        "value": 32
+      }
+    },
+    "coal_platter": {
+      "id": "coal_platter",
+      "name": "炭火拼盘",
+      "category": "料理",
+      "description": "战斗中为一名伙伴恢复 88 点 HP。",
+      "roast": "你要问哪一半是我的，得在希尔达动筷之前问。",
+      "price": 0,
+      "initial_qty": 0,
+      "battle_effect": {
+        "type": "heal_hp",
+        "value": 88
+      }
+    },
+    "linen_cape": {
+      "id": "linen_cape",
+      "name": "双层披肩",
+      "category": "饰品",
+      "description": "伊里丝在里层密密缝了三道线。",
+      "roast": "衬里还有一个刚好放得下麦包的口袋。",
+      "price": 0,
+      "initial_qty": 0,
+      "passive": {
+        "slot": "accessory",
+        "type": "town_craft",
+        "stat": "def",
+        "value": 3
+      }
+    },
+    "flower_crown": {
+      "id": "flower_crown",
+      "name": "雏菊花冠",
+      "category": "饰品",
+      "description": "紫罗将花枝编进了亚麻细绳。",
+      "roast": "戴上后，蜜蜂一路送我到了牧场。",
+      "price": 0,
+      "initial_qty": 0,
+      "passive": {
+        "slot": "accessory",
+        "type": "town_craft",
+        "stat": "spd",
+        "value": 3
+      }
     }
   }
 }

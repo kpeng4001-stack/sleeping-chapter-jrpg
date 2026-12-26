@@ -183,7 +183,7 @@ def check_battle_data(data: dict) -> None:
         fail("battle_rules", "field_loot fields")
     else:
         material = items.get(str(loot["material"]), {})
-        if (not material or "passive" in material or "battle_effect" in material
+        if (material.get("material") is not True or "passive" in material or "battle_effect" in material
                 or not number(loot["chance"]) or not 0 < loot["chance"] < 1
                 or type(loot["salvage"]) is not int or loot["salvage"] <= 0):
             fail("battle_rules", "field_loot reward")
@@ -225,6 +225,8 @@ def check_battle_data(data: dict) -> None:
             used.add(accessory)
 
     for key, item in items.items():
+        if "material" in item and (item["material"] is not True or "passive" in item or "battle_effect" in item):
+            fail(key, "material")
         if "passive" in item:
             passive = item["passive"]
             if (not isinstance(passive, dict) or item.get("battle_effect") is not None
@@ -574,6 +576,37 @@ def check_save_contract(data: dict) -> None:
         ERRORS.append("[Save] Example refers to an unknown room")
 
 
+def valid_offer(offer: dict, items: dict, enemies: dict) -> bool:
+    if not isinstance(offer, dict) or not isinstance(offer.get("name"), str) or not offer["name"].strip():
+        return False
+    fields = set(offer) - {"name", "price", "costs"}
+    if (len(fields) != 1 or type(offer.get("price")) is not int or offer["price"] <= 0
+            or not isinstance(offer.get("costs"), dict)):
+        return False
+    costs = offer["costs"]
+    for key, qty in costs.items():
+        ingredient = items.get(key, {})
+        if type(qty) is not int or qty <= 0 or not (ingredient.get("material") or ingredient.get("battle_effect")):
+            return False
+    if "restore" in fields:
+        heal = offer["restore"]
+        return (isinstance(heal, dict) and set(heal) == {"hp", "sp"}
+                and all(type(v) is int and v > 0 for v in heal.values()))
+    if "survey" in fields:
+        return isinstance(offer["survey"], str) and offer["survey"] in enemies
+    if "items" not in fields or not isinstance(offer["items"], dict) or not offer["items"]:
+        return False
+    for key, qty in offer["items"].items():
+        output = items.get(key, {})
+        craft = output.get("passive")
+        if type(qty) is not int or qty <= 0 or key in costs:
+            return False
+        if not (output.get("material") or output.get("battle_effect")
+                or (isinstance(craft, dict) and craft.get("type") == "town_craft" and qty == 1)):
+            return False
+    return True
+
+
 def check_shops(data: dict) -> None:
     shops = data["shops"]["shops"]
     rooms = data["rooms"]["rooms"]
@@ -601,12 +634,33 @@ def check_shops(data: dict) -> None:
                 or len(stock) > 3 or len(set(stock)) != len(stock) or shop["rest"] != (len(stock) == 0)):
             ERRORS.append(f"[Shop] Invalid stock: {owner}")
             continue
+        if "shelves" in shop:
+            shelves = shop["shelves"]
+            if (shop["rest"] or not isinstance(shelves, list) or not shelves
+                    or any(not isinstance(page, list) or not 1 <= len(page) <= 3
+                           or not all(isinstance(k, str) for k in page) for page in shelves)):
+                ERRORS.append(f"[Shop] Invalid shelves: {owner}")
+                continue
+            stock = stock + [k for page in shelves for k in page]
+            if len(stock) != len(set(stock)):
+                ERRORS.append(f"[Shop] Repeated merchandise: {owner}")
+        if "service" in shop:
+            service = shop["service"]
+            if (shop["rest"] or shop.get("forge") or not isinstance(service, dict)
+                    or set(service) != {"name", "offers"} or not isinstance(service["name"], str)
+                    or not service["name"].strip() or not isinstance(service["offers"], dict)
+                    or not service["offers"]):
+                ERRORS.append(f"[Shop] Invalid service: {owner}")
+            else:
+                for key, offer in service["offers"].items():
+                    if not key.strip() or key in items or not valid_offer(offer, items, data["enemies"]["enemies"]):
+                        ERRORS.append(f"[Shop] Invalid offer: {owner}/{key}")
         if shop.get("forge") and not any(items.get(k, {}).get("passive", {}).get("slot") == "weapon" for k in stock):
             ERRORS.append(f"[Shop] Forge needs a weapon: {owner}")
         for key in stock:
             item = items.get(key, {})
             if (type(item.get("price")) is not int or item["price"] * shop["resale"] < 1
-                    or not (item.get("battle_effect") or item.get("passive", {}).get("type") in ("town_craft", "weapon"))):
+                    or not (item.get("material") or item.get("battle_effect") or item.get("passive", {}).get("type") in ("town_craft", "weapon"))):
                 ERRORS.append(f"[Shop] Invalid merchandise: {owner}/{key}")
     for rid, room in rooms.items():
         for portal in room.get("portals", []):

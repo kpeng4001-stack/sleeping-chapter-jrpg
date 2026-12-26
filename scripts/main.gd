@@ -322,6 +322,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if battle_ui.visible:
 		battle_ui.handle_pointer(event)
+	elif shop_menu.visible and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		shop_menu.handle_input(event)
+		get_viewport().set_input_as_handled()
 	elif event.button_index == MOUSE_BUTTON_RIGHT and (shop_menu.visible or save_menu.visible or town_guide.visible or book_reader_ui.is_journal_open() or path_action_menu.is_menu_open()):
 		var cancel: InputEventAction = InputEventAction.new()
 		cancel.action = GameConstants.ACTION_CANCEL

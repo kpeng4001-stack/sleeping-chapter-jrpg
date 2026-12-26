@@ -18,7 +18,7 @@ def read(path):
 
 class MarketContracts(unittest.TestCase):
     def setUp(self):
-        self.data = tables.load_tables(ROOT, ("shops", "items", "rooms", "interactables", "npcs"))
+        self.data = tables.load_tables(ROOT, ("shops", "items", "rooms", "interactables", "npcs", "enemies"))
         self.shops = self.data["shops"]["shops"]
         self.rooms = self.data["rooms"]["rooms"]
 
@@ -41,6 +41,22 @@ class MarketContracts(unittest.TestCase):
         self.rejected("Forge needs a weapon")
         self.shops["inn_west_bed"]["forge"] = True
         self.rejected("Invalid forge")
+
+    def test_service_inputs_and_effects(self):
+        shop = self.shops["npc_nella"]
+        for shelves in [None, [], [["linen"] * 4], [False], [["iron_sand", "wheat_roll"]]]:
+            with patch.dict(shop, shelves=shelves):
+                self.rejected("shelves" if shelves != [["iron_sand", "wheat_roll"]] else "Repeated")
+        offer = shop["service"]["offers"]["supplies"]
+        for change in [{"price": -1}, {"items": {"old_gear": 1}}, {"items": {"linen_cape": 2}},
+                       {"costs": {"reed_bow": 1}}, {"costs": {"linen": False}}, {"items": {}},
+                       {"items": {"missing": 1}}, {"survey": "wheat_slime"}]:
+            with patch.dict(offer, change):
+                self.rejected("Invalid offer")
+        self.shops["npc_maud"]["service"]["offers"]["soup"]["restore"]["hp"] = -1
+        self.rejected("npc_maud/soup")
+        self.shops["npc_soren"]["service"]["offers"]["bees"]["survey"] = "unknown"
+        self.rejected("npc_soren/bees")
 
     def test_keeper_and_host(self):
         self.data["interactables"]["interactables"]["npc_brann"]["room"] = "room_mint_leaf"

@@ -228,8 +228,12 @@ func shop_entries(keeper: String, action: GameConstants.ShopAction) -> Array[Str
 			for id: String in shop.goods:
 				if _is_weapon(id):
 					ids.append(id)
+	elif action == GameConstants.ShopAction.SERVICE and shop.has("service"):
+		ids.assign(shop.service.offers.keys())
 	elif action in [GameConstants.ShopAction.BUY, GameConstants.ShopAction.SELL]:
 		ids.assign(shop.goods)
+		for shelf: Array in shop.get("shelves", []):
+			ids.append_array(shelf)
 	return ids
 
 
@@ -253,6 +257,43 @@ func _forge_quote(id: String) -> Dictionary:
 		"level": level, "max": steps.size()}
 
 
+func _offer_quote(offer: Dictionary) -> Dictionary:
+	if offer.is_empty():
+		return {}
+	offer["reason"] = ""
+	for id: String in offer.costs:
+		var missing: int = int(offer.costs[id]) - get_item_count(id)
+		if missing > 0:
+			offer.reason = "还差 %d 份%s。" % [missing, DataManager.get_item(id).name]
+			break
+	for id: String in offer.get("items", {}):
+		if DataManager.get_item(id).has("passive") and inventory.has(id):
+			offer.reason = "这件装备已拥有。"
+	if offer.has("survey"):
+		var known: Array = known_weaknesses.get(offer.survey, [])
+		for tag: String in DataManager.get_enemy(offer.survey).weaknesses:
+			if tag not in known:
+				offer["reveal"] = tag
+				break
+		if not offer.has("reveal"):
+			offer.reason = "已经掌握全部弱点。"
+	if offer.has("restore"):
+		offer["recovery"] = {}
+		for actor: String in party_ids:
+			if not vitals.has(actor):
+				continue
+			var stats: Dictionary = progression(actor).stats
+			var hp: int = mini(stats.max_hp, vitals[actor].hp + offer.restore.hp)
+			var sp: int = mini(stats.max_sp, vitals[actor].sp + offer.restore.sp)
+			if hp > vitals[actor].hp or sp > vitals[actor].sp:
+				offer.recovery[actor] = {"hp": hp, "sp": sp}
+		if offer.recovery.is_empty():
+			offer.reason = "全队 HP 和 SP 已满。"
+	if not offer.reason and gold < offer.price:
+		offer.reason = "还差 %d G。" % (offer.price - gold)
+	return offer
+
+
 func shop_quote(keeper: String, item_id: String, action: GameConstants.ShopAction) -> Dictionary:
 	var shop: Dictionary = DataManager.get_shop(keeper)
 	if not shop_open(keeper) or DataManager.get_interactable(keeper).get("room") != current_room_id:
@@ -262,8 +303,10 @@ func shop_quote(keeper: String, item_id: String, action: GameConstants.ShopActio
 			return {"price": 0, "reason": ""}
 		return {}
 	if action == GameConstants.ShopAction.SERVICE:
-		return _forge_quote(item_id) if shop.get("forge", false) else {}
-	if item_id not in shop.goods or action not in [GameConstants.ShopAction.BUY, GameConstants.ShopAction.SELL]:
+		if shop.get("forge", false):
+			return _forge_quote(item_id)
+		return _offer_quote(shop.service.offers.get(item_id, {})) if shop.has("service") else {}
+	if action not in [GameConstants.ShopAction.BUY, GameConstants.ShopAction.SELL] or item_id not in shop_entries(keeper, action):
 		return {}
 	var item: Dictionary = DataManager.get_item(item_id)
 	var price: int = int(item.price)
@@ -303,7 +346,15 @@ func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wa
 			for material: String in quote.costs:
 				_take_item(material, quote.costs[material])
 			gold -= int(quote.price)
-			_enhancements[item_id] = quote.level + 1
+			if quote.has("level"):
+				_enhancements[item_id] = quote.level + 1
+			elif quote.has("reveal"):
+				known_weaknesses.get_or_add(quote.survey, []).append(quote.reveal)
+			elif quote.has("recovery"):
+				vitals.merge(quote.recovery, true)
+			else:
+				for id: String in quote.items:
+					inventory[id] = get_item_count(id) + int(quote.items[id])
 		GameConstants.ShopAction.BUY:
 			gold -= int(quote.price)
 			inventory[item_id] = get_item_count(item_id) + 1
