@@ -81,9 +81,9 @@ func _glow(at: Vector2, radius: float, color: Color) -> void:
 
 
 func _ray(start: Vector2, end: Vector2, width: float, color: Color) -> void:
-	var normal: Vector2 = start.direction_to(end).orthogonal() * width
-	if width < 0.1 or start.distance_squared_to(end) < 0.1:
+	if width < 0.5 or start.distance_squared_to(end) < 1.0:
 		return
+	var normal: Vector2 = start.direction_to(end).orthogonal() * width
 	var mid: Vector2 = start.lerp(end, 0.26)
 	draw_colored_polygon(PackedVector2Array([start, mid + normal, end, mid - normal]), color)
 

@@ -7,6 +7,7 @@ var _cues: Array[String] = []
 
 func run(parent: Node, check: Callable) -> void:
 	_check = check
+	await _test_fading_impact(parent)
 	GameState.reset_new_game()
 	_ui = preload("res://scenes/battle/battle_scene.tscn").instantiate()
 	_ui.theme = preload("res://assets/themes/jrpg_theme.tres")
@@ -22,6 +23,18 @@ func run(parent: Node, check: Callable) -> void:
 	_ui.queue_free()
 	await parent.get_tree().process_frame
 	GameState.reset_new_game()
+
+
+func _test_fading_impact(parent: Node) -> void:
+	var ink := BattleInk.new()
+	parent.add_child(ink)
+	var hit: Dictionary = {"damage": 1, "weak": false, "critical": false, "break": false}
+	ink.prepare(Vector2.ZERO, Vector2(900, 640), hit, "", "", 0, false, 0, 0.0)
+	ink.sample(0.11811)
+	await parent.get_tree().process_frame
+	await parent.get_tree().process_frame
+	_check.call(ink.is_visible_in_tree(), "Impact remains visible while its subpixel rays fade")
+	ink.queue_free()
 
 
 func _listen(cue: String, _db: float) -> void:
