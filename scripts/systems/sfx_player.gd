@@ -82,6 +82,8 @@ func play_sfx(sfx_key: String, volume_db: float = -4.0) -> void:
 	var stream: AudioStream = _get_stream(sfx_key)
 	if stream == null:
 		return
+	if DisplayServer.get_name() == "headless":
+		return
 	var ap: AudioStreamPlayer = _players[_next_idx]
 	_next_idx = (_next_idx + 1) % _players.size()
 	ap.stream = stream
