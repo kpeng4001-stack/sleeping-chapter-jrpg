@@ -35,6 +35,7 @@ const PASSIVE_TOWN_CRAFT := "town_craft"
 enum ShopAction { BUY, SELL, REST, SERVICE, ALCHEMY }
 const PASSIVE_SWIFT_START := "swift_start"
 const PASSIVE_OPENING_SURVEY := "opening_survey"
+const LEGACY_PROJECT_NAME := "风信纪行：苍环大陆"
 const SAVE_DIRECTORY := "user://saves"
 const AUTO_SLOT := 0
 const MANUAL_SLOTS := 3

@@ -13,6 +13,7 @@ func run(parent: Node, check: Callable, directory: String) -> void:
 	_directory = directory
 	_store = SaveSystem.new(directory)
 	_test_files()
+	_test_previous_directory()
 	_store = SaveSystem.new(directory.path_join("session"))
 	_prepare_state()
 	_main = preload("res://scenes/main.tscn").instantiate()
@@ -114,6 +115,25 @@ func _test_files() -> void:
 	_check.call(_store.read_slot(0).data.gold == 20, "Manual slot operations cannot touch auto")
 	snapshot.flags = {"x".repeat(GameConstants.MAX_SAVE_BYTES): true}
 	_check.call(_store.write_slot(1, snapshot) != OK and _store.read_slot(1).data.gold == 81, "Oversized saves cannot replace a valid slot")
+
+
+func _test_previous_directory() -> void:
+	var folder: String = _directory.path_join("renamed")
+	var renamed: SaveSystem = SaveSystem.new(folder, _directory)
+	var old: Dictionary = renamed.read_slot(1)
+	_check.call(old.get("legacy_directory", false) and old.data.gold == 81, "Find previous slot after project rename")
+	_check.call(not DirAccess.dir_exists_absolute(folder), "Read legacy slots without creating a directory")
+	var snapshot: Dictionary = GameState.capture_save(Vector2(192, 192), GameConstants.DIRECTION_DOWN)
+	snapshot.gold = 93
+	_check.call(renamed.write_slot(2, snapshot) != OK and renamed.read_slot(2).status == GameConstants.SlotStatus.FUTURE, "Protect future saves in previous directory")
+	_check.call(renamed.write_slot(1, snapshot) == OK and renamed.read_slot(1).data.gold == 93, "New saves take precedence over legacy slots")
+	_check.call(_store.read_slot(1).data.gold == 81 and not renamed.read_slot(1).has("legacy_directory"), "Never overwrite original save")
+	_file("renamed/slot_1.json", "{truncated")
+	var backup: Dictionary = renamed.read_slot(1)
+	_check.call(backup.get("recovered", false) and backup.data.gold == 81 and not backup.has("legacy_directory"), "Preserve previous slot as the first backup")
+	_file("renamed/auto.json", "{truncated")
+	_check.call(renamed.read_slot(0).status == GameConstants.SlotStatus.DAMAGED, "Never hide a damaged new slot")
+	_check.call(SaveSystem.new(folder).read_slot(3).status == GameConstants.SlotStatus.EMPTY, "Custom roots remain isolated")
 
 
 func _prepare_state() -> void:

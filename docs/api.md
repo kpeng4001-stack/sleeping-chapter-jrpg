@@ -211,7 +211,7 @@ var round_number: int
 ## [SaveSystem](../scripts/systems/save_system.gd)
 
 ```gdscript
-func _init(directory: String = GameConstants.SAVE_DIRECTORY) -> void
+func _init(directory: String = GameConstants.SAVE_DIRECTORY, legacy_directory: String = "") -> void
 func read_slot(slot: int) -> Dictionary
 func slots() -> Array[Dictionary]
 func write_slot(slot: int, snapshot: Dictionary) -> Error

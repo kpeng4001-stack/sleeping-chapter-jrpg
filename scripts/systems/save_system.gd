@@ -2,10 +2,16 @@ class_name SaveSystem
 extends RefCounted
 
 var _directory: String
+var _legacy_directory: String
 
 
-func _init(directory: String = GameConstants.SAVE_DIRECTORY) -> void:
+func _init(directory: String = GameConstants.SAVE_DIRECTORY, legacy_directory: String = "") -> void:
 	_directory = directory
+	_legacy_directory = legacy_directory
+	if directory == GameConstants.SAVE_DIRECTORY and legacy_directory.is_empty():
+		var root: String = OS.get_user_data_dir()
+		if root.get_base_dir().get_file() == "app_userdata" and root.get_file() != GameConstants.LEGACY_PROJECT_NAME:
+			_legacy_directory = root.get_base_dir().path_join(GameConstants.LEGACY_PROJECT_NAME).path_join(directory.get_file())
 
 
 func _path(slot: int) -> String:
@@ -26,6 +32,16 @@ func read_slot(slot: int) -> Dictionary:
 	var path: String = _path(slot)
 	if path.is_empty():
 		return {"status": GameConstants.SlotStatus.UNREADABLE}
+	var current: Dictionary = _read_pair(path)
+	if current.status != GameConstants.SlotStatus.EMPTY or _legacy_directory.is_empty():
+		return current
+	var previous: Dictionary = _read_pair(_legacy_directory.path_join(path.get_file()))
+	if previous.status == GameConstants.SlotStatus.READY:
+		previous["legacy_directory"] = true
+	return previous
+
+
+func _read_pair(path: String) -> Dictionary:
 	var primary: Dictionary = _read_file(path)
 	if primary.status in [GameConstants.SlotStatus.EMPTY, GameConstants.SlotStatus.DAMAGED]:
 		var backup: Dictionary = _read_file(path + ".bak")
@@ -165,7 +181,8 @@ func write_slot(slot: int, snapshot: Dictionary) -> Error:
 	if not written or err != OK or FileAccess.get_file_as_string(pending) != json:
 		return ERR_FILE_CANT_WRITE
 	if existing.status == GameConstants.SlotStatus.READY and not existing.get("recovered", false):
-		err = DirAccess.copy_absolute(path, path + ".bak.tmp")
+		var source: String = _legacy_directory.path_join(path.get_file()) if existing.get("legacy_directory", false) else path
+		err = DirAccess.copy_absolute(source, path + ".bak.tmp")
 		if err != OK:
 			return err
 		err = DirAccess.rename_absolute(path + ".bak.tmp", path + ".bak")

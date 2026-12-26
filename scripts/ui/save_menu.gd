@@ -148,6 +148,8 @@ func _select(slot: int) -> void:
 		_hint.text = "此槽暂无可读取的记录。" if loading else "此槽无法写入。"
 	elif entry.get("recovered", false):
 		_hint.text = "主文件不可用，已找到上一份有效备份。"
+	elif entry.get("legacy_directory", false):
+		_hint.text = "已找到旧目录的存档。下次保存将写入新目录，保留原文件。"
 	elif not loading and entry.status != GameConstants.SlotStatus.EMPTY:
 		_hint.text = "该槽已有记录，保存前需要确认覆盖。"
 
