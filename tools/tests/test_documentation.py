@@ -32,6 +32,25 @@ class DocumentationTests(unittest.TestCase):
                 self.assertCountEqual(re.findall(r"`(room_\w+:\w+)`", exits),
                                       [f"{p['target_room']}:{p['target_spawn']}" for p in room["portals"]])
 
+    def test_market_directory_matches_retail_stock(self):
+        shops = json.loads((ROOT / "data/shops.json").read_text(encoding="utf8"))["shops"]
+        items = json.loads((ROOT / "data/items.json").read_text(encoding="utf8"))["items"]
+        market = (ROOT / "docs/market/README.md").read_text(encoding="utf8")
+        rows = re.findall(r"^\| \[([^\]]+)\]\([^)]+\) \| [^|]+ \| ([^|]+) \|$", market, re.MULTILINE)
+        retail = [shop for shop in shops.values() if not shop["rest"]]
+        self.assertCountEqual([name for name, _ in rows], [shop["name"] for shop in retail])
+        for shop in retail:
+            with self.subTest(shop=shop["name"]):
+                goods = [items[key] for key in shop["goods"]]
+                entries = re.split("[、。]", dict(rows)[shop["name"]].rstrip("。"))
+                names = [entry.split("，")[0].split(" ")[0] for entry in entries]
+                self.assertCountEqual(names, [item["name"] for item in goods])
+                for item in goods:
+                    entry = entries[names.index(item["name"])]
+                    price = re.search(r"(\d+) G", entry)
+                    if price:
+                        self.assertEqual(int(price[1]), item["price"])
+
     def test_implemented_collections(self):
         story = (ROOT / "docs/story_bible.md").read_text(encoding="utf8")
         books = json.loads((ROOT / "data/books.json").read_text(encoding="utf8"))["books"]

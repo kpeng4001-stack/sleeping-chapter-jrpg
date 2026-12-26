@@ -13,7 +13,7 @@
 | :--- | :--- |
 | **在队主角** | 莱恩（【勘察】）+ 希尔达（【请客】），开局即双人同行 |
 | **核心配角** | 老巴叔、骑士团长·罗兰、老镇长·巴顿、老邮差·乔。两名副官仅在设定中 |
-| **视觉与音频** | 麦黄 `#E8C56B` / 草绿 `#6FA85B` / 红瓦 `#D95B43`｜BGM 规划（尚未接入）`bgm_greenfield`、`bgm_battle_normal`、`bgm_boss_chapter` |
+| **视觉与音频** | 麦黄 `#E8C56B` / 草绿 `#6FA85B` / 红瓦 `#D95B43`｜已接入地图、战斗与交印配乐，见[房间与事件](../audio.md#房间与事件) |
 | **专属迷宫机关** | **风车风道与叶片转向**（转动风向转盘切换气流，吹散遮住铜扣箱的干草、驱动古代风力石桥） |
 | **镇域风信印** | **青风之印**（M3.4 交印后解锁共鸣原型，效果见[数值预算](../balance_and_formulas.md)） |
 | **预计体验时长** | M4 主路目标 `10~15` 分钟，见[分段计时与待验收项](../prologue_playtest.md) |
@@ -49,7 +49,7 @@ flowchart TB
 | `room_home_fisher` | 麦穗镇 · 河湾渔家 | 18 × 15 | 韦德和奈拉的河边客厅，拜访居民和调查家具 | `room_wheat_town:from_home_fisher` |
 | `room_home_farm` | 麦穗镇 · 麦秆小院 | 18 × 15 | 伯特家的谷物间，拜访居民和调查家具 | `room_wheat_town:from_home_farm` |
 | `room_home_bird` | 麦穗镇 · 蓝雀小屋 | 18 × 15 | 伊里丝与朵莉的起居室，拜访居民和调查家具 | `room_wheat_town:from_home_bird` |
-| `room_red_anvil` | 麦穗镇 · 红砧铁匠铺 | 18 × 15 | 布兰 · 锻铁腕扣 | `room_wheat_town:from_forge` |
+| `room_red_anvil` | 麦穗镇 · 红砧铁匠铺 | 18 × 15 | [布兰 · 武器与腕扣](../market/README.md#找店与认人) | `room_wheat_town:from_forge` |
 | `room_field_goods` | 麦穗镇 · 四季杂货店 | 18 × 15 | 奈拉 · 旅行补给 | `room_wheat_town:from_supply` |
 | `room_mint_leaf` | 麦穗镇 · 薄荷药房 | 18 × 15 | 奥里 · 药汤和茶 | `room_wheat_town:from_herbs` |
 | `room_golden_loaf` | 麦穗镇 · 金穗面包坊 | 18 × 15 | 贝丝 · 麦包与蓝莓塔 | `room_wheat_town:from_bakery` |

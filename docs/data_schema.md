@@ -218,7 +218,7 @@
 ### 2.15 `data/shops.json`（商店、休整与导览）
 
 - `data/shops.json` 的 `shops` 以交互物 ID 为键。`name`、`caption` 是非空名称与提示，`rest` 是布尔值。`resale` 在 0 和 1 之间，回收价向下取整，至少 1 G。
-- 零售点的键同时是所在房间登记的 NPC ID。`goods` 为一至三件不重复的物品 ID，只允许有战斗效果的消耗品或 `town_craft` 饰品。买价取物品的正整数 `price`。仅允许卖回货架内物品。
+- 零售点的键同时是所在房间登记的 NPC ID。`goods` 为一至三件不重复的物品 ID，只允许有战斗效果的消耗品、`town_craft` 饰品或 `weapon` 主武器。买价取物品的正整数 `price`，乘以 `resale` 后至少为 1 G。仅允许卖回货架内物品。
 - 休整点的键是已置入对应房间的交互物，`host` 引用提供服务的 NPC，`goods` 为空数组。确认后免费恢复同行队员的 HP、SP。
 - `rooms.*.guide` 可选。`roads / water` 由图例字符组成，`pins` 按显示顺序将本房间传送门、交互物或 NPC ID 映射为地名，最多 15 处。坐标取实体的 `pos`。麦穗镇室外的 `home_*` 交互物另绘民宅图标，不占用地标编号。传送门的 `target_spawn` 必须存在于目标房间的 `spawn_points`。
 - `lights[].pulse` 可选，取值为 0 至小于 1 的能量衰减比例。省略或为 0 时保持常亮。
