@@ -18,6 +18,11 @@ from validation import api, architecture
 
 
 class DocumentationTests(unittest.TestCase):
+    def test_atlas_edition_matches_game(self):
+        name = re.search(r'^config/name="(.+)"', (ROOT / "project.godot").read_text(), re.M)[1]
+        atlas = (ROOT / "scenes/ui/atlas_index.tscn").read_text()
+        self.assertIn(name + "/旅人手账", "".join(atlas.split()))
+
     def test_greenfield_room_directory(self):
         rooms = tables.load_table(ROOT, "rooms")["rooms"]
         blueprint = (ROOT / "docs/regions/00_greenfield.md").read_text(encoding="utf8")
