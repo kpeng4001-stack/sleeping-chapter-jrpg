@@ -92,11 +92,16 @@ class Schema:
     def lines(self, obj, path, key="lines", choice=False):
         guaranteed = False
         alternatives = defaultdict(set)
-        spec = ("text", "speaker portrait mood sfx sfx_at sfx_db bridge_survey" + (" motion" if path.startswith("dialogues.") else "") + ("" if choice else " condition"))
+        spec = ("text", "speaker portrait mood sfx sfx_at sfx_db bridge_survey" + (" motion paper" if path.startswith("dialogues.") else "") + ("" if choice else " condition"))
         for line, where in self.children(obj, path, key, spec):
             for field in ("speaker", "mood", "text"):
                 if field in line and not isinstance(line[field], str):
                     self.fail(where + "." + field, "expected string")
+            if "paper" in line:
+                paper = line["paper"]
+                if (not isinstance(paper, list) or len(paper) != 3
+                        or not all(isinstance(s, str) and s.strip() and len(s) <= 24 for s in paper)):
+                    self.fail(where + ".paper", "expected three short lines")
             portrait = line.get("portrait", "")
             if portrait != "":
                 if isinstance(portrait, str) and re.fullmatch(r"[a-z][a-z0-9_]*", portrait):

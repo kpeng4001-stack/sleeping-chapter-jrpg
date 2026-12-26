@@ -69,10 +69,10 @@ class StaticContracts(unittest.TestCase):
         validator.check_bridge_survey("redraw", lines)
         self.assertFalse(self.errors)
         chart = lines[i]["bridge_survey"]
-        for invalid in ({"start": chart["answer"]}, {"answer": True}, {"hint": ""},
+        for invalid in ({"tracing": [""]}, {"start": chart["answer"]}, {"answer": True}, {"hint": ""},
                         {"sites": chart["sites"][:2]}, {"sites": [chart["sites"][0]] * 3}):
             self.errors.clear()
-            validator.check_bridge_survey("redraw", [{"bridge_survey": chart | invalid}, lines[i + 1]])
+            validator.check_bridge_survey("redraw", [{"bridge_survey": chart | invalid}, *lines[i + 1:]])
             self.assertTrue(self.errors, invalid)
         self.errors.clear()
         validator.check_bridge_survey("redraw", lines[:i + 1])

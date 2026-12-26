@@ -70,6 +70,8 @@
 
 > 所有文件顶层均为一个 JSON Object，包含唯一主键容器（如 `{"rooms": {...}}`）。下表按 `DataManager` 加载清单逐一列出。静态检查对照实际文件、全局与地域加载登记和校验清单。Python 校验、制图脚本和回归用例通过 [tables.py](../tools/validation/tables.py) 按表名读取数据，解析时拒绝重复键。资产清单单独校验。按 ID 索引的记录必须与内部 `id` 一致，商店以交互物为键，音频、时刻表与战斗规则为配置对象。
 
+**纸面演出**　`paper` 为随对白展示的三行短笺，每行至多 24 字。`bridge_survey.tracing` 两条说明对应选址后连续两句无条件对白，确认松手才落墨。
+
 **分场演出**　独立对白的 `motion` 把演员 ID、按顺序编号的 `prop0` 等道具或 `camera` 映射到演出坐标，两轴都必须是有限数。编队 `story.roadside` 为真时在场上预摆战前道具和非队员，`first_break` 为首次破盾日志。
 
 **journey.json**　`prelude` 按 `GameConstants.Memory` 的小写键提供标题与一至两行短句，`inscription` 和 `address` 是敕令与寄件签。键和长度由 Schema 校验。
@@ -213,7 +215,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 
 可选 `story` 指定战前对白 ID `intro` 和非空的战后对白 ID 数组 `outro`，各 ID 互异。战前末尾须写入 `intro_flag`，最后一段战后对白须写入 `outro_flag`。已写 `clear_flag` 且缺 `outro_flag` 时从战后首段恢复，跳过战斗结算。
 
-**剧情台词 `bridge_survey`**　见 `dialogues.json → dlg_redraw_bridge.lines`。放在莱恩提问的那句，本句和紧随的结果句均无 `condition`，结果句不能再打开地图。`title`、`hint` 分别最多 16、32 字符。`sites` 是从左到右对应底图的三处桥址，`start`、`answer` 是两个不同的零基下标。每处提供 `label`（最多 7 字符）、`note`（最多 32 字符，按落笔结果显示），以及底图 `896×352` 内的整数坐标 `x`、`north`、`south`，分别是中心横坐标和两岸纵坐标。`120 ≤ x ≤ 776`，相邻横坐标相差超过 240，`12 ≤ north < south ≤ 340`。底图、命中框和两岸标记一起验收。只更新图上标记，不写入物品、桥体或存档。
+**剧情台词 `bridge_survey`**　见 `dialogues.json → dlg_redraw_bridge.lines`。放在莱恩提问的那句，本句和紧随的两句均无 `condition`，后两句不能再打开地图。`title`、`hint` 分别最多 16、32 字符。`sites` 是从左到右对应底图的三处桥址，`start`、`answer` 是两个不同的零基下标。每处提供 `label`（最多 7 字符）、`note`（最多 32 字符，按落笔结果显示），以及底图 `896×352` 内的整数坐标 `x`、`north`、`south`，分别是中心横坐标和两岸纵坐标。`120 ≤ x ≤ 776`，相邻横坐标相差超过 240，`12 ≤ north < south ≤ 340`。底图、命中框和两岸标记一起验收。只更新图上标记，不写入物品、桥体或存档。
 
 ### 2.14 `data/battle_rules.json`（根键 `battle_rules`）
 

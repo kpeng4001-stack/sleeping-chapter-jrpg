@@ -129,10 +129,10 @@ func read_pages(tag: String) -> void:
 			if box.survey.selecting:
 				fail("survey did not connect the cart tracks")
 				return
-			log_event("bridge inked")
+			log_event("bridge located")
 		else:
 			if box.survey.visible:
-				await photo("survey_inked")
+				await photo("survey_inked" if box.survey.drawing else "tracing" + str(box.survey.tracing))
 			if box.text_label.visible_characters >= 0:
 				press()
 			press()

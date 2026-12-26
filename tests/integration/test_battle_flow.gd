@@ -420,7 +420,7 @@ func _survey_input() -> void:
 	_press(GameConstants.ACTION_MOVE_RIGHT)
 	_press(GameConstants.ACTION_MOVE_RIGHT)
 	_press(GameConstants.ACTION_INTERACT)
-	_check.call(chart.drawing and box._line_index == page + 1 and not chart.selecting, "Ink remains on the map during guardian response")
+	_check.call(not chart.drawing and box._line_index == page + 1 and chart.tracing == 1 and not chart.selecting, "Correct site first uncovers the window")
 	_check.call(not GameState.has_flag("flag_prologue_seal_obtained") and GameState.get_item_count("green_wind_seal") == 0, "Drawing never grants the seal")
 
 
@@ -435,6 +435,10 @@ func _finish_scene(last_prompt: String, expected_surveys: int = 0) -> void:
 			continue
 		if box.text_label.visible_characters >= 0:
 			_press(GameConstants.ACTION_INTERACT)
+		if box.survey.tracing == 2:
+			_check.call("松开纸角" in box.continue_label.text and not box.survey.drawing, "Wait for release after Hilda folds the tracing")
+			_press(GameConstants.ACTION_INTERACT)
+			_check.call(box.survey.drawing and box.survey.selected == 2, "Ink stays on the confirmed site")
 		if i == lines - 1:
 			_check.call(last_prompt in box.continue_label.text, "Scene boundary prompt: " + last_prompt)
 		_press(GameConstants.ACTION_INTERACT)

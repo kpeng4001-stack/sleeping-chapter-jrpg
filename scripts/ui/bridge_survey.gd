@@ -1,7 +1,7 @@
 class_name BridgeSurvey
 extends Control
 
-signal inked
+signal located
 
 const CHART: Texture2D = preload("res://assets/sprites/ui/bridge_survey.svg")
 const QUILL: Texture2D = preload("res://assets/sprites/ui/survey_quill.svg")
@@ -13,11 +13,12 @@ const RED := Color("9e321d")
 const TEAL := Color("154e50")
 const CREAM := Color("fff1be")
 
+var tracing: int = 0
 var selected: int = 0
 var drawing: bool = false
 var selecting: bool:
 	get:
-		return visible and not drawing
+		return visible and not drawing and tracing == 0
 var _chart: Dictionary = {}
 var _note: String = ""
 var _stroke: float = 0.0
@@ -28,6 +29,7 @@ func unfold(chart: Dictionary) -> void:
 	_chart = chart
 	selected = chart.start
 	_note = ""
+	tracing = 0
 	drawing = false
 	show()
 	queue_redraw()
@@ -38,6 +40,7 @@ func fold() -> void:
 	if _pen != null:
 		_pen.kill()
 		_pen = null
+	tracing = 0
 	drawing = false
 	hide()
 
@@ -62,12 +65,26 @@ func _mark() -> void:
 		queue_redraw()
 		EventBus.sfx_requested.emit("invalid", -13.0)
 		return
+	tracing = 1
+	_note = _chart.tracing[0]
+	queue_redraw()
+	located.emit()
+
+
+func lift_sheet() -> void:
+	tracing = 2
+	_note = _chart.tracing[1]
+	queue_redraw()
+	EventBus.sfx_requested.emit("page_turn", -10.0)
+
+
+func ink() -> void:
+	_note = _chart.sites[selected].note
 	drawing = true
 	_draw_to(0.0)
 	_pen = create_tween()
-	_pen.tween_method(_draw_to, 0.0, 1.0, 0.52).set_trans(Tween.TRANS_SINE)
+	_pen.tween_method(_draw_to, 0.0, 1.0, 1.2).set_trans(Tween.TRANS_SINE)
 	EventBus.sfx_requested.emit("scan", -9.0)
-	inked.emit()
 
 
 func _hint() -> void:
@@ -76,7 +93,7 @@ func _hint() -> void:
 
 
 func handle_input(event: InputEvent) -> void:
-	if not visible or drawing:
+	if not selecting:
 		return
 	if event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT):
 		_select(selected - 1)
@@ -132,6 +149,19 @@ func _draw() -> void:
 			draw_texture_rect(BRUSH, label.grow(2), false)
 		_caption(site.label, label, 23, CREAM if i == selected else INK, i == selected)
 	_draw_bridge(_chart.sites[selected])
+	if tracing > 0:
+		draw_rect(Rect2(92, 142, 144, 80), Color("edc786"))
+		for x: int in [162, 170]:
+			draw_line(Vector2(x, 142), Vector2(x, 222), Color("bb905a"), 2)
+		draw_texture_rect(preload("res://assets/sprites/market/houses/raine_home.png"), Rect2(171, 151, 60, 60), false)
+		draw_circle(Vector2(201, 169), 7, Color("ffed5e"))
+		if tracing == 1:
+			draw_colored_polygon(PackedVector2Array([Vector2(350, 194), Vector2(856, 132), Vector2(913, 373), Vector2(414, 464)]), Color("fffbe997"))
+		if drawing:
+			var cart: Texture2D = preload("res://assets/sprites/market/ridge/cart.png")
+			for i: int in 2:
+				var t: float = clampf((_stroke - 0.15 - i * 0.27) * 1.75, 0, 1)
+				draw_texture_rect(cart, Rect2(804, 363 + i * 35 - t * 190, 42, 35), false)
 	var message: String = _note if not _note.is_empty() else "沿车辙找出两岸相对的桥头"
 	_caption(message, Rect2(82, 544, 916, 52), 23, TEAL if drawing or _note.is_empty() else RED, true)
 

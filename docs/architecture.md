@@ -172,7 +172,7 @@ Main (scripts/main.gd)
 | `new_journey_requested` | `()` | `SaveMenu` | `Main` |
 | `save_completed` | `(slot: int)` | `Main` | `SfxPlayer` 只为手动存档播放提示，HUD 由 Main 更新 |
 
-**对白中的制图**　[BridgeSurvey](../scripts/ui/bridge_survey.gd) 是 DialogueBox 的子控件。只有带 `bridge_survey` 的台词才展开地图，保持 `DIALOGUE`，沿用原站位和音乐。Main 优先把制图中的鼠标事件交给 DialogueBox，键盘继续走对白输入。选对后控件发出本地 `inked` 信号，DialogueBox 当帧进入下一句，保留地图至该句结束。笔迹动画可打断，不驱动剧情。选址和提示只在控件内存在，交印与战后存档仍由原流程处理。
+**对白中的制图**　[BridgeSurvey](../scripts/ui/bridge_survey.gd) 是 DialogueBox 的子控件。只有带 `bridge_survey` 的台词才展开地图，保持 `DIALOGUE`，沿用原站位和音乐。Main 优先把制图中的鼠标事件交给 DialogueBox，键盘继续走对白输入。选对后控件发出本地 `located` 信号，DialogueBox 保留地图两句。第二句读完后确认落笔，再次确认收图。笔迹动画可打断，不驱动剧情。选址和提示只在控件内存在，交印与战后存档仍由原流程处理。
 
 **跨模块传参**　`dialogue_requested` 的 `payload` 使用 `lines`、可选 `choices` / `actions` 和 `meta`。剧情演出还可传 `staging` 与 `stage_offset`。Main 根据战后 `outro` 顺序设置 `meta.has_next_scene`，仅供对白框选择末页提示，缺省为假。`meta.type` 区分普通调查、地图指令、独立对白和小剧场，结束时原样送回。`dialogue_finished` 发出前已完成计数和副作用，监听者不要重复结算。`state_changed` 没有参数，监听者重新读取所需状态。
 

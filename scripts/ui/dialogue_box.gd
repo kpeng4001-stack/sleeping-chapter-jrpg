@@ -51,7 +51,7 @@ func _ready() -> void:
 	visible = false
 	choices_panel.visible = false
 	portrait_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	survey.inked.connect(_advance_line)
+	survey.located.connect(_advance_line)
 	EventBus.dialogue_requested.connect(start_dialogue)
 
 
@@ -90,6 +90,15 @@ func start_dialogue(payload: Dictionary) -> void:
 	_show_current_line()
 
 
+func _draw() -> void:
+	if not _active or not _lines[_line_index].has("paper"):
+		return
+	var paper: Array = _lines[_line_index].paper
+	draw_style_box(get_theme_stylebox("panel", "Folio"), Rect2(161, 42, 758, 214))
+	for i: int in paper.size():
+		draw_string(get_theme_font("font", "InkTitle"), Vector2(225, 111 + i * 47), paper[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("933b21") if i == 0 else Color("473024"))
+
+
 func _update_stage_badge() -> void:
 	var meta_type: String = String(_meta.get("type", ""))
 	if meta_type == GameConstants.META_TYPE_INTERACTABLE:
@@ -108,6 +117,7 @@ func _update_stage_badge() -> void:
 
 
 func _show_current_line() -> void:
+	queue_redraw()
 	var line: Dictionary = _lines[_line_index]
 	if line.has("motion"):
 		EventBus.stage_motion.emit(line.motion)
@@ -142,7 +152,7 @@ func _show_current_line() -> void:
 	if line.has("bridge_survey"):
 		survey.unfold(line.bridge_survey)
 		_finish_typing_current_line()
-		continue_label.text = "← → 选址　Z 落笔　X 提示　或直接点击桥址"
+		continue_label.text = "← → 移笔　Z 选址　X 提示　或直接点击桥址"
 	elif GameConstants.TEXT_SPEED_FACTORS[text_speed] == 0.0:
 		_finish_typing_current_line()
 
@@ -204,6 +214,9 @@ func _finish_typing_current_line() -> void:
 	_blink_time = 0.0
 	continue_label.modulate.a = 1.0
 
+	if survey.tracing == 2 and not survey.drawing:
+		continue_label.text = "Z / 点击　松开纸角，画在原图上"
+		return
 	var is_last_line: bool = (_line_index >= _lines.size() - 1)
 	if is_last_line and not _choices.is_empty():
 		_present_choices()
@@ -337,8 +350,14 @@ func handle_input(event: InputEvent) -> bool:
 
 
 func _advance_line() -> void:
-	if survey.visible and not _lines[_line_index].has("bridge_survey"):
+	if survey.drawing:
 		survey.fold()
+	elif survey.tracing == 2:
+		survey.ink()
+		continue_label.text = "Z / 点击　沿着黄窗旁的折痕收好图"
+		return
+	elif survey.tracing == 1 and not _lines[_line_index].has("bridge_survey"):
+		survey.lift_sheet()
 	if _line_index < _lines.size() - 1:
 		_line_index += 1
 		_show_current_line()

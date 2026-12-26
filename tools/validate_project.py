@@ -404,6 +404,11 @@ def check_bridge_survey(key: str, lines: list) -> None:
             ERRORS.append(f"{field} needs unconditional prompt and follow-up pages")
         if not text(survey.get("title"), 16) or not text(survey.get("hint"), 32):
             ERRORS.append(f"{field} needs a short title and hint")
+        tracing = survey.get("tracing")
+        if (i + 3 >= len(lines) or any("condition" in item or "bridge_survey" in item
+                                      for item in lines[i+1:i+3])
+                or not isinstance(tracing, list) or len(tracing) != 2 or not all(text(s, 32) for s in tracing)):
+            ERRORS.append(f"{field} requires two tracing beats and a follow-up")
         sites = survey.get("sites")
         if not isinstance(sites, list) or len(sites) != 3:
             ERRORS.append(f"{field}.sites must match the three crossings on the chart")

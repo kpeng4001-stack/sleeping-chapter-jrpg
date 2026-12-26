@@ -33,6 +33,10 @@ class SchemaTests(unittest.TestCase):
             with self.subTest(table=name), patch.dict(record, {"invented_field": True}):
                 self.assert_rejected(f"[Schema] {name}", "invented_field")
 
+    def test_receipt(self):
+        self.data["dialogues"]["dialogues"]["dlg_borrow_seal"]["lines"][0]["paper"] = ["x", "", "x"]
+        self.assert_rejected("dlg_borrow_seal.lines[0].paper")
+
     def test_prelude(self):
         script = self.data["journey"]["journey"]
         script["prelude"]["lamp"] = ["", "x"]

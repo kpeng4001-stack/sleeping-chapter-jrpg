@@ -298,6 +298,10 @@ func _test_legacy_handoff() -> void:
 			_survey_click(Vector2(540, 514))
 			_check.call(survey.selecting and survey.selected == 1, "Clicking the shoal label leaves the chart open")
 			_survey_click(Vector2(824, 260))
+			_check.call(survey.tracing == 1 and not survey.drawing, "Click locks the site before release")
+			continue
+		if survey.tracing == 2 and not survey.drawing and _main.dialogue_box.text_label.visible_characters < 0:
+			_survey_click(Vector2(500, 800))
 			drew_bridge = survey.drawing
 			continue
 		compass_line = compass_line or "星纹" in _main.dialogue_box.text_label.text
