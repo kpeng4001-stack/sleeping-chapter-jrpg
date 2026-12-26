@@ -16,10 +16,11 @@ game1/
 ├── AGENTS.md                      # AI 总入口与硬红线
 ├── autoload/                      # 全局单例（禁止同名 class_name）
 │   ├── event_bus.gd               # 跨层解耦信号总线
-│   ├── data_manager.gd            # 启动时加载 data/*.json、资源缓存、InputMap 兜底
+│   ├── data_manager.gd            # 启动时加载全局表和地域表、资源缓存、InputMap 兜底
 │   └── game_state.gd              # 唯一状态写口、条件解析、批量副作用、存档序列化
 ├── scripts/
 │   ├── core/constants.gd          # GameConstants：枚举、动作名、效果类型、碰撞层、常量唯一收口
+│   ├── core/region_tables.gd     # 地域分片结构、归属和重复 ID 检查
 │   ├── core/hero_growth.gd        # 等级、技艺点和研习前置条件
 │   ├── core/town_schedule.gd      # 营业时间与居民行程查询
 │   ├── main.gd                    # 根节点编排：渲染初始化、开场/进镇演出、统一输入模态仲裁
@@ -34,7 +35,7 @@ game1/
 │   ├── entities/                  # player.tscn, follower.tscn, interactable.tscn, portal.tscn
 │   ├── ui/                        # hud_overlay.tscn, dialogue_box.tscn, path_action_menu.tscn, book_reader_ui.tscn
 │   └── battle/                    # 战斗场景与独立像素战场
-├── data/                          # 17 张运行期表 + 资产清单 + data/regions/（未来按地域拆分）
+├── data/                          # 14 张全局表 + 3 张按地域合并的表 + 资产清单
 ├── assets/
 │   ├── shaders/                   # 世界与手账着色器
 │   ├── themes/jrpg_theme.tres     # 统一 UI 主题资源（禁止代码内 StyleBoxFlat.new）
@@ -176,6 +177,7 @@ Main (scripts/main.gd)
 
 ### 3.2 `DataManager`（`autoload/data_manager.gd`）
 - 启动 `_ready()` 时执行 `_ensure_input_actions()`（补齐按键映射兜底）与 `reload_all()`（读取 `data/` 下 17 张运行期表）。
+- `DATA_PATHS` 登记全局表，`REGION_DIRS` 登记地域目录。DataManager 读取文件，[RegionTables](../scripts/core/region_tables.gd) 逐片核对并合并房间、交互与对白。分片读入失败时报告路径并中止本次重载，保留原有数据。成功后再用完整房间表构造日程。
 - 原表的字典和数组递归只读。[按 ID 查询](api.md#datamanager)统一用 `_copy_record` 返回深拷贝，记录缺失或类型错误时返回空字典。按房间查询交互物时，列表中的每条记录也是独立副本。
 - 提供带缓存的资源加载器：`load_texture(path)`、`load_sprite_frames(path)`、`get_portrait_texture(portrait_key, mood)`。省略情绪时使用中性头像。简短键缺少对应表情时回退到该角色的头像，未知键使用旁白。显式 `res://` 路径直接加载，路径失效时报错并返回空值。
 

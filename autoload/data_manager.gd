@@ -7,9 +7,6 @@ const DATA_PATHS: Dictionary = {
 	"characters": "res://data/characters.json",
 	"path_actions": "res://data/path_actions.json",
 	"npcs": "res://data/npcs.json",
-	"rooms": "res://data/rooms.json",
-	"interactables": "res://data/interactables.json",
-	"dialogues": "res://data/dialogues.json",
 	"books": "res://data/books.json",
 	"skits": "res://data/skits.json",
 	"codex": "res://data/codex.json",
@@ -18,6 +15,10 @@ const DATA_PATHS: Dictionary = {
 	"enemies": "res://data/enemies.json",
 	"battle_rules": "res://data/battle_rules.json",
 	"encounters": "res://data/encounters.json",
+}
+
+const REGION_DIRS: Dictionary = {
+	"greenfield": "res://data",
 }
 
 var audio: Dictionary = {}
@@ -48,15 +49,18 @@ func _ready() -> void:
 
 
 func reload_all() -> void:
+	var regional: Dictionary = _load_regions()
+	if regional.is_empty():
+		return
+	rooms = regional.rooms
+	interactables = regional.interactables
+	dialogues = regional.dialogues
 	audio = _load_section("audio", "audio")
 	shops = _load_section("shops", "shops")
 	characters = _load_section("characters", "characters")
 	path_actions = _load_section("path_actions", "path_actions")
 	npcs = _load_section("npcs", "npcs")
-	rooms = _load_section("rooms", "rooms")
 	town = TownSchedule.new(_load_section("town_life", "town_life"), rooms, shops)
-	interactables = _load_section("interactables", "interactables")
-	dialogues = _load_section("dialogues", "dialogues")
 	books = _load_section("books", "books")
 	skits = _load_section("skits", "skits")
 	codex_entries = _load_section("codex", "entries")
@@ -67,8 +71,22 @@ func reload_all() -> void:
 	battle_rules = _load_section("battle_rules", "battle_rules")
 
 
-func _load_section(key: String, root_field: String) -> Dictionary:
-	var path: String = String(DATA_PATHS.get(key, ""))
+func _load_regions() -> Dictionary:
+	var regional: RegionTables = RegionTables.new()
+	for region: String in REGION_DIRS:
+		var directory: String = REGION_DIRS[region]
+		for table: String in regional.sections:
+			var path: String = directory.path_join(table + ".json")
+			var document: Dictionary = _read_document(path)
+			var problem: String = regional.add_shard(region, table, document)
+			if not problem.is_empty():
+				push_error("[DataManager] %s: %s" % [path, problem])
+				return {}
+	_freeze_section(regional.sections)
+	return regional.sections
+
+
+func _read_document(path: String) -> Dictionary:
 	if path == "" or not FileAccess.file_exists(path):
 		push_error("[DataManager] Missing data file: %s" % path)
 		return {}
@@ -77,8 +95,13 @@ func _load_section(key: String, root_field: String) -> Dictionary:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		push_error("[DataManager] Failed to parse JSON object: %s" % path)
 		return {}
-	var dict: Dictionary = parsed
-	var section: Variant = dict.get(root_field, {})
+	return parsed
+
+
+func _load_section(key: String, root_field: String) -> Dictionary:
+	var path: String = DATA_PATHS[key]
+	var document: Dictionary = _read_document(path)
+	var section: Variant = document.get(root_field)
 	if typeof(section) != TYPE_DICTIONARY:
 		push_error("[DataManager] Invalid section '%s' in %s" % [root_field, path])
 		return {}

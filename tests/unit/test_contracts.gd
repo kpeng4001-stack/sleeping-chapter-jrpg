@@ -5,6 +5,8 @@ var _assert_true: Callable
 
 func run(check: Callable) -> void:
 	_assert_true = check
+	_test_region_merge()
+	DataManager.reload_all()
 	_test_read_only_tables()
 	_test_record_queries()
 	var icon_path: String = ProjectSettings.get_setting("application/config/icon")
@@ -18,7 +20,34 @@ func run(check: Callable) -> void:
 	_test_exploration_feedback()
 
 
+func _test_region_merge() -> void:
+	var regions: RegionTables = RegionTables.new()
+	var first: Dictionary = {"rooms": {"west": {"id": "west", "region": "plain", "target": "east"}}}
+	var second: Dictionary = {"rooms": {"east": {"id": "east", "region": "ridge"}}}
+	_assert_true.call(regions.add_shard("plain", "rooms", first).is_empty(), "Load initial shard")
+	_assert_true.call(regions.add_shard("ridge", "rooms", second).is_empty(), "Load linked shard")
+	var rooms: Dictionary = regions.sections.rooms
+	_assert_true.call(rooms.keys() == ["west", "east"] and rooms.has(rooms.west.target), "Ordered regions and forward links")
+	var conflict: Dictionary = {"rooms": {"other": {"id": "other", "region": "ridge"}, "west": {"id": "west", "region": "ridge"}}}
+	_assert_true.call("west" in regions.add_shard("ridge", "rooms", conflict), "Report duplicate ID")
+	_assert_true.call(not rooms.has("other") and rooms.west.region == "plain", "Reject whole conflicting shard")
+	for bad: Variant in [null, {}, {"rooms": []}, {"rooms": {}, "unknown": {}}, {"rooms": {"x": {"id": "y"}}}, {"rooms": {"x": {"id": "x", "region": "plain"}}}]:
+		_assert_true.call(not regions.add_shard("ridge", "rooms", bad).is_empty(), "Reject malformed or misplaced room")
+	_assert_true.call(regions.add_shard("ridge", "dialogues", {"dialogues": {}}).is_empty(), "Empty dialogue section")
+
+
 func _test_read_only_tables() -> void:
+	for table: String in ["rooms", "interactables", "dialogues"]:
+		var expected: Dictionary = {}
+		for directory: String in DataManager.REGION_DIRS.values():
+			var path: String = directory.path_join(table + ".json")
+			var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+			for key: String in parsed[table]:
+				_assert_true.call(not expected.has(key), "Unique regional ID " + key)
+				expected[key] = parsed[table][key]
+		var source: Dictionary = DataManager.get(table)
+		_assert_true.call(not source.is_empty() and source == expected and source.keys() == expected.keys(), "Merged table matches all files " + table)
+		_check_read_only(source, table, true)
 	for table: String in DataManager.DATA_PATHS:
 		if table == "town_life":
 			continue

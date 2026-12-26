@@ -4,6 +4,8 @@ from collections import Counter
 from pathlib import Path
 import re
 
+from .tables import REGIONAL, region_dirs
+
 ACTION_FIELDS = {
     "handover": {"id", "requires_flag", "key", "rewards"},
     "add_item": {"id", "qty"}, "add_gold": {"amount"}, "add_map_progress": {"region", "amount"},
@@ -15,16 +17,27 @@ COUNTS = {"inspect_count_eq", "inspect_count_gte", "min_explored_objects"}
 
 def check_registry(root: Path, tables: list[str] | tuple[str, ...]) -> list[str]:
     errors = []
-    expected = {key: f"data/{key}.json" for key in tables}
+    expected = {key: f"data/{key}.json" for key in tables if key not in REGIONAL}
+    regional = [name for name in tables if name in REGIONAL]
+    try:
+        directories = region_dirs(root) if regional else {}
+    except ValueError as exc:
+        return [f"[Tables] {exc}"]
+    shards = {f"{folder}/{name}.json" for folder in directories.values() for name in regional}
     actual = {p.relative_to(root).as_posix() for p in (root / "data").rglob("*.json")}
-    for path in sorted(actual - set(expected.values()) - {"data/asset_manifest.json"}):
+    for path in sorted(actual - set(expected.values()) - shards - {"data/asset_manifest.json"}):
         errors.append(f"[Tables] {path}: not registered for loading or validation")
     source = (root / "autoload/data_manager.gd").read_text(encoding="utf8")
     paths = Counter(re.findall(r'"(\w+)"\s*:\s*"res://(data/[^"]+\.json)"', source))
+    folders = re.findall(r'"(\w+)"\s*:\s*"res://(data(?:/regions/\w+)?)"', source)
+    if folders != list(directories.items()):
+        errors.append(f"[Tables] REGION_DIRS {folders} must match {list(directories.items())}")
+    bindings = Counter(re.findall(r"^\s*(\w+) = regional\.(\w+)$", source, re.M))
     sections = Counter(re.findall(r'_load_section\(\s*"(\w+)"\s*,\s*"(\w+)"\s*\)', source))
     for label, found, wanted in (
         ("DATA_PATHS", paths, Counter(expected.items())),
-        ("_load_section", sections, Counter((k, "entries" if k == "codex" else k) for k in tables)),
+        ("regional", bindings, Counter((k, k) for k in regional)),
+        ("_load_section", sections, Counter((k, "entries" if k == "codex" else k) for k in expected)),
     ):
         for pair in sorted(found.keys() | wanted.keys()):
             if found[pair] != wanted[pair]:

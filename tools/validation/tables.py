@@ -2,6 +2,7 @@
 
 from collections.abc import Iterable
 import json
+import re
 from pathlib import Path
 
 TABLES = (
@@ -9,6 +10,17 @@ TABLES = (
     "rooms", "interactables", "dialogues", "books", "skits", "codex",
     "items", "skills", "enemies", "battle_rules", "encounters",
 )
+REGIONAL = ("rooms", "interactables", "dialogues")
+
+
+def region_dirs(root: Path) -> dict[str, str]:
+    regions = {"greenfield": "data"}
+    for folder in sorted((root / "data/regions").glob("*")):
+        if folder.is_dir():
+            if not re.fullmatch(r"[a-z][a-z0-9_]*", folder.name) or folder.name in regions:
+                raise ValueError(f"Invalid or duplicate region: {folder}")
+            regions[folder.name] = folder.relative_to(root).as_posix()
+    return regions
 
 
 def _unique_fields(pairs: list[tuple[str, object]]) -> dict:
@@ -28,7 +40,25 @@ def read_json(path: Path) -> dict:
 
 
 def load_table(root: Path, name: str) -> dict:
-    return read_json(root / "data" / f"{name}.json")
+    if name not in REGIONAL:
+        return read_json(root / "data" / f"{name}.json")
+    merged = {}
+    origins = {}
+    for region, directory in region_dirs(root).items():
+        path = root / directory / f"{name}.json"
+        document = read_json(path)
+        if not isinstance(document, dict) or document.keys() != {name} or not isinstance(document[name], dict):
+            raise ValueError(f"{path}: expected a single '{name}' object")
+        for key, record in document[name].items():
+            if key in merged:
+                raise ValueError(f"{path}: duplicate {name} ID '{key}' also in {origins[key]}")
+            if not isinstance(record, dict) or record.get("id") != key:
+                raise ValueError(f"{path}: invalid record '{key}'")
+            if name == "rooms" and record.get("region") != region:
+                raise ValueError(f"{path}: room '{key}' must belong to '{region}'")
+            merged[key] = record
+            origins[key] = path
+    return {name: merged}
 
 
 def load_tables(root: Path, names: Iterable[str] = TABLES) -> dict[str, dict]:
