@@ -6,12 +6,14 @@ import re
 import sys
 import tempfile
 import unittest
+import unicodedata
 from unittest.mock import patch
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from art import sync_manifest
+from validation import api, architecture
 
 
 class DocumentationTests(unittest.TestCase):
@@ -66,17 +68,51 @@ class DocumentationTests(unittest.TestCase):
                     self.assertCountEqual(re.findall(r"`(\w+)`", listeners), routes[name]["connect"])
         self.assertCountEqual(listed, signals.keys())
 
+    def test_documented_member_references_exist(self):
+        sources = {**api.MODULES, **architecture.PUBLIC_OWNERS}
+        declared = {owner: {key for _, key in architecture.DECLARATION.findall((ROOT / path).read_text(encoding="utf8"))}
+                    for owner, path in sources.items()}
+        for owner in api.MODULES.keys() - architecture.AUTOLOADS.keys():
+            declared[owner].add("new")
+        reference = re.compile(r"\b(" + "|".join(sources) + r")\.(\w+)\b(?!\*)")
+        for page in [*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md")]:
+            for owner, member in reference.findall(page.read_text(encoding="utf8")):
+                with self.subTest(page=page.relative_to(ROOT), owner=owner, member=member):
+                    self.assertIn(member, declared[owner])
+
+    def test_schema_examples(self):
+        guide = (ROOT / "docs/data_schema.md").read_text(encoding="utf8")
+        examples = [json.loads(block) for block in re.findall(r"```json\n(.*?)\n```", guide, re.S)]
+        props = json.loads((ROOT / "data/interactables.json").read_text(encoding="utf8"))["interactables"]
+        self.assertIn({"town_south_sign": props["town_south_sign"]}, examples)
+
+    def test_literal_project_paths(self):
+        for page in [*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md")]:
+            current = page.read_text(encoding="utf8").partition("## 4. 规划新增数据表")[0]
+            for name in re.findall(r"`((?:tests|tools|scripts|scenes|assets|docs|autoload|data)/[a-z_0-9./-]+\.[a-z]+)`",
+                                   current):
+                with self.subTest(page=page.relative_to(ROOT), path=name):
+                    self.assertTrue((ROOT / name).is_file())
+
     def test_local_links(self):
+        def slug(heading):
+            title = re.sub(r"\[([^]]*)\]\(.*?\)", r"\1", heading).strip().lower()
+            return "".join(c if c != " " else "-" for c in title
+                           if c in " -_" or unicodedata.category(c)[0] in "LN")
+
         for page in [*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md")]:
             for ref in re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf8")):
                 link = urlsplit(ref)
-                if link.scheme in ("http", "https", "mailto") or not link.path:
+                if link.scheme in ("http", "https", "mailto"):
                     continue
                 with self.subTest(page=page.relative_to(ROOT), target=ref):
                     path = Path(unquote(link.path))
                     self.assertFalse(link.scheme or path.is_absolute())
-                    target = (page.parent / path).resolve()
+                    target = (page.parent / path).resolve() if link.path else page.resolve()
                     self.assertTrue(target.is_relative_to(ROOT) and target.exists())
+                    if link.fragment and target.suffix == ".md":
+                        headings = re.findall(r"^#+ (.+)", target.read_text(encoding="utf8"), re.M)
+                        self.assertIn(unquote(link.fragment), {slug(h) for h in headings})
 
     def test_manifest_round_trip(self):
         original = sync_manifest.MANIFEST_PATH.read_bytes()

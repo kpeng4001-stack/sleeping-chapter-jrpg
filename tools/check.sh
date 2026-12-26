@@ -71,7 +71,7 @@ end_stage
 
 start_stage "[3/6] Resources, Git, test registration and gate regressions"
 run_logged "$logs/integrity.log" python3 -B tools/check_integrity.py
-run_logged "$logs/regression.log" python3 -B -m unittest discover -s tools/tests -v
+run_logged "$logs/regression.log" python3 -B tools/run_tests.py
 end_stage
 
 start_stage "[4/6] Godot import and compile"

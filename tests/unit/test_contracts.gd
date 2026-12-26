@@ -6,6 +6,8 @@ var _assert_true: Callable
 func run(check: Callable) -> void:
 	_assert_true = check
 	_test_read_only_tables()
+	_test_record_queries()
+	_test_input_actions()
 	_test_batch_notifications()
 	_test_handover()
 	_test_invalid_inputs()
@@ -18,7 +20,10 @@ func _test_read_only_tables() -> void:
 		if table == "town_life":
 			continue
 		var source: Dictionary = DataManager.get("codex_entries" if table == "codex" else table)
-		_assert_true.call(source.is_read_only() and not source.is_empty(), "Nonempty read-only table " + table)
+		var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DataManager.DATA_PATHS[table]))
+		var expected: Dictionary = parsed["entries" if table == "codex" else table]
+		_assert_true.call(not source.is_empty() and source == expected, "Loaded table matches JSON " + table)
+		_check_read_only(source, table, true)
 	var original: Dictionary = DataManager.characters.raine
 	_assert_true.call(original.stats.is_read_only() and original.skills.is_read_only(), "Nested config must be read-only")
 	var copy: Dictionary = DataManager.get_character("raine")
@@ -28,6 +33,64 @@ func _test_read_only_tables() -> void:
 	var shifts: Array = DataManager.town.periods("npc_postman_joe")
 	shifts[0].stops.clear()
 	_assert_true.call(not DataManager.town.periods("npc_postman_joe")[0].stops.is_empty(), "Schedule queries isolate stops")
+
+
+func _test_record_queries() -> void:
+	var getters: Dictionary = {
+		"characters": DataManager.get_character,
+		"path_actions": DataManager.get_path_action,
+		"rooms": DataManager.get_room,
+		"npcs": DataManager.get_npc,
+		"interactables": DataManager.get_interactable,
+		"shops": DataManager.get_shop,
+		"dialogues": DataManager.get_dialogue,
+		"books": DataManager.get_book,
+		"skits": DataManager.get_skit,
+		"codex_entries": DataManager.get_codex_entry,
+		"items": DataManager.get_item,
+		"skills": DataManager.get_skill,
+		"enemies": DataManager.get_enemy,
+		"encounters": DataManager.get_encounter,
+	}
+	for table: String in getters:
+		var query: Callable = getters[table]
+		var source: Dictionary = DataManager.get(table)
+		var missing: Dictionary = query.call("__unknown__")
+		_assert_true.call(missing.is_empty(), "Missing record should return {} for " + table)
+		for key: String in source:
+			var record: Dictionary = query.call(key)
+			var path: String = table + "." + key
+			_assert_true.call(record == source[key], "Query must match " + path)
+			_check_read_only(record, path, false)
+			record.clear()
+			_assert_true.call(not source[key].is_empty() and query.call(key) == source[key], "Isolated query " + path)
+
+
+func _test_input_actions() -> void:
+	var script: GDScript = preload("res://scripts/core/constants.gd")
+	var constants: Dictionary = script.get_script_constant_map()
+	var actions: Array[String] = []
+	for key: String in constants:
+		if not key.begins_with("ACTION_"):
+			continue
+		var action: String = constants[key]
+		_assert_true.call(not actions.has(action), "Duplicate input action " + action)
+		actions.append(action)
+		_assert_true.call(InputMap.has_action(action) and not InputMap.action_get_events(action).is_empty(), "Missing binding " + action)
+	_assert_true.call(actions.size() == 17, "Expected 17 registered player actions")
+
+
+func _check_read_only(value: Variant, path: String, frozen: bool) -> void:
+	if value is Dictionary:
+		var object: Dictionary = value
+		_assert_true.call(object.is_read_only() == frozen, "Unexpected dictionary mutability " + path)
+		for key: String in object:
+			_check_read_only(object[key], path + "." + key, frozen)
+	elif value is Array:
+		var entries: Array = value
+		_assert_true.call(entries.is_read_only() == frozen, "Unexpected array mutability " + path)
+		for i in range(entries.size()):
+			_check_read_only(entries[i], "%s[%d]" % [path, i], frozen)
 
 
 func _test_batch_notifications() -> void:

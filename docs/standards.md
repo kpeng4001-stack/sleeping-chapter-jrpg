@@ -22,12 +22,12 @@
    - 所有修改必须通过 `godot --headless --import --quit` 且零 `ERROR` / `SCRIPT ERROR` / 警告。
 2. **项目静态校验器（`tools/validate_project.py`）**
    - **零注释校验**：扫描 `autoload/`、`scripts/`、`tests/` 下全部 `.gd` 文件，拒绝包含源码注释。
-   - **依赖与写口**　按[目录表](architecture.md#21-分层依赖规则)检查类名、单例启动顺序、脚本和场景路径、全局输入、直接赋值与常用容器写操作。纯规则不能访问场景、文件或全局随机数。此检查基于源码，无法证明别名、动态拼接路径、反射或信号副作用安全。
+   - **依赖与写口**　按[目录表](architecture.md#21-分层依赖规则)检查类名、单例启动顺序、脚本和场景路径、全局输入、直接赋值与常用容器写操作。纯规则不能访问场景、文件或全局随机数。校验三个单例与 `GameConstants` 的直接成员引用，拦截未声明的名称和部分局部别名写入。跨函数别名、动态拼接路径、反射和信号副作用仍需审查。
    - **数据契约**　校验表名、根键、记录 ID、条件字段、奖励字段与枚举。新 JSON 必须同时进入加载器、校验器和测试。未知条件键会造成误放行，作为错误处理。
    - **跨文件外键引用校验**：验证 `item_id`、`book_id`、`codex_id`、`dialogue_id`、`room`、`sprite_key` 均指向真实存在的目标定义。
    - **场景与脚本一致性校验**：验证所有 `res://` 路径存在、`.tscn` 节点路径与 `@onready $Path` 匹配、`load_steps` 准确、锚点偏移无越界、Autoload 与 `class_name` 无重名。
    - **数据与资源校验**　检查正式数据表和资源清单的重复 JSON 键、所有出生点的房间边界、PNG 与 SVG 的清单覆盖、尺寸和导入参数。
-3. **文件完整性（`tools/check_integrity.py`）**　导入前核对脚本、着色器的 `.uid` 和贴图、音频、字体的 `.import`。缺失、孤立、重复 UID、导入源路径错误或 Git 只跟踪一侧都会失败。全新且两侧均未跟踪的文件对会提示数量，提交时须一并纳入 Git。检查本身不暂存任何文件。
+3. **文件完整性（`tools/check_integrity.py`）**　导入前核对脚本、着色器的 `.uid` 和贴图、音频、字体的 `.import`。缺失、孤立、重复 UID、导入源路径错误都会失败。新资源与元数据须在完整门禁前一并加入 Git，漏掉任一侧均会失败。检查本身不暂存任何文件。
 
 ---
 
@@ -42,9 +42,9 @@
 5. **持久化回归**：`tests/integration/test_saves.gd` 使用独立的 `user://tests_<进程号>_<时间戳>/` 并在结束后清理。各主场景在入树前注入测试目录。覆盖四槽隔离、覆盖与取消、旧版兼容、坏档回退、版本保护、读写失败、落点碰撞。另起 Godot 进程加载 `save_probe.tscn`，从启动菜单验证完整旅程恢复。静态检查同步核对存档示例和各房间默认出生点。
 6. **剧情与装备**　静态检查对照 `flag_registry.md` §2.1 核对读写、演出引用、站位与被动参数。运行期覆盖守车后战败重试、镜头恢复、胜利和交印两次保存、v4 胜利档续接、v5 换装恢复、v6 双饰品与研习树、偏好跨槽保存、重复进图、破盾优先级和护目镜揭露。
 7. **风道与送别**　检查双盘引用、四向枚举、桥面范围、剧情编队与抵达演出。集成测试验证实体碰撞、错误方向、开箱幂等、转向存读、桥后重战、旧档免解谜、关口拦截、通关与中断恢复。
-8. **出生点与碰撞**　`tests/integration/test_world_spawns.gd` 逐房加载真实地图，检查每个出生点能否精确恢复、是否撞墙或与传送门和明雷重叠。
+8. **出生点与碰撞**　`tests/integration/test_world_spawns.gd` 逐房加载真实地图，核对三层图块与图集坐标，检查每个出生点能否精确恢复、是否撞墙或与传送门和明雷重叠。
 9. **商街与居民**　`tests/integration/test_market.gd` 和 `test_town_life.gd` 覆盖室内外切换、交易、休整、居民巡游、昼夜变化、手帕交付及铁灶与账簿的独立选中。静态检查同步核对货架、班次和巡游路线。
-10. **契约与文档**　[运行期契约](../tests/unit/test_contracts.gd)检查配置冻结、批量通知、异常输入、旧档交付及重复发奖保护、见闻与敌人数值、探索度。测试入口加载运行期和测试目录内所有脚本，覆盖未被主场景引用的脚本。[文档回归](../tools/tests/test_documentation.py)核对本地链接、EventBus 信号签名及收发方、绿野房间出口、尺寸和已实装藏书与剧场。
+10. **契约与文档**　[运行期契约](../tests/unit/test_contracts.gd)逐层检查原始配置只读、查询副本可写、未知 ID 返回值、输入动作绑定、批量通知、异常输入、旧档交付及重复发奖保护、见闻与敌人数值、探索度。测试入口加载运行期和测试目录内所有脚本，覆盖未被主场景引用的脚本。[文档回归](../tools/tests/test_documentation.py)核对本地链接与标题锚点、路牌示例、EventBus 信号签名及收发方、绿野房间出口、尺寸和已实装藏书与剧场。
 11. **牧场与角色美术**　[响铃牧场](../tests/integration/test_chimes.gd)覆盖战后回访、挂铃选择与奖励。[角色图集](../tests/unit/test_windbell_art.gd)检查动作轨道、帧数、尺寸与留白。
 12. **界面动画**　`test_market.gd` 检查同帧连续换页、反向翻书、鼠标与键盘交替、换装后立即卸下、研习后立即退点，以及静止或退出时停止动画。`test_commands.gd` 检查蓄力预览、点击区域、目标取消、重复确认和命中时刷新。自动化覆盖时序和状态，视觉效果另看[实机演示](ui/proof/motion.mp4)。
 13. **战斗演出**　[test_battle_motion.gd](../tests/integration/test_battle_motion.gd) 用实际引擎和手动推进的场景时钟检查六人的步法、出手帧、击退、全部现有敌招的预警目标、逐段血盾、破盾声、防御、治疗、侦查、连击停止、群攻并行、掉帧补播与 820 毫秒行动边界。[test_battle.gd](../tests/unit/test_battle.gd) 验证预告不消耗随机数，已行动和破防的敌人不显示预告。录制[守卫战](ui/proof/guardian-intent.mp4)使用 `godot --fixed-fps 60 --write-movie /tmp/guardian.avi res://tests/integration/battle_reel.tscn`。录制[四人试演](ui/proof/roster.mp4)更换输出路径，并在命令末尾追加 `-- --roster`。请指定空闲路径，试演不发奖、不存档。
@@ -62,14 +62,14 @@
 
 日常改对白、调数值、摆地图时，沿用现有表结构和接口即可，无需生成 API 索引。行数和拆分建议只用于评审。需要实机观察时，可从[序章试玩与验收路线](acceptance.md)选取相关场景。
 
-快速检查用 `python3 -B tools/validate_project.py`。只排查门禁时用 `python3 -B -m unittest discover -s tools/tests -v`。两者都不能代替完整验收。API 索引覆盖三个单例、日程、战斗引擎、存档与声音服务的顶层公开声明与构造函数，方法行为和字典字段另由测试与数据契约约束。
+快速检查用 `python3 -B tools/validate_project.py`。只排查门禁时用 `python3 -B tools/run_tests.py`。两者都不能代替完整验收。API 索引覆盖三个单例、日程、战斗引擎、存档与声音服务的顶层公开声明与构造函数，公开字段、参数和返回值需有类型，方法行为和字典字段另由测试与数据契约约束。
 
 从仓库根目录执行 `./tools/check.sh`。脚本依次检查环境、静态数据、文件与测试注册及 Python 回归、Godot 导入、运行期场景、实际执行的测试套件。需要 Bash、Python 3.10+、Git、Godot 4.8.x 和支持 `-k` 的 `timeout`。首次加入资源时先通过 Godot 生成对应元数据。
 
 - 每条受监控命令默认最多运行 180 秒。慢速环境可用 `CHECK_TIMEOUT_SECONDS=300 ./tools/check.sh`。只接受正整数秒，超时后再给进程 5 秒退出。
 - 日志实时输出。失败时显示阶段、退出码和临时日志目录。成功时自动清理日志。即使进程返回 0，Godot 的错误、警告、缺失成功标记、遗漏或重复执行的套件也会导致失败。
-- 新增 `tests/**/test_*.gd` 时，在 `tests/test_runner.gd` 中通过 `await _run_suite(preload("res://tests/…"), [参数])` 注册一次。入口文件本身不计入外部套件，独立辅助场景沿用 `save_probe.gd` 这类命名。
-- Python 用例放入 `tools/tests/test_*.py`。可用 `python3 -B -m unittest discover -s tools/tests -v` 单独排查。门禁故障用例在临时目录内模拟引擎，项目正式运行期测试仍使用真实 Godot。
+- 新增 `tests/**/test_*.gd` 时，在 `tests/test_runner.gd` 中通过 `await _run_suite(preload("res://tests/…"), [参数])` 注册一次。套件必须通过传入的检查回调执行断言。门禁按文件核对完成标记和正断言数。入口文件本身不计入外部套件，独立辅助场景沿用 `save_probe.gd` 这类命名。
+- Python 用例放入 `tools/tests/test_*.py`。使用 `unittest.TestCase` 的 `test_*` 方法。门禁逐项核对声明和执行次数，拒绝空用例、重名覆盖、跳过和预期失败。门禁故障用例在临时目录内模拟引擎，项目正式运行期测试仍使用真实 Godot。
 
 ---
 

@@ -1,0 +1,239 @@
+"""Reject unknown JSON fields before runtime defaults can hide a typo."""
+
+from collections import Counter, defaultdict
+from pathlib import Path
+import re
+
+# Each pair lists required and optional fields. Dynamic maps keep their own key space.
+RECORDS = {
+    "books": ("id title author publisher category pages", ""),
+    "characters": ("id name english_name age title region region_name role weapon_type element path_action_id "
+                   "sprite_frames portrait initial_in_party stats skills bio per_level",
+                   "study_paths study_skill talents trait trait_text"),
+    "codex": ("id title category description roast_note subtitle", ""),
+    "dialogues": ("id lines actions", "staging title"),
+    "encounters": ("id can_escape enemies", "clear_flag story"),
+    "enemies": ("id name level max_hp atk def spd max_shield weaknesses exp_reward gold_reward drops skills",
+                "sprite_path codex_id codex_note"),
+    "interactables": ("id default display_name room path_actions", "sprite_path sprite_variant wind_dial"),
+    "items": ("id name category description roast price initial_qty", "battle_effect passive"),
+    "npcs": ("id name title sprite_frames portrait default_facing interactable_id", ""),
+    "path_actions": ("id name actor_id description fallback_lines", ""),
+    "rooms": ("id name region subtitle tile_size width_tiles height_tiles origin player_spawn spawn_points "
+              "interactables npcs portals ground_grid wall_grid overhead_grid",
+              "tileset legend ambience ambient_color arrival cloud_shadows collision_rects decorations "
+              "encounter_stage_offset encounters guide hints lights resume_encounters wind_puzzle "
+              "backdrop_path backdrop_scale backdrop_offset"),
+    "shops": ("name caption goods resale rest", "host"),
+    "skills": ("id name description element hits power sp_cost target weapon_type",
+               "heal_hp learn_cost learn_level reveal_weakness self_heal"),
+    "skits": ("id title participants lines", ""),
+}
+CONFIGS = {
+    "audio": "levels fade_seconds duck_db victory_duck_db typing_interval clause_pause target_delay bridge_delay "
+             "step_distance tracks ambience sfx zones rooms battle_default encounters story weapons skills",
+    "battle_rules": "attack_factor defense_factor weakness_multiplier break_multiplier defend_multiplier variance "
+                    "critical_chance critical_multiplier tie_jitter bp_initial bp_cap bp_recovery damage_boost "
+                    "heal_boost escape_base escape_speed_factor escape_min escape_max growth defeat",
+    "town_life": "start_minute minutes_per_second wake_times sky indoors residents indoor_tint night_light_gain households",
+}
+PLACEMENTS = {
+    "decorations": ("sprite_path pos layer", "anchor_bottom anchor_pad flip_h keeper rotate_speed solid_rect "
+                    "sway sway_speed sway_strength window_view z_index"),
+    "lights": ("pos color energy scale", "keeper pulse"),
+    "interactables": ("id pos", "anchor_bottom collider_offset collider_size gentle_breathe hotspot_only "
+                       "indicator_offset solid sprite_path trigger_offset trigger_size z_index"),
+    "npcs": ("npc_id pos", "absent_after collider_offset collider_size indicator_offset return_after trigger_offset trigger_size"),
+    "portals": ("id pos size target_room target_spawn", "blocked_dialogue label requires_flag show_label sprite_path"),
+    "encounters": ("id pos size scale", "requires_flag"),
+}
+PREFIX = {"books": "book_", "codex": "codex_", "dialogues": "dlg_", "rooms": "room_", "npcs": "npc_", "skits": "skit_"}
+
+
+class Schema:
+    def __init__(self, root: Path):
+        self.root = root
+        self.errors: list[str] = []
+
+    def fail(self, path: str, reason: str) -> None:
+        self.errors.append(f"[Schema] {path}: {reason}")
+
+    def fields(self, obj: object, path: str, required: str, optional: str = "") -> bool:
+        if not isinstance(obj, dict):
+            self.fail(path, "expected object")
+            return False
+        missing = set(required.split()) - obj.keys()
+        extra = obj.keys() - set(required.split()) - set(optional.split())
+        if missing:
+            self.fail(path, f"missing fields {sorted(missing)}")
+        if extra:
+            self.fail(path, f"unknown fields {sorted(extra)}")
+        return not missing
+
+    def children(self, obj, path, key, spec):
+        array = obj.get(key, [])
+        if not isinstance(array, list):
+            self.fail(f"{path}.{key}", "expected array")
+            return
+        for i, child in enumerate(array):
+            where = f"{path}.{key}[{i}]"
+            if self.fields(child, where, *spec):
+                yield child, where
+
+    def asset(self, value, path, suffixes=(".png", ".svg")):
+        if isinstance(value, str) and value.startswith("res://assets/"):
+            target = self.root / value[6:]
+            if (target.suffix in suffixes and target.is_file() and target.resolve().is_relative_to(self.root / "assets")
+                    and target.relative_to(self.root).as_posix() == value[6:] and ".." not in target.parts):
+                return
+        self.fail(path, f"expected existing res://assets/ file {suffixes}, got {value!r}")
+
+    def lines(self, obj, path, key="lines", choice=False):
+        guaranteed = False
+        alternatives = defaultdict(set)
+        spec = ("text", "speaker portrait mood sfx sfx_at sfx_db bridge_survey" + ("" if choice else " condition"))
+        for line, where in self.children(obj, path, key, spec):
+            for field in ("speaker", "mood", "text"):
+                if field in line and not isinstance(line[field], str):
+                    self.fail(where + "." + field, "expected string")
+            portrait = line.get("portrait", "")
+            if portrait != "":
+                if isinstance(portrait, str) and re.fullmatch(r"[a-z][a-z0-9_]*", portrait):
+                    portrait = f"res://assets/sprites/portraits/{portrait}.png"
+                self.asset(portrait, where + ".portrait")
+            cond = line.get("condition", {})
+            if cond == {}:
+                guaranteed = True
+            elif (isinstance(cond, dict) and isinstance(cond.get("flag"), str)
+                  and cond.keys() <= {"flag", "equals"} and type(cond.get("equals", True)) is bool):
+                alternatives[cond["flag"]].add(cond.get("equals", True))
+        if not choice and not guaranteed and not any(len(values) == 2 for values in alternatives.values()):
+            self.fail(f"{path}.{key}", "dialogue may have no visible lines")
+
+    def tables(self, data: dict) -> dict:
+        tables = {}
+        for missing in sorted((RECORDS.keys() | CONFIGS.keys()) - data.keys()):
+            self.fail(missing, "missing table")
+        for name, document in data.items():
+            section = "entries" if name == "codex" else name
+            if not self.fields(document, name, section):
+                continue
+            table = document[section]
+            if not isinstance(table, dict) or not table:
+                self.fail(name, "expected nonempty object")
+            elif name in CONFIGS:
+                self.fields(table, name, CONFIGS[name])
+            elif name in RECORDS:
+                tables[name] = table
+                for key, obj in table.items():
+                    if not re.fullmatch(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*", key) or not key.startswith(PREFIX.get(name, "")):
+                        self.fail(f"{name}.{key}", "invalid ID or prefix")
+                    self.fields(obj, f"{name}.{key}", *RECORDS[name])
+            else:
+                self.fail(name, "missing schema")
+        return tables
+
+    def records(self, tables: dict) -> None:
+        for name in ("characters", "npcs"):
+            for key, obj in tables[name].items():
+                self.asset(obj["portrait"], f"{name}.{key}.portrait")
+                self.asset(obj["sprite_frames"], f"{name}.{key}.sprite_frames", (".tres",))
+        for key, obj in tables["path_actions"].items():
+            actor = obj["actor_id"]
+            if not isinstance(actor, str) or tables["characters"].get(actor, {}).get("path_action_id") != key:
+                self.fail(f"path_actions.{key}.actor_id", "actor must point back to this action")
+            self.lines(obj, f"path_actions.{key}", "fallback_lines")
+        for name in ("dialogues", "skits"):
+            for key, obj in tables[name].items():
+                self.lines(obj, f"{name}.{key}")
+        for key, obj in tables["characters"].items():
+            action = obj["path_action_id"]
+            if not isinstance(action, str) or tables["path_actions"].get(action, {}).get("actor_id") != key:
+                self.fail(f"characters.{key}.path_action_id", "action must point back to this actor")
+        for key, obj in tables["enemies"].items():
+            if "sprite_path" in obj:
+                self.asset(obj["sprite_path"], f"enemies.{key}.sprite_path")
+            for drop, where in self.children(obj, f"enemies.{key}", "drops", ("id chance", "")):
+                if not isinstance(drop["id"], str):
+                    self.fail(where + ".id", "expected item ID")
+        for key, obj in tables["books"].items():
+            for page, where in self.children(obj, f"books.{key}", "pages", ("body", "footnotes")):
+                notes = page.get("footnotes", [])
+                if not isinstance(notes, list) or not all(isinstance(note, str) for note in notes):
+                    self.fail(where + ".footnotes", "expected array of strings")
+
+    def interactions(self, tables: dict) -> None:
+        for key, obj in tables["interactables"].items():
+            path = f"interactables.{key}"
+            if obj.get("sprite_path", "") != "":
+                self.asset(obj["sprite_path"], path + ".sprite_path")
+            if not obj["default"] and "wind_dial" not in obj:
+                self.fail(path + ".default", "expected a default interaction")
+            for entry, where in self.children(obj, path, "default", ("lines", "actions choices choice_detail condition")):
+                self.lines(entry, where)
+                for choice, branch in self.children(entry, where, "choices", ("label lines", "actions")):
+                    if not isinstance(choice["label"], str) or not choice["label"].strip():
+                        self.fail(branch + ".label", "empty choice")
+                    self.lines(choice, branch, choice=True)
+            if not isinstance(obj["path_actions"], dict):
+                self.fail(path + ".path_actions", "expected object")
+                continue
+            for action, spec in obj["path_actions"].items():
+                where = f"{path}.path_actions.{action}"
+                if self.fields(spec, where, "actor lines", "actions cost_item"):
+                    if spec["actor"] != tables["path_actions"].get(action, {}).get("actor_id"):
+                        self.fail(where + ".actor", "does not match registered actor")
+                    self.lines(spec, where)
+
+    def rooms(self, tables: dict) -> None:
+        placed = Counter()
+        for key, room in tables["rooms"].items():
+            path = f"rooms.{key}"
+            if room["tile_size"] != 32:
+                self.fail(path + ".tile_size", "expected 32")
+            if room.get("backdrop_path"):
+                self.asset(room["backdrop_path"], path + ".backdrop_path")
+            else:
+                self.asset(room.get("tileset"), path + ".tileset", (".tres",))
+                legend = room.get("legend")
+                if not isinstance(legend, dict) or not legend or not room["ground_grid"]:
+                    self.fail(path, "expected legend and ground grid")
+                    continue
+                for symbol, tile in legend.items():
+                    if len(symbol) != 1 or (tile is not None and not (
+                            isinstance(tile, list) and len(tile) == 2 and all(type(n) is int and n >= 0 for n in tile))):
+                        self.fail(path + ".legend", f"invalid symbol or atlas coordinates for {symbol!r}")
+                for grid in ("ground_grid", "wall_grid", "overhead_grid"):
+                    rows = room[grid]
+                    if not isinstance(rows, list) or not all(isinstance(row, str) for row in rows):
+                        self.fail(path + "." + grid, "expected array of strings")
+                    else:
+                        for i, row in enumerate(rows):
+                            unknown = set(row) - legend.keys()
+                            if unknown:
+                                self.fail(f"{path}.{grid}[{i}]", f"unknown symbols {sorted(unknown)}")
+            for name, spec in PLACEMENTS.items():
+                for obj, where in self.children(room, path, name, spec):
+                    if obj.get("sprite_path", "") != "" or name == "decorations":
+                        self.asset(obj["sprite_path"], where + ".sprite_path")
+                    if name not in ("npcs", "interactables"):
+                        continue
+                    item = obj.get("id")
+                    if name == "npcs":
+                        item = tables["npcs"].get(str(obj["npc_id"]), {}).get("interactable_id")
+                    if not isinstance(item, str) or tables["interactables"].get(item, {}).get("room") != key:
+                        self.fail(where, f"unknown or misplaced interactable {item!r}")
+                        continue
+                    placed[item] += 1
+                    if placed[item] > 1:
+                        self.fail(where, f"duplicate placement of {item}")
+
+
+def check(data: dict, root: Path) -> list[str]:
+    schema = Schema(root)
+    tables = schema.tables(data)
+    if not schema.errors:
+        schema.records(tables)
+        schema.interactions(tables)
+        schema.rooms(tables)
+    return schema.errors

@@ -1,6 +1,7 @@
 extends Node
 
 var _save_root: String = "user://tests_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+var _assertions: int = 0
 var _failures: Array[String] = []
 
 
@@ -9,6 +10,7 @@ func _ready() -> void:
 
 
 func _assert_true(cond: bool, msg: String) -> void:
+	_assertions += 1
 	if not cond:
 		_failures.append(msg)
 		push_error("[TEST FAIL] %s" % msg)
@@ -16,7 +18,11 @@ func _assert_true(cond: bool, msg: String) -> void:
 
 func _run_suite(script: GDScript, arguments: Array) -> void:
 	var suite: RefCounted = script.new()
+	var before: int = _assertions
 	await suite.callv("run", arguments)
+	var count: int = _assertions - before
+	print("SUITE ASSERTIONS: %s %d" % [script.resource_path, count])
+	_assert_true(count > 0, "Empty test suite " + script.resource_path)
 	print("SUITE FINISHED: " + script.resource_path)
 
 
@@ -72,6 +78,8 @@ func _test_data_manager_registries() -> void:
 	_assert_true(DataManager.books.size() == 3, "Expected 3 books")
 	_assert_true(DataManager.skits.size() == 4, "Expected 4 skits")
 	_assert_true(DataManager.codex_entries.size() == 17, "Expected 17 codex entries")
+	_assert_true(DataManager.skills.size() == 24, "Expected 24 skills")
+	_assert_true(DataManager.dialogues.size() == 8, "Expected 8 dialogues")
 	_assert_true(DataManager.items.size() == 22, "Expected 10 adventure items and 12 trade goods")
 	_assert_true(DataManager.enemies.size() == 9, "Expected 9 enemies")
 	_assert_true(DataManager.npcs.size() == 24 and DataManager.encounters.size() == 6, "Expected 24 NPCs and 6 encounters")
@@ -192,9 +200,12 @@ func _test_main_scene_integration() -> void:
 		{ "type": GameConstants.EFFECT_UNLOCK_CODEX, "id": "codex_pickle_jar" },
 		{ "type": GameConstants.EFFECT_UNLOCK_SKIT, "id": "skit_shield_egg" },
 	])
-	for tab_i in range(4):
+	for tab_i in range(6):
 		book_ui.open_journal(tab_i)
+		_assert_true(book_ui.is_journal_open() and book_ui._active_tab == tab_i, "Journal tab %d" % tab_i)
+		_assert_true(book_ui.party_panel.visible == (tab_i >= 4), "Party view on journal tab %d" % tab_i)
 	book_ui.close_journal()
+	_assert_true(not book_ui.is_journal_open(), "Journal must close")
 
 	main_node.queue_free()
 	await get_tree().process_frame

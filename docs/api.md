@@ -2,7 +2,15 @@
 
 [调用边界和返回约定](architecture.md#21-分层依赖规则) · [变更流程](standards.md#31-运行与排错)
 
-本页由 `python3 -B tools/validation/api.py --write` 生成。先检查调用方与兼容性，再更新并审查差异。下列公开字段供外部读取，游戏状态通过 GameState 方法修改。
+本页由 `python3 -B tools/validation/api.py --write` 生成。先检查调用方与兼容性，再更新并审查差异。签名覆盖下列模块的顶层公开字段、方法、构造函数和信号。枚举和常量见 [GameConstants](../scripts/core/constants.gd)。
+
+## 调用前检查
+
+- 公开字段供外部读取。按 ID 查询单条配置时，先检查返回的字典是否为空。查询结果可修改，原表只读。
+- 游戏状态通过 GameState 方法修改。预览用 `GameState.get_interactable_summary` 或 `GameState.shop_quote`。`GameState.resolve_path_action` 成功即登记使用并扣除所需物品，对话结束后才结算奖励。
+- `GameState.begin_battle` 可能返回 `null`。只有 `GameState.finish_battle` 返回 `true` 才表示本次结算有效。
+- `SaveSystem.read_slot` 先检查 `status`，`SaveSystem.write_slot` 检查返回的 `Error`。旧档与异常路径见[存档回归](../tests/integration/test_saves.gd)。
+- 业务代码直接引用单例的公开成员。跨层通知使用 [EventBus 信号表](architecture.md#31-eventbusautoloadevent_busgd全量信号清单)。
 
 ## [DataManager](../autoload/data_manager.gd)
 

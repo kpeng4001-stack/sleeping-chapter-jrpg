@@ -77,6 +77,34 @@ class StaticContracts(unittest.TestCase):
             issues = integrity.check_metadata(path, files, files)
             self.assertTrue(any("source_file" in msg for msg in issues))
 
+    def test_scene_and_resource_identifiers(self):
+        with tempfile.TemporaryDirectory() as td, patch.object(validator, "ROOT", Path(td)):
+            root = Path(td)
+            (root / "project.godot").touch()
+            (root / "demo.gd").write_text("load('res://assets/unknown.png')")
+            (root / "demo.tres").write_text('[sub_resource type="Gradient" id="a"]\n' * 2 +
+                                            'texture = SubResource("b")\n')
+            (root / "demo.tscn").write_text('[gd_scene load_steps=2 format=3]\nscript = ExtResource("c")')
+            validator.check_scenes_and_resources()
+            for issue in ("unknown.png", "duplicate SubResource", "missing SubResource", "missing ExtResource", "load_steps"):
+                self.assertIn(issue, str(self.errors))
+
+    def test_manifest_duplicate_paths_and_import_options(self):
+        with tempfile.TemporaryDirectory() as td, patch.object(validator, "ROOT", Path(td)):
+            root = Path(td)
+            (root / "data").mkdir()
+            (root / "assets").mkdir()
+            path = "assets/demo.svg"
+            (root / path).write_text('<svg width="12" height="24" xmlns="http://www.w3.org/2000/svg"/>')
+            (root / (path + ".import")).write_text("compress/mode=01\nmipmaps/generate=false\nmipmaps/generate=true\n")
+            entry = {"path": path, "expected_size": [12, 24], "tier": "procedural",
+                     "category": "props", "region": "greenfield", "protected": False}
+            assets = {"first": entry, "second": entry | {"protected": "false"}, "bad": entry | {"path": "assets/../other"}}
+            (root / "data/asset_manifest.json").write_text(json.dumps({"schema_version": True, "assets": assets}))
+            validator.check_asset_manifest()
+            for issue in ("schema_version", "invalid path", "Duplicate path", "invalid metadata", "mipmaps", "compress/mode"):
+                self.assertIn(issue, str(self.errors))
+
     def test_duplicate_suite_completion(self):
         with tempfile.TemporaryDirectory() as td:
             log = Path(td) / "runtime.log"

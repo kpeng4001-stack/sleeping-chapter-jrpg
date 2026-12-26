@@ -1,7 +1,7 @@
 # 《风信纪行：苍环大陆》JSON 数据契约手册（Data Schema）
 
 > **定位**：AI 批量编写或修改 `data/*.json` 时的严格结构契约。  
-> **自动校验**：表注册、主要字段、枚举与外键由 [tools/validate_project.py](../tools/validate_project.py) 和 [tests/test_runner.gd](../tests/test_runner.gd) 自动检查。新增字段或新表时，须同步更新本文档与校验脚本。
+> **自动校验**：表注册、主要字段、枚举与外键由 [tools/validate_project.py](../tools/validate_project.py) 和 [tests/test_runner.gd](../tests/test_runner.gd) 自动检查。新增字段或新表时，须同步更新本文档、[字段清单](../tools/validation/schema.py)与[反例测试](../tools/tests/test_schema.py)。每个数据文件只允许一个登记的根键。配置表顶层、记录顶层、对白、调查分支与房间放置对象遇到未知字段均报错。
 
 ---
 
@@ -38,7 +38,7 @@
 - `mood`（可选，默认 `"neutral"`），**合法枚举**（定义于 `GameConstants.VALID_MOODS`）：
   `neutral` | `happy` | `sweat` | `surprise` | `angry` | `embarrassed` | `sad` | `serious`
 
-  平静表情直接使用基础头像。其他合法情绪配合简短角色键查找 `assets/sprites/windbell/faces/{portrait}_{mood}.png`，表情缺图时查基础头像，未知简短键回退到旁白。显式 `res://` 路径直接加载，必须指向真实资源。
+  平静表情直接使用基础头像。其他合法情绪配合简短角色键查找 `assets/sprites/windbell/faces/{portrait}_{mood}.png`，表情缺图时查基础头像，未知简短键在运行时回退到旁白。正式数据里的非空头像键必须能找到基础头像。显式 `res://` 路径直接加载，必须指向真实资源。
 
 #### B. 条件对象 `Condition`（用于 `interactables.json` 的 `default[].condition`）
 所有已填键采用 **AND** 逻辑，空对象 `{}` 恒为真。只允许下列键，次数均为非负整数。`equals` 必须搭配 `flag`。普通调查和地图指令的 `lines[].condition` 也可在对话开始时筛选台词，须保证至少有一行可播放。
@@ -100,7 +100,7 @@
   - 可选 `guide` 当前只用于麦穗镇室外，地名、道路与水面字段见第 2.15 节。
   - `portals[]`：`id`, `label`, `pos`, `size`, `sprite_path`（可选 `res://`）, `target_room`（FK→`rooms`）, `target_spawn`（目标房间存在的出生点）。`show_label` 为可选布尔值，开启后显示路标。`requires_flag` 与 `blocked_dialogue` 成对出现，未达成时播放提示。
   - `encounters[]`（可选）：`id` 引用战斗编队，`pos` 为明雷脚点，`size` 为接触区域的正宽高，`scale` 为正数。以首个敌人的精灵作标记，每处明雷使用独立编队 ID。可选 `requires_flag` 同时约束实体生成与战斗准入。
-- **强约束**：`interactables.json` 中定义的每一项都必须在 `rooms.json` 的 `interactables[]` 或 `npcs[]`（通过 `npc.interactable_id`）中被放置，禁止孤儿交互物。
+- **强约束**：`interactables.json` 中定义的每一项都必须在 `rooms.json` 的 `interactables[]` 或 `npcs[]`（通过 `npc.interactable_id`）中被放置，每项只放置一次，且房间须与记录的 `room` 一致。图层使用的字符均须登记在 `legend` 中，非空坐标须对应图集中的真实瓦片。
 
 - 房间 `npcs[]` 可成对指定开关 `absent_after` 与 `return_after`。前者为真且后者为假时不生成该 NPC。
 
@@ -121,7 +121,7 @@
     "id": "town_south_sign",
     "room": "room_wheat_town",
     "display_name": "手艺街路牌",
-    "sprite_path": "res://assets/third_party/cainos/props/cainos_signpost.png",
+    "sprite_path": "res://assets/sprites/market/landscape/signpost.png",
     "default": [
       {
         "condition": {},
@@ -130,7 +130,7 @@
             "speaker": "旁白",
             "portrait": "narrator",
             "mood": "neutral",
-            "text": "西南是铁匠铺和裁缝铺，东南是地图店。路牌背面有人添了一行小字：问路免费，问路的地图要钱。"
+            "text": "西边是铁匠铺和裁缝铺，东边是地图店。穿过彩旗往南走就是南巷。街坊们常在凉亭碰头。"
           }
         ]
       }
@@ -147,7 +147,7 @@
 | `default[].choice_detail` | 可选布尔。为真时要求物件有 `sprite_path`、至少两个选项。使用场景中的静态物件贴图作为选项旁的放大图，避免场景与题面不一致。无主段待执行动作且末选项无对白、无动作时，X 等效于选择该退出项。参考 `ruin_survey_plate`。 |
 | `default[].choices[]` | 每项含 `label`、分支 `lines` 和可选 `actions`。主段末行后选择，分支没有第二轮条件筛选或嵌套选项。参考 `npc_uncle_ba` 和 `npc_tov`。 |
 | `actions[]` | 结束时先登记普通调查或已看剧场，再按主段、所选分支的顺序执行动作。一次性奖励要能在重访时跳过。 |
-| `path_actions.<指令键>` | `actor` 沿用指令表中的角色，另填 `lines`、`actions` 和可选 `cost_item`。成功即扣 1 件并记 `物件ID::指令键`，对白结束才给奖励。缺物、已用或无反应均不扣物。至少保留一行无条件台词，避免扣物后没有对白可结算。 |
+| `path_actions.<指令键>` | `actor` 沿用指令表中的角色，另填 `lines`、`actions` 和可选 `cost_item`。成功即扣 1 件并记 `物件ID::指令键`，对白结束才给奖励。缺物、已用或无反应均不扣物。保留无条件台词，或对同一开关分别提供真、假两种台词且不附加其他条件，避免扣物后没有对白可结算。 |
 
 - `room`（FK→`rooms`），`sprite_path`（NPC 可为空字符串，因外观走 `npcs.json` 的 `sprite_frames`）。
 - 可选 `wind_dial.initial` 为初始朝向，旋转次数沿用 `inspect_counts`，按四取余恢复朝向。风盘直接响应调查键，无需默认对白。

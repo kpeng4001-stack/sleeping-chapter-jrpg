@@ -26,7 +26,6 @@ def project_files(root: Path) -> set[str]:
 
 def check_metadata(root: Path, files: set[str], tracked: set[str]) -> list[str]:
     errors = []
-    pending = 0
     uids = {}
     for name in sorted(files):
         ext = Path(name).suffix.lower()
@@ -44,7 +43,7 @@ def check_metadata(root: Path, files: set[str], tracked: set[str]) -> list[str]:
         if (name in tracked) != (source in tracked):
             errors.append(f"Git tracks only one of {source} and {name}")
         elif name not in tracked:
-            pending += 1
+            errors.append(f"Git must track both {source} and {name}")
         text = (root / name).read_text(encoding="utf-8")
         if ext == ".import":
             if f'source_file="res://{source}"' not in text.splitlines():
@@ -58,8 +57,6 @@ def check_metadata(root: Path, files: set[str], tracked: set[str]) -> list[str]:
             errors.append(f"Duplicate {match[1]} in {name} and {uids[match[1]]}")
         else:
             uids[match[1]] = name
-    if pending:
-        print(f"Git: {pending} new source/metadata pairs not yet tracked. Stage both files together.")
     return errors
 
 
@@ -69,16 +66,21 @@ def check_suites(root: Path, files: set[str], log: Path | None = None) -> list[s
                 and Path(p).match("test_*.gd") and p != runner}
     if not expected:
         return ["No test suites found"]
+    errors = []
     if log is None:
         text = (root / runner).read_text(encoding="utf-8")
-        preloads = re.findall(r"""\bpreload\(\s*["'](res://tests/[^"']+\.gd)["']\s*\)""", text)
+        preloads = re.findall(r"""(?m)^[ \t]*await\s+_run_suite\(\s*preload\(\s*["'](res://tests/[^"']+\.gd)["']\s*\)""", text)
         actual = Counter(path for path in preloads if Path(path).match("test_*.gd"))
         phase = "registered"
     else:
         text = log.read_text(encoding="utf-8", errors="replace")
         actual = Counter(re.findall(r"^SUITE FINISHED: (res://tests/.+\.gd)$", text, re.MULTILINE))
+        counts = Counter(re.findall(r"^SUITE ASSERTIONS: (res://tests/.+\.gd) [1-9]\d*$", text, re.MULTILINE))
+        for name in sorted(expected | counts.keys()):
+            if counts[name] != int(name in expected):
+                errors.append(f"{name}: expected one positive assertion count, got {counts[name]}")
         phase = "finished"
-    errors = [f"{name}: {phase} {actual[name]} times, expected {int(name in expected)}"
+    errors += [f"{name}: {phase} {actual[name]} times, expected {int(name in expected)}"
               for name in sorted(expected | actual.keys()) if actual[name] != int(name in expected)]
     if not errors:
         print(f"Test suites {phase}: {len(expected)}")

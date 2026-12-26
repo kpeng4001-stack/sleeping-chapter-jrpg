@@ -41,17 +41,68 @@ ENTRY_POINTS.update({"scripts/main.gd": "main", "scenes/main.tscn": "main",
                      "tests/test_runner.gd": "tests", "tests/test_runner.tscn": "tests"})
 
 STRING = re.compile(r"""(?s)"{3}.*?"{3}|'''.*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'""")
-MUTATION = re.compile(
-    r"\b(GameState|DataManager)(?:\s*(?:\.\s*\w+|\[(?:[^\[\]\n]|\[[^\]\n]*\])*\]))*\s*"
+WRITE_SUFFIX = (
+    r"(?:\s*(?:\.\s*\w+|\[(?:[^\[\]\n]|\[[^\]\n]*\])*\]))*\s*"
     r"(?:(?:[+*/%&|^\-]|<<|>>|\*\*)?=(?!=)|\.\s*(?:append|append_array|assign|clear|erase|fill|"
     r"insert|merge|pop_at|pop_back|pop_front|push_back|push_front|remove_at|resize|reverse|set|"
-    r"set_indexed|shuffle|sort|sort_custom)\s*\()"
+    r"set_indexed|set_deferred|get_or_add|shuffle|sort|sort_custom)\s*\()"
 )
+MUTATION = re.compile(r"\b(GameState|DataManager)" + WRITE_SUFFIX)
+ALIAS_MUTATION = re.compile(r"(?=\s*[.\[])" + WRITE_SUFFIX)
 PURE_FORBIDDEN = re.compile(
     r"\b(?:Node|Node2D|Control|SceneTree|Input|Time|OS|Engine|ResourceLoader|PackedScene|"
-    r"get_tree|get_node|get_node_or_null|load|randomize|(?<!\.)(?:randf|randf_range|randi|randi_range))\b"
+    r"get_tree|get_node|get_node_or_null|load|randomize|shuffle|pick_random|(?<!\.)(?:randfn|randf|randf_range|randi|randi_range))\b"
 )
 INPUT_HANDLER = re.compile(r"\bfunc\s+_(?:input|unhandled_input|unhandled_key_input|shortcut_input)\s*\(")
+
+
+AUTOLOAD_PATHS = {"/root/" + name for name in AUTOLOADS}
+PUBLIC_OWNERS = {**AUTOLOADS, "GameConstants": "scripts/core/constants.gd"}
+MEMBER = re.compile(r"\b(" + "|".join(PUBLIC_OWNERS) + r")\s*\.\s*(\w+)")
+DECLARATION = re.compile(r"^(?:static\s+)?(func|signal|var|const|enum)\s+(\w+)", re.MULTILINE)
+ALIAS = re.compile(
+    r"^\s*var\s+(\w+)\s*:[^=]*=\s*((?:GameState|DataManager)"
+    r"(?:\s*(?:\.\s*\w+|\[[^\]\n]+\]))*(?:\.get\([^()]*\))?)\s*$"
+)
+
+
+def check_members(clean: dict[str, str]) -> list[str]:
+    errors = []
+    interfaces = {name: {key: kind for kind, key in DECLARATION.findall(clean[path])}
+                  for name, path in PUBLIC_OWNERS.items() if path in clean}
+    for path, code in clean.items():
+        for match in MEMBER.finditer(code):
+            owner, key = match.groups()
+            if owner not in interfaces or (layer(path) == "tests" and owner == "DataManager" and key == "get"):
+                continue
+            kind = interfaces[owner].get(key)
+            if not kind or (kind != "func" and code[match.end():].lstrip(" \t").startswith("(")):
+                number = code.count("\n", 0, match.start()) + 1
+                errors.append(f"[API] {path}:{number}: unknown or non-callable {owner}.{key}, use the declared API")
+    return errors
+
+
+def check_alias_writes(path: str, code: str) -> list[str]:
+    errors = []
+    aliases = {}
+    for number, line in enumerate(code.splitlines(), 1):
+        if line and not line[0].isspace():
+            aliases.clear()
+        declaration = ALIAS.fullmatch(line)
+        if declaration:
+            name, target = declaration.groups()
+            aliases[name] = target
+            continue
+        for name, target in list(aliases.items()):
+            if re.match(rf"\s*(?:var\s+)?{name}\s*(?::[^=]*)?=(?!=)", line):
+                del aliases[name]
+                continue
+            for use in re.finditer(rf"(?<![.\w]){name}\b", line):
+                tail = line[use.end():]
+                if ALIAS_MUTATION.match(tail):
+                    errors.append(f"[State] {path}:{number}: write via {name}, an alias of {target}")
+                    break
+    return errors
 
 
 def layer(path: str) -> str | None:
@@ -78,6 +129,7 @@ def check_sources(files: dict[str, str]) -> list[str]:
                 errors.append(f"[Class] {path}: {name} already owned by {owners[name]}")
             owners[name] = path
 
+    errors.extend(check_members(clean))
     for path, raw in files.items():
         source = layer(path)
         if not source:
@@ -90,12 +142,15 @@ def check_sources(files: dict[str, str]) -> list[str]:
 
         for match in STRING.finditer(raw):
             ref = match[0][1:-1]
+            if ref in AUTOLOAD_PATHS:
+                errors.append(f"[API] {path}: reference the autoload directly instead of {ref}")
             if ref.endswith((".gd", ".tscn")) and ref.startswith(("res://", "./", "../")):
                 target = ref[6:] if ref.startswith("res://") else posixpath.join(posixpath.dirname(path), ref)
                 dependency(posixpath.normpath(target), raw.count("\n", 0, match.start()) + 1)
         if path not in clean:
             continue
         code = clean[path]
+        errors.extend(check_alias_writes(path, code))
         for match in MUTATION.finditer(code):
             if path != AUTOLOADS[match[1]]:
                 number = code.count("\n", 0, match.start()) + 1

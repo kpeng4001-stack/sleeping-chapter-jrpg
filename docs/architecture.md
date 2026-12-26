@@ -48,6 +48,7 @@ game1/
     ├── check.sh                   # 一键门禁（静态校验 + Godot Import + 自动化测试）
     ├── validate_project.py        # 零注释、零硬编码、JSON Schema/外键、场景路径静态检查
     ├── validation/                # 层间依赖、API 索引和数据契约
+    ├── run_tests.py               # 逐项核对 Python 用例声明和执行结果
     ├── tests/                     # 静态检查与门禁的 Python 回归
     └── art/                       # 素材导入与清单维护
 ```
@@ -74,7 +75,8 @@ game1/
 
 **接口调用约定**
 
-- 查询优先用 `DataManager.get_*`。表内字典、数组在加载后递归只读，查不到记录通常返回空字典。查询返回的数据副本可在本地修改，缓存的纹理和动画资源由调用方只读使用。
+- 业务代码直接引用单例上声明的成员。禁止用字符串调用单例方法、按根节点路径取单例，或通过局部别名修改共享容器。
+- 查询优先用 `DataManager.get_*`。表内字典、数组在加载后递归只读，按 ID 查单条记录时，未知 ID 返回空字典。查询返回的数据副本可在本地修改，缓存的纹理和动画资源由调用方只读使用。
 - 区分预览与提交。`shop_quote` 只报价，`trade` 再校验并提交，失败返回 `false`。`resolve_path_action` 是执行入口，成功时已扣消耗品并登记使用，对话结束才结算奖励。预览用 `get_interactable_summary`。
 - 普通交付用[`has_item` 条件和 `handover` 动作](data_schema.md)。可交付时重新显示交互提示。`GameState` 在对话结束时复核前置、未完成和物品数量，扣物、登记与奖励共用一次批量通知。背包、开关和调查次数沿用 v5 字段，旧档无需迁移。
 - `begin_battle` 拒绝请求时返回 `null`。结算仅接受当前已结束的实例，`finish_battle` 返回 `false` 时不得发奖。存档由 Main 协调，`write_slot` 返回 `Error`，读档先检查 `status`。

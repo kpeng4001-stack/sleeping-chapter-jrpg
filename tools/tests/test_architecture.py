@@ -47,6 +47,7 @@ EventBus.state_changed.emit()
 
     def test_reject_direct_state_and_data_writes(self):
         for statement in (
+            'GameState.set_deferred("gold", 1)', 'GameState.flags.get_or_add("key", true)',
             "GameState.gold += 1", 'GameState.flags["entry"] = true', "GameState.vitals.raine.hp -= 4",
             "GameState.party_ids.push_front(id)", 'DataManager.items["apple"].price = 1',
             "DataManager.battle_rules.damage_boost.clear()", 'DataManager["shops"].erase(id)',
@@ -69,9 +70,48 @@ EventBus.state_changed.emit()
             ("scripts/ui/shop.gd", "FileAccess.open(path, FileAccess.WRITE)", "IO"),
             ("scripts/battle/logic/damage.gd", "return randf()", "Pure"),
             ("scripts/core/helper.gd", "extends Node", "Pure"),
+            ("scripts/core/helper.gd", "return pool.pick_random()", "Pure"),
+            ("scripts/core/helper.gd", "return randfn()", "Pure"),
         ):
             with self.subTest(path=path):
                 self.assertIn(f"[{code}]", str(self.check_source(path, statement)))
+
+    def test_autoload_calls_and_constants_match_declarations(self):
+        sources = {
+            "autoload/game_state.gd": "var gold: int\nfunc trade(amount: int) -> bool:",
+            "autoload/event_bus.gd": "signal updated()",
+            "scripts/core/constants.gd": "class_name GameConstants\nconst HERO := 0",
+        }
+
+        def issues(body):
+            return architecture.check_sources({**sources, "scripts/ui/menu.gd": body})
+
+        self.assertEqual(issues('GameState.trade(GameConstants.HERO)\nEventBus.updated.emit()\n'
+                                'var label: String = "GameState.fly()"'), [])
+        for statement in ("GameState.trdae(1)", "GameState.gold()", "GameConstants.HERRO",
+                          "EventBus.update.emit()", 'GameState.call("trade", 1)', 'get_node("/root/GameState")'):
+            with self.subTest(statement=statement):
+                self.assertIn("[API]", str(issues(statement)))
+
+    def test_mutable_aliases_and_independent_copies(self):
+        for source, write in (("GameState.flags", 'alias.erase("flag_done")'),
+                              ("GameState.vitals[hero]", "alias.hp += 1"),
+                              ("GameState.vitals.get(id, {})", 'alias["hp"] = 1'),
+                              ("DataManager.audio.rooms", "alias.clear()")):
+            with self.subTest(source=source):
+                body = f"func edit() -> void:\n\tvar alias: Dictionary = {source}\n\t{write}"
+                self.assertIn("[State]", str(self.check_source("scripts/ui/menu.gd", body)))
+                self.assertEqual(self.check_source("scripts/ui/menu.gd", body.replace(source, source + ".duplicate(true)")), [])
+        self.assertEqual(self.check_source("scripts/ui/menu.gd", "func read() -> void:\n\tvar d: Dictionary = GameState.flags\n"
+                                          "\td = {}\n\td.clear()"), [])
+
+    def test_untyped_or_duplicate_api_cannot_be_published(self):
+        for code in ("func trade(amount) -> bool:", "signal changed(value)", "var gold = 10",
+                     "func trade(amount: int):", "signal changed()\nsignal changed()"):
+            with self.subTest(code=code), self.assertRaises(ValueError):
+                api.signatures(code)
+        typed = 'func query(keys: Array[String], fallback: String = "a,b") -> Dictionary'
+        self.assertEqual(api.signatures(typed + ":"), [typed])
 
     def test_api_drift(self):
         code = "func _internal() -> void:\nfunc trade(qty: int = 1) -> bool:\nsignal sold(qty: int)"

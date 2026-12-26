@@ -1,0 +1,89 @@
+"""Mutate copies of the shipped content to verify errors identify the offending record."""
+
+import json
+from pathlib import Path
+import re
+import sys
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import validate_project as validator
+from validation import schema
+
+
+class SchemaTests(unittest.TestCase):
+    def setUp(self):
+        self.data = {path.stem: json.loads(path.read_text(encoding="utf8"))
+                     for path in (ROOT / "data").glob("*.json") if path.stem != "asset_manifest"}
+        self.jar = self.data["interactables"]["interactables"]["pickle_jar_01"]
+        self.house = self.data["rooms"]["rooms"]["room_raine_house"]
+
+    def assert_rejected(self, *messages):
+        errors = schema.check(self.data, ROOT)
+        for message in messages:
+            self.assertTrue(any(message in e for e in errors), (message, errors[:5]))
+
+    def test_all_table_shapes(self):
+        self.assertEqual(self.data.keys(), schema.CONFIGS.keys() | schema.RECORDS.keys())
+        self.assertEqual(schema.check(self.data, ROOT), [])
+        for name, document in self.data.items():
+            table = next(iter(document.values()))
+            record = table if name in schema.CONFIGS else next(iter(table.values()))
+            with self.subTest(table=name), patch.dict(record, {"invented_field": True}):
+                self.assert_rejected(f"[Schema] {name}", "invented_field")
+
+    def test_root_keys_and_prefixes(self):
+        self.data["codex"]["codex"] = {}
+        self.data["skits"]["skits"]["invented"] = {}
+        self.assert_rejected("unknown fields ['codex']", "skits.invented: invalid ID")
+
+    def test_dialogue_exhaustiveness(self):
+        lines = self.jar["path_actions"]["inspect"]["lines"]
+        flag = {"flag": "flag_seen"}
+        lines[:] = [{"text": "A", "condition": flag}, {"text": "B", "condition": flag | {"equals": False}}]
+        self.assertEqual(schema.check(self.data, ROOT), [])
+        lines[1]["condition"]["has_item"] = "roast_skewer"
+        self.assert_rejected("pickle_jar_01.path_actions.inspect.lines: dialogue may have no visible lines")
+        lines.clear()
+        self.assert_rejected("inspect.lines: dialogue may have no visible lines")
+
+    def test_nested_typos_and_actor(self):
+        entry = self.jar["default"][0]
+        entry["conditon"] = {}
+        entry["choices"] = [{"label": "A", "lines": [{"text": "B", "condition": {}}], "actons": []}]
+        self.jar["path_actions"]["inspect"]["actor"] = "hilda"
+        self.assert_rejected("conditon", "actons", "choices[0].lines[0]: unknown fields", ".inspect.actor")
+
+    def test_invalid_asset_keys_and_paths(self):
+        self.jar["default"][0]["lines"][0]["portrait"] = "imaginary_narrator"
+        self.jar["sprite_path"] = "/tmp/pixel.png"
+        self.house["tileset"] = "res://assets/../assets/tilesets/wheat_town.tres"
+        self.assert_rejected(".portrait:", "pickle_jar_01.sprite_path", "room_raine_house.tileset")
+
+    def test_tile_metadata(self):
+        self.house["tile_size"] = 16
+        self.house["legend"]["w"] = [True, 0]
+        self.house["ground_grid"][0] = "?" + self.house["ground_grid"][0][1:]
+        self.assert_rejected(".tile_size", ".legend", "ground_grid[0]: unknown symbols")
+
+    def test_duplicate_and_foreign_placement(self):
+        objects = self.house["interactables"]
+        objects.append(objects[0])
+        foreign = self.data["rooms"]["rooms"]["room_wheat_town"]["npcs"][0]
+        self.house["npcs"].append(foreign)
+        self.assert_rejected("duplicate placement", "misplaced interactable")
+
+    def test_runtime_enums_and_effect_dispatch(self):
+        constants = (ROOT / "scripts/core/constants.gd").read_text(encoding="utf8")
+        for prefix, array, expected in (("MOOD", "VALID_MOODS", validator.VALID_MOODS),
+                                        ("EFFECT", "VALID_EFFECT_TYPES", validator.VALID_ACTIONS)):
+            declarations = dict(re.findall(rf'^const ({prefix}_\w+) := "(\w+)"', constants, re.M))
+            body = re.search(rf"^const {array}: Array\[String\] = \[(.*?)\]", constants, re.M | re.S)
+            self.assertIsNotNone(body)
+            self.assertCountEqual(re.findall(r"\w+", body[1]), declarations.keys())
+            self.assertCountEqual(declarations.values(), expected)
+        state = (ROOT / "autoload/game_state.gd").read_text(encoding="utf8")
+        self.assertCountEqual(re.findall(r"^\s*GameConstants\.(EFFECT_\w+):", state, re.M),
+                              re.findall(r"^const (EFFECT_\w+) :=", constants, re.M))

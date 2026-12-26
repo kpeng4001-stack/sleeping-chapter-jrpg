@@ -10,11 +10,11 @@ import sys
 if __package__:
     from .art.image_size import image_size
     from .check_integrity import project_files
-    from .validation import api, architecture, audio, contracts, growth
+    from .validation import api, architecture, audio, contracts, growth, schema
 else:
     from art.image_size import image_size
     from check_integrity import project_files
-    from validation import api, architecture, audio, contracts, growth
+    from validation import api, architecture, audio, contracts, growth, schema
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ERRORS: list[str] = []
@@ -731,6 +731,9 @@ def check_json_data() -> None:
                 ERRORS.append(f"[Data] {name}.{key}: record id must match key")
     if len(ERRORS) > previous_errors:
         return
+    ERRORS.extend(schema.check(data, ROOT))
+    if len(ERRORS) > previous_errors:
+        return
     ERRORS.extend(contracts.check_interactions(data))
     check_battle_data(data)
     if len(ERRORS) > previous_errors:
@@ -976,29 +979,30 @@ def check_scenes_and_resources() -> None:
         if ".godot" in p.parts:
             continue
         txt = p.read_text(encoding="utf-8")
-        for m in re.finditer(r'"\*?res://([^"]+)"', txt):
+        for m in re.finditer(r"""["']\*?res://([^"'\n]+)["']""", txt):
             rel = m.group(1)
             if "%" in rel:
                 continue
-            if not (ROOT / rel).exists():
+            if ".." in pathlib.Path(rel).parts or not (ROOT / rel).resolve().is_relative_to(ROOT):
+                ERRORS.append(f"[ResPath] Invalid 'res://{rel}' referenced in {p.relative_to(ROOT)}")
+            elif not (ROOT / rel).exists():
                 ERRORS.append(f"[ResPath] Missing 'res://{rel}' referenced in {p.relative_to(ROOT)}")
 
-    for tscn in sorted(ROOT.rglob("*.tscn")):
-        if ".godot" in tscn.parts:
+        if p.suffix not in (".tscn", ".tres"):
             continue
-        txt = tscn.read_text(encoding="utf-8")
-        m = re.search(r"\[gd_scene load_steps=(\d+) format=3\]", txt)
-        ext_ids = re.findall(r'\[ext_resource [^\]]*id="([^"]+)"\]', txt)
-        sub_ids = re.findall(r'\[sub_resource [^\]]*id="([^"]+)"\]', txt)
-        expected = len(ext_ids) + len(sub_ids) + 1
+        for kind in ("Ext", "Sub"):
+            ids = re.findall(rf'^\[{kind.lower()}_resource [^\]\n]*\bid="([^"]+)"', txt, re.M)
+            if len(ids) != len(set(ids)):
+                ERRORS.append(f"[Scene] {p.relative_to(ROOT)} duplicate {kind}Resource ID")
+            for ref in set(re.findall(rf'{kind}Resource\("([^"]+)"\)', txt)) - set(ids):
+                ERRORS.append(f"[Scene] {p.relative_to(ROOT)} missing {kind}Resource '{ref}'")
+        if p.suffix != ".tscn":
+            continue
+        tscn = p
+        m = re.search(r"^\[gd_scene [^\]\n]*\bload_steps=(\d+)", txt)
+        expected = len(re.findall(r"^\[(?:ext|sub)_resource ", txt, re.M)) + 1
         if m and int(m.group(1)) != expected:
             ERRORS.append(f"[Scene] {tscn.relative_to(ROOT)} load_steps={m.group(1)} != {expected}")
-        for ref in re.findall(r'ExtResource\("([^"]+)"\)', txt):
-            if ref not in ext_ids:
-                ERRORS.append(f"[Scene] {tscn.relative_to(ROOT)} missing ExtResource '{ref}'")
-        for ref in re.findall(r'SubResource\("([^"]+)"\)', txt):
-            if ref not in sub_ids:
-                ERRORS.append(f"[Scene] {tscn.relative_to(ROOT)} missing SubResource '{ref}'")
 
         nodes: set[str] = set()
         root_script = None
@@ -1026,7 +1030,7 @@ def check_scenes_and_resources() -> None:
 
         if root_script and root_script.startswith("res://"):
             gd_path = ROOT / root_script.replace("res://", "")
-            if gd_path.exists():
+            if gd_path.is_file() and gd_path.resolve().is_relative_to(ROOT):
                 gd_txt = gd_path.read_text(encoding="utf-8")
                 for pm in re.finditer(r"\$([A-Za-z0-9_/]+)", gd_txt):
                     np = pm.group(1)
@@ -1036,6 +1040,9 @@ def check_scenes_and_resources() -> None:
     proj_txt = (ROOT / "project.godot").read_text(encoding="utf-8")
     for am in re.finditer(r'^([A-Za-z0-9_]+)="\*res://([^"]+)"', proj_txt, re.M):
         sname, spath = am.group(1), am.group(2)
+        if not (ROOT / spath).is_file() or not (ROOT / spath).resolve().is_relative_to(ROOT):
+            ERRORS.append(f"[Autoload] Missing or invalid path {spath}")
+            continue
         stxt = (ROOT / spath).read_text(encoding="utf-8")
         if re.search(rf"^\s*class_name\s+{sname}\b", stxt, re.M):
             ERRORS.append(f"[Autoload] Singleton '{sname}' shadowed by class_name in {spath}")
@@ -1059,21 +1066,38 @@ def check_asset_manifest() -> None:
         ERRORS.append(f"[AssetManifest] Invalid JSON: {exc}")
         return
 
-    assets = doc.get("assets", {})
+    if not isinstance(doc, dict) or not isinstance(doc.get("assets"), dict):
+        ERRORS.append("[AssetManifest] Expected an assets object")
+        return
+    if set(doc) != {"schema_version", "assets"} or type(doc.get("schema_version")) is not int or doc["schema_version"] != 1:
+        ERRORS.append("[AssetManifest] Expected schema_version 1 and assets only")
+    assets = doc["assets"]
     valid_tiers = {"procedural", "ai_processed", "final"}
     registered_paths: set[str] = set()
 
     for key, entry in assets.items():
-        rel = str(entry.get("path", "")).replace("\\", "/")
-        tier = str(entry.get("tier", ""))
-        if not rel:
-            ERRORS.append(f"[AssetManifest] Entry '{key}' missing path")
+        if not isinstance(entry, dict):
+            ERRORS.append(f"[AssetManifest] Entry '{key}' must be an object")
             continue
+        required = {"path", "tier", "category", "region", "protected"}
+        if (not required <= entry.keys() or entry.keys() - required - {"expected_size"}
+                or type(entry.get("protected")) is not bool
+                or any(not isinstance(entry.get(k), str) or not entry[k].strip() for k in ("category", "region"))):
+            ERRORS.append(f"[AssetManifest] Entry '{key}' invalid metadata")
+        rel = entry.get("path")
+        tier = entry.get("tier")
+        if (not isinstance(rel, str) or not rel.startswith("assets/") or "\\" in rel
+                or pathlib.Path(rel).as_posix() != rel or ".." in pathlib.Path(rel).parts
+                or not (ROOT / rel).resolve().is_relative_to(ROOT / "assets")):
+            ERRORS.append(f"[AssetManifest] Entry '{key}' invalid path {rel!r}")
+            continue
+        if rel in registered_paths:
+            ERRORS.append(f"[AssetManifest] Duplicate path '{rel}' at '{key}'")
         registered_paths.add(rel)
-        if tier not in valid_tiers:
+        if not isinstance(tier, str) or tier not in valid_tiers:
             ERRORS.append(f"[AssetManifest] Entry '{key}' invalid tier '{tier}'")
         target = ROOT / rel
-        if not target.exists():
+        if not target.is_file():
             ERRORS.append(f"[AssetManifest] Entry '{key}' missing file '{rel}'")
             continue
         if target.suffix.lower() in (".png", ".svg"):
@@ -1097,9 +1121,9 @@ def check_asset_manifest() -> None:
         if imp.with_suffix("").suffix.lower() not in (".png", ".svg"):
             continue
         txt = imp.read_text(encoding="utf-8")
-        if "mipmaps/generate=true" in txt:
-            ERRORS.append(f"[Import] {imp.relative_to(ROOT)} has mipmaps enabled (must be false for pixel art)")
-        if "compress/mode=0" not in txt:
+        if re.findall(r"^mipmaps/generate=(.*)$", txt, re.M) != ["false"]:
+            ERRORS.append(f"[Import] {imp.relative_to(ROOT)} must set mipmaps/generate=false exactly once")
+        if re.findall(r"^compress/mode=(.*)$", txt, re.M) != ["0"]:
             ERRORS.append(f"[Import] {imp.relative_to(ROOT)} must use Lossless compress/mode=0")
 
 

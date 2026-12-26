@@ -20,16 +20,16 @@ class GateTests(unittest.TestCase):
         self.root = root = Path(tmp.name)
         (root / "tools/tests").mkdir(parents=True)
         (root / "tests").mkdir()
-        for name in ("check.sh", "check_integrity.py"):
+        for name in ("check.sh", "check_integrity.py", "run_tests.py"):
             shutil.copy2(TOOLS / name, root / "tools" / name)
         (root / "tools/validate_project.py").write_text('print("Static fixture")\n')
         (root / "tools/tests/test_fixture.py").write_text(
-            "import unittest\nclass Fixture(unittest.TestCase):\n    def test_ok(self): pass\n")
-        (root / "tests/test_runner.gd").write_text('preload("res://tests/test_sample.gd")\n')
+            "import unittest\nclass Fixture(unittest.TestCase):\n    def test_ok(self): self.assertEqual(1 + 1, 2)\n")
+        (root / "tests/test_runner.gd").write_text('await _run_suite(preload("res://tests/test_sample.gd"), [_assert_true])\n')
         (root / "tests/test_runner.gd.uid").write_text("uid://runner\n")
         (root / "tests/test_sample.gd").touch()
         (root / "tests/test_sample.gd.uid").write_text("uid://sample\n")
-        (root / "git").write_text("#!/bin/sh\nexit 0\n")
+        (root / "git").write_text("#!/bin/sh\nprintf '%s\\0' tests/*.gd tests/*.gd.uid\n")
         (root / "godot").write_text("""#!/bin/bash
 if [[ $1 == --version ]]; then
   echo "${VERSION_FIXTURE:-4.8.stable.official}"
@@ -45,9 +45,11 @@ else
     crash) exit 23 ;;
     timeout) sleep 20 ;;
     script) echo 'SCRIPT ERROR: sample' >&2 ;;
+    empty) ASSERTIONS=0 ;;
     no_marker) exit 0 ;;
     skip) echo 'ALL RUNTIME TESTS PASSED!'; exit 0 ;;
   esac
+  echo "SUITE ASSERTIONS: res://tests/test_sample.gd ${ASSERTIONS:-1}"
   echo 'SUITE FINISHED: res://tests/test_sample.gd'
   echo 'ALL RUNTIME TESTS PASSED!'
 fi
@@ -70,6 +72,37 @@ fi
 
     def test_success(self):
         self.run_gate("ok", 0, "4.8.1.stable.official")
+
+    def test_python_discovery_empty(self):
+        (self.root / "tools/tests/test_fixture.py").unlink()
+        self.assertIn("No Python tests", self.run_gate("ok", 1))
+
+    def test_python_method_overwritten(self):
+        with (self.root / "tools/tests/test_fixture.py").open("a") as fixture:
+            fixture.write("    def test_ok(self): self.assertEqual(1 + 1, 2)\n")
+        self.assertIn("declared 2, executed 1", self.run_gate("ok", 1))
+
+    def test_python_placeholder(self):
+        with (self.root / "tools/tests/test_fixture.py").open("a") as fixture:
+            fixture.write("    def test_todo(self): pass\n")
+        self.assertIn("empty test method", self.run_gate("ok", 1))
+
+    def test_expected_failure(self):
+        with (self.root / "tools/tests/test_fixture.py").open("a") as fixture:
+            fixture.write("    @unittest.expectedFailure\n    def test_future(self): self.fail('later')\n")
+        self.assertIn("expected failures are forbidden", self.run_gate("ok", 1))
+
+    def test_python_skip(self):
+        with (self.root / "tools/tests/test_fixture.py").open("a") as fixture:
+            fixture.write("    def test_skip(self): self.skipTest('later')\n")
+        self.assertIn("Skipped tests", self.run_gate("ok", 1))
+
+    def test_no_assertions(self):
+        self.assertIn("positive assertion count", self.run_gate("empty", 1))
+
+    def test_preload_is_not_registration(self):
+        (self.root / "tests/test_runner.gd").write_text('const Demo = preload("res://tests/test_sample.gd")')
+        self.assertIn("registered 0 times", self.run_gate("ok", 1))
 
     def test_wrong_engine(self):
         self.assertIn("Expected Godot", self.run_gate("ok", 1, "4.80.stable"))
@@ -106,6 +139,7 @@ fi
         self.assertTrue(check(self.root, {source}, set()))
         self.assertTrue(check(self.root, {sidecar}, set()))
         self.assertTrue(check(self.root, {source, sidecar}, {source}))
+        self.assertTrue(check(self.root, {source, sidecar}, set()))
         (self.root / "tests/test_runner.gd.uid").write_text("uid://sample")
         files = integrity.project_files(self.root)
         self.assertTrue(any("Duplicate" in e for e in check(self.root, files, files)))
