@@ -55,6 +55,8 @@
 | `flag_joe_letter_01_done` | `side_quest` | `interactables.json::npc_mayor_barton` (交信分支) | `npc_postman_joe`、`npc_mayor_barton` 后续对话及 `inn_display` 夹页、全员技艺点 +1 | 完成书迷来信（+35 G、暴躁稻草人见闻），回看账簿不再发奖 |
 | `flag_returned_roland_kerchief` | `side_quest` | `npc_roland` 归还选项结尾的 `handover` | 罗兰回访及交付去重 | 交印后归还金线手帕，获得两串赤铜烤肉、40 G 和 30 EXP |
 
+主线手记用上表从苏醒至关口完成的八个必经开关读出进度，具体顺序见[旅程表](../data/journey.json)。苏醒视为已走完或跳过序幕。没有单独的剧情物件领取开关。
+
 ### 2.2 M4 支线记录
 
 手帕在 `town_haystack` 第二次普通调查时获得，是否持有查背包。修灶回忆可重复查看，沿用 `inn_stove_01` 调查次数，不另设开关。

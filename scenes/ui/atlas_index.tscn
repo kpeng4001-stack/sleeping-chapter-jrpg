@@ -60,8 +60,8 @@ mouse_filter = 2
 offset_left = 56.0
 offset_top = 188.0
 offset_right = 330.0
-offset_bottom = 560.0
-theme_override_constants/separation = 6
+offset_bottom = 587.0
+theme_override_constants/separation = 0
 
 [node name="Page4" type="Button" parent="Contents"]
 custom_minimum_size = Vector2(0, 57)
@@ -104,6 +104,13 @@ layout_mode = 2
 focus_mode = 0
 text = "营火剧场"
 metadata/page = 3
+
+[node name="Page6" type="Button" parent="Contents"]
+custom_minimum_size = Vector2(0, 57)
+layout_mode = 2
+focus_mode = 0
+text = "主线手记"
+metadata/page = 6
 
 [node name="Marker" type="TextureRect" parent="."]
 offset_left = 18.0

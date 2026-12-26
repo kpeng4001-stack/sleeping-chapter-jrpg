@@ -30,7 +30,7 @@ RECORDS = {
     "skits": ("id title participants lines", ""),
 }
 CONFIGS = {
-    "journey": "prelude inscription address register",
+    "journey": "prelude inscription address register route milestones",
     "audio": "levels fade_seconds duck_db victory_duck_db typing_interval clause_pause target_delay bridge_delay "
              "step_distance tracks ambience sfx zones rooms battle_default encounters story weapons skills",
     "battle_rules": "attack_factor defense_factor weakness_multiplier break_multiplier defend_multiplier variance "
@@ -146,7 +146,37 @@ class Schema:
                 self.fail(name, "missing schema")
         return tables
 
+    def milestones(self, config: dict) -> None:
+        marks, route = config["milestones"], config["route"]
+        if (not isinstance(route, list) or len(route) != 8 or not all(isinstance(k, str)
+                and re.fullmatch("[a-z][a-z0-9_]*", k) for k in route) or len(set(route)) != len(route)
+                or not isinstance(marks, dict) or len(marks) < 2 or list(marks) != route[:len(marks)]):
+            self.fail("journey.route", "expected eight distinct milestones and a contiguous playable prefix")
+            return
+        flags, ids = set(), set()
+        for key, mark in marks.items():
+            path = "journey.milestones." + key
+            if not self.fields(mark, path, "title start steps"):
+                continue
+            if not all(isinstance(mark[k], str) and mark[k].strip() for k in ("title", "start")) or not mark["steps"]:
+                self.fail(path, "empty title, objective or steps")
+            for step, where in self.children(mark, path, "steps", ("flag goal papers", "")):
+                if (not isinstance(step["flag"], str) or step["flag"] in flags or not isinstance(step["goal"], str)
+                        or not 1 <= len(step["goal"].strip()) <= 31):
+                    self.fail(where, "invalid goal or repeated flag")
+                else:
+                    flags.add(step["flag"])
+                for paper, loc in self.children(step, where, "papers", ("id title note waiting", "")):
+                    if (not all(isinstance(v, str) and v.strip() for v in paper.values())
+                            or not re.fullmatch("[a-z][a-z0-9_]*", paper["id"]) or paper["id"] in ids | {"goal"}):
+                        self.fail(loc, "invalid or duplicate story object")
+                    else:
+                        ids.add(paper["id"])
+            if isinstance(mark["steps"], list) and mark["steps"] and not self.errors and not mark["steps"][-1]["papers"]:
+                self.fail(path, "final step needs a keepsake")
+
     def journey(self, config: dict) -> None:
+        self.milestones(config)
         book = config["register"]
         if self.fields(book, "journey.register", "home inn town place band year report names columns retry prompts"):
             for name, value in book.items():

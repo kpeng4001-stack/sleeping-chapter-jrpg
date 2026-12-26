@@ -33,6 +33,18 @@ class SchemaTests(unittest.TestCase):
             with self.subTest(table=name), patch.dict(record, {"invented_field": True}):
                 self.assert_rejected(f"[Schema] {name}", "invented_field")
 
+    def test_milestones(self):
+        cfg = self.data["journey"]["journey"]
+        marks = cfg["milestones"]
+        marks["signature"]["steps"][-1]["papers"].clear()
+        self.assert_rejected("final step needs a keepsake")
+        first = marks["home"]["steps"][0]
+        first["papers"][0]["id"] = first["papers"][1]["id"]
+        marks["signature"]["steps"][0]["flag"] = first["flag"]
+        self.assert_rejected("duplicate story object", "repeated flag")
+        cfg["route"].pop()
+        self.assert_rejected("journey.route")
+
     def test_register(self):
         self.data["journey"]["journey"]["register"]["names"].pop()
         self.data["dialogues"]["dialogues"]["dlg_west_farewell"]["lines"].pop()

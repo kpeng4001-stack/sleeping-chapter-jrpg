@@ -538,6 +538,13 @@ func _test_farewell() -> void:
 	_check.call(checkpoint.current_room_id == "room_west_border_gate" and not checkpoint.flags.has("flag_prologue_completed"), "Pre-farewell save")
 	_sign_register()
 	var saved: Dictionary = _main.save_system.read_slot(0).data
+	_press(GameConstants.ACTION_OPEN_JOURNAL)
+	var book: BookReaderUI = _main.book_reader_ui
+	book.journey_btn.pressed.emit()
+	_check.call(book.list_vbox.get_child_count() == 10 and "回访" in book.detail_body.text, "Goal and nine papers at the gate")
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_check.call("第一条风信" in book.detail_title.text and "背地图筒" in book.detail_body.text, "Signed page can be read in the journal")
+	_press(GameConstants.ACTION_OPEN_JOURNAL)
 	_check.call(saved.flags.has("flag_prologue_completed") and GameState.inventory == inventory and GameState.can_player_move(), "Farewell saves without spending food")
 	await _portal(Vector2(384, 490), "room_windbell_road")
 	await _portal(Vector2(816, 190), "room_old_windmill_ruin")

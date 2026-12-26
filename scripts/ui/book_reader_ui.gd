@@ -6,6 +6,7 @@ extends Control
 @onready var tab_codex_btn: Button = $CenterContainer/ModalPanel/MainVBox/TabHBox/TabCodex
 @onready var tab_items_btn: Button = $CenterContainer/ModalPanel/MainVBox/TabHBox/TabItems
 @onready var tab_skits_btn: Button = $CenterContainer/ModalPanel/MainVBox/TabHBox/TabSkits
+@onready var journey_btn: Button = $CenterContainer/ModalPanel/MainVBox/TabHBox/TabJourney
 @onready var list_vbox: VBoxContainer = $CenterContainer/ModalPanel/MainVBox/BodyHBox/ListPanel/ListScroll/ListVBox
 
 @onready var book_spread: VBoxContainer = $CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread
@@ -49,6 +50,7 @@ func _ready() -> void:
 	atlas.page_chosen.connect(_switch_tab)
 	atlas.closed.connect(close_journal)
 	close_btn.pressed.connect(_switch_tab.bind(-1))
+	journey_btn.pressed.connect(_switch_tab.bind(6))
 	gear_btn.pressed.connect(_switch_tab.bind(4))
 	study_btn.pressed.connect(_switch_tab.bind(5))
 	tab_books_btn.pressed.connect(func() -> void: _switch_tab(0))
@@ -103,6 +105,7 @@ func _switch_tab(tab_idx: int) -> void:
 	tab_items_btn.text = "行囊 · %dG" % GameState.gold
 	tab_skits_btn.text = "营火剧场 (%d/%d)" % [GameState.unlocked_skits.size(), DataManager.skits.size()]
 
+	journey_btn.theme_type_variation = &"SelectedButton" if tab_idx == 6 else &""
 	tab_books_btn.theme_type_variation = &"SelectedButton" if tab_idx == 0 else &""
 	tab_codex_btn.theme_type_variation = &"SelectedButton" if tab_idx == 1 else &""
 	tab_items_btn.theme_type_variation = &"SelectedButton" if tab_idx == 2 else &""
@@ -124,10 +127,10 @@ func handle_input(event: InputEvent) -> void:
 		var reverse: bool = event is InputEventKey and event.shift_pressed
 		var step: int = -1 if reverse else 1
 		var start: int = 0 if reverse and atlas.visible else _active_tab
-		_switch_tab(posmod(start + step, 6))
+		_switch_tab(posmod(start + step, 7))
 	elif atlas.visible:
 		atlas.handle_input(event)
-	elif _active_tab >= 4:
+	elif _active_tab in [4, 5]:
 		party_panel.handle_input(event)
 	elif event.is_action_pressed(GameConstants.ACTION_MOVE_UP):
 		_move_row(-1)
@@ -184,10 +187,10 @@ func _render_current_tab() -> void:
 	action_btn.visible = false
 	gear_btn.theme_type_variation = &"SelectedButton" if _active_tab == 4 else &""
 	study_btn.theme_type_variation = &"SelectedButton" if _active_tab == 5 else &""
-	$CenterContainer/ModalPanel/MainVBox/BodyHBox.visible = _active_tab < 4
+	$CenterContainer/ModalPanel/MainVBox/BodyHBox.visible = _active_tab not in [4, 5]
 	$CenterContainer/ModalPanel/MainVBox/HeaderHBox/Guide.text = "Tab 换页    ↑↓ 选择    " + ("← → 翻书" if _active_tab == 0 else "Z 确认")
-	$CenterContainer/ModalPanel/MainVBox/HeaderHBox/Guide.visible = _active_tab < 4
-	party_panel.visible = _active_tab >= 4
+	$CenterContainer/ModalPanel/MainVBox/HeaderHBox/Guide.visible = _active_tab not in [4, 5]
+	party_panel.visible = _active_tab in [4, 5]
 	if party_panel.visible:
 		party_panel.render(_active_tab == 5)
 		return
@@ -202,6 +205,35 @@ func _render_current_tab() -> void:
 			_render_items_tab()
 		3:
 			_render_skits_tab()
+		6:
+			_render_journey()
+
+
+func _render_journey() -> void:
+	var journey: Dictionary = GameState.journey_progress()
+	_add_entry("goal", "◆  当前目标", _show_goal.bind(journey))
+	var papers: Array = journey.papers
+	papers.reverse()
+	for paper: Dictionary in papers:
+		_add_entry(paper.id, paper.title, _show_paper.bind(paper))
+	_show_goal(journey)
+
+
+func _show_goal(journey: Dictionary) -> void:
+	_highlight("goal")
+	detail_title.text = journey.title
+	detail_meta.text = "已走过的里程碑　%d　·　夹页　%d" % [journey.completed.size(), journey.papers.size()]
+	var body: String = "[b]下一步[/b]\n%s\n\n[b]这里是%s[/b]\n%s" % [journey.goal, DataManager.get_room(GameState.current_room_id).name, GameState.room_hint()]
+	for id: String in journey.completed:
+		body += "\n\n◆  " + String(DataManager.journey.milestones[id].title)
+	detail_body.text = body
+
+
+func _show_paper(paper: Dictionary) -> void:
+	_highlight(paper.id)
+	detail_title.text = paper.title
+	detail_meta.text = paper.chapter
+	detail_body.text = "%s\n\n[b]页边的字[/b]\n%s" % [paper.note, paper.waiting]
 
 
 func _add_entry(id: String, caption: String, select: Callable = Callable()) -> Button:

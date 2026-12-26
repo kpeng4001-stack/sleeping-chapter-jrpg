@@ -13,11 +13,40 @@ func run(check: Callable) -> void:
 	var icon: Texture2D = load(icon_path) as Texture2D
 	_assert_true.call(icon_path == GameConstants.DEFAULT_PORTRAIT_PATH and icon != null and icon.get_width() == icon.get_height(), "Project icon shares the narrator compass")
 	_test_input_actions()
+	_test_journey()
 	_test_batch_notifications()
 	_test_handover()
 	_test_invalid_inputs()
 	_test_enemy_codex()
 	_test_exploration_feedback()
+
+
+func _test_journey() -> void:
+	GameState.reset_new_game()
+	var fresh: Dictionary = GameState.to_save_dict()
+	_assert_true.call(GameState.journey_progress().papers.is_empty(), "No future pages during childhood")
+	GameState.set_flag(GameConstants.INTRO_DONE_FLAG)
+	var dawn: Dictionary = GameState.journey_progress()
+	_assert_true.call(dawn.completed == ["home"] and dawn.current == "signature" and dawn.papers.size() == 3, "Only childhood and the night are recorded")
+	_assert_true.call("登" in dawn.papers.back().note and "米娅" not in str(dawn), "No future orders")
+	dawn.papers[0].note = ""
+	GameState.set_flag("flag_joe_letter_01_done")
+	_assert_true.call(GameState.journey_progress().papers[0].note != "" and GameState.journey_progress().goal == dawn.goal, "Read copies and optional errands cannot change progress")
+	var legacy: Dictionary = fresh.duplicate(true)
+	legacy.flags = {"flag_boss_windmill_defeated": true}
+	GameState.from_save_dict(legacy)
+	_assert_true.call("原图" in GameState.journey_progress().goal and "通行证" not in str(GameState.journey_progress()), "Victory checkpoint before handoff")
+	legacy.flags = {"flag_prologue_seal_obtained": true}
+	GameState.from_save_dict(legacy)
+	var seal: Dictionary = GameState.journey_progress()
+	_assert_true.call(seal.papers.size() == 8 and "米娅" in seal.papers.back().waiting and "第一条风信" not in str(seal), "Recover old permit and loan without gate spoilers")
+	GameState.set_flag("flag_prologue_completed")
+	GameState.set_flag("flag_prologue_completed")
+	var finished: Dictionary = GameState.journey_progress()
+	_assert_true.call(finished.completed == ["home", "signature"] and finished.papers.size() == 9 and finished.papers.back().id == "first_report", "Signed report is unique")
+	GameState.from_save_dict(GameState.to_save_dict())
+	_assert_true.call(GameState.journey_progress() == finished and "lunchboxes" not in str(finished), "Save restores only written pages")
+	GameState.reset_new_game()
 
 
 func _test_region_merge() -> void:

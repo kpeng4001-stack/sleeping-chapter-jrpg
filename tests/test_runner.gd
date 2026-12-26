@@ -212,10 +212,10 @@ func _test_main_scene_integration() -> void:
 	])
 	var entries: Array[Array] = [DataManager.books.keys(), DataManager.codex_entries.keys(), GameState.inventory.keys(), DataManager.skits.keys()]
 	var unlocked: Array[Array] = [GameState.unlocked_books, GameState.unlocked_codex, GameState.inventory.keys(), GameState.unlocked_skits]
-	for tab_i in range(6):
+	for tab_i in range(7):
 		book_ui.open_journal(tab_i)
 		_assert_true(book_ui.is_journal_open() and book_ui._active_tab == tab_i, "Journal tab %d" % tab_i)
-		_assert_true(book_ui.party_panel.visible == (tab_i >= 4), "Party view on journal tab %d" % tab_i)
+		_assert_true(book_ui.party_panel.visible == (tab_i in [4, 5]), "Party view on journal tab %d" % tab_i)
 		if tab_i < entries.size():
 			_check_journal_entries(book_ui, entries[tab_i], unlocked[tab_i])
 	book_ui.close_journal()

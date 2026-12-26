@@ -114,6 +114,12 @@ size_flags_horizontal = 3
 focus_mode = 0
 text = "研习"
 
+[node name="TabJourney" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "主线"
+
 [node name="BodyHBox" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox"]
 layout_mode = 2
 size_flags_vertical = 3

@@ -634,9 +634,9 @@ func _test_paging(book: BookReaderUI) -> void:
 	await _tree.create_timer(0.32).timeout
 	_check.call(not paper.is_processing() and book._selected_book_id == first, "Real pages remain after turning")
 	_press(GameConstants.ACTION_MOVE_DOWN)
-	for step: int in 12:
+	for step: int in 14:
 		_press(GameConstants.ACTION_PATH_ACTION)
-		_check.call(book._active_tab == (step + 1) % 6, "Every tab applies in the same frame")
+		_check.call(book._active_tab == (step + 1) % 7, "Every tab applies in the same frame")
 	_check.call(not paper.is_processing() and panel.is_processing(), "Tab change stops page turning and moves bookmark")
 	await _tree.create_timer(0.28).timeout
 	_check.call(not panel.is_processing() and panel.cue == AtlasMotion.Cue.REST, "Bookmark stops processing instead of looping")

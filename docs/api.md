@@ -88,6 +88,7 @@ func get_unwatched_skits() -> Array[String]
 func has_explored(interactable_id: String) -> bool
 func has_flag(flag_name: String) -> bool
 func item_info(id: String) -> Dictionary
+func journey_progress() -> Dictionary
 func mark_skit_watched(skit_id: String) -> void
 func progression(actor: String, additional_exp: int = 0) -> Dictionary
 func record_default_inspection(interactable_id: String) -> void

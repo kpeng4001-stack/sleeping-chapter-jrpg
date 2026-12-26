@@ -163,6 +163,41 @@ func _write_flag(key: String, value: bool) -> void:
 		EventBus.toast_requested.emit("全员技艺点 +1  ·  %s" % ("按 B 研习" if has_flag(rules.unlock_flag) else "交印后可研习"), GameConstants.TOAST_INFO)
 
 
+func journey_progress() -> Dictionary:
+	var story: Dictionary = DataManager.journey
+	var marks: Dictionary = story.get("milestones", {})
+	var completed: Array[String] = []
+	var papers: Array[Dictionary] = []
+	var chapters: Array[Dictionary] = []
+	var reached: int = -1
+	for id: String in story.get("route", []):
+		if not marks.has(id):
+			break
+		var mark: Dictionary = marks[id]
+		for step: Dictionary in mark.steps:
+			chapters.append({"id": id, "title": mark.title, "step": step})
+			if has_flag(step.flag):
+				reached = chapters.size() - 1
+	var goal: String = ""
+	var cursor: Dictionary = {}
+	for index: int in chapters.size():
+		cursor = chapters[index]
+		var current: Dictionary = marks[cursor.id]
+		if index > reached:
+			if cursor.step.flag == current.steps.front().flag:
+				goal = current.start
+			break
+		goal = cursor.step.goal
+		for paper: Dictionary in cursor.step.papers:
+			var copy: Dictionary = paper.duplicate(true)
+			copy.chapter = cursor.title
+			papers.append(copy)
+		if cursor.step.flag == current.steps.back().flag:
+			completed.append(cursor.id)
+	return {"current": cursor.get("id", ""), "title": cursor.get("title", ""),
+		"goal": goal, "completed": completed, "papers": papers}
+
+
 func room_hint() -> String:
 	return room_guidance().text
 

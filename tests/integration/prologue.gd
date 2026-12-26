@@ -332,6 +332,20 @@ func _ready() -> void:
 	await walk(495, 270)
 	await walk(423, 193)
 	await read_pages("farewell")
+	press(GameConstants.ACTION_OPEN_JOURNAL)
+	await pause(0.25)
+	await photo("atlas")
+	press(GameConstants.ACTION_MOVE_UP)
+	press()
+	await pause(0.25)
+	await photo("journey")
+	press(GameConstants.ACTION_MOVE_DOWN)
+	await pause(0.25)
+	await photo("report")
+	if "第一条风信" not in main.book_reader_ui.detail_title.text:
+		fail("missing report")
+		return
+	press(GameConstants.ACTION_OPEN_JOURNAL)
 	if survey_ruin and (GameState.equipped.get("hawk_dividers") != "raine" or GameState.get_item_count("cartographer_goggles") != 1):
 		fail("unexpected handoff equipment")
 		return
