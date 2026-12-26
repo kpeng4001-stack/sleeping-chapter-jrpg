@@ -99,14 +99,17 @@ func _freeze_section(value: Variant) -> void:
 		entries.make_read_only()
 
 
+func _copy_record(table: Dictionary, key: String) -> Dictionary:
+	var record: Variant = table.get(key)
+	return (record as Dictionary).duplicate(true) if record is Dictionary else {}
+
+
 func get_shop(keeper: String) -> Dictionary:
-	var shop: Dictionary = shops.get(keeper, {})
-	return shop.duplicate(true)
+	return _copy_record(shops, keeper)
 
 
 func get_character(char_id: String) -> Dictionary:
-	var raw: Variant = characters.get(char_id, {})
-	return (raw as Dictionary).duplicate(true) if typeof(raw) == TYPE_DICTIONARY else {}
+	return _copy_record(characters, char_id)
 
 
 func get_initial_party_ids() -> Array[String]:
@@ -119,23 +122,19 @@ func get_initial_party_ids() -> Array[String]:
 
 
 func get_path_action(action_id: String) -> Dictionary:
-	var raw: Variant = path_actions.get(action_id, {})
-	return (raw as Dictionary).duplicate(true) if typeof(raw) == TYPE_DICTIONARY else {}
+	return _copy_record(path_actions, action_id)
 
 
 func get_npc(npc_id: String) -> Dictionary:
-	var raw: Variant = npcs.get(npc_id, {})
-	return (raw as Dictionary).duplicate(true) if typeof(raw) == TYPE_DICTIONARY else {}
+	return _copy_record(npcs, npc_id)
 
 
 func get_room(room_id: String) -> Dictionary:
-	var raw: Variant = rooms.get(room_id, {})
-	return (raw as Dictionary).duplicate(true) if typeof(raw) == TYPE_DICTIONARY else {}
+	return _copy_record(rooms, room_id)
 
 
 func get_interactable(interactable_id: String) -> Dictionary:
-	var raw: Variant = interactables.get(interactable_id, {})
-	return (raw as Dictionary).duplicate(true) if typeof(raw) == TYPE_DICTIONARY else {}
+	return _copy_record(interactables, interactable_id)
 
 
 func get_interactables_in_room(room_id: String) -> Array[Dictionary]:
@@ -148,42 +147,35 @@ func get_interactables_in_room(room_id: String) -> Array[Dictionary]:
 
 
 func get_dialogue(dialogue_id: String) -> Dictionary:
-	var raw: Variant = dialogues.get(dialogue_id, {})
-	return (raw as Dictionary).duplicate(true) if typeof(raw) == TYPE_DICTIONARY else {}
+	return _copy_record(dialogues, dialogue_id)
 
 
 func get_book(book_id: String) -> Dictionary:
-	var raw: Variant = books.get(book_id, {})
-	return (raw as Dictionary).duplicate(true) if typeof(raw) == TYPE_DICTIONARY else {}
+	return _copy_record(books, book_id)
 
 
 func get_skit(skit_id: String) -> Dictionary:
-	var raw: Variant = skits.get(skit_id, {})
-	return (raw as Dictionary).duplicate(true) if typeof(raw) == TYPE_DICTIONARY else {}
+	return _copy_record(skits, skit_id)
 
 
 func get_codex_entry(codex_id: String) -> Dictionary:
-	var raw: Variant = codex_entries.get(codex_id, {})
-	return (raw as Dictionary).duplicate(true) if typeof(raw) == TYPE_DICTIONARY else {}
+	return _copy_record(codex_entries, codex_id)
 
 
 func get_item(item_id: String) -> Dictionary:
-	var raw: Variant = items.get(item_id, {})
-	return (raw as Dictionary).duplicate(true) if typeof(raw) == TYPE_DICTIONARY else {}
+	return _copy_record(items, item_id)
 
 
 func get_skill(skill_id: String) -> Dictionary:
-	var raw: Variant = skills.get(skill_id, {})
-	return (raw as Dictionary).duplicate(true) if typeof(raw) == TYPE_DICTIONARY else {}
+	return _copy_record(skills, skill_id)
 
 
 func get_enemy(enemy_id: String) -> Dictionary:
-	var raw: Variant = enemies.get(enemy_id, {})
-	return (raw as Dictionary).duplicate(true) if typeof(raw) == TYPE_DICTIONARY else {}
+	return _copy_record(enemies, enemy_id)
 
 
 func get_encounter(encounter_id: String) -> Dictionary:
-	return encounters.get(encounter_id, {}).duplicate(true)
+	return _copy_record(encounters, encounter_id)
 
 
 func get_battle_setup(encounter_id: String, party: Array[String]) -> Dictionary:

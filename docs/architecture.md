@@ -76,7 +76,7 @@ game1/
 **接口调用约定**
 
 - 业务代码直接引用单例上声明的成员。禁止用字符串调用单例方法、按根节点路径取单例，或通过局部别名修改共享容器。
-- 查询优先用 `DataManager.get_*`。表内字典、数组在加载后递归只读，按 ID 查单条记录时，未知 ID 返回空字典。查询返回的数据副本可在本地修改，缓存的纹理和动画资源由调用方只读使用。
+- 通过 [DataManager 查询](#32-datamanagerautoloaddata_managergd)取得可修改的配置副本。缓存的纹理和动画资源只读。
 - 区分预览与提交。`shop_quote` 只报价，`trade` 再校验并提交，失败返回 `false`。`resolve_path_action` 是执行入口，成功时已扣消耗品并登记使用，对话结束才结算奖励。预览用 `get_interactable_summary`。
 - 普通交付用[`has_item` 条件和 `handover` 动作](data_schema.md)。可交付时重新显示交互提示。`GameState` 在对话结束时复核前置、未完成和物品数量，扣物、登记与奖励共用一次批量通知。背包、开关和调查次数沿用 v5 字段，旧档无需迁移。
 - `begin_battle` 拒绝请求时返回 `null`。结算仅接受当前已结束的实例，`finish_battle` 返回 `false` 时不得发奖。存档由 Main 协调，`write_slot` 返回 `Error`，读档先检查 `status`。
@@ -93,7 +93,6 @@ flowchart LR
     B <-->|"EventBus 信号"| UI
 ```
 - **禁止反向耦合**：`World` 不直接获取或操作 `UI` 节点；`UI` 不直接修改 `Player` 物理或写 `GameState` 内部字典/数组。
-- **防御性拷贝**：`DataManager.get_*()` 返回配置前一律 `.duplicate(true)`，运行期禁止原地修改源配置。
 
 ### 2.2 主场景树（`scenes/main.tscn`）
 ```text
@@ -177,7 +176,7 @@ Main (scripts/main.gd)
 
 ### 3.2 `DataManager`（`autoload/data_manager.gd`）
 - 启动 `_ready()` 时执行 `_ensure_input_actions()`（补齐按键映射兜底）与 `reload_all()`（读取 `data/` 下 17 张运行期表）。
-- [只读查询接口](api.md#datamanager)按表提供记录与列表。修改查询结果前应确认返回的是独立副本。
+- 原表的字典和数组递归只读。[按 ID 查询](api.md#datamanager)统一用 `_copy_record` 返回深拷贝，记录缺失或类型错误时返回空字典。按房间查询交互物时，列表中的每条记录也是独立副本。
 - 提供带缓存的资源加载器：`load_texture(path)`、`load_sprite_frames(path)`、`get_portrait_texture(portrait_key, mood)`。省略情绪时使用中性头像。简短键缺少对应表情时回退到该角色的头像，未知键使用旁白。显式 `res://` 路径直接加载，路径失效时报错并返回空值。
 
 ### 3.3 `GameState`（`autoload/game_state.gd`）

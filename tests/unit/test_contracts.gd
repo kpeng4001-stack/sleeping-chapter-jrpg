@@ -36,6 +36,9 @@ func _test_read_only_tables() -> void:
 
 
 func _test_record_queries() -> void:
+	var malformed: Dictionary = {"text": "broken", "array": [], "empty": null}
+	for key: String in malformed:
+		_assert_true.call(DataManager._copy_record(malformed, key).is_empty(), "Reject non-record " + key)
 	var getters: Dictionary = {
 		"characters": DataManager.get_character,
 		"path_actions": DataManager.get_path_action,
