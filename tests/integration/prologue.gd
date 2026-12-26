@@ -48,6 +48,55 @@ func press(action: String = "interact") -> void:
 	get_viewport().push_input(e, true)
 
 
+func play_memory() -> void:
+	var memory: Prelude = main.prelude
+	if "--skip-prelude" in OS.get_cmdline_user_args():
+		press("cancel")
+		press()
+		return
+	const Beat = GameConstants.Memory
+	for i: int in 40:
+		if not memory.visible:
+			return
+		var current: int = memory.beat
+		var key: String = Beat.keys()[current].to_lower()
+		print("Prelude ", key)
+		await pause(0.04 if fast else 2.5)
+		await photo(key)
+		match current:
+			Beat.LEAD:
+				Input.action_press(keys[2])
+				await pause(1.7)
+				Input.action_release(keys[2])
+			Beat.WAIT:
+				Input.action_press(keys[3])
+				await pause(0.5)
+				Input.action_release(keys[3])
+				press()
+			Beat.PLACE:
+				press(keys[1])
+				press()
+			Beat.TRACE:
+				press(keys[2])
+			Beat.TURN:
+				press(keys[1])
+			Beat.CHASE:
+				Input.action_press(keys[2])
+				await pause(0.62)
+				Input.action_release(keys[2])
+				Input.action_press(keys[1])
+				await pause(1.8)
+				Input.action_release(keys[1])
+				await pause(0.25)
+				press()
+			Beat.STARS:
+				await pause(1.8)
+				press()
+			_:
+				press()
+	fail("stuck at " + Beat.keys()[memory.beat])
+
+
 func read_pages(tag: String) -> void:
 	var box: DialogueBox = main.dialogue_box
 	var n: int = 0
@@ -233,6 +282,9 @@ func _ready() -> void:
 	main.audio_path = folder.path_join("audio.cfg")
 	add_child(main)
 	player = main.world_map.player
+	while not main.prelude.visible:
+		await get_tree().process_frame
+	await play_memory()
 	while not main.dialogue_box.is_dialogue_active():
 		await get_tree().process_frame
 	start = Time.get_ticks_msec()

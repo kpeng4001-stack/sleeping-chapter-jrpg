@@ -46,6 +46,7 @@ var encounters: Dictionary
 var enemies: Dictionary
 var interactables: Dictionary
 var items: Dictionary
+var journey: Dictionary
 var npcs: Dictionary
 var path_actions: Dictionary
 var rooms: Dictionary

@@ -31,8 +31,8 @@ class AudioContracts(unittest.TestCase):
     def test_line_cues_need_a_unique_anchor_and_safe_gain(self):
         lines = self.data["dialogues"]["dialogues"]["dlg_prologue_wakeup"]["lines"]
         lines[0].update(sfx_at="不在原文", sfx_db=1)
-        lines[1].update(sfx_db=-3)
-        lines[2].update(sfx_at="声", text="钟声与风声")
+        lines[1] = {"text": "只有音量", "sfx_db": -3}
+        lines[2].update(sfx="impact", sfx_at="声", text="钟声与风声")
         lines[3].update(sfx="impact", sfx_at="color", text="[color=blue]蓝色[/color]")
         self.assert_fields("lines[0].sfx_at", "lines[0].sfx_db", "lines[1].sfx_db", "lines[2].sfx_at", "lines[3].sfx_at")
 

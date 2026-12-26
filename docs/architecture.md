@@ -35,7 +35,7 @@ game1/
 │   ├── entities/                  # player.tscn, follower.tscn, interactable.tscn, portal.tscn
 │   ├── ui/                        # hud_overlay.tscn, dialogue_box.tscn, path_action_menu.tscn, book_reader_ui.tscn
 │   └── battle/                    # 战斗场景与独立像素战场
-├── data/                          # 14 张全局表 + 3 张按地域合并的表 + 资产清单
+├── data/                          # 15 张全局表 + 3 张按地域合并的表 + 资产清单
 ├── assets/
 │   ├── shaders/                   # 世界与手账着色器
 │   ├── themes/jrpg_theme.tres     # 统一 UI 主题资源（禁止代码内 StyleBoxFlat.new）
@@ -163,7 +163,7 @@ Main (scripts/main.gd)
 | `audio_menu_requested` | `()` | `AtlasIndex`, `BookReaderUI`, `HudOverlay`, `SaveMenu` | `Main` |
 | `footstep` | `()` | `Player` | `SfxPlayer` |
 | `battle_music_changed` | `(encounter_id: String)` | `Main` | `SfxPlayer`，空串表示结算成功 |
-| `sfx_requested` | `(sfx_key: String, volume_db: float)` | `Main`, `GameState`, `DialogueBox`, `BridgeSurvey`, `BookReaderUI`, `AudioMenu`, `SaveMenu`, `BattleUI`, `BattleCast`, `BattleMotion` | `SfxPlayer` |
+| `sfx_requested` | `(sfx_key: String, volume_db: float)` | `Main`, `GameState`, `DialogueBox`, `Prelude`, `BridgeSurvey`, `BookReaderUI`, `AudioMenu`, `SaveMenu`, `BattleUI`, `BattleCast`, `BattleMotion` | `SfxPlayer` |
 | `town_minute_changed` | `(minute: int)` | `GameState` | `WorldMap`, `HudOverlay` |
 | `shop_transaction_completed` | `()` | `GameState` | `Main` 自动保存 |
 | `save_menu_requested` | `(loading: bool)` | `AtlasIndex`, `HudOverlay`, `BookReaderUI` | `Main` |
@@ -176,7 +176,7 @@ Main (scripts/main.gd)
 **跨模块传参**　`dialogue_requested` 的 `payload` 使用 `lines`、可选 `choices` / `actions` 和 `meta`。剧情演出还可传 `staging` 与 `stage_offset`。Main 根据战后 `outro` 顺序设置 `meta.has_next_scene`，仅供对白框选择末页提示，缺省为假。`meta.type` 区分普通调查、地图指令、独立对白和小剧场，结束时原样送回。`dialogue_finished` 发出前已完成计数和副作用，监听者不要重复结算。`state_changed` 没有参数，监听者重新读取所需状态。
 
 ### 3.2 `DataManager`（`autoload/data_manager.gd`）
-- 启动 `_ready()` 时执行 `_ensure_input_actions()`（补齐按键映射兜底）与 `reload_all()`（读取 `data/` 下 17 张运行期表）。
+- 启动 `_ready()` 时执行 `_ensure_input_actions()`（补齐按键映射兜底）与 `reload_all()`（读取 `data/` 下 18 张运行期表）。
 - `DATA_PATHS` 登记全局表，`REGION_DIRS` 登记地域目录。DataManager 读取文件，[RegionTables](../scripts/core/region_tables.gd) 逐片核对并合并房间、交互与对白。分片读入失败时报告路径并中止本次重载，保留原有数据。成功后再用完整房间表构造日程。
 - 原表的字典和数组递归只读。[按 ID 查询](api.md#datamanager)统一用 `_copy_record` 返回深拷贝，记录缺失或类型错误时返回空字典。按房间查询交互物时，列表中的每条记录也是独立副本。
 - 提供带缓存的资源加载器：`load_texture(path)`、`load_sprite_frames(path)`、`get_portrait_texture(portrait_key, mood)`。省略情绪时使用中性头像。简短键缺少对应表情时回退到该角色的头像，未知键使用旁白。显式 `res://` 路径直接加载，路径失效时报错并返回空值。
@@ -243,7 +243,9 @@ Main (scripts/main.gd)
 ## 4. 关键运行生命周期与物理/输入规则
 
 ### 4.1 统一输入仲裁（`scripts/main.gd::_unhandled_input`）
-输入严格按以下模态优先级分发，未命中更高优先级才向下透传：
+新旅程在 UIRoot 显示 `Prelude`，以 `PRELUDE` 独占按键。MemoryArt 按两倍像素比例绘制旧桥与菜单，童年站位只存在于控件。正常结束和确认跳过均由 Main 接阁楼，沿用苏醒开关。旧档直接恢复所在房间。
+
+其余输入严格按以下模态优先级分发，未命中更高优先级才向下透传：
 1. **系统设置（`UIMode.AUDIO`）**　探索、手账与空闲的存读档菜单可按 F6 打开，关闭前拦截其他界面的快捷键。
 2. **镇内导览（`UIMode.TOWN_GUIDE`）**　在麦穗镇室外探索时按 M 打开，左右翻页，M 或 X 关闭。
 3. **交易和休整（`UIMode.SHOP`）**　店员或客床完成默认对话后，Main 按 `interactable_id` 查表，ShopMenu 接管输入。

@@ -35,10 +35,20 @@ var _default_facing: String = GameConstants.DIRECTION_DOWN
 
 func _ready() -> void:
 	indicator.visible = false
+	if interactable_id == "raine_desk":
+		prop_sprite.draw.connect(_draw_oilpaper)
 	if not EventBus.state_changed.is_connected(_refresh_indicator_texture):
 		EventBus.state_changed.connect(_refresh_indicator_texture)
 	_apply_visual_and_physics()
 	_refresh_indicator_texture()
+
+
+func _draw_oilpaper() -> void:
+	prop_sprite.draw_rect(Rect2(9, -23, 17, 16), Color("f8d588"))
+	prop_sprite.draw_line(Vector2(12, -22), Vector2(12, -8), Color("a4714d"))
+	prop_sprite.draw_rect(Rect2(17, -19, 6, 6), Color("985036"))
+	prop_sprite.draw_rect(Rect2(19, -17, 3, 3), Color("ffec64"))
+	prop_sprite.draw_line(Vector2(6, -12), Vector2(18, -12), Color("ab5033"))
 
 
 func setup_from_room_config(cfg: Dictionary, npc_data: Dictionary = {}) -> void:

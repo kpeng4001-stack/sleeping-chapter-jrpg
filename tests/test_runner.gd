@@ -46,6 +46,7 @@ func _run_all_tests() -> void:
 	GameState.reset_new_game()
 	await _run_suite(preload("res://tests/unit/test_battle.gd"), [_assert_true])
 	await _run_suite(preload("res://tests/integration/test_chimes.gd"), [self, _assert_true])
+	await _run_suite(preload("res://tests/integration/test_prelude.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("memory"))])
 	await _run_suite(preload("res://tests/integration/test_market.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("market"))])
 	await _run_suite(preload("res://tests/integration/test_audio.gd"), [self, _assert_true, _save_root.path_join("audio")])
 	await _run_suite(preload("res://tests/integration/test_commands.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("commands"))])
@@ -174,6 +175,13 @@ func _test_main_scene_integration() -> void:
 	_assert_true(container.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and viewport.snap_2d_transforms_to_pixel and viewport.snap_2d_vertices_to_pixel, "Pixel sampling and snapping")
 	_assert_true(ProjectSettings.get_setting("display/window/size/viewport_width") == 1080 and ProjectSettings.get_setting("display/window/size/viewport_height") == 960, "HD viewport dimensions")
 	_assert_true(main_node.has_node("SfxPlayer"), "Main scene must include SfxPlayer")
+	_assert_true(main_node.prelude.visible and not GameState.can_player_move(), "New journey starts on the old bridge")
+	for action: String in ["cancel", "cancel", "open_save_menu", "open_journal", "cancel", "interact"]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = true
+		get_viewport().push_input(event, true)
+	_assert_true(not main_node.prelude.visible and not main_node.save_menu.visible and not book_ui.visible, "Skip stays modal")
 	_assert_true(dlg.is_dialogue_active(), "Intro wakeup dialogue should open on start")
 	_assert_true(_count_interactables(world_map) == 7, "Raine house should spawn 7 interactables")
 	_assert_true(world_map.ground_layer.get_used_cells().size() > 100, "Raine house should populate 32x32 2.5D TileMapLayer")

@@ -11,7 +11,10 @@ enum UIMode {
 	SHOP,
 	TOWN_GUIDE,
 	AUDIO,
+	PRELUDE,
 }
+
+enum Memory { BOOTS, BACK, PENCIL, LEAD, WAIT, BOOT, SOCK, PAPER, PLACE, WRONG, LOOK, TRACE, TURN, CHASE, LAMP, LATE, AWAY, PROMISE, CREASE, POST, STOVE, STARS, COPY, BUNS, TEAR }
 
 const AUDIO_CHANNELS: Array[String] = ["music", "ambience", "effects", "dialogue"]
 const AUDIO_SETTINGS_PATH := "user://audio.cfg"

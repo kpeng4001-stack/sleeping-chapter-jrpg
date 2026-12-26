@@ -33,6 +33,14 @@ class SchemaTests(unittest.TestCase):
             with self.subTest(table=name), patch.dict(record, {"invented_field": True}):
                 self.assert_rejected(f"[Schema] {name}", "invented_field")
 
+    def test_prelude(self):
+        script = self.data["journey"]["journey"]
+        script["prelude"]["lamp"] = ["", "x"]
+        script["inscription"] = "登"
+        self.assert_rejected("journey.prelude.lamp", "journey.inscription")
+        del script["prelude"]["trace"]
+        self.assert_rejected("trace")
+
     def test_root_keys_and_prefixes(self):
         self.data["codex"]["codex"] = {}
         self.data["skits"]["skits"]["invented"] = {}

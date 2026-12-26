@@ -4,34 +4,43 @@
       "id": "dlg_prologue_wakeup",
       "lines": [
         {
+          "speaker": "老巴叔",
+          "portrait": "uncle_ba",
+          "mood": "surprise",
+          "text": "咚、咚咚！莱恩小子，快下来！昨晚天上掉了块蓝石头，砸穿我家柴房啦！",
+          "sfx": "impact",
+          "sfx_at": "咚、咚咚",
+          "sfx_db": -5
+        },
+        {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
+          "text": "旧罗盘在桌上嗒嗒直转。希尔达把早饭搁在接长的纸边。",
           "sfx": "wind_dial",
           "sfx_at": "嗒嗒",
-          "sfx_db": -10,
-          "text": "晨光爬过满地的地图。父亲留下的旧罗盘在桌上嗒嗒直响，指针转个不停。"
+          "sfx_db": -10
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "我照你画的窗户找过来了。你们镇上就你家大白天还点着灯。"
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
-          "mood": "sweat",
-          "text": "……喂，老伙计，大清早转成风车似的，你是打算自己飞出去画地图吗？"
+          "mood": "neutral",
+          "text": "从前给我爹留的。他出海那年寄回来这张图，人到现在还没回来。"
         },
         {
-          "speaker": "老巴叔",
-          "portrait": "uncle_ba",
-          "mood": "surprise",
-          "sfx": "impact",
-          "sfx_at": "敲门声",
-          "sfx_db": -5,
-          "text": "（楼下传来震天敲门声）莱恩小子！快带希尔达下来！昨晚天上掉下来一块会发光的蓝石头，把我家柴房顶砸了个窟窿！"
-        },
-        {
-          "speaker": "提示",
-          "portrait": "narrator",
+          "speaker": "希尔达",
+          "portrait": "hilda",
           "mood": "happy",
-          "text": "方向键或 WASD 移动，按住 Shift 切换走跑。沿南侧楼梯下楼。"
+          "text": "灯先留着。来，趁热拿一个。楼下那位已经敲到第三个拍子了。",
+          "sfx": "door",
+          "sfx_at": "第三",
+          "sfx_db": -10
         }
       ],
       "actions": [

@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 TABLES = (
+    "journey",
     "characters", "shops", "audio", "town_life", "path_actions", "npcs",
     "rooms", "interactables", "dialogues", "books", "skits", "codex",
     "items", "skills", "enemies", "battle_rules", "encounters",

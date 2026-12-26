@@ -908,7 +908,7 @@ def check_json_data() -> None:
             return
     previous_errors = len(ERRORS)
     for name, table in data.items():
-        if name in {"battle_rules", "town_life", "shops", "audio"}:
+        if name in {"battle_rules", "town_life", "shops", "audio", "journey"}:
             continue
         section = "entries" if name == "codex" else name
         for key, record in table[section].items():

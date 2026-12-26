@@ -30,6 +30,7 @@ RECORDS = {
     "skits": ("id title participants lines", ""),
 }
 CONFIGS = {
+    "journey": "prelude inscription address",
     "audio": "levels fade_seconds duck_db victory_duck_db typing_interval clause_pause target_delay bridge_delay "
              "step_distance tracks ambience sfx zones rooms battle_default encounters story weapons skills",
     "battle_rules": "attack_factor defense_factor weakness_multiplier break_multiplier defend_multiplier variance "
@@ -133,6 +134,19 @@ class Schema:
                 self.fail(name, "missing schema")
         return tables
 
+    def journey(self, config: dict) -> None:
+        beats = "boots back pencil lead wait boot sock paper place wrong look trace turn chase lamp late away promise crease post stove stars copy buns tear"
+        if self.fields(config["prelude"], "journey.prelude", beats):
+            for name, lines in config["prelude"].items():
+                if (not isinstance(lines, list) or not 2 <= len(lines) <= 3
+                        or not all(isinstance(s, str) and s.strip() and len(s) <= 34 for s in lines)):
+                    self.fail(f"journey.prelude.{name}", "expected speaker and one or two short lines")
+        for key in ("inscription", "address"):
+            if not isinstance(config[key], str) or not config[key].strip():
+                self.fail(f"journey.{key}", "empty text")
+        if config["inscription"] != "重登星岛，改写风向":
+            self.fail("journey.inscription", "missing decree")
+
     def records(self, tables: dict) -> None:
         for name in ("characters", "npcs"):
             for key, obj in tables[name].items():
@@ -233,6 +247,7 @@ def check(data: dict, root: Path) -> list[str]:
     schema = Schema(root)
     tables = schema.tables(data)
     if not schema.errors:
+        schema.journey(data["journey"]["journey"])
         schema.records(tables)
         schema.interactions(tables)
         schema.rooms(tables)

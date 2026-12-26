@@ -1,6 +1,7 @@
 extends Node
 
 const DATA_PATHS: Dictionary = {
+	"journey": "res://data/journey.json",
 	"audio": "res://data/audio.json",
 	"town_life": "res://data/town_life.json",
 	"shops": "res://data/shops.json",
@@ -21,6 +22,7 @@ const REGION_DIRS: Dictionary = {
 	"greenfield": "res://data/regions/greenfield",
 }
 
+var journey: Dictionary = {}
 var audio: Dictionary = {}
 var characters: Dictionary = {}
 var path_actions: Dictionary = {}
@@ -55,6 +57,7 @@ func reload_all() -> void:
 	rooms = regional.rooms
 	interactables = regional.interactables
 	dialogues = regional.dialogues
+	journey = _load_section("journey", "journey")
 	audio = _load_section("audio", "audio")
 	shops = _load_section("shops", "shops")
 	characters = _load_section("characters", "characters")

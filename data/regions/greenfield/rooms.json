@@ -4,7 +4,7 @@
       "id": "room_raine_house",
       "name": "莱恩家 · 二楼阁楼",
       "region": "greenfield",
-      "subtitle": "阁楼卧室　·　南侧楼梯通往起居室",
+      "subtitle": "方向键移动 · Shift 走跑 · 南侧下楼",
       "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
       "tile_size": 32,
       "width_tiles": 18,

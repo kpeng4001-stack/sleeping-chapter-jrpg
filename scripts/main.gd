@@ -14,6 +14,7 @@ extends Node
 @onready var shop_menu: ShopMenu = $UILayer/UIRoot/ShopMenu
 @onready var save_menu: SaveMenu = $UILayer/UIRoot/SaveMenu
 
+var prelude: Prelude = Prelude.new()
 var audio_path: String = GameConstants.AUDIO_SETTINGS_PATH
 var save_system: SaveSystem = SaveSystem.new()
 var _preferences: TravelPreferences = TravelPreferences.new()
@@ -28,6 +29,10 @@ func _ready() -> void:
 	world_viewport.snap_2d_transforms_to_pixel = true
 	world_viewport.snap_2d_vertices_to_pixel = true
 
+	prelude.hide()
+	$UILayer/UIRoot.add_child(prelude)
+	prelude.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	prelude.finished.connect(_wake)
 	sound.configure(DataManager.audio.duplicate(true), GameState.current_room_id, audio_path)
 	_preferences.read(audio_path.get_base_dir().path_join("travel.cfg"))
 	_apply_preferences()
@@ -178,6 +183,17 @@ func _play_intro_if_needed() -> void:
 	if GameState.has_flag(GameConstants.INTRO_DONE_FLAG):
 		_resume_room_story()
 		return
+	if DataManager.journey.get("prelude", {}).is_empty():
+		_wake()
+		return
+	GameState.set_ui_mode(GameConstants.UIMode.PRELUDE)
+	hud.hide()
+	prelude.begin()
+
+
+func _wake() -> void:
+	hud.show()
+	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
 	_play_dialogue_by_id(GameConstants.INTRO_DIALOGUE_ID)
 
 
@@ -339,6 +355,10 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if prelude.visible:
+		prelude.handle_input(event)
+		get_viewport().set_input_as_handled()
+		return
 	if audio_menu.visible:
 		audio_menu.handle_input(event)
 		get_viewport().set_input_as_handled()
