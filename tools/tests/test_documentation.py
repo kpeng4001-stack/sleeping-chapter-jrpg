@@ -119,6 +119,7 @@ class DocumentationTests(unittest.TestCase):
             return "".join(c if c != " " else "-" for c in title
                            if c in " -_" or unicodedata.category(c)[0] in "LN")
 
+        linked = set()
         for page in [*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md")]:
             for ref in re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf8")):
                 link = urlsplit(ref)
@@ -129,9 +130,15 @@ class DocumentationTests(unittest.TestCase):
                     self.assertFalse(link.scheme or path.is_absolute())
                     target = (page.parent / path).resolve() if link.path else page.resolve()
                     self.assertTrue(target.is_relative_to(ROOT) and target.exists())
+                    linked.add(target)
                     if link.fragment and target.suffix == ".md":
                         headings = re.findall(r"^#+ (.+)", target.read_text(encoding="utf8"), re.M)
                         self.assertIn(unquote(link.fragment), {slug(h) for h in headings})
+
+        for section in ("ui", "windbell"):
+            for proof in (ROOT / "docs" / section / "proof").rglob("*"):
+                if proof.is_file():
+                    self.assertTrue(proof in linked, f"Unlinked proof: {proof.relative_to(ROOT)}")
 
     def test_manifest_round_trip(self):
         original = sync_manifest.MANIFEST_PATH.read_bytes()

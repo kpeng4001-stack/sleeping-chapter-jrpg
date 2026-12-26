@@ -20,7 +20,7 @@
 
 界面用纸张、墨褐、朱砂与铜金。蓝色只保留在天空、水面、服装等画面内容中。避免整排实心矩形按钮。默认操作用文字，焦点用笔触、图钉或下划线标识。更换主题后检查 HUD、提示条与设置滑块是否仍引用旧贴图。
 
-用[旧版研习页](ui/proof/study_before.png)和[当前研习页](ui/proof/study.png)对照同一节点的焦点和字距。人物卡放在浅纸上，皮面留给连线、说明和操作。正文区避开金属包角与高光。带图标的行使用 `IconOrder` / `IconChosen` 预留绶带两端的装饰空间。截图来自隔离测试存档，角色等级、物品与技能用于展示不同状态，开局配置以游戏数据为准。
+在[研习页](ui/proof/study.png)检查选中节点的焦点和字距。人物卡放在浅纸上，皮面留给连线、说明和操作。正文区避开金属包角与高光。带图标的行使用 `IconOrder` / `IconChosen` 预留绶带两端的装饰空间。截图来自隔离测试存档，角色等级、物品与技能用于展示不同状态，开局配置以游戏数据为准。
 
 布局参考 [Godot Open RPG 的焦点与确认分离](https://github.com/gdquest-demos/godot-open-rpg/blob/main/src/combat/ui/action_menu/ui_action_menu.gd)、[Valyria Tear 的装备选择](https://github.com/ValyriaTear/ValyriaTear/blob/master/src/modes/menu/menu_windows/menu_equip_window.cpp)和[技能图](https://github.com/ValyriaTear/ValyriaTear/blob/master/src/modes/menu/menu_windows/menu_skillgraph_window.cpp)。这里使用本项目自己的绘图、配置和代码。
 
@@ -133,7 +133,7 @@
 
 ### 4.2 战斗与音频
 
-[风车守卫战](ui/proof/guardian-intent.mp4) · [四名伙伴动作试演](ui/proof/roster.mp4) · [上版守卫战对照](ui/proof/guardian.mp4)
+[风车守卫战](ui/proof/guardian-intent.mp4) · [四名伙伴动作试演](ui/proof/roster.mp4)
 
 [录制场景](../tests/integration/battle_reel.gd)使用固定种子和脚本输入，按 60 帧每秒录制游戏画面与原声，保留行动原速。守卫战约第 2 秒看横扫预兆，第 4 秒看火盾前冲，第 6.8 秒看第二箭破盾，第 9 秒看连续盾击。试演以测试队伍分别打一轮，约第 9 秒看衔铃喜鹊锁定阿木。正式序章仍由莱恩、希尔达出战。
 

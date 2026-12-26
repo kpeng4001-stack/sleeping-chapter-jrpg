@@ -4,13 +4,7 @@
 
 前六行依次为莱恩、希尔达、诺亚、菲娜、阿木和卡西姆。从左到右是默认立绘、地图正侧背、战斗待机和攻击。地图帧用最近邻放大三倍，最下方两排是麦穗镇与响铃牧场的八位居民，地图帧放大两倍。以实机截图判断与环境的对比度。
 
-| 实机画面 | 莱恩 | 希尔达 |
-| --- | --- | --- |
-| 麦穗镇对话 | [心虚](proof/dialogue_raine.png) | [开心](proof/dialogue.png) |
-| [史莱姆遭遇战](proof/battle.png) | [拉弓](proof/bow.png) | [盾击](proof/shield.png) |
-| 地图与跟随 | [驿道入口行走](proof/road.png) | [守卫平台侧身待机](proof/gate.png) |
-
-[罗兰守车](proof/roland.png) · [面团](proof/cat.png) · [牧场居民](../chimes/cast.png) · [敌人四种姿势](foes.png)
+[麦穗镇对话](../ui/proof/dialogue.png) · [史莱姆遭遇战](../ui/proof/battle.png) · [守卫平台](../market/proof/ridge/north.png) · [罗兰守车](../market/proof/ridge/scene.png) · [面团与河桥](../market/proof/commons/bridge.png) · [牧场居民](../chimes/cast.png) · [敌人四种姿势](foes.png)
 
 ## 伙伴适配与技能
 
