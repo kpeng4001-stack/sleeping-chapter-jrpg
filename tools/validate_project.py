@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Static validator enforcing docs/standards.md and zero-hardcode contracts."""
 
+import filecmp
 import json
 import math
 import pathlib
@@ -1055,6 +1056,21 @@ def check_scenes_and_resources() -> None:
             ERRORS.append(f"[UID] Orphan uid file: {uid_file.relative_to(ROOT)}")
 
 
+def check_duplicate_art() -> None:
+    by_size: dict[int, list[pathlib.Path]] = {}
+    for folder in ("assets", "docs", "tools/art"):
+        for path in sorted((ROOT / folder).rglob("*")):
+            if path.suffix.lower() not in {".png", ".svg", ".jpg", ".jpeg", ".webp", ".mp4"} or not path.is_file():
+                continue
+            candidates = by_size.setdefault(path.stat().st_size, [])
+            for other in candidates:
+                if filecmp.cmp(other, path, shallow=False):
+                    ERRORS.append(f"[Art] Duplicate files: {other.relative_to(ROOT)} and {path.relative_to(ROOT)}")
+                    break
+            else:
+                candidates.append(path)
+
+
 def check_asset_manifest() -> None:
     manifest_path = ROOT / "data" / "asset_manifest.json"
     if not manifest_path.exists():
@@ -1134,6 +1150,7 @@ def main() -> None:
     check_json_data()
     check_scenes_and_resources()
     check_asset_manifest()
+    check_duplicate_art()
     if ERRORS:
         print(f"VALIDATION FAILED ({len(ERRORS)} issues):")
         for e in ERRORS:

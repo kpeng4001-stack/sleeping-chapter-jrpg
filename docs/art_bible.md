@@ -201,6 +201,7 @@ assets/
 ### 8.1 资产清册与门禁（`data/asset_manifest.json` + `tools/validate_project.py`）
 - **单一清册**：`assets/` 下全部 `.png` / `.svg` / `.wav` / `.ogg` 必须在 [data/asset_manifest.json](../data/asset_manifest.json) 登记 `path`、`category`、`region`、`tier`（`procedural` / `ai_processed` / `final`）、`protected`。图片另填 `expected_size`，音频无需图像尺寸。
 - **终稿保护**　现行清单中 `protected: true` 的资源需保留原稿。被替代并确认不再使用的旧稿直接删除。离线重建前检查输出路径，在独立目录中生成并对照清单核验后再替换。
+- **重复文件**　`assets/`、`docs/` 和 `tools/art/` 中字节相同的图片或演示视频会被拦截。多处使用同一张图时直接引用原路径。重新编码、裁切或换色的近似图仍需目视核对用途。
 - **自动校验**：`./tools/check.sh` 强制校验所有 PNG 与 SVG 实际分辨率与 `expected_size` 一致、无未登记孤儿资源、且所有 `.png.import` 与 `.svg.import` 保持 `compress/mode=0`（无损）与 `mipmaps/generate=false`。
 
 ### 8.2 模块化工具链（`tools/art/`）

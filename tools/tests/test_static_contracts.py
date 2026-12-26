@@ -99,6 +99,20 @@ class StaticContracts(unittest.TestCase):
             for issue in ("unknown.png", "duplicate SubResource", "missing SubResource", "missing ExtResource", "load_steps"):
                 self.assertIn(issue, str(self.errors))
 
+    def test_renamed_art_copy_reports_both_paths(self):
+        with tempfile.TemporaryDirectory() as td, patch.object(validator, "ROOT", Path(td)):
+            original = Path(td, "assets/icon.svg")
+            copy = Path(td, "docs/ui/proof/preview.svg")
+            original.parent.mkdir()
+            copy.parent.mkdir(parents=True)
+            original.write_text('<svg width="12" height="24"/>')
+            copy.write_bytes(original.read_bytes())
+            copy.with_name("other.svg").write_text('<svg width="24" height="12"/>')
+            validator.check_duplicate_art()
+            self.assertEqual(len(self.errors), 1)
+            self.assertIn("assets/icon.svg", self.errors[0])
+            self.assertIn("docs/ui/proof/preview.svg", self.errors[0])
+
     def test_manifest_duplicate_paths_and_import_options(self):
         with tempfile.TemporaryDirectory() as td, patch.object(validator, "ROOT", Path(td)):
             root = Path(td)
