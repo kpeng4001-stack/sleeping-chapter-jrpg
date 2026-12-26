@@ -131,20 +131,16 @@ class MarketContracts(unittest.TestCase):
     def test_market_source_inventory(self):
         source = ROOT / "docs/market/source"
         prompts = read("docs/market/prompts.json")
-        self.assertCountEqual((file.name for file in source.iterdir() if file.is_file()),
+        self.assertCountEqual((file.name for file in source.iterdir()),
                               (name + ".png" for name in prompts))
         paths = {path for prompt in prompts.values() for path in prompt["refs"]}
         for path in paths:
             self.assertTrue((ROOT / path).is_file(), path)
-        refs = {path for path in paths if path.startswith("docs/market/source/reference/")}
-        self.assertSetEqual({file.relative_to(ROOT).as_posix() for file in (source / "reference").iterdir()}, refs)
         layout = read("tools/art/market/layout.json")
         sheets = set(layout["villagers"]) | set(layout["expressions"]) | {"old_square", "workshops", "raine_home", "windbell_inn"}
         for collection in ("houses", "guild", "commons", "family", "ridge"):
             sheets.update(read(f"tools/art/market/{collection}.json"))
-        referenced = {Path(path).stem for path in paths
-                      if Path(path).parent == Path("docs/market/source")}
-        self.assertEqual(set(prompts), sheets | referenced)
+        self.assertEqual(set(prompts), sheets)
 
     def test_market_art_and_sellers(self):
         assets = read("data/asset_manifest.json")["assets"]

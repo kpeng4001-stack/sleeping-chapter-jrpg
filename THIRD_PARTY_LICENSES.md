@@ -3,8 +3,8 @@
 ## 1. Cainos — Pixel Art Top Down - Basic (`assets/third_party/cainos/`)
 - **Source**: https://cainos.itch.io/pixel-art-top-down-basic (v1.2.3)
 - **Author**: Cainos
-- **License**: Free for both free and commercial projects; modification allowed; credit appreciated; **no raw redistribution or reselling** (if publishing this repository publicly in the future, exclude `assets/third_party/cainos/` and the two Cainos door references in `docs/market/source/reference/` from public source redistribution).
-- **Included Assets**: 32×32 sunlit meadow grass, cracked mossy cobble roads, weathered stone plaza tiles, 2.5D beveled stone terrace walls & mossy stone stairs, painterly trees & shrubs with feathered cast shadows, ancient stone altar, rune monolith, lanterns, pillars, benches, crates, barrels, signposts, and boulders. The [archived reference images](docs/market/source/reference/) `town_cottage_raine.png` and `town_inn_windbell.png` combine LPC buildings with Cainos doors.
+- **License**: Free for both free and commercial projects; modification allowed; credit appreciated; **no raw redistribution or reselling** (if publishing this repository publicly in the future, exclude `assets/third_party/cainos/` from public source redistribution).
+- **Included Assets**: 32×32 sunlit meadow grass, cracked mossy cobble roads, weathered stone plaza tiles, 2.5D beveled stone terrace walls & mossy stone stairs, painterly trees & shrubs with feathered cast shadows, ancient stone altar, rune monolith, lanterns, pillars, benches, crates, barrels, signposts, and boulders.
 
 ## 2. LPC Revised Collection (`assets/third_party/lpc/`)
 - **Source**: https://github.com/ElizaWy/LPC (Liberated Pixel Cup Revised)
@@ -20,7 +20,6 @@
   - YuriNikolai
 - **Included Assets**:
   - `assets/third_party/lpc/tilesets/`: 32×32 Spring terrain, organic grass-dirt/water shore transitions, 2.5D earthen cliffs, plaza limestone, hardwood flooring, fences, and interior walls.
-  - [Reference images](docs/market/source/reference/) include `lpc_desk.png`, `lpc_bookshelf.png` and the two building composites listed above. These images are kept for art production only.
 
 ## 3. System fonts
 
