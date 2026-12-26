@@ -184,6 +184,8 @@ func _test_main_scene_integration() -> void:
 	_assert_true(not main_node.prelude.visible and not main_node.save_menu.visible and not book_ui.visible, "Skip stays modal")
 	_assert_true(dlg.is_dialogue_active(), "Intro wakeup dialogue should open on start")
 	_assert_true(_count_interactables(world_map) == 7, "Raine house should spawn 7 interactables")
+	var desk: Interactable = world_map.entities_layer.get_node("Obj_raine_desk")
+	_assert_true(desk.prop_sprite.draw.is_connected(desk._draw_oilpaper), "Desk retains the paper extension after skipping")
 	_assert_true(world_map.ground_layer.get_used_cells().size() > 100, "Raine house should populate 32x32 2.5D TileMapLayer")
 	_assert_true(world_map.player.anim_sprite.sprite_frames.has_animation("run_left"), "Player must load 4-dir walk/run SpriteFrames")
 	_assert_true(world_map.player.anim_sprite.sprite_frames.get_frame_count("walk_down") == 8, "Walk cycle must have 8 timing frames")

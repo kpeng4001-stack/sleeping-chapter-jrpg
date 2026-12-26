@@ -35,8 +35,6 @@ var _default_facing: String = GameConstants.DIRECTION_DOWN
 
 func _ready() -> void:
 	indicator.visible = false
-	if interactable_id == "raine_desk":
-		prop_sprite.draw.connect(_draw_oilpaper)
 	if not EventBus.state_changed.is_connected(_refresh_indicator_texture):
 		EventBus.state_changed.connect(_refresh_indicator_texture)
 	_apply_visual_and_physics()
@@ -72,6 +70,8 @@ func setup_from_room_config(cfg: Dictionary, npc_data: Dictionary = {}) -> void:
 
 
 func _apply_visual_and_physics() -> void:
+	if interactable_id == "raine_desk" and not prop_sprite.draw.is_connected(_draw_oilpaper):
+		prop_sprite.draw.connect(_draw_oilpaper)
 	prop_sprite.visible = false
 	anim_sprite.visible = false
 
