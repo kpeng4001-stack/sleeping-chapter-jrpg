@@ -16,20 +16,21 @@ script = ExtResource("1_hud")
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_left = 20.0
-offset_top = 14.0
-offset_right = -20.0
-offset_bottom = 92.0
+offset_left = 18.0
+offset_top = 12.0
+offset_right = -18.0
+offset_bottom = 102.0
 grow_horizontal = 2
 mouse_filter = 2
 
 [node name="RoomPanel" type="PanelContainer" parent="TopBar"]
 layout_mode = 2
+size_flags_vertical = 0
 theme_type_variation = &"HudPanel"
 
 [node name="RoomVBox" type="VBoxContainer" parent="TopBar/RoomPanel"]
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 3
 
 [node name="RoomName" type="Label" parent="TopBar/RoomPanel/RoomVBox"]
 layout_mode = 2
@@ -48,15 +49,16 @@ mouse_filter = 2
 
 [node name="StatsPanel" type="PanelContainer" parent="TopBar"]
 layout_mode = 2
-size_flags_vertical = 4
+size_flags_vertical = 0
 theme_type_variation = &"HudRibbonRight"
 
 [node name="StatsHBox" type="HBoxContainer" parent="TopBar/StatsPanel"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
 
 [node name="StatsLabel" type="Label" parent="TopBar/StatsPanel/StatsHBox"]
 layout_mode = 2
+vertical_alignment = 1
 text = "探索 0/7"
 
 [node name="SkitButton" type="Button" parent="TopBar/StatsPanel/StatsHBox"]
@@ -76,9 +78,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -300.0
-offset_top = 102.0
+offset_top = 110.0
 offset_right = 300.0
-offset_bottom = 280.0
+offset_bottom = 286.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
@@ -128,3 +130,5 @@ theme_type_variation = &"HudBottomStrip"
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 text = "领队：莱恩 Lv.3   HP 120/120   SP 45/45"
+horizontal_alignment = 1
+vertical_alignment = 1

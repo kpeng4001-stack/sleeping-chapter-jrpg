@@ -5,7 +5,6 @@
       "name": "老巴叔",
       "title": "麦穗镇腌菜大师",
       "sprite_frames": "res://assets/third_party/lpc/characters/uncle_ba_lpc_frames.tres",
-      "hd_sprite": "res://assets/sprites/characters/uncle_ba_hd.png",
       "portrait": "res://assets/sprites/portraits/uncle_ba.png",
       "default_facing": "down",
       "interactable_id": "npc_uncle_ba"
@@ -15,7 +14,6 @@
       "name": "骑士团长·罗兰",
       "title": "白风骑士团团长",
       "sprite_frames": "res://assets/third_party/lpc/characters/roland_lpc_frames.tres",
-      "hd_sprite": "res://assets/sprites/characters/roland_hd.png",
       "portrait": "res://assets/sprites/portraits/roland.png",
       "default_facing": "down",
       "interactable_id": "npc_roland"
@@ -25,7 +23,6 @@
       "name": "老邮差·乔",
       "title": "苍环大陆徒步邮差",
       "sprite_frames": "res://assets/third_party/lpc/characters/postman_joe_lpc_frames.tres",
-      "hd_sprite": "res://assets/sprites/characters/postman_joe_hd.png",
       "portrait": "res://assets/sprites/portraits/postman_joe.png",
       "default_facing": "down",
       "interactable_id": "npc_postman_joe"
@@ -35,7 +32,6 @@
       "name": "老镇长·巴顿",
       "title": "麦穗镇镇长兼畅销书作家",
       "sprite_frames": "res://assets/third_party/lpc/characters/mayor_barton_lpc_frames.tres",
-      "hd_sprite": "res://assets/sprites/characters/mayor_barton_hd.png",
       "portrait": "res://assets/sprites/portraits/mayor_barton.png",
       "default_facing": "down",
       "interactable_id": "npc_mayor_barton"

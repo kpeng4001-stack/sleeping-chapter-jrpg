@@ -144,25 +144,25 @@ content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hud_left"]
 texture = ExtResource("9_hud_l")
-texture_margin_left = 54.0
-texture_margin_top = 10.0
-texture_margin_right = 90.0
-texture_margin_bottom = 10.0
-content_margin_left = 56.0
-content_margin_top = 10.0
-content_margin_right = 56.0
-content_margin_bottom = 10.0
+texture_margin_left = 60.0
+texture_margin_top = 12.0
+texture_margin_right = 96.0
+texture_margin_bottom = 12.0
+content_margin_left = 62.0
+content_margin_top = 12.0
+content_margin_right = 88.0
+content_margin_bottom = 13.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hud_right"]
 texture = ExtResource("10_hud_r")
-texture_margin_left = 72.0
-texture_margin_top = 10.0
+texture_margin_left = 68.0
+texture_margin_top = 12.0
 texture_margin_right = 24.0
-texture_margin_bottom = 10.0
-content_margin_left = 48.0
-content_margin_top = 8.0
+texture_margin_bottom = 12.0
+content_margin_left = 54.0
+content_margin_top = 10.0
 content_margin_right = 22.0
-content_margin_bottom = 8.0
+content_margin_bottom = 10.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hud_bottom"]
 texture = ExtResource("11_hud_b")
@@ -170,9 +170,9 @@ texture_margin_left = 64.0
 texture_margin_top = 6.0
 texture_margin_right = 64.0
 texture_margin_bottom = 6.0
-content_margin_left = 24.0
+content_margin_left = 28.0
 content_margin_top = 8.0
-content_margin_right = 24.0
+content_margin_right = 28.0
 content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_portrait"]

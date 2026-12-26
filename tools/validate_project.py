@@ -129,7 +129,6 @@ def check_json_data() -> None:
         if ch.get("path_action_id") not in path_actions:
             ERRORS.append(f"[FK] Character '{cid}' unknown path_action_id '{ch.get('path_action_id')}'")
         check_res_path(ch.get("sprite_frames", ""), f"character:{cid}")
-        check_res_path(ch.get("hd_sprite", ""), f"character:{cid}")
         check_res_path(ch.get("portrait", ""), f"character:{cid}")
         for sid in ch.get("skills", []):
             if sid not in skills:
@@ -142,7 +141,6 @@ def check_json_data() -> None:
 
     for nid, npc in npcs.items():
         check_res_path(npc.get("sprite_frames", ""), f"npc:{nid}")
-        check_res_path(npc.get("hd_sprite", ""), f"npc:{nid}")
         check_res_path(npc.get("portrait", ""), f"npc:{nid}")
         if npc.get("interactable_id") not in interactables:
             ERRORS.append(f"[FK] NPC '{nid}' unknown interactable_id '{npc.get('interactable_id')}'")
@@ -163,7 +161,6 @@ def check_json_data() -> None:
         for obj in room.get("interactables", []):
             oid = obj.get("id", "")
             spawned_ids.add(oid)
-            check_res_path(obj.get("hd_sprite", ""), f"room:{rid}:interactable:{oid}")
             if oid not in interactables:
                 ERRORS.append(f"[FK] Room '{rid}' references unknown interactable '{oid}'")
         for npc_ref in room.get("npcs", []):

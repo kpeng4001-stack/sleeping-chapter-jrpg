@@ -1,413 +1,6 @@
 {
   "schema_version": 1,
   "assets": {
-    "character_hilda": {
-      "path": "assets/sprites/characters/hilda.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        48,
-        96
-      ]
-    },
-    "character_hilda_32x48": {
-      "path": "assets/sprites/characters/hilda_32x48.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        256,
-        192
-      ]
-    },
-    "character_hilda_hd": {
-      "path": "assets/sprites/characters/hilda_hd.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        96,
-        120
-      ]
-    },
-    "character_mayor_barton_32x48": {
-      "path": "assets/sprites/characters/mayor_barton_32x48.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        256,
-        192
-      ]
-    },
-    "character_mayor_barton_hd": {
-      "path": "assets/sprites/characters/mayor_barton_hd.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        96,
-        120
-      ]
-    },
-    "character_postman_joe_32x48": {
-      "path": "assets/sprites/characters/postman_joe_32x48.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        256,
-        192
-      ]
-    },
-    "character_postman_joe_hd": {
-      "path": "assets/sprites/characters/postman_joe_hd.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        96,
-        120
-      ]
-    },
-    "character_raine": {
-      "path": "assets/sprites/characters/raine.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        48,
-        96
-      ]
-    },
-    "character_raine_32x48": {
-      "path": "assets/sprites/characters/raine_32x48.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        256,
-        192
-      ]
-    },
-    "character_raine_hd": {
-      "path": "assets/sprites/characters/raine_hd.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        96,
-        120
-      ]
-    },
-    "character_roland": {
-      "path": "assets/sprites/characters/roland.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        48,
-        96
-      ]
-    },
-    "character_roland_32x48": {
-      "path": "assets/sprites/characters/roland_32x48.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        256,
-        192
-      ]
-    },
-    "character_roland_hd": {
-      "path": "assets/sprites/characters/roland_hd.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        96,
-        120
-      ]
-    },
-    "character_uncle_ba": {
-      "path": "assets/sprites/characters/uncle_ba.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        48,
-        96
-      ]
-    },
-    "character_uncle_ba_32x48": {
-      "path": "assets/sprites/characters/uncle_ba_32x48.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        256,
-        192
-      ]
-    },
-    "character_uncle_ba_hd": {
-      "path": "assets/sprites/characters/uncle_ba_hd.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        96,
-        120
-      ]
-    },
-    "decor_decor_attic_beams": {
-      "path": "assets/sprites/decor/decor_attic_beams.png",
-      "category": "decor",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        256,
-        14
-      ]
-    },
-    "decor_decor_attic_rug": {
-      "path": "assets/sprites/decor/decor_attic_rug.png",
-      "category": "decor",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        96,
-        56
-      ]
-    },
-    "decor_decor_barrels": {
-      "path": "assets/sprites/decor/decor_barrels.png",
-      "category": "decor",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        24,
-        20
-      ]
-    },
-    "decor_decor_bench": {
-      "path": "assets/sprites/decor/decor_bench.png",
-      "category": "decor",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        30,
-        16
-      ]
-    },
-    "decor_decor_book_stack": {
-      "path": "assets/sprites/decor/decor_book_stack.png",
-      "category": "decor",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        16,
-        14
-      ]
-    },
-    "decor_decor_chimney": {
-      "path": "assets/sprites/decor/decor_chimney.png",
-      "category": "decor",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        16,
-        22
-      ]
-    },
-    "decor_decor_cottage_window": {
-      "path": "assets/sprites/decor/decor_cottage_window.png",
-      "category": "decor",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        20,
-        20
-      ]
-    },
-    "decor_decor_desk_stool": {
-      "path": "assets/sprites/decor/decor_desk_stool.png",
-      "category": "decor",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        14,
-        14
-      ]
-    },
-    "decor_decor_door_rug": {
-      "path": "assets/sprites/decor/decor_door_rug.png",
-      "category": "decor",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        36,
-        16
-      ]
-    },
-    "decor_decor_flowerbed": {
-      "path": "assets/sprites/decor/decor_flowerbed.png",
-      "category": "decor",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        32,
-        16
-      ]
-    },
-    "decor_decor_lantern_post": {
-      "path": "assets/sprites/decor/decor_lantern_post.png",
-      "category": "decor",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        14,
-        34
-      ]
-    },
-    "decor_decor_map_basket": {
-      "path": "assets/sprites/decor/decor_map_basket.png",
-      "category": "decor",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        18,
-        20
-      ]
-    },
-    "decor_decor_oak_tree": {
-      "path": "assets/sprites/decor/decor_oak_tree.png",
-      "category": "decor",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        48,
-        56
-      ]
-    },
-    "decor_decor_plaza_compass": {
-      "path": "assets/sprites/decor/decor_plaza_compass.png",
-      "category": "decor",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        96,
-        64
-      ]
-    },
-    "decor_decor_potted_herb": {
-      "path": "assets/sprites/decor/decor_potted_herb.png",
-      "category": "decor",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        16,
-        22
-      ]
-    },
-    "decor_decor_signpost_east": {
-      "path": "assets/sprites/decor/decor_signpost_east.png",
-      "category": "decor",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        20,
-        24
-      ]
-    },
-    "decor_decor_sunbeam": {
-      "path": "assets/sprites/decor/decor_sunbeam.png",
-      "category": "decor",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        80,
-        96
-      ]
-    },
-    "decor_decor_travel_trunk": {
-      "path": "assets/sprites/decor/decor_travel_trunk.png",
-      "category": "decor",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        26,
-        20
-      ]
-    },
-    "decor_decor_uncle_ba_shed": {
-      "path": "assets/sprites/decor/decor_uncle_ba_shed.png",
-      "category": "decor",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        88,
-        60
-      ]
-    },
-    "decor_decor_wall_lantern": {
-      "path": "assets/sprites/decor/decor_wall_lantern.png",
-      "category": "decor",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        12,
-        18
-      ]
-    },
-    "decor_decor_wind_bunting": {
-      "path": "assets/sprites/decor/decor_wind_bunting.png",
-      "category": "decor",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        88,
-        20
-      ]
-    },
     "effect_light_radial_soft": {
       "path": "assets/sprites/effects/light_radial_soft.png",
       "category": "effect",
@@ -474,72 +67,6 @@
         240
       ]
     },
-    "map_backdrop_room_raine_house": {
-      "path": "assets/maps/room_raine_house.png",
-      "category": "map_backdrop",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        1080,
-        810
-      ]
-    },
-    "map_backdrop_room_wheat_town": {
-      "path": "assets/maps/room_wheat_town.png",
-      "category": "map_backdrop",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        1080,
-        810
-      ]
-    },
-    "other_bldg_raine_cottage": {
-      "path": "assets/sprites/world25d/bldg_raine_cottage.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        192,
-        192
-      ]
-    },
-    "other_bldg_uncle_ba_shed": {
-      "path": "assets/sprites/world25d/bldg_uncle_ba_shed.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        160,
-        160
-      ]
-    },
-    "other_bldg_windbell_inn": {
-      "path": "assets/sprites/world25d/bldg_windbell_inn.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        224,
-        192
-      ]
-    },
-    "other_bldg_windmill_tower": {
-      "path": "assets/sprites/world25d/bldg_windmill_tower.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        128,
-        208
-      ]
-    },
     "other_cainos_altar": {
       "path": "assets/third_party/cainos/props/cainos_altar.png",
       "category": "other",
@@ -549,17 +76,6 @@
       "expected_size": [
         108,
         92
-      ]
-    },
-    "other_cainos_archway": {
-      "path": "assets/third_party/cainos/props/cainos_archway.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        80,
-        76
       ]
     },
     "other_cainos_barrel": {
@@ -716,17 +232,6 @@
         52
       ]
     },
-    "other_cainos_statue": {
-      "path": "assets/third_party/cainos/props/cainos_statue.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        44,
-        90
-      ]
-    },
     "other_cainos_tree_1": {
       "path": "assets/third_party/cainos/props/cainos_tree_1.png",
       "category": "other",
@@ -804,61 +309,6 @@
         256
       ]
     },
-    "other_int_attic_window_25d": {
-      "path": "assets/sprites/world25d/int_attic_window_25d.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        88,
-        88
-      ]
-    },
-    "other_int_bed_25d": {
-      "path": "assets/sprites/world25d/int_bed_25d.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        64,
-        92
-      ]
-    },
-    "other_int_bookshelf_25d": {
-      "path": "assets/sprites/world25d/int_bookshelf_25d.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        64,
-        88
-      ]
-    },
-    "other_int_compass_table_25d": {
-      "path": "assets/sprites/world25d/int_compass_table_25d.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        44,
-        48
-      ]
-    },
-    "other_int_desk_25d": {
-      "path": "assets/sprites/world25d/int_desk_25d.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        76,
-        84
-      ]
-    },
     "other_int_map_poster_25d": {
       "path": "assets/sprites/world25d/int_map_poster_25d.png",
       "category": "other",
@@ -868,39 +318,6 @@
       "expected_size": [
         56,
         52
-      ]
-    },
-    "other_int_rug_25d": {
-      "path": "assets/sprites/world25d/int_rug_25d.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        192,
-        128
-      ]
-    },
-    "other_int_stairs_down_25d": {
-      "path": "assets/sprites/world25d/int_stairs_down_25d.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        96,
-        64
-      ]
-    },
-    "other_int_wardrobe_25d": {
-      "path": "assets/sprites/world25d/int_wardrobe_25d.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        56,
-        88
       ]
     },
     "other_lpc_barrel_cluster": {
@@ -936,61 +353,6 @@
         80
       ]
     },
-    "other_lpc_boulder": {
-      "path": "assets/third_party/lpc/props/lpc_boulder.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        64,
-        64
-      ]
-    },
-    "other_lpc_bridge_h": {
-      "path": "assets/third_party/lpc/props/lpc_bridge_h.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        96,
-        84
-      ]
-    },
-    "other_lpc_bush_green": {
-      "path": "assets/third_party/lpc/props/lpc_bush_green.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        64,
-        64
-      ]
-    },
-    "other_lpc_bush_pink": {
-      "path": "assets/third_party/lpc/props/lpc_bush_pink.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        64,
-        32
-      ]
-    },
-    "other_lpc_cottage_raine": {
-      "path": "assets/third_party/lpc/props/lpc_cottage_raine.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        160,
-        192
-      ]
-    },
     "other_lpc_desk": {
       "path": "assets/third_party/lpc/props/lpc_desk.png",
       "category": "other",
@@ -1002,50 +364,6 @@
         72
       ]
     },
-    "other_lpc_fountain": {
-      "path": "assets/third_party/lpc/props/lpc_fountain.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        64,
-        96
-      ]
-    },
-    "other_lpc_haystack": {
-      "path": "assets/third_party/lpc/props/lpc_haystack.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        64,
-        64
-      ]
-    },
-    "other_lpc_inn_windbell": {
-      "path": "assets/third_party/lpc/props/lpc_inn_windbell.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        192,
-        192
-      ]
-    },
-    "other_lpc_lamp_lit": {
-      "path": "assets/third_party/lpc/props/lpc_lamp_lit.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        32,
-        96
-      ]
-    },
     "other_lpc_nightstand_compass": {
       "path": "assets/third_party/lpc/props/lpc_nightstand_compass.png",
       "category": "other",
@@ -1055,17 +373,6 @@
       "expected_size": [
         32,
         44
-      ]
-    },
-    "other_lpc_notice_board": {
-      "path": "assets/third_party/lpc/props/lpc_notice_board.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        64,
-        64
       ]
     },
     "other_lpc_planter_flowers": {
@@ -1090,17 +397,6 @@
         112
       ]
     },
-    "other_lpc_shed_uncle_ba": {
-      "path": "assets/third_party/lpc/props/lpc_shed_uncle_ba.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        128,
-        192
-      ]
-    },
     "other_lpc_stairs_down": {
       "path": "assets/third_party/lpc/props/lpc_stairs_down.png",
       "category": "other",
@@ -1112,50 +408,6 @@
         64
       ]
     },
-    "other_lpc_tree_blossom": {
-      "path": "assets/third_party/lpc/props/lpc_tree_blossom.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        96,
-        128
-      ]
-    },
-    "other_lpc_tree_oak": {
-      "path": "assets/third_party/lpc/props/lpc_tree_oak.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        96,
-        128
-      ]
-    },
-    "other_lpc_tree_oak_tall": {
-      "path": "assets/third_party/lpc/props/lpc_tree_oak_tall.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        96,
-        128
-      ]
-    },
-    "other_lpc_tree_pine": {
-      "path": "assets/third_party/lpc/props/lpc_tree_pine.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        96,
-        128
-      ]
-    },
     "other_lpc_wardrobe": {
       "path": "assets/third_party/lpc/props/lpc_wardrobe.png",
       "category": "other",
@@ -1165,17 +417,6 @@
       "expected_size": [
         64,
         72
-      ]
-    },
-    "other_lpc_windmill_tower": {
-      "path": "assets/third_party/lpc/props/lpc_windmill_tower.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        128,
-        208
       ]
     },
     "other_lpc_window_lit": {
@@ -1211,17 +452,6 @@
         256
       ]
     },
-    "other_prop_bench_25d": {
-      "path": "assets/sprites/world25d/prop_bench_25d.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        64,
-        40
-      ]
-    },
     "other_prop_bunting_25d": {
       "path": "assets/sprites/world25d/prop_bunting_25d.png",
       "category": "other",
@@ -1233,28 +463,6 @@
         40
       ]
     },
-    "other_prop_haystack_25d": {
-      "path": "assets/sprites/world25d/prop_haystack_25d.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        80,
-        72
-      ]
-    },
-    "other_prop_lamp_post_25d": {
-      "path": "assets/sprites/world25d/prop_lamp_post_25d.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        32,
-        72
-      ]
-    },
     "other_prop_mailbox_25d": {
       "path": "assets/sprites/world25d/prop_mailbox_25d.png",
       "category": "other",
@@ -1264,61 +472,6 @@
       "expected_size": [
         32,
         48
-      ]
-    },
-    "other_prop_notice_board_25d": {
-      "path": "assets/sprites/world25d/prop_notice_board_25d.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        80,
-        64
-      ]
-    },
-    "other_prop_pickle_jar_25d": {
-      "path": "assets/sprites/world25d/prop_pickle_jar_25d.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        48,
-        56
-      ]
-    },
-    "other_prop_plaza_compass_25d": {
-      "path": "assets/sprites/world25d/prop_plaza_compass_25d.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        192,
-        192
-      ]
-    },
-    "other_prop_signpost_25d": {
-      "path": "assets/sprites/world25d/prop_signpost_25d.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        40,
-        52
-      ]
-    },
-    "other_prop_well_25d": {
-      "path": "assets/sprites/world25d/prop_well_25d.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        64,
-        80
       ]
     },
     "other_prop_windmill_sails": {
@@ -1431,28 +584,6 @@
         208
       ]
     },
-    "other_tree_oak_25d": {
-      "path": "assets/sprites/world25d/tree_oak_25d.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        96,
-        112
-      ]
-    },
-    "other_tree_pine_25d": {
-      "path": "assets/sprites/world25d/tree_pine_25d.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        80,
-        112
-      ]
-    },
     "other_uncle_ba_lpc": {
       "path": "assets/third_party/lpc/characters/uncle_ba_lpc.png",
       "category": "other",
@@ -1541,39 +672,6 @@
       ],
       "protected": true
     },
-    "prop_bed": {
-      "path": "assets/sprites/props/bed.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        24,
-        32
-      ]
-    },
-    "prop_bookshelf": {
-      "path": "assets/sprites/props/bookshelf.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        28,
-        28
-      ]
-    },
-    "prop_cat_dough": {
-      "path": "assets/sprites/props/cat_dough.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        20,
-        16
-      ]
-    },
     "prop_cat_dough_hd": {
       "path": "assets/sprites/props/cat_dough_hd.png",
       "category": "prop",
@@ -1583,50 +681,6 @@
       "expected_size": [
         64,
         48
-      ]
-    },
-    "prop_compass_table": {
-      "path": "assets/sprites/props/compass_table.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        16,
-        16
-      ]
-    },
-    "prop_door_house": {
-      "path": "assets/sprites/props/door_house.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        20,
-        22
-      ]
-    },
-    "prop_drafting_desk": {
-      "path": "assets/sprites/props/drafting_desk.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        32,
-        20
-      ]
-    },
-    "prop_haystack": {
-      "path": "assets/sprites/props/haystack.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        24,
-        18
       ]
     },
     "prop_indicator_done": {
@@ -1649,105 +703,6 @@
       "expected_size": [
         12,
         10
-      ]
-    },
-    "prop_mailbox": {
-      "path": "assets/sprites/props/mailbox.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        14,
-        20
-      ]
-    },
-    "prop_map_poster": {
-      "path": "assets/sprites/props/map_poster.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        20,
-        18
-      ]
-    },
-    "prop_notice_board": {
-      "path": "assets/sprites/props/notice_board.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        28,
-        24
-      ]
-    },
-    "prop_pickle_jar": {
-      "path": "assets/sprites/props/pickle_jar.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        20,
-        22
-      ]
-    },
-    "prop_stairs_down": {
-      "path": "assets/sprites/props/stairs_down.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        24,
-        16
-      ]
-    },
-    "prop_wardrobe": {
-      "path": "assets/sprites/props/wardrobe.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        24,
-        30
-      ]
-    },
-    "prop_well": {
-      "path": "assets/sprites/props/well.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        24,
-        24
-      ]
-    },
-    "prop_windmill": {
-      "path": "assets/sprites/props/windmill.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        40,
-        48
-      ]
-    },
-    "prop_window_attic": {
-      "path": "assets/sprites/props/window_attic.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        32,
-        24
       ]
     },
     "sfx_sfx_boost_up": {
@@ -1826,28 +781,6 @@
       "region": "common",
       "tier": "procedural",
       "protected": false
-    },
-    "tileset_greenfield_25d_tiles": {
-      "path": "assets/tilesets/greenfield_25d_tiles.png",
-      "category": "tileset",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        256,
-        128
-      ]
-    },
-    "tileset_greenfield_tiles": {
-      "path": "assets/tilesets/greenfield_tiles.png",
-      "category": "tileset",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        128,
-        48
-      ]
     },
     "ui_ui_btn_disabled": {
       "path": "assets/sprites/ui/ui_btn_disabled.png",
@@ -1955,8 +888,8 @@
       "tier": "procedural",
       "protected": false,
       "expected_size": [
-        320,
-        72
+        360,
+        84
       ]
     },
     "ui_ui_hud_ribbon_right": {
@@ -1966,19 +899,8 @@
       "tier": "procedural",
       "protected": false,
       "expected_size": [
-        260,
-        52
-      ]
-    },
-    "ui_ui_icons_16x16": {
-      "path": "assets/sprites/ui/ui_icons_16x16.png",
-      "category": "ui",
-      "region": "common",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        192,
-        48
+        280,
+        60
       ]
     }
   }

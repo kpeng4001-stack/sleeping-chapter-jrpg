@@ -13,9 +13,9 @@ MANIFEST_PATH = ROOT / "data" / "asset_manifest.json"
 def _infer_category(rel: str) -> str:
     if rel.startswith("assets/sprites/portraits/"):
         return "portrait"
-    if rel.startswith("assets/sprites/characters/"):
+    if rel.startswith("assets/sprites/characters/") or "/characters/" in rel:
         return "character"
-    if rel.startswith("assets/sprites/props/"):
+    if rel.startswith("assets/sprites/props/") or rel.startswith("assets/sprites/world25d/") or "/props/" in rel:
         return "prop"
     if rel.startswith("assets/sprites/decor/"):
         return "decor"
@@ -25,7 +25,7 @@ def _infer_category(rel: str) -> str:
         return "enemy"
     if rel.startswith("assets/sprites/effects/"):
         return "effect"
-    if rel.startswith("assets/tilesets/"):
+    if rel.startswith("assets/tilesets/") or "/tilesets/" in rel:
         return "tileset"
     if rel.startswith("assets/maps/"):
         return "map_backdrop"

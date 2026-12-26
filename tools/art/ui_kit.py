@@ -139,80 +139,80 @@ def _draw_fine_frame(
 
 
 def _draw_hud_ribbon_left() -> Image.Image:
-    # 4x supersampled (1280x288 -> 320x72) open faded cartographer title ribbon (NO closed right box!)
-    W, H = 1280, 288
+    # 4x supersampled (1440x336 -> 360x84) open faded cartographer title ribbon (NO closed right box!)
+    W, H = 1440, 336
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     px = im.load()
-    bg_l = _hex("#161A28")[:3]
-    bg_r = _hex("#1D2234")[:3]
+    bg_l = _hex("#141927")[:3]
+    bg_r = _hex("#1C2236")[:3]
     for y in range(20, H - 20):
-        vy = 1.0 - abs((y - H / 2) / (H / 2 - 18)) ** 4 * 0.25
+        vy = 1.0 - abs((y - H / 2) / (H / 2 - 18)) ** 4 * 0.22
         for x in range(16, W):
             u = x / (W - 1)
-            fade = 1.0 if u < 0.62 else max(0.0, 1.0 - ((u - 0.62) / 0.38) ** 1.4)
-            a = int(218 * fade * vy)
+            fade = 1.0 if u < 0.72 else max(0.0, 1.0 - ((u - 0.72) / 0.28) ** 1.35)
+            a = int(226 * fade * vy)
             if a > 1:
                 r, g, b = _lerp(bg_l, bg_r, u)
                 px[x, y] = (r, g, b, a)
 
     d = ImageDraw.Draw(im)
-    # Tapered champagne-gold hairline divider & top/bottom accent lines that fade out cleanly to the right
-    for x in range(180, W - 20):
-        u = (x - 180) / max(W - 200, 1)
-        a_line = int(210 * max(0.0, 1.0 - u ** 1.25))
+    # Tapered champagne-gold top/bottom accent lines starting cleanly from the left gold cap bar
+    for x in range(22, W - 20):
+        u = max(0.0, (x - 196) / max(W - 216, 1))
+        a_line = int(218 * max(0.0, 1.0 - u ** 1.35))
         if a_line > 2:
             for dy in range(4):
-                px[x, 22 + dy] = (232, 206, 132, a_line)
-                px[x, H - 26 + dy] = (176, 146, 86, int(a_line * 0.65))
-            # Subtle mid divider under title
-            for dy in range(3):
-                px[x, 168 + dy] = (232, 206, 132, int(a_line * 0.72))
+                px[x, 22 + dy] = (234, 208, 134, a_line)
+                px[x, H - 26 + dy] = (176, 146, 86, int(a_line * 0.72))
+
+    # Crisp antique gold left cap bar
+    d.rectangle([16, 20, 22, H - 20], fill=_hex("#C9A55C", 230))
 
     # Handcrafted antique brass & turquoise Wind-Compass Medallion pin on the left
-    cx, cy = 104, H // 2
-    d.ellipse([cx - 64, cy - 64, cx + 64, cy + 64], fill=_hex("#111420", 248), outline=_hex("#8F6F36"), width=8)
-    d.ellipse([cx - 56, cy - 56, cx + 56, cy + 56], outline=_hex("#F2D88B"), width=3)
+    cx, cy = 114, H // 2
+    d.ellipse([cx - 68, cy - 68, cx + 68, cy + 68], fill=_hex("#111420", 250), outline=_hex("#8F6F36"), width=8)
+    d.ellipse([cx - 59, cy - 59, cx + 59, cy + 59], outline=_hex("#F2D88B"), width=3)
     for ang in (0, 90, 180, 270):
         rad = math.radians(ang)
         rl, rr = math.radians(ang - 18), math.radians(ang + 18)
-        tip = (cx + math.cos(rad) * 46, cy + math.sin(rad) * 46)
-        p1 = (cx + math.cos(rl) * 14, cy + math.sin(rl) * 14)
-        p2 = (cx + math.cos(rr) * 14, cy + math.sin(rr) * 14)
+        tip = (cx + math.cos(rad) * 48, cy + math.sin(rad) * 48)
+        p1 = (cx + math.cos(rl) * 15, cy + math.sin(rl) * 15)
+        p2 = (cx + math.cos(rr) * 15, cy + math.sin(rr) * 15)
         d.polygon([(cx, cy), p1, tip], fill=_hex("#FFF1BA"))
         d.polygon([(cx, cy), tip, p2], fill=_hex("#C99E4E"))
-    d.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=_hex("#4ECDC4"), outline=_hex("#141824"), width=4)
+    d.ellipse([cx - 15, cy - 15, cx + 15, cy + 15], fill=_hex("#4ECDC4"), outline=_hex("#141824"), width=4)
     d.ellipse([cx - 7, cy - 7, cx + 1, cy + 1], fill=_hex("#D6FFF9"))
-    return im.resize((320, 72), Image.Resampling.LANCZOS)
+    return im.resize((360, 84), Image.Resampling.LANCZOS)
 
 
 def _draw_hud_ribbon_right() -> Image.Image:
-    # 4x supersampled (1040x208 -> 260x52) sleek open right-anchored bookmark strip (NO rounded web box!)
-    W, H = 1040, 208
+    # 4x supersampled (1120x240 -> 280x60) sleek open right-anchored bookmark strip aligned with left ribbon top edge
+    W, H = 1120, 240
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     px = im.load()
-    bg = _hex("#161A28")[:3]
+    bg = _hex("#151A29")[:3]
     for y in range(20, H - 20):
         for x in range(0, W - 20):
             u = x / (W - 20)
-            fade = 1.0 if u > 0.25 else max(0.0, (u / 0.25) ** 1.35)
-            a = int(208 * fade)
+            fade = 1.0 if u > 0.22 else max(0.0, (u / 0.22) ** 1.35)
+            a = int(220 * fade)
             if a > 1:
                 px[x, y] = (bg[0], bg[1], bg[2], a)
 
     d = ImageDraw.Draw(im)
     for x in range(24, W - 24):
         u = (x - 24) / max(W - 48, 1)
-        a_line = int(205 * min(1.0, u / 0.35))
-        for dy in range(3):
-            px[x, 22 + dy] = (232, 206, 132, a_line)
-            px[x, H - 25 + dy] = (176, 146, 86, int(a_line * 0.65))
+        a_line = int(214 * min(1.0, u / 0.30))
+        for dy in range(4):
+            px[x, 22 + dy] = (234, 208, 134, a_line)
+            px[x, H - 26 + dy] = (176, 146, 86, int(a_line * 0.72))
 
     # Crisp antique gold right bookmark finial
     rx = W - 24
     d.rectangle([rx - 6, 20, rx, H - 20], fill=_hex("#C9A55C"))
     d.polygon([(rx - 14, H // 2), (rx - 3, H // 2 - 12), (rx + 8, H // 2), (rx - 3, H // 2 + 12)],
               fill=_hex("#F7E3A8"), outline=_hex("#141824"), width=3)
-    return im.resize((260, 52), Image.Resampling.LANCZOS)
+    return im.resize((280, 60), Image.Resampling.LANCZOS)
 
 
 def _draw_hud_bottom_strip() -> Image.Image:

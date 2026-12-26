@@ -183,10 +183,12 @@ assets/
 | 脚本 | 职责 | 典型用法 |
 | :--- | :--- | :--- |
 | `tools/art/palette.py` | 主色板与七域 HEX 色值唯一代码源（与本文第 2 节同步） | 被所有美术脚本导入 |
-| `tools/art/ui_kit.py` | 生成 3× 像素对齐的 `48×48` 九宫格面板/按钮贴图与 `192×48` `16×16` 图标图集 | `python3 tools/art/ui_kit.py` |
-| `tools/art/process_sprite.py` | AI 生图确定性后处理（`portrait` 90×90→180×180 像素化降色；`sprite` 去背+统一度量+`#2A1F2D`描边）并自动写回 `protected: true` | `python3 tools/art/process_sprite.py --input raw.jpg --output assets/... --mode portrait --size 180x180 --logical 90x90` |
-| `tools/art/prologue_art.py` | 序章立绘与 Boss 的确定性像素生成兜底（自动尊重 `protected` 锁） | `python3 tools/art/prologue_art.py` |
-| `tools/art/world_greenfield.py` | 按方案 B《星之海》高饱和色板生成风车绿野 Tileset、`16×24` 四角色行走精灵表与 17 个场景物件（尊重 `protected` 锁） | `python3 tools/art/world_greenfield.py` |
+| `tools/art/ui_kit.py` | 生成 4× 超采样高清九宫格面板、按钮与顶/底 HUD 飘带贴图 | `python3 tools/art/ui_kit.py` |
+| `tools/art/process_sprite.py` | AI 生图确定性后处理（立绘与怪物精修）并自动写回 `protected: true` | `python3 tools/art/process_sprite.py --input raw.jpg --output assets/... --mode portrait --size 360x360` |
+| `tools/art/import_cainos.py` | 导入 Cainos 32×32 2.5D 户外图块集与精绘物件，并统一调色换门 | `python3 tools/art/import_cainos.py` |
+| `tools/art/import_lpc_chars.py` | 基于 ElizaWy LPC Revised + `HeadPlacement.json` 合成 64×64 立绘还原 8 帧角色精灵表 | `python3 tools/art/import_lpc_chars.py` |
+| `tools/art/import_lpc_world.py` | 导入 ElizaWy LPC Revised 室内 32×32 图块集与室内家具物件 | `python3 tools/art/import_lpc_world.py` |
+| `tools/art/world_25d.py` | 少量专属定制小道具（地图挂画、彩旗、邮筒、旋转风车扇叶）生成脚本 | `python3 tools/art/world_25d.py` |
 | `tools/art/sfx_synth.py` | 合成零版权风险的 16-bit 复古 `.wav` 音效集 | `python3 tools/art/sfx_synth.py` |
 | `tools/art/sync_manifest.py` | 扫描 `assets/` 增量同步清册，保留已有 `tier` / `protected` 标记 | `python3 tools/art/sync_manifest.py` |
 
