@@ -9077,13 +9077,13 @@
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/prop_mailbox_25d.png",
+          "sprite_path": "res://assets/sprites/market/landscape/mailbox.png",
           "pos": [
             345,
             533
           ],
           "layer": "ysort",
-          "anchor_pad": 1,
+          "anchor_pad": 3,
           "solid_rect": [
             -12,
             -12,
@@ -9131,9 +9131,9 @@
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/prop_bunting_25d.png",
+          "sprite_path": "res://assets/sprites/market/landscape/flags.png",
           "pos": [
-            502,
+            455,
             691
           ],
           "layer": "ysort",

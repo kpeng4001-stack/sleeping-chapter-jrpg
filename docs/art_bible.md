@@ -25,7 +25,6 @@ assets/
 ├── fonts/              # 字体预留位置，目前使用系统字体
 ├── sprites/
 │   ├── ui/             # 九宫格边框、按钮、图标
-│   ├── world25d/       # 地图与环境
 │   ├── props/          # 招牌可交互物件
 │   ├── windbell/       # field/、battle/、faces/ 与 road/
 │   ├── market/         # 商街居民、建筑、摊位与内装
@@ -130,7 +129,7 @@ assets/
 | :--- | :--- | :---: | :--- |
 | `seal_jar.png`、`pan_jar.png` | 老巴叔腌菜缸 | `64×68` | 交接前压着发光圆盘，交接后换成旧平底锅 |
 | `sails.png` | 麦穗镇风车叶片 | `180×180` | 单独绕轮毂转动 |
-| `mailbox.png` | 莱恩家门前的蓝色信箱 | `60×70` | 箱面有投信口和信封，右侧立红旗 |
+| `mailbox.png` | 莱恩家门前的蓝色信箱，响铃牧场共用贴图 | `60×70` | 箱面有投信口和信封，右侧立红旗 |
 | `prop_wind_seal_6colors.png` | 六枚风信印圣物精灵 | `16×16` × 6 | 悬浮微光动画，6 域对应 6 色 |
 | `prop_astrolabe.png` | 修道院圣堂大星象仪 | `64×64` | 缓慢旋转星环动画 |
 | `prop_auction_stage.png` | 珊瑚商都拍卖台与假圣杯 | `48×32` | 第三章核心剧情场景组件 |
@@ -218,7 +217,6 @@ assets/
 | `tools/art/chimes/` | 牧场与支线角色 | [响铃牧场](chimes/README.md) |
 | `tools/art/windbell/` | 序章人物、表情、驿道与战斗美术 | [离线重建步骤](windbell/README.md) |
 | `tools/art/import_lpc_world.py` | 导入 ElizaWy LPC Revised 32×32 图块集 | `python3 tools/art/import_lpc_world.py LPC_Revised` |
-| `tools/art/world_25d.py` | 响铃牧场的邮筒与彩旗 | `python3 tools/art/world_25d.py` |
 | `tools/art/market/guild.gd` 配合 `ridge.json` 与 `plaza/ridge.py` | 遗迹石构、机关与桥面 | [旧风车岭](market/ridge.md) |
 | `tools/art/market/guild.gd` 配合 `family.json` 与 `plaza/family.py` | 四户家庭的窗景、炉灶、家具和地板 | [街坊人家与原画](market/family.md) |
 | `tools/art/market/guild.gd` 配合 `commons.json` 与 `plaza/stoop.py` | 十栋民宅、凉亭、温室、十二件院落物品和门阶 | [街区与原画](market/commons.md) |

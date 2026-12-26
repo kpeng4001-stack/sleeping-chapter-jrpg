@@ -1,6 +1,6 @@
 # 响铃牧场 · 第七声铃
 
-[伙伴、居民与怪物对照](style.png) · [四向角色的正面、侧面与背面](cast.png) · [入口](turn.png) · [牧场](meadow.png) · [对话](talk.png) · [战斗](fight.png)
+[伙伴、居民与怪物对照](style.png) · [四向角色的正面、侧面与背面](cast.png) · [牧场南侧](meadow.png) · [对话界面](../ui/proof/dialogue.png) · [战斗界面](../ui/proof/battle.png)
 
 ## 游玩路线
 
@@ -38,4 +38,6 @@ godot --headless --path "$scratch" --script "$PWD/tools/art/chimes/compare.gd" -
 ./tools/check.sh
 ```
 
-美术截图取自隔离副本，其中[选择界面](choice.png)通过预设支线进度触发。自动化测试从空白进度跑正序与逆序四战、结局分支和存档回读，另对每组编队分别模拟 16 个种子。
+牧场南侧的邮筒与彩旗复用[麦穗镇街景](../market/town.md)贴图。邮筒是布景，保留柱脚碰撞，乔的送信交互仅在麦穗镇触发。彩旗挂在两棵树之间，不阻挡通行。
+
+自动化测试从空白进度跑正序与逆序四战、结局分支和存档回读，另对每组编队分别模拟 16 个种子。

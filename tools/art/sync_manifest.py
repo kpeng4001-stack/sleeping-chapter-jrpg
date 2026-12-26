@@ -19,7 +19,7 @@ def _infer_category(rel: str) -> str:
         return "portrait"
     if rel.startswith("assets/sprites/characters/") or "/characters/" in rel:
         return "character"
-    if rel.startswith("assets/sprites/props/") or rel.startswith("assets/sprites/world25d/") or "/props/" in rel:
+    if rel.startswith("assets/sprites/props/") or "/props/" in rel:
         return "prop"
     if rel.startswith("assets/sprites/decor/"):
         return "decor"

@@ -40,7 +40,7 @@ game1/
 │   ├── themes/jrpg_theme.tres     # 统一 UI 主题资源（禁止代码内 StyleBoxFlat.new）
 │   ├── tilesets/                  # 麦穗镇室外图集和 TileSet
 │   ├── third_party/               # Cainos、LPC 图块与物件
-│   ├── sprites/                   # windbell/, market/, chimes/, portraits/, props/, enemies/, effects/, ui/, world25d/
+│   ├── sprites/                   # windbell/, market/, chimes/, portraits/, props/, enemies/, effects/, ui/
 │   ├── fonts/                     # 中文字体预留目录
 │   └── audio/                     # bgm/, ambience/, sfx/
 ├── tests/                         # test_runner.tscn + test_runner.gd（完整 SceneTree + Autoload 自动化测试）

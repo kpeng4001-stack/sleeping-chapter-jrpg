@@ -128,6 +128,16 @@ class MarketContracts(unittest.TestCase):
                 fixture, = [p for p in room["interactables"] if p["id"] == shop + "_display"]
                 self.assertEqual(props[fixture["id"]]["sprite_path"], art(exhibit))
 
+    def test_meadow_reuses_town_details(self):
+        meadow = {item["sprite_path"]: item for item in self.rooms["room_bell_meadow"]["decorations"]}
+        mailbox = self.data["interactables"]["interactables"]["town_mailbox"]["sprite_path"]
+        self.assertIn(mailbox, meadow)
+        self.assertEqual(meadow[mailbox]["solid_rect"], [-12, -12, 24, 12])
+        self.assertEqual(meadow[mailbox]["anchor_pad"], 3)
+        flags = "res://assets/sprites/market/landscape/flags.png"
+        self.assertIn(flags, [item["sprite_path"] for item in self.rooms["room_wheat_town"]["decorations"]])
+        self.assertNotIn("solid_rect", meadow[flags])
+
     def test_market_source_inventory(self):
         source = ROOT / "docs/market/source"
         prompts = read("docs/market/prompts.json")

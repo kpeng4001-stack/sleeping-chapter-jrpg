@@ -526,28 +526,6 @@
         256
       ]
     },
-    "other_prop_bunting_25d": {
-      "path": "assets/sprites/world25d/prop_bunting_25d.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        160,
-        40
-      ]
-    },
-    "other_prop_mailbox_25d": {
-      "path": "assets/sprites/world25d/prop_mailbox_25d.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        32,
-        48
-      ]
-    },
     "plaza_approach": {
       "path": "assets/sprites/market/plaza/approach.png",
       "category": "prop",
