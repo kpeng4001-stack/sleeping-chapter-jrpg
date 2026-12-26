@@ -43,6 +43,10 @@ static func act(sprite: Node2D, unit: Dictionary, event: Dictionary) -> void:
 		GameConstants.BattleAction.ITEM:
 			_play(hero, &"support")
 		GameConstants.BattleAction.SKILL:
+			var clip: StringName = event.get("id", "")
+			if not clip.is_empty() and hero.sprite_frames.has_animation(clip):
+				_play(hero, clip)
+				return
 			for effect: Dictionary in event.effects:
 				if effect.has("damage"):
 					_play(hero, &"skill")

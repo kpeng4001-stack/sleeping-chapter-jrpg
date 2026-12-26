@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from argparse import ArgumentParser
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageEnhance
 
 ROOT = Path(__file__).resolve().parents[2]
-CAINOS = Path("/home/pengkai/.gemini/antigravity/brain/b0e1b489-ac89-48ad-bd35-43038dceb891/scratch/cainos_raw/Texture")
+CAINOS: Path
 LPC_PROPS = ROOT / "assets" / "third_party" / "lpc" / "props"
 LPC_TILES = ROOT / "assets" / "third_party" / "lpc" / "tilesets" / "greenfield_lpc_tiles.png"
 OUT_TILES = ROOT / "assets" / "third_party" / "cainos" / "tilesets"
@@ -256,6 +257,13 @@ def build_props() -> None:
 
 
 def main() -> None:
+    global CAINOS
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path, help="Source directory containing TX Tileset Grass.png")
+    CAINOS = parser.parse_args().source.expanduser()
+    required = CAINOS / "TX Tileset Grass.png"
+    if not required.is_file():
+        parser.error(f"Missing source file: {required}")
     build_tileset()
     build_props()
 

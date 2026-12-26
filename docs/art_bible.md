@@ -1,6 +1,6 @@
 # 《风信纪行：苍环大陆》完整版美术规范与全量资产清单（Art Bible）
 
-> **适用范围**：《风信纪行：苍环大陆》完整版（6 大地域 + 中央星岛 + 6 位主角 + 全主线与二周目）  
+> **适用范围**：《风信纪行：苍环大陆》完整版（6 大地域 + 中央星岛 + 17 位伙伴（含 6 位主角） + 全主线与二周目）
 > **画面规格**：`1080×960` 窗口 ｜ 像素世界逻辑视野 `540×480`（`2×` 整数缩放）｜ UI 高清层 `1080×960`<br>
 > **视觉目标**：温暖、通透、高可读性的 16-bit 复古奇幻像素风（介于《星露谷》《歧路旅人》与经典 SFC JRPG 之间，绝不脏灰、绝不像素错位）。
 
@@ -22,16 +22,19 @@
 ### 1.2 资产目录与命名规范
 ```text
 assets/
-├── fonts/              # 像素中文字体（.ttf / .otf）
-├── ui/                 # 九宫格边框、按钮、图标、大地图底图
-├── tilesets/           # 7 大地域 + 通用室内的 16×16 图块集
-├── props/              # 招牌可交互物件（腌菜缸、风车、星象仪等）
-├── characters/         # 6 主角、4 配角、各域 NPC（walk/ battle/ portraits/）
-├── enemies/            # 常规怪与 7 大章节/最终 Boss
-├── effects/            # 破防碎盾、蓄力光环、斩击、元素技能特效帧
-└── audio/              # bgm/（.ogg）与 sfx/（.wav）
+├── fonts/              # 中文字体
+├── sprites/
+│   ├── ui/             # 九宫格边框、按钮、图标
+│   ├── world25d/       # 地图与环境
+│   ├── props/          # 招牌可交互物件
+│   ├── windbell/       # field/、battle/、faces/ 与 road/
+│   ├── chimes/         # 牧场居民站姿与怪物
+│   ├── portraits/      # 对话回退与战斗头像
+│   ├── enemies/        # 常规怪与首领
+│   └── effects/        # 战斗与环境特效
+└── audio/              # 背景音乐与音效
 ```
-* 命名一律全小写蛇形命名：`region_category_name_spec.png`（例：`hero_raine_walk_16x24.png`、`tile_greenfield_outdoor_16x16.png`、`boss_windmill_golem_96x96.png`）。
+* 文件名用小写蛇形命名。角色按资源键区分，如 `windbell/field/raine.png` 和 `windbell/faces/raine_happy.png`。
 
 ---
 
@@ -67,26 +70,39 @@ assets/
 ### 3.1 通用角色贴图规格
 | 资产类型 | 单帧尺寸 | 精灵表排布 | 帧数要求 |
 | :--- | :---: | :--- | :--- |
-| **序章大地图行走图** | 角色约 32×48，透明帧 64×64 | 下、左、上、右各 6 格 | 走跑各 8 拍，共用姿势 |
-| **序章主角战斗精灵** | 192×192 | 4 列 2 行 | 8 姿势组合 7 种动画 |
-| **序章主角对话立绘** | 360×360 | 情绪独立 PNG | 每人 8 张 |
+| **伙伴地图行走图** | 角色约 32×48，透明帧 64×64 | 下、左、上、右各 6 格 | 走跑各 8 拍，共用姿势 |
+| **伙伴战斗精灵** | 192×192 | 4 列 2 行 | 8 姿势组合 7 条通用轨，另有每人 2 条专招轨 |
+| **伙伴对话立绘** | 360×360 | 情绪独立 PNG | 每人 8 张 |
 
-### 3.2 六位主角完整资产表
-| 文件前缀 | 角色 | 核心视觉剪影（一眼可辨） | 表情立绘数量 |
+### 3.2 六位主角基础资产
+| 资源键 | 角色 | 核心视觉剪影（一眼可辨） | 表情立绘数量 |
 | :--- | :--- | :--- | :---: |
-| `hero_raine` | **莱恩**（制图师） | 浅褐乱发 + 额头护目镜 + 深绿披风 + 腰间卷筒地图与短弓 | 8 张 |
-| `hero_hilda` | **希尔达**（大厨盾卫） | 红棕高马尾 + 辣椒围裙 + 背后超大亮银铁板盾 | 8 张 |
-| `hero_noah` | **诺亚**（占星学者） | 银灰短发 + 反光大圆眼镜 + 过长深蓝星纹袍 + 巨厚活页书 | 6 张 |
-| `hero_fina` | **菲娜**（鉴宝师） | 深紫短辫 + 单片水晶镜 + 干练航海短披风 + 腰间小钱袋 | 6 张 |
-| `hero_amu` | **阿木**（半精灵药师） | 尖耳 + 青绿蘑菇斗篷 + 藤编药篓 + 肩头蹲着树袋貂“小酸” | 6 张 |
-| `hero_kasim` | **卡西姆**（沙舟船长） | 黑发夹白缕 + 靛蓝船长披风 + 沙海弯刀 + 挂腰薄荷茶壶 | 6 张 |
+| `raine` | **莱恩**（制图师） | 栗发白挑染、罗盘扣深青短披风、赭黄腰带、地图筒与短弓 | 8 张 |
+| `hilda` | **希尔达**（大厨盾卫） | 铜红高马尾、朱红厨师短衣、钢蓝单肩甲、白色半围裙与铜边火纹圆盾 | 8 张 |
+| `noah` | **诺亚**（占星学者） | 银灰短发、细圆框眼镜、深蓝星纹袍与黄铜星仪杖 | 8 张 |
+| `fina` | **菲娜**（鉴宝师） | 深紫短辫、水晶镜耳坠、海蓝短披风、珊瑚领巾与双刃 | 8 张 |
+| `amu` | **阿木**（半精灵药师） | 尖耳、嫩绿卷发、红菇发夹、藤编药篓与树袋貂“小酸” | 8 张 |
+| `kasim` | **卡西姆**（沙舟船长） | 黑发夹白缕、靛蓝船长披风、赭金围巾、沙海弯刀与薄荷茶壶 | 8 张 |
 
-### 3.3 核心配角与城镇 NPC 清单
-* **4 位核心配角**（均有行走图 + 3~4 张对话立绘；其中奥古斯特、罗兰额外带战斗精灵）：
+### 3.3 招募伙伴与制作边界
+
+美术名册共 **17 位可招募伙伴**。保留 01～16 的六位主线、两位回访和八位隐藏伙伴，新增 17 弥夜。现有 16 份技能分册的统计范围不变。见[逐人美术审查与优先级](windbell/party_art_review.md)、[原画提示词与补件清单](windbell/party_prompts.json)和[技能分镜](windbell/skill_art.md)。已接入的图集登记在 [asset_manifest.json](../data/asset_manifest.json)。没有实物的需求只在美术清单登记。
+
+- **主线**　每人八表情，四向各六格、走跑复用。基础战斗姿势保持不动，[十二招合成帧](../assets/sprites/windbell/battle/techniques.png)按四列三排存放。专招按技能 ID 选轨。五阶甲乙更换收招剪影，脸型、衣装和武器不随阶级变动。
+- **居民转伙伴**　罗兰、芬恩、托夫、米拉与乔已有 NPC 表情和四向站姿，入队前差 26 种表情、五套走跑与战斗图。乔的美术键为 `postman_joe`。
+- **基础美术已齐**　[07 米娅、08 伊芙、17 弥夜](windbell/recruits.png)各有全身原画、八种表情、独立四向走跑与八个战斗姿势。雪团和小白各有独立的走跑与战斗图集，不占角色编号。米娅用重斧，伊芙先射箭再由雪团追击，弥夜发令后由小白攻击。三人均待招募和战斗逻辑接入。
+- **待出原画**　维奥拉、塞恩、苔婆婆还需三套人物原画、24 种表情、三套走跑与战斗图。规划用键不代表正式角色 ID。
+- **状态表现**　[五人试演](windbell/guest/preview.html)可切换战斗与四向行走。莱恩的红记、希尔达的留火与护人用 [48×48 独立状态图](../assets/sprites/windbell/battle/party_signals.png)。仅在状态实际生效时显示，不能把预告当作消耗。详见[动画轨与接入边界](windbell/README.md#机制与出手帧)。
+
+### 3.4 核心配角与城镇 NPC 清单
+
+现有 24 位具名居民均有四向站姿和独立立绘。麦穗镇 20 人巡游时复用四向图，脚底碰撞体沿路线移动。木隔断、集市布局、日照和摊位灯光见[麦穗镇的一天](market/life.md)。新增的 16 位麦穗镇居民各有平静和开心两种表情，职业服装、四种摊位、九栋外观、室内工位与实际尺寸见[麦穗镇商街](market/README.md)。麦穗镇的老巴叔、罗兰、巴顿、乔分别有 4、5、4、3 种表情，响铃牧场四人各有 2 种。橘猫面团使用 64×48 睡姿，旁白使用黄铜罗盘。下列为全作规划。
+
+* **4 位核心配角规划**（可招募角色按上表补到八表情和整套动作，奥古斯特另需剧情战斗精灵）：
   * `npc_august`（大司祭·奥古斯特）：白发高冠、霜蓝祭司长袍、星象权杖。
   * `npc_roland`（骑士团长·罗兰）：耀眼金发、雪白长披风、华丽银甲（附带 1 张“栽进草堆露出靴子”的专属搞笑帧）。
   * `npc_viola`（大小姐·维奥拉）：珊瑚红卷发、蕾丝洋装、折叠羽扇。
-  * `npc_joe`（老邮差·乔）：旧皮邮差帽、鼓鼓囊囊的帆布邮包、圆润笑脸。
+  * `npc_joe`（老邮差·乔）：藏蓝邮差帽、塞满信件的皮邮包、圆润笑脸。
 * **各地域通用城镇 NPC（共 30 套，采用“6 基础体型 × 换装换色”高复用策略）**：
   * 农夫/村妇/老爷爷/小孩（绿野）、铁匠/矿工/蒸汽技师（赤铜）、修士/雪原牧民/温泉老板娘（霜镜）、船长/香料商/拍卖师/水手（珊瑚）、精灵长老/采药童/兽族猎人（古林）、沙舟水手/图书管理员/绿洲商贩（白沙）、骑士团呆萌副官甲乙、极风教团面具信徒。
 * **可爱动物 NPC（8 种，每类 2~4 帧待机/睡觉动画）**：橘猫“面团”、雪原白狐、古林黑眼圈松鼠、商都背菜价鹦鹉、绿野大花猪、山羊、邮差鸽、树袋貂。
@@ -163,7 +179,7 @@ assets/
 | 批次 | 内容 | 推荐产出方式（效率 × 统一感最优解） |
 | :---: | :--- | :--- |
 | **批次 0** | 像素中文字体 + 九宫格 UI 边框 + 弱点/状态基础图标 | 开源字体（Fusion Pixel）+ 极简 Aseprite 绘制（半天搞定） |
-| **批次 1** | **6 位主角 + 4 位核心配角**的行走图、战斗帧与表情立绘 + 手绘大地图 | 立绘与大地图可用 **AI 辅助生图 + 统一色板像素化精修**；`16×24` 行走帧用成熟基础人偶模板在 Aseprite 统一换装绘制 |
+| **批次 1** | **六位主角与序章居民**的地图、战斗和表情，手绘大地图 | 先锁定脸型和配件，再分别制作立绘与约 32×48 的地图人物。新增招募按第 3.3 节分批制作 |
 | **批次 2** | 通用室内包 + **风车绿野** Tileset、招牌物件、怪物与 Boss | 优先在 itch.io 选 **同一画师的全套 16×16 奇幻系列包**做基础地表/建筑，再按 2.2 节色板统一调色；腌菜缸、橘猫、风车傀儡单独精绘 |
 | **批次 3~7** | 依次完成 **赤铜峡谷 → 霜镜高地 → 珊瑚商都 → 翠影古林 → 白沙古国** 的地域 Tileset、招牌物件、常规怪与章节 Boss | 复用通用室内包与 NPC 体型模板，每域只做差异化地貌与 1 个精绘大 Boss |
 | **批次 8** | **中央星岛** Tileset、大司南仪星盘、最终两阶段 Boss + 全量音频润色 | Boss 精绘 + 免费 CC0 / 商用买断 RPG 音乐包统一混音音量 |
@@ -175,26 +191,32 @@ assets/
 为防止多轮迭代出现“资产覆盖事故、像素密度混用（Mixels）、孤儿贴图堆积或导入发糊”，所有视觉与音频资产纳入以下工程化管线与门禁：
 
 ### 8.1 资产清册与门禁（`data/asset_manifest.json` + `tools/validate_project.py`）
-- **单一清册**：`assets/` 下全部 `.png` / `.wav` / `.ogg` 必须在 [data/asset_manifest.json](file:///home/pengkai/Data/game1/data/asset_manifest.json) 登记 `path`、`category`、`region`、`tier`（`procedural` / `ai_processed` / `final`）、`expected_size` 与 `protected`。
-- **防误覆盖保护**：当资产升级为 `ai_processed` 或 `final` 并置 `protected: true` 后，程序化生成器（`tools/generate_assets.py`、`tools/art/prologue_art.py`）运行前自动跳过该路径，严禁覆盖终稿。
-- **自动校验**：`./tools/check.sh` 强制校验所有 PNG 实际分辨率与 `expected_size` 一致、无未登记孤儿资源、且所有 `.png.import` 保持 `compress/mode=0`（无损）与 `mipmaps/generate=false`。
+- **单一清册**：`assets/` 下全部 `.png` / `.svg` / `.wav` / `.ogg` 必须在 [data/asset_manifest.json](../data/asset_manifest.json) 登记 `path`、`category`、`region`、`tier`（`procedural` / `ai_processed` / `final`）、`expected_size` 与 `protected`。
+- **终稿保护**　清单中 `protected: true` 的资源需保留原稿。离线重建前检查输出路径，在独立目录中生成并对照清单核验后再替换。
+- **自动校验**：`./tools/check.sh` 强制校验所有 PNG 与 SVG 实际分辨率与 `expected_size` 一致、无未登记孤儿资源、且所有 `.png.import` 与 `.svg.import` 保持 `compress/mode=0`（无损）与 `mipmaps/generate=false`。
 
 ### 8.2 模块化工具链（`tools/art/`）
+
+运行游戏无需重新导入第三方素材。下表中的 `Texture` 和 `LPC_Revised` 是本地解压的素材目录，使用时传入实际路径。导入工具需安装 Pillow，LPC 角色对照图输出至 `build/`。
+
 | 脚本 | 职责 | 典型用法 |
 | :--- | :--- | :--- |
 | `tools/art/palette.py` | 主色板与七域 HEX 色值唯一代码源（与本文第 2 节同步） | 被所有美术脚本导入 |
 | `tools/art/ui_kit.py` | 生成 4× 超采样高清九宫格面板、按钮与顶/底 HUD 飘带贴图 | `python3 tools/art/ui_kit.py` |
 | `tools/art/process_sprite.py` | AI 生图确定性后处理（立绘与怪物精修）并自动写回 `protected: true` | `python3 tools/art/process_sprite.py --input raw.jpg --output assets/... --mode portrait --size 360x360` |
-| `tools/art/import_cainos.py` | 导入 Cainos 32×32 2.5D 户外图块集与精绘物件，并统一调色换门 | `python3 tools/art/import_cainos.py` |
+| `tools/art/import_cainos.py` | 导入 Cainos 32×32 2.5D 户外图块集与精绘物件，并统一调色换门 | `python3 tools/art/import_cainos.py Texture` |
+| `tools/art/market/` | 店铺、摊位和居民 | [商街与集市](market/README.md) |
+| `tools/art/chimes/` | 牧场与支线角色 | [响铃牧场](chimes/README.md) |
 | `tools/art/windbell/` | 序章人物、表情、驿道与战斗美术 | [离线重建步骤](windbell/README.md) |
-| `tools/art/import_lpc_chars.py` | 基于 ElizaWy LPC Revised + `HeadPlacement.json` 合成 64×64 立绘还原 8 帧角色精灵表 | `python3 tools/art/import_lpc_chars.py` |
-| `tools/art/import_lpc_world.py` | 导入 ElizaWy LPC Revised 室内 32×32 图块集与室内家具物件 | `python3 tools/art/import_lpc_world.py` |
+| `tools/art/import_lpc_chars.py` | 基于 ElizaWy LPC Revised + `HeadPlacement.json` 合成 64×64 立绘还原 8 帧角色精灵表 | `python3 tools/art/import_lpc_chars.py LPC_Revised` |
+| `tools/art/import_lpc_world.py` | 导入 ElizaWy LPC Revised 室内 32×32 图块集与室内家具物件 | `python3 tools/art/import_lpc_world.py LPC_Revised` |
 | `tools/art/world_25d.py` | 少量专属定制小道具（地图挂画、彩旗、邮筒、旋转风车扇叶）生成脚本 | `python3 tools/art/world_25d.py` |
 | `tools/art/sfx_synth.py` | 合成零版权风险的 16-bit 复古 `.wav` 音效集 | `python3 tools/art/sfx_synth.py` |
 | `tools/art/sync_manifest.py` | 扫描 `assets/` 增量同步清册，保留已有 `tier` / `protected` 标记 | `python3 tools/art/sync_manifest.py` |
 
 ### 8.3 序章当前资产完成度快照（Cainos 32×32 高精 2.5D 场景 + 立绘对齐 8 帧角色 + Godot 4 实时光影）
-- **核心场景底座（Cainos `Pixel Art Top Down - Basic v1.2.3`，免费可商用，已登记于 [THIRD_PARTY_LICENSES.md](file:///home/pengkai/Data/game1/THIRD_PARTY_LICENSES.md)）**：全面替换麦穗镇草地、风化苔藓石砖道、2.5D 斜角石墙高台与地下室窗、青苔石阶、羽化投影手绘大树/灌木、古老星盘石台、古石井、发光符文石碑、石灯柱、石长椅、木桶木箱与路牌；建筑/风车/木桥已统一调色并换装 Cainos 拱形橡木门。
-- **Godot 4 2D 实时光影与动态氛围层**：[world_map.gd](file:///home/pengkai/Data/game1/scripts/world/world_map.gd) 接入 `CanvasModulate` 暖阳染色、多路 `PointLight2D`（石灯暖光、旅店/小屋窗光、青风之印与古石碑青光、阁楼晨光）、[cloud_shadows.gdshader](file:///home/pengkai/Data/game1/assets/shaders/cloud_shadows.gdshader) 户外飘动云影与 [wind_sway.gdshader](file:///home/pengkai/Data/game1/assets/shaders/wind_sway.gdshader) 树冠/灌木/彩旗风摆。
-- 序章两位主角与四名镇民采用[按原立绘补绘的角色图集](windbell/README.md)。两位主角各有八种对话表情，地图与战斗独立用图。镇民保留四向待机。LPC 人形作为后续角色占位资源。
-- **序章对话立绘（`360×360`）与风车绿野 5 种怪物**：《星之海》风格高精立绘与 4 常规怪 + Boss `boss_windmill_golem.png` 全部保持 `protected: true` 锁稿状态；`11` 个复古音效由 `SfxPlayer` 实时驱动。
+- **核心场景底座（Cainos `Pixel Art Top Down - Basic v1.2.3`，免费可商用，已登记于 [THIRD_PARTY_LICENSES.md](../THIRD_PARTY_LICENSES.md)）**：全面替换麦穗镇草地、风化苔藓石砖道、2.5D 斜角石墙高台与地下室窗、青苔石阶、羽化投影手绘大树/灌木、古老星盘石台、古石井、发光符文石碑、石灯柱、石长椅、木桶木箱与路牌；风车与木桥沿用原有调色。住宅、驿站、腌菜棚与六间店铺使用商街原画。
+- **M4 旧风车岭与西境关口**　复用绿野瓦片与风车资产。`assets/sprites/props/` 中的 `wind_dial.svg`、`wind_needle.svg`、`wind_bridge.svg`、`wind_pennant.svg`、`west_overlook.svg` 分别绘制铜盘、指针、石桥、关旗和峡谷远景。风向粒子随 `scenes/entities/wind_pointer.tscn` 转动。
+- **Godot 4 2D 实时光影与动态氛围层**：[world_map.gd](../scripts/world/world_map.gd) 接入 `CanvasModulate` 暖阳染色、多路 `PointLight2D`（石灯暖光、旅店/小屋窗光、青风之印与古石碑青光、阁楼晨光）、[cloud_shadows.gdshader](../assets/shaders/cloud_shadows.gdshader) 户外飘动云影与 [wind_sway.gdshader](../assets/shaders/wind_sway.gdshader) 树冠/灌木/彩旗风摆。
+- 序章两位主角以[双人设定稿](windbell/source/duo_model.png)为准。立绘以深青背景和暖色轮廓光统一，莱恩朝右、希尔达朝左。两人的默认头像均与中性表情同源，地图和战斗分别绘制，见[角色图集与实机截图](windbell/README.md)。六位伙伴均已绑定独立资源，LPC 旧人偶只留作历史参考。
+- 九种敌人均有独立的待机、蓄势、攻击与破防图，见[敌人对照图](windbell/foes.png)。普通敌人单格 240×240，风车傀儡和蒸汽巨像单格 320×320。

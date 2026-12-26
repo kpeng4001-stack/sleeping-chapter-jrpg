@@ -1,15 +1,19 @@
 """Write Godot atlas resources from the staged Windbell sheets without touching third-party assets."""
 from pathlib import Path
+import argparse
 import json
 import struct
 
 ROOT = Path(__file__).resolve().parents[3]
 ASSETS = ROOT / "assets/sprites/windbell"
-HEROES = ("raine", "hilda")
+HEROES = ("raine", "hilda", "noah", "fina", "amu", "kasim")
+RECRUITS = {"mia": "red_canyon", "eve": "frost_mirror", "miye": "common"}
+PETS = {"xiaobai": "common", "xuetuan": "frost_mirror"}
+SUPPLEMENTS = {"raine": "raine_chart", "hilda": "hilda_cover"}
 NPCS = ("uncle_ba", "roland", "mayor_barton", "postman_joe")
 
 
-def make_frames(name, size, columns, tracks):
+def make_frames(name, size, columns, tracks, techniques=False, supplement=None):
     texture = (ASSETS / name).with_suffix(".png")
     path = texture.relative_to(ROOT).as_posix()
     parts = []
@@ -19,46 +23,110 @@ def make_frames(name, size, columns, tracks):
         seq = []
         for frame in frames:
             if frame not in used:
-                key = f"Frame_{frame}"
+                key = f"Pose_{frame[1]}" if isinstance(frame, tuple) else f"Frame_{frame}"
                 used[frame] = key
-                x, y = (frame % columns) * size, (frame // columns) * size
-                parts.append(f'[sub_resource type="AtlasTexture" id="{key}"]\natlas = ExtResource("1_sheet")\nregion = Rect2({x}, {y}, {size}, {size})\nfilter_clip = true')
+                if isinstance(frame, tuple):
+                    atlas, cell = frame
+                elif techniques and frame >= 8:
+                    atlas, cell = "2_cast", frame - 8
+                else:
+                    atlas, cell = "1_sheet", frame
+                x, y = (cell % columns) * size, (cell // columns) * size
+                parts.append(f'[sub_resource type="AtlasTexture" id="{key}"]\natlas = ExtResource("{atlas}")\nregion = Rect2({x}, {y}, {size}, {size})\nfilter_clip = true')
             seq.append('{"duration": 1.0, "texture": SubResource("' + used[frame] + '")}')
         animations.append('{"frames": [' + ", ".join(seq) + '], "loop": ' + str(loop).lower() + ', "name": &"' + animation + '", "speed": ' + str(float(fps)) + '}')
-    header = f'[gd_resource type="SpriteFrames" load_steps={len(parts)+2} format=3]\n\n[ext_resource type="Texture2D" path="res://{path}" id="1_sheet"]'
+    header = f'[gd_resource type="SpriteFrames" load_steps={len(parts)+2+int(techniques)+int(bool(supplement))} format=3]\n\n[ext_resource type="Texture2D" path="res://{path}" id="1_sheet"]'
+    if techniques:
+        header += '\n[ext_resource type="Texture2D" path="res://assets/sprites/windbell/battle/techniques.png" id="2_cast"]'
+    if supplement:
+        header += f'\n[ext_resource type="Texture2D" path="res://assets/sprites/windbell/battle/{supplement}.png" id="3_pose"]'
     texture.with_suffix(".tres").write_text("\n\n".join([header, *parts, "[resource]\nanimations = [" + ",\n".join(animations) + "]\n"]),encoding="utf8")
 
 
-def build():
-    for hero in HEROES + NPCS:
+def companion_frames():
+    make_frames("battle/xiaobai", 96, 4, [
+        ("idle_left", [0], 1, True), ("attack", [1, 2, 3, 4, 6, 2, 0], 10, False),
+        ("crescent", [1, 2, 3, 5, 6, 2, 0], 10, False), ("victory", [7], 1, True)
+    ])
+    make_frames("battle/xuetuan", 96, 4, [
+        ("idle_left", [0], 1, True), ("track", [1, 2, 1], 7, False),
+        ("attack", [2, 3, 4, 0], 10, False), ("guard", [5], 1, True),
+        ("recall", [2, 6], 6, False), ("victory", [7], 1, True)
+    ])
+    make_frames("battle/party_signals", 48, 4, [
+        ("mark_draw", [0, 2, 1], 10, False), ("mark_hold", [1], 1, True),
+        ("mark_relay", [2, 3], 10, False), ("mark_cancel", [1, 0], 10, False),
+        ("fire_empty", [4], 1, True), ("fire_one", [5], 1, True),
+        ("fire_full", [6], 1, True), ("fire_used", [6, 7, 4], 10, False),
+        ("cover_set", [8, 9], 8, False), ("cover_hold", [9], 1, True),
+        ("cover_hit", [10, 9, 11], 10, False), ("cover_cancel", [9, 8], 10, False)
+    ])
+
+
+def build(heroes_only=False):
+    for hero in (HEROES if heroes_only else HEROES + NPCS + tuple(RECRUITS) + tuple(PETS)):
         tracks = []
-        columns = 6 if hero in HEROES else 1
+        columns = 1 if hero in NPCS else 6
         for row, direction in enumerate(("down", "left", "up", "right")):
             start = row * columns
             tracks.append(("idle_" + direction, [start], 1, True))
-            if hero in HEROES:
-                steps = [start + n for n in (0, 2, 1, 1, 5, 4, 3, 3)]
+            if columns == 6:
+                steps = [start + n for n in (0, 1, 1, 2, 3, 4, 4, 5)]
                 tracks.append(("walk_" + direction, steps, 12, True))
-                tracks.append(("run_" + direction, [start + n for n in (2, 1, 1, 2, 4, 3, 3, 4)], 18, True))
+                tracks.append(("run_" + direction, [start + n for n in (2, 1, 1, 2, 5, 4, 4, 5)], 18, True))
         make_frames("field/" + hero, 64, columns, tracks)
-    for hero in HEROES:
+    cues = json.loads(Path(__file__).with_name("techniques.json").read_text())
+    for hero in (HEROES if heroes_only else HEROES + tuple(RECRUITS)):
+        actions = []
+        for index, (actor, skill, _, sequence) in enumerate(cues):
+            if actor != hero:
+                continue
+            frames = [index + 8 if n == -1 else ("3_pose", n - 8) if n >= 8 else n for n in sequence]
+            actions.append((skill, frames, 10, False))
+        if hero in SUPPLEMENTS:
+            names = ("chart", "wind_shot") if hero == "raine" else ("cover", "griddle")
+            for row, name in enumerate(names):
+                actions.append((name, [("3_pose", row * 4 + n) for n in range(4)] + [0], 10, False))
         make_frames("battle/" + hero, 192, 4, [
-            ("idle_left", [0], 1, True), ("attack", [1, 2, 3 if hero == "raine" else 2, 0], 9, False),
+            ("idle_left", [0], 1, True), ("attack", [1, 2, 3 if hero in ("raine", "eve") else 2, 0], 9, False),
             ("skill", [1, 2, 3, 3, 0], 10, False), ("guard", [4], 1, True),
             ("hurt", [5, 0], 6, False), ("support", [6, 0], 3, False), ("victory", [7], 1, True)
-        ])
+        ] + actions, techniques=hero in HEROES, supplement=SUPPLEMENTS.get(hero))
+    if heroes_only:
+        return
+    companion_frames()
     manifest = ROOT / "data/asset_manifest.json"
     contents = json.loads(manifest.read_text())
+    characters = json.loads((ROOT / "data/characters.json").read_text())["characters"]
+    regions = {key: value["region"] for key, value in characters.items()}
+    regions["steam_colossus"] = "red_canyon"
+    regions.update(RECRUITS | PETS | {"party_signals": "common", "hilda_cover": "red_canyon"})
+    for hero in HEROES + tuple(RECRUITS):
+        contents["assets"].setdefault("portrait_" + hero, {
+            "path": f"assets/sprites/portraits/{hero}.png", "category": "portrait",
+            "region": regions[hero], "tier": "ai_processed", "expected_size": [360, 360], "protected": True
+        })
+    for key in ("prop_cat_dough_hd", "portrait_narrator"):
+        contents["assets"][key].update(tier="ai_processed", protected=True)
+    contents["assets"]["enemy_boss_steam_colossus"] = {
+        "path": "assets/sprites/enemies/boss_steam_colossus.png", "category": "enemy",
+        "region": regions["steam_colossus"], "tier": "ai_processed", "expected_size": [320, 320], "protected": True
+    }
     for image in sorted(ASSETS.rglob("*.png")):
         section = image.parent.name
         key = "windbell_" + section + "_" + image.stem
         size = struct.unpack(">II", image.read_bytes()[16:24])
+        actor = image.stem.rsplit("_", 1)[0] if section == "faces" else image.stem
+        region = contents["assets"].get(key, {}).get("region", regions.get(actor, "greenfield"))
         contents["assets"][key] = {"path": image.relative_to(ROOT).as_posix(),
             "category": {"field": "character", "battle": "battle", "road": "prop", "faces": "portrait"}[section],
-            "region": "greenfield", "tier": "final" if image.stem.startswith("grain_") else "ai_processed",
+            "region": region, "tier": "final" if image.stem.startswith("grain_") else "ai_processed",
             "expected_size": list(size), "protected": True}
+    contents["assets"]["windbell_battle_party_signals"].update(category="effect", tier="final")
     manifest.write_text(json.dumps(contents, indent=2, ensure_ascii=False)+"\n",encoding="utf8")
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--heroes-only", action="store_true", help="Only write hero frames and preserve the manifest")
+    build(parser.parse_args().heroes_only)

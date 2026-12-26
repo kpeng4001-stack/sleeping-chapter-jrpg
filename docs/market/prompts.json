@@ -1,0 +1,88 @@
+{
+  "forge_faces": {
+    "a": false,
+    "refs": [
+      "docs/windbell/source/town_faces.png"
+    ],
+    "p": "Make new original JRPG dialogue face portraits. Use reference ONLY for warm rim light, polished illustrated anime style, palette, background and layout. Draw FOUR new different people each appearing TWICE in a single exact 4 wide by 2 high contact sheet, eight equal square panels edge-to-edge, no gaps or borders or text. Landscape image ratio exactly 2:1. Same deep teal backdrop with tiny gold specks. Heads and shoulders fill squares without clipping. TOP row is people 1 2 3 4 LEFT TO RIGHT, all natural neutral expressions. BOTTOM row EXACT SAME FOUR people IN SAME ORDER, all brightly smiling and laughing. Each person's clothes, hair, age and accessories match above. Cast: 1. muscular middle-aged blacksmith man dark tan skin, bushy black beard and ponytail, dark leather smith apron, bright red kerchief. 2. cheerful adult female sundries merchant, auburn bob, amber headband, olive green dress, mustard shawl. 3. soft-spoken young adult male apothecary, sage green round hat and cream robe, long dark hair, oval glasses and a green pendant. 4. chubby mature woman baker wearing white puffy chef hat, cinnamon curls and salmon-pink apron over cream blouse. No weapons."
+  },
+  "forge_map": {
+    "a": true,
+    "refs": [
+      "docs/windbell/source/npcs.png"
+    ],
+    "p": "Make an original classic JRPG NPC pixel art sheet matching this reference ONLY for style and GRID. Replace the figures with FOUR entirely new residents. Transparent background, portrait 3:4, exact THREE columns by FOUR rows of twelve separate head-to-toe idle sprites, plenty transparent space around each, no floor, no shadows, no words. EACH ROW same resident in three views: FRONT, LEFT profile, REAR facing away (no faces from back). 2.5 heads tall, chibi, warm dark outlines. TOP to BOTTOM one character per row: 1. muscular middle-aged blacksmith man dark tan skin, bushy black beard and ponytail, dark leather smith apron, bright red kerchief. 2. cheerful adult female sundries merchant, auburn bob, amber headband, olive green dress, mustard shawl. 3. soft-spoken young adult male apothecary, sage green round hat and cream robe, long dark hair, oval glasses and a green pendant. 4. chubby mature woman baker wearing white puffy chef hat, cinnamon curls and salmon-pink apron over cream blouse. Hands at sides."
+  },
+  "guild_faces": {
+    "a": false,
+    "refs": [
+      "docs/windbell/source/town_faces.png"
+    ],
+    "p": "Make new original JRPG dialogue face portraits. Use reference ONLY for warm rim light, polished illustrated anime style, palette, background and layout. Draw FOUR new different people each appearing TWICE in a single exact 4 wide by 2 high contact sheet, eight equal square panels edge-to-edge, no gaps or borders or text. Landscape image ratio exactly 2:1. Same deep teal backdrop with tiny gold specks. Heads and shoulders fill squares without clipping. TOP row is people 1 2 3 4 LEFT TO RIGHT, all natural neutral expressions. BOTTOM row EXACT SAME FOUR people IN SAME ORDER, all brightly smiling and laughing. Each person's clothes, hair, age and accessories match above. Cast: 1. elegant lady tailor, high plum purple updo with gold hair sticks, violet dress and white lace collar. 2. middle-aged male cartographer, light tan skin, blond goatee, teal cap, rolled map on belt and gold scarf. 3. plump older woman innkeeper with silver bun, warm brown skin, lilac dress, teal apron and gold earring. 4. adult male fisherman with orange knit beanie, short dark hair, blue and ivory striped sailor shirt and yellow vest. No weapons."
+  },
+  "guild_map": {
+    "a": true,
+    "refs": [
+      "docs/windbell/source/npcs.png"
+    ],
+    "p": "Make an original classic JRPG NPC pixel art sheet matching this reference ONLY for style and GRID. Replace the figures with FOUR entirely new residents. Transparent background, portrait 3:4, exact THREE columns by FOUR rows of twelve separate head-to-toe idle sprites, plenty transparent space around each, no floor, no shadows, no words. EACH ROW same resident in three views: FRONT, LEFT profile, REAR facing away (no faces from back). 2.5 heads tall, chibi, warm dark outlines. TOP to BOTTOM one character per row: 1. elegant lady tailor, high plum purple updo with gold hair sticks, violet dress and white lace collar. 2. middle-aged male cartographer, light tan skin, blond goatee, teal cap, rolled map on belt and gold scarf. 3. plump older woman innkeeper with silver bun, warm brown skin, lilac dress, teal apron and gold earring. 4. adult male fisherman with orange knit beanie, short dark hair, blue and ivory striped sailor shirt and yellow vest. Hands at sides."
+  },
+  "local_faces": {
+    "a": false,
+    "refs": [
+      "docs/windbell/source/town_faces.png"
+    ],
+    "p": "Make new original JRPG dialogue face portraits. Use reference ONLY for warm rim light, polished illustrated anime style, palette, background and layout. Draw FOUR new different people each appearing TWICE in a single exact 4 wide by 2 high contact sheet, eight equal square panels edge-to-edge, no gaps or borders or text. Landscape image ratio exactly 2:1. Same deep teal backdrop with tiny gold specks. Heads and shoulders fill squares without clipping. TOP row is people 1 2 3 4 LEFT TO RIGHT, all natural neutral expressions. BOTTOM row EXACT SAME FOUR people IN SAME ORDER, all brightly smiling and laughing. Each person's clothes, hair, age and accessories match above. Cast: 1. young adult female courier with short windswept teal hair, cream winged cap, red shoulder satchel and navy uniform. 2. elderly retired farmer, suntanned wrinkles, straw hat, gray mustache and olive overalls. 3. bright young boy with a messy red cowlick, round freckles, sunflower yellow hooded coat. 4. young girl with dark hair in two pigtails, yellow flower clips and a sky blue pinafore. No weapons."
+  },
+  "local_map": {
+    "a": true,
+    "refs": [
+      "docs/windbell/source/npcs.png"
+    ],
+    "p": "Make an original classic JRPG NPC pixel art sheet matching this reference ONLY for style and GRID. Replace the figures with FOUR entirely new residents. Transparent background, portrait 3:4, exact THREE columns by FOUR rows of twelve separate head-to-toe idle sprites, plenty transparent space around each, no floor, no shadows, no words. EACH ROW same resident in three views: FRONT, LEFT profile, REAR facing away (no faces from back). 2.5 heads tall, chibi, warm dark outlines. TOP to BOTTOM one character per row: 1. young adult female courier with short windswept teal hair, cream winged cap, red shoulder satchel and navy uniform. 2. elderly retired farmer, suntanned wrinkles, straw hat, gray mustache and olive overalls. 3. bright young boy with a messy red cowlick, round freckles, sunflower yellow hooded coat. 4. young girl with dark hair in two pigtails, yellow flower clips and a sky blue pinafore. Hands at sides."
+  },
+  "storefronts": {
+    "a": true,
+    "refs": [
+      "assets/third_party/cainos/props/town_inn_windbell.png",
+      "assets/third_party/cainos/props/town_cottage_raine.png"
+    ],
+    "p": "Create a superb SNES fantasy JRPG PIXEL ART TILESET on true transparent background: precise 3 columns x 2 rows, 6 separate shop buildings with generous transparent spacing. Each building centered in its own square with absolutely no overlap. Warm, sunlit medieval European village shops. Use references for camera and style: straight-on orthographic slightly top down, see only roof sloping down toward us and flat front wall, no side walls, NO perspective. Each building is the same size with ONE clearly visible wooden door exactly dead CENTER along bottom edge with single stone doorstep, flanked by window displays. Crisp chunky pixel clusters, dark warm pixel outlines, colorful tile roofs, ivy, gold lit windows and detailed shop signs with symbolic icons only. No words, no lettering, no people, no ground plane, no scenery. TOP left: blacksmith shop, dark slate roof, chimney with red embers and an anvil sign. TOP middle: general supply shop, ochre tile roof, green striped awnings, crates. TOP right: apothecary, moss green roof, hanging herbs and green glass potion sign. BOTTOM left: bakery, red tiled roof, striped red and cream awnings, round bread sign. BOTTOM middle: tailor shop, muted plum roof, hanging rolls of purple fabric, gold scissors sign. BOTTOM right: map shop, teal roof, cream walls, scroll and large brass compass emblem. Keep the same proportions and front-facing direction as the sample. Canvas landscape 3:2."
+  },
+  "interiors": {
+    "a": true,
+    "refs": [
+      "assets/third_party/lpc/props/lpc_desk.png",
+      "assets/third_party/lpc/props/lpc_bookshelf.png"
+    ],
+    "p": "Create a sheet of original retro JRPG PIXEL ART interior furniture objects. Transparent background, no ground, no people, no scene. Strictly 4 columns x 3 rows, aspect ratio 4:3. 12 isolated individual furniture assets with generous transparent gutters between all objects. Orthographic front view looking slightly down, all parallel to screen. Charming medieval European village. Satisfying detail, chunky dark pixels, warm autumn palette. Each asset fits square cell. Top row left to right: 1 lit forge fireplace with stone arch and tall brick flue; 2 blacksmith anvil on log with hammer; 3 wooden general store shelf filled with neatly stacked tins and jars; 4 tidy stacked crates and sacks. Middle row: 1 apothecary cabinet full of colorful potion bottles; 2 large potted leafy plant with flowers; 3 red brick baker oven with loaves of bread; 4 large wicker bread basket of baguettes. Bottom row: 1 tailor dress mannequin with purple gown; 2 vertical rolls of colorful fabric in a bin; 3 cartographer's globe on tall brass stand; 4 broad wooden wall chart of a fantasy island map with no text. No letters, no numbers."
+  },
+  "old_square": {
+    "a": true,
+    "refs": [
+      "docs/market/source/storefronts.png"
+    ],
+    "p": "Generate a companion building atlas for the same JRPG village. Perfectly match the supplied sprites' slightly top-down, front-view orthographic CAMERA, colors, warm pixel clusters, lighting and roof angles. Wide 3:1 transparent sheet, exactly THREE medieval buildings in ONE horizontal row, equal sizes, separated by generous fully transparent gaps and no ground or shadows. Each building has a LARGE CENTRAL wooden front door with arched lintel near the bottom (door height about 29 percent of entire building), one small central step, roof facing camera and no visible side wall. First LEFT house is our young mapmaker's plaster cottage with a RED clay tiled roof, dormer window, teal compass medallion, pale cream walls, ivy and flowerpots. MIDDLE building is an inn with indigo blue tiled roof, one small wind chime and a hanging sign of a mug, red brick walls and welcoming windows. RIGHT house is a pickle fermenting shed, warm brown shingles, one prominent round turquoise attic window, wood plank walls and pickle barrels. NO shop lettering, NO text, no line dividing the buildings, no people. No further buildings. Exact canvas landscape aspect 3:1."
+  },
+  "workshops": {
+    "a": true,
+    "refs": [
+      "docs/market/source/interiors.png"
+    ],
+    "p": "Make a NEW professional JRPG environment game prop sprite atlas in the detailed painted pixel art style of reference, original different objects. TRANSPARENT square image, EXACT 4 columns by 4 rows, sixteen FULLY SEPARATE isolated props on transparent background, equal cell width and height, generous transparent gaps on all sides, no floor, labels, text, people, watermark or grid. Objects must fit their cell entirely. Facing straight front, slightly visible top, RPG 3/4 orthographic perspective. LEFT to RIGHT each row:\n1st row FOUR little wooden market stalls, all with wide striped cloth canopy, short little counter close to the ground and large hollow transparent window between roof and counter where NPCs will be added later. Stalls are 1. apple and carrot stand under green & ivory awning. 2. flower seller with clusters of pink blooms under rose pink striped awning. 3. hot grilled meat skewers stall with brick grill, red and gold awning. 4. fishmonger stand with silvery fish and baskets under turquoise striped awning.\n2nd row BLACKSMITH equipment: 1. black iron wall rack with sword and axes. 2. large brown leather bellows on wooden frame. 3. a round wood quenching tub full of water with iron tongs. 4. stand with helmet and shining steel breastplate.\n3rd row: 1. a wooden loom with pink embroidered textile hanging down. 2. sewing cutting table with folded cloth, golden scissors and thread spools. 3. large round cauldron of glowing mint green potion on brick brazier. 4. hanging bunches of dried herbs on small beam.\n4th row: 1. medieval bakery worktable with rolling pin, bowls and flour. 2. an open wooden cartographer drafting desk with map and quill in ink. 3. an ornate brass telescope mounted on wooden tripod. 4. brass balance scale on short wooden counter with a bag of coins."
+  },
+  "fair_faces": {
+    "a": false,
+    "refs": [
+      "docs/market/source/forge_faces.png"
+    ],
+    "p": "Make new original JRPG dialogue face portraits. Use reference ONLY for warm rim light, polished illustrated anime style, palette, background and layout. Draw FOUR new different people each appearing TWICE in a single exact 4 wide by 2 high contact sheet, eight equal square panels edge-to-edge, no gaps or borders or text. Landscape image ratio exactly 2:1. Same deep teal backdrop with tiny gold specks. Heads and shoulders fill squares without clipping. TOP row is people 1 2 3 4 LEFT TO RIGHT, all natural neutral expressions. BOTTOM row EXACT SAME FOUR people IN SAME ORDER, all brightly smiling and laughing. Each person's clothes, hair, age and accessories match above. Cast: 1. athletic young woman produce farmer with auburn braids, green bandana, yellow linen shirt, green overalls. 2. elderly woman florist, gray curls, wide brim straw hat with a large pink flower, plum shawl, moss green dress. 3. cheerful dark-skinned round middle-aged male street chef with curly black hair, curled mustache, red fez, white shirt orange striped apron. 4. young adult blond male traveler, blue hood, royal blue cloak, brown backpack with a bedroll. No weapons."
+  },
+  "fair_map": {
+    "a": true,
+    "refs": [
+      "docs/market/source/forge_map.png"
+    ],
+    "p": "Make an original classic JRPG NPC pixel art sheet matching this reference ONLY for style and GRID. Replace the figures with FOUR entirely new residents. Transparent background, portrait 3:4, exact THREE columns by FOUR rows of twelve separate head-to-toe idle sprites, plenty transparent space around each, no floor, no shadows, no words. EACH ROW same resident in three views: FRONT, LEFT profile, REAR facing away (no faces from back). 2.5 heads tall, chibi, warm dark outlines. TOP to BOTTOM one character per row: 1. athletic young woman produce farmer with auburn braids, green bandana, yellow linen shirt, green overalls. 2. elderly woman florist, gray curls, wide brim straw hat with a large pink flower, plum shawl, moss green dress. 3. cheerful dark-skinned round middle-aged male street chef with curly black hair, curled mustache, red fez, white shirt orange striped apron. 4. young adult blond male traveler, blue hood, royal blue cloak, brown backpack with a bedroll. Hands at sides."
+  }
+}

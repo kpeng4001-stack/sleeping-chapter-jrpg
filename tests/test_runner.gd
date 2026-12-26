@@ -14,21 +14,26 @@ func _assert_true(cond: bool, msg: String) -> void:
 		push_error("[TEST FAIL] %s" % msg)
 
 
+func _run_suite(script: GDScript, arguments: Array) -> void:
+	var suite: RefCounted = script.new()
+	await suite.callv("run", arguments)
+	print("SUITE FINISHED: " + script.resource_path)
+
+
 func _run_all_tests() -> void:
 	_test_data_manager_registries()
-	preload("res://tests/unit/test_windbell_art.gd").new().run(_assert_true)
+	await _run_suite(preload("res://tests/unit/test_windbell_art.gd"), [_assert_true])
 	GameState.reset_new_game()
-	var battle_tests: RefCounted = preload("res://tests/unit/test_battle.gd").new()
-	battle_tests.run(_assert_true)
-	var chimes: RefCounted = preload("res://tests/integration/test_chimes.gd").new()
-	await chimes.run(self, _assert_true)
+	await _run_suite(preload("res://tests/unit/test_battle.gd"), [_assert_true])
+	await _run_suite(preload("res://tests/integration/test_chimes.gd"), [self, _assert_true])
+	await _run_suite(preload("res://tests/integration/test_market.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("market"))])
+	await _run_suite(preload("res://tests/integration/test_town_life.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("town"))])
 	_test_game_state_progression_and_path_actions()
 	_test_save_load_roundtrip_and_sanitization()
 	await _test_main_scene_integration()
-	var battle_flow: RefCounted = preload("res://tests/integration/test_battle_flow.gd").new()
-	await battle_flow.run(self, _assert_true, SaveSystem.new(_save_root.path_join("battles")))
-	var saves: RefCounted = preload("res://tests/integration/test_saves.gd").new()
-	await saves.run(self, _assert_true, _save_root.path_join("saves"))
+	await _run_suite(preload("res://tests/integration/test_world_spawns.gd"), [self, _assert_true])
+	await _run_suite(preload("res://tests/integration/test_battle_flow.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("battles"))])
+	await _run_suite(preload("res://tests/integration/test_saves.gd"), [self, _assert_true, _save_root.path_join("saves")])
 	_clean_test_saves(_save_root)
 
 	if _failures.is_empty():
@@ -44,14 +49,15 @@ func _run_all_tests() -> void:
 func _test_data_manager_registries() -> void:
 	_assert_true(DataManager.characters.size() == 6, "Expected 6 characters")
 	_assert_true(DataManager.path_actions.size() == 6, "Expected 6 path actions")
-	_assert_true(DataManager.rooms.size() == 4, "Expected 4 playable rooms")
-	_assert_true(DataManager.interactables.size() == 25, "Expected 25 interactables")
+	_assert_true(DataManager.rooms.size() == 15, "Expected 6 original rooms, 7 shops and 2 floors")
+	_assert_true(DataManager.interactables.size() == 58, "Expected 58 interactables")
+	_assert_true(DataManager.shops.size() == 13, "Expected 7 interior vendors, 4 stands and 2 beds")
 	_assert_true(DataManager.books.size() == 3, "Expected 3 books")
 	_assert_true(DataManager.skits.size() == 4, "Expected 4 skits")
 	_assert_true(DataManager.codex_entries.size() == 17, "Expected 17 codex entries")
-	_assert_true(DataManager.items.size() == 6, "Expected 6 items")
+	_assert_true(DataManager.items.size() == 19, "Expected 9 original items and 10 trade goods")
 	_assert_true(DataManager.enemies.size() == 9, "Expected 9 enemies")
-	_assert_true(DataManager.npcs.size() == 8 and DataManager.encounters.size() == 6, "Expected 8 NPCs and 6 encounters")
+	_assert_true(DataManager.npcs.size() == 24 and DataManager.encounters.size() == 6, "Expected 24 NPCs and 6 encounters")
 
 	var jar_copy: Dictionary = DataManager.get_interactable("pickle_jar_01")
 	jar_copy["display_name"] = "MUTATED"
@@ -147,8 +153,8 @@ func _test_main_scene_integration() -> void:
 
 	world_map.load_room(GameConstants.TOWN_ROOM_ID, "from_house")
 	await get_tree().process_frame
-	_assert_true(_count_interactables(world_map) == 11, "Wheat town should spawn 11 interactables (7 props + 4 NPCs)")
-	_assert_true(world_map.ground_layer.get_used_cells().size() > 1000, "Wheat town should be a large scrollable 2.5D map")
+	_assert_true(_count_interactables(world_map) == 19, "Wheat town should spawn 9 props and 10 NPCs")
+	_assert_true(world_map.ground_layer.get_used_cells().size() == 46 * 60, "Wheat town should be a large scrollable 2.5D map")
 	_assert_true(world_map.player.camera.limit_right >= 1400, "Camera2D must scroll across large Wheat Town")
 	_assert_true(world_map.collision_bodies.get_child_count() > 10, "Wheat town buildings and trees must spawn Y-sort base colliders")
 	_assert_true(world_map.lights_layer.get_child_count() >= 8, "Wheat town should spawn lamp & Wind Seal PointLight2D lights")

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="96" viewBox="0 0 128 96" shape-rendering="crispEdges">
+<rect width="128" height="96" fill="#493b39"/>
+<path stroke="#756257" stroke-width="2" fill="#b8ac93" d="M6 0h116v96H6zM6 16h116M6 32h116M6 48h116M6 64h116M6 80h116M64 0v16m0 16v16m0 16v16M37 16v16m0 16v16m0 16v16M91 16v16m0 16v16m0 16v16"/>
+<path stroke="#e9d0a6" stroke-width="2" d="M7 2h114M7 18h114M7 34h114M7 50h114M7 66h114M7 82h114"/>
+<path stroke="#ba743e" stroke-width="7" d="M5 0v96M123 0v96"/><path stroke="#ffda72" stroke-width="2" d="M6 0v96M122 0v96"/>
+<path fill="#285255" stroke="#e4b267" stroke-width="3" d="M64 19l25 29-25 29-25-29z"/>
+<path fill="#8affdd" d="M64 29l6 14 10 5-10 4-6 15-5-15-11-4 11-5z"/>
+</svg>

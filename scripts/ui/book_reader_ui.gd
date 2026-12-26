@@ -30,6 +30,7 @@ var _active_tab: int = 0
 var _selected_book_id: String = ""
 var _current_spread_idx: int = 0
 var _selected_skit_id: String = ""
+var _selected_item_id: String = ""
 
 
 func _ready() -> void:
@@ -42,7 +43,7 @@ func _ready() -> void:
 	tab_skits_btn.pressed.connect(func() -> void: _switch_tab(3))
 	prev_page_btn.pressed.connect(_on_prev_spread)
 	next_page_btn.pressed.connect(_on_next_spread)
-	action_btn.pressed.connect(_on_replay_skit)
+	action_btn.pressed.connect(_on_detail_action)
 
 	EventBus.journal_toggle_requested.connect(toggle_journal)
 	EventBus.state_changed.connect(_on_state_changed)
@@ -268,14 +269,21 @@ func _render_items_tab() -> void:
 			first_item = iid
 
 	if first_item != "":
-		_show_item_detail(first_item)
+		_show_item_detail(_selected_item_id if GameState.get_item_count(_selected_item_id) > 0 else first_item)
 	else:
 		detail_title.text = "行囊空空（当前铜币 %d G）" % GameState.gold
 		detail_meta.text = "提示：料理可用于希尔达的【请客】地图指令与战斗回复。"
 		detail_body.text = "去麦穗镇翻找干草堆、与老巴叔交易或投喂橘猫“面团”吧！"
 
 
+func _next_owner(item_id: String) -> String:
+	var owner: String = GameState.equipped.get(item_id, "")
+	var index: int = GameState.party_ids.find(owner) + 1
+	return GameState.party_ids[index] if index < GameState.party_ids.size() else ""
+
+
 func _show_item_detail(item_id: String) -> void:
+	_selected_item_id = item_id
 	var item: Dictionary = DataManager.get_item(item_id)
 	var qty: int = GameState.get_item_count(item_id)
 	detail_title.text = "%s（持有 %d）" % [String(item.get("name", item_id)), qty]
@@ -287,6 +295,13 @@ func _show_item_detail(item_id: String) -> void:
 		String(item.get("description", "")),
 		String(item.get("roast", "")),
 	]
+	action_btn.visible = item.has("passive")
+	if action_btn.visible:
+		var owner: String = GameState.equipped.get(item_id, "")
+		var next: String = _next_owner(item_id)
+		var wearer: String = DataManager.get_character(owner).get("name", "未装备")
+		detail_meta.text = "%s   ·   当前佩戴：%s" % [item.category, wearer]
+		action_btn.text = "卸下" if next.is_empty() else "装备给%s" % DataManager.get_character(next).name
 
 
 func _render_skits_tab() -> void:
@@ -333,7 +348,10 @@ func _show_skit_detail(skit_id: String) -> void:
 	action_btn.visible = true
 
 
-func _on_replay_skit() -> void:
+func _on_detail_action() -> void:
+	if _active_tab == 2:
+		GameState.equip(_selected_item_id, _next_owner(_selected_item_id))
+		return
 	if _selected_skit_id == "":
 		return
 	var sid: String = _selected_skit_id

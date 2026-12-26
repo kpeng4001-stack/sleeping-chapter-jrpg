@@ -17,6 +17,13 @@ extends Node2D
 @onready var interact_shape: CollisionShape2D = $InteractArea/CollisionShape2D
 @onready var indicator: Sprite2D = $Indicator
 
+const WIND_POINTER: PackedScene = preload("res://scenes/entities/wind_pointer.tscn")
+
+var _needle: Sprite2D
+var _turn: Tween
+var _direction: int = -1
+var _variant_path: String
+var _variant_flag: String
 var _targeted: bool = false
 var _time: float = 0.0
 var _sprite_frames_path: String = ""
@@ -76,6 +83,13 @@ func _apply_visual_and_physics() -> void:
 		prop_sprite.visible = true
 		var data: Dictionary = DataManager.get_interactable(interactable_id)
 		var sprite_path: String = _override_sprite_path if _override_sprite_path != "" else String(data.get("sprite_path", ""))
+		var variant: Dictionary = data.get("sprite_variant", {})
+		if not variant.is_empty():
+			_variant_flag = variant.flag
+			_variant_path = variant.path
+		if data.has("wind_dial"):
+			_needle = WIND_POINTER.instantiate() as Sprite2D
+			add_child(_needle)
 		var tex: Texture2D = DataManager.load_texture(sprite_path)
 		prop_sprite.texture = tex
 		prop_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -127,6 +141,10 @@ func _process(delta: float) -> void:
 		sparkle_hint.modulate.a = 0.42 + 0.35 * sin(_time * 3.8)
 
 
+func is_targeted() -> bool:
+	return _targeted
+
+
 func set_targeted(active: bool) -> void:
 	_targeted = active
 	indicator.visible = active
@@ -136,6 +154,13 @@ func set_targeted(active: bool) -> void:
 func _refresh_indicator_texture() -> void:
 	if interactable_id == "":
 		return
+	if _needle != null:
+		_point_dial(GameState.wind_direction(interactable_id))
+	if not _variant_flag.is_empty() and GameState.has_flag(_variant_flag):
+		if prop_sprite.texture.resource_path != _variant_path:
+			prop_sprite.texture = DataManager.load_texture(_variant_path)
+			if _anchor_bottom:
+				prop_sprite.offset.y = -prop_sprite.texture.get_height() * 0.5 + 8.0
 	var summary: Dictionary = GameState.get_interactable_summary(interactable_id)
 	var is_done: bool = bool(summary.get("is_exhausted", false))
 	var path: String = GameConstants.INDICATOR_DONE_PATH if is_done else GameConstants.INDICATOR_NEW_PATH
@@ -143,8 +168,26 @@ func _refresh_indicator_texture() -> void:
 	sparkle_hint.visible = _hotspot_only and (not is_done) and (not _targeted)
 
 
+func _point_dial(direction: int) -> void:
+	if direction == _direction:
+		return
+	var quarter: float = TAU / GameConstants.WIND_DIRECTIONS.size()
+	if _turn != null:
+		_turn.kill()
+	if _direction < 0:
+		_needle.rotation = direction * quarter
+	else:
+		_needle.rotation = _direction * quarter
+		_turn = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_turn.tween_property(_needle, "rotation", (_direction + 1) * quarter, 0.18)
+	_direction = direction
+
+
 func interact() -> void:
 	if interactable_id == "":
+		return
+	if _needle != null:
+		GameState.turn_wind_dial(interactable_id)
 		return
 	var resolved: Dictionary = GameState.resolve_default_interaction(interactable_id)
 	if resolved.is_empty():

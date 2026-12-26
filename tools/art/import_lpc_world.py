@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import math
+from argparse import ArgumentParser
 from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
-LPC = Path("/home/pengkai/.gemini/antigravity/brain/b0e1b489-ac89-48ad-bd35-43038dceb891/scratch/oss_eval/LPC_Revised")
+LPC: Path
 OUT_TILES = ROOT / "assets" / "third_party" / "lpc" / "tilesets"
 OUT_PROPS = ROOT / "assets" / "third_party" / "lpc" / "props"
 
@@ -477,6 +478,13 @@ def build_props_and_buildings() -> None:
 
 
 def main() -> None:
+    global LPC
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path, help="Source directory containing Terrain/terrain_spring.png")
+    LPC = parser.parse_args().source.expanduser()
+    required = LPC / "Terrain/terrain_spring.png"
+    if not required.is_file():
+        parser.error(f"Missing source file: {required}")
     build_tileset()
     build_props_and_buildings()
 

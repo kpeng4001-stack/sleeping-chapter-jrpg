@@ -10,6 +10,7 @@ var _skills: Dictionary
 var _items: Dictionary
 var _inventory: Dictionary
 var _known: Dictionary
+var opening_reveal: String = ""
 var _can_escape: bool
 var _units: Array[BattleUnit] = []
 var _order: Array[int] = []
@@ -33,7 +34,32 @@ func _init(source: Dictionary, battle_seed: int, fixed_damage: bool = false) -> 
 		_units.append(BattleUnit.new(_units.size(), hero, false, int(_rules.bp_initial)))
 	for foe: Dictionary in setup.foes:
 		_units.append(BattleUnit.new(_units.size(), foe, true, 0))
+	for hero: Dictionary in setup.heroes:
+		if hero.get("passives", {}).has(GameConstants.PASSIVE_OPENING_SURVEY):
+			_survey(battle_seed)
+			break
 	_order = _initiative(round_number)
+
+
+func _survey(battle_seed: int) -> void:
+	var candidates: Array[BattleUnit] = []
+	var hidden: Dictionary = {}
+	for foe: BattleUnit in _living(true):
+		var unknown: Array = []
+		for tag: String in foe.data.weaknesses:
+			if tag not in _known.get(foe.data.id, []):
+				unknown.append(tag)
+		if not unknown.is_empty():
+			candidates.append(foe)
+			hidden[foe.slot] = unknown
+	if candidates.is_empty():
+		return
+	var survey_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	survey_rng.seed = battle_seed
+	var target: BattleUnit = candidates[survey_rng.randi_range(0, candidates.size() - 1)]
+	var tags: Array = hidden[target.slot]
+	opening_reveal = tags[survey_rng.randi_range(0, tags.size() - 1)]
+	_discover(target, [opening_reveal])
 
 
 func unit(slot: int) -> Dictionary:
@@ -78,6 +104,8 @@ func _initiative(turn: int) -> Array[int]:
 			order.append(actor.slot)
 			scores[actor.slot] = float(actor.stats.spd) * (1.0 + ties.randf_range(-jitter, jitter))
 	order.sort_custom(func(a: int, b: int) -> bool:
+		if (_units[a].priority_round == turn) != (_units[b].priority_round == turn):
+			return _units[a].priority_round == turn
 		if _units[a].defending != _units[b].defending:
 			return _units[a].defending
 		if _units[a].stats.spd != _units[b].stats.spd:
@@ -185,6 +213,9 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 		GameConstants.BattleAction.ESCAPE:
 			if _rng.randf() < escape_chance():
 				outcome = GameConstants.BattleOutcome.ESCAPED
+	for hit: Dictionary in effects:
+		if hit.get("break", false) and actor.on_break(round_number, _rules):
+			event["resonance"] = true
 	_advance()
 	event["outcome"] = outcome
 	return event

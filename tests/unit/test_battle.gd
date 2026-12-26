@@ -21,6 +21,14 @@ func run(check: Callable) -> void:
 	_test_damage_edges()
 	_test_defeat_and_escape()
 	_test_encounters()
+	_test_passives()
+	var equipped: Dictionary = _slimes.duplicate(true)
+	equipped.heroes[1].passives = {GameConstants.PASSIVE_SWIFT_START: DataManager.get_item("windmill_badge").passive}
+	var badge: BattleEngine = BattleEngine.new(equipped, 9, true)
+	_check.call(badge.current_actor() == 1 and badge._units[1].stats.spd == _slimes.heroes[1].stats.spd + 4, "Badge starts first and adds four speed")
+	equipped.heroes[1].stats.spd = 1
+	badge = BattleEngine.new(equipped, 9, true)
+	_check.call(badge.current_actor() == 1 and badge.next_order().front() == 0, "Badge priority lasts only one round")
 	_check.call(original == GameState.to_save_dict(), "Simulations must leave GameState untouched")
 
 
@@ -274,3 +282,40 @@ func _boss_action(battle: BattleEngine) -> Dictionary:
 			if raine and battle.unit(0).bp >= 3:
 				return battle.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot", 3)
 			return battle.act(GameConstants.BattleAction.ATTACK, 2)
+
+
+func _test_passives() -> void:
+	var source: Dictionary = _slimes.duplicate(true)
+	source.heroes[0].passives = {
+		GameConstants.PASSIVE_OPENING_SURVEY: DataManager.get_item("cartographer_goggles").passive,
+		GameConstants.PASSIVE_BREAK_PRIORITY: DataManager.get_item("green_wind_seal").passive,
+	}
+	source.known_weaknesses = {"wheat_slime": ["wind"]}
+	var fight: BattleEngine = BattleEngine.new(source, 15, true)
+	_check.call(fight.opening_reveal == "fire" and fight.result().known_weaknesses.wheat_slime.size() == 2, "Goggles reveal one unknown weakness")
+	_check.call(source.known_weaknesses.wheat_slime == ["wind"], "Survey does not change source")
+	source.known_weaknesses = fight.result().known_weaknesses
+	var complete: BattleEngine = BattleEngine.new(source, 15, true)
+	_check.call(complete.opening_reveal.is_empty(), "No duplicated discoveries")
+	var hit: Dictionary = fight.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot", 1)
+	_check.call(hit.get("resonance", false) and fight.unit(0).bp == 1, "Break refunds BP after Boost")
+	fight.act(GameConstants.BattleAction.DEFEND)
+	_check.call(fight.next_order().front() == 0, "Seal outranks defender in forecast")
+	fight.enemy_step()
+	_check.call(fight.current_actor() == 0 and fight.unit(0).bp == 1, "Seal priority and no normal recovery after Boost")
+	source.foes.resize(1)
+	source.foes[0].max_hp = 9999
+	source.foes[0].max_shield = 1
+	source.rules.bp_initial = source.rules.bp_cap
+	fight = BattleEngine.new(source, 42, true)
+	for step: int in range(20):
+		if fight.round_number > 5:
+			break
+		if fight.current_actor() == 0:
+			var turn: int = fight.round_number
+			var event: Dictionary = fight.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot")
+			_check.call(event.get("resonance", false) == (turn in [1, 3]), "Seal triggers only on first two breaks")
+		else:
+			fight.act(GameConstants.BattleAction.DEFEND)
+	_check.call(fight.round_number == 6 and fight.unit(0).resonance_uses == 2 and fight.unit(0).bp == source.rules.bp_cap, "Two uses, BP cap and third break")
+	_check.call(fight.current_actor() == 1, "No persistent priority after limit")

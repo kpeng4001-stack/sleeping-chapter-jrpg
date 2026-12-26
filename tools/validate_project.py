@@ -5,8 +5,12 @@ import json
 import math
 import pathlib
 import re
-import struct
 import sys
+
+if __package__:
+    from .art.image_size import image_size
+else:
+    from art.image_size import image_size
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ERRORS: list[str] = []
@@ -22,6 +26,15 @@ VALID_ACTIONS = {
     "set_flag",
     "toast",
 }
+
+
+def _unique_fields(pairs: list[tuple[str, object]]) -> dict:
+    record = {}
+    for key, value in pairs:
+        if key in record:
+            raise ValueError(f"duplicate JSON key {key!r}")
+        record[key] = value
+    return record
 
 
 def strip_strings(line: str) -> str:
@@ -49,7 +62,7 @@ def check_gd_files() -> None:
                 if re.search(r"(/home/|/Users/|[A-Za-z]:\\\\)", line):
                     ERRORS.append(f"[NoHardcode] {rel}:{idx} absolute host path forbidden")
                 if str(rel) != "autoload/game_state.gd":
-                    if re.search(r"GameState\.(inventory|flags|inspect_counts|path_action_used|region_progress|vitals|known_weaknesses)\s*\[[^\]]+\]\s*=", cleaned):
+                    if re.search(r"GameState\.(inventory|equipped|flags|inspect_counts|path_action_used|region_progress|vitals|known_weaknesses)\s*\[[^\]]+\]\s*=", cleaned):
                         ERRORS.append(f"[AntiAvalanche] {rel}:{idx} direct mutation of GameState dict forbidden")
                     if re.search(r"GameState\.(unlocked_books|unlocked_codex|unlocked_skits|watched_skits|party_ids)\.(append|clear|erase)\b", cleaned):
                         ERRORS.append(f"[AntiAvalanche] {rel}:{idx} direct mutation of GameState array forbidden")
@@ -178,6 +191,21 @@ def check_battle_data(data: dict) -> None:
                 fail(key, "drop chance")
 
     for key, item in data["items"]["items"].items():
+        if "passive" in item:
+            passive = item["passive"]
+            if (not isinstance(passive, dict) or item.get("battle_effect") is not None
+                    or item.get("initial_qty") != 0):
+                fail(key, "passive")
+            elif passive.get("type") == "break_priority" and passive.get("slot") == "resonance":
+                integer_fields(passive, key, ("bp", "limit"), 1)
+            elif passive.get("type") == "swift_start" and passive.get("slot") == "accessory":
+                integer_fields(passive, key, ("spd",), 1)
+            elif passive.get("type") == "town_craft" and passive.get("slot") == "accessory":
+                integer_fields(passive, key, ("value",), 1)
+                if passive.get("stat") not in ("atk", "def", "spd"):
+                    fail(key, "unknown craft bonus")
+            elif passive.get("type") != "opening_survey" or passive.get("slot") != "accessory":
+                fail(key, "passive slot/type")
         effect = item.get("battle_effect")
         if effect is not None:
             if not isinstance(effect, dict) or effect.get("type") not in ("heal_hp", "heal_sp"):
@@ -216,6 +244,7 @@ def check_field_encounters(data: dict) -> None:
 
     find_writers(data["interactables"])
     find_writers(data["dialogues"])
+    find_writers(data["rooms"])
     defeat = data["battle_rules"]["battle_rules"].get("defeat")
     if (not isinstance(defeat, dict) or not valid_spawn(defeat.get("room"), defeat.get("spawn"))
             or type(defeat.get("min_fee")) is not int or type(defeat.get("max_fee")) is not int
@@ -274,16 +303,134 @@ def check_field_encounters(data: dict) -> None:
         ERRORS.append(f"[Battle] Unplaced encounter {eid}")
 
 
+def check_staging(key: str, dialogue: dict, cast: dict) -> None:
+    def point(value: object) -> bool:
+        return (isinstance(value, list) and len(value) == 2
+                and all(type(n) in (int, float) and math.isfinite(n) for n in value))
+
+    stage = dialogue.get("staging")
+    if (not isinstance(stage, dict) or not point(stage.get("focus"))
+            or not isinstance(stage.get("actors"), list) or not stage["actors"]
+            or not isinstance(stage.get("props", []), list) or not dialogue.get("title")):
+        ERRORS.append(f"[Story] Invalid staging in {key}")
+        return
+    seen: set[str] = set()
+    for actor in stage["actors"]:
+        if (not isinstance(actor, dict) or not isinstance(actor.get("id"), str)
+                or not cast.get(actor["id"], {}).get("sprite_frames") or actor["id"] in seen
+                or not point(actor.get("pos")) or actor.get("facing") not in ("left", "right", "up", "down")):
+            ERRORS.append(f"[Story] Invalid or repeated actor in {key}")
+        else:
+            seen.add(actor["id"])
+    for prop in stage.get("props", []):
+        path = prop.get("sprite_path") if isinstance(prop, dict) else None
+        if (not isinstance(path, str) or not path.startswith("res://assets/") or ".." in path.split("/")
+                or not (ROOT / path[6:]).is_file() or not point(prop.get("pos"))
+                or type(prop.get("scale", 1)) not in (int, float) or not 0 < prop.get("scale", 1) < math.inf):
+            ERRORS.append(f"[Story] Invalid prop in {key}")
+
+
+def check_story(data: dict) -> None:
+    registry = (ROOT / "docs/flag_registry.md").read_text(encoding="utf-8")
+    active = registry.partition("### 2.1 ")[2].partition("### 2.2 ")[0]
+    rows = re.findall(r"^\| `(flag_[a-z0-9_]+)` \| `(\w+)` \|", active, re.MULTILINE)
+    registered = dict(rows)
+    if not rows or len(registered) != len(rows):
+        ERRORS.append("[Story] Missing or duplicate active flag registrations")
+    readers: set[str] = set()
+    writers: set[str] = set()
+
+    def note(key: object, target: set[str], context: str) -> None:
+        if not isinstance(key, str) or key not in registered:
+            ERRORS.append(f"[Story] Unregistered flag {key!r} in {context}")
+        else:
+            target.add(key)
+
+    def visit(obj: object, path: str) -> None:
+        if isinstance(obj, list):
+            for i, child in enumerate(obj):
+                visit(child, f"{path}[{i}]")
+        elif isinstance(obj, dict):
+            if obj.get("type") == "set_flag":
+                if type(obj.get("value", True)) is not bool:
+                    ERRORS.append(f"[Story] Invalid flag value in {path}")
+                if obj.get("value", True) is True:
+                    note(obj.get("key"), writers, path)
+                elif obj.get("key") not in registered:
+                    ERRORS.append(f"[Story] Unregistered flag in {path}")
+            if "clear_flag" in obj:
+                note(obj["clear_flag"], writers, path)
+            if "flag" in obj and type(obj.get("equals", True)) is not bool:
+                ERRORS.append(f"[Story] Invalid equals in {path}")
+            if ("absent_after" in obj) != ("return_after" in obj):
+                ERRORS.append(f"[Story] Incomplete NPC absence rule in {path}")
+            for key, value in obj.items():
+                if key in ("flag", "requires_flag", "clear_flag", "intro_flag", "outro_flag",
+                           "absent_after", "return_after", "complete_flag", "legacy_flag"):
+                    note(value, readers, path)
+                visit(value, f"{path}.{key}")
+
+    visit(data, "data")
+    constants = (ROOT / "scripts/core/constants.gd").read_text(encoding="utf-8")
+    named = dict(re.findall(r'^const (\w+)\s*(?::=|=)\s*"(flag_\w+)"', constants, re.MULTILINE))
+    for folder in ("scripts", "autoload"):
+        for script in (ROOT / folder).rglob("*.gd"):
+            text = script.read_text(encoding="utf-8")
+            for name in re.findall(r"""["'](flag_\w+)["']""", text):
+                if name not in registered:
+                    ERRORS.append(f"[Story] Unregistered flag {name} in {script.name}")
+            for method, literal, const in re.findall(
+                    r"""\b(has_flag|set_flag)\(\s*(?:["']([^"']+)["']|GameConstants\.(\w+))""", text):
+                note(literal or named.get(const), readers if method == "has_flag" else writers, script.name)
+
+    for flag in sorted(readers - writers):
+        ERRORS.append(f"[Story] Read without a writer: {flag}")
+    for flag, kind in registered.items():
+        if flag not in writers or (kind == "main_gate" and flag not in readers):
+            ERRORS.append(f"[Story] Incomplete {kind}: {flag}")
+
+    dialogues = data["dialogues"]["dialogues"]
+    cast = {**data["characters"]["characters"], **data["npcs"]["npcs"]}
+    for key, dialogue in dialogues.items():
+        if "staging" in dialogue:
+            check_staging(key, dialogue, cast)
+    for eid, encounter in data["encounters"]["encounters"].items():
+        if "story" not in encounter:
+            continue
+        story = encounter["story"]
+        if not isinstance(story, dict) or not isinstance(story.get("outro"), list) or not story["outro"]:
+            ERRORS.append(f"[Story] Invalid encounter story in {eid}")
+            continue
+        sequence = [story.get("intro"), *story["outro"]]
+        if (any(not isinstance(k, str) or not dialogues.get(k, {}).get("lines") for k in sequence)
+                or len(set(sequence)) != len(sequence)):
+            ERRORS.append(f"[Story] Missing or repeated dialogue in {eid}")
+            continue
+        for key in sequence:
+            lines = dialogues[key]["lines"]
+            if not any(not line.get("condition") for line in lines):
+                ERRORS.append(f"[Story] All lines conditional in {key}")
+        for key, field in ((sequence[0], "intro_flag"), (sequence[-1], "outro_flag")):
+            if not any(a.get("type") == "set_flag" and a.get("key") == story.get(field)
+                       and a.get("value", True) is True for a in dialogues[key].get("actions", [])):
+                ERRORS.append(f"[Story] {key} does not set {field} in {eid}")
+        if story.get("intro_flag") == story.get("outro_flag"):
+            ERRORS.append(f"[Story] Reused intro/outro flag in {eid}")
+
+
 def check_save_contract(data: dict) -> None:
     rooms = data["rooms"]["rooms"]
     for rid, room in rooms.items():
         spawns = room.get("spawn_points")
-        point = spawns.get("default") if isinstance(spawns, dict) else None
-        if (not isinstance(point, list) or len(point) != 2
-                or not all(type(n) in (int, float) and math.isfinite(n) for n in point)
-                or not 0 <= point[0] < room["width_tiles"] * room["tile_size"]
-                or not 0 <= point[1] < room["height_tiles"] * room["tile_size"]):
-            ERRORS.append(f"[Save] Missing or out-of-bounds default spawn in {rid}")
+        if not isinstance(spawns, dict) or "default" not in spawns:
+            ERRORS.append(f"[Save] Missing default spawn in {rid}")
+            continue
+        for key, point in spawns.items():
+            if (not isinstance(point, list) or len(point) != 2
+                    or not all(type(n) in (int, float) and math.isfinite(n) for n in point)
+                    or not 0 <= point[0] < room["width_tiles"] * room["tile_size"]
+                    or not 0 <= point[1] < room["height_tiles"] * room["tile_size"]):
+                ERRORS.append(f"[Save] Invalid or out-of-bounds spawn in {rid}/{key}")
 
     schema = (ROOT / "docs/data_schema.md").read_text(encoding="utf-8")
     section = schema.partition("## 3. 存档 JSON")[2]
@@ -306,9 +453,139 @@ def check_save_contract(data: dict) -> None:
         ERRORS.append("[Save] Example refers to an unknown room")
 
 
+def check_shops(data: dict) -> None:
+    shops = data["shops"]["shops"]
+    rooms = data["rooms"]["rooms"]
+    npcs = data["npcs"]["npcs"]
+    props = data["interactables"]["interactables"]
+    items = data["items"]["items"]
+    for owner, shop in shops.items():
+        room = props.get(owner, {}).get("room")
+        if isinstance(shop, dict) and shop.get("rest") is True:
+            if (shop.get("host") not in npcs or not any(
+                    obj.get("id") == owner for obj in rooms.get(room, {}).get("interactables", []))):
+                ERRORS.append(f"[Shop] Invalid rest point or host: {owner}")
+        elif (owner not in npcs or npcs[owner].get("interactable_id") != owner
+              or not any(n.get("npc_id") == owner for n in rooms.get(room, {}).get("npcs", []))):
+            ERRORS.append(f"[Shop] Invalid keeper or location: {owner}")
+        if (not isinstance(shop, dict) or not isinstance(shop.get("rest"), bool)
+                or not all(isinstance(shop.get(key), str) and shop[key].strip() for key in ("name", "caption"))
+                or type(shop.get("resale")) not in (float, int) or not 0 < shop["resale"] < 1):
+            ERRORS.append(f"[Shop] Invalid service: {owner}")
+            continue
+        stock = shop.get("goods")
+        if (not isinstance(stock, list) or not all(isinstance(k, str) for k in stock)
+                or len(stock) > 3 or len(set(stock)) != len(stock) or shop["rest"] != (len(stock) == 0)):
+            ERRORS.append(f"[Shop] Invalid stock: {owner}")
+            continue
+        for key in stock:
+            item = items.get(key, {})
+            if (type(item.get("price")) is not int or item["price"] * shop["resale"] < 1
+                    or not (item.get("battle_effect") or item.get("passive", {}).get("type") == "town_craft")):
+                ERRORS.append(f"[Shop] Invalid merchandise: {owner}/{key}")
+    for rid, room in rooms.items():
+        for portal in room.get("portals", []):
+            dest = rooms.get(portal.get("target_room"), {})
+            if portal.get("target_spawn", "default") not in dest.get("spawn_points", {}):
+                ERRORS.append(f"[Room] Unknown portal spawn: {rid}/{portal.get('id')}")
+        if "guide" not in room:
+            continue
+        guide = room["guide"]
+        places = {p["id"] for p in room["portals"] + room["interactables"]}
+        places.update(p["npc_id"] for p in room["npcs"])
+        if (not isinstance(guide, dict) or not isinstance(guide.get("pins"), dict)
+                or not 1 <= len(guide["pins"]) <= 15 or set(guide["pins"]) - places
+                or not all(isinstance(v, str) and v.strip() for v in guide["pins"].values())
+                or not all(isinstance(guide.get(k), str) and set(guide[k]) <= set(room["legend"])
+                           for k in ("roads", "water"))):
+            ERRORS.append(f"[Room] Invalid map guide: {rid}")
+
+
+def check_town_life(data: dict) -> None:
+    config = data["town_life"]["town_life"]
+    rooms = data["rooms"]["rooms"]
+    shops = data["shops"]["shops"]
+    town = rooms["room_wheat_town"]
+    indoor = config.get("indoors")
+    if (not isinstance(indoor, list) or not all(isinstance(k, str) and k in rooms for k in indoor)
+            or len(set(indoor)) != len(indoor) or town["id"] in indoor):
+        ERRORS.append("[Town] Invalid indoor rooms")
+        return
+    scope = {town["id"], *indoor}
+    cast = {n["npc_id"]: rid for rid in scope for n in rooms[rid].get("npcs", [])}
+    plans = config.get("residents")
+    if not isinstance(plans, dict) or set(plans) != set(cast) or len(plans) > 20:
+        ERRORS.append("[Town] Roster differs from town residents or does not fit guide")
+        return
+
+    def minute(v):
+        return type(v) is int and 0 <= v < 1440
+
+    def positive(v):
+        return type(v) in (int, float) and math.isfinite(v) and v > 0
+
+    wake = config.get("wake_times")
+    if (not minute(config.get("start_minute")) or not positive(config.get("minutes_per_second"))
+            or not isinstance(wake, list) or not 1 <= len(wake) <= 3
+            or not all(map(minute, wake)) or len(set(wake)) != len(wake)):
+        ERRORS.append("[Town] Invalid clock or wake times")
+    sky = config.get("sky")
+    if (not isinstance(sky, list) or len(sky) < 2 or not all(
+            isinstance(s, dict) and minute(s.get("at")) and isinstance(s.get("label"), str) and s["label"]
+            and isinstance(s.get("tint"), str) and re.fullmatch("[a-fA-F0-9]{6}", s["tint"]) for s in sky)
+            or sky[0]["at"] != 0 or any(a["at"] >= b["at"] for a, b in zip(sky, sky[1:]))
+            or not positive(config.get("indoor_tint")) or config["indoor_tint"] > 1
+            or not positive(config.get("night_light_gain"))):
+        ERRORS.append("[Town] Invalid sky or lighting")
+    stalls = {id for id in shops if cast.get(id) == town["id"]}
+    for part in ("lights", "decorations"):
+        linked = [o["keeper"] for o in town[part] if "keeper" in o]
+        if not all(isinstance(k, str) for k in linked) or set(linked) != stalls or len(linked) != len(stalls):
+            ERRORS.append(f"[Town] Invalid booth {part}")
+    for id, plan in plans.items():
+        if (not isinstance(plan, dict) or not positive(plan.get("speed"))
+                or not isinstance(plan.get("periods"), list) or not plan["periods"]):
+            ERRORS.append(f"[Town] Invalid patrol: {id}")
+            continue
+        previous = None
+        for shift in plan["periods"]:
+            if (not isinstance(shift, dict) or not minute(shift.get("start"))
+                    or type(shift.get("end")) is not int or not shift["start"] < shift["end"] <= 1440
+                    or previous is not None and shift["start"] < previous
+                    or not isinstance(shift.get("room"), str) or shift["room"] not in scope
+                    or not isinstance(shift.get("task"), str) or not shift["task"].strip()
+                    or shift["room"] == town["id"] and not isinstance(shift.get("area"), str)
+                    or "remark" in shift and not isinstance(shift["remark"], str)):
+                ERRORS.append(f"[Town] Invalid shift: {id}")
+                continue
+            if id in shops and (shift["room"] != cast[id] or previous is not None and previous != shift["start"]):
+                ERRORS.append(f"[Town] Shop hours or location inconsistent: {id}")
+            previous = shift["end"]
+            room = rooms[shift["room"]]
+            stops = shift.get("stops")
+            if (not isinstance(stops, list) or len(stops) < 2 or not all(
+                    isinstance(p, list) and len(p) == 4 and all(type(v) is int for v in p[:2])
+                    and 0 <= p[0] < room["width_tiles"] * room["tile_size"]
+                    and 0 <= p[1] < room["height_tiles"] * room["tile_size"]
+                    and positive(p[2]) and p[3] in ("left", "right", "up", "down") for p in stops)):
+                ERRORS.append(f"[Town] Invalid waypoints: {id}")
+                continue
+            for a, b in zip(stops, stops[1:] + stops[:1]):
+                dx, dy = b[0] - a[0], b[1] - a[1]
+                for key, xy in room["spawn_points"].items():
+                    if not isinstance(xy, list) or len(xy) != 2 or not all(type(v) in (int, float) for v in xy):
+                        continue
+                    t = ((xy[0] - a[0]) * dx + (xy[1] - a[1]) * dy) / max(1, dx * dx + dy * dy)
+                    t = min(1, max(0, t))
+                    if math.hypot(a[0] + t * dx - xy[0], a[1] + t * dy - xy[1]) < 22:
+                        ERRORS.append(f"[Town] Patrol crosses spawn: {id}/{key}")
+
+
 def check_json_data() -> None:
     required_files = [
         "characters",
+        "shops",
+        "town_life",
         "path_actions",
         "npcs",
         "rooms",
@@ -330,7 +607,7 @@ def check_json_data() -> None:
             ERRORS.append(f"[Data] Missing data/{name}.json")
             return
         try:
-            data[name] = json.loads(p.read_text(encoding="utf-8"))
+            data[name] = json.loads(p.read_text(encoding="utf-8"), object_pairs_hook=_unique_fields)
         except Exception as exc:
             ERRORS.append(f"[Data] Invalid JSON in data/{name}.json: {exc}")
             return
@@ -345,7 +622,10 @@ def check_json_data() -> None:
     if len(ERRORS) > previous_errors:
         return
 
+    check_shops(data)
+    check_town_life(data)
     check_field_encounters(data)
+    check_story(data)
     check_save_contract(data)
     characters = data["characters"]["characters"]
     path_actions = data["path_actions"]["path_actions"]
@@ -408,8 +688,64 @@ def check_json_data() -> None:
         if npc.get("interactable_id") not in interactables:
             ERRORS.append(f"[FK] NPC '{nid}' unknown interactable_id '{npc.get('interactable_id')}'")
 
+    def check_wind(rid: str, room: dict, ids: set[str]) -> None:
+        puzzle = room.get("wind_puzzle")
+        dials = {k: interactables[k]["wind_dial"] for k in ids if k in interactables and "wind_dial" in interactables[k]}
+        if "wind_puzzle" not in room and not dials:
+            return
+        if (not isinstance(puzzle, dict) or not isinstance(puzzle.get("bridge"), dict)
+                or not isinstance(puzzle.get("rules"), list) or len(dials) != 2
+                or puzzle.get("labels") != ["北", "东", "南", "西"]):
+            ERRORS.append(f"[Wind] Missing dual dials, directions, rules or bridge in {rid}")
+            return
+        headings = ("up", "right", "down", "left")
+        for k, dial in dials.items():
+            if (not isinstance(dial, dict) or dial.get("initial") not in headings
+                    or interactables[k].get("room") != rid):
+                ERRORS.append(f"[Wind] Invalid dial {k}")
+        bridge = puzzle["bridge"]
+        rect = bridge.get("rect")
+        if (not isinstance(rect, list) or len(rect) != 4 or not all(type(v) is int for v in rect)
+                or min(rect[:2]) < 0 or min(rect[2:]) < 1 or rect[0] + rect[2] > room["width_tiles"]
+                or rect[1] + rect[3] > room["height_tiles"]
+                or any(len(row) < rect[0] + rect[2] or "." in row[rect[0]:rect[0]+rect[2]]
+                       for row in room.get("wall_grid", [])[rect[1]:rect[1]+rect[3]])
+                or len(room.get("wall_grid", [])) != room["height_tiles"]):
+            ERRORS.append(f"[Wind] Invalid bridge footprint in {rid}")
+        if not str(bridge.get("sprite_path", "")).startswith("res://assets/"):
+            ERRORS.append(f"[Wind] Invalid deck texture in {rid}")
+        else:
+            check_res_path(bridge["sprite_path"], rid)
+        outputs = set()
+        for rule in puzzle["rules"]:
+            target = rule.get("directions") if isinstance(rule, dict) else None
+            if (not isinstance(target, dict) or not target or not target.keys() <= dials.keys()
+                    or any(v not in headings for v in target.values()) or not isinstance(rule.get("actions"), list)
+                    or not rule["actions"] or not all(isinstance(a, dict) for a in rule["actions"])):
+                ERRORS.append(f"[Wind] Invalid trigger in {rid}")
+                continue
+            check_actions(rule["actions"], rid)
+            first = rule["actions"][0]
+            key = first.get("key")
+            if (first.get("type") != "set_flag" or first.get("value", True) is not True
+                    or not isinstance(key, str) or key in outputs
+                    or (key == bridge.get("flag") and target.keys() != dials.keys())):
+                ERRORS.append(f"[Wind] Missing or duplicate latch in {rid}")
+            else:
+                outputs.add(key)
+        markers = room.get("encounters", [])
+        if (bridge.get("flag") not in outputs or not any(
+                m.get("requires_flag") == bridge.get("flag") and
+                data["encounters"]["encounters"].get(m.get("id"), {}).get("clear_flag") == bridge.get("legacy_flag")
+                for m in markers if isinstance(m, dict))):
+            ERRORS.append(f"[Wind] Disconnected bridge and encounter in {rid}")
+
     spawned_ids: set[str] = set()
     for rid, room in rooms.items():
+        for light in room.get("lights", []):
+            pulse = light.get("pulse", 0)
+            if type(pulse) not in (int, float) or not 0 <= pulse < 1:
+                ERRORS.append(f"[Room] Invalid light pulse in {rid}")
         check_res_path(room.get("tileset", ""), f"room:{rid}")
         check_res_path(room.get("backdrop_path", ""), f"room:{rid}")
         w = int(room.get("width_tiles", 0))
@@ -426,6 +762,24 @@ def check_json_data() -> None:
             spawned_ids.add(oid)
             if oid not in interactables:
                 ERRORS.append(f"[FK] Room '{rid}' references unknown interactable '{oid}'")
+        check_wind(rid, room, {o.get("id") for o in room.get("interactables", [])})
+        if "arrival" in room:
+            arrival = room["arrival"]
+            dialogue = dialogues.get(arrival.get("dialogue"), {}) if isinstance(arrival, dict) else {}
+            if (not dialogue.get("lines") or not any(not line.get("condition") for line in dialogue["lines"])
+                    or not arrival.get("requires_flag") or not arrival.get("complete_flag")
+                    or arrival["requires_flag"] == arrival["complete_flag"]
+                    or not any(a.get("type") == "set_flag" and a.get("key") == arrival["complete_flag"]
+                               and a.get("value", True) is True for a in dialogue.get("actions", []))
+                    or not any(p.get("target_room") == rid and p.get("requires_flag") == arrival["requires_flag"]
+                               for source in rooms.values() for p in source.get("portals", []))):
+                ERRORS.append(f"[Story] Missing arrival gate, dialogue or completion in {rid}")
+        offset = room.get("encounter_stage_offset", [0, 0])
+        if not isinstance(offset, list) or len(offset) != 2 or not all(type(v) is int for v in offset):
+            ERRORS.append(f"[Story] Invalid staging offset in {rid}")
+        recovery = room.get("resume_encounters", [])
+        if not isinstance(recovery, list) or any(not isinstance(k, str) or not data["encounters"]["encounters"].get(k, {}).get("story") for k in recovery):
+            ERRORS.append(f"[Story] Invalid recovery encounter in {rid}")
         for npc_ref in room.get("npcs", []):
             nid = npc_ref.get("npc_id", "")
             if nid not in npcs:
@@ -446,6 +800,13 @@ def check_json_data() -> None:
         if oid not in spawned_ids:
             ERRORS.append(f"[Room] Interactable '{oid}' is defined in interactables.json but not placed in rooms.json")
         check_res_path(obj.get("sprite_path", ""), f"interactable:{oid}")
+        if "sprite_variant" in obj:
+            variant = obj["sprite_variant"]
+            if (not isinstance(variant, dict) or not variant.get("flag")
+                    or not str(variant.get("path", "")).startswith("res://assets/")):
+                ERRORS.append(f"[Story] Invalid sprite variant for {oid}")
+            else:
+                check_res_path(variant["path"], f"interactable:{oid}:variant")
         for idx, entry in enumerate(obj.get("default", [])):
             check_lines(entry.get("lines", []), f"interactable:{oid}:default[{idx}]")
             check_actions(entry.get("actions", []), f"interactable:{oid}:default[{idx}]")
@@ -570,24 +931,13 @@ def check_scenes_and_resources() -> None:
             ERRORS.append(f"[UID] Orphan uid file: {uid_file.relative_to(ROOT)}")
 
 
-def _read_png_size(path: pathlib.Path) -> tuple[int, int] | None:
-    try:
-        header = path.read_bytes()[:24]
-        if len(header) < 24 or header[:8] != b"\x89PNG\r\n\x1a\n":
-            return None
-        w, h = struct.unpack(">II", header[16:24])
-        return (w, h)
-    except Exception:
-        return None
-
-
 def check_asset_manifest() -> None:
     manifest_path = ROOT / "data" / "asset_manifest.json"
     if not manifest_path.exists():
         ERRORS.append("[AssetManifest] Missing data/asset_manifest.json")
         return
     try:
-        doc = json.loads(manifest_path.read_text(encoding="utf-8"))
+        doc = json.loads(manifest_path.read_text(encoding="utf-8"), object_pairs_hook=_unique_fields)
     except Exception as exc:
         ERRORS.append(f"[AssetManifest] Invalid JSON: {exc}")
         return
@@ -609,21 +959,26 @@ def check_asset_manifest() -> None:
         if not target.exists():
             ERRORS.append(f"[AssetManifest] Entry '{key}' missing file '{rel}'")
             continue
-        if target.suffix.lower() == ".png":
+        if target.suffix.lower() in (".png", ".svg"):
             expected = entry.get("expected_size")
-            actual = _read_png_size(target)
+            actual = image_size(target)
             if actual is None:
-                ERRORS.append(f"[AssetManifest] Invalid PNG header: {rel}")
-            elif not isinstance(expected, list) or len(expected) != 2 or (int(expected[0]), int(expected[1])) != actual:
+                ERRORS.append(f"[AssetManifest] Invalid image or dimensions: {rel}")
+            elif (not isinstance(expected, list) or len(expected) != 2
+                  or any(type(n) is not int for n in expected) or tuple(expected) != actual):
                 ERRORS.append(f"[AssetManifest] {rel} size {actual} != expected {expected}")
 
     assets_root = ROOT / "assets"
-    for p in sorted(list(assets_root.rglob("*.png")) + list(assets_root.rglob("*.wav")) + list(assets_root.rglob("*.ogg"))):
+    for p in sorted(assets_root.rglob("*")):
+        if p.suffix.lower() not in (".png", ".svg", ".wav", ".ogg"):
+            continue
         rel = str(p.relative_to(ROOT)).replace("\\", "/")
         if rel not in registered_paths:
             ERRORS.append(f"[AssetManifest] Untracked asset '{rel}' not in data/asset_manifest.json")
 
-    for imp in sorted(assets_root.rglob("*.png.import")):
+    for imp in sorted(assets_root.rglob("*.import")):
+        if imp.with_suffix("").suffix.lower() not in (".png", ".svg"):
+            continue
         txt = imp.read_text(encoding="utf-8")
         if "mipmaps/generate=true" in txt:
             ERRORS.append(f"[Import] {imp.relative_to(ROOT)} has mipmaps enabled (must be false for pixel art)")

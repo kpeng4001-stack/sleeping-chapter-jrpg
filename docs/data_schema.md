@@ -1,7 +1,7 @@
 # 《风信纪行：苍环大陆》JSON 数据契约手册（Data Schema）
 
 > **定位**：AI 批量编写或修改 `data/*.json` 时的严格结构契约。  
-> **自动校验**：以下所有必需字段、枚举值与外键关系均由 [tools/validate_project.py](file:///home/pengkai/Data/game1/tools/validate_project.py) 和 [tests/test_runner.gd](file:///home/pengkai/Data/game1/tests/test_runner.gd) 自动检查。新增字段或新表时，须同步更新本文档与校验脚本。
+> **自动校验**：以下所有必需字段、枚举值与外键关系均由 [tools/validate_project.py](../tools/validate_project.py) 和 [tests/test_runner.gd](../tests/test_runner.gd) 自动检查。新增字段或新表时，须同步更新本文档与校验脚本。
 
 ---
 
@@ -60,7 +60,7 @@
 
 ---
 
-## 2. 现有 14 张核心数据表契约（`data/*.json`）
+## 2. 现有 16 张核心数据表契约（`data/*.json`）
 
 > 所有文件顶层均为一个 JSON Object，包含唯一主键容器（如 `{"rooms": {...}}`）。下表按 `DataManager` 加载清单逐一列出。
 
@@ -90,6 +90,15 @@
   - `portals[]`：`id`, `label`, `pos`, `size`, `sprite_path`（可选 `res://`）, `target_room`（FK→`rooms`）, `target_spawn`（目标房间存在的出生点）。`show_label` 为可选布尔值，开启后显示路标。`requires_flag` 与 `blocked_dialogue` 成对出现，未达成时播放提示。
   - `encounters[]`（可选）：`id` 引用战斗编队，`pos` 为明雷脚点，`size` 为接触区域的正宽高，`scale` 为正数。以首个敌人的精灵作标记，每处明雷使用独立编队 ID。
 - **强约束**：`interactables.json` 中定义的每一项都必须在 `rooms.json` 的 `interactables[]` 或 `npcs[]`（通过 `npc.interactable_id`）中被放置，禁止孤儿交互物。
+
+- 房间 `npcs[]` 可成对指定开关 `absent_after` 与 `return_after`。前者为真且后者为假时不生成该 NPC。
+
+#### 遗迹机关和送别（M4）
+
+- `wind_puzzle.labels` 按北、东、南、西排列。每条 `rules[]` 的 `directions` 将同房间风盘 ID 映射至 `up/right/down/left`。首项动作须为置真的独立 `set_flag`，开关已写入时跳过整条规则。落桥要求双盘同时匹配。
+- `wind_puzzle.bridge` 的 `rect` 为墙层图块矩形 `[左列, 上行, 宽, 高]`，`sprite_path` 为桥面。桥的 `flag` 对应本房间明雷的 `requires_flag`，`legacy_flag` 引用该编队的胜利开关。旧档已胜利则进遗迹时补开桥。
+- `resume_encounters[]` 引用已迁走的剧情编队，只能补演已胜利的战后对白。`encounter_stage_offset` 对镜头和整组角色、道具施加房间像素平移。战斗准入只读实际的 `encounters[]`。
+- `arrival` 指定 `requires_flag`、`dialogue` 和 `complete_flag`。进入或读回房间时，满足前置且未完成才播放。对白结束写入完成开关并保存。
 
 ### 2.5 `data/interactables.json`（根键：`interactables`）
 场景物件与 NPC 的多阶段对话、选项分支与地图指令反应。
@@ -122,10 +131,14 @@
 }
 ```
 - `room`（FK→`rooms`），`sprite_path`（NPC 可为空字符串，因外观走 `npcs.json` 的 `sprite_frames`）。
+- 可选 `wind_dial.initial` 为初始朝向，旋转次数沿用 `inspect_counts`，按四取余恢复朝向。风盘直接响应调查键，无需默认对白。
+- 可选 `sprite_variant: {flag, path, display_name?}` 在开关为真时替换贴图和可选名称，沿用原交互 ID、调查计数与见闻记录。
 - `path_actions.<action_id>` 的键必须存在于 `path_actions.json`；若填 `cost_item` 必须存在于 `items.json`。
 
 ### 2.6 `data/dialogues.json`（根键：`dialogues`）
 由剧情事件/进房触发的独立演出对话。
+- 可选 `lines[].condition` 按对话开始时的状态筛选，支持 `{"flag": "flag_talked_uncle_ba", "equals": false}`。遭遇剧情每段至少保留一行无条件台词。
+- 演出可配置标题 `title` 和 `staging`。镜头中心 `focus` 与脚底 `pos` 均为房间像素坐标 `[x,y]`。`actors[]` 指定角色或 NPC 的 `id`、`pos`、`facing`（四向）。可选 `props[]` 指定 `sprite_path`、`pos` 与正数 `scale`（默认 1）。
 - **核心字段**：`id`, `lines` (`DialogueLine[]`), `actions` (`ActionEffect[]`)。
 
 ### 2.7 `data/books.json`（根键：`books`）
@@ -146,6 +159,8 @@
 
 - M3.1 的 `battle_effect` 取 null 或 `{type, value}`，类型为 `heal_hp` 或 `heal_sp`，数值为正整数。消耗 1 件，作用于一个存活队员。物品描述中的额外状态效果待实现。
 
+- 非消耗装备使用 `passive`。共鸣槽 `resonance` 对应 `break_priority`，`bp` 与 `limit` 分别为破盾回复量和每战上限。饰品槽 `accessory` 支持 `opening_survey`、要求正整数 `spd` 的 `swift_start`，以及 `town_craft`。后者用 `stat` 指定 `atk / def / spd`，用正整数 `value` 指定加成，每次组装战斗副本时应用一次。每人每槽限一件，每个物品 ID 只分配给一名队员。
+
 ### 2.11 `data/skills.json`（根键：`skills`）
 我方与敌方战斗技能。
 - **核心字段**：`id`, `name`, `sp_cost` (`int`), `element` (`wind|fire|ice|lightning|leaf|dark|none`), `weapon_type` (`bow|shield|staff|dagger|sword|axe|none`), `hits` (`int`), `power` (`float`, 技能总倍率), `target` (`single_enemy|all_enemies|single_ally|all_allies`), `description`。
@@ -161,7 +176,9 @@
 
 ### 2.13 `data/encounters.json`（根键 `encounters`）
 
-每项含与键相同的 `id`、非空敌人 ID 数组 `enemies`、布尔值 `can_escape` 和已登记的独立胜利开关 `clear_flag`。按数组顺序生成，允许同种敌人重复出现。`windbell_slimes` 包含两只麦田史莱姆，可撤退。`windmill_guardian` 包含一只风车傀儡，不可撤退。已接入地图触发，交印剧情待实现。
+每项含与键相同的 `id`、非空敌人 ID 数组 `enemies`、布尔值 `can_escape` 和已登记的独立胜利开关 `clear_flag`。按数组顺序生成，允许同种敌人重复出现。`windbell_slimes` 包含两只麦田史莱姆，可撤退。`windmill_guardian` 包含一只风车傀儡，不可撤退。
+
+可选 `story` 指定战前对白 ID `intro` 和非空的战后对白 ID 数组 `outro`，各 ID 互异。战前末尾须写入 `intro_flag`，最后一段战后对白须写入 `outro_flag`。已写 `clear_flag` 且缺 `outro_flag` 时从战后首段恢复，跳过战斗结算。
 
 ### 2.14 `data/battle_rules.json`（根键 `battle_rules`）
 
@@ -175,16 +192,36 @@
 | `escape_min`, `escape_base`, `escape_max`, `escape_speed_factor` | 前三项在 0～1 内依次非递减，最后一项为每点平均速度差的正系数 |
 | `defeat` | `room` 和 `spawn` 必须指向有效复活点，整数 `min_fee ≤ max_fee` 均非负，`gold_rate` 在 0～1 范围内 |
 
+### 2.15 `data/shops.json`（商店、休整与导览）
+
+- `data/shops.json` 的 `shops` 以交互物 ID 为键。`name`、`caption` 是非空名称与提示，`rest` 是布尔值。`resale` 在 0 和 1 之间，回收价向下取整，至少 1 G。
+- 零售点的键同时是所在房间登记的 NPC ID。`goods` 为一至三件不重复的物品 ID，只允许有战斗效果的消耗品或 `town_craft` 饰品。买价取物品的正整数 `price`。仅允许卖回货架内物品。
+- 休整点的键是已置入对应房间的交互物，`host` 引用提供服务的 NPC，`goods` 为空数组。确认后免费恢复同行队员的 HP、SP。
+- `rooms.*.guide` 可选。`roads / water` 由图例字符组成，`pins` 按显示顺序将本房间传送门、交互物或 NPC ID 映射为地名，最多 15 处。坐标取实体的 `pos`。传送门的 `target_spawn` 必须存在于目标房间的 `spawn_points`。
+- `lights[].pulse` 可选，取值为 0 至小于 1 的能量衰减比例。省略或为 0 时保持常亮。
+
+### 2.16 `data/town_life.json`（城镇作息）
+
+`data/town_life.json` 使用 `town_life` 根对象，时间均为从午夜起算的分钟数。
+
+- `start_minute` 为开局时间。`minutes_per_second` 为探索时每秒推进的分钟数。`wake_times` 按客床界面顺序列出一至三个不重复的起床时刻，每项取下一次到达该时刻的时间。
+- `sky` 从 0 分钟起严格递增，每项包含 `at`、时段名 `label` 和六位 RGB 色值 `tint`。跨午夜插值。`indoors` 列出受室内日照影响的房间，`indoor_tint` 为混合比例，`night_light_gain` 为夜间路灯增益。
+- `residents` 以 NPC ID 为键，含正数 `speed`（逻辑像素每秒）和有序 `periods`。时段按左闭右开区间 `[start, end)` 解释，不允许重叠，空档表示休息。商人只能在原店连续排班。角色首次摆放、碰撞形状和剧情离场条件仍由房间决定。
+- 时段中 `room` 表示活动房间，`task` 用于导览和交互提示，室外 `area` 标明位置。临时访客可用 `remark` 提供当地短对白。每条路线至少两个 `stops`，每站为 `[x, y, 停留秒数, 朝向]`，朝向取 `up/down/left/right`，末站连回首站。
+- 室外摊位装饰和摊灯分别用 `keeper` 引用同一摊主。摊位、灯、营业时间和导览共用商店 ID。
+
 ---
 
-## 3. 存档 JSON 结构（`schema_version = 4`）
+## 3. 存档 JSON 结构（`schema_version = 5`）
 
 `GameState.capture_save()` 采集当前位置与朝向，调用 `to_save_dict()` 生成快照。`SaveSystem` 补入本地保存时间 `saved_at`，写入 `user://saves/auto.json`（槽 0）或 `slot_1.json` 至 `slot_3.json`（手动槽）。
 ```json
 {
-  "schema_version": 4,
+  "schema_version": 5,
+  "equipped": {},
   "saved_at": "2026-12-26 16:20:45",
   "played_seconds": 3750,
+  "world_minutes": 673.5,
   "player_position": [288.0, 256.0],
   "player_facing": "down",
   "party_exp": 28,
@@ -205,15 +242,17 @@
 }
 ```
 
-- `player_position` 是房间内像素坐标 `[x, y]`，保留小数。旧档缺失位置、坐标越界或撞墙时，使用该房间的 `spawn_points.default`。房间已移除时回到初始房间出生点。`player_facing` 为 `up/down/left/right`，默认朝下。
+- M4 沿用 v5。双盘各自的调查次数、清草、取徽、落桥与送别开关分别保存在 `inspect_counts` 和 `flags`。
+- v5 新增 `equipped`，保存物品 ID → 队员 ID 的映射，卸下时移除该项。v4 及更早版本默认空映射，读档时过滤已删除的成员与未持有的装备。
+- v4 起 `player_position` 是房间内像素坐标 `[x, y]`，保留小数。旧档缺失位置、坐标越界或撞墙时，使用该房间的 `spawn_points.default`。房间已移除时回到初始房间出生点。`player_facing` 为 `up/down/left/right`，默认朝下。
+- `world_minutes` 保存游戏世界累计分钟，可包含小数。v5 兼容未带此项的旧档，缺失、非数字、非有限、负值或超出支持范围时采用开局时间。一天 1440 分钟，位置与营业状态按当前时段重建。
 - `played_seconds` 是非负整秒，存读档界面暂停计时。旧档从 0 开始，未记录日期时显示「旧版存档」。
 - v2 及更早快照恢复为满 HP/SP、0 队伍经验、空弱点记忆。自 v3 起保存战后资源，按当前配表过滤失效 ID、重复弱点并限制数值范围。未记录的成员默认满值。战斗中的行动队列和 BP 不保存。
-- 读取兼容旧版，下一次保存写为 v4。高版本与无法访问的文件禁止覆盖。单文件上限 4 MiB，忽略中断遗留的 `.tmp`。主文件缺失或损坏时优先读取同槽上一次有效的 `.bak`，不在读档时改写文件。
+- 读取兼容旧版，下一次保存写为 v5。高版本与无法访问的文件禁止覆盖。单文件上限 4 MiB，忽略中断遗留的 `.tmp`。主文件缺失或损坏时优先读取同槽上一次有效的 `.bak`，不在读档时改写文件。
 
 ---
 
 ## 4. 规划新增数据表（随系统推进再建）
 
 - `data/recipes.json`（料理系统）：食材配方 → 料理产出的映射。
-- `data/shops.json`（商店系统）：各城镇商店货架与议价折扣规则。
 - `data/regions/*.json`（中后期扩容）：当全大陆对话与房间增长到多地域时，将 `rooms` / `interactables` / `dialogues` 按地域拆分子文件并由 `DataManager` 合并加载。

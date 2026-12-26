@@ -21,6 +21,9 @@ signal battle_requested(encounter_id: String)
 signal battle_finished(battle: BattleEngine)
 signal dialogue_id_requested(dialogue_id: String)
 
+signal town_minute_changed(minute: int)
+signal shop_transaction_completed()
+
 signal save_menu_requested(loading: bool)
 signal save_slot_requested(slot: int)
 signal load_slot_requested(slot: int)

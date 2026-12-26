@@ -15,7 +15,16 @@
         "windmill_golem"
       ],
       "can_escape": false,
-      "clear_flag": "flag_boss_windmill_defeated"
+      "clear_flag": "flag_boss_windmill_defeated",
+      "story": {
+        "intro": "dlg_road_guard",
+        "intro_flag": "flag_roland_headed_to_ruin",
+        "outro": [
+          "dlg_redraw_bridge",
+          "dlg_borrow_seal"
+        ],
+        "outro_flag": "flag_prologue_seal_obtained"
+      }
     },
     "meadow_flock": {
       "id": "meadow_flock",

@@ -1,0 +1,14 @@
+[
+  ["raine", "skill_gale_shot", 3, [1, 2, -1, 3, 0]],
+  ["raine", "skill_survey_eye", 6, [8, 9, 10, -1, 0]],
+  ["hilda", "skill_iron_bash", 3, [1, 2, 3, -1, 0]],
+  ["hilda", "skill_skillet_feast", 6, [12, 13, 14, -1, 0]],
+  ["noah", "skill_star_frost", 3, [1, 2, 3, -1, 0]],
+  ["noah", "skill_arc_spark", 2, [1, 2, -1, -1, 0]],
+  ["fina", "skill_double_nick", 3, [1, 2, -1, 3, 0]],
+  ["fina", "skill_pocket_check", 6, [1, 2, -1, 6, 0]],
+  ["amu", "skill_herb_mist", 6, [6, -1, -1, 6, 0]],
+  ["amu", "skill_lullaby_spore", 3, [1, 2, 3, -1, 0]],
+  ["kasim", "skill_dune_cleave", 3, [1, 2, 3, -1, 0]],
+  ["kasim", "skill_captain_shanty", 6, [6, -1, -1, 6, 0]]
+]

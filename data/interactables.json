@@ -485,7 +485,9 @@
       "default": [
         {
           "condition": {
-            "inspect_count_eq": 0
+            "inspect_count_eq": 0,
+            "flag": "flag_prologue_seal_obtained",
+            "equals": false
           },
           "lines": [
             {
@@ -521,7 +523,9 @@
         },
         {
           "condition": {
-            "inspect_count_eq": 1
+            "inspect_count_eq": 1,
+            "flag": "flag_prologue_seal_obtained",
+            "equals": false
           },
           "lines": [
             {
@@ -534,7 +538,9 @@
         },
         {
           "condition": {
-            "inspect_count_gte": 2
+            "inspect_count_gte": 2,
+            "flag": "flag_prologue_seal_obtained",
+            "equals": false
           },
           "lines": [
             {
@@ -544,6 +550,21 @@
               "text": "哈哈，莱恩小子，再闻下去我这缸萝卜都要被你把清风味吸淡喽！"
             }
           ]
+        },
+        {
+          "condition": {
+            "flag": "flag_prologue_seal_obtained",
+            "equals": true
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "锅柄上新刻了一行字。借走此锅者，须另找十二斤半的东西来压缸。"
+            }
+          ],
+          "actions": []
         }
       ],
       "path_actions": {
@@ -554,7 +575,21 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "surprise",
-              "text": "缸底刻着『麦穗窑·第 42 年制』。缸身右侧有一道极细裂纹，竟在十米高空坠物冲击下奇迹生还——而顶上那块圆盘，和父亲罗盘背面的星纹如出一辙！"
+              "text": "麦穗窑的老缸，缸沿刚磕出一道新痕。压在上头的圆盘，和父亲罗盘背面的星纹如出一辙！",
+              "condition": {
+                "flag": "flag_prologue_seal_obtained",
+                "equals": false
+              }
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "happy",
+              "text": "锅底下压着一圈星纹印子。老巴叔这一缸，倒替我留了张现成的拓片。",
+              "condition": {
+                "flag": "flag_prologue_seal_obtained",
+                "equals": true
+              }
             }
           ],
           "actions": [
@@ -599,6 +634,10 @@
             }
           ]
         }
+      },
+      "sprite_variant": {
+        "flag": "flag_prologue_seal_obtained",
+        "path": "res://assets/sprites/props/pickle_pan.svg"
       }
     },
     "cat_dough": {
@@ -767,6 +806,36 @@
       "default": [
         {
           "condition": {
+            "flag": "flag_prologue_seal_obtained",
+            "equals": true
+          },
+          "lines": [
+            {
+              "speaker": "老巴叔",
+              "portrait": "uncle_ba",
+              "mood": "neutral",
+              "text": "印借你啦，锅可别又看上了。再少一件，我就只能让面团坐在缸盖上了！"
+            }
+          ],
+          "actions": []
+        },
+        {
+          "condition": {
+            "flag": "flag_roland_headed_to_ruin",
+            "equals": true
+          },
+          "lines": [
+            {
+              "speaker": "老巴叔",
+              "portrait": "uncle_ba",
+              "mood": "neutral",
+              "text": "金发小伙子在驿道守着面粉车呢。先喝口热茶，缓过劲再去帮他。"
+            }
+          ],
+          "actions": []
+        },
+        {
+          "condition": {
             "inspect_count_eq": 0
           },
           "lines": [
@@ -875,6 +944,26 @@
       "display_name": "骑士团长·罗兰",
       "sprite_path": "",
       "default": [
+        {
+          "condition": {
+            "flag": "flag_prologue_seal_obtained",
+            "equals": true
+          },
+          "lines": [
+            {
+              "speaker": "罗兰",
+              "portrait": "roland",
+              "mood": "neutral",
+              "text": "白风骑士团今日起重绘巡防图！劳驾帮我按住这角纸，我的披风还在晾。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "unlock_codex",
+              "id": "codex_roland_cape"
+            }
+          ]
+        },
         {
           "condition": {
             "inspect_count_eq": 0
@@ -1247,7 +1336,7 @@
             {
               "speaker": "老邮差·乔",
               "portrait": "postman_joe",
-              "mood": "neutral",
+              "mood": "serious",
               "text": "风铃驿道那头今天刮的青风怪得很，连田埂上的蒲公英风灵都吹醒了——出门前记得多备点烤肉串！"
             }
           ]
@@ -1318,8 +1407,8 @@
             {
               "speaker": "老镇长·巴顿",
               "portrait": "mayor_barton",
-              "mood": "neutral",
-              "text": "如果你们顺着南边驿道出镇，当心山坡上跑丢的迷路角羊和麦田里的暴躁稻草人——尤其别背对角羊整理斗篷！"
+              "mood": "serious",
+              "text": "如果你们顺着东边驿道出镇，当心山坡上跑丢的迷路角羊和麦田里的暴躁稻草人——尤其别背对角羊整理斗篷！"
             }
           ]
         },
@@ -1391,8 +1480,8 @@
             {
               "speaker": "老镇长·巴顿",
               "portrait": "mayor_barton",
-              "mood": "neutral",
-              "text": "如果你们顺着南边驿道出镇，当心山坡上跑丢的迷路角羊和麦田里的暴躁稻草人——尤其别背对角羊整理斗篷！"
+              "mood": "serious",
+              "text": "如果你们顺着东边驿道出镇，当心山坡上跑丢的迷路角羊和麦田里的暴躁稻草人——尤其别背对角羊整理斗篷！"
             }
           ]
         }
@@ -1472,7 +1561,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "西往麦穗镇，东至旧风车岭。遇见麦团，试试风和火。补给箱往南是响铃牧场，铸铃匠正找人帮忙。"
+              "text": "西往麦穗镇，东穿拱门到旧风车岭。北面石阶通西境关口，南下是响铃牧场。遇到麦团，试试风和火。"
             }
           ]
         }
@@ -1504,6 +1593,21 @@
       "display_name": "麦田边的旅行木箱",
       "sprite_path": "res://assets/third_party/cainos/props/cainos_crate.png",
       "default": [
+        {
+          "condition": {
+            "flag": "flag_prologue_seal_obtained",
+            "inspect_count_gte": 1
+          },
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "我把老巴叔留给过路人的萝卜放在箱边了。明天路过的人也能吃个早饭。"
+            }
+          ],
+          "actions": []
+        },
         {
           "lines": [
             {
@@ -1548,6 +1652,19 @@
       "display_name": "倾斜的风纹界碑",
       "sprite_path": "res://assets/third_party/cainos/props/cainos_monolith_rune.png",
       "default": [
+        {
+          "condition": {
+            "flag": "flag_prologue_seal_obtained"
+          },
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "罗兰已经把桥址修正了。从这里往西，沿两盏灯中间的石阶上去，就是西境关口。"
+            }
+          ]
+        },
         {
           "lines": [
             {
@@ -1622,7 +1739,7 @@
             {
               "speaker": "莉娜",
               "portrait": "lina",
-              "mood": "neutral",
+              "mood": "happy",
               "text": "小七要叼着它才能睡。上回叼的是团长的剑穗。"
             }
           ],
@@ -1710,7 +1827,7 @@
             {
               "speaker": "莉娜",
               "portrait": "lina",
-              "mood": "neutral",
+              "mood": "happy",
               "text": "小七睡着了。你听，鼻子里还在吹口哨。告诉托夫，小七一直在等他那声嗡。"
             }
           ]
@@ -1892,7 +2009,7 @@
                 {
                   "speaker": "托夫",
                   "portrait": "tov",
-                  "mood": "neutral",
+                  "mood": "happy",
                   "text": "听见啦！脚底板都听见啦！小家伙跑得可真快。"
                 }
               ],
@@ -1953,7 +2070,7 @@
             {
               "speaker": "托夫",
               "portrait": "tov",
-              "mood": "neutral",
+              "mood": "happy",
               "text": "昨天有人在扶手上敲了两下。我也敲了两下。素未谋面的老朋友啦！"
             }
           ]
@@ -2051,7 +2168,7 @@
             {
               "speaker": "米拉",
               "portrait": "mira",
-              "mood": "neutral",
+              "mood": "happy",
               "text": "嗡——停两拍，嗡——。你们听，蜂儿们还记得旧铃怎么唱！"
             },
             {
@@ -2063,7 +2180,7 @@
             {
               "speaker": "米拉",
               "portrait": "mira",
-              "mood": "neutral",
+              "mood": "happy",
               "text": "恭喜，你现在是临时蜂后了。告诉托夫，敲完第六声，留两拍给蜂儿们唱。"
             }
           ],
@@ -2188,7 +2305,7 @@
             {
               "speaker": "芬恩",
               "portrait": "finn",
-              "mood": "neutral",
+              "mood": "happy",
               "text": "还好，蜡封没破。封面印着一枚蹄印。是小七给托夫师傅的信。"
             },
             {
@@ -2226,12 +2343,943 @@
             {
               "speaker": "芬恩",
               "portrait": "finn",
-              "mood": "neutral",
+              "mood": "happy",
               "text": "信我送去了。托夫读了三遍，问我羊怎么也会写错别字。"
             }
           ]
         }
       ]
+    },
+    "ruin_wind_dial_l": {
+      "id": "ruin_wind_dial_l",
+      "room": "room_old_windmill_ruin",
+      "display_name": "左风盘",
+      "sprite_path": "res://assets/sprites/props/wind_dial.svg",
+      "default": [],
+      "path_actions": {},
+      "wind_dial": {
+        "initial": "down"
+      }
+    },
+    "ruin_wind_dial_r": {
+      "id": "ruin_wind_dial_r",
+      "room": "room_old_windmill_ruin",
+      "display_name": "右风盘",
+      "sprite_path": "res://assets/sprites/props/wind_dial.svg",
+      "default": [],
+      "path_actions": {},
+      "wind_dial": {
+        "initial": "up"
+      }
+    },
+    "ruin_mural_01": {
+      "id": "ruin_mural_01",
+      "room": "room_old_windmill_ruin",
+      "display_name": "风道石碑",
+      "sprite_path": "res://assets/third_party/cainos/props/cainos_monolith_rune.png",
+      "default": [
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "桥已锁定。旧风盘还能转，石桥不会再升起。"
+            }
+          ],
+          "condition": {
+            "flag": "flag_ruin_wind_puzzle_solved"
+          }
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "石碑刻着两条风路。靠近风盘按 Z，每次顺时针转一格。左盘的东侧还刻着一捆干草。用【勘察】辨认桥的风向。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "左盘迎北风，右盘向东开。两道风在东北角相会。上北、右东，记住这两支箭头就行。"
+            }
+          ],
+          "actions": []
+        }
+      }
+    },
+    "ruin_badge_chest": {
+      "id": "ruin_badge_chest",
+      "room": "room_old_windmill_ruin",
+      "display_name": "干草堆",
+      "sprite_path": "res://assets/third_party/cainos/props/town_haystack.png",
+      "default": [
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "草底下有东西。把左盘的箭头转向东边试试。"
+            }
+          ],
+          "condition": {
+            "flag": "flag_ruin_hay_cleared",
+            "equals": false
+          }
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "旧风车铜徽嵌在绒布上。背面刻着一行小字：「早班守桥人，先风一步。」"
+            }
+          ],
+          "condition": {
+            "flag": "flag_ruin_badge_taken",
+            "equals": false
+          },
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_ruin_badge_taken",
+              "value": true
+            },
+            {
+              "type": "add_item",
+              "id": "windmill_badge",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "盒底还压着一张班表。最后那班守桥人，已经值了五百年。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {},
+      "sprite_variant": {
+        "flag": "flag_ruin_hay_cleared",
+        "path": "res://assets/third_party/cainos/props/cainos_crate.png",
+        "display_name": "铜扣箱"
+      }
+    },
+    "gate_milestone": {
+      "id": "gate_milestone",
+      "room": "room_west_border_gate",
+      "display_name": "西境里程碑",
+      "sprite_path": "res://assets/third_party/cainos/props/cainos_monolith_rune.png",
+      "default": [
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "旧桥旁多了今年的水位线，落款是两个人的笔迹。西北，赤铜峡谷。南边是回家的路。"
+            }
+          ],
+          "condition": {
+            "flag": "flag_prologue_completed"
+          }
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "前方是赤铜峡谷。驿道的风吹到这里，已经有一点铁锈味了。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "town_market_sign": {
+      "id": "town_market_sign",
+      "room": "room_wheat_town",
+      "display_name": "南街路标",
+      "sprite_path": "res://assets/third_party/cainos/props/cainos_signpost.png",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "南街集市。北排是果蔬和鲜鱼，南排是鲜花和炭烤。中间的路直通手艺街。按 M 查营业时间和居民行踪。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "town_south_sign": {
+      "id": "town_south_sign",
+      "room": "room_wheat_town",
+      "display_name": "手艺街路牌",
+      "sprite_path": "res://assets/third_party/cainos/props/cainos_signpost.png",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "西南是铁匠铺和裁缝铺，东南是地图店。路牌背面有人添了一行小字：问路免费，问路的地图要钱。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "forge_display": {
+      "id": "forge_display",
+      "room": "room_red_anvil",
+      "display_name": "锻炉",
+      "sprite_path": "res://assets/sprites/market/forge_fire.png",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "风箱一响，炉膛亮起来。一枚比铜币还小的马蹄铁躺在砧上。订单写着「给木马钉上，别让孩子摔下来」。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "npc_brann": {
+      "id": "npc_brann",
+      "room": "room_red_anvil",
+      "display_name": "铁匠·布兰",
+      "sprite_path": "",
+      "default": [
+        {
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "lines": [
+            {
+              "speaker": "布兰",
+              "portrait": "brann",
+              "mood": "neutral",
+              "text": "手腕抬高一点。好，扣子得卡在这儿，挥锤的时候才不磨骨头。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "布兰",
+              "portrait": "brann",
+              "mood": "happy",
+              "text": "腕扣打好了，试试合不合手。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "supply_display": {
+      "id": "supply_display",
+      "room": "room_field_goods",
+      "display_name": "旅行货架",
+      "sprite_path": "res://assets/sprites/market/goods.png",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "左格写着「晴天」，右格写着「下雨」。两边摆的都是油纸袋。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "npc_nella": {
+      "id": "npc_nella",
+      "room": "room_field_goods",
+      "display_name": "店主·奈拉",
+      "sprite_path": "",
+      "default": [
+        {
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "lines": [
+            {
+              "speaker": "奈拉",
+              "portrait": "nella",
+              "mood": "neutral",
+              "text": "把补给放在袋口。上回有位骑士翻到第三层，仗都打完了。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "奈拉",
+              "portrait": "nella",
+              "mood": "happy",
+              "text": "出镇前还缺点什么？"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "herbs_display": {
+      "id": "herbs_display",
+      "room": "room_mint_leaf",
+      "display_name": "分药柜",
+      "sprite_path": "res://assets/sprites/market/bottles.png",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "每只瓶塞上都刻着不同的凹槽。夜里不用点灯，药师也能摸出区别。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "npc_orio": {
+      "id": "npc_orio",
+      "room": "room_mint_leaf",
+      "display_name": "药师·奥里",
+      "sprite_path": "",
+      "default": [
+        {
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "lines": [
+            {
+              "speaker": "奥里",
+              "portrait": "orio",
+              "mood": "neutral",
+              "text": "绿色那瓶是给人喝的。窗台上那瓶？那是给薄荷浇的。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "奥里",
+              "portrait": "orio",
+              "mood": "happy",
+              "text": "药汤补体力，茶能提神。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "bakery_display": {
+      "id": "bakery_display",
+      "room": "room_golden_loaf",
+      "display_name": "砖砌烤炉",
+      "sprite_path": "res://assets/sprites/market/oven.png",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "炉边有三道刻线，分别标着「麦包」「馅饼」和「希尔达不许再加柴」。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "npc_bess": {
+      "id": "npc_bess",
+      "room": "room_golden_loaf",
+      "display_name": "面包师·贝丝",
+      "sprite_path": "",
+      "default": [
+        {
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "lines": [
+            {
+              "speaker": "贝丝",
+              "portrait": "bess",
+              "mood": "neutral",
+              "text": "刚出炉的麦包要晾两分钟。你看，门口等着的那只麻雀比你还准时。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "贝丝",
+              "portrait": "bess",
+              "mood": "happy",
+              "text": "想要咸的还是甜的？"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "tailor_display": {
+      "id": "tailor_display",
+      "room": "room_blue_stitch",
+      "display_name": "试衣架",
+      "sprite_path": "res://assets/sprites/market/dress.png",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "衣架背后缝了一只口袋，里面躺着两枚备用纽扣和一颗糖。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "npc_iris": {
+      "id": "npc_iris",
+      "room": "room_blue_stitch",
+      "display_name": "裁缝·伊里丝",
+      "sprite_path": "",
+      "default": [
+        {
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "lines": [
+            {
+              "speaker": "伊里丝",
+              "portrait": "iris",
+              "mood": "neutral",
+              "text": "赶路的人总嫌护甲硬。我把棉花绗成小格，摔一跤也不会全跑到一头。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "伊里丝",
+              "portrait": "iris",
+              "mood": "happy",
+              "text": "护带的结记得打在外侧。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "charts_display": {
+      "id": "charts_display",
+      "room": "room_north_star",
+      "display_name": "旧镇地图",
+      "sprite_path": "res://assets/sprites/market/chart.png",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "旧图上的广场到这里原本是一条水渠。现在药房门前的石缝里，偶尔还会长出水草。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "npc_soren": {
+      "id": "npc_soren",
+      "room": "room_north_star",
+      "display_name": "绘图匠·索伦",
+      "sprite_path": "",
+      "default": [
+        {
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "lines": [
+            {
+              "speaker": "索伦",
+              "portrait": "soren",
+              "mood": "neutral",
+              "text": "莱恩，你标的近路穿过了面包房的后厨。下回画之前先问问贝丝。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "索伦",
+              "portrait": "soren",
+              "mood": "happy",
+              "text": "路针指北，面包香朝西。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "inn_display": {
+      "id": "inn_display",
+      "room": "room_windbell_inn",
+      "display_name": "柜台账簿",
+      "sprite_path": "res://assets/third_party/lpc/props/lpc_bookshelf.png",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "巴顿在「住宿」那一栏记了七袋面粉，在「欠款」那一栏画了一个笑脸。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "npc_maud": {
+      "id": "npc_maud",
+      "room": "room_windbell_inn",
+      "display_name": "掌柜·莫德",
+      "sprite_path": "",
+      "default": [
+        {
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "lines": [
+            {
+              "speaker": "莫德",
+              "portrait": "maud",
+              "mood": "neutral",
+              "text": "饿了先吃点东西。要歇脚就走右手边的楼梯，楼上两张床都铺好了。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "莫德",
+              "portrait": "maud",
+              "mood": "happy",
+              "text": "还是靠窗的床，风铃刚修好。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "npc_wade": {
+      "id": "npc_wade",
+      "room": "room_wheat_town",
+      "display_name": "渔夫·韦德",
+      "sprite_path": "",
+      "default": [
+        {
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "lines": [
+            {
+              "speaker": "韦德",
+              "portrait": "wade",
+              "mood": "neutral",
+              "text": "猫已经来排过一回队了。没带钱，倒带了块很有诚意的小石头。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "韦德",
+              "portrait": "wade",
+              "mood": "happy",
+              "text": "回广场的时候，要不要捎条烤鱼给面团？"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "npc_piper": {
+      "id": "npc_piper",
+      "room": "room_wheat_town",
+      "display_name": "信使·派珀",
+      "sprite_path": "",
+      "default": [
+        {
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "lines": [
+            {
+              "speaker": "派珀",
+              "portrait": "piper",
+              "mood": "neutral",
+              "text": "送信的近路？穿过集市中间那条石板路，西边是面包坊，东边是杂货店和药房。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "派珀",
+              "portrait": "piper",
+              "mood": "happy",
+              "text": "要送急件就走桥这边。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "npc_bert": {
+      "id": "npc_bert",
+      "room": "room_field_goods",
+      "display_name": "农夫·伯特",
+      "sprite_path": "",
+      "default": [
+        {
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "lines": [
+            {
+              "speaker": "伯特",
+              "portrait": "bert",
+              "mood": "neutral",
+              "text": "我来买个大点的麻袋。秋天还没到，老鼠已经胖了。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "伯特",
+              "portrait": "bert",
+              "mood": "happy",
+              "text": "你说麻袋能不能按鼠的尺寸算？"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "npc_kip": {
+      "id": "npc_kip",
+      "room": "room_wheat_town",
+      "display_name": "学徒·吉普",
+      "sprite_path": "",
+      "default": [
+        {
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "lines": [
+            {
+              "speaker": "吉普",
+              "portrait": "kip",
+              "mood": "neutral",
+              "text": "地图店的地球仪能转，师傅的砂轮也能转。只有一个许我碰。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "吉普",
+              "portrait": "kip",
+              "mood": "happy",
+              "text": "想找铁匠？沿着锤声往西南走。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "npc_dolly": {
+      "id": "npc_dolly",
+      "room": "room_golden_loaf",
+      "display_name": "小顾客·朵莉",
+      "sprite_path": "",
+      "default": [
+        {
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "lines": [
+            {
+              "speaker": "朵莉",
+              "portrait": "dolly",
+              "mood": "neutral",
+              "text": "妈妈说挑一只最大的。我已经量过三回了。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "朵莉",
+              "portrait": "dolly",
+              "mood": "happy",
+              "text": "两只并起来，能算一只吗？"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "home_kettle": {
+      "id": "home_kettle",
+      "room": "room_raine_living",
+      "display_name": "早饭篮",
+      "sprite_path": "res://assets/sprites/market/bread.png",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "篮底有两个还温着的麦包。一旁压着纸条：带地图，带水壶，别又把自己落在家里。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "inn_west_bed": {
+      "id": "inn_west_bed",
+      "room": "room_inn_upstairs",
+      "display_name": "客床 · 免费休整",
+      "sprite_path": "res://assets/third_party/lpc/props/lpc_bed_green.png",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "枕套上绣着一只麦穗。楼下传来莫德收拾碗碟的声音。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "inn_east_bed": {
+      "id": "inn_east_bed",
+      "room": "room_inn_upstairs",
+      "display_name": "客床 · 免费休整",
+      "sprite_path": "res://assets/third_party/lpc/props/lpc_bed_green.png",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "枕套上绣着一只麦穗。楼下传来莫德收拾碗碟的声音。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "npc_rowan": {
+      "id": "npc_rowan",
+      "room": "room_wheat_town",
+      "display_name": "果农·萝文",
+      "sprite_path": "",
+      "default": [
+        {
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "lines": [
+            {
+              "speaker": "萝文",
+              "portrait": "rowan",
+              "mood": "neutral",
+              "text": "这筐是脆的，那筐是甜的。两个筐里都少了一只，问我弟弟去。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "萝文",
+              "portrait": "rowan",
+              "mood": "happy",
+              "text": "咦，怎么又少了一只？"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "npc_violet": {
+      "id": "npc_violet",
+      "room": "room_wheat_town",
+      "display_name": "花婆婆·紫罗",
+      "sprite_path": "",
+      "default": [
+        {
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "lines": [
+            {
+              "speaker": "紫罗",
+              "portrait": "violet",
+              "mood": "neutral",
+              "text": "这杯菊花露里有三朵小雏菊。喝完把杯子留给我插花。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "紫罗",
+              "portrait": "violet",
+              "mood": "happy",
+              "text": "闻闻，今天换了清晨摘的花。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "npc_tarek": {
+      "id": "npc_tarek",
+      "room": "room_wheat_town",
+      "display_name": "烤串师傅·塔里克",
+      "sprite_path": "",
+      "default": [
+        {
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "lines": [
+            {
+              "speaker": "塔里克",
+              "portrait": "tarek",
+              "mood": "neutral",
+              "text": "往左挪一点，别让风把你也熏成烤串。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "塔里克",
+              "portrait": "tarek",
+              "mood": "happy",
+              "text": "这回要不要多撒点辣椒？"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "npc_lew": {
+      "id": "npc_lew",
+      "room": "room_windbell_inn",
+      "display_name": "旅客·卢",
+      "sprite_path": "",
+      "default": [
+        {
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "lines": [
+            {
+              "speaker": "卢",
+              "portrait": "lew",
+              "mood": "neutral",
+              "text": "昨晚我就住楼上靠窗那张床。早上没等鸡叫，面包香先把我叫醒了。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "卢",
+              "portrait": "lew",
+              "mood": "happy",
+              "text": "往南找烤炉，跟着鼻子走。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
     }
   }
 }

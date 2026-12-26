@@ -13,6 +13,8 @@ var broken_until: int = 0
 var spent_bp: bool = false
 var defending: bool = false
 var actions_taken: int = 0
+var priority_round: int = 0
+var resonance_uses: int = 0
 
 
 func _init(index: int, config: Dictionary, is_enemy: bool, initial_bp: int) -> void:
@@ -20,6 +22,10 @@ func _init(index: int, config: Dictionary, is_enemy: bool, initial_bp: int) -> v
 	enemy = is_enemy
 	data = config
 	stats = data if enemy else data.stats
+	var swift: Dictionary = data.get("passives", {}).get(GameConstants.PASSIVE_SWIFT_START, {})
+	if not swift.is_empty():
+		stats.spd += int(swift.spd)
+		priority_round = 1
 	hp = int(stats.max_hp)
 	sp = int(stats.get("max_sp", 0))
 	if not enemy and data.has("vitals"):
@@ -46,6 +52,16 @@ func begin_round(turn: int, rules: Dictionary) -> void:
 		spent_bp = false
 
 
+func on_break(turn: int, rules: Dictionary) -> bool:
+	var passive: Dictionary = data.get("passives", {}).get(GameConstants.PASSIVE_BREAK_PRIORITY, {})
+	if passive.is_empty() or resonance_uses >= int(passive.limit):
+		return false
+	resonance_uses += 1
+	priority_round = turn + 1
+	bp = mini(int(rules.bp_cap), bp + int(passive.bp))
+	return true
+
+
 func restore(resource: String, amount: int) -> int:
 	if resource == GameConstants.HEAL_SP:
 		var gained_sp: int = mini(amount, int(stats.max_sp) - sp)
@@ -60,5 +76,6 @@ func snapshot() -> Dictionary:
 	return {
 		"slot": slot, "id": data.id, "enemy": enemy, "hp": hp, "max_hp": int(stats.max_hp),
 		"sp": sp, "bp": bp, "shield": shield, "broken_until": broken_until,
+		"priority_round": priority_round, "resonance_uses": resonance_uses,
 		"defending": defending, "actions_taken": actions_taken,
 	}

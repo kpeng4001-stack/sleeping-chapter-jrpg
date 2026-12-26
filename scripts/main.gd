@@ -8,6 +8,8 @@ extends Node
 @onready var book_reader_ui: BookReaderUI = $UILayer/UIRoot/BookReaderUI
 @onready var battle_ui: BattleUI = $UILayer/UIRoot/BattleUI
 @onready var hud: HudOverlay = $UILayer/UIRoot/HudOverlay
+@onready var town_guide: TownGuide = $UILayer/UIRoot/TownGuide
+@onready var shop_menu: ShopMenu = $UILayer/UIRoot/ShopMenu
 @onready var save_menu: SaveMenu = $UILayer/UIRoot/SaveMenu
 
 var save_system: SaveSystem = SaveSystem.new()
@@ -22,6 +24,7 @@ func _ready() -> void:
 	world_viewport.snap_2d_transforms_to_pixel = true
 	world_viewport.snap_2d_vertices_to_pixel = true
 
+	EventBus.shop_transaction_completed.connect(_autosave)
 	EventBus.save_menu_requested.connect(_open_saves)
 	EventBus.save_slot_requested.connect(_save_manual)
 	EventBus.load_slot_requested.connect(_load_slot)
@@ -29,6 +32,7 @@ func _ready() -> void:
 	EventBus.battle_requested.connect(_on_battle_requested)
 	EventBus.battle_finished.connect(_on_battle_finished)
 	EventBus.dialogue_id_requested.connect(_play_dialogue_by_id)
+	EventBus.dialogue_finished.connect(_on_story_finished)
 	EventBus.room_transition_requested.connect(_on_room_transition_requested)
 	EventBus.room_loaded.connect(_on_room_loaded)
 	EventBus.skit_play_requested.connect(_play_skit)
@@ -104,12 +108,33 @@ func _load_slot(slot: int) -> void:
 	if not positioned:
 		note += "，已回到地图出生点"
 	EventBus.toast_requested.emit(note, GameConstants.TOAST_INFO)
+	_resume_room_story()
+
+
+func _resume_room_story() -> void:
+	if not GameState.can_player_move():
+		return
 	if GameState.current_room_id == GameConstants.TOWN_ROOM_ID and not GameState.has_flag(GameConstants.TOWN_INTRO_DONE_FLAG):
 		_play_dialogue_by_id(GameConstants.TOWN_INTRO_DIALOGUE_ID)
+		return
+	var room: Dictionary = DataManager.get_room(GameState.current_room_id)
+	var arrival: Dictionary = room.get("arrival", {})
+	if not arrival.is_empty() and GameState.has_flag(arrival.requires_flag) and not GameState.has_flag(arrival.complete_flag):
+		_play_dialogue_by_id(arrival.dialogue)
+		return
+	var ids: Array = room.get("resume_encounters", [])
+	for marker: Dictionary in room.get("encounters", []):
+		ids.append(marker.id)
+	for id: String in ids:
+		var encounter: Dictionary = DataManager.get_encounter(id)
+		if encounter.has("story") and GameState.has_flag(encounter.clear_flag) and not GameState.has_flag(encounter.story.outro_flag):
+			_play_dialogue_by_id(encounter.story.outro[0], id)
+			return
 
 
 func _play_intro_if_needed() -> void:
 	if GameState.has_flag(GameConstants.INTRO_DONE_FLAG):
+		_resume_room_story()
 		return
 	_play_dialogue_by_id(GameConstants.INTRO_DIALOGUE_ID)
 
@@ -121,26 +146,61 @@ func _on_room_transition_requested(target_room: String, target_spawn: String) ->
 	world_map.call_deferred("load_room", target_room, target_spawn)
 
 
-func _on_room_loaded(room_id: String) -> void:
+func _on_room_loaded(_room_id: String) -> void:
 	_transitioning = false
 	if _restoring:
 		return
 	if GameState.can_player_move():
 		_autosave()
-	if room_id == GameConstants.TOWN_ROOM_ID and not GameState.has_flag(GameConstants.TOWN_INTRO_DONE_FLAG):
-		call_deferred("_play_dialogue_by_id", GameConstants.TOWN_INTRO_DIALOGUE_ID)
+	_resume_room_story()
 
 
-func _play_dialogue_by_id(dialogue_id: String) -> void:
+func _on_story_finished(meta: Dictionary) -> void:
+	var id: String = meta.get("story_encounter", "")
+	if not GameState.can_player_move():
+		return
+	var room: Dictionary = DataManager.get_room(GameState.current_room_id)
+	if id.is_empty():
+		var keeper: String = meta.get("interactable_id", "")
+		if meta.get("type") == GameConstants.META_TYPE_INTERACTABLE and DataManager.shops.has(keeper):
+			shop_menu.open(keeper)
+			return
+		var arrival: Dictionary = room.get("arrival", {})
+		if not arrival.is_empty() and meta.get("dialogue_id") == arrival.dialogue and GameState.has_flag(arrival.complete_flag):
+			_autosave()
+		return
+	var encounter: Dictionary = GameState.current_encounter(id)
+	if id in room.get("resume_encounters", []):
+		encounter = DataManager.get_encounter(id)
+	if not encounter.has("story"):
+		return
+	var story: Dictionary = encounter.story
+	if meta.dialogue_id == story.intro:
+		_on_battle_requested(id)
+		return
+	var index: int = story.outro.find(meta.dialogue_id)
+	if index < 0 or not GameState.has_flag(encounter.clear_flag):
+		return
+	if index + 1 < story.outro.size():
+		_play_dialogue_by_id(story.outro[index + 1], id)
+	elif GameState.has_flag(story.outro_flag):
+		_autosave()
+
+
+func _play_dialogue_by_id(dialogue_id: String, story_encounter: String = "") -> void:
 	var dlg: Dictionary = DataManager.get_dialogue(dialogue_id)
 	if dlg.is_empty():
 		return
 	EventBus.dialogue_requested.emit({
+		"staging": dlg.get("staging", {}),
+		"stage_offset": DataManager.get_room(GameState.current_room_id).get("encounter_stage_offset", []) if not story_encounter.is_empty() else [],
 		"lines": dlg.get("lines", []),
 		"actions": dlg.get("actions", []),
 		"meta": {
 			"type": GameConstants.META_TYPE_DIALOGUE,
 			"dialogue_id": dialogue_id,
+			"title": dlg.get("title", "剧情事件"),
+			"story_encounter": story_encounter,
 		},
 	})
 
@@ -161,6 +221,14 @@ func _play_skit(skit_id: String) -> void:
 
 
 func _on_battle_requested(encounter_id: String) -> void:
+	if not GameState.can_player_move() or _transitioning:
+		return
+	var encounter: Dictionary = GameState.current_encounter(encounter_id)
+	if encounter.is_empty() or GameState.has_flag(encounter.clear_flag):
+		return
+	if encounter.has("story") and not GameState.has_flag(encounter.story.intro_flag):
+		_play_dialogue_by_id(encounter.story.intro, encounter_id)
+		return
 	var battle: BattleEngine = GameState.begin_battle(encounter_id, randi())
 	if battle == null:
 		return
@@ -179,9 +247,22 @@ func _on_battle_finished(battle: BattleEngine) -> void:
 		_autosave()
 	world_viewport_container.show()
 	hud.show()
+	if battle.outcome == GameConstants.BattleOutcome.VICTORY:
+		_resume_room_story()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if town_guide.visible or (GameState.can_player_move() and event.is_action_pressed(GameConstants.ACTION_TOWN_GUIDE)):
+		if event.is_action_pressed(GameConstants.ACTION_TOWN_GUIDE) or event.is_action_pressed(GameConstants.ACTION_CANCEL):
+			town_guide.toggle(world_map.player.position)
+		elif event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT) or event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT):
+			town_guide.switch_page()
+		get_viewport().set_input_as_handled()
+		return
+	if shop_menu.visible:
+		shop_menu.handle_input(event)
+		get_viewport().set_input_as_handled()
+		return
 	if save_menu.visible:
 		save_menu.handle_input(event)
 		get_viewport().set_input_as_handled()

@@ -1,0 +1,333 @@
+{
+  "height": {
+    "brann": 47,
+    "nella": 47,
+    "orio": 47,
+    "bess": 47,
+    "iris": 47,
+    "soren": 47,
+    "maud": 47,
+    "wade": 47,
+    "piper": 47,
+    "bert": 47,
+    "kip": 42,
+    "dolly": 42,
+    "rowan": 47,
+    "violet": 47,
+    "tarek": 47,
+    "lew": 47
+  },
+  "villagers": {
+    "forge_map": [
+      "brann",
+      "nella",
+      "orio",
+      "bess"
+    ],
+    "guild_map": [
+      "iris",
+      "soren",
+      "maud",
+      "wade"
+    ],
+    "local_map": [
+      "piper",
+      "bert",
+      "kip",
+      "dolly"
+    ],
+    "fair_map": [
+      "rowan",
+      "violet",
+      "tarek",
+      "lew"
+    ]
+  },
+  "expressions": {
+    "forge_faces": [
+      "brann/neutral",
+      "nella/neutral",
+      "orio/neutral",
+      "bess/neutral",
+      "brann/happy",
+      "nella/happy",
+      "orio/happy",
+      "bess/happy"
+    ],
+    "guild_faces": [
+      "iris/neutral",
+      "soren/neutral",
+      "maud/neutral",
+      "wade/neutral",
+      "iris/happy",
+      "soren/happy",
+      "maud/happy",
+      "wade/happy"
+    ],
+    "local_faces": [
+      "piper/neutral",
+      "bert/neutral",
+      "kip/neutral",
+      "dolly/neutral",
+      "piper/happy",
+      "bert/happy",
+      "kip/happy",
+      "dolly/happy"
+    ],
+    "fair_faces": [
+      "rowan/neutral",
+      "violet/neutral",
+      "tarek/neutral",
+      "lew/neutral",
+      "rowan/happy",
+      "violet/happy",
+      "tarek/happy",
+      "lew/happy"
+    ]
+  },
+  "forge_map": {
+    "rows": [
+      0,
+      364,
+      716,
+      1077,
+      1448
+    ],
+    "cols": [
+      [
+        0,
+        387,
+        698,
+        1086
+      ],
+      [
+        0,
+        381,
+        700,
+        1086
+      ],
+      [
+        0,
+        384,
+        698,
+        1086
+      ],
+      [
+        0,
+        376,
+        688,
+        1086
+      ]
+    ]
+  },
+  "guild_map": {
+    "rows": [
+      0,
+      363,
+      709,
+      1067,
+      1448
+    ],
+    "cols": [
+      [
+        0,
+        375,
+        702,
+        1086
+      ],
+      [
+        0,
+        378,
+        695,
+        1086
+      ],
+      [
+        0,
+        374,
+        695,
+        1086
+      ],
+      [
+        0,
+        380,
+        691,
+        1086
+      ]
+    ]
+  },
+  "local_map": {
+    "rows": [
+      0,
+      362,
+      715,
+      1086,
+      1448
+    ],
+    "cols": [
+      [
+        0,
+        378,
+        705,
+        1086
+      ],
+      [
+        0,
+        374,
+        698,
+        1086
+      ],
+      [
+        0,
+        379,
+        704,
+        1086
+      ],
+      [
+        0,
+        392,
+        691,
+        1086
+      ]
+    ]
+  },
+  "storefronts": {
+    "rows": [
+      0,
+      510,
+      1024
+    ],
+    "cols": [
+      [
+        0,
+        514,
+        1022,
+        1536
+      ],
+      [
+        0,
+        514,
+        1021,
+        1536
+      ]
+    ]
+  },
+  "interiors": {
+    "rows": [
+      0,
+      354,
+      700,
+      1086
+    ],
+    "cols": [
+      [
+        0,
+        380,
+        713,
+        1083,
+        1448
+      ],
+      [
+        0,
+        368,
+        715,
+        1085,
+        1448
+      ],
+      [
+        0,
+        350,
+        717,
+        1011,
+        1448
+      ]
+    ]
+  },
+  "old_square": {
+    "rows": [
+      0,
+      724
+    ],
+    "cols": [
+      [
+        0,
+        723,
+        1448,
+        2172
+      ]
+    ]
+  },
+  "fair_map": {
+    "rows": [
+      0,
+      359,
+      717,
+      1082,
+      1448
+    ],
+    "cols": [
+      [
+        0,
+        368,
+        713,
+        1086
+      ],
+      [
+        0,
+        368,
+        713,
+        1086
+      ],
+      [
+        0,
+        368,
+        713,
+        1086
+      ],
+      [
+        0,
+        368,
+        713,
+        1086
+      ]
+    ]
+  },
+  "workshops": {
+    "rows": [
+      0,
+      329,
+      625,
+      923,
+      1254
+    ],
+    "cols": [
+      [
+        0,
+        320,
+        633,
+        932,
+        1254
+      ],
+      [
+        0,
+        310,
+        636,
+        928,
+        1254
+      ],
+      [
+        0,
+        309,
+        635,
+        918,
+        1254
+      ],
+      [
+        0,
+        302,
+        636,
+        930,
+        1254
+      ]
+    ]
+  }
+}

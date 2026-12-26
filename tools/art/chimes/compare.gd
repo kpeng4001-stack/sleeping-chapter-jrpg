@@ -27,4 +27,25 @@ func _init() -> void:
 		foe.resize(128, 128, Image.INTERPOLATE_LANCZOS)
 		board.blend_rect(foe, Rect2i(0, 0, 128, 128), Vector2i(11 + 128 * i, 391))
 	assert(board.save_png(dir + "/docs/chimes/style.png") == OK)
+	var meadow: Image = Image.create_empty(960, 658, false, Image.FORMAT_RGBA8)
+	meadow.fill(Color("191f30"))
+	for i: int in range(4):
+		var actor: String = cast[2 * i + 1]
+		var x: int = i % 2 * 470 + 14
+		var y: int = (i >> 1) * 222 + 12
+		meadow.fill_rect(Rect2i(x, y, 462, 214), Color("283e4c"))
+		var portrait: Image = Image.load_from_file(root + "portraits/" + actor + ".png")
+		portrait.resize(198, 198, Image.INTERPOLATE_LANCZOS)
+		meadow.blend_rect(portrait, Rect2i(0, 0, 198, 198), Vector2i(x + 8, y + 8))
+		var atlas: Image = Image.load_from_file(root + "chimes/" + actor + ".png")
+		for d: int in range(3):
+			var cell: Image = atlas.get_region(Rect2i(0, 64 * d, 64, 64))
+			cell.resize(128, 128, Image.INTERPOLATE_NEAREST)
+			meadow.blend_rect(cell, Rect2i(0, 0, 128, 128), Vector2i(x + 195 + 78 * d, y + 38))
+	meadow.fill_rect(Rect2i(14, 456, 932, 190), Color("373549"))
+	for i: int in range(6):
+		var image: Image = Image.load_from_file(root + foes[i + 1] + ".png")
+		image.resize(150, 150, Image.INTERPOLATE_LANCZOS)
+		meadow.blend_rect(image, Rect2i(0, 0, 150, 150), Vector2i(18 + 155 * i, 465))
+	assert(meadow.save_png(dir + "/docs/chimes/cast.png") == OK)
 	quit()

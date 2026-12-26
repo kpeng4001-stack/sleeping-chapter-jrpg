@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="576" viewBox="0 0 768 576">
+<defs>
+ <path id="star" d="M0 -10L2 -2 8 0 2 2 0 10 -2 2 -8 0 -2 -2Z" fill="#fff7cf"/>
+ <path id="ice" d="M0 -16L6 -2 0 13 -6 -2Z" fill="#bbfcff" stroke="#4997e0" stroke-width="2"/>
+ <g id="spore"><circle r="5" fill="#dff586" stroke="#678932" stroke-width="1.5"/><circle cx="-1" cy="-1" r="2" fill="#fffadb"/></g>
+ <path id="wind" d="M1 0Q24 -11 57 -3L37 -3 43 -1 14 -1 20 3Z" fill="#bbfee3" stroke="#1f8b8e" stroke-width="1"/>
+</defs>
+<g transform="translate(0 0)">
+ <use href="#wind" x="4" y="62"/><use href="#wind" x="12" y="81"/>
+ <path d="M6 65Q40 99 87 75M19 54L72 45" stroke="#fff2b4" stroke-width="2" fill="none"/>
+</g>
+<g transform="translate(176 0)" stroke="#fbd684" stroke-width="3" fill="none">
+ <circle cx="52" cy="49" r="20" fill="#0f756f" fill-opacity=".44"/><path d="M52 21V36M52 62V78M24 49H38M66 49H80"/>
+ <path d="M53 34L60 55 52 51 45 55Z" fill="#fff4bb" stroke="#3a2420" stroke-width="1.5"/>
+</g>
+<g transform="translate(384 0)">
+ <path d="M12 113Q6 94 27 79L22 94Q41 88 40 64Q62 102 30 115L38 100Z" fill="#ff913a" stroke="#da4531" stroke-width="2"/>
+ <path d="M17 110L26 99 25 105 38 95Q32 108 17 110" fill="#fff5a2"/>
+ <use href="#star" x="14" y="65"/><use href="#star" x="52" y="108"/>
+</g>
+<g transform="translate(576 0)">
+ <path d="M50 81Q38 71 48 62T46 44M62 76Q55 65 63 56T63 37" stroke="#fff1ce" stroke-width="3" fill="none"/>
+ <use href="#star" x="30" y="74"/><use href="#star" x="86" y="53"/>
+</g>
+<g transform="translate(0 192)">
+ <use href="#ice" x="18" y="40"/><use href="#ice" x="60" y="20"/><use href="#ice" x="26" y="111"/>
+ <use href="#star" x="16" y="77"/><use href="#star" x="45" y="124"/>
+</g>
+<g transform="translate(192 192)" stroke-linejoin="round">
+ <path d="M34 73L14 55 30 56 9 20 48 63 29 61 49 76 25 100 40 98 8 138 24 107 10 110Z" fill="#fff7b0" stroke="#8665dd" stroke-width="3"/>
+ <path d="M38 67L47 43 54 52 66 22M19 107L49 99 40 118 58 116" fill="none" stroke="#edc5ff" stroke-width="2"/>
+ <use href="#star" x="39" y="73"/>
+</g>
+<g transform="translate(384 192)">
+ <path d="M8 92Q16 35 79 24Q20 48 8 92M10 98Q33 125 72 116Q29 135 10 98" fill="#e1a6ff"/>
+ <use href="#star" x="28" y="54"/><use href="#star" x="56" y="120"/>
+</g>
+<g transform="translate(576 192)">
+ <path d="M19 42L34 32 49 41 43 59 26 59Z" fill="#66ebd1" stroke="#7b4b27" stroke-width="3"/>
+ <path d="M22 43H46L34 56Z" fill="#237a8e"/><path d="M45 56L58 69" stroke="#f1bd64" stroke-width="6"/>
+ <use href="#star" x="24" y="39"/>
+</g>
+<g transform="translate(0 384)">
+ <path d="M30 43Q11 66 30 68Q49 66 30 43M61 22Q48 40 61 42Q74 40 61 22" fill="#7eead5" stroke="#23665a" stroke-width="2"/>
+ <use href="#star" x="26" y="60"/><use href="#star" x="50" y="77"/>
+</g>
+<g transform="translate(192 384)">
+ <use href="#spore" x="22" y="52"/><use href="#spore" x="56" y="30"/><use href="#spore" x="16" y="94"/><use href="#spore" x="42" y="110"/>
+ <path d="M14 77Q18 36 84 40" stroke="#cfff9c" stroke-width="2" fill="none"/>
+</g>
+<g transform="translate(384 384)">
+ <use href="#wind" x="10" y="101"/>
+ <path d="M5 87Q40 134 106 106Q44 144 5 87" fill="#76dddb"/>
+ <use href="#star" x="29" y="111"/>
+</g>
+<g transform="translate(565 382)" stroke="#f9cd7a" stroke-width="2">
+ <path d="M44 18V66M15 62Q46 75 72 59L60 72H27Z" fill="#347e96"/>
+ <path d="M39 24Q23 38 22 56L39 55ZM49 31L64 53 49 55Z" fill="#fff2bf"/>
+ <path d="M44 18L63 23 44 26" fill="#df6331"/>
+</g>
+</svg>

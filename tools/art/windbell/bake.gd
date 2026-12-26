@@ -1,10 +1,10 @@
 extends SceneTree
 
 const MOODS: Array[String] = ["neutral", "happy", "sweat", "surprise", "angry", "embarrassed", "sad", "serious"]
-const HEROES: Array[String] = ["raine", "hilda"]
-const MONSTERS: Array[String] = ["wheat_slime", "windmill_golem"]
-const OUT: String = "assets/sprites/windbell/"
-const RAW: String = "docs/windbell/source/"
+const HEROES: Array[String] = ["raine", "hilda", "noah", "fina", "amu", "kasim"]
+const OUT: String = "assets/sprites/"
+const RECRUITS: Array[String] = ["mia", "eve", "miye"]
+var raw_dir: String = "docs/windbell/source/"
 var root_dir: String
 var lpc: String
 var layout: Dictionary
@@ -14,25 +14,62 @@ var written: int = 0
 
 func _init() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
-	if args.size() != 2:
-		printerr("Expected output project path and LPC Revised path")
+	var heroes_only: bool = args.size() == 3 and args[2] == "--heroes-only"
+	var recruits_only: bool = args.size() == 3 and args[2] == "--recruits"
+	if args.size() != 2 and not heroes_only and not recruits_only:
+		printerr("Expected output project path and LPC Revised path [--heroes-only|--recruits]")
 		quit(2)
 		return
 	root_dir = args[0] + "/"
 	lpc = args[1] + "/"
 	layout = JSON.parse_string(FileAccess.get_file_as_string(root_dir + "tools/art/windbell/layout.json"))
-	for folder: String in ["faces", "battle", "road", "field"]:
+	for folder: String in ["portraits", "props", "enemies", "chimes", "windbell/faces", "windbell/battle", "windbell/road", "windbell/field"]:
 		DirAccess.make_dir_recursive_absolute(root_dir + OUT + folder)
+	if not heroes_only:
+		recruits()
+		if recruits_only:
+			print("Baked %d party PNGs" % written)
+			quit()
+			return
 	for hero: String in HEROES:
-		portraits(hero)
+		portraits(hero + "_faces", MOODS, hero)
 		battle_sheet(hero)
 		field_sheet(hero)
-	for person: String in layout.people:
-		field_sheet(person)
-	monsters()
-	landscape()
+	techniques()
+	if not heroes_only:
+		for key: String in layout.expressions:
+			portraits(key, layout.expressions[key])
+		for page: String in layout.villagers:
+			for person: String in layout.villagers[page]:
+				field_sheet(person, page)
+		monsters()
+		mascot_and_compass()
+		landscape()
 	print("Baked %d PNGs" % written)
 	quit()
+
+
+func recruits() -> void:
+	for actor: String in RECRUITS:
+		portraits(actor + "_faces", MOODS, actor)
+		battle_sheet(actor)
+		field_sheet(actor)
+	for animal: String in ["xiaobai", "xuetuan"]:
+		field_sheet(animal)
+		var atlas: Image = blank(384, 192)
+		var heights: Array = layout[animal + "_action"].heights
+		for n: int in range(8):
+			var part: Image = isolate(animal + "_action", n % 4, n >> 2)
+			var factor: float = minf(88.0 / part.get_width(), float(heights[n]) / part.get_height())
+			part.resize(roundi(part.get_width() * factor), roundi(part.get_height() * factor), Image.INTERPOLATE_LANCZOS)
+			paste(atlas, part, n % 4 * 96 + ((96 - part.get_width()) >> 1), (n >> 2) * 96 + 86 - part.get_height())
+		write("windbell/battle/" + animal, atlas)
+	battle_sheet("hilda_cover", "hilda_cover")
+	battle_sheet("raine_chart", "raine_chart")
+	var signals: Image = Image.new()
+	var error: Error = signals.load_svg_from_string(FileAccess.get_file_as_string(root_dir + raw_dir + "party_signals.svg"))
+	assert(error == OK and signals.get_size() == Vector2i(192, 144))
+	write("windbell/battle/party_signals", signals)
 
 
 func read(path: String) -> Image:
@@ -57,19 +94,38 @@ func paste(dest: Image, im: Image, x: int, y: int) -> void:
 	dest.blend_rect(im, Rect2i(Vector2i.ZERO, im.get_size()), Vector2i(x, y))
 
 
-func portraits(hero: String) -> void:
-	var sheet: Image = read(root_dir + RAW + hero + "_faces.png")
-	for n: int in range(MOODS.size()):
+func portraits(key: String, expressions: Array, hero: String = "") -> void:
+	var sheet: Image = read(root_dir + raw_dir + key + ".png")
+	assert(expressions.size() == 8 and sheet.get_width() == 2 * sheet.get_height())
+	for n: int in range(expressions.size()):
+		var parts: PackedStringArray = String(expressions[n]).split("/")
+		var actor: String = hero if not hero.is_empty() else parts[0]
+		var mood: String = parts[-1]
+		assert(mood in MOODS)
 		var center: Vector2i = Vector2i(roundi((n % 4 + 0.5) * sheet.get_width() / 4.0), roundi((floorf(n / 4.0) + 0.5) * sheet.get_height() / 2.0))
 		var face: Image = sheet.get_region(Rect2i(center - Vector2i(217, 217), Vector2i(434, 434)))
-		face.resize(360, 360, Image.INTERPOLATE_LANCZOS)
-		for i: int in range(3):
-			var ink: Color = Color("121520") if i < 2 else Color("d7bc76")
-			face.fill_rect(Rect2i(i, i, 360 - 2 * i, 1), ink)
-			face.fill_rect(Rect2i(i, 359 - i, 360 - 2 * i, 1), ink)
-			face.fill_rect(Rect2i(i, i, 1, 360 - 2 * i), ink)
-			face.fill_rect(Rect2i(359 - i, i, 1, 360 - 2 * i), ink)
-		write("faces/" + hero + "_" + MOODS[n], face)
+		frame_portrait(face)
+		write("windbell/faces/" + actor + "_" + mood, face)
+		if mood == "neutral":
+			write("portraits/" + actor, face)
+
+
+func frame_portrait(face: Image) -> void:
+	face.resize(360, 360, Image.INTERPOLATE_LANCZOS)
+	for i: int in range(3):
+		var ink: Color = Color("121520") if i < 2 else Color("d7bc76")
+		face.fill_rect(Rect2i(i, i, 360 - 2 * i, 1), ink)
+		face.fill_rect(Rect2i(i, 359 - i, 360 - 2 * i, 1), ink)
+		face.fill_rect(Rect2i(i, i, 1, 360 - 2 * i), ink)
+		face.fill_rect(Rect2i(359 - i, i, 1, 360 - 2 * i), ink)
+
+
+func mascot_and_compass() -> void:
+	var compass: Image = read(root_dir + raw_dir + "compass.png")
+	frame_portrait(compass)
+	write("portraits/narrator", compass)
+	var cat: Image = cut(read(root_dir + raw_dir + "dough.png"), 64, 48, 4)
+	write("props/cat_dough_hd", cat)
 
 
 func cut(im: Image, w: int, h: int, margin: int) -> Image:
@@ -88,15 +144,24 @@ func cut(im: Image, w: int, h: int, margin: int) -> Image:
 	return out
 
 
-func monsters() -> void:
-	var sheet: Image = read(root_dir + RAW + "enemies.png")
-	for row: int in range(2):
-		var size: int = 240 if row == 0 else 320
-		var out: Image = blank(size * 3, size)
-		for col: int in range(3):
-			var cell: Image = sheet.get_region(Rect2i(col * 512, row * 512, 512, 512))
-			paste(out, cut(cell, size, size, size >> 5), col * size, 0)
-		write("battle/" + MONSTERS[row], out)
+func monsters(meadow_only: bool = false) -> void:
+	for page: String in layout.foes:
+		if meadow_only and page == "guardians":
+			continue
+		var names: Array = layout.foes[page]
+		for row: int in range(names.size()):
+			var id: String = names[row]
+			var spec: Dictionary = layout.monsters[id]
+			var size: int = spec.size_px
+			var out: Image = blank(size * 3, size)
+			for col: int in range(4):
+				var shape: Image = isolate(page, col, row)
+				var cell: Image = cut(shape, size, size, size >> 5)
+				if col == 0:
+					write(spec.path, cell)
+				else:
+					paste(out, cell, (col - 1) * size, 0)
+			write("windbell/battle/" + id, out)
 
 
 func oval(im: Image, cx: int, cy: int, rx: int, ry: int, color: String) -> void:
@@ -106,12 +171,12 @@ func oval(im: Image, cx: int, cy: int, rx: int, ry: int, color: String) -> void:
 
 
 func landscape() -> void:
-	var sheet: Image = read(root_dir + RAW + "road.png")
+	var sheet: Image = read(root_dir + raw_dir + "road.png")
 	var names: Array[String] = ["wind_bells", "arch", "cart", "sheaves"]
 	var sizes: Array[Vector2i] = [Vector2i(96, 88), Vector2i(106, 108), Vector2i(82, 72), Vector2i(56, 52)]
 	for i: int in range(4):
 		var part: Image = sheet.get_region(Rect2i((i % 2) * 627, (i >> 1) * 627, 627, 627))
-		write("road/" + names[i], cut(part, sizes[i].x, sizes[i].y, 1))
+		write("windbell/road/" + names[i], cut(part, sizes[i].x, sizes[i].y, 1))
 	var corn: Image = read(lpc + "Objects/Small Items/Food/Grains, Grasses.png")
 	var flowers: Image = read(lpc + "Terrain/wildflowers_summer.png")
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -128,15 +193,29 @@ func landscape() -> void:
 				paste(patch, stem, pos.x - 10, pos.y)
 		for i: int in range(3):
 			patch.blend_rect(flowers, Rect2i(16 * rng.randi_range(0, 8), 16 * rng.randi_range(0, 3), 16, 16), Vector2i(rng.randi_range(0, 78), rng.randi_range(31, 47)))
-		write("road/grain_%d" % n, patch)
+		write("windbell/road/grain_%d" % n, patch)
 
 
 func isolate(key: String, col: int, row: int) -> Image:
-	var page: Image = read(root_dir + RAW + key + ".png")
+	var page: Image = read(root_dir + raw_dir + key + ".png")
 	var xs: Array = layout[key].cols[row]
 	var ys: Array = layout[key].rows
 	var box: Rect2i = Rect2i(int(xs[col]), int(ys[row]), int(xs[col + 1] - xs[col]), int(ys[row + 1] - ys[row]))
 	var img: Image = page.get_region(box)
+	for seam: Dictionary in layout[key].get("seams", []):
+		var edge: int = seam.boundary
+		if row != int(seam.row) or col not in [edge - 1, edge]:
+			continue
+		var strips: Array[Rect2i] = []
+		for segment: Array in seam.segments:
+			var left: int = xs[col] if col < edge else segment[2]
+			var right: int = segment[2] if col < edge else xs[col + 1]
+			var strip: Rect2i = Rect2i(left, int(segment[0]), right - left, int(segment[1] - segment[0]))
+			strips.append(strip)
+			box = box.merge(strip)
+		img = blank(box.size.x, box.size.y)
+		for strip: Rect2i in strips:
+			img.blit_rect(page, strip, strip.position - box.position)
 	for y: int in range(img.get_height()):
 		for x: int in range(img.get_width()):
 			var color: Color = img.get_pixel(x, y)
@@ -152,8 +231,8 @@ func isolate(key: String, col: int, row: int) -> Image:
 	return result
 
 
-func battle_sheet(hero: String) -> void:
-	var key: String = hero + "_action"
+func battle_sheet(hero: String, source: String = "") -> void:
+	var key: String = hero + "_action" if source.is_empty() else source
 	var atlas: Image = blank(192 * 4, 192 * 2)
 	for n: int in range(8):
 		var cell: Image = blank(192, 192)
@@ -165,50 +244,45 @@ func battle_sheet(hero: String) -> void:
 		oval(cell, 96, 173, 34, 6, "22192353")
 		paste(cell, part, ((192 - part.get_width()) >> 1) + int(layout[key].offsets[n]), 175 - part.get_height())
 		paste(atlas, cell, (n % 4) * 192, (n >> 2) * 192)
-	write("battle/" + hero, atlas)
+	write("windbell/battle/" + hero, atlas)
 
 
-func field_sheet(hero: String) -> void:
-	var npc: bool = layout.people.has(hero)
-	var page: String = "npcs" if npc else hero + "_map"
+func techniques() -> void:
+	var tracks: Array = JSON.parse_string(FileAccess.get_file_as_string(root_dir + "tools/art/windbell/techniques.json"))
+	var overlays: Image = Image.new()
+	var error: Error = overlays.load_svg_from_string(FileAccess.get_file_as_string(root_dir + raw_dir + "techniques.svg"))
+	assert(error == OK and overlays.get_size() == Vector2i(768, 576) and tracks.size() == 12)
+	var result: Image = blank(768, 576)
+	for index: int in range(tracks.size()):
+		var hero: String = tracks[index][0]
+		var base: int = tracks[index][2]
+		var sheet: Image = read(root_dir + OUT + "windbell/battle/" + hero + ".png")
+		var origin: Vector2i = Vector2i(base % 4, base >> 2) * 192
+		var position: Vector2i = Vector2i(index % 4, index >> 2) * 192
+		result.blit_rect(sheet, Rect2i(origin, Vector2i(192, 192)), position)
+	result.blend_rect(overlays, Rect2i(Vector2i.ZERO, result.get_size()), Vector2i.ZERO)
+	write("windbell/battle/techniques", result)
+
+
+func field_sheet(hero: String, source: String = "") -> void:
+	var npc: bool = not source.is_empty()
+	var page: String = source if npc else hero + "_map"
 	var cols: int = 1 if npc else 6
 	var atlas: Image = blank(64 * cols, 64 * 4)
 	for d: int in range(4):
 		for n: int in range(cols):
 			var row: int = [0, 1, 2, 1][d]
-			var source_col: int = [0, 1, 2, 3, 2, 0][n]
-			var part: Image = isolate(page, row, layout.people.find(hero)) if npc else isolate(page, source_col, row)
-			if d == 3:
-				part.flip_x()
-			var height: int = int(layout.height[hero]) - (1 if n in [1, 3, 5] else 0)
+			var part: Image = isolate(page, row, layout.villagers[page].find(hero)) if npc else isolate(page, n, row)
+			var height: int = int(layout.height[hero]) - int(n in [1, 4] and layout.height[hero] > 32)
 			var factor: float = minf(32.0 / part.get_width(), float(height) / part.get_height())
 			part.resize(roundi(part.get_width() * factor), roundi(part.get_height() * factor), Image.INTERPOLATE_LANCZOS)
-			if n in [3, 4] and d in [0, 2]:
-				var legs: Rect2i = Rect2i(0, part.get_height() - 12, part.get_width(), 12)
-				var step: Image = part.get_region(legs)
-				step.flip_x()
-				part.blit_rect(step, Rect2i(Vector2i.ZERO, legs.size), legs.position)
 			part.adjust_bcs(1.07, 1.12, 1.04)
 			var cell: Image = blank(64, 64)
-			oval(cell, 32, 57, 13, 4, "22192360")
-			var dx: int = 0
-			if d in [1, 3] and n in [1, 3]:
-				dx = -1 if d == 1 else 1
-			paste(cell, part, ((64 - part.get_width()) >> 1) + dx, 59 - part.get_height() - int(n == 4))
-			if not npc and d != 2:
-				var eyes: Array = layout.eyes[hero][row][source_col]
-				var y: int = int(eyes.back()) - int(n == 4) + int(n == 5)
-				for i: int in range(eyes.size() - 1):
-					var x: int = int(eyes[i])
-					x = (63 - x if d == 3 else x) + dx
-					cell.set_pixel(x, y - 1, Color("301925"))
-					cell.set_pixel(x, y, Color("1e1422"))
-					cell.set_pixel(x, y + 1, Color("623025"))
-					var edge: int = 1 if d == 1 or i == 1 else -1
-					cell.set_pixel(x + edge, y - 1, Color("381b22"))
-					cell.set_pixel(x + edge, y, Color("ffebbc"))
-				if d == 0:
-					var mid: int = int(eyes[0]) + 2
-					cell.fill_rect(Rect2i(mid, y + 3, 2, 1), Color("a64336"))
+			oval(cell, 32, 57, mini(13, height / 3), mini(4, height / 7), "22192360")
+			var x: int = (64 - part.get_width()) >> 1
+			if d == 3:
+				part.flip_x()
+				x = 64 - part.get_width() - x
+			paste(cell, part, x, 59 - part.get_height())
 			paste(atlas, cell, n * 64, d * 64)
-	write("field/" + hero, atlas)
+	write(("chimes/" if source == "pasture_map" else "windbell/field/") + hero, atlas)

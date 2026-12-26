@@ -41,6 +41,8 @@ func open(engine: BattleEngine) -> void:
 	show()
 	cast.setup(battle)
 	log_text.text = "命中弱点可削盾，破防后再用蓄力追击！"
+	if not battle.opening_reveal.is_empty():
+		log_text.text = "制图师护目镜  ·  揭露弱点【%s】" % GameConstants.BATTLE_TAGS.get(battle.opening_reveal, battle.opening_reveal)
 	set_process(true)
 	_next_turn()
 
@@ -283,6 +285,8 @@ func _resolve(event: Dictionary) -> void:
 	log_text.text = "%s    ·    %s" % [cast.display_name(event.actor), move]
 	if event.boost > 0:
 		log_text.text += "     +%d BP" % event.boost
+	if event.get("resonance", false):
+		log_text.text += "    ·    青风共鸣"
 	cast.animate_action(event)
 
 

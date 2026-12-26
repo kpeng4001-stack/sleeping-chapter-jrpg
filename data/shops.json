@@ -1,0 +1,126 @@
+{
+  "shops": {
+    "npc_brann": {
+      "name": "红砧铁匠铺",
+      "goods": [
+        "iron_wrist"
+      ],
+      "caption": "腕扣一次只做一副。买下后在行囊里佩戴。",
+      "rest": false,
+      "resale": 0.5
+    },
+    "npc_nella": {
+      "name": "四季杂货店",
+      "goods": [
+        "wheat_roll",
+        "roast_skewer",
+        "baked_small_fish"
+      ],
+      "caption": "旅途常备。带回来的本店商品按半价收。",
+      "rest": false,
+      "resale": 0.5
+    },
+    "npc_orio": {
+      "name": "薄荷药房",
+      "goods": [
+        "herb_broth",
+        "sage_tea"
+      ],
+      "caption": "薄荷叶是今早从井边摘的。",
+      "rest": false,
+      "resale": 0.5
+    },
+    "npc_bess": {
+      "name": "金穗面包坊",
+      "goods": [
+        "wheat_roll",
+        "berry_tart"
+      ],
+      "caption": "麦包补 HP，蓝莓塔补 SP。",
+      "rest": false,
+      "resale": 0.5
+    },
+    "npc_iris": {
+      "name": "蓝线裁缝铺",
+      "goods": [
+        "quilt_band"
+      ],
+      "caption": "夹棉护带占用饰品槽。可在行囊中换人佩戴。",
+      "rest": false,
+      "resale": 0.5
+    },
+    "npc_soren": {
+      "name": "北辰地图店",
+      "goods": [
+        "route_pin"
+      ],
+      "caption": "黄铜路针让脚步更快。按 M 查镇内路线。",
+      "rest": false,
+      "resale": 0.5
+    },
+    "npc_maud": {
+      "name": "风铃驿站 · 餐厅",
+      "goods": [
+        "roast_skewer",
+        "sage_tea"
+      ],
+      "caption": "右上角楼梯通往客房。上楼调查客床，免费休整。",
+      "rest": false,
+      "resale": 0.5
+    },
+    "npc_wade": {
+      "name": "蓝篷鲜鱼摊",
+      "goods": [
+        "baked_small_fish",
+        "smoked_trout"
+      ],
+      "caption": "河里捞的鱼，清晨送到集市东北角。",
+      "rest": false,
+      "resale": 0.5
+    },
+    "inn_west_bed": {
+      "host": "npc_maud",
+      "name": "二楼客房",
+      "rest": true,
+      "goods": [],
+      "caption": "两张床都是刚晒过的，今晚就安心住下吧。",
+      "resale": 0.5
+    },
+    "inn_east_bed": {
+      "host": "npc_maud",
+      "name": "二楼客房",
+      "rest": true,
+      "goods": [],
+      "caption": "两张床都是刚晒过的，今晚就安心住下吧。",
+      "resale": 0.5
+    },
+    "npc_rowan": {
+      "name": "青篷果蔬摊",
+      "goods": [
+        "orchard_apple"
+      ],
+      "caption": "自家果园刚摘的脆苹果。",
+      "rest": false,
+      "resale": 0.5
+    },
+    "npc_violet": {
+      "name": "紫罗鲜花摊",
+      "goods": [
+        "daisy_dew"
+      ],
+      "caption": "花婆婆的雏菊露能恢复 SP。",
+      "rest": false,
+      "resale": 0.5
+    },
+    "npc_tarek": {
+      "name": "红篷炭烤摊",
+      "goods": [
+        "roast_skewer",
+        "baked_small_fish"
+      ],
+      "caption": "现烤肉串和小鱼，都用麦秸引火。",
+      "rest": false,
+      "resale": 0.5
+    }
+  }
+}

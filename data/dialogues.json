@@ -29,7 +29,11 @@
         }
       ],
       "actions": [
-        { "type": "set_flag", "key": "flag_prologue_wakeup_done", "value": true }
+        {
+          "type": "set_flag",
+          "key": "flag_prologue_wakeup_done",
+          "value": true
+        }
       ]
     },
     "dlg_wheat_town_intro": {
@@ -49,7 +53,11 @@
         }
       ],
       "actions": [
-        { "type": "set_flag", "key": "flag_wheat_town_intro_done", "value": true }
+        {
+          "type": "set_flag",
+          "key": "flag_wheat_town_intro_done",
+          "value": true
+        }
       ]
     },
     "dlg_road_closed": {
@@ -63,6 +71,522 @@
         }
       ],
       "actions": []
+    },
+    "dlg_road_guard": {
+      "id": "dlg_road_guard",
+      "title": "罗兰守车",
+      "staging": {
+        "focus": [
+          690,
+          278
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              708,
+              318
+            ],
+            "facing": "left"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              750,
+              329
+            ],
+            "facing": "left"
+          },
+          {
+            "id": "npc_roland",
+            "pos": [
+              648,
+              299
+            ],
+            "facing": "right"
+          }
+        ],
+        "props": [
+          {
+            "sprite_path": "res://assets/sprites/windbell/road/cart.png",
+            "pos": [
+              540,
+              253
+            ]
+          },
+          {
+            "sprite_path": "res://assets/sprites/windbell/road/cart.png",
+            "pos": [
+              608,
+              273
+            ]
+          }
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "断桥边，罗兰正把披风塞进面粉车轮下。傀儡每挥一下手，车就往河边滑一寸。"
+        },
+        {
+          "speaker": "罗兰",
+          "portrait": "roland",
+          "mood": "embarrassed",
+          "text": "这回请放心，制图师！本团长脚下只有面粉，绝无半片腌萝卜！",
+          "condition": {
+            "flag": "flag_talked_uncle_ba",
+            "equals": true
+          }
+        },
+        {
+          "speaker": "罗兰",
+          "portrait": "roland",
+          "mood": "sweat",
+          "text": "白风骑士团奉命护送这两车面粉。劳驾二位，先帮本团长把披风踩牢！",
+          "condition": {
+            "flag": "flag_talked_uncle_ba",
+            "equals": false
+          }
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "surprise",
+          "text": "踩好了！这大铁家伙每回都等人站稳了才挥手，它在给谁带路呢？"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "serious",
+          "text": "看它脚边那两条车辙。顺着走，得在河里找桥的另一半。"
+        },
+        {
+          "speaker": "罗兰",
+          "portrait": "roland",
+          "mood": "neutral",
+          "text": "昨夜天上写着『重登星岛，改写风向』。今早它醒了，我一敲路钟，它便开始领路。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "serious",
+          "text": "我把新桥画给它看。希尔达，劳驾先让这位老向导停一停！"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "收到！骑士先生，面粉归你。今晚吃不吃得上面包就看你了！"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_roland_headed_to_ruin",
+          "value": true
+        }
+      ]
+    },
+    "dlg_redraw_bridge": {
+      "id": "dlg_redraw_bridge",
+      "title": "重画桥址",
+      "staging": {
+        "focus": [
+          690,
+          278
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              743,
+              292
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              691,
+              318
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "npc_roland",
+            "pos": [
+              789,
+              331
+            ],
+            "facing": "up"
+          }
+        ],
+        "props": [
+          {
+            "sprite_path": "res://assets/sprites/windbell/road/cart.png",
+            "pos": [
+              540,
+              253
+            ]
+          },
+          {
+            "sprite_path": "res://assets/sprites/windbell/road/cart.png",
+            "pos": [
+              608,
+              273
+            ]
+          },
+          {
+            "sprite_path": "res://assets/sprites/enemies/boss_windmill_golem.png",
+            "pos": [
+              818,
+              290
+            ],
+            "scale": 0.32
+          }
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "罗兰",
+          "portrait": "roland",
+          "mood": "sweat",
+          "text": "桥搬到了下游，这位守卫还照着旧图给人带路。还好两车面粉都保住了！",
+          "condition": {
+            "flag": "flag_roland_headed_to_ruin",
+            "equals": false
+          }
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "傀儡跪下来，护着一块「行人先过」的铜牌。希尔达给旧铜轴滴了两滴油。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "surprise",
+          "text": "怪了，连我爹这张图上的桥也在上游。他画这段路，才过了十年。"
+        },
+        {
+          "speaker": "罗兰",
+          "portrait": "roland",
+          "mood": "neutral",
+          "text": "今年春汛冲断的。我们搬了桥，刻了新路牌，倒忘了知会这位老先生。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "我在红烟堡也干过这事。厨房搬了三天，还有人端着空碗去敲仓库。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "neutral",
+          "text": "新桥画在这儿，再添两道坡。老伙计，你看看，这趟能走通吗？"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "铜指尖顺着湿墨慢慢划到下游。它朝新桥让开半步，举起了那块小牌。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "surprise",
+          "text": "它掌心这圈星纹，跟罗盘背面的字连起来，正好凑成一个圆。",
+          "condition": {
+            "flag": "flag_compass_inspected",
+            "equals": true
+          }
+        },
+        {
+          "speaker": "罗兰",
+          "portrait": "roland",
+          "mood": "happy",
+          "text": "制图师，收下这副护目镜吧。镜片上那两圈面粉，擦一擦照样看得清！"
+        }
+      ],
+      "actions": []
+    },
+    "dlg_borrow_seal": {
+      "id": "dlg_borrow_seal",
+      "title": "借一阵青风",
+      "staging": {
+        "focus": [
+          690,
+          278
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              704,
+              298
+            ],
+            "facing": "left"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              738,
+              336
+            ],
+            "facing": "left"
+          },
+          {
+            "id": "npc_roland",
+            "pos": [
+              615,
+              333
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "npc_uncle_ba",
+            "pos": [
+              652,
+              298
+            ],
+            "facing": "right"
+          }
+        ],
+        "props": [
+          {
+            "sprite_path": "res://assets/sprites/windbell/road/cart.png",
+            "pos": [
+              540,
+              253
+            ]
+          },
+          {
+            "sprite_path": "res://assets/sprites/windbell/road/cart.png",
+            "pos": [
+              608,
+              273
+            ]
+          }
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "老巴叔搭着回程车赶到，怀里抱着圆盘和一封赤铜急件。缸盖上已经换了旧平底锅。"
+        },
+        {
+          "speaker": "老巴叔",
+          "portrait": "uncle_ba",
+          "mood": "happy",
+          "text": "莱恩小子，你那只罗盘在找它吧？这一路颠得我连筐带人都朝西北偏！"
+        },
+        {
+          "speaker": "罗兰",
+          "portrait": "roland",
+          "mood": "neutral",
+          "text": "青风之印，骑士团本该接管。可我刚看过本团的巡防图，桥也画错了。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "happy",
+          "text": "老巴叔，借我带它走一趟吧。我给您打张借据，十二斤半，分量没记错吧？"
+        },
+        {
+          "speaker": "老巴叔",
+          "portrait": "uncle_ba",
+          "mood": "happy",
+          "text": "借据写在你那张图背面。回来时替我看看，西北边哪条路能让萝卜少磕两个角。"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "圆盘贴近旧罗盘，一道青光越过新画的河湾，停在西北一团被油渍洇开的红墨上。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "serious",
+          "text": "红烟堡。驿站急件上说，矿井换班的钟响了两遍，人却没上来。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "neutral",
+          "text": "那咱们赶第一班车。矿井那一页我还空着，得找个熟人带路。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "serious",
+          "text": "带路行。到了井口，先陪我数数挂着的饭盒。少一个都得下去找。"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "老巴叔在借据末尾按了个油指印。罗兰展开巡防图，郑重地向莱恩借了一支笔。"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_prologue_seal_obtained",
+          "value": true
+        },
+        {
+          "type": "add_item",
+          "id": "green_wind_seal",
+          "qty": 1
+        },
+        {
+          "type": "add_item",
+          "id": "cartographer_goggles",
+          "qty": 1
+        },
+        {
+          "type": "toast",
+          "text": "青风之印与护目镜已收入行囊。返回驿道，沿北侧石阶前往西境关口。"
+        }
+      ]
+    },
+    "dlg_west_closed": {
+      "id": "dlg_west_closed",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "前面封路啦！两车面粉还没过桥。沿驿道往东，穿过石拱门，到旧风车岭找罗兰。",
+          "condition": {
+            "flag": "flag_boss_windmill_defeated",
+            "equals": false
+          }
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "守卫已经停下了。先回旧风车岭找老巴叔，拿到青风之印再出关。",
+          "condition": {
+            "flag": "flag_boss_windmill_defeated",
+            "equals": true
+          }
+        }
+      ],
+      "actions": []
+    },
+    "dlg_west_farewell": {
+      "id": "dlg_west_farewell",
+      "title": "序章终幕 · 别擦掉那条旧线",
+      "staging": {
+        "focus": [
+          384,
+          252
+        ],
+        "actors": [
+          {
+            "id": "npc_roland",
+            "pos": [
+              322,
+              285
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "raine",
+            "pos": [
+              380,
+              284
+            ],
+            "facing": "left"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              425,
+              308
+            ],
+            "facing": "left"
+          },
+          {
+            "id": "npc_uncle_ba",
+            "pos": [
+              289,
+              324
+            ],
+            "facing": "right"
+          }
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "西境关口。老巴叔拎着一小包磕掉角的萝卜赶来送行。罗兰的披风又挂住了，这回他干脆把它系成了风向标。"
+        },
+        {
+          "speaker": "罗兰",
+          "portrait": "roland",
+          "mood": "neutral",
+          "text": "等你们回来的时候，新桥两头都会立上路牌。请把这条旧线也借我抄一份。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "surprise",
+          "text": "旧桥都冲走了，你还要它干吗？这条线我正打算擦掉呢。"
+        },
+        {
+          "speaker": "罗兰",
+          "portrait": "roland",
+          "mood": "serious",
+          "text": "春天还会涨水。接我班的人，总得知道上次河水走到了哪儿。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "小哥，留点纸边给我。第一道菜名我想好了，叫『一路平安酸萝卜』。"
+        },
+        {
+          "speaker": "老巴叔",
+          "portrait": "uncle_ba",
+          "mood": "happy",
+          "text": "好名字！你往驿道木箱旁搁的那包，我已经替你添了双筷子。"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "莱恩在旧线旁补上年份，合起地图。青风之印贴着罗盘轻轻一响，指针转向西北。远处，红烟堡的烟囱冒出第一缕白烟。"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "序章 · 风车绿野　完\n下一站，赤铜峡谷。沿南侧驿道可返回麦穗镇，继续未完的委托。"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_prologue_completed",
+          "value": true
+        },
+        {
+          "type": "toast",
+          "text": "序章完成 · 可自由回访风车绿野"
+        }
+      ]
     }
   }
 }

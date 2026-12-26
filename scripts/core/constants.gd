@@ -8,10 +8,18 @@ enum UIMode {
 	JOURNAL,
 	BATTLE,
 	SAVE_MENU,
+	SHOP,
+	TOWN_GUIDE,
 }
 
 const BATTLE_SAVE_VERSION := 3
-const SAVE_SCHEMA_VERSION := 4
+const POSITION_SAVE_VERSION := 4
+const SAVE_SCHEMA_VERSION := 5
+const PASSIVE_BREAK_PRIORITY := "break_priority"
+const PASSIVE_TOWN_CRAFT := "town_craft"
+enum ShopAction { BUY, SELL, REST }
+const PASSIVE_SWIFT_START := "swift_start"
+const PASSIVE_OPENING_SURVEY := "opening_survey"
 const SAVE_DIRECTORY := "user://saves"
 const AUTO_SLOT := 0
 const MANUAL_SLOTS := 3
@@ -24,6 +32,8 @@ enum SavePrompt { NONE, OVERWRITE, LOAD, NEW_GAME }
 const DEFAULT_ROOM_ID := "room_raine_house"
 const DEFAULT_SPAWN_KEY := "default"
 const DEFAULT_REGION_ID := "greenfield"
+const DAY_MINUTES := 1440
+const TOWN_PERSONAL_SPACE := 24.0
 const DEFAULT_GOLD := 50
 const INTRO_DIALOGUE_ID := "dlg_prologue_wakeup"
 const INTRO_DONE_FLAG := "flag_prologue_wakeup_done"
@@ -54,6 +64,7 @@ const ACTION_SPRINT := "sprint"
 const ACTION_INTERACT := "interact"
 const ACTION_CANCEL := "cancel"
 const ACTION_PATH_ACTION := "path_action"
+const ACTION_TOWN_GUIDE := "town_guide"
 const ACTION_OPEN_JOURNAL := "open_journal"
 const ACTION_OPEN_SKIT := "open_skit"
 
@@ -121,6 +132,7 @@ const DIRECTION_UP := "up"
 const DIRECTION_DOWN := "down"
 const DIRECTION_LEFT := "left"
 const DIRECTION_RIGHT := "right"
+const WIND_DIRECTIONS := [DIRECTION_UP, DIRECTION_RIGHT, DIRECTION_DOWN, DIRECTION_LEFT]
 const FACING_VECTORS := {
 	DIRECTION_UP: Vector2.UP, DIRECTION_DOWN: Vector2.DOWN,
 	DIRECTION_LEFT: Vector2.LEFT, DIRECTION_RIGHT: Vector2.RIGHT,

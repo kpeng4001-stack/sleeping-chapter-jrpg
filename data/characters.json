@@ -64,8 +64,8 @@
       "weapon_type": "staff",
       "element": "ice",
       "path_action_id": "research",
-      "sprite_frames": "res://assets/third_party/lpc/characters/raine_lpc_frames.tres",
-      "portrait": "res://assets/sprites/portraits/narrator.png",
+      "sprite_frames": "res://assets/sprites/windbell/field/noah.tres",
+      "portrait": "res://assets/sprites/portraits/noah.png",
       "initial_in_party": false,
       "stats": {
         "level": 4,
@@ -90,8 +90,8 @@
       "weapon_type": "dagger",
       "element": "dark",
       "path_action_id": "bargain",
-      "sprite_frames": "res://assets/third_party/lpc/characters/hilda_lpc_frames.tres",
-      "portrait": "res://assets/sprites/portraits/narrator.png",
+      "sprite_frames": "res://assets/sprites/windbell/field/fina.tres",
+      "portrait": "res://assets/sprites/portraits/fina.png",
       "initial_in_party": false,
       "stats": {
         "level": 5,
@@ -116,8 +116,8 @@
       "weapon_type": "staff",
       "element": "leaf",
       "path_action_id": "soothe",
-      "sprite_frames": "res://assets/third_party/lpc/characters/raine_lpc_frames.tres",
-      "portrait": "res://assets/sprites/portraits/narrator.png",
+      "sprite_frames": "res://assets/sprites/windbell/field/amu.tres",
+      "portrait": "res://assets/sprites/portraits/amu.png",
       "initial_in_party": false,
       "stats": {
         "level": 6,
@@ -142,8 +142,8 @@
       "weapon_type": "sword",
       "element": "wind",
       "path_action_id": "duel",
-      "sprite_frames": "res://assets/third_party/lpc/characters/roland_lpc_frames.tres",
-      "portrait": "res://assets/sprites/portraits/narrator.png",
+      "sprite_frames": "res://assets/sprites/windbell/field/kasim.tres",
+      "portrait": "res://assets/sprites/portraits/kasim.png",
       "initial_in_party": false,
       "stats": {
         "level": 7,

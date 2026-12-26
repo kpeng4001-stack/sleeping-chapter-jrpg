@@ -11,6 +11,8 @@ extends Control
 @onready var toast_vbox: VBoxContainer = $ToastVBox
 @onready var party_label: Label = $BottomBar/PartyPanel/PartyLabel
 
+var _room_title: String
+var _room_subtitle: String
 var _current_target: Dictionary = {}
 var _save_tween: Tween
 
@@ -24,6 +26,7 @@ func _ready() -> void:
 	skit_btn.pressed.connect(_on_skit_button_pressed)
 
 	EventBus.state_changed.connect(_refresh_all)
+	EventBus.town_minute_changed.connect(_refresh_clock)
 	EventBus.room_loaded.connect(func(_id: String) -> void: _refresh_all())
 	EventBus.interaction_target_changed.connect(_on_target_changed)
 	EventBus.dialogue_started.connect(_refresh_prompt_visibility)
@@ -43,8 +46,23 @@ func _refresh_all() -> void:
 
 func _refresh_room_info() -> void:
 	var room: Dictionary = DataManager.get_room(GameState.current_room_id)
-	room_name_label.text = String(room.get("name", "苍环大陆"))
-	room_sub_label.text = String(room.get("subtitle", ""))
+	_room_title = String(room.get("name", "苍环大陆"))
+	_room_subtitle = String(room.get("subtitle", ""))
+	_refresh_clock(GameState.day_minute())
+
+
+func _refresh_clock(minute: int) -> void:
+	room_name_label.text = _room_title
+	room_sub_label.text = _room_subtitle
+	if not DataManager.town.applies(GameState.current_room_id):
+		return
+	room_name_label.text += "   %s  %s" % [DataManager.town.sky(minute).label, TownSchedule.clock(minute)]
+	var keeper: String = DataManager.town.keeper(GameState.current_room_id)
+	if not keeper.is_empty() and not GameState.shop_open(keeper):
+		room_sub_label.text = "已打烊　·　营业时间 " + DataManager.town.hours(keeper) + "　·　南门离开"
+	if not _current_target.is_empty() and DataManager.town.speed(_current_target.id) > 0:
+		var shift: Dictionary = DataManager.town.period(_current_target.id, minute)
+		_on_target_changed(GameState.get_interactable_summary(_current_target.id) if shift.get("room") == GameState.current_room_id else {})
 
 
 func _refresh_stats() -> void:

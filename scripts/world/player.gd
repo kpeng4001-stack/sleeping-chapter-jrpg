@@ -55,6 +55,8 @@ func reset_trail(spawn_pos: Vector2) -> void:
 	_last_sample_pos = spawn_pos
 	path_points.clear()
 	path_points.append(spawn_pos)
+	if is_instance_valid(_current_target):
+		_current_target.set_targeted(false)
 	_current_target = null
 	foot_dust.emitting = false
 	camera.reset_smoothing()
@@ -142,7 +144,7 @@ func _refresh_interact_target() -> void:
 
 	for area in areas:
 		var owner_node: Node = area.get_parent()
-		if owner_node is Interactable:
+		if owner_node is Interactable and owner_node.visible and not owner_node.is_queued_for_deletion():
 			var cand: Interactable = owner_node
 			var dist: float = global_position.distance_to(cand.global_position)
 			var bias: float = GameConstants.SOLID_TARGET_PRIORITY_BIAS if cand.solid else 0.0
@@ -151,6 +153,9 @@ func _refresh_interact_target() -> void:
 				best_score = score
 				best = cand
 
+	if _current_target != null and not is_instance_valid(_current_target):
+		_current_target = null
+		EventBus.interaction_target_changed.emit({})
 	if best != _current_target:
 		if _current_target != null and is_instance_valid(_current_target):
 			_current_target.set_targeted(false)
@@ -177,6 +182,8 @@ func try_interact() -> bool:
 	if not GameState.can_player_move():
 		return false
 	if _current_target != null and is_instance_valid(_current_target):
+		if not _current_target.visible or _current_target.is_queued_for_deletion():
+			return false
 		_current_target.face_towards(global_position)
 		_current_target.interact()
 		return true

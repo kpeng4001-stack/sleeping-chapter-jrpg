@@ -3,28 +3,91 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
+started=$SECONDS
+stage="Environment"
+limit=${CHECK_TIMEOUT_SECONDS:-180}
+echo "=== [1/6] $stage ==="
+for tool in python3 git godot timeout tee grep mktemp rm rmdir; do
+  command -v "$tool" >/dev/null || { echo "Missing dependency: $tool" >&2; exit 1; }
+done
+[[ $limit =~ ^[1-9][0-9]*$ ]] || { echo "CHECK_TIMEOUT_SECONDS must be a positive integer" >&2; exit 1; }
+logs=$(mktemp -d "${TMPDIR:-/tmp}/game1-check.XXXXXXXX")
 
-echo "=== [1/3] Static Validation (docs/standards.md) ==="
-python3 tools/validate_project.py
+finish_check() {
+  local status=$?
+  if (( status != 0 )); then
+    echo "FAILED: $stage (exit $status, total $((SECONDS - started))s). Logs: $logs" >&2
+  else
+    rm -- "$logs"/*.log
+    rmdir -- "$logs"
+  fi
+}
+trap finish_check EXIT
 
-echo "=== [2/3] Godot 4.8 Import & Compile Check ==="
-IMPORT_LOG="$(godot --headless --path "$ROOT_DIR" --import --quit 2>&1)"
-echo "$IMPORT_LOG"
-if echo "$IMPORT_LOG" | grep -qiE "SCRIPT ERROR|Parse Error|ERROR:|WARNING:"; then
-  echo "Godot import/compile reported errors or warnings!"
+start_stage() {
+  stage="$1"
+  stage_start=$SECONDS
+  echo "=== $stage ==="
+}
+
+end_stage() {
+  echo "PASS: $stage ($((SECONDS - stage_start))s)"
+}
+
+run_logged() {
+  local log=$1
+  shift
+  timeout -k 5s "${limit}s" "$@" 2>&1 | tee "$log" || {
+    local status=$?
+    if (( status == 124 || status == 137 )); then
+      echo "Timeout or forced termination (limit ${limit}s): $*" >&2
+    fi
+    return "$status"
+  }
+}
+
+run_godot() {
+  local log=$1
+  shift
+  run_logged "$log" godot --headless --path "$ROOT_DIR" "$@"
+  if grep -aiE 'SCRIPT ERROR|Parse Error|TEST FAIL|ERROR:|WARNING:' "$log" >/dev/null; then
+    echo "Godot reported errors or warnings" >&2
+    return 1
+  elif (( $? != 1 )); then
+    echo "Cannot scan $log" >&2
+    return 1
+  fi
+}
+
+stage_start=$started
+run_logged "$logs/python.log" python3 -B -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else "Expected Python 3.10+")'
+run_logged "$logs/version.log" godot --version
+grep -aEq '^4\.8([.-]|$)' "$logs/version.log" || { echo "Expected Godot 4.8.x" >&2; exit 1; }
+end_stage
+
+start_stage "[2/6] Static validation"
+run_logged "$logs/static.log" python3 -B tools/validate_project.py
+end_stage
+
+start_stage "[3/6] Resources, Git, test registration and gate regressions"
+run_logged "$logs/integrity.log" python3 -B tools/check_integrity.py
+run_logged "$logs/regression.log" python3 -B -m unittest discover -s tools/tests -v
+end_stage
+
+start_stage "[4/6] Godot import and compile"
+run_godot "$logs/import.log" --import --quit
+end_stage
+
+start_stage "[5/6] Godot runtime tests"
+run_godot "$logs/runtime.log" res://tests/test_runner.tscn
+grep -aFxq 'ALL RUNTIME TESTS PASSED!' "$logs/runtime.log" || {
+  echo "Runtime test runner did not report success!" >&2
   exit 1
-fi
+}
+end_stage
 
-echo "=== [3/3] Godot 4.8 Automated Runtime Test Suite ==="
-TEST_LOG="$(godot --headless --path "$ROOT_DIR" res://tests/test_runner.tscn 2>&1)"
-echo "$TEST_LOG"
-if echo "$TEST_LOG" | grep -qiE "SCRIPT ERROR|TEST FAIL|ERROR:|WARNING:"; then
-  echo "Godot runtime tests reported errors or warnings!"
-  exit 1
-fi
-if ! echo "$TEST_LOG" | grep -q "ALL RUNTIME TESTS PASSED!"; then
-  echo "Runtime test runner did not report success!"
-  exit 1
-fi
-
+start_stage "[6/6] Verify executed suites"
+run_logged "$logs/suites.log" python3 -B tools/check_integrity.py "$logs/runtime.log"
+end_stage
+echo "Total time: $((SECONDS - started))s"
 echo "=== ALL QUALITY GATES PASSED! ==="

@@ -1,6 +1,8 @@
 extends Node
 
 const DATA_PATHS: Dictionary = {
+	"town_life": "res://data/town_life.json",
+	"shops": "res://data/shops.json",
 	"characters": "res://data/characters.json",
 	"path_actions": "res://data/path_actions.json",
 	"npcs": "res://data/npcs.json",
@@ -26,6 +28,8 @@ var dialogues: Dictionary = {}
 var books: Dictionary = {}
 var skits: Dictionary = {}
 var codex_entries: Dictionary = {}
+var town: TownSchedule
+var shops: Dictionary = {}
 var items: Dictionary = {}
 var skills: Dictionary = {}
 var enemies: Dictionary = {}
@@ -42,10 +46,12 @@ func _ready() -> void:
 
 
 func reload_all() -> void:
+	shops = _load_section("shops", "shops")
 	characters = _load_section("characters", "characters")
 	path_actions = _load_section("path_actions", "path_actions")
 	npcs = _load_section("npcs", "npcs")
 	rooms = _load_section("rooms", "rooms")
+	town = TownSchedule.new(_load_section("town_life", "town_life"), rooms, shops)
 	interactables = _load_section("interactables", "interactables")
 	dialogues = _load_section("dialogues", "dialogues")
 	books = _load_section("books", "books")
@@ -74,6 +80,11 @@ func _load_section(key: String, root_field: String) -> Dictionary:
 		push_error("[DataManager] Invalid section '%s' in %s" % [root_field, path])
 		return {}
 	return section
+
+
+func get_shop(keeper: String) -> Dictionary:
+	var shop: Dictionary = shops.get(keeper, {})
+	return shop.duplicate(true)
 
 
 func get_character(char_id: String) -> Dictionary:
@@ -232,6 +243,7 @@ func _ensure_input_actions() -> void:
 		GameConstants.ACTION_INTERACT: [KEY_Z, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E],
 		GameConstants.ACTION_CANCEL: [KEY_X, KEY_ESCAPE, KEY_BACKSPACE],
 		GameConstants.ACTION_PATH_ACTION: [KEY_TAB, KEY_C],
+		GameConstants.ACTION_TOWN_GUIDE: [KEY_M],
 		GameConstants.ACTION_OPEN_JOURNAL: [KEY_B, KEY_I],
 		GameConstants.ACTION_OPEN_SKIT: [KEY_H],
 	}

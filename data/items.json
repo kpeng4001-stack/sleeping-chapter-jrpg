@@ -8,7 +8,10 @@
       "roast": "香气能穿透三条街，对饿肚子骑士和老乡亲均有奇效。",
       "price": 18,
       "initial_qty": 3,
-      "battle_effect": { "type": "heal_hp", "value": 45 }
+      "battle_effect": {
+        "type": "heal_hp",
+        "value": 45
+      }
     },
     "baked_small_fish": {
       "id": "baked_small_fish",
@@ -18,7 +21,10 @@
       "roast": "在麦穗镇广场拿出来超过三秒，就会被两只琥珀色猫眼锁定。",
       "price": 15,
       "initial_qty": 2,
-      "battle_effect": { "type": "heal_sp", "value": 25 }
+      "battle_effect": {
+        "type": "heal_sp",
+        "value": 25
+      }
     },
     "wind_pickle": {
       "id": "wind_pickle",
@@ -28,7 +34,10 @@
       "roast": "咬下去的瞬间，耳边仿佛响起了五百年前索尔帝国的庄严钟声。",
       "price": 35,
       "initial_qty": 0,
-      "battle_effect": { "type": "heal_hp", "value": 60 }
+      "battle_effect": {
+        "type": "heal_hp",
+        "value": 60
+      }
     },
     "old_copper_coin": {
       "id": "old_copper_coin",
@@ -59,6 +68,190 @@
       "price": 40,
       "initial_qty": 0,
       "battle_effect": null
+    },
+    "green_wind_seal": {
+      "id": "green_wind_seal",
+      "name": "青风之印",
+      "category": "风信印",
+      "description": "佩戴者击破护盾时立即回复 1 BP，下回合优先行动。每战最多触发两次。",
+      "roast": "借据写着十二斤半。希尔达坚持其中半斤是萝卜汁。",
+      "initial_qty": 0,
+      "price": 0,
+      "battle_effect": null,
+      "passive": {
+        "slot": "resonance",
+        "type": "break_priority",
+        "bp": 1,
+        "limit": 2
+      }
+    },
+    "cartographer_goggles": {
+      "id": "cartographer_goggles",
+      "name": "制图师护目镜",
+      "category": "饰品",
+      "description": "战斗开始时，随机揭露一名敌人的一个未知弱点。全队共享记录。",
+      "roast": "左边镜片看得见风向，右边镜片还留着团长的面粉指印。",
+      "initial_qty": 0,
+      "price": 0,
+      "battle_effect": null,
+      "passive": {
+        "slot": "accessory",
+        "type": "opening_survey"
+      }
+    },
+    "windmill_badge": {
+      "id": "windmill_badge",
+      "name": "旧风车铜徽",
+      "category": "饰品",
+      "description": "速度 +4，首回合优先行动。与制图师护目镜共用饰品槽。",
+      "roast": "守桥人要比风起得早。希尔达建议把它挂在闹钟上。",
+      "price": 0,
+      "initial_qty": 0,
+      "battle_effect": null,
+      "passive": {
+        "slot": "accessory",
+        "type": "swift_start",
+        "spd": 4
+      }
+    },
+    "iron_wrist": {
+      "id": "iron_wrist",
+      "name": "锻铁腕扣",
+      "category": "饰品",
+      "description": "佩戴后攻击 +1。在行囊中指定一名伙伴，和其他饰品共用一个槽位。",
+      "roast": "上面留了道锤印。师傅说这是签名。",
+      "price": 38,
+      "initial_qty": 0,
+      "battle_effect": null,
+      "passive": {
+        "slot": "accessory",
+        "type": "town_craft",
+        "stat": "atk",
+        "value": 1
+      }
+    },
+    "quilt_band": {
+      "id": "quilt_band",
+      "name": "夹棉护带",
+      "category": "饰品",
+      "description": "佩戴后防御 +1。在行囊中指定一名伙伴，和其他饰品共用一个槽位。",
+      "roast": "希尔达摸了摸，说很适合隔热。",
+      "price": 34,
+      "initial_qty": 0,
+      "battle_effect": null,
+      "passive": {
+        "slot": "accessory",
+        "type": "town_craft",
+        "stat": "def",
+        "value": 1
+      }
+    },
+    "route_pin": {
+      "id": "route_pin",
+      "name": "黄铜路针",
+      "category": "饰品",
+      "description": "佩戴后速度 +2。在行囊中指定一名伙伴，和其他饰品共用一个槽位。",
+      "roast": "方向找对了，人自然走得快。",
+      "price": 32,
+      "initial_qty": 0,
+      "battle_effect": null,
+      "passive": {
+        "slot": "accessory",
+        "type": "town_craft",
+        "stat": "spd",
+        "value": 2
+      }
+    },
+    "wheat_roll": {
+      "id": "wheat_roll",
+      "name": "盐花麦包",
+      "category": "料理",
+      "description": "战斗中为一名伙伴恢复 18 点 HP。",
+      "roast": "掰开还留着炉膛的热气。",
+      "price": 8,
+      "initial_qty": 0,
+      "battle_effect": {
+        "type": "heal_hp",
+        "value": 18
+      }
+    },
+    "berry_tart": {
+      "id": "berry_tart",
+      "name": "蓝莓塔",
+      "category": "料理",
+      "description": "战斗中为一名伙伴恢复 16 点 SP。",
+      "roast": "吃完记得把嘴角的蓝色擦掉。",
+      "price": 12,
+      "initial_qty": 0,
+      "battle_effect": {
+        "type": "heal_sp",
+        "value": 16
+      }
+    },
+    "herb_broth": {
+      "id": "herb_broth",
+      "name": "薄荷药汤",
+      "category": "料理",
+      "description": "战斗中为一名伙伴恢复 54 点 HP。",
+      "roast": "闻着像一整片刚割过的草地。",
+      "price": 22,
+      "initial_qty": 0,
+      "battle_effect": {
+        "type": "heal_hp",
+        "value": 54
+      }
+    },
+    "sage_tea": {
+      "id": "sage_tea",
+      "name": "鼠尾草茶",
+      "category": "料理",
+      "description": "战斗中为一名伙伴恢复 24 点 SP。",
+      "roast": "药师坚持一杯只能放三片叶子。",
+      "price": 16,
+      "initial_qty": 0,
+      "battle_effect": {
+        "type": "heal_sp",
+        "value": 24
+      }
+    },
+    "smoked_trout": {
+      "id": "smoked_trout",
+      "name": "熏香鳟鱼",
+      "category": "料理",
+      "description": "战斗中为一名伙伴恢复 48 点 HP。",
+      "roast": "这次用的是苹果木。",
+      "price": 20,
+      "initial_qty": 0,
+      "battle_effect": {
+        "type": "heal_hp",
+        "value": 48
+      }
+    },
+    "orchard_apple": {
+      "id": "orchard_apple",
+      "name": "脆红苹果",
+      "category": "料理",
+      "description": "战斗中为一名伙伴恢复 11 点 HP。",
+      "roast": "越嚼越响，埋伏的时候最好别吃。",
+      "price": 5,
+      "initial_qty": 0,
+      "battle_effect": {
+        "type": "heal_hp",
+        "value": 11
+      }
+    },
+    "daisy_dew": {
+      "id": "daisy_dew",
+      "name": "雏菊露",
+      "category": "料理",
+      "description": "战斗中为一名伙伴恢复 9 点 SP。",
+      "roast": "瓶口粘着一片小花瓣。",
+      "price": 7,
+      "initial_qty": 0,
+      "battle_effect": {
+        "type": "heal_sp",
+        "value": 9
+      }
     }
   }
 }

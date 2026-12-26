@@ -96,6 +96,12 @@ func _valid_snapshot(data: Dictionary) -> bool:
 				if not tag is String:
 					return false
 	if data.schema_version >= GameConstants.SAVE_SCHEMA_VERSION:
+		if not data.get("equipped") is Dictionary:
+			return false
+		for owner: Variant in data.equipped.values():
+			if not owner is String:
+				return false
+	if data.schema_version >= GameConstants.POSITION_SAVE_VERSION:
 		if not data.get("player_position") is Array or not _whole(data.get("played_seconds")):
 			return false
 		if not data.get("saved_at") is String or not data.get("player_facing") is String:

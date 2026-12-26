@@ -104,6 +104,7 @@
       "gold_reward": 180,
       "drops": [{ "id": "old_gear", "chance": 1.0 }],
       "skills": ["heavy_sweep"],
+      "sprite_path": "res://assets/sprites/enemies/boss_steam_colossus.png",
       "codex_id": "",
       "codex_note": "赤铜峡谷矿井深处因炽风之印过载暴走的蒸汽机械。"
     },

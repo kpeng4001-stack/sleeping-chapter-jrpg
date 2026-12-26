@@ -12,16 +12,17 @@ Uses ElizaWy's HeadPlacement.json for exact per-frame (dx, dy) attachment of sig
 from __future__ import annotations
 
 import json
+from argparse import ArgumentParser
 from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
-LPC_ROOT = Path("/home/pengkai/.gemini/antigravity/brain/b0e1b489-ac89-48ad-bd35-43038dceb891/scratch/oss_eval/LPC_Revised")
+LPC_ROOT: Path
 OUT_DIR = ROOT / "assets" / "third_party" / "lpc" / "characters"
 SHADOW_COL = (24, 22, 38, 92)
 OUTLINE = (34, 24, 38, 255)
 
-HEAD_PLACEMENTS = json.loads((LPC_ROOT / "Characters/_ Guides & Palettes/HeadPlacement.json").read_text(encoding="utf-8"))
+HEAD_PLACEMENTS: dict
 
 # Base authentic ElizaWy LPC layers (bottom -> top)
 CHAR_RECIPES: dict[str, list[str]] = {
@@ -465,6 +466,14 @@ def write_lpc_frames_tres(char_id: str) -> None:
 
 
 def main() -> None:
+    global LPC_ROOT, HEAD_PLACEMENTS
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path, help="Source directory containing Characters/_ Guides & Palettes/HeadPlacement.json")
+    LPC_ROOT = parser.parse_args().source.expanduser()
+    required = LPC_ROOT / "Characters/_ Guides & Palettes/HeadPlacement.json"
+    if not required.is_file():
+        parser.error(f"Missing source file: {required}")
+    HEAD_PLACEMENTS = json.loads(required.read_text(encoding="utf-8"))
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     # Build direct Portrait vs 4-Direction Sprite comparison sheet!
     comp = Image.new("RGB", (140 + 64 * 6 * 2 + 30, 140 * len(CHAR_RECIPES) + 20), (26, 32, 42))
@@ -498,7 +507,8 @@ def main() -> None:
         comp.paste(strip.resize((64 * 6 * 2, 128), Image.Resampling.NEAREST).convert("RGB"), (148, y + 4))
         cd.text((154, y + 6), f"{char_id}  [down-idle | down-walk | up-back | left | right | run]", fill=(255, 240, 185))
 
-    prev_path = Path("/home/pengkai/.gemini/antigravity/brain/b0e1b489-ac89-48ad-bd35-43038dceb891/scratch/verify_portrait_sprite_match.png")
+    prev_path = ROOT / "build" / "verify_portrait_sprite_match.png"
+    prev_path.parent.mkdir(parents=True, exist_ok=True)
     comp.save(prev_path)
     print("Saved side-by-side match sheet:", prev_path)
 

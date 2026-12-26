@@ -8,6 +8,7 @@ var inspect_counts: Dictionary = {}
 var path_action_used: Dictionary = {}
 var flags: Dictionary = {}
 var inventory: Dictionary = {}
+var equipped: Dictionary = {}
 var gold: int = GameConstants.DEFAULT_GOLD
 var region_progress: Dictionary = {}
 
@@ -16,6 +17,7 @@ var unlocked_codex: Array[String] = []
 var unlocked_skits: Array[String] = []
 var watched_skits: Array[String] = []
 
+var world_minutes: float = 0.0
 var played_seconds: float = 0.0
 var player_position: Array = []
 var player_facing: String = GameConstants.DIRECTION_DOWN
@@ -34,6 +36,26 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if ui_mode != GameConstants.UIMode.SAVE_MENU:
 		played_seconds += delta
+	if can_player_move():
+		var before: int = day_minute()
+		world_minutes += delta * DataManager.town.rate
+		if day_minute() != before:
+			EventBus.town_minute_changed.emit(day_minute())
+
+
+func day_minute() -> int:
+	return floori(world_minutes) % GameConstants.DAY_MINUTES
+
+
+func shop_open(id: String) -> bool:
+	if not DataManager.shops.has(id):
+		return false
+	return DataManager.get_shop(id).rest or not DataManager.town.period(id, day_minute()).is_empty()
+
+
+func wake_label(index: int) -> String:
+	var target: int = DataManager.town.wake_times[index]
+	return ("明日 " if day_minute() >= target else "今日 ") + TownSchedule.clock(target) + " · " + DataManager.town.sky(target).label
 
 
 func reset_new_game() -> void:
@@ -42,6 +64,7 @@ func reset_new_game() -> void:
 
 
 func _reset_state() -> void:
+	world_minutes = DataManager.town.start_minute
 	played_seconds = 0.0
 	player_position = []
 	player_facing = GameConstants.DIRECTION_DOWN
@@ -56,6 +79,7 @@ func _reset_state() -> void:
 	path_action_used.clear()
 	flags.clear()
 	inventory.clear()
+	equipped.clear()
 	gold = GameConstants.DEFAULT_GOLD
 	region_progress = { GameConstants.DEFAULT_REGION_ID: 10 }
 	unlocked_books.clear()
@@ -82,6 +106,9 @@ func set_current_room(room_id: String) -> void:
 	if current_room_id != room_id:
 		player_position = []
 	current_room_id = room_id
+	var puzzle: Dictionary = DataManager.get_room(room_id).get("wind_puzzle", {})
+	if not puzzle.is_empty() and has_flag(puzzle.bridge.legacy_flag):
+		flags[puzzle.bridge.flag] = true
 	_emit_state_changed()
 
 
@@ -110,8 +137,121 @@ func set_flag(flag_name: String, value: bool = true) -> void:
 	_emit_state_changed()
 
 
+func wind_direction(dial_id: String) -> int:
+	var dial: Dictionary = DataManager.get_interactable(dial_id).get("wind_dial", {})
+	if dial.is_empty():
+		return -1
+	return (GameConstants.WIND_DIRECTIONS.find(dial.initial) + get_inspect_count(dial_id)) % GameConstants.WIND_DIRECTIONS.size()
+
+
+func turn_wind_dial(dial_id: String) -> bool:
+	var obj: Dictionary = DataManager.get_interactable(dial_id)
+	if not can_player_move() or not obj.has("wind_dial") or obj.room != current_room_id:
+		return false
+	var puzzle: Dictionary = DataManager.get_room(current_room_id).wind_puzzle
+	inspect_counts[dial_id] = get_inspect_count(dial_id) + 1
+	for rule: Dictionary in puzzle.rules:
+		var matches: bool = true
+		for key: String in rule.directions:
+			if GameConstants.WIND_DIRECTIONS[wind_direction(key)] != rule.directions[key]:
+				matches = false
+				break
+		if matches and not has_flag(rule.actions[0].key):
+			apply_actions_batch(rule.actions)
+			return true
+	_emit_state_changed()
+	return true
+
+
 func get_item_count(item_id: String) -> int:
 	return int(inventory.get(item_id, 0))
+
+
+func shop_quote(keeper: String, item_id: String, action: GameConstants.ShopAction) -> Dictionary:
+	var shop: Dictionary = DataManager.get_shop(keeper)
+	if not shop_open(keeper) or DataManager.get_interactable(keeper).get("room") != current_room_id:
+		return {}
+	if action == GameConstants.ShopAction.REST:
+		if shop.get("rest", false) and item_id.is_empty():
+			return {"price": 0, "reason": ""}
+		return {}
+	if item_id not in shop.goods or action not in [GameConstants.ShopAction.BUY, GameConstants.ShopAction.SELL]:
+		return {}
+	var item: Dictionary = DataManager.get_item(item_id)
+	var price: int = int(item.price)
+	var reason: String = ""
+	if action == GameConstants.ShopAction.SELL:
+		price = floori(price * float(shop.resale))
+		if get_item_count(item_id) < 1:
+			reason = "行囊中没有这件商品。"
+		elif equipped.has(item_id):
+			reason = "正在佩戴，请先在行囊中卸下。"
+	elif item.has("passive") and get_item_count(item_id) > 0:
+		reason = "这件饰品已拥有。"
+	elif gold < price:
+		reason = "还差 %d G。" % (price - gold)
+	return {"price": price, "reason": reason}
+
+
+func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wake_index: int = 0) -> bool:
+	if ui_mode != GameConstants.UIMode.SHOP:
+		return false
+	var quote: Dictionary = shop_quote(keeper, item_id, action)
+	if quote.is_empty() or not String(quote.reason).is_empty():
+		return false
+	match action:
+		GameConstants.ShopAction.REST:
+			if wake_index < 0 or wake_index >= DataManager.town.wake_times.size():
+				return false
+			var target: int = DataManager.town.wake_times[wake_index]
+			var advance: int = target - day_minute()
+			if advance <= 0:
+				advance += GameConstants.DAY_MINUTES
+			world_minutes = floorf(world_minutes) + advance
+			for actor: String in party_ids:
+				var stats: Dictionary = DataManager.get_character(actor).stats
+				vitals[actor] = {"hp": int(stats.max_hp), "sp": int(stats.max_sp)}
+		GameConstants.ShopAction.BUY:
+			gold -= int(quote.price)
+			inventory[item_id] = get_item_count(item_id) + 1
+		GameConstants.ShopAction.SELL:
+			gold += int(quote.price)
+			if get_item_count(item_id) == 1:
+				inventory.erase(item_id)
+			else:
+				inventory[item_id] = get_item_count(item_id) - 1
+	_emit_state_changed()
+	if action == GameConstants.ShopAction.REST:
+		EventBus.town_minute_changed.emit(day_minute())
+	EventBus.shop_transaction_completed.emit()
+	return true
+
+
+func equip(item_id: String, owner: String) -> bool:
+	if ui_mode not in [GameConstants.UIMode.JOURNAL, GameConstants.UIMode.EXPLORE]:
+		return false
+	if not _assign_equipment(item_id, owner):
+		return false
+	_emit_state_changed()
+	return true
+
+
+func _assign_equipment(item_id: String, owner: String, replace: bool = true) -> bool:
+	var passive: Dictionary = DataManager.get_item(item_id).get("passive", {})
+	if passive.is_empty() or get_item_count(item_id) <= 0:
+		return false
+	if owner.is_empty():
+		equipped.erase(item_id)
+		return true
+	if owner not in party_ids:
+		return false
+	for other: String in equipped.keys():
+		if equipped[other] == owner and DataManager.get_item(other).passive.slot == passive.slot:
+			if not replace:
+				return false
+			equipped.erase(other)
+	equipped[item_id] = owner
+	return true
 
 
 func consume_item(item_id: String, qty: int = 1) -> bool:
@@ -121,6 +261,7 @@ func consume_item(item_id: String, qty: int = 1) -> bool:
 	var remaining: int = current - qty
 	if remaining <= 0:
 		inventory.erase(item_id)
+		equipped.erase(item_id)
 	else:
 		inventory[item_id] = remaining
 	_emit_state_changed()
@@ -177,6 +318,17 @@ func get_interactable_summary(interactable_id: String) -> Dictionary:
 	var total: int = maxi(entries.size(), 1)
 	var count: int = get_inspect_count(interactable_id)
 	var exhausted: bool = count >= total
+	var display_name: String = data.get("display_name", interactable_id)
+	var shift: Dictionary = DataManager.town.period(interactable_id, day_minute())
+	if not shift.is_empty() and shift.room == current_room_id:
+		display_name += " · " + String(shift.task)
+	var variant: Dictionary = data.get("sprite_variant", {})
+	if not variant.is_empty() and has_flag(variant.flag):
+		display_name = variant.get("display_name", display_name)
+	if data.has("wind_dial"):
+		var puzzle: Dictionary = DataManager.get_room(data.room).wind_puzzle
+		display_name += " · 朝%s（顺时针旋转）" % puzzle.labels[wind_direction(interactable_id)]
+		exhausted = has_flag(puzzle.bridge.flag)
 	var pa_dict: Dictionary = data.get("path_actions", {})
 	var available_actions: Array[String] = []
 	for pa in get_party_path_actions():
@@ -185,7 +337,7 @@ func get_interactable_summary(interactable_id: String) -> Dictionary:
 			available_actions.append(String(pa.get("name", pa_id)))
 	return {
 		"id": interactable_id,
-		"display_name": String(data.get("display_name", interactable_id)),
+		"display_name": display_name,
 		"inspect_count": count,
 		"total_stages": total,
 		"has_explored": count > 0,
@@ -228,9 +380,13 @@ func resolve_default_interaction(interactable_id: String) -> Dictionary:
 	if matched_entry.is_empty() and not entries.is_empty():
 		matched_entry = entries[entries.size() - 1]
 		matched_idx = entries.size() - 1
+	var shift: Dictionary = DataManager.town.period(interactable_id, day_minute())
+	if shift.has("remark") and shift.room == current_room_id:
+		var npc: Dictionary = DataManager.get_npc(interactable_id)
+		matched_entry = {"lines": [{"speaker": npc.name, "portrait": interactable_id.trim_prefix("npc_"), "mood": GameConstants.MOOD_HAPPY, "text": shift.remark}]}
 	return {
 		"id": interactable_id,
-		"display_name": String(data.get("display_name", interactable_id)),
+		"display_name": get_interactable_summary(interactable_id).display_name,
 		"entry": matched_entry,
 		"stage_index": matched_idx,
 		"total_stages": maxi(entries.size(), 1),
@@ -326,6 +482,8 @@ func _apply_single_action(action: Dictionary) -> void:
 			if item_id != "" and qty > 0:
 				inventory[item_id] = get_item_count(item_id) + qty
 				var item_data: Dictionary = DataManager.get_item(item_id)
+				if item_data.has("passive"):
+					_assign_equipment(item_id, get_leader_id(), false)
 				EventBus.toast_requested.emit(
 					"获得物品：%s ×%d" % [String(item_data.get("name", item_id)), qty],
 					GameConstants.TOAST_ITEM
@@ -405,11 +563,13 @@ func to_save_dict() -> Dictionary:
 		"player_position": player_position.duplicate(),
 		"player_facing": player_facing,
 		"played_seconds": floori(played_seconds),
+		"world_minutes": world_minutes,
 		"party_ids": party_ids.duplicate(),
 		"inspect_counts": inspect_counts.duplicate(true),
 		"path_action_used": path_action_used.duplicate(true),
 		"flags": flags.duplicate(true),
 		"inventory": inventory.duplicate(true),
+		"equipped": equipped.duplicate(),
 		"gold": gold,
 		"party_exp": party_exp,
 		"vitals": vitals.duplicate(true),
@@ -428,6 +588,9 @@ func from_save_dict(data: Dictionary) -> void:
 	current_room_id = room_id if DataManager.rooms.has(room_id) else GameConstants.DEFAULT_ROOM_ID
 	gold = maxi(0, _read_stat(data.get("gold"), GameConstants.DEFAULT_GOLD))
 	played_seconds = maxf(0.0, _read_stat(data.get("played_seconds"), 0))
+	var elapsed: Variant = data.get("world_minutes")
+	if (elapsed is float or elapsed is int) and is_finite(elapsed) and elapsed >= 0.0 and elapsed < 1e12:
+		world_minutes = float(elapsed)
 	var xy: Variant = data.get("player_position")
 	if room_id == current_room_id and xy is Array and xy.size() == 2:
 		if (xy[0] is float or xy[0] is int) and (xy[1] is float or xy[1] is int):
@@ -473,6 +636,11 @@ func from_save_dict(data: Dictionary) -> void:
 			if DataManager.items.has(iid) and qty > 0:
 				inventory[iid] = qty
 
+	if data.get("equipped") is Dictionary:
+		for item_id: String in data.equipped:
+			if data.equipped[item_id] is String:
+				_assign_equipment(item_id, data.equipped[item_id])
+
 	if data.get("region_progress") is Dictionary:
 		for region: String in data.region_progress:
 			region_progress[region] = clampi(_read_stat(data.region_progress[region], 0), 0, 100)
@@ -501,6 +669,13 @@ func get_battle_setup(encounter_id: String) -> Dictionary:
 		setup["inventory"] = inventory.duplicate(true)
 		setup["known_weaknesses"] = known_weaknesses.duplicate(true)
 		for hero: Dictionary in setup.heroes:
+			hero["passives"] = {}
+			for item_id: String in equipped:
+				if equipped[item_id] == hero.id:
+					var passive: Dictionary = DataManager.get_item(item_id).passive
+					hero.passives[passive.type] = passive
+					if passive.type == GameConstants.PASSIVE_TOWN_CRAFT:
+						hero.stats[passive.stat] = int(hero.stats[passive.stat]) + int(passive.value)
 			if vitals.has(hero.id):
 				hero["vitals"] = vitals[hero.id].duplicate(true)
 	return setup
@@ -535,22 +710,30 @@ func _restore_battle_data(data: Dictionary) -> void:
 			known_weaknesses[key] = known
 
 
-func begin_battle(encounter_id: String, battle_seed: int) -> BattleEngine:
-	if not can_player_move() or _active_battle != null:
-		return null
-	var encounter: Dictionary = DataManager.get_encounter(encounter_id)
-	if encounter.is_empty() or has_flag(encounter.clear_flag):
-		return null
+func current_encounter(encounter_id: String) -> Dictionary:
 	var room: Dictionary = DataManager.get_room(current_room_id)
 	for spawn: Dictionary in room.get("encounters", []):
 		if spawn.id == encounter_id:
-			var setup: Dictionary = get_battle_setup(encounter_id)
-			if setup.is_empty():
-				return null
-			_active_battle = BattleEngine.new(setup, battle_seed)
-			set_ui_mode(GameConstants.UIMode.BATTLE)
-			return _active_battle
-	return null
+			if spawn.has("requires_flag") and not has_flag(spawn.requires_flag):
+				return {}
+			return DataManager.get_encounter(encounter_id)
+	return {}
+
+
+func begin_battle(encounter_id: String, battle_seed: int) -> BattleEngine:
+	if not can_player_move() or _active_battle != null:
+		return null
+	var encounter: Dictionary = current_encounter(encounter_id)
+	if encounter.is_empty() or has_flag(encounter.clear_flag):
+		return null
+	if encounter.has("story") and not has_flag(encounter.story.intro_flag):
+		return null
+	var setup: Dictionary = get_battle_setup(encounter_id)
+	if setup.is_empty():
+		return null
+	_active_battle = BattleEngine.new(setup, battle_seed)
+	set_ui_mode(GameConstants.UIMode.BATTLE)
+	return _active_battle
 
 
 func defeat_fee() -> int:

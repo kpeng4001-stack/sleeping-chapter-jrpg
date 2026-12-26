@@ -26,6 +26,7 @@ func run(parent: Node, check: Callable, directory: String) -> void:
 	await _test_load_ui()
 	await _test_collisions()
 	_test_changed_slot()
+	await _test_legacy_handoff()
 	_main.queue_free()
 	await _tree.process_frame
 	GameState.reset_new_game()
@@ -77,7 +78,14 @@ func _test_files() -> void:
 	damaged.vitals = {"raine": {"hp": "unknown", "sp": 1}}
 	_file("slot_3.json", JSON.stringify(damaged))
 	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject malformed battle data")
+	damaged = _store.read_slot(1).data
+	damaged.equipped = {"green_wind_seal": 1}
+	_file("slot_3.json", JSON.stringify(damaged))
+	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject malformed gear ownership")
 	var legacy: Dictionary = snapshot.duplicate(true)
+	legacy.erase("equipped")
+	_file("slot_3.json", JSON.stringify(legacy))
+	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Require equipment map in v5")
 	for key: String in ["player_position", "player_facing", "played_seconds"]:
 		legacy.erase(key)
 	legacy.schema_version = 3
@@ -209,3 +217,57 @@ func _test_changed_slot() -> void:
 	_check.call(_menu.visible and not _menu.busy and GameState.to_save_dict() == before and _main.world_map.player.position == point, "Failed load keeps the current journey intact")
 	_press(GameConstants.ACTION_CANCEL)
 	_check.call(GameState.can_player_move(), "Resume after failed load")
+
+
+func _test_legacy_handoff() -> void:
+	var legacy: Dictionary = _store.read_slot(0).data
+	legacy.schema_version = 4
+	legacy.erase("equipped")
+	legacy.current_room_id = "room_windbell_road"
+	legacy.flags.flag_boss_windmill_defeated = true
+	legacy.flags.flag_compass_inspected = true
+	legacy.player_position = [132.0, 304.0]
+	legacy.inventory.old_gear = 1
+	_file("session/slot_3.json", JSON.stringify(legacy))
+	_press(GameConstants.ACTION_LOAD_MENU)
+	_press(GameConstants.ACTION_MOVE_UP)
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_INTERACT)
+	await _frames()
+	_check.call(_main.dialogue_box.is_dialogue_active() and not _main.battle_ui.visible, "v4 victory save resumes handoff")
+	_check.call("桥搬到了下游" in _main.dialogue_box.text_label.text, "Old save gets intro recap")
+	var compass_line: bool = false
+	for i: int in range(45):
+		if not _main.dialogue_box.is_dialogue_active():
+			break
+		compass_line = compass_line or "星纹" in _main.dialogue_box.text_label.text
+		_press(GameConstants.ACTION_INTERACT)
+	_check.call(compass_line and GameState.can_player_move(), "Optional compass line and restored control")
+	_check.call(GameState.gold == legacy.gold and GameState.get_item_count("old_gear") == 1, "No battle loot on migration")
+	var gear: Dictionary = {"cartographer_goggles": "raine", "green_wind_seal": "raine"}
+	_check.call(GameState.equipped == gear and _store.read_slot(0).data.equipped == gear, "Default gear and automatic save")
+	var saved_point: Array = _store.read_slot(0).data.player_position
+	_check.call(_main.world_map.player.position == Vector2(132, 304), "Staging preserves distant player position")
+	_check.call(Vector2(saved_point[0], saved_point[1]) == Vector2(132, 304), "Staging preserves distant save position")
+	_check.call(_store.read_slot(3).data.schema_version == 4, "Manual v4 file unchanged")
+	var journal: BookReaderUI = _main.book_reader_ui
+	journal.open_journal(2)
+	journal._show_item_detail("green_wind_seal")
+	journal.action_btn.pressed.emit()
+	_check.call(GameState.equipped.get("green_wind_seal") == "hilda", "Transfer resonance to Hilda")
+	journal._show_item_detail("cartographer_goggles")
+	journal.action_btn.pressed.emit()
+	journal.action_btn.pressed.emit()
+	_check.call(not GameState.equipped.has("cartographer_goggles"), "Unequip goggles")
+	journal.close_journal()
+	_check.call(not GameState.equip("old_gear", "raine") and not GameState.equip("green_wind_seal", "unknown"), "Reject bad loadout")
+	_check.call(_store.write_slot(1, GameState.to_save_dict()) == OK, "Save equipment")
+	GameState.from_save_dict(_store.read_slot(1).data)
+	var setup: Dictionary = GameState.get_battle_setup("meadow_flock")
+	_check.call(setup.heroes[0].passives.is_empty() and setup.heroes[1].passives.has(GameConstants.PASSIVE_BREAK_PRIORITY), "Equipped passives survive v5 load")
+	_main.world_map.load_room("room_old_windmill_ruin")
+	await _frames()
+	_check.call(GameState.has_flag("flag_ruin_wind_puzzle_solved") and _main.world_map.wall_layer.get_cell_source_id(Vector2i(12, 10)) == -1, "Legacy victory opens the bridge")
+	_check.call(not _main.world_map.entities_layer.has_node("Enemy_windmill_guardian") and not _main.dialogue_box.is_dialogue_active(), "Legacy handoff never repeats at ruin")
+	print("Prologue: v4 handoff, dialogue branches, loadout and v5 recovery passed")

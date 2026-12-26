@@ -1,0 +1,76 @@
+"""Negative cases for project data, asset metadata and test discovery."""
+
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import check_integrity as integrity
+import validate_project as validator
+
+
+class StaticContracts(unittest.TestCase):
+    def setUp(self):
+        self.errors = []
+        errors = patch.object(validator, "ERRORS", self.errors)
+        errors.start()
+        self.addCleanup(errors.stop)
+
+    def test_duplicate_nested_key(self):
+        with self.assertRaisesRegex(ValueError, "duplicate JSON key 'id'"):
+            json.loads('{"actors":[{"id":"first","id":"second"}]}', object_pairs_hook=validator._unique_fields)
+
+    def test_nondefault_spawn_outside_map(self):
+        rooms = json.loads((validator.ROOT / "data/rooms.json").read_text(encoding="utf-8"))
+        room_id, room = next(iter(rooms["rooms"].items()))
+        room["spawn_points"]["bad_return"] = [room["width_tiles"] * room["tile_size"], 1]
+        validator.check_save_contract({"rooms": rooms})
+        self.assertTrue(any(f"{room_id}/bad_return" in msg for msg in self.errors))
+
+    def test_svg_coverage_size_and_source(self):
+        with tempfile.TemporaryDirectory() as td, patch.object(validator, "ROOT", Path(td)):
+            path = Path(td)
+            (path / "data").mkdir()
+            (path / "assets").mkdir()
+            asset = "assets/sample.svg"
+            (path / asset).write_text('<svg width="12" height="24" xmlns="http://www.w3.org/2000/svg"/>')
+            manifest = path / "data/asset_manifest.json"
+            manifest.write_text('{"assets":{}}')
+            validator.check_asset_manifest()
+            self.assertTrue(any("Untracked asset" in msg for msg in self.errors))
+            self.errors.clear()
+            entry = {"path": asset, "tier": "procedural", "expected_size": [12, 23]}
+            manifest.write_text(json.dumps({"assets": {"sample": entry}}))
+            validator.check_asset_manifest()
+            self.assertTrue(any("size (12, 24)" in msg for msg in self.errors))
+            (path / (asset + ".import")).write_text('uid="uid://sample"\nsource_file="res://other.svg"\n')
+            files = integrity.project_files(path)
+            issues = integrity.check_metadata(path, files, files)
+            self.assertTrue(any("source_file" in msg for msg in issues))
+
+    def test_duplicate_suite_completion(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "runtime.log"
+            log.write_text("SUITE FINISHED: res://tests/unit/test_demo.gd\n" * 2)
+            issues = integrity.check_suites(Path(td), {"tests/unit/test_demo.gd"}, log)
+            self.assertTrue(any("finished 2 times" in msg for msg in issues))
+
+    def test_m4_bridge_and_arrival_guards(self):
+        rooms = validator.ROOT / "data/rooms.json"
+        read_text = Path.read_text
+        data = json.loads(read_text(rooms, encoding="utf-8"))
+        ruin = data["rooms"]["room_old_windmill_ruin"]
+        ruin["wind_puzzle"]["rules"][0]["directions"] = {"unknown_dial": "up"}
+        ruin["encounters"][0].pop("requires_flag")
+        data["rooms"]["room_west_border_gate"]["arrival"]["dialogue"] = "missing"
+
+        def read_fixture(path, *args, **kwargs):
+            return json.dumps(data) if path == rooms else read_text(path, *args, **kwargs)
+
+        with patch.object(Path, "read_text", read_fixture):
+            validator.check_json_data()
+        for issue in ("Invalid trigger", "Disconnected bridge", "Missing arrival"):
+            self.assertTrue(any(issue in msg for msg in self.errors), issue)

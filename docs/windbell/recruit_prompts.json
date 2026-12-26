@@ -1,0 +1,112 @@
+{
+  "mia_model": {
+    "referenced_image_paths": [
+      "docs/windbell/source/duo_model.png"
+    ],
+    "transparent_background": false,
+    "prompt": "Draw a beautifully art-directed original JRPG character model sheet on warm cream textured paper, LANDSCAPE 3:2. Use first image for STYLE ONLY: same excellent fine anime lines, believable hands and gesture, rich cel shading, warm golden edge highlights, premium classic Japanese fantasy guidebook illustration. Replace BOTH people with views of just ONE original heroine described below. Left half: stunning dynamic FULL BODY 3/4 front hero pose with all boots & equipment visible, occupies full height. Center: smaller back view, full body, exactly SAME costume showing equipment. Right third: detailed bust portrait above and a separate industrial axe and a red gear winch with valve and gauge below. Keep views clearly separated, no overlapping.  Five small square palette swatches near top margin. NO lettering, no other figures, no pixels, no background scene. MIA, adult woman, compact athletic build, warm medium brown skin, bright amber eyes, strong square brows, small streak of soot on cheek, dark espresso curly hair gathered in TWO compact high buns, BRASS welding goggles on her forehead. Short saffron-orange neckerchief above charcoal grey rolled-sleeve mechanics jumpsuit, copper reinforced ochre gloves, two red-orange rectangular knee pads, heavy boots, slanted leather tool sling with small dial gauge and valve wheel, two brass keys, massive broad single-bladed industrial AXE with a visible red pressure valve. Braced legs and a mischievous, competent grin. Not a cook."
+  },
+  "eve_model": {
+    "referenced_image_paths": [
+      "docs/windbell/source/duo_model.png"
+    ],
+    "transparent_background": false,
+    "prompt": "Draw a beautifully art-directed original JRPG character model sheet on warm cream textured paper, LANDSCAPE 3:2. Use first image for STYLE ONLY: same excellent fine anime lines, believable hands and gesture, rich cel shading, warm golden edge highlights, premium classic Japanese fantasy guidebook illustration. Replace BOTH people with views of just ONE original heroine described below. Left half: stunning dynamic FULL BODY 3/4 front hero pose with all boots & equipment visible, occupies full height. Center: smaller back view, full body, exactly SAME costume showing equipment. Right third: detailed bust portrait above and a single full-body view of her white spitz dog, alert, tail raised below. Keep views clearly separated, no overlapping. Only one animal on the entire sheet, bottom right. Five small square palette swatches near top margin. NO lettering, no other figures, no pixels, no background scene. EVE, adult female snowfield hunter, lean and long-legged, fair cool tan complexion with freckles and sharp pale turquoise eyes, two dark-tipped silver wolf ears on TOP of her head, icy blue-silver hair with straight parted fringe and ONE long thick side braid over the shoulder with a red cord at the end. Deep pine-green fitted winter hunting jacket with huge ivory fur collar, ice-blue leg wraps, fur-lined tall dark boots, brass whistle on red cord. Ashwood recurved long hunting BOW, small quiver. Quiet, observant and self-possessed. Her companion XUETUAN is a fluffy medium white spitz hunting dog with upright ears, charcoal nose and a scarlet bandana."
+  },
+  "miye_model": {
+    "referenced_image_paths": [
+      "docs/windbell/source/duo_model.png",
+      "assets/sprites/portraits/miye.png",
+      "docs/windbell/source/miye_action.png"
+    ],
+    "transparent_background": false,
+    "prompt": "Draw a beautifully art-directed original JRPG character model sheet on warm cream textured paper, LANDSCAPE 3:2. Use first image for STYLE ONLY: same excellent fine anime lines, believable hands and gesture, rich cel shading, warm golden edge highlights, premium classic Japanese fantasy guidebook illustration. Replace BOTH people with views of just ONE original heroine described below. Left half: stunning dynamic FULL BODY 3/4 front hero pose with all boots & equipment visible, occupies full height. Center: smaller back view, full body, exactly SAME costume showing equipment. Right third: detailed bust portrait above and one full-body black kitten mid leap, tail up below. Keep views clearly separated, no overlapping. Only one animal on the entire sheet, bottom right. Five small square palette swatches near top margin. NO lettering, no other figures, no pixels, no background scene. MIYE, adult young woman in black. Slim, short chin length black bob with violet highlights, straight bangs, jade green eyes, golden crescent hairclip. Short black bell-shaped hooded cape, hood down, plum lining and thin gold hem, layered dark pleated tunic, charcoal leggings and black ankle boots. Teal bow at collar centered on a brass bell. Gives a calm command with her finger, carries NO weapon. Her partner XIAOBAI is a SMALL black cat with mint-green eyes, plum collar and tiny golden crescent pendant. See both portrait and action references."
+  },
+  "xuetuan_action": {
+    "referenced_image_paths": [
+      "docs/windbell/source/xuetuan_map.png",
+      "docs/windbell/source/xiaobai_action.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Use the same white dog in first reference, now draw eight DIFFERENT BATTLE poses of it at the higher resolution and grid of second reference. Absolutely clean transparent background, fully transparent everywhere except the eight animals, no fog, no mist, no texture, no snow, no light, no shadows, no ground, no checkerboard. EXACTLY 4 columns x 2 rows, wide ratio 2:1. Original JRPG pixel art. Full body of a fluffy snow-white spitz dog with upturned tail and scarlet bandana, warm dark outlines, paws not cropped. ALL face LEFT. Top row: alert standing, crouched sniffing ground, fast sprint, flying leap. Bottom row: forward lunging snap, low defensive stance, sitting, cheerful howl. No people or cats. Leave large fully transparent gutters between all eight silhouettes."
+  },
+  "hilda_cover": {
+    "referenced_image_paths": [
+      "docs/windbell/source/hilda_action.png",
+      "docs/windbell/source/duo_model.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Produce a NEW sheet of 8 additional battle poses for the red-haired woman HILDA in reference 1. Preserve exact character, chibi proportions, JRPG detailed pixel style, red chef jacket white half-apron high copper ponytail ivory headband steel shoulder and dark navy oval circular copper edged flame shield, all facing LEFT. NO MAN. Transparent background, exact 4 columns by 2 rows, wide 2:1 image. Full body from hair to boots in every cell, center a different separated pose within each cell with generous margins no shadows, no extra items floating. TOP row, a defensive sequence: 1 start stepping LEFT shield low in running stance, 2 leap LEFT to intercept, shield forward, legs split, 3 shield thrust high in front of her toward LEFT in protective stance, 4 braced behind shield catching heavy impact, tiny gold sparks on left. BOTTOM row, cooking sequence: 1 turn shield flat with dark iron griddle reverse on top facing sky, 2 flip food on horizontal round shield using spatula, 3 scoop sizzling food from shield griddle with brass ladle, 4 serve two hot bowls smiling. Ensure fully visible hands and expressions. No frames or dividers or chevrons. No text."
+  },
+  "xiaobai_map": {
+    "referenced_image_paths": [
+      "docs/windbell/source/raine_map.png",
+      "docs/windbell/source/xiaobai_action.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Create a transparent JRPG pixel-art walk cycle sprite sheet. Reference 1 guides only GRID and style. REPLACE the human with ONE ANIMAL on four legs in each cell. A sleek little black cat with bright mint green eyes, plum collar, tiny gold crescent pendant, pointed ears, midnight blue highlights and a long curved thin black tail held upright. Exact uniform 6 columns x 3 rows = 18 separate full-body sprites using the same rich retro pixel art style, warm highlights and plum dark outline. Canvas landscape ratio 2:1. Top row: 6 forward walking phases seen straight from the front, walking toward camera, paws alternate. Middle row: 6 different walking phases seen in left profile walking LEFT on four paws, feet extending, passing, lifting. Bottom row: 6 walking phases entirely from the rear with back toward viewer, tail visible, no face at all. Keep body size stable; absolutely clear gaps between animals in all directions. No people, no hats, no text, no backgrounds, no shadows. All animals fit fully including tails."
+  },
+  "xuetuan_map": {
+    "referenced_image_paths": [
+      "docs/windbell/source/raine_map.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Create a transparent JRPG pixel-art walk cycle sprite sheet. Reference 1 guides only GRID and style. REPLACE the human with ONE ANIMAL on four legs in each cell. A fluffy white spitz hunting dog, pointed upright ears, tiny charcoal nose, ice blue eyes, silver-grey paws, bright scarlet triangular neckerchief, a big plume of white tail curled over the back. Exact uniform 6 columns x 3 rows = 18 separate full-body sprites using the same rich retro pixel art style, warm highlights and plum dark outline. Canvas landscape ratio 2:1. Top row: 6 forward walking phases seen straight from the front, walking toward camera, paws alternate. Middle row: 6 different walking phases seen in left profile walking LEFT on four paws, feet extending, passing, lifting. Bottom row: 6 walking phases entirely from the rear with back toward viewer, tail visible, no face at all. Keep body size stable; absolutely clear gaps between animals in all directions. No people, no hats, no text, no backgrounds, no shadows. All animals fit fully including tails."
+  },
+  "raine_chart": {
+    "referenced_image_paths": [
+      "docs/windbell/source/raine_action.png",
+      "docs/windbell/source/duo_model.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Create an additional transparent sprite sheet for the young male cartographer hero from reference 1 only. Same JRPG chibi pixel style, chestnut spiky hair with single white forelock, golden compass brooch, teal cape, cream shirt and yellow sash. Top row is a FOUR frame FIELD CARTOGRAPHY animation: 1 standing pulls rolled parchment from belt, 2 unfolds a cream map using both hands facing left, 3 leans down writing on open map with a long red feather quill, 4 faces left with gesturing arm indicating a target to the left with quill in hand and unfurled paper in the other hand. Bottom row is FOUR poses for special wind-shot: 1 standing tight bow draw, 2 low aim with mint feather fletching, 3 firing a bright green wind arrow LEFT with feather arcs, 4 archer followthrough swept cape and a couple of floating teal feathers. ALL face LEFT. Same costume and proportions in all cells. Exactly 4 columns x 2 rows = 8 cleanly separated full body sprites on a wide 2:1 transparent background, margin each side. Entire feet and bow visible. No text, no ground or shadows. NO women."
+  },
+  "mia_faces": {
+    "referenced_image_paths": [
+      "docs/windbell/source/mia_model.png",
+      "docs/windbell/source/hilda_faces.png"
+    ],
+    "transparent_background": false,
+    "prompt": "Draw an original JRPG expression atlas. Match composition and painterly anime style of the second reference: deep petrol teal background, tiny gold flecks, warm rim highlights. EXACT 2:1 canvas, four columns and two rows of square close-up portraits, no gutter. Same camera framing and head scale between all eight panels, facing LEFT in 3/4 profile. Show all hair, shoulders and face. First row: composed neutral, laughing with closed eyes, uneasy with sweatdrop and clenched teeth, wide-eyed surprised. Second row: shouting angry, blushing sheepishly, sad with tears, very serious focused. No weapons. The only character is the adult mechanic girl with brown skin, curly brown twin buns, brass goggles on forehead, orange kerchief, charcoal overalls and orange knee pads from the FIRST reference. Match her face, hairstyle, accessories and clothes exactly in every cell, no other people, animals, labels, text or border."
+  },
+  "mia_map": {
+    "referenced_image_paths": [
+      "docs/windbell/source/mia_model.png",
+      "docs/windbell/source/raine_map.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Create a JRPG retro pixel-art walk cycle replacing ALL sprites of second reference with heroine from FIRST. Transparent background, exactly 6 columns x 3 rows = 18 full-body chibi sprites, ratio 3:2 landscape. Row 1 front walking toward viewer, row 2 left profile walking LEFT, row 3 fully back facing away. Each row: 6 distinct gait phases alternating left/right foot, different arm swings, boots landing and lifting, natural shoulder movement. Compact proportions and crisp dark warm outline exactly like reference 2. No shadows or ground, no cropped feet, ample transparent space separating cells. Keep equipment compactly strapped to back, hands free. The only character is the adult mechanic girl with brown skin, curly brown twin buns, brass goggles on forehead, orange kerchief, charcoal overalls and orange knee pads from the FIRST reference. Match her face, hairstyle, accessories and clothes exactly in every cell, no other people, animals, labels, text or border."
+  },
+  "mia_action": {
+    "referenced_image_paths": [
+      "docs/windbell/source/mia_model.png",
+      "docs/windbell/source/hilda_action.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Create a transparent pixel art sprite sheet for retro JRPG side battle. Reference 2 is for GRID and pixel style only. 2:1 landscape. EXACT 4 columns x 2 rows, 8 separate full-body chibi characters with detailed pixel blocking, 2.7-head height, dark plum outlines. Wield a broad valve-topped steam axe, never a shield. All face LEFT. First row: 1 upright idle armed, 2 prepare weapon, 3 swing axe down LEFT, 4 strike with fiery orange arc from axe. Second row: 1 crouched defensive guard, 2 knocked back hurt with eyes closed, 3 repair a brass pressure gauge using a spanner, 4 cheerful victory. No ground shadows, keep weapon, boots and effects entirely inside each square, large transparent gaps horizontally and vertically. The only character is the adult mechanic girl with brown skin, curly brown twin buns, brass goggles on forehead, orange kerchief, charcoal overalls and orange knee pads from the FIRST reference. Match her face, hairstyle, accessories and clothes exactly in every cell, no other people, animals, labels, text or border."
+  },
+  "eve_faces": {
+    "referenced_image_paths": [
+      "docs/windbell/source/eve_model.png",
+      "docs/windbell/source/hilda_faces.png"
+    ],
+    "transparent_background": false,
+    "prompt": "Draw an original JRPG expression atlas. Match composition and painterly anime style of the second reference: deep petrol teal background, tiny gold flecks, warm rim highlights. EXACT 2:1 canvas, four columns and two rows of square close-up portraits, no gutter. Same camera framing and head scale between all eight panels, facing LEFT in 3/4 profile. Show all hair, shoulders and face. First row: composed neutral, laughing with closed eyes, uneasy with sweatdrop and clenched teeth, wide-eyed surprised. Second row: shouting angry, blushing sheepishly, sad with tears, very serious focused. No weapons. The only character is the adult huntress with tall gray wolf ears, pale turquoise eyes, long silver hair with ONE side braid tied red, forest green winter coat, huge ivory fur collar, red whistle cord and leather bracers from the FIRST reference. Match her face, hairstyle, accessories and clothes exactly in every cell, no other people, animals, labels, text or border."
+  },
+  "eve_map": {
+    "referenced_image_paths": [
+      "docs/windbell/source/eve_model.png",
+      "docs/windbell/source/raine_map.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Create a JRPG retro pixel-art walk cycle replacing ALL sprites of second reference with heroine from FIRST. Transparent background, exactly 6 columns x 3 rows = 18 full-body chibi sprites, ratio 3:2 landscape. Row 1 front walking toward viewer, row 2 left profile walking LEFT, row 3 fully back facing away. Each row: 6 distinct gait phases alternating left/right foot, different arm swings, boots landing and lifting, natural shoulder movement. Compact proportions and crisp dark warm outline exactly like reference 2. No shadows or ground, no cropped feet, ample transparent space separating cells. Keep equipment compactly strapped to back, hands free. The only character is the adult huntress with tall gray wolf ears, pale turquoise eyes, long silver hair with ONE side braid tied red, forest green winter coat, huge ivory fur collar, red whistle cord and leather bracers from the FIRST reference. Match her face, hairstyle, accessories and clothes exactly in every cell, no other people, animals, labels, text or border."
+  },
+  "eve_action": {
+    "referenced_image_paths": [
+      "docs/windbell/source/eve_model.png",
+      "docs/windbell/source/hilda_action.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Create a transparent pixel art sprite sheet for retro JRPG side battle. Reference 2 is for GRID and pixel style only. 2:1 landscape. EXACT 4 columns x 2 rows, 8 separate full-body chibi characters with detailed pixel blocking, 2.7-head height, dark plum outlines. Carry an ashwood recurve hunting bow and quiver. No shield, no animal companion here. All face LEFT. First row: 1 upright idle armed, 2 prepare weapon, 3 aim fully drawn bow left with nocked arrow, 4 release icy blue arrow toward LEFT. Second row: 1 crouched defensive guard, 2 knocked back hurt with eyes closed, 3 call her dog using a little brass whistle on red cord at her mouth, 4 cheerful victory. No ground shadows, keep weapon, boots and effects entirely inside each square, large transparent gaps horizontally and vertically. The only character is the adult huntress with tall gray wolf ears, pale turquoise eyes, long silver hair with ONE side braid tied red, forest green winter coat, huge ivory fur collar, red whistle cord and leather bracers from the FIRST reference. Match her face, hairstyle, accessories and clothes exactly in every cell, no other people, animals, labels, text or border."
+  }
+}

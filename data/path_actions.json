@@ -36,7 +36,7 @@
       "fallback_lines": [
         {
           "speaker": "诺亚",
-          "portrait": "narrator",
+          "portrait": "noah",
           "mood": "neutral",
           "text": "此处未检测到可供考据的旧帝国铭文。"
         }
@@ -50,7 +50,7 @@
       "fallback_lines": [
         {
           "speaker": "菲娜",
-          "portrait": "narrator",
+          "portrait": "fina",
           "mood": "neutral",
           "text": "这里没有能换金币的宝贝，跳过！"
         }
@@ -64,7 +64,7 @@
       "fallback_lines": [
         {
           "speaker": "阿木",
-          "portrait": "narrator",
+          "portrait": "amu",
           "mood": "neutral",
           "text": "它又不是活物，我可懒得浪费草药香。"
         }
@@ -78,7 +78,7 @@
       "fallback_lines": [
         {
           "speaker": "卡西姆",
-          "portrait": "narrator",
+          "portrait": "kasim",
           "mood": "neutral",
           "text": "哈哈，这儿可不适合拔刀切磋。"
         }

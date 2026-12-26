@@ -71,6 +71,150 @@
       "portrait": "res://assets/sprites/portraits/finn.png",
       "default_facing": "down",
       "interactable_id": "npc_finn"
+    },
+    "npc_brann": {
+      "id": "npc_brann",
+      "name": "布兰",
+      "title": "铁匠",
+      "sprite_frames": "res://assets/sprites/windbell/field/brann.tres",
+      "portrait": "res://assets/sprites/portraits/brann.png",
+      "default_facing": "down",
+      "interactable_id": "npc_brann"
+    },
+    "npc_nella": {
+      "id": "npc_nella",
+      "name": "奈拉",
+      "title": "店主",
+      "sprite_frames": "res://assets/sprites/windbell/field/nella.tres",
+      "portrait": "res://assets/sprites/portraits/nella.png",
+      "default_facing": "down",
+      "interactable_id": "npc_nella"
+    },
+    "npc_orio": {
+      "id": "npc_orio",
+      "name": "奥里",
+      "title": "药师",
+      "sprite_frames": "res://assets/sprites/windbell/field/orio.tres",
+      "portrait": "res://assets/sprites/portraits/orio.png",
+      "default_facing": "down",
+      "interactable_id": "npc_orio"
+    },
+    "npc_bess": {
+      "id": "npc_bess",
+      "name": "贝丝",
+      "title": "面包师",
+      "sprite_frames": "res://assets/sprites/windbell/field/bess.tres",
+      "portrait": "res://assets/sprites/portraits/bess.png",
+      "default_facing": "down",
+      "interactable_id": "npc_bess"
+    },
+    "npc_iris": {
+      "id": "npc_iris",
+      "name": "伊里丝",
+      "title": "裁缝",
+      "sprite_frames": "res://assets/sprites/windbell/field/iris.tres",
+      "portrait": "res://assets/sprites/portraits/iris.png",
+      "default_facing": "down",
+      "interactable_id": "npc_iris"
+    },
+    "npc_soren": {
+      "id": "npc_soren",
+      "name": "索伦",
+      "title": "绘图匠",
+      "sprite_frames": "res://assets/sprites/windbell/field/soren.tres",
+      "portrait": "res://assets/sprites/portraits/soren.png",
+      "default_facing": "down",
+      "interactable_id": "npc_soren"
+    },
+    "npc_maud": {
+      "id": "npc_maud",
+      "name": "莫德",
+      "title": "掌柜",
+      "sprite_frames": "res://assets/sprites/windbell/field/maud.tres",
+      "portrait": "res://assets/sprites/portraits/maud.png",
+      "default_facing": "down",
+      "interactable_id": "npc_maud"
+    },
+    "npc_wade": {
+      "id": "npc_wade",
+      "name": "韦德",
+      "title": "渔夫",
+      "sprite_frames": "res://assets/sprites/windbell/field/wade.tres",
+      "portrait": "res://assets/sprites/portraits/wade.png",
+      "default_facing": "down",
+      "interactable_id": "npc_wade"
+    },
+    "npc_piper": {
+      "id": "npc_piper",
+      "name": "派珀",
+      "title": "信使",
+      "sprite_frames": "res://assets/sprites/windbell/field/piper.tres",
+      "portrait": "res://assets/sprites/portraits/piper.png",
+      "default_facing": "down",
+      "interactable_id": "npc_piper"
+    },
+    "npc_bert": {
+      "id": "npc_bert",
+      "name": "伯特",
+      "title": "农夫",
+      "sprite_frames": "res://assets/sprites/windbell/field/bert.tres",
+      "portrait": "res://assets/sprites/portraits/bert.png",
+      "default_facing": "down",
+      "interactable_id": "npc_bert"
+    },
+    "npc_kip": {
+      "id": "npc_kip",
+      "name": "吉普",
+      "title": "学徒",
+      "sprite_frames": "res://assets/sprites/windbell/field/kip.tres",
+      "portrait": "res://assets/sprites/portraits/kip.png",
+      "default_facing": "down",
+      "interactable_id": "npc_kip"
+    },
+    "npc_dolly": {
+      "id": "npc_dolly",
+      "name": "朵莉",
+      "title": "小顾客",
+      "sprite_frames": "res://assets/sprites/windbell/field/dolly.tres",
+      "portrait": "res://assets/sprites/portraits/dolly.png",
+      "default_facing": "down",
+      "interactable_id": "npc_dolly"
+    },
+    "npc_rowan": {
+      "id": "npc_rowan",
+      "name": "萝文",
+      "title": "果农",
+      "sprite_frames": "res://assets/sprites/windbell/field/rowan.tres",
+      "portrait": "res://assets/sprites/portraits/rowan.png",
+      "default_facing": "down",
+      "interactable_id": "npc_rowan"
+    },
+    "npc_violet": {
+      "id": "npc_violet",
+      "name": "紫罗",
+      "title": "花婆婆",
+      "sprite_frames": "res://assets/sprites/windbell/field/violet.tres",
+      "portrait": "res://assets/sprites/portraits/violet.png",
+      "default_facing": "down",
+      "interactable_id": "npc_violet"
+    },
+    "npc_tarek": {
+      "id": "npc_tarek",
+      "name": "塔里克",
+      "title": "烤串师傅",
+      "sprite_frames": "res://assets/sprites/windbell/field/tarek.tres",
+      "portrait": "res://assets/sprites/portraits/tarek.png",
+      "default_facing": "down",
+      "interactable_id": "npc_tarek"
+    },
+    "npc_lew": {
+      "id": "npc_lew",
+      "name": "卢",
+      "title": "旅客",
+      "sprite_frames": "res://assets/sprites/windbell/field/lew.tres",
+      "portrait": "res://assets/sprites/portraits/lew.png",
+      "default_facing": "down",
+      "interactable_id": "npc_lew"
     }
   }
 }

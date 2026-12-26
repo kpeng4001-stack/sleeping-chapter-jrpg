@@ -1,0 +1,123 @@
+class_name ShopMenu
+extends Control
+
+var keeper: String
+var goods: Array[String] = []
+var selected: int
+var action: GameConstants.ShopAction
+var _rows: Array[Button] = []
+var _pending: bool = false
+
+
+func _ready() -> void:
+	$Board/Buy.pressed.connect(_set_action.bind(GameConstants.ShopAction.BUY))
+	$Board/Sell.pressed.connect(_set_action.bind(GameConstants.ShopAction.SELL))
+	$Board/Close.pressed.connect(_cancel)
+	$Board/Trade.pressed.connect(_activate)
+	for node: Node in $Board/Rows.get_children():
+		var button: Button = node as Button
+		button.pressed.connect(_pick.bind(_rows.size()))
+		_rows.append(button)
+
+
+func open(id: String) -> void:
+	var shop: Dictionary = DataManager.get_shop(id)
+	if not GameState.can_player_move() or not GameState.shop_open(id) or DataManager.get_interactable(id).get("room") != GameState.current_room_id:
+		return
+	keeper = id
+	goods.assign(shop.goods)
+	selected = 0
+	var npc: Dictionary = DataManager.get_npc(shop.get("host", id))
+	$Board/Title.text = shop.name
+	$Board/Portrait.texture = DataManager.load_texture(npc.portrait)
+	$Board/Keeper.text = npc.name
+	$Board/Caption.text = shop.caption
+	$Board/Buy.visible = not shop.rest
+	$Board/Sell.visible = not shop.rest
+	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+	show()
+	if shop.rest:
+		for wake: int in DataManager.town.wake_times:
+			goods.append("")
+	_set_action(GameConstants.ShopAction.REST if shop.rest else GameConstants.ShopAction.BUY)
+
+
+func _set_action(mode: GameConstants.ShopAction) -> void:
+	action = mode
+	$Board/Buy.theme_type_variation = &"SelectedButton" if action == GameConstants.ShopAction.BUY else &""
+	$Board/Sell.theme_type_variation = &"SelectedButton" if action == GameConstants.ShopAction.SELL else &""
+	_pick(selected)
+
+
+func _pick(index: int) -> void:
+	selected = wrapi(index, 0, goods.size())
+	_pending = false
+	_refresh()
+
+
+func _refresh(message: String = "") -> void:
+	$Board/Gold.text = "%d G" % GameState.gold
+	var resting: bool = action == GameConstants.ShopAction.REST
+	var verb: String = "免费休整" if resting else ("买入" if action == GameConstants.ShopAction.BUY else "卖出")
+	for i: int in range(_rows.size()):
+		var button: Button = _rows[i]
+		button.visible = i < goods.size()
+		if not button.visible:
+			continue
+		var id: String = goods[i]
+		var quote: Dictionary = GameState.shop_quote(keeper, id, action)
+		button.theme_type_variation = &"SelectedButton" if i == selected else &""
+		button.text = GameState.wake_label(i) if resting else "%s　　×%d　　%d G" % [DataManager.get_item(id).name, GameState.get_item_count(id), quote.price]
+	var item: Dictionary = DataManager.get_item(goods[selected])
+	var current: Dictionary = GameState.shop_quote(keeper, goods[selected], action)
+	$Board/Detail.text = "全体同行伙伴恢复全部 HP 与 SP。\n休整后自动保存进度。" if resting else item.description
+	$Board/Message.text = message if not message.is_empty() else current.reason
+	$Board/Trade.disabled = not String(current.reason).is_empty()
+	$Board/Trade.text = ("确认" if _pending else "") + verb + ("　[Z]" if resting else "　%d G　[Z]" % current.price)
+	$Board/Close.text = "取消 [X]" if _pending else "离开 [X]"
+	$Board/Help.text = "↑ ↓ 选择起床时间　　 Z 确认　　 X 取消或离开" if resting else "↑ ↓ 选货　　 ← → 买卖　　 × 为持有数　　 Z 确认　　 X 返回"
+
+
+func _activate() -> void:
+	if not visible or $Board/Trade.disabled:
+		return
+	var id: String = goods[selected]
+	var name_text: String = DataManager.get_item(id).get("name", "")
+	if not _pending:
+		_pending = true
+		_refresh("休息到%s？" % GameState.wake_label(selected) if id.is_empty() else "确定%s一件「%s」？" % ["买入" if action == GameConstants.ShopAction.BUY else "卖出", name_text])
+		return
+	_pending = false
+	if not GameState.trade(keeper, id, action, selected):
+		_refresh()
+		return
+	if id.is_empty():
+		_cancel()
+		EventBus.toast_requested.emit("全队已恢复，当前时间 " + TownSchedule.clock(GameState.day_minute()), GameConstants.TOAST_INFO)
+		return
+	$Board/Portrait.texture = DataManager.load_texture(GameConstants.EXPRESSION_PATH % [String(DataManager.get_shop(keeper).get("host", keeper)).trim_prefix("npc_"), GameConstants.MOOD_HAPPY])
+	_refresh("已%s「%s」，现有 %d 件。" % ["买入" if action == GameConstants.ShopAction.BUY else "卖出", name_text, GameState.get_item_count(id)])
+
+
+func _cancel() -> void:
+	if _pending:
+		_pick(selected)
+		return
+	hide()
+	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
+
+
+func handle_input(event: InputEvent) -> void:
+	if event.is_action_pressed(GameConstants.ACTION_CANCEL):
+		_cancel()
+	elif event.is_action_pressed(GameConstants.ACTION_INTERACT):
+		_activate()
+	elif event.is_action_pressed(GameConstants.ACTION_MOVE_UP):
+		_pick(selected - 1)
+	elif event.is_action_pressed(GameConstants.ACTION_MOVE_DOWN):
+		_pick(selected + 1)
+	elif action != GameConstants.ShopAction.REST:
+		if event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT):
+			_set_action(GameConstants.ShopAction.BUY)
+		elif event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT):
+			_set_action(GameConstants.ShopAction.SELL)

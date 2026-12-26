@@ -53,7 +53,7 @@ func _render_cards() -> void:
 		var entry: Dictionary = _entries[i]
 		var auto: bool = i == GameConstants.AUTO_SLOT
 		(card.get_node("Slot") as Label).text = "自动存档" if auto else "存档 %02d" % i
-		(card.get_node("Kind") as Label).text = "切图 / 战后" if auto else "手动存档"
+		(card.get_node("Kind") as Label).text = "切图 / 战后 / 剧情" if auto else "手动存档"
 		var faces: HBoxContainer = card.get_node("Faces") as HBoxContainer
 		for child: Node in faces.get_children():
 			faces.remove_child(child)
@@ -66,7 +66,7 @@ func _render_cards() -> void:
 		match entry.status:
 			GameConstants.SlotStatus.EMPTY:
 				room.text = "尚无记录"
-				stats.text = "切换地图或战斗结算后自动保存" if auto else "可在这里记录旅程"
+				stats.text = "切图、战后或关键剧情结束后自动保存" if auto else "可在这里记录旅程"
 			GameConstants.SlotStatus.DAMAGED:
 				room.text = "存档损坏"
 				stats.text = "未找到可读取的备份"

@@ -1,0 +1,691 @@
+{
+  "town_life": {
+    "start_minute": 600,
+    "minutes_per_second": 2,
+    "wake_times": [
+      600,
+      1080,
+      1320
+    ],
+    "sky": [
+      {
+        "at": 0,
+        "label": "深夜",
+        "tint": "727eaa"
+      },
+      {
+        "at": 300,
+        "label": "黎明",
+        "tint": "878da9"
+      },
+      {
+        "at": 390,
+        "label": "清晨",
+        "tint": "ffdbac"
+      },
+      {
+        "at": 540,
+        "label": "上午",
+        "tint": "ffffff"
+      },
+      {
+        "at": 720,
+        "label": "午间",
+        "tint": "fff9e9"
+      },
+      {
+        "at": 840,
+        "label": "午后",
+        "tint": "fff6dd"
+      },
+      {
+        "at": 1020,
+        "label": "黄昏",
+        "tint": "ffc18c"
+      },
+      {
+        "at": 1140,
+        "label": "入夜",
+        "tint": "a08bad"
+      },
+      {
+        "at": 1260,
+        "label": "夜晚",
+        "tint": "7984b1"
+      }
+    ],
+    "indoors": [
+      "room_raine_house",
+      "room_red_anvil",
+      "room_field_goods",
+      "room_mint_leaf",
+      "room_golden_loaf",
+      "room_blue_stitch",
+      "room_north_star",
+      "room_windbell_inn",
+      "room_raine_living",
+      "room_inn_upstairs"
+    ],
+    "residents": {
+      "npc_brann": {
+        "speed": 32,
+        "periods": [
+          {
+            "start": 420,
+            "end": 960,
+            "room": "room_red_anvil",
+            "task": "锻打腕扣",
+            "stops": [
+              [216, 222, 5, "down"],
+              [201, 220, 3, "left"]
+            ]
+          },
+          {
+            "start": 960,
+            "end": 1140,
+            "room": "room_red_anvil",
+            "task": "淬火收锤",
+            "stops": [
+              [216, 222, 5, "down"],
+              [214, 277, 4, "left"],
+              [144, 280, 3, "left"],
+              [215, 279, 1, "up"]
+            ]
+          }
+        ]
+      },
+      "npc_nella": {
+        "speed": 28,
+        "periods": [
+          {
+            "start": 450,
+            "end": 960,
+            "room": "room_field_goods",
+            "task": "过秤装袋",
+            "stops": [
+              [234, 198, 5, "down"],
+              [220, 198, 3, "down"]
+            ]
+          },
+          {
+            "start": 960,
+            "end": 1230,
+            "room": "room_field_goods",
+            "task": "清点存货",
+            "stops": [
+              [234, 198, 5, "down"],
+              [156, 182, 4, "left"]
+            ]
+          }
+        ]
+      },
+      "npc_orio": {
+        "speed": 30,
+        "periods": [
+          {
+            "start": 480,
+            "end": 960,
+            "room": "room_mint_leaf",
+            "task": "熬制药汤",
+            "stops": [
+              [178, 240, 5, "down"],
+              [196, 231, 4, "right"]
+            ]
+          },
+          {
+            "start": 960,
+            "end": 1260,
+            "room": "room_mint_leaf",
+            "task": "整理药瓶",
+            "stops": [
+              [178, 240, 5, "down"],
+              [143, 196, 4, "up"]
+            ]
+          }
+        ]
+      },
+      "npc_bess": {
+        "speed": 30,
+        "periods": [
+          {
+            "start": 330,
+            "end": 960,
+            "room": "room_golden_loaf",
+            "task": "揉面醒发",
+            "stops": [
+              [346, 197, 5, "down"],
+              [335, 186, 3, "left"]
+            ]
+          },
+          {
+            "start": 960,
+            "end": 1050,
+            "room": "room_golden_loaf",
+            "task": "清理烤炉",
+            "stops": [
+              [346, 197, 5, "down"],
+              [429, 197, 4, "up"]
+            ]
+          }
+        ]
+      },
+      "npc_iris": {
+        "speed": 26,
+        "periods": [
+          {
+            "start": 510,
+            "end": 960,
+            "room": "room_blue_stitch",
+            "task": "裁衣量布",
+            "stops": [
+              [338, 208, 5, "down"],
+              [325, 197, 3, "left"]
+            ]
+          },
+          {
+            "start": 960,
+            "end": 1140,
+            "room": "room_blue_stitch",
+            "task": "收线织布",
+            "stops": [
+              [338, 208, 5, "down"],
+              [407, 201, 5, "right"]
+            ]
+          }
+        ]
+      },
+      "npc_soren": {
+        "speed": 26,
+        "periods": [
+          {
+            "start": 540,
+            "end": 960,
+            "room": "room_north_star",
+            "task": "校对地形",
+            "stops": [
+              [245, 185, 5, "down"],
+              [230, 185, 4, "down"]
+            ]
+          },
+          {
+            "start": 960,
+            "end": 1320,
+            "room": "room_north_star",
+            "task": "观测星位",
+            "stops": [
+              [245, 185, 5, "down"],
+              [320, 166, 3, "up"],
+              [330, 245, 1, "right"],
+              [416, 269, 1, "down"],
+              [442, 319, 5, "right"],
+              [416, 269, 1, "left"],
+              [330, 245, 1, "up"],
+              [320, 166, 1, "left"]
+            ]
+          }
+        ]
+      },
+      "npc_maud": {
+        "speed": 29,
+        "periods": [
+          {
+            "start": 0,
+            "end": 360,
+            "room": "room_windbell_inn",
+            "task": "值夜记账",
+            "stops": [
+              [324, 201, 6, "down"],
+              [258, 191, 5, "left"]
+            ]
+          },
+          {
+            "start": 360,
+            "end": 1020,
+            "room": "room_windbell_inn",
+            "task": "接待旅客",
+            "stops": [
+              [324, 201, 5, "down"],
+              [340, 201, 3, "down"]
+            ]
+          },
+          {
+            "start": 1020,
+            "end": 1440,
+            "room": "room_windbell_inn",
+            "task": "准备晚餐",
+            "stops": [
+              [324, 201, 5, "down"],
+              [245, 200, 4, "left"]
+            ]
+          }
+        ]
+      },
+      "npc_wade": {
+        "speed": 22,
+        "periods": [
+          {
+            "start": 300,
+            "end": 660,
+            "room": "room_wheat_town",
+            "task": "分拣河鲜",
+            "stops": [
+              [832, 1120, 5, "down"],
+              [819, 1120, 2, "left"]
+            ],
+            "area": "蓝篷鲜鱼摊"
+          },
+          {
+            "start": 660,
+            "end": 840,
+            "room": "room_wheat_town",
+            "task": "晾晒鱼干",
+            "stops": [
+              [832, 1120, 5, "down"],
+              [847, 1120, 2, "right"]
+            ],
+            "area": "蓝篷鲜鱼摊"
+          }
+        ]
+      },
+      "npc_rowan": {
+        "speed": 22,
+        "periods": [
+          {
+            "start": 390,
+            "end": 720,
+            "room": "room_wheat_town",
+            "task": "摆放果蔬",
+            "stops": [
+              [544, 1120, 5, "down"],
+              [530, 1120, 2, "left"]
+            ],
+            "area": "青篷果蔬摊"
+          },
+          {
+            "start": 720,
+            "end": 1080,
+            "room": "room_wheat_town",
+            "task": "分装苹果",
+            "stops": [
+              [544, 1120, 5, "down"],
+              [557, 1120, 2, "right"]
+            ],
+            "area": "青篷果蔬摊"
+          }
+        ]
+      },
+      "npc_violet": {
+        "speed": 22,
+        "periods": [
+          {
+            "start": 480,
+            "end": 840,
+            "room": "room_wheat_town",
+            "task": "修剪花枝",
+            "stops": [
+              [544, 1344, 5, "down"],
+              [532, 1344, 2, "left"]
+            ],
+            "area": "紫罗鲜花摊"
+          },
+          {
+            "start": 840,
+            "end": 1140,
+            "room": "room_wheat_town",
+            "task": "扎花收露",
+            "stops": [
+              [544, 1344, 5, "down"],
+              [558, 1344, 2, "right"]
+            ],
+            "area": "紫罗鲜花摊"
+          }
+        ]
+      },
+      "npc_tarek": {
+        "speed": 22,
+        "periods": [
+          {
+            "start": 600,
+            "end": 1020,
+            "room": "room_wheat_town",
+            "task": "生火穿串",
+            "stops": [
+              [832, 1344, 5, "down"],
+              [817, 1344, 2, "left"]
+            ],
+            "area": "红篷炭烤摊"
+          },
+          {
+            "start": 1020,
+            "end": 1380,
+            "room": "room_wheat_town",
+            "task": "夜市炭烤",
+            "stops": [
+              [832, 1344, 5, "down"],
+              [845, 1344, 2, "right"]
+            ],
+            "area": "红篷炭烤摊"
+          }
+        ]
+      },
+      "npc_uncle_ba": {
+        "speed": 24,
+        "periods": [
+          {
+            "start": 330,
+            "end": 720,
+            "room": "room_wheat_town",
+            "task": "翻晒萝卜",
+            "stops": [
+              [1088, 336, 5, "down"],
+              [1145, 333, 4, "up"]
+            ],
+            "area": "腌菜棚前"
+          },
+          {
+            "start": 720,
+            "end": 1200,
+            "room": "room_wheat_town",
+            "task": "巡看腌菜缸",
+            "stops": [
+              [1088, 336, 4, "down"],
+              [1170, 335, 5, "up"]
+            ],
+            "area": "腌菜棚前"
+          }
+        ]
+      },
+      "npc_roland": {
+        "speed": 46,
+        "periods": [
+          {
+            "start": 0,
+            "end": 360,
+            "room": "room_wheat_town",
+            "task": "守夜换岗",
+            "stops": [
+              [1148, 744, 3, "down"],
+              [1186, 675, 4, "right"],
+              [1280, 672, 4, "right"],
+              [1186, 675, 1, "left"]
+            ],
+            "area": "东门岗哨"
+          },
+          {
+            "start": 360,
+            "end": 1080,
+            "room": "room_wheat_town",
+            "task": "东门巡逻",
+            "stops": [
+              [1148, 744, 3, "down"],
+              [1148, 588, 2, "up"],
+              [1301, 588, 3, "right"],
+              [1148, 588, 1, "left"]
+            ],
+            "area": "驿道东门"
+          },
+          {
+            "start": 1080,
+            "end": 1440,
+            "room": "room_wheat_town",
+            "task": "巡查麦田",
+            "stops": [
+              [1148, 744, 3, "down"],
+              [1036, 744, 4, "down"],
+              [1036, 654, 2, "up"]
+            ],
+            "area": "东侧麦田"
+          }
+        ]
+      },
+      "npc_postman_joe": {
+        "speed": 49,
+        "periods": [
+          {
+            "start": 360,
+            "end": 720,
+            "room": "room_wheat_town",
+            "task": "投递早信",
+            "stops": [
+              [652, 294, 3, "down"],
+              [424, 294, 4, "left"],
+              [550, 306, 1, "right"]
+            ],
+            "area": "信箱与公告栏"
+          },
+          {
+            "start": 720,
+            "end": 1110,
+            "room": "room_wheat_town",
+            "task": "收取回信",
+            "stops": [
+              [652, 294, 4, "down"],
+              [732, 305, 3, "up"],
+              [878, 306, 3, "right"]
+            ],
+            "area": "广场北街"
+          }
+        ]
+      },
+      "npc_mayor_barton": {
+        "speed": 25,
+        "periods": [
+          {
+            "start": 420,
+            "end": 780,
+            "room": "room_wheat_town",
+            "task": "巡视石井",
+            "stops": [
+              [736, 636, 6, "down"],
+              [638, 597, 4, "left"],
+              [736, 597, 2, "right"]
+            ],
+            "area": "石井旁"
+          },
+          {
+            "start": 780,
+            "end": 1230,
+            "room": "room_wheat_town",
+            "task": "听取民意",
+            "stops": [
+              [736, 636, 4, "down"],
+              [793, 652, 5, "right"],
+              [755, 677, 2, "down"]
+            ],
+            "area": "广场长椅"
+          }
+        ]
+      },
+      "npc_piper": {
+        "speed": 55,
+        "periods": [
+          {
+            "start": 360,
+            "end": 720,
+            "room": "room_wheat_town",
+            "task": "沿桥送信",
+            "stops": [
+              [496, 764, 2, "left"],
+              [380, 764, 3, "left"],
+              [496, 764, 1, "right"],
+              [614, 754, 3, "up"]
+            ],
+            "area": "石桥东岸"
+          },
+          {
+            "start": 720,
+            "end": 1110,
+            "room": "room_wheat_town",
+            "task": "跑南街急件",
+            "stops": [
+              [496, 764, 2, "right"],
+              [700, 761, 1, "down"],
+              [700, 938, 3, "left"],
+              [700, 761, 1, "left"]
+            ],
+            "area": "石井南路"
+          },
+          {
+            "start": 1110,
+            "end": 1290,
+            "room": "room_windbell_inn",
+            "task": "歇脚写回执",
+            "stops": [
+              [409, 365, 6, "up"],
+              [373, 355, 3, "left"]
+            ],
+            "remark": "今天最后一封信送到啦。借这张桌子写完回执，我就收工。"
+          }
+        ]
+      },
+      "npc_kip": {
+        "speed": 44,
+        "periods": [
+          {
+            "start": 480,
+            "end": 720,
+            "room": "room_wheat_town",
+            "task": "到集市跑腿",
+            "stops": [
+              [761, 1386, 3, "up"],
+              [647, 1288, 4, "left"],
+              [690, 1280, 2, "right"]
+            ],
+            "area": "果蔬摊旁"
+          },
+          {
+            "start": 720,
+            "end": 1050,
+            "room": "room_wheat_town",
+            "task": "给铁匠送货",
+            "stops": [
+              [761, 1386, 2, "left"],
+              [708, 1386, 1, "down"],
+              [708, 1517, 3, "down"],
+              [708, 1386, 1, "up"]
+            ],
+            "area": "手艺街北口"
+          },
+          {
+            "start": 1050,
+            "end": 1140,
+            "room": "room_red_anvil",
+            "task": "跟师傅学淬火",
+            "stops": [
+              [247, 271, 5, "left"],
+              [260, 294, 2, "up"]
+            ],
+            "remark": "师傅说，先看铁的颜色，再听水里的声音。我两样都在学。"
+          }
+        ]
+      },
+      "npc_bert": {
+        "speed": 32,
+        "periods": [
+          {
+            "start": 360,
+            "end": 525,
+            "room": "room_wheat_town",
+            "task": "巡视麦田",
+            "stops": [
+              [1090, 786, 3, "down"],
+              [1246, 786, 4, "right"]
+            ],
+            "remark": "露水没干，沿着田埂走，别把靴子弄湿了。",
+            "area": "东侧麦田"
+          },
+          {
+            "start": 525,
+            "end": 750,
+            "room": "room_field_goods",
+            "task": "选购农具",
+            "stops": [
+              [140, 306, 4, "up"],
+              [190, 278, 4, "right"],
+              [110, 267, 3, "up"]
+            ]
+          },
+          {
+            "start": 750,
+            "end": 1080,
+            "room": "room_wheat_town",
+            "task": "看护麦田",
+            "stops": [
+              [1090, 786, 4, "down"],
+              [1246, 786, 3, "right"]
+            ],
+            "remark": "西边这排麦子熟得早，明天先从这头收。",
+            "area": "东侧麦田"
+          }
+        ]
+      },
+      "npc_dolly": {
+        "speed": 37,
+        "periods": [
+          {
+            "start": 510,
+            "end": 705,
+            "room": "room_golden_loaf",
+            "task": "挑选面包",
+            "stops": [
+              [376, 309, 3, "right"],
+              [407, 336, 3, "up"],
+              [355, 342, 2, "left"]
+            ]
+          },
+          {
+            "start": 705,
+            "end": 990,
+            "room": "room_wheat_town",
+            "task": "逛花摊",
+            "stops": [
+              [552, 1406, 4, "up"],
+              [640, 1398, 2, "right"]
+            ],
+            "remark": "花婆婆把掉下来的花瓣送我了。夹进书里，连作业都香了。",
+            "area": "鲜花摊旁"
+          }
+        ]
+      },
+      "npc_lew": {
+        "speed": 35,
+        "periods": [
+          {
+            "start": 390,
+            "end": 720,
+            "room": "room_windbell_inn",
+            "task": "吃早饭",
+            "stops": [
+              [205, 314, 5, "left"],
+              [215, 366, 3, "up"]
+            ]
+          },
+          {
+            "start": 720,
+            "end": 1050,
+            "room": "room_north_star",
+            "task": "打听路线",
+            "stops": [
+              [343, 288, 4, "right"],
+              [315, 332, 2, "up"]
+            ],
+            "remark": "我本来要往西走。幸好看了一眼地图，差点顺着河绕回家。"
+          },
+          {
+            "start": 1050,
+            "end": 1350,
+            "room": "room_windbell_inn",
+            "task": "回驿站用餐",
+            "stops": [
+              [205, 314, 4, "left"],
+              [210, 371, 3, "up"]
+            ],
+            "remark": "赶在天黑前回来了。再来一碗热汤，今天的路就走完了。"
+          }
+        ]
+      }
+    },
+    "indoor_tint": 0.32,
+    "night_light_gain": 1.85
+  }
+}

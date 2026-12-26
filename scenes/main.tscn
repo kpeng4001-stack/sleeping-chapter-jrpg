@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/world/world_map.tscn" id="2_world"]
@@ -12,6 +12,10 @@
 [ext_resource type="PackedScene" path="res://scenes/battle/battle_scene.tscn" id="9_battle"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/save_menu.tscn" id="10_save"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/shop_menu.tscn" id="11_shop"]
+
+[ext_resource type="Script" path="res://scripts/ui/town_guide.gd" id="12_map"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
@@ -65,6 +69,19 @@ layout_mode = 1
 layout_mode = 1
 
 [node name="BattleUI" parent="UILayer/UIRoot" instance=ExtResource("9_battle")]
+layout_mode = 1
+
+[node name="TownGuide" type="Control" parent="UILayer/UIRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("12_map")
+
+[node name="ShopMenu" parent="UILayer/UIRoot" instance=ExtResource("11_shop")]
 layout_mode = 1
 
 [node name="SaveMenu" parent="UILayer/UIRoot" instance=ExtResource("10_save")]

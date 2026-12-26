@@ -51,10 +51,14 @@ func is_dialogue_active() -> bool:
 
 func start_dialogue(payload: Dictionary) -> void:
 	var incoming_lines: Array = payload.get("lines", [])
-	if incoming_lines.is_empty():
+	var selected: Array = []
+	for line: Dictionary in incoming_lines:
+		if GameState.evaluate_condition(line.get("condition", {}), payload.get("meta", {}).get("interactable_id", "")):
+			selected.append(line)
+	if selected.is_empty():
 		return
 
-	_lines = incoming_lines.duplicate(true)
+	_lines = selected.duplicate(true)
 	_line_index = 0
 	_choices = (payload.get("choices", []) as Array).duplicate(true)
 	_pending_actions = (payload.get("actions", []) as Array).duplicate(true)
@@ -85,7 +89,7 @@ func _update_stage_badge() -> void:
 	elif meta_type == GameConstants.META_TYPE_SKIT:
 		stage_badge.text = "✦ 营火小剧场 · 《%s》" % String(_meta.get("title", ""))
 	else:
-		stage_badge.text = "✦ 剧情事件"
+		stage_badge.text = "✦ " + String(_meta.get("title", "剧情事件"))
 
 
 func _show_current_line() -> void:

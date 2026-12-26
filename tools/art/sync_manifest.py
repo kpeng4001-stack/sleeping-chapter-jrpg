@@ -3,7 +3,11 @@
 
 import json
 import pathlib
-from PIL import Image
+
+if __package__:
+    from .image_size import image_size
+else:
+    from image_size import image_size
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 ASSETS_DIR = ROOT / "assets"
@@ -52,7 +56,9 @@ def sync_manifest() -> dict:
             existing_by_path[str(v.get("path", ""))] = (k, v)
 
     assets: dict[str, dict] = {}
-    for p in sorted(list(ASSETS_DIR.rglob("*.png")) + list(ASSETS_DIR.rglob("*.wav")) + list(ASSETS_DIR.rglob("*.ogg"))):
+    for p in sorted(ASSETS_DIR.rglob("*")):
+        if not p.is_file() or p.suffix.lower() not in (".png", ".svg", ".wav", ".ogg"):
+            continue
         rel = str(p.relative_to(ROOT)).replace("\\", "/")
         cat = _infer_category(rel)
         key = f"{cat}_{p.stem}"
@@ -68,9 +74,13 @@ def sync_manifest() -> dict:
                 "tier": "procedural",
                 "protected": False,
             }
-        if p.suffix.lower() == ".png":
-            with Image.open(p) as im:
-                entry["expected_size"] = [im.size[0], im.size[1]]
+        if p.suffix.lower() in (".png", ".svg"):
+            size = image_size(p)
+            if size is None:
+                raise ValueError(f"Invalid image dimensions: {rel}")
+            entry["expected_size"] = list(size)
+        if key in assets:
+            raise ValueError(f"Asset key collision for {key}: {assets[key]['path']} and {rel}")
         assets[key] = entry
 
     doc = {

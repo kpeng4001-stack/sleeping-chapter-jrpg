@@ -24,12 +24,73 @@ const LIGHT_RADIAL_TEX_PATH: String = "res://assets/sprites/effects/light_radial
 @onready var player: Player = $MapRoot/Entities/Player
 @onready var follower: Follower = $MapRoot/Entities/Follower
 
+var _street_lamps: Array[Dictionary] = []
+var _booths: Dictionary = {}
+var _town_cast: Array[Dictionary] = []
+var _patrols: Dictionary = {}
+var _room_id: String
+var _ambient: Color
+var _bridge: Dictionary = {}
+var _stage: Node2D
+var _camera_home: Vector2
 var _rotating_props: Array[Dictionary] = []
 
 
 func _ready() -> void:
+	EventBus.town_minute_changed.connect(_update_town)
+	EventBus.state_changed.connect(_update_bridge)
+	EventBus.dialogue_requested.connect(_stage_dialogue)
+	EventBus.dialogue_finished.connect(_clear_stage)
 	map_root.scale = Vector2.ONE
 	load_room(GameState.current_room_id, GameConstants.DEFAULT_SPAWN_KEY)
+
+
+func _stage_dialogue(payload: Dictionary) -> void:
+	var config: Dictionary = payload.get("staging", {})
+	if config.is_empty():
+		return
+	var offset: Vector2 = _arr_to_vec2(payload.get("stage_offset", []), Vector2.ZERO)
+	_stage = Node2D.new()
+	_stage.position = offset
+	_stage.y_sort_enabled = true
+	_stage.z_index = 1
+	_stage.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	map_root.add_child(_stage)
+	for prop: Dictionary in config.get("props", []):
+		var sprite := Sprite2D.new()
+		sprite.texture = DataManager.load_texture(prop.sprite_path)
+		sprite.position = _arr_to_vec2(prop.pos, Vector2.ZERO)
+		sprite.scale = Vector2.ONE * float(prop.get("scale", 1.0))
+		sprite.offset.y = -sprite.texture.get_height() * 0.5
+		_stage.add_child(sprite)
+	for actor: Dictionary in config.actors:
+		var source: Dictionary = DataManager.get_character(actor.id)
+		if source.is_empty():
+			source = DataManager.get_npc(actor.id)
+		var figure := AnimatedSprite2D.new()
+		figure.name = actor.id
+		figure.sprite_frames = DataManager.load_sprite_frames(source.sprite_frames)
+		figure.position = _arr_to_vec2(actor.pos, Vector2.ZERO)
+		figure.offset = player.anim_sprite.position
+		figure.play("idle_" + String(actor.facing))
+		_stage.add_child(figure)
+	player.anim_sprite.hide()
+	follower.anim_sprite.hide()
+	_camera_home = player.camera.position
+	player.camera.position = _arr_to_vec2(config.focus, player.position) + offset - player.position
+	player.camera.reset_smoothing()
+
+
+func _clear_stage(_meta: Dictionary) -> void:
+	if _stage == null:
+		return
+	_stage.hide()
+	_stage.queue_free()
+	_stage = null
+	player.anim_sprite.show()
+	follower.anim_sprite.show()
+	player.camera.position = _camera_home
+	player.camera.reset_smoothing()
 
 
 func _process(delta: float) -> void:
@@ -46,6 +107,8 @@ func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_
 		return
 
 	_clear_dynamic_nodes()
+	_room_id = room_id
+	_bridge = cfg.get("wind_puzzle", {}).get("bridge", {})
 	map_root.position = _arr_to_vec2(cfg.get("origin", [0, 0]), Vector2.ZERO)
 
 	for layer in [ground_layer, wall_layer, overhead_layer]:
@@ -82,7 +145,9 @@ func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_
 	_spawn_encounters(cfg.get("encounters", []))
 	_spawn_portals(cfg.get("portals", []))
 	_apply_atmosphere_and_lights(cfg, room_w_px, room_h_px)
+	_ambient = world_modulate.color
 	_apply_ambience(cfg)
+	_update_town(GameState.day_minute(), true)
 
 	var spawns: Dictionary = cfg.get("spawn_points", {})
 	var spawn_raw: Variant = spawns.get(spawn_key, cfg.get("player_spawn", [96, 96]))
@@ -96,10 +161,34 @@ func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_
 	EventBus.room_loaded.emit(room_id)
 
 
+func _update_bridge() -> void:
+	if _bridge.is_empty() or not GameState.has_flag(_bridge.flag):
+		return
+	var rect: Array = _bridge.rect
+	var tile: Vector2 = Vector2(wall_layer.tile_set.tile_size)
+	var origin := Vector2i(int(rect[0]), int(rect[1]))
+	var span := Vector2i(int(rect[2]), int(rect[3]))
+	for x: int in range(span.x):
+		for y: int in range(span.y):
+			wall_layer.erase_cell(origin + Vector2i(x, y))
+	var deck := Sprite2D.new()
+	deck.texture = DataManager.load_texture(_bridge.sprite_path)
+	deck.position = (Vector2(origin) + Vector2(span) * 0.5) * tile
+	deck.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	decor_back_layer.add_child(deck)
+	_bridge = {}
+
+
 func _clear_dynamic_nodes() -> void:
 	_rotating_props.clear()
+	_street_lamps.clear()
+	_booths.clear()
+	_town_cast.clear()
+	_patrols.clear()
 	for child in entities_layer.get_children():
 		if child != player and child != follower:
+			if child is Interactable:
+				entities_layer.remove_child(child)
 			child.queue_free()
 	for child in portals_layer.get_children():
 		child.queue_free()
@@ -144,6 +233,15 @@ func _apply_atmosphere_and_lights(cfg: Dictionary, room_w_px: int, room_h_px: in
 		pt.energy = float(ld.get("energy", 0.7))
 		pt.texture_scale = float(ld.get("scale", 1.2))
 		lights_layer.add_child(pt)
+		if _room_id == GameConstants.TOWN_ROOM_ID:
+			_street_lamps.append({"lamp": pt, "base": pt.energy, "keeper": ld.get("keeper", "")})
+		var pulse: float = float(ld.get("pulse", 0.0))
+		if pulse > 0.0:
+			var glow: Tween = pt.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+			glow.tween_property(pt, "energy", pt.energy * (1.0 - pulse), 0.38)
+			glow.tween_property(pt, "energy", pt.energy, 0.27)
+			glow.tween_property(pt, "energy", pt.energy * (1.0 - pulse * 0.5), 0.15)
+			glow.tween_property(pt, "energy", pt.energy, 0.35)
 
 
 func _spawn_collision_rects(rects: Array) -> void:
@@ -191,6 +289,17 @@ func _spawn_decorations(list: Array) -> void:
 		var tex: Texture2D = DataManager.load_texture(sprite_path)
 		var spr := Sprite2D.new()
 		spr.texture = tex
+		if cfg.has("keeper"):
+			var sign: Label = Label.new()
+			sign.text = "休市  " + DataManager.town.hours(cfg.keeper).left(5) + " 开"
+			sign.theme = preload("res://assets/themes/jrpg_theme.tres")
+			sign.theme_type_variation = &"ExitLabel"
+			sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			sign.position = Vector2(-65, -73)
+			sign.size = Vector2(130, 22)
+			sign.z_index = 2
+			spr.add_child(sign)
+			_booths[cfg.keeper] = {"sign": sign, "stall": spr}
 		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		var pos: Vector2 = _arr_to_vec2(cfg.get("pos", [0, 0]), Vector2.ZERO)
 		spr.position = pos
@@ -271,13 +380,69 @@ func _spawn_npcs(list: Array) -> void:
 		if typeof(raw) != TYPE_DICTIONARY:
 			continue
 		var cfg: Dictionary = raw
-		var npc_id: String = String(cfg.get("npc_id", ""))
-		var npc_data: Dictionary = DataManager.get_npc(npc_id)
-		var inst: Interactable = INTERACTABLE_SCENE.instantiate() as Interactable
-		inst.name = "Npc_" + npc_id
-		inst.position = _arr_to_vec2(cfg.get("pos", [0, 0]), Vector2.ZERO)
-		entities_layer.add_child(inst)
-		inst.setup_from_room_config(cfg, npc_data)
+		if cfg.has("absent_after") and GameState.has_flag(cfg.absent_after) and not GameState.has_flag(cfg.return_after):
+			continue
+		if DataManager.town.speed(cfg.npc_id) > 0.0:
+			_town_cast.append(cfg)
+		else:
+			_add_npc(cfg)
+	_town_cast.append_array(DataManager.town.visitors(_room_id))
+
+
+func _add_npc(cfg: Dictionary) -> Interactable:
+	var inst: Interactable = INTERACTABLE_SCENE.instantiate() as Interactable
+	inst.name = "Npc_" + String(cfg.npc_id)
+	inst.position = _arr_to_vec2(cfg.pos, Vector2.ZERO)
+	entities_layer.add_child(inst)
+	inst.setup_from_room_config(cfg, DataManager.get_npc(cfg.npc_id))
+	return inst
+
+
+func _update_town(minute: int, arriving: bool = false) -> void:
+	if not DataManager.town.applies(_room_id):
+		return
+	var tint: Color = DataManager.town.sky(minute).color
+	if _room_id != GameConstants.TOWN_ROOM_ID:
+		tint = Color.WHITE.lerp(tint, DataManager.town.indoor_tint)
+	else:
+		var gain: float = 1.0 + DataManager.town.night_light_gain * (1.0 - tint.g)
+		for entry: Dictionary in _street_lamps:
+			var lit: bool = entry.keeper.is_empty() or GameState.shop_open(entry.keeper)
+			entry.lamp.energy = entry.base * gain if lit else 0.0
+		for id: String in _booths:
+			var closed: bool = not GameState.shop_open(id)
+			_booths[id].sign.visible = closed
+			_booths[id].stall.self_modulate = Color("aaa6ae") if closed else Color.WHITE
+	world_modulate.color = _ambient * tint
+	var local_time: float = fposmod(GameState.world_minutes, GameConstants.DAY_MINUTES)
+	var reserved: Vector2 = player.position
+	if arriving:
+		reserved = Vector2.INF
+		if GameState.ui_mode == GameConstants.UIMode.SAVE_MENU and GameState.current_room_id == _room_id:
+			reserved = _arr_to_vec2(GameState.player_position, Vector2.INF)
+	for cfg: Dictionary in _town_cast:
+		var id: String = cfg.npc_id
+		var shift: Dictionary = DataManager.town.period(id, minute)
+		var patrol: TownPatrol = _patrols.get(id)
+		if shift.get("room") != _room_id:
+			if patrol != null:
+				patrol.actor.hide()
+				patrol.actor.queue_free()
+				_patrols.erase(id)
+			continue
+		if patrol == null:
+			patrol = TownPatrol.new(_add_npc(cfg))
+			_patrols[id] = patrol
+		if patrol.start != int(shift.start):
+			patrol.begin(shift, local_time, reserved)
+
+
+func _physics_process(delta: float) -> void:
+	if not GameState.can_player_move():
+		return
+	for id: String in _patrols:
+		var patrol: TownPatrol = _patrols[id]
+		patrol.advance(delta, player.position)
 
 
 func _spawn_encounters(list: Array) -> void:

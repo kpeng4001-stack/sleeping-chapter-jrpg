@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>伙伴动作图鉴 · 风信纪行</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b3740,#0b151f 80%);min-height:100vh;color:#ffefd0;font:15px/1.6 system-ui,sans-serif}
+main{width:min(932px,95%);margin:auto;padding:3vh 0}header,footer,nav,section{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font:600 clamp(24px,4vw,36px) serif;margin:0}small,header a{letter-spacing:.12em;color:#d9bb80}
+article{border:1px solid #92784e;background:#152630;padding:11px;box-shadow:0 10px 32px #06111b55}canvas{width:100%;display:block;border:1px solid #3c555c;image-rendering:pixelated}
+nav{margin-top:12px}input{flex:1;min-width:90px;accent-color:#7adcc7}
+button{background:#244645;color:#fff1d5;border:1px solid #74afa0;border-radius:4px;cursor:pointer;padding:.45em .96em;font:inherit}
+button:hover{background:#356360}output{color:#a1e5cf;min-width:7em;text-align:center}
+footer{margin:13px 0;color:#c2cec9;font-size:14px}aside{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}aside img{width:100%}
+section{margin:16px 0 12px;gap:6px}section button{flex:1;white-space:nowrap;background:#192c37;border-color:#385261;color:#cfded9}
+section button[aria-pressed=true]{color:#ffdfa1;background:#3b3833;border-color:#edbf6f}button:disabled{opacity:.6}
+@media(max-width:640px){aside{grid-template-columns:repeat(4,1fr)}section button{padding:.4em}nav{gap:6px}}
+</style>
+<main>
+<header><h1>伙伴动作图鉴</h1><small>风信纪行　 /　<a id="model">查看原画</a></small></header>
+<section aria-label="切换伙伴"></section>
+<article>
+<canvas width="900" height="310" aria-label="伙伴战斗动作与四向步态"></canvas>
+<nav><button id="play" disabled>播放动作</button><input id="seek" type="range" min="0" max="2600" value="0" aria-label="动作进度" disabled><output id="label">加载中</output><button id="walk" disabled>查看行走</button></nav>
+</article>
+<footer><span id="note"></span><small>美术试演　 /　不含战斗结算</small></footer>
+<aside aria-label="八种表情"></aside>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const roles={
+ raine:['01　莱恩','展图落笔，红记留在一个目标上。同伴命中弱点后，标记消失。'],
+ hilda:['02　希尔达','替同伴挡下一整招只积一格火。再防御一次，满火后用热餐消耗。'],
+ mia:['07　米娅','挥斧前先压低重心，出招后蹲下检修压力表。'],
+ eve:['08　伊芙','雪团已在追踪目标。伊芙先射箭，雪团随后扑击，听到短哨后返回。','xuetuan'],
+ miye:['17　弥夜','弥夜在原地发令，小白向前扑击，听到铃声后返回。','xiaobai']
+}
+const ctx=document.querySelector('canvas').getContext('2d')
+ctx.imageSmoothingEnabled=false
+const load=path=>{const img=new Image();img.src='../../../assets/sprites/'+path+'.png';return img}
+const enemy=load('enemies/enemy_wheat_slime'), atlas={},fields={}
+for(const id of [...Object.keys(roles),'xiaobai','xuetuan','party_signals','hilda_cover','raine_chart']){
+ atlas[id]=load('windbell/battle/'+id)
+ if(id in roles||['xiaobai','xuetuan'].includes(id))fields[id]=load('windbell/field/'+id)
+}
+const moods=['neutral','happy','sweat','surprise','angry','embarrassed','sad','serious']
+function tile(img,n,size,x,y,flip=false,scale=1,cols=4){
+ ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(flip?-scale:scale,scale)
+ ctx.drawImage(img,n%cols*size,Math.floor(n/cols)*size,size,size,-size/2,-size,size,size);ctx.restore()
+}
+function shadow(x,r){ctx.fillStyle='#08172499';ctx.beginPath();ctx.ellipse(x,250,r,9,0,0,Math.PI*2);ctx.fill()}
+const hero=(id,n,x,y=273)=>tile(atlas[id],n,192,x,y,false,1.31)
+const cue=(n,x,y)=>tile(atlas.party_signals,n,48,x,y)
+const clamp=x=>Math.min(1,Math.max(0,x))
+let walking=false,start=0,handle=0,actor='miye'
+function draw(ms){
+ const bg=ctx.createLinearGradient(0,0,0,310);bg.addColorStop(0,'#111b32');bg.addColorStop(.61,'#33565d');bg.addColorStop(1,'#152630')
+ ctx.fillStyle=bg;ctx.fillRect(0,0,900,310)
+ ctx.fillStyle='#ffdea3';for(let i=0;i<42;i++)ctx.fillRect(i*157%899,i*i*43%145+8,2,2)
+ for(let j=0;j<2;j++){
+  ctx.fillStyle=['#233e4a','#1b333d'][j];ctx.beginPath();ctx.moveTo(0,240)
+  for(let x=0;x<=920;x+=20)ctx.lineTo(x,148+j*39+20*Math.sin(x/65+j)+6*Math.sin(x/13))
+  ctx.lineTo(920,240);ctx.fill()
+ }
+ ctx.fillStyle='#4e6764';ctx.fillRect(0,240,900,2)
+ const pet=roles[actor][2]
+ if(walking){
+  const step=[0,1,1,2,3,4,4,5][Math.floor(ms/85)%8]
+  for(let i=0;i<4;i++){
+   const center=120+219*i
+   tile(fields[actor],i*6+step,64,center-(pet?32:0),264,false,4,6)
+   if(pet)tile(fields[pet],i*6+step,64,center+55,274,false,3,6)
+  }
+  $('label').value='四向行走';return
+ }
+ const phase=(times,names)=>{const i=times.filter(t=>ms>=t).length-1;$('label').value=names[i];return i}
+ function target(x=152){shadow(x,83);tile(enemy,0,240,x,276)}
+ if(actor==='raine'){
+  const f=phase([0,320,510,720,930,1150,1460,1600,1780,2020,2200],
+   ['待机','展图','测绘','落笔','标记','红记生效','接力','弱点命中','收线','回位','待机'])
+  target(f===7?132:152)
+  if(f>=1&&f<=4)hero('raine_chart',f-1,746);else hero(actor,0,746)
+  const t=clamp((ms-1250)/350)-clamp((ms-1770)/350)
+  hero('hilda',f===7?2:(t>0?1:0),500-190*t)
+  if(f>=4&&f<=8)cue([0,1,1,2,3][f-4],152,52)
+ }else if(actor==='hilda'){
+  const f=phase([0,220,430,570,700,860,1050,1250,1460,1650,1810,1990,2170,2370],
+   ['待机','护人预告','跨步','拦截','架盾','护人受击','留火一格','再次防御','留火两格','翻盾','煎烤','分餐','用尽留火','待机'])
+  const rush=clamp((ms-535)/315)-clamp((ms-890)/350)
+  target(146+158*rush);hero('raine',0,740)
+  const x=566-117*(clamp((ms-410)/320)-clamp((ms-1060)/270))
+  if(f>=2&&f<=5)hero('hilda_cover',f-2,x,f===3?251:273)
+  else if(f>=9&&f<=12)hero('hilda_cover',f-5,x)
+  else hero(actor,f===7?4:0,x)
+  cue(f<5?4:f<7?5:f<9?6:f===9?7:4,x,303)
+  if(f>=1&&f<=6)cue(f===1?8:f===5?10:f===6?11:9,740,303)
+ }else if(actor==='mia'){
+  const f=phase([0,380,670,860,1090,1380,1970,2300],['待机','蓄势','压斧','试压斧','收斧','检修','起身','待机'])
+  const rush=clamp((ms-350)/480)-clamp((ms-1090)/380)
+  target(f===3?133:152);hero(actor,[0,1,2,3,2,6,1,0][f],707-351*rush)
+ }else{
+  const dog=actor==='eve'
+  const f=phase([0,210,380,650,910,1060,1190,1550,1800,2070],
+   dog?['追踪中','拉弓','冰箭命中','雪团起跳','追击','落地','短哨召回','返回','归位','待机']:['待机','弥夜示意','起跑','腾跃','扑击','落地','回身','返回','归位','待机'])
+  target(f===4||(dog&&f===2)?140:152)
+  const run=clamp((ms-(dog?550:380))/(dog?360:530)),back=clamp((ms-1190)/610)
+  const x=(dog?394:605)-(dog?150:361)*run+361*back,y=263-78*4*run*(1-run)-31*4*back*(1-back)
+  shadow(x,35)
+  hero(actor,(dog?[0,2,3,0,0,0,6,6,0,0]:[0,1,2,2,2,2,6,6,7,0])[f],740)
+  tile(atlas[pet],(dog?[1,1,2,3,4,5,3,2,6,0]:[0,1,2,3,4,6,3,2,7,0])[f],96,x,y,f===6||f===7,1.22)
+ }
+}
+function pause(){cancelAnimationFrame(handle);handle=0;$('play').textContent=walking?'播放行走':'播放动作'}
+function tick(t){
+ const ms=Math.max(0,t-start)
+ $('seek').value=walking?ms%2600:Math.min(2600,ms);draw(+$('seek').value)
+ if(!walking&&ms>=2600){pause();return}
+ handle=requestAnimationFrame(tick)
+}
+function play(){
+ if(handle){pause();return}
+ if(+$('seek').value===2600)$('seek').value=0
+ start=performance.now()-Number($('seek').value);$('play').textContent='暂停';handle=requestAnimationFrame(tick)
+}
+function choose(id,ms=0){
+ actor=id;pause();$('seek').value=ms
+ $('note').textContent=roles[id][1]
+ $('model').href='../source/'+(['raine','hilda'].includes(id)?'duo':id)+'_model.png'
+ document.querySelectorAll('section button').forEach(b=>b.setAttribute('aria-pressed',b.id===id))
+ document.querySelector('aside').replaceChildren(...moods.map((m,i)=>{
+  const img=load('windbell/faces/'+id+'_'+m);img.alt=['平静','开心','心虚','惊讶','生气','尴尬','伤心','认真'][i];return img
+ }))
+ draw(ms)
+}
+$('seek').oninput=()=>{pause();draw(+$('seek').value)}
+$('play').onclick=play
+$('walk').onclick=()=>{walking=!walking;pause();$('walk').textContent=walking?'查看战斗':'查看行走';$('seek').value=0;play()}
+Promise.all([enemy,...Object.values(atlas),...Object.values(fields)].map(img=>img.decode())).then(()=>{
+ for(const [id,[name]] of Object.entries(roles)){
+  const b=document.createElement('button');b.id=id;b.textContent=name;b.onclick=()=>{choose(id);play()};document.querySelector('section').append(b)
+ }
+ for(const id of ['play','walk','seek'])$(id).disabled=false
+ const [id,t]=location.hash.slice(1).split('-')
+ walking=id==='walk'||t==='walk'
+ $('walk').textContent=walking?'查看战斗':'查看行走'
+ choose(Object.hasOwn(roles,id)?id:'miye',Math.min(2600,Number(t||id)||0))
+}).catch(()=>{$('label').value='图集加载失败'})
+</script>
+</html>
