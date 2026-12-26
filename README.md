@@ -15,7 +15,7 @@
 | 美术与制作 | [美术规范](docs/art_bible.md) · [角色制作](docs/windbell/README.md) · [伙伴进度](docs/windbell/party_art_review.md) · [技能分镜](docs/windbell/skill_art.md) · [资产清单](data/asset_manifest.json) · [第三方授权](THIRD_PARTY_LICENSES.md) |
 | 代码、数据与验证 | [架构](docs/architecture.md) · [数据契约](docs/data_schema.md) · [开发规范](docs/standards.md) |
 
-序章可操作莱恩和希尔达。[角色数据](data/characters.json)已有 6 人配置，技能设计覆盖 16 人。分册文件名使用角色英文标识，例如 [raine.md](docs/skills/raine.md) 和 [postman_joe.md](docs/skills/postman_joe.md)。第 17 位伙伴弥夜与黑猫小白已列入美术计划，技能分册和招募流程待接入。
+序章可操作莱恩和希尔达。[角色数据](data/characters.json)已有 6 人配置，技能设计覆盖 17 人。分册文件名使用角色英文标识，例如 [raine.md](docs/skills/raine.md) 和 [postman_joe.md](docs/skills/postman_joe.md)。第 17 位伙伴[弥夜](docs/skills/miye.md)指挥黑猫小白攻击，招募和战斗逻辑待接入。
 
 ## 提交前检查
 

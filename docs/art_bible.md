@@ -86,7 +86,7 @@ assets/
 
 ### 3.3 招募伙伴与制作边界
 
-美术名册共 **17 位可招募伙伴**。保留 01～16 的六位主线、两位回访和八位隐藏伙伴，新增 17 弥夜。现有 16 份技能分册的统计范围不变。见[逐人美术审查与优先级](windbell/party_art_review.md)、[原画提示词与补件清单](windbell/party_prompts.json)和[技能分镜](windbell/skill_art.md)。已接入的图集登记在 [asset_manifest.json](../data/asset_manifest.json)。没有实物的需求只在美术清单登记。
+美术名册共 **17 位可招募伙伴**。六位主线、两位回访和九位隐藏伙伴各有一份技能分册。第 17 位[弥夜](skills/miye.md)用手掌开合表现藏铃与响铃，小白的爪击是她的直接攻击。见[逐人美术审查与优先级](windbell/party_art_review.md)、[原画提示词与补件清单](windbell/party_prompts.json)和[技能分镜](windbell/skill_art.md)。已接入的图集登记在 [asset_manifest.json](../data/asset_manifest.json)。没有实物的需求只在美术清单登记。
 
 - **主线**　每人八表情，四向各六格、走跑复用。基础战斗姿势保持不动，[十二招合成帧](../assets/sprites/windbell/battle/techniques.png)按四列三排存放。专招按技能 ID 选轨。五阶甲乙更换收招剪影，脸型、衣装和武器不随阶级变动。
 - **居民转伙伴**　罗兰、芬恩、托夫、米拉与乔已有 NPC 表情和四向站姿，入队前差 26 种表情、五套走跑与战斗图。乔的美术键为 `postman_joe`。

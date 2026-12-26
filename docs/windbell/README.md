@@ -14,7 +14,7 @@
 
 ## 伙伴适配与技能
 
-[17 人审查与剩余工作](party_art_review.md) · [生产提示词与资产需求](party_prompts.json) · [96 招、64 被动及五阶分镜](skill_art.md)
+[17 人审查与剩余工作](party_art_review.md) · [生产提示词与资产需求](party_prompts.json) · [102 招、68 被动及五阶分镜](skill_art.md)
 
 ![六人各两招](../../assets/sprites/windbell/battle/techniques.png)
 
@@ -36,7 +36,7 @@
 
 [雪团行走](../../assets/sprites/windbell/field/xuetuan.png) · [雪团战斗](../../assets/sprites/windbell/battle/xuetuan.png) · [小白行走](../../assets/sprites/windbell/field/xiaobai.png) · [小白战斗](../../assets/sprites/windbell/battle/xiaobai.png)
 
-三位伙伴和两只动物的可加载资源位于 `assets/sprites/windbell/{field,battle}/`，文件名为 `mia`、`eve`、`miye`、`xuetuan`、`xiaobai`，各有同名 PNG 与 SpriteFrames。人物战斗每格 192×192，动物 96×96。地图仍用 64×64 帧，猫和犬可见高度约 22 和 28 像素。动物的跑动与回身需要位置和朝向轨迹。小白的普攻与弥夜的指令共用一次行动，伊芙首次放犬不开追击。招募、跟随与攻击判定尚未接入。试演单独展示动作，不写入游戏状态。
+三位伙伴和两只动物的可加载资源位于 `assets/sprites/windbell/{field,battle}/`，文件名为 `mia`、`eve`、`miye`、`xuetuan`、`xiaobai`，各有同名 PNG 与 SpriteFrames。人物战斗每格 192×192，动物 96×96。地图仍用 64×64 帧，猫和犬可见高度约 22 和 28 像素。动物的跑动与回身需要位置和朝向轨迹。[弥夜](../skills/miye.md)藏铃时合掌、响铃时松手。小白的普攻与弥夜的指令共用一次行动，伊芙首次放犬不开追击。招募、跟随与攻击判定尚未接入。试演单独展示动作，不写入游戏状态。
 
 ![小白扑击接触帧](guest/pounce.png)
 

@@ -1,5 +1,6 @@
 """Consistency of the production brief, skill cues and deliverable atlases."""
 import json
+import re
 import struct
 import subprocess
 import sys
@@ -44,25 +45,75 @@ class WindbellArtTest(unittest.TestCase):
             "finn", "tov", "mira", "saen", "moss", "postman_joe", "miye"])
         self.assertEqual(people[16]["搭档"], {"名称": "小白", "美术键": "xiaobai"})
         self.assertEqual(people[7]["搭档"], {"名称": "雪团", "美术键": "xuetuan"})
-        books = {ROOT / p["分册"] for p in people if p["分册"]}
-        self.assertEqual(len(books), 16)
+        books = {ROOT / p["分册"] for p in people}
+        self.assertEqual(len(books), len(people))
         self.assertEqual(books, set((ROOT / "docs/skills").glob("*.md")))
         index = (ROOT / "docs/skill_growth.md").read_text(encoding="utf8")
         moods = {"neutral", "happy", "sweat", "surprise", "angry", "embarrassed", "sad", "serious"}
         faces = ROOT / "assets/sprites/windbell/faces"
         for person in people:
             with self.subTest(character=person["角色"]):
-                if person["分册"] is None:
-                    self.assertEqual(person["编号"], "17")
-                else:
-                    book = ROOT / person["分册"]
-                    self.assertEqual(book.stem, person["美术键"])
-                    self.assertIn(f'[{person["角色"]}](skills/{book.name})', index)
-                    self.assertTrue(book.read_text(encoding="utf8").startswith("# " + person["角色"] + " · "))
+                book = ROOT / person["分册"]
+                self.assertEqual(book.stem, person["美术键"])
+                self.assertIn(f'[{person["角色"]}](skills/{book.name})', index)
+                self.assertTrue(book.read_text(encoding="utf8").startswith("# " + person["角色"] + " · "))
                 for asset in person["沿用"]:
                     self.assertTrue((ROOT / asset).is_file(), asset)
                 missing = {m for m in moods if not (faces / f'{person["美术键"]}_{m}.png').is_file()}
                 self.assertEqual(missing, set(person["缺少表情"]))
+
+    def test_skill_design_matches_roster_and_runtime_baseline(self):
+        docs = ROOT / "docs"
+        growth = (docs / "skill_growth.md").read_text(encoding="utf8")
+        party = (docs / "party_combat.md").read_text(encoding="utf8")
+        profiles = (docs / "story_bible.md").read_text(encoding="utf8")
+        heroes = read_json(ROOT / "data/characters.json")["characters"]
+        skills = read_json(ROOT / "data/skills.json")["skills"]
+        for person in read_json(ART / "party_prompts.json")["成员"]:
+            key = person["美术键"]
+            book = (ROOT / person["分册"]).read_text(encoding="utf8")
+            with self.subTest(hero=key):
+                index = next(line for line in growth.splitlines() if f'(skills/{key}.md)' in line)
+                trait = re.search(r"特性「([^」]+)」", book)[1]
+                self.assertIn(f"特性「{trait}」", party)
+                self.assertIn(f"| {trait} |", index)
+                passives = re.findall(r"^\| \*\*(.+?)\*\* \|", book, re.M)
+                self.assertIn("、".join(passives), index)
+                entries = re.findall(r"^### (.+?) · (.+?)\n\n[^\n]+\n[^\n]+\n\| 一 \| (\d+) SP。(.+?) \|", book, re.M)
+                self.assertEqual([kind for _, kind, _, _ in entries],
+                                 ["招牌", "招牌", "专长", "进修 Lv.4", "进修 Lv.10", "绝技"])
+                for name, kind, sp, effect in entries:
+                    source = growth if kind.startswith("进修") else party
+                    row = next(line for line in source.splitlines()
+                               if f"{name}（{sp}）" in line or f"{name} | {sp} |" in line)
+                    self.assertIn(effect.rstrip("。"), row)
+                if key in heroes:
+                    equipped = [skills[skill] for skill in heroes[key]["skills"]]
+                    self.assertCountEqual([(x["name"], x["sp_cost"]) for x in equipped],
+                                          [(name, int(sp)) for name, _, sp, _ in entries[:2]])
+                    effects = {name: effect for name, _, _, effect in entries[:2]}
+                    weapons = {"bow": "弓", "shield": "盾", "staff": "杖", "dagger": "短刃", "sword": "剑"}
+                    elements = {"wind": "风", "fire": "火", "ice": "冰", "lightning": "雷",
+                                "dark": "暗", "leaf": "草", "none": ""}
+                    for skill in equipped:
+                        if not skill["hits"]:
+                            continue
+                        effect = effects[skill["name"]]
+                        tags = weapons[skill["weapon_type"]] + elements[skill["element"]]
+                        self.assertIn(f'{tags} {skill["power"]:.2f}', effect)
+                        hits = re.search(r"× (\d+) 段", effect)
+                        self.assertEqual(int(hits[1]) if hits else 1, skill["hits"])
+        for key, weapon, element, profile in [
+            ("fina", "dagger", "dark", "成对鉴宝短刃｜属性：暗"),
+            ("kasim", "sword", "wind", "沙海弯刀（剑类）｜属性：风"),
+        ]:
+            hero = heroes[key]
+            self.assertEqual((hero["weapon_type"], hero["element"]), (weapon, element))
+            block = profiles.split(f'{hero["name"]}（{hero["english_name"]}）', 1)[1].split("####", 1)[0]
+            self.assertIn(profile, block)
+            strike, support = sorted((skills[x] for x in hero["skills"]), key=lambda x: -x["power"])
+            self.assertEqual((strike["weapon_type"], strike["element"]), (weapon, element))
+            self.assertEqual(support["element"], "none")
 
     def test_technique_atlas_and_tracks(self):
         cues = read_json(TOOLS / "techniques.json")

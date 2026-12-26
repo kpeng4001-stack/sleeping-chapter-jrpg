@@ -57,22 +57,22 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    people = json.loads((DOCS / "windbell/party_prompts.json").read_text(encoding="utf8"))["成员"]
+    count = len(people)
     lines = [
         "# 伙伴技能美术分镜清单", "",
-        "由 `tools/art/windbell/skill_art.py` 读取 16 份技能分册生成。每节标题链接到原分册。这里只登记表现需求，实际制作进度见[美术审查](party_art_review.md)。", "",
+        f"由 `tools/art/windbell/skill_art.py` 读取 {count} 份技能分册生成。每节标题链接到原分册。这里只登记表现需求，实际制作进度见[美术审查](party_art_review.md)。", "",
         "每人前五招为常规招式，第六招为绝技。五阶两列为二选一的触发收尾。被动前四阶沿同一图案加外缘刻度。条件、结算与例外以[成长规则](../skill_growth.md)和分册为准。", "",
     ]
-    plan = json.loads((DOCS / "windbell/party_prompts.json").read_text(encoding="utf8"))
-    for person in plan["成员"]:
-        if person["分册"]:
-            lines.extend(book(person))
+    for person in people:
+        lines.extend(book(person))
     result = "\n".join(lines)
     if args.check:
         if result != OUTPUT.read_text(encoding="utf8"):
             raise SystemExit("Stale art cues. Run python3 -B tools/art/windbell/skill_art.py")
     else:
         OUTPUT.write_text(result, encoding="utf8")
-    print("16 traits, 96 active skills, 64 passives, 320 rank V endings")
+    print(f"{count} traits, {count * 6} active skills, {count * 4} passives, {count * 20} rank V endings")
 
 
 if __name__ == "__main__":
