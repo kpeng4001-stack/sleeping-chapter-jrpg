@@ -1,6 +1,6 @@
 # 旧风车岭 · 古代风道遗迹
 
-[同机位滑动对照](ridge.html) · [改造前全图](proof/ridge/before.png) · [南庭入口](proof/ridge/entry.png) · [落桥后](proof/ridge/cross.png) · [北岸剧情站位](proof/ridge/scene.png)
+[遗迹实机图](gallery.html#ridge) · [南庭入口](proof/ridge/entry.png) · [落桥后](proof/ridge/cross.png) · [北岸剧情站位](proof/ridge/scene.png)
 
 ![旧风车岭两岸全图](proof/ridge/full.png)
 

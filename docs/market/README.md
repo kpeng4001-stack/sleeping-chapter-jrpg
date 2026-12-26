@@ -2,7 +2,7 @@
 
 从莱恩家下楼，经客厅南门到广场。沿石井南侧主路穿过彩旗，四个摊位集中在南街集市。继续南行到手艺街，再穿过林带进入南巷。室外按 **M** 查营业时间，左右翻页查看[街坊人家](family.md)与居民行踪，按 **M / X** 返回。详见[麦穗镇的一天](life.md)。
 
-[镇上十户人家与街道改造](commons.md) · [全镇实机对照](commons.html) · [六间商铺实机对照](guild.html) · [商铺陈设与验收](guild.md) · [莱恩家与驿站内外对照](houses.md) · [全镇街景与邮箱对照](town.md) · [广场美术与前后对照](plaza.md) · [镇内导览](proof/family/market.png) · [铁匠铺外观](proof/guild/front_red_anvil.png) · [驿站外观](proof/houses/inn.png) · [莱恩家门前](proof/houses/home.png)
+[实机图册](gallery.html) · [十户人家](commons.md) · [商铺陈设](guild.md) · [莱恩家与驿站](houses.md) · [街景与邮箱](town.md) · [广场](plaza.md) · [镇内导览](proof/family/market.png) · [旧风车岭](ridge.md)
 
 ![从南街罗盘看四个摊位](proof/plaza/market.png)
 

@@ -140,6 +140,17 @@ class DocumentationTests(unittest.TestCase):
                 if proof.is_file():
                     self.assertTrue(proof in linked, f"Unlinked proof: {proof.relative_to(ROOT)}")
 
+    def test_market_gallery_covers_current_screenshots(self):
+        market = ROOT / "docs/market"
+        gallery = (market / "gallery.html").read_text(encoding="utf8")
+        listed = re.findall(r'<option value="([^"]+)"', gallery)
+        self.assertCountEqual(listed, [p.relative_to(market).as_posix()
+                                       for p in (market / "proof").rglob("*.png")])
+        sections = set(re.findall(r'<optgroup id="([^"]+)"', gallery))
+        for page in market.glob("*.md"):
+            for anchor in re.findall(r"\(gallery\.html#([^)]+)\)", page.read_text(encoding="utf8")):
+                self.assertIn(anchor, sections, page.name)
+
     def test_manifest_round_trip(self):
         original = sync_manifest.MANIFEST_PATH.read_bytes()
         with tempfile.TemporaryDirectory() as tmp:

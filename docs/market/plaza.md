@@ -1,20 +1,20 @@
 # 麦穗镇广场 · 场景美术基准
 
-[拖动对照五组实机原图](plaza.html) · [返回商街导览](README.md)
+[广场日夜实机图](gallery.html#plaza) · [返回商街导览](README.md)
 
 从莱恩家向南走，先看红瓦石井和风车麦穗纹，再穿过风铃彩旗。走到罗盘正中，四家摊位应当同时入镜。两处广场共用暖色石材和青绿镶边，地面图案各自独立，方便玩家记住方向。
 
-## 同机位对照
+## 实机验收
 
-Godot 4.8 主场景截图，使用相同的游戏时间、玩家位置和朝向。角色面向南，坐标以地图逻辑像素计。保留游戏界面，原图为 1080×960。
+Godot 4.8 主场景截图，角色面向南，坐标以地图逻辑像素计。保留游戏界面，原图为 1080×960。
 
-| 场景和玩家位置 | 升级前 | 升级后 |
-| --- | --- | --- |
-| 石井广场 10:00 · (710, 564) | ![原石井](proof/plaza/before_well.png) | ![风车麦穗纹和红瓦石井](proof/plaza/well.png) |
-| 南行主路 10:00 · (740, 901) | ![原主路](proof/plaza/before_walk.png) | ![路灯与风铃彩旗](proof/plaza/walk.png) |
-| 南街早市 10:00 · (688, 1194) | ![原早市](proof/plaza/before_market.png) | ![罗盘与四座摊位](proof/plaza/market.png) |
-| 黄昏 18:30 · (688, 1194) | ![原黄昏](proof/plaza/before_sunset.png) | ![果蔬鲜鱼休市](proof/plaza/sunset.png) |
-| 入夜 20:50 · (688, 1194) | ![原夜景](proof/plaza/before_night.png) | ![炭烤摊仍营业](proof/plaza/night.png) |
+| 场景和玩家位置 | 实机图 |
+| --- | --- |
+| 石井广场 10:00 · (710, 564) | ![风车麦穗纹和红瓦石井](proof/plaza/well.png) |
+| 南行主路 10:00 · (740, 901) | ![路灯与风铃彩旗](proof/plaza/walk.png) |
+| 南街早市 10:00 · (688, 1194) | ![罗盘与四座摊位](proof/plaza/market.png) |
+| 黄昏 18:30 · (688, 1194) | ![果蔬鲜鱼休市](proof/plaza/sunset.png) |
+| 入夜 20:50 · (688, 1194) | ![炭烤摊仍营业](proof/plaza/night.png) |
 
 ## 其他街区可以复用的做法
 
