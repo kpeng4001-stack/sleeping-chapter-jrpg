@@ -64,7 +64,7 @@
 
 ### 2.1 `data/characters.json`（根键：`characters`）
 可入队主角配置（当前 6 位主角）。
-- **核心字段**：`id`, `name`, `english_name`, `age`, `title`, `region`, `region_name`, `role`, `weapon_type`, `element`, `path_action_id`（FK→`path_actions`）, `sprite_frames`（`res://*.tres`）, `portrait`（`res://*.png`）, `initial_in_party` (`bool`), `stats` (`{level, max_hp, max_sp, atk, def, spd}`), `skills` (`string[]`, FK→`skills`), `bio`。
+- **核心字段**：`id`, `name`, `english_name`, `age`, `title`, `region`, `region_name`, `role`, `weapon_type`, `element`, `path_action_id`（FK→`path_actions`）, `sprite_frames`（`res://*.tres`）, `hd_sprite`（可选，Route 1 `96×120` 高清大地图精灵 `res://*.png`）, `portrait`（`res://*.png`）, `initial_in_party` (`bool`), `stats` (`{level, max_hp, max_sp, atk, def, spd}`), `skills` (`string[]`, FK→`skills`), `bio`。
 
 ### 2.2 `data/path_actions.json`（根键：`path_actions`）
 6 大地图指令元信息。
@@ -72,17 +72,18 @@
 
 ### 2.3 `data/npcs.json`（根键：`npcs`）
 可放置于房间的具名 NPC 外观与绑定。
-- **核心字段**：`id`, `name`, `title`, `sprite_frames`（`res://*.tres`）, `portrait`（`res://*.png`）, `default_facing` (`up|down|left|right`), `interactable_id`（FK→`interactables`）。
+- **核心字段**：`id`, `name`, `title`, `sprite_frames`（`res://*.tres`）, `hd_sprite`（可选，Route 1 高清精灵 `res://*.png`）, `portrait`（`res://*.png`）, `default_facing` (`up|down|left|right`), `interactable_id`（FK→`interactables`）。
 
 ### 2.4 `data/rooms.json`（根键：`rooms`）
 房间地图网格、出生点、物件/NPC 布局与传送门。
 - **核心字段**：
   - 基础：`id`, `name`, `region`, `subtitle`, `tileset`（`res://*.tres`）, `tile_size` (`16`), `width_tiles`, `height_tiles`, `origin` (`[x, y]`)。
+  - Route 1 高清手绘场景模式（可选，存在 `backdrop_path` 时生效）：`backdrop_path`（`res://assets/maps/*.png`，`1080×810`）、`backdrop_scale`（默认 `1/3`）、`backdrop_offset` (`[x, y]`)、`collision_rects` (`[[x, y, w, h], ...]`，按逻辑坐标生成 `StaticBody2D` 墙体)；此时 `ground_grid` / `wall_grid` / `overhead_grid` 可留空 `[]`。
   - 出生点：`player_spawn` (`[x, y]`), `spawn_points` (`{ "<spawn_key>": [x, y] }`)。
   - 瓦片层：`legend` (`{ "<char>": [atlas_x, atlas_y] | null }`), `ground_grid`, `wall_grid`, `overhead_grid`（每个非空 grid 必须严格满足 `height_tiles` 行 × `width_tiles` 字符）。
   - `decorations[]`（可选纯视觉装饰层）：`sprite_path`（`res://`）、`pos` (`[x, y]`)、`layer`（`back` 底层 / `ysort` 随角色纵深排序 / `front` 顶层光束彩旗）、`flip_h`、`z_index`。
   - `ambience`（可选环境氛围）：`{ "particles": "dust_motes" | "wind_petals" }`。
-  - `interactables[]`：`id`（FK→`interactables`）, `pos` (`[x, y]`), `solid`, `collider_size`, `collider_offset`, `trigger_size`, `trigger_offset`, `indicator_offset`, `gentle_breathe`, `z_index`。
+  - `interactables[]`：`id`（FK→`interactables`）, `pos` (`[x, y]`), `hotspot_only`（可选 `bool`，为 `true` 时隐藏物件贴图、直接附着于底图手绘地标并显示金色呼吸闪光提示）, `hd_sprite`（可选高清精灵 `res://*.png`）, `solid`, `collider_size`, `collider_offset`, `trigger_size`, `trigger_offset`, `indicator_offset`, `gentle_breathe`, `z_index`。
   - `npcs[]`：`npc_id`（FK→`npcs`）, `pos`, `collider_size`, `collider_offset`, `trigger_size`, `trigger_offset`, `indicator_offset`。
   - `portals[]`：`id`, `label`, `pos`, `size`, `sprite_path`（可选 `res://`）, `target_room`（FK→`rooms`）, `target_spawn`。
 - **强约束**：`interactables.json` 中定义的每一项都必须在 `rooms.json` 的 `interactables[]` 或 `npcs[]`（通过 `npc.interactable_id`）中被放置，禁止孤儿交互物。
@@ -147,7 +148,7 @@
 
 ### 2.12 `data/enemies.json`（根键：`enemies`）
 常规怪与 Boss 配置。
-- **核心字段**：`id`, `name`, `level`, `max_hp`, `atk`, `def`, `spd`, `max_shield`, `weaknesses` (`string[]`, 武器或属性标签), `exp_reward`, `gold_reward`, `drops` (`[{ "id": "<item_id>", "chance": 0.0~1.0 }]`, FK→`items`), `skills` (`string[]`, FK→`skills`), `codex_id`（可选 FK→`codex`）, `codex_note`。
+- **核心字段**：`id`, `name`, `level`, `max_hp`, `atk`, `def`, `spd`, `max_shield`, `weaknesses` (`string[]`, 武器或属性标签), `exp_reward`, `gold_reward`, `sprite_path`（可选，战斗怪物精灵 `res://*.png`）, `drops` (`[{ "id": "<item_id>", "chance": 0.0~1.0 }]`, FK→`items`), `skills` (`string[]`, FK→`skills`), `codex_id`（可选 FK→`codex`）, `codex_note`。
 
 ---
 

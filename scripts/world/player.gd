@@ -1,7 +1,10 @@
 class_name Player
 extends CharacterBody2D
 
+const HD_BASE_Y: float = -10.0
+
 @onready var anim_sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var hd_sprite: Sprite2D = $HdSprite
 @onready var interact_sensor: Area2D = $InteractSensor
 
 var facing_dir: String = GameConstants.DIRECTION_DOWN
@@ -9,10 +12,13 @@ var facing_vector: Vector2 = Vector2.DOWN
 var position_trail: Array[Vector2] = []
 var direction_trail: Array[String] = []
 var _current_target: Interactable = null
+var _use_hd: bool = false
+var _walk_phase: float = 0.0
 
 
 func _ready() -> void:
 	anim_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	hd_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	configure_character(GameState.get_leader_id())
 	_update_sensor_position()
 	EventBus.state_changed.connect(_on_game_state_changed)
@@ -20,10 +26,20 @@ func _ready() -> void:
 
 func configure_character(char_id: String) -> void:
 	var ch: Dictionary = DataManager.get_character(char_id)
-	var frames_path: String = String(ch.get("sprite_frames", ""))
-	if frames_path != "":
-		anim_sprite.sprite_frames = DataManager.load_sprite_frames(frames_path)
-	_play_anim(false)
+	var hd_path: String = String(ch.get("hd_sprite", ""))
+	if hd_path != "" and ResourceLoader.exists(hd_path):
+		_use_hd = true
+		hd_sprite.texture = DataManager.load_texture(hd_path)
+		hd_sprite.visible = true
+		anim_sprite.visible = false
+	else:
+		_use_hd = false
+		hd_sprite.visible = false
+		anim_sprite.visible = true
+		var frames_path: String = String(ch.get("sprite_frames", ""))
+		if frames_path != "":
+			anim_sprite.sprite_frames = DataManager.load_sprite_frames(frames_path)
+	_play_anim(false, 0.0)
 
 
 func reset_trail(spawn_pos: Vector2) -> void:
@@ -37,10 +53,10 @@ func reset_trail(spawn_pos: Vector2) -> void:
 	EventBus.interaction_target_changed.emit({})
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not GameState.can_player_move():
 		velocity = Vector2.ZERO
-		_play_anim(false)
+		_play_anim(false, delta)
 		return
 
 	var input_vec: Vector2 = Input.get_vector(
@@ -53,10 +69,10 @@ func _physics_process(_delta: float) -> void:
 	if is_moving:
 		velocity = input_vec.normalized() * GameConstants.PLAYER_MOVE_SPEED
 		_update_facing(input_vec)
-		_play_anim(true)
+		_play_anim(true, delta)
 	else:
 		velocity = Vector2.ZERO
-		_play_anim(false)
+		_play_anim(false, delta)
 
 	var prev_pos: Vector2 = position
 	move_and_slide()
@@ -81,7 +97,21 @@ func _update_facing(input_vec: Vector2) -> void:
 		facing_vector = Vector2.DOWN if input_vec.y > 0.0 else Vector2.UP
 
 
-func _play_anim(moving: bool) -> void:
+func _play_anim(moving: bool, delta: float) -> void:
+	if _use_hd:
+		if facing_dir == GameConstants.DIRECTION_LEFT:
+			hd_sprite.flip_h = true
+		elif facing_dir == GameConstants.DIRECTION_RIGHT:
+			hd_sprite.flip_h = false
+		if moving:
+			_walk_phase += delta * 12.0
+			hd_sprite.position.y = HD_BASE_Y - absf(sin(_walk_phase)) * 2.4
+			hd_sprite.rotation = sin(_walk_phase) * 0.05
+		else:
+			_walk_phase += delta * 2.8
+			hd_sprite.position.y = lerpf(hd_sprite.position.y, HD_BASE_Y + sin(_walk_phase) * 0.35, 0.2)
+			hd_sprite.rotation = lerpf(hd_sprite.rotation, 0.0, 0.25)
+		return
 	if anim_sprite.sprite_frames == null:
 		return
 	var anim_name: String = ("%s_%s" % ["walk" if moving else "idle", facing_dir])

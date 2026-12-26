@@ -5,8 +5,10 @@ const INTERACTABLE_SCENE: PackedScene = preload("res://scenes/entities/interacta
 const PORTAL_SCENE: PackedScene = preload("res://scenes/entities/portal.tscn")
 
 @onready var map_root: Node2D = $MapRoot
+@onready var backdrop_sprite: Sprite2D = $MapRoot/BackdropSprite
 @onready var ground_layer: TileMapLayer = $MapRoot/GroundLayer
 @onready var wall_layer: TileMapLayer = $MapRoot/WallLayer
+@onready var collision_bodies: Node2D = $MapRoot/CollisionBodies
 @onready var decor_back_layer: Node2D = $MapRoot/DecorBack
 @onready var overhead_layer: TileMapLayer = $MapRoot/OverheadLayer
 @onready var decor_front_layer: Node2D = $MapRoot/DecorFront
@@ -18,6 +20,7 @@ const PORTAL_SCENE: PackedScene = preload("res://scenes/entities/portal.tscn")
 
 
 func _ready() -> void:
+	map_root.scale = Vector2(float(GameConstants.PIXEL_SCALE), float(GameConstants.PIXEL_SCALE))
 	load_room(GameState.current_room_id, GameConstants.DEFAULT_SPAWN_KEY)
 
 
@@ -28,18 +31,32 @@ func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_
 		return
 
 	_clear_dynamic_nodes()
-	map_root.position = _arr_to_vec2(cfg.get("origin", [0, 0]), Vector2.ZERO)
+	var origin_logical: Vector2 = _arr_to_vec2(cfg.get("origin", [0, 0]), Vector2.ZERO)
+	map_root.position = origin_logical * float(GameConstants.PIXEL_SCALE)
 
-	var tileset_path: String = String(cfg.get("tileset", ""))
-	var tileset: TileSet = load(tileset_path) as TileSet if ResourceLoader.exists(tileset_path) else null
 	for layer in [ground_layer, wall_layer, overhead_layer]:
-		layer.tile_set = tileset
 		layer.clear()
 
-	var legend: Dictionary = cfg.get("legend", {})
-	_paint_layer(ground_layer, cfg.get("ground_grid", []), legend)
-	_paint_layer(wall_layer, cfg.get("wall_grid", []), legend)
-	_paint_layer(overhead_layer, cfg.get("overhead_grid", []), legend)
+	var backdrop_path: String = String(cfg.get("backdrop_path", ""))
+	if backdrop_path != "":
+		var bd_tex: Texture2D = DataManager.load_texture(backdrop_path)
+		backdrop_sprite.texture = bd_tex
+		backdrop_sprite.visible = bd_tex != null
+		var bd_scale: float = float(cfg.get("backdrop_scale", 1.0 / float(GameConstants.PIXEL_SCALE)))
+		backdrop_sprite.scale = Vector2(bd_scale, bd_scale)
+		backdrop_sprite.position = _arr_to_vec2(cfg.get("backdrop_offset", [0, 0]), Vector2.ZERO)
+		_spawn_collision_rects(cfg.get("collision_rects", []))
+	else:
+		backdrop_sprite.visible = false
+		backdrop_sprite.texture = null
+		var tileset_path: String = String(cfg.get("tileset", ""))
+		var tileset: TileSet = load(tileset_path) as TileSet if ResourceLoader.exists(tileset_path) else null
+		for layer in [ground_layer, wall_layer, overhead_layer]:
+			layer.tile_set = tileset
+		var legend: Dictionary = cfg.get("legend", {})
+		_paint_layer(ground_layer, cfg.get("ground_grid", []), legend)
+		_paint_layer(wall_layer, cfg.get("wall_grid", []), legend)
+		_paint_layer(overhead_layer, cfg.get("overhead_grid", []), legend)
 
 	_spawn_decorations(cfg.get("decorations", []))
 	_spawn_interactables(cfg.get("interactables", []))
@@ -68,6 +85,29 @@ func _clear_dynamic_nodes() -> void:
 		child.queue_free()
 	for child in decor_front_layer.get_children():
 		child.queue_free()
+	for child in collision_bodies.get_children():
+		child.queue_free()
+
+
+func _spawn_collision_rects(rects: Array) -> void:
+	for raw in rects:
+		if typeof(raw) != TYPE_ARRAY or (raw as Array).size() < 4:
+			continue
+		var arr: Array = raw
+		var rx: float = float(arr[0])
+		var ry: float = float(arr[1])
+		var rw: float = float(arr[2])
+		var rh: float = float(arr[3])
+		var body := StaticBody2D.new()
+		body.collision_layer = GameConstants.COLLISION_LAYER_WORLD_SOLID
+		body.collision_mask = 0
+		body.position = Vector2(rx + rw * 0.5, ry + rh * 0.5)
+		var shape := CollisionShape2D.new()
+		var rect_shape := RectangleShape2D.new()
+		rect_shape.size = Vector2(rw, rh)
+		shape.shape = rect_shape
+		body.add_child(shape)
+		collision_bodies.add_child(body)
 
 
 func _paint_layer(layer: TileMapLayer, grid: Array, legend: Dictionary) -> void:

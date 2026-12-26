@@ -27,6 +27,8 @@ def _infer_category(rel: str) -> str:
         return "effect"
     if rel.startswith("assets/tilesets/"):
         return "tileset"
+    if rel.startswith("assets/maps/"):
+        return "map_backdrop"
     if rel.startswith("assets/audio/sfx/"):
         return "sfx"
     if rel.startswith("assets/audio/bgm/"):

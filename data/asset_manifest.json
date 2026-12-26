@@ -12,6 +12,39 @@
         96
       ]
     },
+    "character_hilda_hd": {
+      "path": "assets/sprites/characters/hilda_hd.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        96,
+        120
+      ]
+    },
+    "character_mayor_barton_hd": {
+      "path": "assets/sprites/characters/mayor_barton_hd.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        96,
+        120
+      ]
+    },
+    "character_postman_joe_hd": {
+      "path": "assets/sprites/characters/postman_joe_hd.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        96,
+        120
+      ]
+    },
     "character_raine": {
       "path": "assets/sprites/characters/raine.png",
       "category": "character",
@@ -21,6 +54,17 @@
       "expected_size": [
         48,
         96
+      ]
+    },
+    "character_raine_hd": {
+      "path": "assets/sprites/characters/raine_hd.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        96,
+        120
       ]
     },
     "character_roland": {
@@ -34,6 +78,17 @@
         96
       ]
     },
+    "character_roland_hd": {
+      "path": "assets/sprites/characters/roland_hd.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        96,
+        120
+      ]
+    },
     "character_uncle_ba": {
       "path": "assets/sprites/characters/uncle_ba.png",
       "category": "character",
@@ -43,6 +98,17 @@
       "expected_size": [
         48,
         96
+      ]
+    },
+    "character_uncle_ba_hd": {
+      "path": "assets/sprites/characters/uncle_ba_hd.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        96,
+        120
       ]
     },
     "decor_decor_attic_beams": {
@@ -287,6 +353,72 @@
       ],
       "protected": true
     },
+    "enemy_enemy_dandelion_sprite": {
+      "path": "assets/sprites/enemies/enemy_dandelion_sprite.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
+    "enemy_enemy_grumpy_scarecrow": {
+      "path": "assets/sprites/enemies/enemy_grumpy_scarecrow.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
+    "enemy_enemy_lost_ram": {
+      "path": "assets/sprites/enemies/enemy_lost_ram.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
+    "enemy_enemy_wheat_slime": {
+      "path": "assets/sprites/enemies/enemy_wheat_slime.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
+    "map_backdrop_room_raine_house": {
+      "path": "assets/maps/room_raine_house.png",
+      "category": "map_backdrop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1080,
+        810
+      ]
+    },
+    "map_backdrop_room_wheat_town": {
+      "path": "assets/maps/room_wheat_town.png",
+      "category": "map_backdrop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1080,
+        810
+      ]
+    },
     "portrait_hilda": {
       "path": "assets/sprites/portraits/hilda.png",
       "category": "portrait",
@@ -298,12 +430,34 @@
       ],
       "protected": true
     },
+    "portrait_mayor_barton": {
+      "path": "assets/sprites/portraits/mayor_barton.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
     "portrait_narrator": {
       "path": "assets/sprites/portraits/narrator.png",
       "category": "portrait",
       "region": "greenfield",
       "tier": "final",
       "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "portrait_postman_joe": {
+      "path": "assets/sprites/portraits/postman_joe.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
         360,
         360
@@ -373,6 +527,17 @@
       "expected_size": [
         20,
         16
+      ]
+    },
+    "prop_cat_dough_hd": {
+      "path": "assets/sprites/props/cat_dough_hd.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        64,
+        48
       ]
     },
     "prop_compass_table": {

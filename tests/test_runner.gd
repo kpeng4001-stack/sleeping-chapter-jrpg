@@ -33,12 +33,12 @@ func _test_data_manager_registries() -> void:
 	_assert_true(DataManager.characters.size() == 6, "Expected 6 characters")
 	_assert_true(DataManager.path_actions.size() == 6, "Expected 6 path actions")
 	_assert_true(DataManager.rooms.size() == 2, "Expected 2 playable rooms")
-	_assert_true(DataManager.interactables.size() == 16, "Expected 16 interactables")
+	_assert_true(DataManager.interactables.size() == 18, "Expected 18 interactables")
 	_assert_true(DataManager.books.size() == 3, "Expected 3 books")
 	_assert_true(DataManager.skits.size() == 2, "Expected 2 skits")
-	_assert_true(DataManager.codex_entries.size() == 6, "Expected 6 codex entries")
+	_assert_true(DataManager.codex_entries.size() == 10, "Expected 10 codex entries")
 	_assert_true(DataManager.items.size() == 6, "Expected 6 items")
-	_assert_true(DataManager.enemies.size() == 3, "Expected 3 enemies")
+	_assert_true(DataManager.enemies.size() == 6, "Expected 6 enemies")
 
 	var jar_copy: Dictionary = DataManager.get_interactable("pickle_jar_01")
 	jar_copy["display_name"] = "MUTATED"
@@ -73,6 +73,20 @@ func _test_game_state_progression_and_path_actions() -> void:
 	_assert_true(GameState.get_item_count("roast_skewer") == 2, "Treat should consume 1 roast_skewer")
 	GameState.apply_actions_batch(treat_res.get("actions", []))
 	_assert_true(GameState.get_item_count("wind_pickle") == 1, "Treat should reward 1 wind_pickle")
+
+	var joe_first: Dictionary = GameState.resolve_default_interaction("npc_postman_joe")
+	GameState.apply_actions_batch(joe_first.get("entry", {}).get("actions", []))
+	GameState.record_default_inspection("npc_postman_joe")
+	_assert_true(GameState.has_flag("flag_joe_letter_01_started"), "Talking to Joe should start 1st letter quest")
+
+	var gold_before: int = GameState.gold
+	var barton_deliver: Dictionary = GameState.resolve_default_interaction("npc_mayor_barton")
+	GameState.apply_actions_batch(barton_deliver.get("entry", {}).get("actions", []))
+	GameState.record_default_inspection("npc_mayor_barton")
+	_assert_true(GameState.has_flag("flag_joe_letter_01_done"), "Talking to Mayor Barton should finish letter quest")
+	_assert_true(GameState.gold == gold_before + 35, "Letter delivery should grant +35 G")
+	var barton_repeat: Dictionary = GameState.resolve_default_interaction("npc_mayor_barton")
+	_assert_true((barton_repeat.get("entry", {}).get("actions", []) as Array).is_empty(), "Completed letter quest must not pay out twice")
 
 
 func _test_save_load_roundtrip_and_sanitization() -> void:
@@ -109,12 +123,17 @@ func _test_main_scene_integration() -> void:
 	var pa_menu: PathActionMenu = main_node.get_node("UILayer/UIRoot/PathActionMenu") as PathActionMenu
 	var book_ui: BookReaderUI = main_node.get_node("UILayer/UIRoot/BookReaderUI") as BookReaderUI
 
+	_assert_true(main_node.has_node("SfxPlayer"), "Main scene must include SfxPlayer")
 	_assert_true(dlg.is_dialogue_active(), "Intro wakeup dialogue should open on start")
 	_assert_true(_count_interactables(world_map) == 7, "Raine house should spawn 7 interactables")
+	_assert_true(world_map.backdrop_sprite.visible, "Raine house should render Route 1 HD backdrop")
+	_assert_true(world_map.collision_bodies.get_child_count() > 0, "Raine house should spawn collision_rects")
 
 	world_map.load_room(GameConstants.TOWN_ROOM_ID, "from_house")
 	await get_tree().process_frame
-	_assert_true(_count_interactables(world_map) == 9, "Wheat town should spawn 9 interactables (7 props + 2 NPCs)")
+	_assert_true(_count_interactables(world_map) == 11, "Wheat town should spawn 11 interactables (7 props + 4 NPCs)")
+	_assert_true(world_map.backdrop_sprite.visible, "Wheat town should render Route 1 HD backdrop")
+	_assert_true(world_map.collision_bodies.get_child_count() > 0, "Wheat town should spawn collision_rects")
 
 	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
 	pa_menu.open_for_target(GameState.get_interactable_summary("pickle_jar_01"))

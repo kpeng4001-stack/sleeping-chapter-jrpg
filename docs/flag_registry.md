@@ -32,6 +32,8 @@
 | `flag_compass_inspected` | `world_state` | `interactables.json::raine_compass` (勘察) | *[M3/M4 接入]* 遗迹石碑额外联想台词 | 已用【勘察】发现父亲罗盘背面星纹『六风归位，星镜自明』 |
 | `flag_traded_wind_pickle` | `telemetry` | `interactables.json::pickle_jar_01` (请客) | 统计 / 美食志 | 已用赤铜烤肉串向老巴叔换取清风酸萝卜干 |
 | `flag_fed_cat_dough` | `telemetry` | `interactables.json::cat_dough` (请客) | *[M4 接入]* 老镇长提及“面团今天心情很好”彩蛋 | 已投喂橘猫“面团”烤小鱼并获赠旧铜币 |
+| `flag_joe_letter_01_started` | `side_quest` | `interactables.json::npc_postman_joe` (default[0]) | `interactables.json::npc_mayor_barton` 交信分支 | 接取老邮差乔第 1 封信（《防呆指南》书迷来信） |
+| `flag_joe_letter_01_done` | `side_quest` | `interactables.json::npc_mayor_barton` (交信分支) | `npc_postman_joe` & `npc_mayor_barton` 后续对话防重复发奖 | 完成第 1 封信支线（+35 G） |
 
 ### 2.2 M3 / M4 规划新增开关（对齐 [docs/regions/00_greenfield.md](file:///home/pengkai/Data/game1/docs/regions/00_greenfield.md)）
 
@@ -43,8 +45,6 @@
 | `flag_prologue_seal_obtained` | `world_state` | 战后老巴叔交出青风之印演出 | `pickle_jar_01` 换平底锅态、解锁「青风之印」共鸣槽、西境关口放行 | 正式获得「青风之印」 |
 | `flag_prologue_completed` | `main_gate` | `room_west_border_gate` 送别启程演出 | 第一章赤铜峡谷入口 & 序章 Demo 通关弹窗 | 序章完结，启程前往赤铜峡谷 |
 | `flag_returned_roland_kerchief` | `side_quest` | 交还 `roland_kerchief` 给罗兰 | 罗兰后续羞恼台词刷新 | 已归还白风骑士丝绸手帕 |
-| `flag_joe_letter_01_started` | `side_quest` | `room_windbell_road` 初遇老邮差乔 | `npc_mayor_barton` 交信分支 | 接取老邮差乔第 1 封信《给老镇长的欠条与鱼干清单》 |
-| `flag_joe_letter_01_done` | `side_quest` | `room_windbell_inn` 交给老镇长巴顿 | 邮差乔后续地域对话 & 统计 | 完成第 1 封信支线 |
 
 ---
 

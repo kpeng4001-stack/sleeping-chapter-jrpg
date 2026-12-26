@@ -47,6 +47,38 @@
       "subtitle": "序章 Boss · 护盾 4 · 弱点：弓 / 火 / 斧",
       "description": "被青风之印共振吵醒的旧驿站古代机关守卫，全身覆盖着发出吱呀响声的旧铜齿轮。",
       "roast_note": "“其实它并没有毁灭世界的野心，只是想找人给它五百年没保养的关节上点机油。”"
+    },
+    "codex_grumpy_scarecrow": {
+      "id": "codex_grumpy_scarecrow",
+      "category": "怪物",
+      "title": "暴躁稻草人",
+      "subtitle": "Lv.2 · 护盾 3 · 弱点：弓 / 火",
+      "description": "立在风铃驿道麦田里的旧稻草人，被乱流风脉吹醒后举着双草叉四处驱赶路人。",
+      "roast_note": "“它生气的主要原因是麻雀总在它草帽上筑巢，却从不交房租。”"
+    },
+    "codex_lost_ram": {
+      "id": "codex_lost_ram",
+      "category": "怪物",
+      "title": "迷路角羊",
+      "subtitle": "Lv.2 · 护盾 3 · 弱点：弓 / 风",
+      "description": "从山坡牧场跑丢的卷角大公羊，脖子上挂着一只歪斜的旧铜铃，脾气极其倔强。",
+      "roast_note": "“白风骑士团年度安全报告第一条：严禁背对着角羊整理披风。”"
+    },
+    "codex_dandelion_sprite": {
+      "id": "codex_dandelion_sprite",
+      "category": "怪物",
+      "title": "蒲公英风灵",
+      "subtitle": "Lv.3 · 护盾 2 · 弱点：火 / 弓",
+      "description": "乘着青风微光苏醒的田野小风灵，抖动绒毛时会卷起带着清香的旋风。",
+      "roast_note": "“看起来像一团软乎乎的棉花糖，但鼻炎患者请保持十米以上安全距离。”"
+    },
+    "codex_postman_joe": {
+      "id": "codex_postman_joe",
+      "category": "人物",
+      "title": "环陆老邮差·乔",
+      "subtitle": "徒步走遍苍环六域的传奇送信人",
+      "description": "背着一只永远塞满旧信件的帆布邮包，十年前曾把莱恩父亲的半本手绘图千里迢迢送回麦穗镇。",
+      "roast_note": "“据说他送迟到的信从来不是因为走得慢，而是每到一个镇子都要先喝完两壶热茶。”"
     }
   }
 }

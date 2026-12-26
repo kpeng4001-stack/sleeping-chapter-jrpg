@@ -129,6 +129,7 @@ def check_json_data() -> None:
         if ch.get("path_action_id") not in path_actions:
             ERRORS.append(f"[FK] Character '{cid}' unknown path_action_id '{ch.get('path_action_id')}'")
         check_res_path(ch.get("sprite_frames", ""), f"character:{cid}")
+        check_res_path(ch.get("hd_sprite", ""), f"character:{cid}")
         check_res_path(ch.get("portrait", ""), f"character:{cid}")
         for sid in ch.get("skills", []):
             if sid not in skills:
@@ -141,6 +142,7 @@ def check_json_data() -> None:
 
     for nid, npc in npcs.items():
         check_res_path(npc.get("sprite_frames", ""), f"npc:{nid}")
+        check_res_path(npc.get("hd_sprite", ""), f"npc:{nid}")
         check_res_path(npc.get("portrait", ""), f"npc:{nid}")
         if npc.get("interactable_id") not in interactables:
             ERRORS.append(f"[FK] NPC '{nid}' unknown interactable_id '{npc.get('interactable_id')}'")
@@ -148,6 +150,7 @@ def check_json_data() -> None:
     spawned_ids: set[str] = set()
     for rid, room in rooms.items():
         check_res_path(room.get("tileset", ""), f"room:{rid}")
+        check_res_path(room.get("backdrop_path", ""), f"room:{rid}")
         w = int(room.get("width_tiles", 0))
         h = int(room.get("height_tiles", 0))
         for grid_key in ("ground_grid", "wall_grid", "overhead_grid"):
@@ -160,6 +163,7 @@ def check_json_data() -> None:
         for obj in room.get("interactables", []):
             oid = obj.get("id", "")
             spawned_ids.add(oid)
+            check_res_path(obj.get("hd_sprite", ""), f"room:{rid}:interactable:{oid}")
             if oid not in interactables:
                 ERRORS.append(f"[FK] Room '{rid}' references unknown interactable '{oid}'")
         for npc_ref in room.get("npcs", []):
@@ -216,6 +220,7 @@ def check_json_data() -> None:
         check_lines(skit.get("lines", []), f"skit:{sid}")
 
     for eid, en in enemies.items():
+        check_res_path(en.get("sprite_path", ""), f"enemy:{eid}")
         cid = en.get("codex_id", "")
         if cid and cid not in codex:
             ERRORS.append(f"[FK] Enemy '{eid}' unknown codex_id '{cid}'")

@@ -1,3 +1,7 @@
+# Python caches
+__pycache__/
+*.pyc
+
 # Godot 4+ specific ignores
 .godot/
 

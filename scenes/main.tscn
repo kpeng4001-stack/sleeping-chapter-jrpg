@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/world/world_map.tscn" id="2_world"]
@@ -7,26 +7,27 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="5_dlg"]
 [ext_resource type="PackedScene" path="res://scenes/ui/path_action_menu.tscn" id="6_pa"]
 [ext_resource type="PackedScene" path="res://scenes/ui/book_reader_ui.tscn" id="7_book"]
+[ext_resource type="Script" path="res://scripts/systems/sfx_player.gd" id="8_sfx"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
 
+[node name="SfxPlayer" type="Node" parent="."]
+script = ExtResource("8_sfx")
+
 [node name="WorldViewportContainer" type="SubViewportContainer" parent="."]
-texture_filter = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 stretch = true
-stretch_shrink = 3
 
 [node name="WorldViewport" type="SubViewport" parent="WorldViewportContainer"]
 handle_input_locally = false
-canvas_item_default_texture_filter = 0
 snap_2d_transforms_to_pixel = true
 snap_2d_vertices_to_pixel = true
-size = Vector2i(360, 320)
+size = Vector2i(1080, 960)
 render_target_update_mode = 4
 
 [node name="WorldMap" parent="WorldViewportContainer/WorldViewport" instance=ExtResource("2_world")]

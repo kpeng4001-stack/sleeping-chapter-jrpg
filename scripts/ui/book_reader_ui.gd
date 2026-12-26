@@ -197,11 +197,13 @@ func _fill_page(body_lbl: RichTextLabel, foot_lbl: Label, pages: Array, idx: int
 
 func _on_prev_spread() -> void:
 	if _selected_book_id != "":
+		EventBus.sfx_requested.emit("page_turn", -5.0)
 		_show_book_spread(_selected_book_id, _current_spread_idx - 1)
 
 
 func _on_next_spread() -> void:
 	if _selected_book_id != "":
+		EventBus.sfx_requested.emit("page_turn", -5.0)
 		_show_book_spread(_selected_book_id, _current_spread_idx + 1)
 
 

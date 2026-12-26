@@ -611,6 +611,125 @@
           ]
         }
       }
+    },
+    "npc_postman_joe": {
+      "id": "npc_postman_joe",
+      "room": "room_wheat_town",
+      "display_name": "老邮差·乔",
+      "sprite_path": "",
+      "default": [
+        {
+          "condition": { "inspect_count_eq": 0 },
+          "lines": [
+            { "speaker": "老邮差·乔", "portrait": "postman_joe", "mood": "happy", "text": "哟，莱恩！刚从东边风铃驿道跑回镇子，这不——十年前帮你把老爹那半本手绘图送回来时，你个头还不到这信箱高呢！" },
+            { "speaker": "老邮差·乔", "portrait": "postman_joe", "mood": "neutral", "text": "对了，我邮包里有一封给老镇长巴顿的《防呆指南》书迷来信，要是你顺路经过广场西边，帮我递给他一声呗？" }
+          ],
+          "actions": [
+            { "type": "set_flag", "key": "flag_joe_letter_01_started", "value": true },
+            { "type": "unlock_codex", "id": "codex_postman_joe" }
+          ]
+        },
+        {
+          "condition": { "flag": "flag_joe_letter_01_done", "equals": true },
+          "lines": [
+            { "speaker": "老邮差·乔", "portrait": "postman_joe", "mood": "happy", "text": "哈哈，老镇长一听有书迷来信，八成又乐得把胡子翘上天了吧！等你们踏上环大陆旅程，记得在各域驿站给我捎口信啊！" }
+          ]
+        },
+        {
+          "condition": { "inspect_count_gte": 1 },
+          "lines": [
+            { "speaker": "老邮差·乔", "portrait": "postman_joe", "mood": "neutral", "text": "风铃驿道那头今天刮的青风怪得很，连田埂上的蒲公英风灵都吹醒了——出门前记得多备点烤肉串！" }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "surprise", "text": "乔大叔的帆布邮包边角粘着一团会自己打旋的白色绒毛……那是只有青风异动时才会现身的『蒲公英风灵』！" }
+          ],
+          "actions": [
+            { "type": "unlock_codex", "id": "codex_dandelion_sprite" },
+            { "type": "add_map_progress", "region": "greenfield", "amount": 5 }
+          ]
+        },
+        "treat": {
+          "actor": "hilda",
+          "cost_item": "roast_skewer",
+          "lines": [
+            { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "乔大叔跑了一上午驿道辛苦啦，来一串热乎乎的赤铜烤肉串垫垫肚子！" },
+            { "speaker": "老邮差·乔", "portrait": "postman_joe", "mood": "happy", "text": "哎哟太讲究了！我包里正好有风车河畔钓来的香烤小鱼，拿去喂广场上那只圆滚滚的橘猫吧！" }
+          ],
+          "actions": [
+            { "type": "add_item", "id": "baked_small_fish", "qty": 1 }
+          ]
+        }
+      }
+    },
+    "npc_mayor_barton": {
+      "id": "npc_mayor_barton",
+      "room": "room_wheat_town",
+      "display_name": "老镇长·巴顿",
+      "sprite_path": "",
+      "default": [
+        {
+          "condition": { "flag": "flag_joe_letter_01_done", "equals": true },
+          "lines": [
+            { "speaker": "老镇长·巴顿", "portrait": "mayor_barton", "mood": "neutral", "text": "如果你们顺着南边驿道出镇，当心山坡上跑丢的迷路角羊和麦田里的暴躁稻草人——尤其别背对角羊整理斗篷！" }
+          ]
+        },
+        {
+          "condition": { "flag": "flag_joe_letter_01_started", "equals": true },
+          "lines": [
+            { "speaker": "老镇长·巴顿", "portrait": "mayor_barton", "mood": "surprise", "text": "哦豁！邮差老乔托你送来读者来信啦？让我戴好眼镜瞧瞧——『致巴顿先生：按您书里写的避开了角羊，结果被暴躁稻草人追了二里地，建议第 4 版补充防草叉条款！』" },
+            { "speaker": "老镇长·巴顿", "portrait": "mayor_barton", "mood": "happy", "text": "哈哈哈，多宝贵的田野调查反馈！莱恩，这 35 枚铜币当跑腿费，你们出远门前记得把镇上书架里的指南翻仔细喽！" }
+          ],
+          "actions": [
+            { "type": "set_flag", "key": "flag_joe_letter_01_done", "value": true },
+            { "type": "add_gold", "amount": 35 },
+            { "type": "unlock_codex", "id": "codex_grumpy_scarecrow" }
+          ]
+        },
+        {
+          "condition": { "inspect_count_eq": 0 },
+          "lines": [
+            { "speaker": "老镇长·巴顿", "portrait": "mayor_barton", "mood": "happy", "text": "早安啊莱恩、希尔达！听说老巴叔柴房被流星砸了个大洞？放心，我已经把『遇青色流星请先确认是否烫手』写进《防呆指南》第 4 版草稿了！" },
+            { "speaker": "希尔达", "portrait": "hilda", "mood": "sweat", "text": "镇长先生，您更新指南的速度比白风骑士团出警还快啊……" }
+          ],
+          "actions": [
+            { "type": "unlock_codex", "id": "codex_grumpy_scarecrow" }
+          ]
+        },
+        {
+          "condition": { "inspect_count_gte": 1 },
+          "lines": [
+            { "speaker": "老镇长·巴顿", "portrait": "mayor_barton", "mood": "neutral", "text": "如果你们顺着南边驿道出镇，当心山坡上跑丢的迷路角羊和麦田里的暴躁稻草人——尤其别背对角羊整理斗篷！" }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "happy", "text": "巴顿镇长手里攥着一本写满红笔圈注的手抄本，封底还画着一只气鼓鼓的卷角大公羊插图。" }
+          ],
+          "actions": [
+            { "type": "unlock_codex", "id": "codex_lost_ram" },
+            { "type": "add_map_progress", "region": "greenfield", "amount": 5 }
+          ]
+        },
+        "treat": {
+          "actor": "hilda",
+          "cost_item": "roast_skewer",
+          "lines": [
+            { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "镇长先生写书辛苦了，来串烤肉补充灵感！" },
+            { "speaker": "老镇长·巴顿", "portrait": "mayor_barton", "mood": "happy", "text": "香脆多汁！我决定了，第 4 版封底一定要给希尔达的盾牌烧烤留半页推荐位！拿好这 25 G 稿费赞助！" }
+          ],
+          "actions": [
+            { "type": "add_gold", "amount": 25 }
+          ]
+        }
+      }
     }
   }
 }

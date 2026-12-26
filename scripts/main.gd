@@ -9,10 +9,8 @@ extends Node
 
 
 func _ready() -> void:
-	world_viewport_container.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	world_viewport_container.stretch = true
-	world_viewport_container.stretch_shrink = GameConstants.PIXEL_SCALE
-	world_viewport.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	world_viewport_container.stretch_shrink = 1
 	world_viewport.snap_2d_transforms_to_pixel = true
 	world_viewport.snap_2d_vertices_to_pixel = true
 

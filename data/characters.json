@@ -13,6 +13,7 @@
       "element": "wind",
       "path_action_id": "inspect",
       "sprite_frames": "res://assets/sprites/characters/raine_frames.tres",
+      "hd_sprite": "res://assets/sprites/characters/raine_hd.png",
       "portrait": "res://assets/sprites/portraits/raine.png",
       "initial_in_party": true,
       "stats": {
@@ -39,6 +40,7 @@
       "element": "fire",
       "path_action_id": "treat",
       "sprite_frames": "res://assets/sprites/characters/hilda_frames.tres",
+      "hd_sprite": "res://assets/sprites/characters/hilda_hd.png",
       "portrait": "res://assets/sprites/portraits/hilda.png",
       "initial_in_party": true,
       "stats": {

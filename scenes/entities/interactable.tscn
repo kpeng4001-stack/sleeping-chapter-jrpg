@@ -14,9 +14,21 @@ script = ExtResource("1_interact")
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture_filter = 1
 
+[node name="HdSprite" type="Sprite2D" parent="."]
+visible = false
+texture_filter = 2
+position = Vector2(0, -10)
+scale = Vector2(0.32, 0.32)
+
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 visible = false
 texture_filter = 1
+
+[node name="SparkleHint" type="Sprite2D" parent="."]
+visible = false
+z_index = 16
+texture_filter = 1
+scale = Vector2(0.55, 0.55)
 
 [node name="SolidBody" type="StaticBody2D" parent="."]
 collision_layer = 1

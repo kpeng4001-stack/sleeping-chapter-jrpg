@@ -1,7 +1,7 @@
 # 《风信纪行：苍环大陆》技术架构与模块接口（Architecture）
 
 > **定位**：AI 与开发者阅读和扩展代码时的“单一技术事实来源（SSOT）”。  
-> **引擎与渲染**：Godot 4.8（`GL Compatibility`）｜主窗口 `1080×960`（`canvas_items` + `keep`）｜像素逻辑视口 `360×320`（`SubViewportContainer.stretch_shrink = 3` + `NEAREST` + `snap_2d`）｜UI 高清层 `CanvasLayer(layer=10)`。  
+> **引擎与渲染**：Godot 4.8（`GL Compatibility`）｜主窗口 `1080×960`（`canvas_items` + `keep`）｜世界视口 `1080×960`（`stretch_shrink = 1`，`MapRoot` 统一 `3×` 缩放，所有逻辑坐标维持 `360×320` 空间，原生支持 Route 1 高清手绘场景底图与高清角色精灵，同时向下兼容 `16×16` `TileMapLayer`）｜UI 高清层 `CanvasLayer(layer=10)`。  
 > **维护规则**：新增 Autoload、核心脚本、`EventBus` 信号、输入模态或系统生命周期时，必须同步更新本文档。
 
 ---
@@ -22,7 +22,7 @@ game1/
 │   ├── world/                     # 像素世界层（WorldMap, Player, Follower, Interactable, MapPortal）
 │   ├── ui/                        # 1080×960 高清 UI 层（HudOverlay, DialogueBox, PathActionMenu, BookReaderUI）
 │   ├── battle/                    # [规划] 回合制战斗核心逻辑（纯逻辑与表现分离）
-│   └── systems/                   # [规划] SaveSystem 文件持久化、Encounter/Audio/Shop 等子系统
+│   └── systems/                   # 运行时子系统（SfxPlayer 音效池；规划 SaveSystem / Encounter 等）
 ├── scenes/
 │   ├── main.tscn                  # 主入口场景
 │   ├── world/world_map.tscn       # 通用房间容器（TileMapLayer + Entities + Portals）
@@ -64,12 +64,15 @@ flowchart LR
 ### 2.2 主场景树（`scenes/main.tscn`）
 ```text
 Main (scripts/main.gd)
-├── WorldViewportContainer (SubViewportContainer, NEAREST, stretch_shrink=3)
-│   └── WorldViewport (SubViewport, 360×320, snap_2d=true)
+├── SfxPlayer (scripts/systems/sfx_player.gd, 6 路 AudioStreamPlayer 池)
+├── WorldViewportContainer (SubViewportContainer, stretch_shrink=1)
+│   └── WorldViewport (SubViewport, 1080×960)
 │       └── WorldMap (scripts/world/world_map.gd)
-│           └── MapRoot (Node2D, 按房间 origin 偏移)
-│               ├── GroundLayer (TileMapLayer)
-│               ├── WallLayer (TileMapLayer)
+│           └── MapRoot (Node2D, scale=(3,3), 按房间 origin×3 偏移)
+│               ├── BackdropSprite (Sprite2D, z=-6, LINEAR, Route 1 高清手绘场景底图)
+│               ├── GroundLayer (TileMapLayer, 兼容瓦片模式)
+│               ├── WallLayer (TileMapLayer, 兼容瓦片模式)
+│               ├── CollisionBodies (Node2D, Route 1 collision_rects 动态 StaticBody2D)
 │               ├── DecorBack (Node2D, z=-3, 地毯/地砖/建筑立面装饰)
 │               ├── Portals (动态生成的 Portal_*)
 │               ├── Entities (y_sort_enabled, Player, Follower, 动态生成的 Obj_*/Npc_*/ysort 装饰)
@@ -104,8 +107,9 @@ Main (scripts/main.gd)
 | `state_changed` | `()` | `GameState`（带重入保护） | `HudOverlay`, `BookReaderUI`, `Player`, `Interactable` |
 | `journal_toggle_requested` | `(default_tab: int)` | `HudOverlay` | `BookReaderUI` |
 | `skit_play_requested` | `(skit_id: String)` | `HudOverlay`, `BookReaderUI` | `Main` |
+| `sfx_requested` | `(sfx_key: String, volume_db: float)` | `DialogueBox`, `BookReaderUI`, `Main` | `SfxPlayer` |
 
-> **规划新增信号（进入 M3 战斗/存档时补充）**：`battle_requested(encounter_id)`、`battle_finished(result)`、`save_completed(slot_idx)`、`bgm_requested(track_id)`、`sfx_requested(sfx_id)`。
+> **规划新增信号（进入 M3 战斗/存档时补充）**：`battle_requested(encounter_id)`、`battle_finished(result)`、`save_completed(slot_idx)`、`bgm_requested(track_id)`。
 
 ### 3.2 `DataManager`（`autoload/data_manager.gd`）
 - 启动 `_ready()` 时执行 `_ensure_input_actions()`（补齐按键映射兜底）与 `reload_all()`（读取 `data/` 下 12 个 JSON）。

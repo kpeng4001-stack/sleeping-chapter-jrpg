@@ -27,6 +27,8 @@ var _pending_actions: Array = []
 var _meta: Dictionary = {}
 
 var _visible_chars_float: float = 0.0
+var _last_sfx_char: int = 0
+var _current_speaker_sfx: String = "type_narrator"
 var _is_typing: bool = false
 var _waiting_for_choice: bool = false
 var _choice_buttons: Array[Button] = []
@@ -99,6 +101,13 @@ func _show_current_line() -> void:
 	text_label.text = String(line.get("text", ""))
 	text_label.visible_characters = 0
 	_visible_chars_float = 0.0
+	_last_sfx_char = 0
+	if portrait_key == "raine":
+		_current_speaker_sfx = "type_raine"
+	elif portrait_key == "hilda":
+		_current_speaker_sfx = "type_hilda"
+	else:
+		_current_speaker_sfx = "type_narrator"
 	_is_typing = true
 	continue_label.text = "…"
 
@@ -114,6 +123,9 @@ func _process(delta: float) -> void:
 			_finish_typing_current_line()
 		else:
 			text_label.visible_characters = target_chars
+			if target_chars - _last_sfx_char >= 3:
+				_last_sfx_char = target_chars
+				EventBus.sfx_requested.emit(_current_speaker_sfx, -12.0)
 	elif not _waiting_for_choice:
 		_blink_time += delta
 		continue_label.modulate.a = 0.55 + 0.45 * sin(_blink_time * 5.0)
