@@ -23,7 +23,7 @@
 
 ## 美术与复现
 
-沿用项目 Cainos 地形、LPC 麦穗与风铃道具，署名见[许可文件](../../THIRD_PARTY_LICENSES.md)。居民和敌人沿用莱恩、希尔达的造型风格。原稿和[提示词](../windbell/ensemble_prompts.json)已集中到风铃驿道目录。本目录的 `source/` 与 `prompts.json` 为早期版本记录。
+沿用项目 Cainos 地形、LPC 麦穗与风铃道具，署名见[许可文件](../../THIRD_PARTY_LICENSES.md)。居民和敌人沿用莱恩、希尔达的造型风格。原稿和[提示词](../windbell/ensemble_prompts.json)已集中到风铃驿道目录。重建时使用 `pasture_faces`、`pasture_map`、`flock` 与 `couriers`。
 
 莉娜、托夫、米拉、芬恩各有平静和开心两张 360×360 表情。地图采用四向待机，右向由左向镜像。每种敌人的待机图由地图与战斗共用，战斗另有蓄势、攻击、破防三格。单格均为 240×240。见[敌人对照图](../windbell/foes.png)。
 

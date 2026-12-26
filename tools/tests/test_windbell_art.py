@@ -23,6 +23,26 @@ def png_size(path):
 
 
 class WindbellArtTest(unittest.TestCase):
+    def test_current_sheets_match_bake_layout_and_reference_art(self):
+        layout = read_json(TOOLS / "layout.json")
+        inputs = {name for name, spec in layout.items() if "rows" in spec and "cols" in spec}
+        inputs.update(layout["expressions"])
+        inputs.update({"road", "dough", "compass"})
+        portraits = ROOT / "assets/sprites/portraits"
+        for name in layout:
+            actor = name.removesuffix("_action")
+            if name.endswith("_action") and (portraits / f"{actor}.png").is_file():
+                inputs.add(actor + "_faces")
+        guide = (ART / "README.md").read_text(encoding="utf8")
+        inputs.update(re.findall(r"\(source/(\w+_model)\.png\)", guide))
+        source = ART / "source"
+        for file in ("hero_prompts.json", "ensemble_prompts.json", "recruit_prompts.json"):
+            for job in read_json(ART / file).values():
+                for path in job["referenced_image_paths"]:
+                    self.assertTrue((ROOT / path).is_file(), path)
+        self.assertEqual(set(source.iterdir()), {source / (key + ".png") for key in inputs}
+                         | {source / "party_signals.svg", source / "techniques.svg"})
+
     def test_skill_cues_follow_books(self):
         subprocess.run([sys.executable, "-B", TOOLS / "skill_art.py", "--check"], check=True)
 
@@ -40,8 +60,6 @@ class WindbellArtTest(unittest.TestCase):
         for name, job in read_json(ART / "recruit_prompts.json").items():
             with self.subTest(source=name):
                 self.assertTrue((ART / "source" / (name + ".png")).is_file())
-                for reference in job["referenced_image_paths"]:
-                    self.assertTrue((ROOT / reference).is_file(), reference)
                 self.assertTrue(job["prompt"].strip())
 
     def test_brief_matches_real_assets(self):

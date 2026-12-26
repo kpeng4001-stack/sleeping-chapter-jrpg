@@ -20,11 +20,11 @@
 
 从左到右，第一排为疾风二连矢、制图师鹰眼、炙烤铁板猛击、战地铁板热餐。第二排为霜镜星落、星仪雷弧、鉴宝双刃、顺手估价。第三排为翠影清露、眠风孢子、朔风沙斩、沙舟船长战歌。新增的[特效层](source/techniques.svg)叠在已有姿势之上。[动作表](../../tools/art/windbell/techniques.json)逐格列出角色键、技能键、底图索引和帧序列。索引从零开始，序列中的 `-1` 指本格合成帧，0～7 指基础姿势，8～15 指该角色补充图集对应的八格。每条专招轨共五拍，每秒十拍，不驱动命中判定。保留七条通用轨用于普通动作和未配置招式。
 
-[双人历史提示词](hero_prompts.json)和[群像历史提示词](ensemble_prompts.json)记录原稿来源。后续补画用生产提示词，先看角色的沿用项与缺少表情，再从分镜附加对应的动作要求。
+后续补画用生产提示词，先看角色的沿用项与缺少表情，再从分镜附加对应的动作要求。
 
 ### 新增伙伴美术
 
-[五人动作试演](guest/preview.html) · [本批生成提示词](recruit_prompts.json) · [弥夜和小白的初版提示词](ensemble_prompts.json)
+[五人动作试演](guest/preview.html) · [本批生成提示词](recruit_prompts.json)
 
 ![米娅、伊芙、弥夜的立绘、地图与战斗姿势](recruits.png)
 
@@ -77,8 +77,7 @@
 
 - 场景沿用项目原有的 Cainos 地形和建筑。其许可限制原始素材再分发，见[项目署名](../../THIRD_PARTY_LICENSES.md)。
 - [LPC Revised](https://github.com/ElizaWy/LPC) 的麦穗和野花用于驿道。对应原图在 `lpc/`，作者和 OGA-BY 3.0 许可见 [Food](licenses/Food.txt)、[Terrain](licenses/Terrain.txt) 与[总署名](licenses/LPC.txt)。烘焙会裁切、缩放、镜像并按固定种子重新组合。
-- 旧单人设定稿 `raine_model.png`、`hilda_model.png` 仅作历史资料。早期 LPC 人形保留给尚未定稿的角色。
-- 立绘表情、设定稿、地图与战斗动作、怪物动作、门拱、风铃、车与麦捆由内置图像生成工具补绘。生成说明分为 [早期设定与物件](prompts.json)、[莱恩与希尔达](hero_prompts.json)、[其余伙伴、居民、敌人与物件](ensemble_prompts.json)、[新增伙伴与主角补帧](recruit_prompts.json)。[旧版镇民](npc_prompt.json)仅存档。参考图路径相对于项目根目录。AI 原稿在 `source/`，与 LPC 开放素材分开记录。
+- 原稿在 `source/`。角色以双人设定稿为准，敌人按 [layout.json](../../tools/art/windbell/layout.json) 的 `foes` 分组裁切。制作提示词见[驿道物件](prompts.json)、[莱恩与希尔达](hero_prompts.json)、[伙伴、居民、敌人与物件](ensemble_prompts.json)及[新增伙伴与主角补帧](recruit_prompts.json)。参考图路径相对于项目根目录。
 
 ## 游戏接入
 

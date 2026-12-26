@@ -156,7 +156,7 @@
   },
   "dough": {
     "referenced_image_paths": [
-      "docs/windbell/source/earlier_dough.png",
+      "assets/sprites/props/cat_dough_hd.png",
       "assets/sprites/windbell/field/hilda.png"
     ],
     "transparent_background": true,
@@ -164,7 +164,7 @@
   },
   "compass": {
     "referenced_image_paths": [
-      "docs/windbell/source/earlier_compass.png",
+      "assets/sprites/portraits/narrator.png",
       "assets/sprites/portraits/raine.png"
     ],
     "transparent_background": false,
