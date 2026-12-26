@@ -1,15 +1,7 @@
-extends RefCounted
+extends "res://tests/integration/main_scene_suite.gd"
 
 var _check: Callable
-var _main: Node
 var _ui: BattleUI
-
-
-func _press(action: String) -> void:
-	var key: InputEventAction = InputEventAction.new()
-	key.action = action
-	key.pressed = true
-	_main.get_viewport().push_input(key, true)
 
 
 func _mouse(button: MouseButton, point: Vector2) -> void:

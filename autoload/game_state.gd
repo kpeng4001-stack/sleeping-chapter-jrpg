@@ -355,10 +355,6 @@ func get_explored_count_in_room(room_id: String) -> int:
 	return count
 
 
-func get_total_interactables_in_room(room_id: String) -> int:
-	return DataManager.get_interactables_in_room(room_id).size()
-
-
 func get_unwatched_skits() -> Array[String]:
 	var result: Array[String] = []
 	for sid in unlocked_skits:

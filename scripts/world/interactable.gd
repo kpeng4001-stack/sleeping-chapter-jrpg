@@ -44,11 +44,11 @@ func _ready() -> void:
 func setup_from_room_config(cfg: Dictionary, npc_data: Dictionary = {}) -> void:
 	interactable_id = String(cfg.get("id", npc_data.get("interactable_id", interactable_id)))
 	solid = bool(cfg.get("solid", true))
-	collider_size = _arr_to_vec2(cfg.get("collider_size", []), collider_size)
-	collider_offset = _arr_to_vec2(cfg.get("collider_offset", []), collider_offset)
-	trigger_size = _arr_to_vec2(cfg.get("trigger_size", []), trigger_size)
-	trigger_offset = _arr_to_vec2(cfg.get("trigger_offset", []), trigger_offset)
-	indicator_offset = _arr_to_vec2(cfg.get("indicator_offset", []), indicator_offset)
+	collider_size = MapGeometry.vector(cfg.get("collider_size"), collider_size)
+	collider_offset = MapGeometry.vector(cfg.get("collider_offset"), collider_offset)
+	trigger_size = MapGeometry.vector(cfg.get("trigger_size"), trigger_size)
+	trigger_offset = MapGeometry.vector(cfg.get("trigger_offset"), trigger_offset)
+	indicator_offset = MapGeometry.vector(cfg.get("indicator_offset"), indicator_offset)
 	gentle_breathe = bool(cfg.get("gentle_breathe", false))
 	_hotspot_only = bool(cfg.get("hotspot_only", false))
 	_anchor_bottom = bool(cfg.get("anchor_bottom", true))
@@ -59,13 +59,6 @@ func setup_from_room_config(cfg: Dictionary, npc_data: Dictionary = {}) -> void:
 	if is_node_ready():
 		_apply_visual_and_physics()
 		_refresh_indicator_texture()
-
-
-func _arr_to_vec2(raw: Variant, fallback: Vector2) -> Vector2:
-	if typeof(raw) == TYPE_ARRAY and (raw as Array).size() >= 2:
-		var arr: Array = raw
-		return Vector2(float(arr[0]), float(arr[1]))
-	return fallback
 
 
 func _apply_visual_and_physics() -> void:

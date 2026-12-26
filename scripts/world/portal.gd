@@ -39,13 +39,8 @@ func setup_from_config(cfg: Dictionary) -> void:
 	var sprite_path: String = String(cfg.get("sprite_path", ""))
 	if sprite_path != "":
 		sprite.texture = DataManager.load_texture(sprite_path)
-	var raw_size: Variant = cfg.get("size", [24, 16])
 	var rect := RectangleShape2D.new()
-	if typeof(raw_size) == TYPE_ARRAY and (raw_size as Array).size() >= 2:
-		var arr: Array = raw_size
-		rect.size = Vector2(float(arr[0]), float(arr[1]))
-	else:
-		rect.size = Vector2(24.0, 16.0)
+	rect.size = MapGeometry.vector(cfg.get("size"), Vector2(24.0, 16.0))
 	shape_node.shape = rect
 
 

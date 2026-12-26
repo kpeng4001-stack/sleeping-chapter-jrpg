@@ -1,14 +1,6 @@
-extends RefCounted
+extends "res://tests/integration/main_scene_suite.gd"
 
-var _main: Node
 var _check: Callable
-
-
-func _press(action: String) -> void:
-	var key: InputEventAction = InputEventAction.new()
-	key.action = action
-	key.pressed = true
-	_main.get_viewport().push_input(key, true)
 
 
 func run(parent: Node, check: Callable, root: String) -> void:

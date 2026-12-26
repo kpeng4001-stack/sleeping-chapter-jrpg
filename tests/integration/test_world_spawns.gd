@@ -2,6 +2,9 @@ extends RefCounted
 
 
 func run(parent: Node, check: Callable) -> void:
+	check.call(MapGeometry.vector([12.5, -4]) == Vector2(12.5, -4), "Fractional room coordinates")
+	check.call(MapGeometry.vector(null) == Vector2.ZERO, "Missing room offset")
+	check.call(MapGeometry.vector([1], Vector2.INF) == Vector2.INF, "Incomplete room coordinates")
 	GameState.reset_new_game()
 	GameState.set_ui_mode(GameConstants.UIMode.SAVE_MENU)
 	var tree: SceneTree = parent.get_tree()

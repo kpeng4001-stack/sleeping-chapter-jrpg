@@ -26,6 +26,16 @@ class WindbellArtTest(unittest.TestCase):
     def test_skill_cues_follow_books(self):
         subprocess.run([sys.executable, "-B", TOOLS / "skill_art.py", "--check"], check=True)
 
+    def test_neutral_expression_uses_only_the_default_portrait(self):
+        sprites = ROOT / "assets/sprites"
+        faces = sprites / "windbell/faces"
+        self.assertEqual(list(faces.glob("*_neutral.png")), [])
+        for face in faces.glob("*.png"):
+            actor, mood = face.stem.rsplit("_", 1)
+            with self.subTest(actor=actor, mood=mood):
+                portrait = sprites / "portraits" / f"{actor}.png"
+                self.assertNotEqual(face.read_bytes(), portrait.read_bytes())
+
     def test_recruit_sources(self):
         for name, job in read_json(ART / "recruit_prompts.json").items():
             with self.subTest(source=name):
@@ -59,7 +69,10 @@ class WindbellArtTest(unittest.TestCase):
                 self.assertTrue(book.read_text(encoding="utf8").startswith("# " + person["角色"] + " · "))
                 for asset in person["沿用"]:
                     self.assertTrue((ROOT / asset).is_file(), asset)
-                missing = {m for m in moods if not (faces / f'{person["美术键"]}_{m}.png').is_file()}
+                key = person["美术键"]
+                paths = {m: faces / f"{key}_{m}.png" for m in moods}
+                paths["neutral"] = faces.parent.parent / "portraits" / f"{key}.png"
+                missing = {m for m, path in paths.items() if not path.is_file()}
                 self.assertEqual(missing, set(person["缺少表情"]))
 
     def test_skill_design_matches_roster_and_runtime_baseline(self):
@@ -148,7 +161,11 @@ class WindbellArtTest(unittest.TestCase):
                     self.assertIn(atlas.relative_to(ROOT).as_posix(), registered)
                     self.assertTrue(atlas.with_suffix(".tres").is_file())
                 if size == 192:
-                    self.assertEqual(len(list((root / "faces").glob(key + "_*.png"))), 8)
-                    self.assertEqual((root / "faces" / f"{key}_neutral.png").read_bytes(),
-                                     (root.parent / "portraits" / f"{key}.png").read_bytes())
+                    portrait = root.parent / "portraits" / f"{key}.png"
+                    expressions = [portrait, *(root / "faces").glob(key + "_*.png")]
+                    self.assertEqual(len(expressions), 8)
+                    self.assertEqual(len({path.read_bytes() for path in expressions}), 8)
+                    for path in expressions:
+                        self.assertEqual(png_size(path), (360, 360))
+                        self.assertIn(path.relative_to(ROOT).as_posix(), registered)
         self.assertEqual(png_size(root / "battle/party_signals.png"), (192, 144))

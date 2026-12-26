@@ -1,8 +1,7 @@
-extends RefCounted
+extends "res://tests/integration/main_scene_suite.gd"
 
 var _check: Callable
 var _tree: SceneTree
-var _main: Node
 var _world: WorldMap
 
 
@@ -37,13 +36,6 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 func _frames() -> void:
 	for i: int in range(4):
 		await _tree.physics_frame
-
-
-func _press(action: String) -> void:
-	var event: InputEventAction = InputEventAction.new()
-	event.action = action
-	event.pressed = true
-	_main.get_viewport().push_input(event, true)
 
 
 func _visit(rid: String, minute: float) -> void:

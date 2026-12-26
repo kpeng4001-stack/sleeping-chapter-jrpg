@@ -26,7 +26,7 @@
 
 ### 1.2 全局通用 UX 铁律
 1. **双端无痛操作**：目标是所有菜单同时支持**纯键盘完整操作**（方向键/WASD + Z/Enter + X/Esc）与**鼠标悬停/点击**。手账支持键盘与鼠标，镇内导览可点击页脚翻页和关闭。
-2. **绝不丢失焦点 / 绝不卡死模态**：关闭弹窗返回上一级，退出最外层后恢复 `GameConstants.UIMode.EXPLORE`；按键严格遵守 `AUDIO > TOWN_GUIDE > SHOP > SAVE_MENU > BATTLE > JOURNAL > DIALOGUE > PATH_ACTION > EXPLORE` 单一仲裁，严禁按键穿透。
+2. **绝不丢失焦点 / 绝不卡死模态**：关闭弹窗返回上一级，退出最外层后恢复 `GameConstants.UIMode.EXPLORE`；按键由 Main 按[模态优先级](architecture.md#4-关键运行生命周期与物理输入规则)分发，严禁按键穿透。
 3. **零溢出与空状态友好**：所有可滚动列表必挂 `ScrollContainer`；尚未解锁藏书/见闻录/小剧场时显示带玩法引导的空状态文案，绝不留大片空白。
 
 ---
@@ -44,6 +44,8 @@
 | `open_journal` | `B` / `I` | `X`（左键） | 打开或合上手账 |
 | `open_skit` | `H` | `Select / View` | 立即播放最早一条未观看的营火小剧场 |
 | `open_save_menu` / `open_load_menu` | `F5` / `F9` | — | 探索、手账中打开存档 / 读档页 |
+| `audio_menu` | `F6` | — | 探索、手账或空闲的存读档菜单中开关系统设置 |
+| `new_game` | `N` | — | 启动菜单中请求另开新旅程 |
 | `battle_boost_dec/inc` *[M3.2]* | `Q` / `E`（战斗内重映射） | `LB` / `RB` | 战斗中增减本次行动消耗的 BP（`0 ~ 3` 档） |
 
 ---

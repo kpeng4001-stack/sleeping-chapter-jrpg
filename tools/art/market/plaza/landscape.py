@@ -162,7 +162,7 @@ def main():
     TILES.mkdir(parents=True,exist_ok=True)
     atlas()
     street.build(PROPS)
-    for name, w, h in [("harvest",352,160), ("plot",224,128), ("wheat_edge",96,32), ("patch",96,160)]:
+    for name, w, h in [("harvest",352,160), ("wheat_edge",96,32), ("patch",96,160)]:
         grove.grain(w,h).save(PROPS / (name+".png"))
     for kind in grove.CROWNS:
         grove.tree(kind).save(PROPS / (kind+".png"))

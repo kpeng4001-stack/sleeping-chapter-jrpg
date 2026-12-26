@@ -70,6 +70,10 @@ func _check_bindery(check: Callable) -> void:
 func run(check: Callable) -> void:
 	_check_bindery(check)
 	_check_new_art(check)
+	var narrator: Texture2D = DataManager.load_texture(GameConstants.DEFAULT_PORTRAIT_PATH)
+	check.call(DataManager.get_portrait_texture("", GameConstants.MOOD_HAPPY) == narrator, "Empty speaker")
+	check.call(DataManager.get_portrait_texture("unknown_actor", GameConstants.MOOD_HAPPY) == narrator, "Unknown speaker")
+	check.call(DataManager.get_portrait_texture(GameConstants.DEFAULT_PORTRAIT_PATH, GameConstants.MOOD_HAPPY) == narrator, "Explicit portrait")
 	for id: String in DataManager.characters:
 		var frames: SpriteFrames = DataManager.load_sprite_frames(DataManager.get_character(id).sprite_frames)
 		for direction: String in ["up", "down", "left", "right"]:
@@ -79,13 +83,15 @@ func run(check: Callable) -> void:
 			_check_cells(check, frames, ["walk_" + direction], 64, 6)
 		var expressions: Dictionary = {}
 		for mood: String in GameConstants.VALID_MOODS:
-			var face: Texture2D = DataManager.load_texture(GameConstants.EXPRESSION_PATH % [id, mood])
+			var face: Texture2D = DataManager.get_portrait_texture(id, mood)
 			check.call(face.get_size() == Vector2(360, 360), id + " face " + mood)
 			var pixels: PackedByteArray = face.get_image().get_data()
 			expressions[hash(pixels)] = true
 			if mood == GameConstants.MOOD_NEUTRAL:
 				var portrait: Texture2D = DataManager.load_texture(DataManager.get_character(id).portrait)
-				check.call(portrait.get_image().get_data() == pixels, id + " default portrait matches neutral")
+				check.call(face == portrait and portrait.get_image().get_data() == pixels, id + " default portrait matches neutral")
+			else:
+				check.call(face.resource_path == GameConstants.EXPRESSION_PATH % [id, mood], id + " expression " + mood)
 		check.call(expressions.size() == 8, id + " distinct expressions")
 		var hero: AnimatedSprite2D = AnimatedSprite2D.new()
 		BattlePoses.configure(hero, id)
@@ -116,13 +122,17 @@ func run(check: Callable) -> void:
 		var expressions: Dictionary = {}
 		for mood: String in GameConstants.VALID_MOODS:
 			var path: String = GameConstants.EXPRESSION_PATH % [id, mood]
-			if ResourceLoader.exists(path):
-				var face: Texture2D = DataManager.load_texture(path)
+			var face: Texture2D = DataManager.get_portrait_texture(id, mood)
+			if mood == GameConstants.MOOD_NEUTRAL or ResourceLoader.exists(path):
 				var pixels: PackedByteArray = face.get_image().get_data()
 				check.call(face.get_size() == Vector2(360, 360), key + " face " + mood)
 				expressions[mood] = hash(pixels)
 				if mood == GameConstants.MOOD_NEUTRAL:
-					check.call(pixels == portrait.get_image().get_data(), key + " portrait matches neutral")
+					check.call(face == portrait and pixels == portrait.get_image().get_data(), key + " portrait matches neutral")
+				else:
+					check.call(face.resource_path == path, key + " expression " + mood)
+			else:
+				check.call(face == portrait, key + " missing mood falls back to portrait")
 		check.call(expressions.has("neutral") and expressions.has("happy") and expressions.neutral != expressions.happy, key + " neutral and happy")
 	for id: String in DataManager.enemies:
 		var foe: Sprite2D = Sprite2D.new()

@@ -20,7 +20,7 @@ func get_interactables_in_room(room_id: String) -> Array[Dictionary]
 func get_item(item_id: String) -> Dictionary
 func get_npc(npc_id: String) -> Dictionary
 func get_path_action(action_id: String) -> Dictionary
-func get_portrait_texture(portrait_key: String) -> Texture2D
+func get_portrait_texture(portrait_key: String, mood: String = GameConstants.MOOD_NEUTRAL) -> Texture2D
 func get_room(room_id: String) -> Dictionary
 func get_shop(keeper: String) -> Dictionary
 func get_skill(skill_id: String) -> Dictionary
@@ -72,7 +72,6 @@ func get_item_count(item_id: String) -> int
 func get_leader_id() -> String
 func get_party_path_actions() -> Array[Dictionary]
 func get_region_progress(region_id: String) -> int
-func get_total_interactables_in_room(room_id: String) -> int
 func get_unwatched_skits() -> Array[String]
 func has_explored(interactable_id: String) -> bool
 func has_flag(flag_name: String) -> bool

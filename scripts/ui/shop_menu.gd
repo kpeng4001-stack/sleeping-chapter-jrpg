@@ -107,7 +107,8 @@ func _activate() -> void:
 		_cancel()
 		EventBus.toast_requested.emit("全队已恢复，当前时间 " + TownSchedule.clock(GameState.day_minute()), GameConstants.TOAST_INFO)
 		return
-	$Board/Portrait.texture = DataManager.load_texture(GameConstants.EXPRESSION_PATH % [String(DataManager.get_shop(keeper).get("host", keeper)).trim_prefix("npc_"), GameConstants.MOOD_HAPPY])
+	var host: String = DataManager.get_shop(keeper).get("host", keeper)
+	$Board/Portrait.texture = DataManager.get_portrait_texture(host.trim_prefix("npc_"), GameConstants.MOOD_HAPPY)
 	_refresh("已%s「%s」，现有 %d 件。" % ["买入" if action == GameConstants.ShopAction.BUY else "卖出", name_text, GameState.get_item_count(id)])
 
 

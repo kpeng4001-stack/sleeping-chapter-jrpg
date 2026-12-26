@@ -39,8 +39,35 @@ class DocumentationTests(unittest.TestCase):
         for book in books.values():
             self.assertIn(f'★《{book["title"]}》 | {book["category"]} |', story)
 
+    def test_event_bus_directory(self):
+        bus = (ROOT / "autoload/event_bus.gd").read_text(encoding="utf8")
+        signals = dict(re.findall(r"^signal (\w+)(\(.*\))$", bus, re.M))
+        routes = {name: {"emit": set(), "connect": set()} for name in signals}
+        for folder in ("autoload", "scripts"):
+            for script in (ROOT / folder).rglob("*.gd"):
+                source = script.read_text(encoding="utf8")
+                named = re.search(r"^class_name (\w+)", source, re.M)
+                owner = named[1] if named else script.stem.title().replace("_", "")
+                for name, action in re.findall(r"\bEventBus\.(\w+)\.(emit|connect)\(", source):
+                    routes[name][action].add(owner)
+
+        guide = (ROOT / "docs/architecture.md").read_text(encoding="utf8")
+        section = guide.split("### 3.1 `EventBus`", 1)[1].split("### ", 1)[0]
+        listed = []
+        for line in section.splitlines():
+            if not line.startswith("| `"):
+                continue
+            names, signature, senders, listeners = line.strip("|").split("|")
+            for name in re.findall(r"`(\w+)`", names):
+                listed.append(name)
+                with self.subTest(signal=name):
+                    self.assertEqual(signature.strip(" `"), signals[name])
+                    self.assertCountEqual(re.findall(r"`(\w+)`", senders), routes[name]["emit"])
+                    self.assertCountEqual(re.findall(r"`(\w+)`", listeners), routes[name]["connect"])
+        self.assertCountEqual(listed, signals.keys())
+
     def test_local_links(self):
-        for page in [ROOT / "README.md", *(ROOT / "docs").rglob("*.md")]:
+        for page in [*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md")]:
             for ref in re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf8")):
                 link = urlsplit(ref)
                 if link.scheme in ("http", "https", "mailto") or not link.path:

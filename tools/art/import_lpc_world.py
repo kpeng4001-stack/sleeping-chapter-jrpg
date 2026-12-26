@@ -1,8 +1,7 @@
-"""Build authentic ElizaWy LPC Revised (OGA-BY 3.0) 32x32 tileset, buildings, trees, and props."""
+"""Build authentic ElizaWy LPC Revised (OGA-BY 3.0) 32x32 tileset."""
 
 from __future__ import annotations
 
-import math
 from argparse import ArgumentParser
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -10,7 +9,6 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[2]
 LPC: Path
 OUT_TILES = ROOT / "assets" / "third_party" / "lpc" / "tilesets"
-OUT_PROPS = ROOT / "assets" / "third_party" / "lpc" / "props"
 
 
 def crop_grid(im: Image.Image, gx: int, gy: int, gw: int = 1, gh: int = 1, cell: int = 32) -> Image.Image:
@@ -236,247 +234,6 @@ def build_tileset() -> None:
     print("Built LPC 32x32 tileset:", out_png.relative_to(ROOT))
 
 
-def build_props_and_buildings() -> None:
-    OUT_PROPS.mkdir(parents=True, exist_ok=True)
-
-    trees = load_lpc("Terrain/trees_spring.png")
-    plants = load_lpc("Terrain/plants_spring.png")
-    rocks = load_lpc("Terrain/Rocks, Grasslands.png")
-    roofs = load_lpc("Structure/Roofing/Hipped Shingle Roof A.png")
-    chimney = load_lpc("Structure/Roofing/Brick Chimney A.png")
-    stucco = load_lpc("Structure/Walls/Adobe Stucco Wall.png")
-    brick = load_lpc("Structure/Walls/Brick Wall A.png")
-    windows = load_lpc("Structure/Windows/Ornamental Windows A.png")
-    awnings = load_lpc("Structure/Windows/Window Awnings A.png")
-    doors = load_lpc("Structure/Doors/32x48px Doors/12 Panel Door A.png")
-    door_fr = load_lpc("Structure/Doors/32x48px Doors/Doorframe A.png")
-    steps = load_lpc("Structure/Stairs/Short Steps A.png")
-    bridge = load_lpc("Structure/Bridges/Wood Bridge A - Rails.png")
-    fountain = load_lpc("Structure/Misc/Fountain A.png")
-    signs = load_lpc("Structure/Signs/Sign Backgrounds A.png")
-    lamp = load_lpc("Objects/Furniture/Lighting, Outdoors.png")
-    barrel = load_lpc("Objects/Furniture/Barrel.png")
-    crate = load_lpc("Objects/Furniture/Crate.png")
-    planter = load_lpc("Objects/Furniture/Planter.png")
-    hay = load_lpc("Objects/Small Items/Hay & Straw.png")
-    beds = load_lpc("Objects/Furniture/Beds/Beds, Single B.png")
-    shelf = load_lpc("Objects/Furniture/Shelf.png")
-    dresser = load_lpc("Objects/Furniture/Dresser.png")
-    desk = load_lpc("Objects/Furniture/Desk, Office.png")
-    endtbl = load_lpc("Objects/Furniture/End Table.png")
-    rug = load_lpc("Objects/Furniture/Rugs/Swirling Vine Rug.png")
-    istairs = load_lpc("Structure/Stairs/Wood Interior Stairs A.png")
-    chair = load_lpc("Objects/Furniture/Seating/Chair, Dining A.png")
-
-    def save_p(name: str, im: Image.Image) -> None:
-        out = OUT_PROPS / f"{name}.png"
-        im.save(out, "PNG", optimize=True)
-        print(f"  lpc prop {out.relative_to(ROOT)} ({im.size[0]}x{im.size[1]})")
-
-    def paste_shadow_under(base: Image.Image, sx: int, sy: int, sw: int, sh: int) -> Image.Image:
-        out = Image.new("RGBA", base.size, (0, 0, 0, 0))
-        d = ImageDraw.Draw(out)
-        d.ellipse([sx, sy, sx + sw, sy + sh], fill=(24, 22, 38, 86))
-        out.alpha_composite(base)
-        return out
-
-    # --- 1. Authentic ElizaWy Trees & Flora (with matching LPC shadows!) ---
-    tree_sh = trees.crop((0, 0, 96, 64))
-    for name, gx, gy, gw, gh in [
-        ("lpc_tree_oak", 4, 0, 3, 4),
-        ("lpc_tree_oak_tall", 10, 0, 3, 4),
-        ("lpc_tree_blossom", 4, 4, 3, 4),
-        ("lpc_tree_pine", 4, 12, 3, 4),
-    ]:
-        t_im = Image.new("RGBA", (gw * 32, gh * 32), (0, 0, 0, 0))
-        sh = tree_sh.copy()
-        # soften shadow alpha
-        sh_px = sh.load()
-        for yy in range(sh.height):
-            for xx in range(sh.width):
-                r, g, b, a = sh_px[xx, yy]
-                if a > 0:
-                    sh_px[xx, yy] = (20, 22, 36, 95)
-        t_im.alpha_composite(sh, (0, gh * 32 - 52))
-        t_im.alpha_composite(crop_grid(trees, gx, gy, gw, gh), (0, 0))
-        save_p(name, t_im)
-
-    save_p("lpc_bush_pink", crop_grid(plants, 0, 1, 2, 1))
-    save_p("lpc_bush_green", crop_grid(plants, 2, 0, 2, 2))
-    save_p("lpc_boulder", crop_grid(rocks, 0, 0, 2, 2))
-    save_p("lpc_lamp_lit", lamp.crop((0, 0, 32, lamp.height)))
-    save_p("lpc_fountain", paste_shadow_under(fountain, 4, 72, 56, 22))
-    save_p("lpc_bridge_h", bridge.crop((128, 128, 224, 212)))  # Warm cedar arched bridge with rails!
-    save_p("lpc_planter_flowers", crop_grid(planter, 0, 0, 2, 2))
-    save_p("lpc_barrel_cluster", barrel.crop((0, 0, 64, 64)))
-
-    # --- 2. Assemble Authentic LPC 2.5D Buildings (ZERO seams, exact 32px roof tiling!) ---
-    def assemble_house(wall_src: Image.Image, wgx: int, wgy: int, roof_gx: int, roof_gy: int,
-                       cols: int, has_awning: bool = False, chimney_col: tuple[int, int] | None = None,
-                       meteor_hole: bool = False) -> Image.Image:
-        bw = cols * 32
-        bh = 192
-        canvas = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
-        sd = ImageDraw.Draw(canvas)
-        sd.rectangle([4, bh - 26, bw - 2, bh - 6], fill=(20, 22, 36, 92))
-        for c in range(cols):
-            wx = wgx if c == 0 else (wgx + 2 if c == cols - 1 else wgx + 1)
-            canvas.alpha_composite(crop_grid(wall_src, wx, wgy), (c * 32, 92))
-            canvas.alpha_composite(crop_grid(wall_src, wx, wgy + 1), (c * 32, 124))
-            canvas.alpha_composite(crop_grid(wall_src, wx, wgy + 2).crop((0, 12, 32, 32)), (c * 32, 156))
-        door_x = (cols // 2) * 32 - (16 if cols % 2 == 0 else 0)
-        canvas.alpha_composite(door_fr.crop((0, 0, 32, 48)), (door_x, 126))
-        canvas.alpha_composite(doors.crop((160, 0, 192, 48)), (door_x, 126))
-        canvas.alpha_composite(crop_grid(steps, 0, 1).crop((0, 0, 32, 16)), (door_x, 172))
-        win_lit = windows.crop((64, 0, 96, 48))
-        win_spots = [14, bw - 46] if cols >= 5 else [10]
-        for wx0 in win_spots:
-            if abs(wx0 - door_x) >= 30:
-                canvas.alpha_composite(win_lit, (wx0, 108))
-                if has_awning:
-                    canvas.alpha_composite(awnings.crop((160, 0, 192, 32)), (wx0, 96))
-                else:
-                    canvas.alpha_composite(crop_grid(planter, 0, 0, 1, 2).crop((0, 28, 32, 56)), (wx0, 148))
-        # Exact 32px seamless hipped shingle roof (col+0=left, col+1=repeat mid, col+2=right)
-        r_l = crop_grid(roofs, roof_gx, roof_gy, 1, 3)
-        r_m = crop_grid(roofs, roof_gx + 1, roof_gy, 1, 3)
-        r_r = crop_grid(roofs, roof_gx + 2, roof_gy, 1, 3)
-        ry = 14
-        canvas.alpha_composite(r_l, (0, ry))
-        for c in range(1, cols - 1):
-            canvas.alpha_composite(r_m, (c * 32, ry))
-        canvas.alpha_composite(r_r, ((cols - 1) * 32, ry))
-        if chimney_col is not None:
-            canvas.alpha_composite(crop_grid(chimney, chimney_col[0], chimney_col[1], 1, 2), (22, 0))
-        if meteor_hole:
-            hd = ImageDraw.Draw(canvas)
-            hd.ellipse([bw - 70, 30, bw - 20, 70], fill=(78, 224, 214, 128))
-            hd.polygon([(bw - 60, 40), (bw - 44, 33), (bw - 28, 42), (bw - 24, 56), (bw - 40, 63), (bw - 58, 58)],
-                       fill=(22, 28, 42, 255), outline=(124, 248, 238, 255), width=2)
-            canvas.alpha_composite(barrel.crop((0, 0, 32, 48)), (bw - 38, 134))
-        return canvas
-
-    # Raine's Cottage: warm cream brick + terracotta shingle roof + red brick chimney!
-    save_p("lpc_cottage_raine", assemble_house(brick, 0, 0, 16, 10, cols=5, has_awning=False, chimney_col=(4, 2)))
-    # Uncle Ba's Shed: warm brown timber/brick + cedar brown shingle roof + meteor crater!
-    save_p("lpc_shed_uncle_ba", assemble_house(brick, 3, 6, 16, 5, cols=4, has_awning=False, chimney_col=None, meteor_hole=True))
-    # Windbell Inn & Bakery: red-brick cottage + slate-blue shingle roof + striped awnings + slate chimney!
-    save_p("lpc_inn_windbell", assemble_house(brick, 3, 3, 1, 5, cols=6, has_awning=True, chimney_col=(1, 2)))
-
-    # --- 3. Keep Windmill Tower (upgraded with real LPC stone brick texture!) + Sails ---
-    wm = Image.new("RGBA", (128, 208), (0, 0, 0, 0))
-    wd = ImageDraw.Draw(wm)
-    wd.ellipse([18, 174, 114, 202], fill=(20, 22, 36, 92))
-    # Stone masonry base cropped from LPC Brick Wall A (gray stone cols 3..5, rows 0..2)
-    stone_patch = crop_grid(brick, 3, 0, 3, 3)
-    cream_patch = crop_grid(brick, 0, 0, 3, 3)
-    # Mask tapered windmill tower onto real LPC textures!
-    tower_mask = Image.new("L", (128, 208), 0)
-    ImageDraw.Draw(tower_mask).polygon([(40, 58), (88, 58), (102, 188), (26, 188)], fill=255)
-    tex_layer = Image.new("RGBA", (128, 208), (0, 0, 0, 0))
-    tex_layer.paste(cream_patch, (16, 54))
-    tex_layer.paste(stone_patch, (16, 128))
-    wm.paste(tex_layer, (0, 0), tower_mask)
-    # Conical LPC terracotta roof cap
-    roof_patch = crop_grid(roofs, 16, 10, 3, 3)
-    cap_mask = Image.new("L", (128, 208), 0)
-    ImageDraw.Draw(cap_mask).polygon([(32, 64), (64, 12), (96, 64)], fill=255)
-    cap_layer = Image.new("RGBA", (128, 208), (0, 0, 0, 0))
-    cap_layer.paste(roof_patch, (16, 10))
-    wm.paste(cap_layer, (0, 0), cap_mask)
-    # LPC Door + Window on windmill!
-    wm.alpha_composite(door_fr.crop((0, 0, 32, 48)), (48, 140))
-    wm.alpha_composite(doors.crop((160, 0, 192, 48)), (48, 140))
-    wm.alpha_composite(windows.crop((64, 0, 96, 36)), (48, 86))
-    # Outline windmill silhouette cleanly
-    src = wm.load()
-    out_wm = wm.copy()
-    dst = out_wm.load()
-    for y in range(1, 207):
-        for x in range(1, 127):
-            if src[x, y][3] == 0:
-                if any(src[nx, ny][3] > 200 for nx, ny in ((x-1,y),(x+1,y),(x,y-1),(x,y+1))):
-                    dst[x, y] = (42, 31, 45, 255)
-    save_p("lpc_windmill_tower", out_wm)
-
-    # --- 4. Outdoor Interactables built from LPC Haystack, Signs, Barrels ---
-    # Haystack with knight dent & fluttering white kerchief!
-    hs = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    ImageDraw.Draw(hs).ellipse([4, 44, 60, 62], fill=(20, 22, 36, 86))
-    hs.alpha_composite(hay.crop((64, 0, 128, 64)), (0, 0))
-    hd = ImageDraw.Draw(hs)
-    dent = (138, 102, 42, 220)
-    hd.ellipse([27, 16, 37, 26], fill=dent)
-    hd.line([(18, 26), (46, 26)], fill=dent, width=4)
-    hd.line([(32, 25), (32, 39)], fill=dent, width=5)
-    hd.line([(32, 38), (24, 48)], fill=dent, width=4)
-    hd.line([(32, 38), (40, 48)], fill=dent, width=4)
-    hd.polygon([(38, 29), (47, 31), (45, 40), (38, 37)], fill=(252, 250, 246, 255), outline=(42, 31, 45, 255))
-    save_p("lpc_haystack", hs)
-
-    # Notice Board from LPC Sign Backgrounds + shingle cap
-    nb = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    nd = ImageDraw.Draw(nb)
-    nd.ellipse([6, 48, 58, 60], fill=(20, 22, 36, 86))
-    nd.rectangle([10, 24, 15, 56], fill=(92, 60, 38, 255), outline=(42, 31, 45, 255))
-    nd.rectangle([49, 24, 54, 56], fill=(92, 60, 38, 255), outline=(42, 31, 45, 255))
-    nb.alpha_composite(signs.crop((0, 0, 32, 32)), (4, 16))
-    nb.alpha_composite(signs.crop((0, 0, 32, 32)), (28, 16))
-    # Mini flyers pinned
-    for fx, fy in [(12, 22), (24, 20), (38, 23), (28, 32)]:
-        nd.rectangle([fx, fy, fx + 9, fy + 10], fill=(246, 236, 206, 255), outline=(126, 98, 68, 255))
-    nb.alpha_composite(roofs.crop((16 * 32, 5 * 32, 18 * 32, 5 * 32 + 16)), (0, 6))
-    save_p("lpc_notice_board", nb)
-
-    # --- 5. Authentic LPC Attic Furniture (clean single-piece crops!) ---
-    # Green Quilt Single Bed (Beds, Single B.png cols 12..13, rows 0..2 = 64x96)
-    save_p("lpc_bed_green", crop_grid(beds, 12, 0, 2, 3))
-    # Tall Pine Bookshelf (built from Shelf.png warm wood frame + colorful pixel books!)
-    bs = Image.new("RGBA", (64, 80), (0, 0, 0, 0))
-    ImageDraw.Draw(bs).rectangle([4, 66, 60, 78], fill=(20, 22, 36, 78))
-    bs.alpha_composite(crop_grid(dresser, 1, 0, 2, 2), (0, 8))
-    # Fill top two shelves with colorful book spines
-    bd = ImageDraw.Draw(bs)
-    bcols = [(186, 66, 58, 255), (62, 118, 174, 255), (68, 138, 86, 255), (218, 174, 72, 255), (144, 78, 142, 255)]
-    for sy in (20, 36):
-        bd.rectangle([8, sy, 56, sy + 11], fill=(54, 34, 24, 255))
-        for i in range(7):
-            bd.rectangle([10 + i * 6, sy + 1, 14 + i * 6, sy + 10], fill=bcols[(i + sy) % 5])
-    save_p("lpc_bookshelf", bs)
-    # Warm Oak Wardrobe / Tall Dresser (Dresser.png cols 5..6, rows 0..1 = 64x64)
-    wd_im = Image.new("RGBA", (64, 72), (0, 0, 0, 0))
-    ImageDraw.Draw(wd_im).rectangle([4, 58, 60, 70], fill=(20, 22, 36, 78))
-    wd_im.alpha_composite(crop_grid(dresser, 5, 0, 2, 2), (0, 4))
-    save_p("lpc_wardrobe", wd_im)
-    # Office / Drafting Desk (Desk, Office.png cols 0..2, rows 0..1 = 96x64) + dining chair
-    dk = Image.new("RGBA", (96, 72), (0, 0, 0, 0))
-    dk.alpha_composite(crop_grid(desk, 0, 0, 3, 2), (0, 0))
-    dk.alpha_composite(crop_grid(chair, 0, 0, 1, 2).crop((0, 16, 32, 56)), (32, 30))
-    save_p("lpc_desk", dk)
-    # Single Wooden Nightstand (End Table.png col 0, row 2 = 32x32) with glowing brass Star-Compass!
-    nt = Image.new("RGBA", (32, 44), (0, 0, 0, 0))
-    ImageDraw.Draw(nt).ellipse([3, 30, 29, 42], fill=(20, 22, 36, 78))
-    nt.alpha_composite(crop_grid(endtbl, 0, 2, 1, 1), (0, 8))
-    nd2 = ImageDraw.Draw(nt)
-    nd2.ellipse([8, 8, 24, 20], fill=(228, 188, 88, 255), outline=(42, 31, 45, 255))
-    nd2.ellipse([11, 10, 21, 18], fill=(92, 236, 224, 255))
-    save_p("lpc_nightstand_compass", nt)
-    # Seamless Ornate Swirling Vine Rug (160x112 — zero middle seam!)
-    rg = crop_grid(rug, 0, 0, 5, 2)  # 160x64
-    rg_big = Image.new("RGBA", (160, 112), (0, 0, 0, 0))
-    rg_big.paste(rg.crop((0, 0, 160, 44)), (0, 0))
-    rg_big.paste(rg.crop((0, 20, 160, 44)), (0, 44))
-    rg_big.paste(rg.crop((0, 20, 160, 64)), (0, 68))
-    save_p("lpc_rug", rg_big)
-    # Attic Lit Window (Ornamental Windows A.png golden sunlit panes!)
-    win_a = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    win_a.alpha_composite(windows.crop((64, 0, 96, 64)), (0, 0))
-    win_a.alpha_composite(windows.crop((64, 0, 96, 64)), (32, 0))
-    save_p("lpc_window_lit", win_a)
-    # Clean Front-Facing Descending Wood Stairs (Wood Interior Stairs A.png cols 1..2, rows 9..10 = 64x64)
-    save_p("lpc_stairs_down", crop_grid(istairs, 1, 9, 2, 2))
-
-
 def main() -> None:
     global LPC
     parser = ArgumentParser(description=__doc__)
@@ -486,7 +243,6 @@ def main() -> None:
     if not required.is_file():
         parser.error(f"Missing source file: {required}")
     build_tileset()
-    build_props_and_buildings()
 
 
 if __name__ == "__main__":

@@ -128,7 +128,7 @@ function choose(id,ms=0){
  $('model').href='../source/'+(['raine','hilda'].includes(id)?'duo':id)+'_model.png'
  document.querySelectorAll('section button').forEach(b=>b.setAttribute('aria-pressed',b.id===id))
  document.querySelector('aside').replaceChildren(...moods.map((m,i)=>{
-  const img=load('windbell/faces/'+id+'_'+m);img.alt=['平静','开心','心虚','惊讶','生气','尴尬','伤心','认真'][i];return img
+  const img=load(m==='neutral' ? 'portraits/'+id : 'windbell/faces/'+id+'_'+m);img.alt=['平静','开心','心虚','惊讶','生气','尴尬','伤心','认真'][i];return img
  }))
  draw(ms)
 }

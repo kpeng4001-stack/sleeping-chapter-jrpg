@@ -3,7 +3,7 @@ from math import cos, sin, tau
 from random import Random
 
 from fittings import blossom, foliage, shadow
-from ground import Canvas, GOLD, LEAF, OAK, ROSE, oval
+from ground import Canvas, GOLD, OAK, ROSE, oval
 
 CROWNS = {
     "elm": ["#172b39", "#203f43", "#285447", "#35714a", "#549442", "#86b640", "#b4cf52", "#e6dc7c"],

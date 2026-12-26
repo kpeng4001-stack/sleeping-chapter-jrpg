@@ -209,11 +209,15 @@ func get_battle_setup(encounter_id: String, party: Array[String]) -> Dictionary:
 	}
 
 
-func get_portrait_texture(portrait_key: String) -> Texture2D:
+func get_portrait_texture(portrait_key: String, mood: String = GameConstants.MOOD_NEUTRAL) -> Texture2D:
 	if portrait_key == "":
 		return load_texture(GameConstants.DEFAULT_PORTRAIT_PATH)
 	if portrait_key.begins_with("res://"):
 		return load_texture(portrait_key)
+	if mood != GameConstants.MOOD_NEUTRAL and mood in GameConstants.VALID_MOODS and portrait_key.is_valid_identifier():
+		var expression: String = GameConstants.EXPRESSION_PATH % [portrait_key, mood]
+		if ResourceLoader.exists(expression):
+			return load_texture(expression)
 	var candidate: String = "res://assets/sprites/portraits/%s.png" % portrait_key
 	if ResourceLoader.exists(candidate):
 		return load_texture(candidate)

@@ -105,9 +105,10 @@ func portraits(key: String, expressions: Array, hero: String = "") -> void:
 		var center: Vector2i = Vector2i(roundi((n % 4 + 0.5) * sheet.get_width() / 4.0), roundi((floorf(n / 4.0) + 0.5) * sheet.get_height() / 2.0))
 		var face: Image = sheet.get_region(Rect2i(center - Vector2i(217, 217), Vector2i(434, 434)))
 		frame_portrait(face)
-		write("windbell/faces/" + actor + "_" + mood, face)
 		if mood == "neutral":
 			write("portraits/" + actor, face)
+		else:
+			write("windbell/faces/" + actor + "_" + mood, face)
 
 
 func frame_portrait(face: Image) -> void:

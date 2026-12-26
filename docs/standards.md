@@ -44,7 +44,7 @@
 7. **风道与送别**　检查双盘引用、四向枚举、桥面范围、剧情编队与抵达演出。集成测试验证实体碰撞、错误方向、开箱幂等、转向存读、桥后重战、旧档免解谜、关口拦截、通关与中断恢复。
 8. **出生点与碰撞**　`tests/integration/test_world_spawns.gd` 逐房加载真实地图，检查每个出生点能否精确恢复、是否撞墙或与传送门和明雷重叠。
 9. **商街与居民**　`tests/integration/test_market.gd` 和 `test_town_life.gd` 覆盖室内外切换、交易、休整、居民巡游、昼夜变化、手帕交付及铁灶与账簿的独立选中。静态检查同步核对货架、班次和巡游路线。
-10. **契约与文档**　[运行期契约](../tests/unit/test_contracts.gd)检查配置冻结、批量通知、异常输入、旧档交付及重复发奖保护、见闻与敌人数值、探索度。测试入口加载运行期和测试目录内所有脚本，覆盖未被主场景引用的脚本。[文档回归](../tools/tests/test_documentation.py)对照绿野房间出口、尺寸和已实装藏书与剧场。
+10. **契约与文档**　[运行期契约](../tests/unit/test_contracts.gd)检查配置冻结、批量通知、异常输入、旧档交付及重复发奖保护、见闻与敌人数值、探索度。测试入口加载运行期和测试目录内所有脚本，覆盖未被主场景引用的脚本。[文档回归](../tools/tests/test_documentation.py)核对本地链接、EventBus 信号签名及收发方、绿野房间出口、尺寸和已实装藏书与剧场。
 11. **牧场与角色美术**　[响铃牧场](../tests/integration/test_chimes.gd)覆盖战后回访、挂铃选择与奖励。[角色图集](../tests/unit/test_windbell_art.gd)检查动作轨道、帧数、尺寸与留白。
 12. **界面动画**　`test_market.gd` 检查同帧连续换页、反向翻书、鼠标与键盘交替、换装后立即卸下、研习后立即退点，以及静止或退出时停止动画。`test_commands.gd` 检查蓄力预览、点击区域、目标取消、重复确认和命中时刷新。自动化覆盖时序和状态，视觉效果另看[实机演示](ui/proof/motion.mp4)。
 13. **战斗演出**　[test_battle_motion.gd](../tests/integration/test_battle_motion.gd) 用实际引擎和手动推进的场景时钟检查六人的步法、出手帧、击退、全部现有敌招的预警目标、逐段血盾、破盾声、防御、治疗、侦查、连击停止、群攻并行、掉帧补播与 820 毫秒行动边界。[test_battle.gd](../tests/unit/test_battle.gd) 验证预告不消耗随机数，已行动和破防的敌人不显示预告。录制[守卫战](ui/proof/guardian-intent.mp4)使用 `godot --fixed-fps 60 --write-movie /tmp/guardian.avi res://tests/integration/battle_reel.tscn`。录制[四人试演](ui/proof/roster.mp4)更换输出路径，并在命令末尾追加 `-- --roster`。请指定空闲路径，试演不发奖、不存档。
@@ -62,7 +62,7 @@
 
 日常改对白、调数值、摆地图时，沿用现有表结构和接口即可，无需生成 API 索引。行数和拆分建议只用于评审。需要实机观察时，可从[序章试玩与验收路线](acceptance.md)选取相关场景。
 
-快速检查用 `python3 -B tools/validate_project.py`。只排查门禁时用 `python3 -B -m unittest discover -s tools/tests -v`。两者都不能代替完整验收。API 索引覆盖三个单例、日程、战斗引擎和存档服务的顶层公开声明与构造函数，方法行为和字典字段另由测试与数据契约约束。
+快速检查用 `python3 -B tools/validate_project.py`。只排查门禁时用 `python3 -B -m unittest discover -s tools/tests -v`。两者都不能代替完整验收。API 索引覆盖三个单例、日程、战斗引擎、存档与声音服务的顶层公开声明与构造函数，方法行为和字典字段另由测试与数据契约约束。
 
 从仓库根目录执行 `./tools/check.sh`。脚本依次检查环境、静态数据、文件与测试注册及 Python 回归、Godot 导入、运行期场景、实际执行的测试套件。需要 Bash、Python 3.10+、Git、Godot 4.8.x 和支持 `-k` 的 `timeout`。首次加入资源时先通过 Godot 生成对应元数据。
 
@@ -98,7 +98,7 @@
 4. **故障隔离与状态不锁死**
    - 任何单条损坏数据或缺失资源只做 `push_error` 并降级，禁止让玩家永久卡死在 `UIMode.DIALOGUE` / `UIMode.JOURNAL` 无法移动。
 5. **单一输入仲裁**
-   - 模态优先级（`TOWN_GUIDE > SHOP > SAVE_MENU > BATTLE > JOURNAL > DIALOGUE > PATH_ACTION > EXPLORE`）由 `scripts/main.gd` 统一仲裁，避免多处 `_unhandled_input` 抢占或按键穿透。
+   - `scripts/main.gd` 按[输入优先级](architecture.md#4-关键运行生命周期与物理输入规则)统一分发，系统设置打开时独占输入，避免按键穿透。
 
 ---
 

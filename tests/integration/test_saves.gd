@@ -1,9 +1,8 @@
-extends RefCounted
+extends "res://tests/integration/main_scene_suite.gd"
 
-var _main: Node
+var _check: Callable
 var _menu: SaveMenu
 var _tree: SceneTree
-var _check: Callable
 var _store: SaveSystem
 var _directory: String
 
@@ -36,13 +35,6 @@ func run(parent: Node, check: Callable, directory: String) -> void:
 func _frames() -> void:
 	for i: int in range(7):
 		await _tree.physics_frame
-
-
-func _press(action: String) -> void:
-	var event: InputEventAction = InputEventAction.new()
-	event.action = action
-	event.pressed = true
-	_main.get_viewport().push_input(event, true)
 
 
 func _file(name: String, text: String) -> void:

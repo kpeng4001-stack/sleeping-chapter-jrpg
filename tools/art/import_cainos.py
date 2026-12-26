@@ -1,14 +1,13 @@
-"""Import Cainos Pixel Art Top Down - Basic (32x32) tileset & props and harmonize town buildings."""
+"""Import Cainos Pixel Art Top Down - Basic (32x32) tileset & props."""
 
 from __future__ import annotations
 
 from argparse import ArgumentParser
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageEnhance
+from PIL import Image, ImageEnhance
 
 ROOT = Path(__file__).resolve().parents[2]
 CAINOS: Path
-LPC_PROPS = ROOT / "assets" / "third_party" / "lpc" / "props"
 LPC_TILES = ROOT / "assets" / "third_party" / "lpc" / "tilesets" / "greenfield_lpc_tiles.png"
 OUT_TILES = ROOT / "assets" / "third_party" / "cainos" / "tilesets"
 OUT_PROPS = ROOT / "assets" / "third_party" / "cainos" / "props"
@@ -19,7 +18,7 @@ def crop32(im: Image.Image, gx: int, gy: int, gw: int = 1, gh: int = 1) -> Image
 
 
 def harmonize_to_cainos(im: Image.Image, sat: float = 0.80, warm: tuple[float, float, float] = (1.03, 1.00, 0.91)) -> Image.Image:
-    """Gently warm & desaturate auxiliary buildings/water so they blend seamlessly with Cainos's earthy olive-stone palette."""
+    """Gently warm & desaturate water and wheat so they blend seamlessly with Cainos's earthy olive-stone palette."""
     rgba = im.convert("RGBA")
     r, g, b, a = rgba.split()
     rgb = Image.merge("RGB", (r, g, b))
@@ -187,7 +186,6 @@ def build_props() -> None:
     OUT_PROPS.mkdir(parents=True, exist_ok=True)
     plant = Image.open(CAINOS / "Extra/TX Plant with Shadow.png").convert("RGBA")
     props = Image.open(CAINOS / "Extra/TX Props with Shadow.png").convert("RGBA")
-    struct = Image.open(CAINOS / "TX Struct.png").convert("RGBA")
 
     def save_p(name: str, im: Image.Image) -> None:
         out = OUT_PROPS / f"{name}.png"
@@ -203,57 +201,22 @@ def build_props() -> None:
     save_p("cainos_bush_3", plant.crop((212, 180, 266, 232)))
     save_p("cainos_bush_4", plant.crop((344, 184, 392, 228)))
 
-    # 2. Authentic Cainos Stone Landmarks, Well, Altar, Pillars, Benches, Barrels, Crates, Signpost!
+    # 2. Authentic Cainos Stone Landmarks, Altar, Pillars, Benches, Barrels, Crates, Signpost!
     save_p("cainos_altar", props.crop((348, 262, 456, 354)))
-    save_p("cainos_well", props.crop((414, 354, 478, 418)))
     save_p("cainos_bench", props.crop((288, 14, 352, 66)))
     save_p("cainos_pillar", props.crop((350, 164, 384, 246)))
     save_p("cainos_pillar_ruin", props.crop((414, 182, 448, 246)))
     save_p("cainos_lantern", props.crop((448, 106, 480, 164)))
-    save_p("cainos_statue", props.crop((442, 12, 486, 102)))
     save_p("cainos_signpost", props.crop((96, 152, 130, 204)))
     save_p("cainos_barrel", props.crop((158, 152, 194, 200)))
     save_p("cainos_crate", props.crop((158, 8, 194, 72)))
     save_p("cainos_boulder", props.crop((0, 410, 66, 468)))
-    save_p("cainos_archway", struct.crop((404, 22, 484, 98)))
 
     # Glowing Cyan Rune Monolith (Sol Empire Ancient Waystone!)
     mono = props.crop((220, 4, 256, 86)).copy()
     runes = props.crop((256, 4, 292, 86))
     mono.alpha_composite(runes, (-2, 0))
     save_p("cainos_monolith_rune", mono)
-
-    # Uncle Ba's Pickle Jar: Authentic Cainos Earthenware Jar + Glowing Cyan Wind Seal on lid!
-    jar = Image.new("RGBA", (40, 52), (0, 0, 0, 0))
-    jar.alpha_composite(props.crop((160, 276, 192, 322)), (4, 6))
-    jd = ImageDraw.Draw(jar)
-    jd.ellipse([9, 8, 31, 20], fill=(78, 228, 218, 255), outline=(42, 34, 42, 255))
-    jd.ellipse([13, 10, 27, 17], fill=(194, 255, 248, 255))
-    jd.rectangle([17, 25, 23, 35], fill=(208, 66, 56, 255))
-    save_p("cainos_pickle_jar_seal", jar)
-
-    # 3. Color-Harmonized Town Buildings with Cainos's own closed arched medieval oak door!
-    cainos_door = props.crop((32, 98, 64, 146))
-    door_offsets = {
-        "lpc_cottage_raine.png": (64, 126),
-        "lpc_shed_uncle_ba.png": (48, 126),
-        "lpc_inn_windbell.png": (80, 126),
-        "lpc_windmill_tower.png": (48, 140),
-    }
-    for src_name, dst_name in [
-        ("lpc_cottage_raine.png", "town_cottage_raine"),
-        ("lpc_shed_uncle_ba.png", "town_shed_uncle_ba"),
-        ("lpc_inn_windbell.png", "town_inn_windbell"),
-        ("lpc_windmill_tower.png", "town_windmill_tower"),
-        ("lpc_bridge_h.png", "town_bridge_h"),
-        ("lpc_haystack.png", "town_haystack"),
-        ("lpc_notice_board.png", "town_notice_board"),
-    ]:
-        im = Image.open(LPC_PROPS / src_name).convert("RGBA")
-        im = harmonize_to_cainos(im, sat=0.78, warm=(1.03, 0.99, 0.89))
-        if src_name in door_offsets:
-            im.alpha_composite(cainos_door, door_offsets[src_name])
-        save_p(dst_name, im)
 
 
 def main() -> None:

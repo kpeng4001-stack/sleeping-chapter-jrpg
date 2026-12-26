@@ -50,7 +50,7 @@ func _stage_dialogue(payload: Dictionary) -> void:
 	var config: Dictionary = payload.get("staging", {})
 	if config.is_empty():
 		return
-	var offset: Vector2 = _arr_to_vec2(payload.get("stage_offset", []), Vector2.ZERO)
+	var offset: Vector2 = MapGeometry.vector(payload.get("stage_offset"))
 	_stage = Node2D.new()
 	_stage.position = offset
 	_stage.y_sort_enabled = true
@@ -60,7 +60,7 @@ func _stage_dialogue(payload: Dictionary) -> void:
 	for prop: Dictionary in config.get("props", []):
 		var sprite := Sprite2D.new()
 		sprite.texture = DataManager.load_texture(prop.sprite_path)
-		sprite.position = _arr_to_vec2(prop.pos, Vector2.ZERO)
+		sprite.position = MapGeometry.vector(prop.pos)
 		sprite.scale = Vector2.ONE * float(prop.get("scale", 1.0))
 		sprite.offset.y = -sprite.texture.get_height() * 0.5
 		_stage.add_child(sprite)
@@ -71,14 +71,14 @@ func _stage_dialogue(payload: Dictionary) -> void:
 		var figure := AnimatedSprite2D.new()
 		figure.name = actor.id
 		figure.sprite_frames = DataManager.load_sprite_frames(source.sprite_frames)
-		figure.position = _arr_to_vec2(actor.pos, Vector2.ZERO)
+		figure.position = MapGeometry.vector(actor.pos)
 		figure.offset = player.anim_sprite.position
 		figure.play("idle_" + String(actor.facing))
 		_stage.add_child(figure)
 	player.anim_sprite.hide()
 	follower.anim_sprite.hide()
 	_camera_home = player.camera.position
-	player.camera.position = _arr_to_vec2(config.focus, player.position) + offset - player.position
+	player.camera.position = MapGeometry.vector(config.focus, player.position) + offset - player.position
 	player.camera.reset_smoothing()
 
 
@@ -110,7 +110,7 @@ func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_
 	_clear_dynamic_nodes()
 	_room_id = room_id
 	_bridge = cfg.get("wind_puzzle", {}).get("bridge", {})
-	map_root.position = _arr_to_vec2(cfg.get("origin", [0, 0]), Vector2.ZERO)
+	map_root.position = MapGeometry.vector(cfg.get("origin"))
 
 	for layer: TileMapLayer in [ground_layer, wall_layer, overhead_layer]:
 		layer.clear()
@@ -122,7 +122,7 @@ func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_
 		backdrop_sprite.visible = bd_tex != null
 		var bd_scale: float = float(cfg.get("backdrop_scale", 1.0))
 		backdrop_sprite.scale = Vector2(bd_scale, bd_scale)
-		backdrop_sprite.position = _arr_to_vec2(cfg.get("backdrop_offset", [0, 0]), Vector2.ZERO)
+		backdrop_sprite.position = MapGeometry.vector(cfg.get("backdrop_offset"))
 	else:
 		backdrop_sprite.visible = false
 		backdrop_sprite.texture = null
@@ -152,7 +152,7 @@ func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_
 
 	var spawns: Dictionary = cfg.get("spawn_points", {})
 	var spawn_raw: Variant = spawns.get(spawn_key, cfg.get("player_spawn", [96, 96]))
-	var spawn_pos: Vector2 = _arr_to_vec2(spawn_raw, Vector2(96.0, 96.0))
+	var spawn_pos: Vector2 = MapGeometry.vector(spawn_raw, Vector2(96.0, 96.0))
 	player.configure_character(GameState.get_leader_id())
 	player.reset_trail(spawn_pos)
 	player.configure_camera_limits(room_w_px, room_h_px)
@@ -227,7 +227,7 @@ func _apply_atmosphere_and_lights(cfg: Dictionary, room_w_px: int, room_h_px: in
 		var ld: Dictionary = raw
 		var pt := PointLight2D.new()
 		pt.texture = light_tex
-		pt.position = _arr_to_vec2(ld.get("pos", [0, 0]), Vector2.ZERO)
+		pt.position = MapGeometry.vector(ld.get("pos"))
 		var col_raw: Variant = ld.get("color", [1.0, 0.88, 0.62])
 		if typeof(col_raw) == TYPE_ARRAY and (col_raw as Array).size() >= 3:
 			var c: Array = col_raw
@@ -297,7 +297,7 @@ func _spawn_decorations(list: Array) -> void:
 			spr.add_child(sign)
 			_booths[cfg.keeper] = {"sign": sign, "stall": spr}
 		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		var pos: Vector2 = _arr_to_vec2(cfg.get("pos", [0, 0]), Vector2.ZERO)
+		var pos: Vector2 = MapGeometry.vector(cfg.get("pos"))
 		spr.position = pos
 		if cfg.get("window_view", false):
 			_window_views.append(spr)
@@ -368,7 +368,7 @@ func _spawn_interactables(list: Array) -> void:
 		var cfg: Dictionary = raw
 		var inst: Interactable = INTERACTABLE_SCENE.instantiate() as Interactable
 		inst.name = "Obj_" + String(cfg.get("id", "unknown"))
-		inst.position = _arr_to_vec2(cfg.get("pos", [0, 0]), Vector2.ZERO)
+		inst.position = MapGeometry.vector(cfg.get("pos"))
 		entities_layer.add_child(inst)
 		inst.setup_from_room_config(cfg)
 
@@ -390,7 +390,7 @@ func _spawn_npcs(list: Array) -> void:
 func _add_npc(cfg: Dictionary) -> Interactable:
 	var inst: Interactable = INTERACTABLE_SCENE.instantiate() as Interactable
 	inst.name = "Npc_" + String(cfg.npc_id)
-	inst.position = _arr_to_vec2(cfg.pos, Vector2.ZERO)
+	inst.position = MapGeometry.vector(cfg.pos)
 	entities_layer.add_child(inst)
 	inst.setup_from_room_config(cfg, DataManager.get_npc(cfg.npc_id))
 	return inst
@@ -419,7 +419,7 @@ func _update_town(minute: int, arriving: bool = false) -> void:
 	if arriving:
 		reserved = Vector2.INF
 		if GameState.ui_mode == GameConstants.UIMode.SAVE_MENU and GameState.current_room_id == _room_id:
-			reserved = _arr_to_vec2(GameState.player_position, Vector2.INF)
+			reserved = MapGeometry.vector(GameState.player_position, Vector2.INF)
 	for cfg: Dictionary in _town_cast:
 		var id: String = cfg.npc_id
 		var shift: Dictionary = DataManager.town.period(id, minute)
@@ -463,16 +463,9 @@ func _spawn_portals(list: Array) -> void:
 		var cfg: Dictionary = raw
 		var portal: MapPortal = PORTAL_SCENE.instantiate() as MapPortal
 		portal.name = "Portal_" + String(cfg.get("id", "door"))
-		portal.position = _arr_to_vec2(cfg.get("pos", [0, 0]), Vector2.ZERO)
+		portal.position = MapGeometry.vector(cfg.get("pos"))
 		portals_layer.add_child(portal)
 		portal.setup_from_config(cfg)
-
-
-func _arr_to_vec2(raw: Variant, fallback: Vector2) -> Vector2:
-	if typeof(raw) == TYPE_ARRAY and (raw as Array).size() >= 2:
-		var arr: Array = raw
-		return Vector2(float(arr[0]), float(arr[1]))
-	return fallback
 
 
 func get_player() -> Player:
@@ -481,7 +474,7 @@ func get_player() -> Player:
 
 func restore_player(xy: Array, direction: String) -> bool:
 	var room: Dictionary = DataManager.get_room(GameState.current_room_id)
-	var point: Vector2 = _arr_to_vec2(xy, Vector2(-1, -1))
+	var point: Vector2 = MapGeometry.vector(xy, Vector2(-1, -1))
 	var bounds: Rect2 = Rect2(0, 0, room.width_tiles * room.tile_size, room.height_tiles * room.tile_size)
 	var valid: bool = point.is_finite() and bounds.has_point(point)
 	if valid:

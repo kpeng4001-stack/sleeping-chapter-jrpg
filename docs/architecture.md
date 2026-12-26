@@ -20,13 +20,14 @@ game1/
 │   └── game_state.gd              # 唯一状态写口、条件解析、批量副作用、存档序列化
 ├── scripts/
 │   ├── core/constants.gd          # GameConstants：枚举、动作名、效果类型、碰撞层、常量唯一收口
+│   ├── core/hero_growth.gd        # 等级、技艺点和研习前置条件
 │   ├── core/town_schedule.gd      # 营业时间与居民行程查询
 │   ├── main.gd                    # 根节点编排：渲染初始化、开场/进镇演出、统一输入模态仲裁
-│   ├── world/                     # 像素世界层（WorldMap, Player, Follower, Interactable, MapPortal, TownPatrol）
+│   ├── world/                     # 像素世界层（WorldMap, Player, Follower, Interactable, MapPortal, TownPatrol, FieldEnemy, MapGeometry）
 │   ├── ui/                        # 1080×960 高清 UI 层（HudOverlay, DialogueBox / BridgeSurvey, PathActionMenu, BookReaderUI, TownGuide, ShopMenu, SaveMenu, AudioMenu）
 │   ├── battle/                    # BattleUI / BattleCast / BattlePoses / BattleMotion / BattleFootwork / BattleWarning / BattleInk / CommandFeedback 表现
 │   │   └── logic/                 # BattleEngine / BattleUnit 纯战斗规则
-│   └── systems/                   # 运行时子系统（SfxPlayer 混音与 AudioLayer 循环播放；SaveSystem 存档读写）
+│   └── systems/                   # 运行时子系统（SfxPlayer 混音与 AudioLayer 循环播放；SaveSystem 存档读写、TravelPreferences 文字与移动偏好）
 ├── scenes/
 │   ├── main.tscn                  # 主入口场景
 │   ├── world/world_map.tscn       # 通用房间容器（TileMapLayer + Entities + Portals）
@@ -35,6 +36,7 @@ game1/
 │   └── battle/                    # 战斗场景与独立像素战场
 ├── data/                          # 17 张运行期表 + 资产清单 + data/regions/（未来按地域拆分）
 ├── assets/
+│   ├── shaders/                   # 世界与手账着色器
 │   ├── themes/jrpg_theme.tres     # 统一 UI 主题资源（禁止代码内 StyleBoxFlat.new）
 │   ├── tilesets/                  # 麦穗镇室外图集和 TileSet
 │   ├── third_party/               # Cainos、LPC 图块与物件
@@ -152,17 +154,17 @@ Main (scripts/main.gd)
 | `interaction_target_changed` | `(target_info: Dictionary)` | `Player` | `HudOverlay`, `SfxPlayer` |
 | `room_transition_requested` | `(target_room: String, target_spawn: String)` | `MapPortal` | `Main` |
 | `room_loaded` | `(room_id: String)` | `WorldMap` | `Main`, `HudOverlay`, `SfxPlayer` |
-| `toast_requested` | `(message: String, accent_type: String)` | `GameState`, `Main`, `ShopMenu` | `HudOverlay`, `SfxPlayer` |
+| `toast_requested` | `(message: String, accent_type: String)` | `GameState`, `Main`, `MapPortal`, `ShopMenu` | `HudOverlay`, `SfxPlayer` |
 | `state_changed` | `()` | `GameState`（带重入保护） | `HudOverlay`, `BookReaderUI`, `Player`, `Interactable`, `WorldMap`, `FieldEnemy` |
 | `journal_toggle_requested` | `(default_tab: int)` | `HudOverlay` | `BookReaderUI`, `SfxPlayer` |
 | `skit_play_requested` | `(skit_id: String)` | `HudOverlay`, `BookReaderUI` | `Main` |
-| `audio_menu_requested` | `()` | `AtlasIndex`, `BookReaderUI`, `SaveMenu` | `Main` |
+| `audio_menu_requested` | `()` | `AtlasIndex`, `BookReaderUI`, `HudOverlay`, `SaveMenu` | `Main` |
 | `footstep` | `()` | `Player` | `SfxPlayer` |
 | `battle_music_changed` | `(encounter_id: String)` | `Main` | `SfxPlayer`，空串表示结算成功 |
-| `sfx_requested` | `(sfx_key: String, volume_db: float)` | `Main`, `GameState`, `DialogueBox`, `BookReaderUI`, `AudioMenu`, `SaveMenu`, `BattleUI`, `BattleCast`, `BattleMotion` | `SfxPlayer` |
+| `sfx_requested` | `(sfx_key: String, volume_db: float)` | `Main`, `GameState`, `DialogueBox`, `BridgeSurvey`, `BookReaderUI`, `AudioMenu`, `SaveMenu`, `BattleUI`, `BattleCast`, `BattleMotion` | `SfxPlayer` |
 | `town_minute_changed` | `(minute: int)` | `GameState` | `WorldMap`, `HudOverlay` |
 | `shop_transaction_completed` | `()` | `GameState` | `Main` 自动保存 |
-| `save_menu_requested` | `(loading: bool)` | `HudOverlay`, `BookReaderUI` | `Main` |
+| `save_menu_requested` | `(loading: bool)` | `AtlasIndex`, `HudOverlay`, `BookReaderUI` | `Main` |
 | `save_slot_requested` / `load_slot_requested` | `(slot: int)` | `SaveMenu` | `Main` |
 | `new_journey_requested` | `()` | `SaveMenu` | `Main` |
 | `save_completed` | `(slot: int)` | `Main` | `SfxPlayer` 只为手动存档播放提示，HUD 由 Main 更新 |
@@ -173,18 +175,18 @@ Main (scripts/main.gd)
 
 ### 3.2 `DataManager`（`autoload/data_manager.gd`）
 - 启动 `_ready()` 时执行 `_ensure_input_actions()`（补齐按键映射兜底）与 `reload_all()`（读取 `data/` 下 17 张运行期表）。
-- 提供只读查询接口：`get_shop`、`get_character`、`get_initial_party_ids`、`get_path_action`、`get_npc`、`get_room`、`get_interactable`、`get_interactables_in_room`、`get_dialogue`、`get_book`、`get_skit`、`get_codex_entry`、`get_item`、`get_skill`、`get_enemy`、`get_encounter`、`get_battle_setup`。
-- 提供带缓存的资源加载器：`load_texture(path)`、`load_sprite_frames(path)`、`get_portrait_texture(portrait_key)`（支持传入简短 key 或 `res://` 路径，缺失自动回退至 `GameConstants.DEFAULT_PORTRAIT_PATH`）。
+- [只读查询接口](api.md#datamanager)按表提供记录与列表。修改查询结果前应确认返回的是独立副本。
+- 提供带缓存的资源加载器：`load_texture(path)`、`load_sprite_frames(path)`、`get_portrait_texture(portrait_key, mood)`。省略情绪时使用中性头像。简短键缺少对应表情时回退到该角色的头像，未知键使用旁白。显式 `res://` 路径直接加载，路径失效时报错并返回空值。
 
 ### 3.3 `GameState`（`autoload/game_state.gd`）
-- **状态字段**：`current_room_id`、`ui_mode`、`party_ids`、`inspect_counts`、`path_action_used`、`flags`、`inventory`、`gold`、`region_progress`、`unlocked_books`、`unlocked_codex`、`unlocked_skits`、`watched_skits`、`vitals`、`party_exp`、`known_weaknesses`、`equipped`、`world_minutes`、`played_seconds`、`player_position`、`player_facing`。位置和朝向在采集存档时记录，实时坐标取自 Player。
+- [公开状态字段](api.md#gamestate)供其他模块读取。位置和朝向在采集存档时记录，实时坐标取自 Player。
 - **关键方法**：
   - `can_player_move() -> bool`：仅当 `ui_mode == UIMode.EXPLORE` 时允许移动与触发传送门。
   - `resolve_default_interaction(interactable_id) -> Dictionary`：按顺序匹配 `default[]` 的 `condition`；无命中则回退末项。当前房间的班次若含 `remark`，短对白会替代整条记录，包括原有选项和奖励。家庭时段的闲谈不计入默认调查次数。
   - `TownSchedule` 负责根据住所和时间计算接待人、下次开门时刻和正常出勤时间。`MapPortal` 在进屋前检查接待人。回到街上的出口始终有效。
   - `resolve_path_action(interactable_id, action_id) -> Dictionary`：校验目标反应、幂等防重复（`used_key = "<id>::<action_id>"`）与 `cost_item` 扣除。
   - `apply_actions_batch(actions: Array)`：空数组直接返回。非空批次顺序执行副作用后合并发射一次 `EventBus.state_changed`，并通过 `_emitting_state_changed` 阻止递归重入风暴。
-  - `to_save_dict()` / `from_save_dict(data)`：携带 `schema_version`（当前 `5`），读档过滤失效队员、物品、交互、收藏和战斗记录。布尔开关按值类型保留，区域进度按键保留并限制到 0～100。重命名这些键时须考虑旧档迁移。
+  - `to_save_dict()` / `from_save_dict(data)`：按 `GameConstants.SAVE_SCHEMA_VERSION` 写入版本。旧档缺少的第二饰品栏和研习记录按空值恢复，字段及迁移规则见[存档契约](data_schema.md#3-存档-json-结构)。
 
 ### 3.4 战斗核心（M3.1 已实现）
 
@@ -237,7 +239,7 @@ Main (scripts/main.gd)
 ### 4.1 统一输入仲裁（`scripts/main.gd::_unhandled_input`）
 输入严格按以下模态优先级分发，未命中更高优先级才向下透传：
 1. **系统设置（`UIMode.AUDIO`）**　探索、手账与空闲的存读档菜单可按 F6 打开，关闭前拦截其他界面的快捷键。
-2. **镇内导览（`UIMode.TOWN_GUIDE`）**　探索时按 M 打开，左右翻页，M 或 X 关闭。
+2. **镇内导览（`UIMode.TOWN_GUIDE`）**　在麦穗镇室外探索时按 M 打开，左右翻页，M 或 X 关闭。
 3. **交易和休整（`UIMode.SHOP`）**　店员或客床完成默认对话后，Main 按 `interactable_id` 查表，ShopMenu 接管输入。
 4. **存档（`UIMode.SAVE_MENU`）**：由 `SaveMenu` 独占输入。菜单关闭时，仅探索和手账可通过 F5/F9 进入。
 5. **战斗（`UIMode.BATTLE`）**：独立接管战斗指令与 BP 蓄力输入。

@@ -117,11 +117,7 @@ func _show_current_line() -> void:
 	var mood_tag: String = String(MOOD_LABELS.get(mood, ""))
 	mood_label.text = mood_tag
 	mood_label.visible = mood_tag != ""
-	var expression: String = GameConstants.EXPRESSION_PATH % [portrait_key, mood]
-	if portrait_key.is_valid_identifier() and mood in GameConstants.VALID_MOODS and ResourceLoader.exists(expression):
-		portrait_rect.texture = DataManager.load_texture(expression)
-	else:
-		portrait_rect.texture = DataManager.get_portrait_texture(portrait_key)
+	portrait_rect.texture = DataManager.get_portrait_texture(portrait_key, mood)
 
 	text_label.text = String(line.get("text", ""))
 	text_label.visible_characters = 0

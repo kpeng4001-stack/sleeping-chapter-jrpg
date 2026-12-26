@@ -1,6 +1,6 @@
 # 麦穗镇街景与小物件
 
-[切换同机位前后对照](town.html) · [莱恩家与风铃驿站](houses.md) · [六间商铺](guild.md) · [镇内导览](proof/town/guide.png) · [广场制作基准](plaza.md) · [返回商街](README.md)
+[切换同机位前后对照](town.html) · [莱恩家与风铃驿站](houses.md) · [六间商铺](guild.md) · [街景改造时的导览](proof/town/guide.png) · [当前导览](proof/family/market.png) · [广场制作基准](plaza.md) · [返回商街](README.md)
 
 ![蓝色信箱的两版实机画面局部](proof/town/mailbox-comparison.png)
 
@@ -26,5 +26,5 @@
 - 河岸、睡莲和水面由墙层的 32×32 四帧动画绘制。导览从地面读取 `~` 作为水面，`b` 作为可走的桥。木桥装饰在背层，桥下六格不设墙。改河道时一起核对两层与桥的位置。
 - 树干、灯柱和长椅沿用原有碰撞矩形。草地底色、路沿用图块，麦穗、芦苇、花丛和树冠分层绘制。邮筒等交互物沿用[原有交互 ID](../../data/interactables.json)，更换画布时一起检查脚底和提示图标。
 - 小物件先在正常游戏窗口下观察轮廓和功能，再放大检查高光、边缘、落地阴影。邮箱用投信口和信封说明用途，路牌用箭头指路，剧情道具需要检查状态切换前后两张图。
-- 运行 `python3 -B tools/art/market/plaza/landscape.py` 可用 Pillow 从[绘制脚本](../../tools/art/market/plaza/landscape.py)重建 27 张场景 PNG、图块集 PNG 和 TileSet。游戏不依赖 Python。提交时保留对应导入文件，尺寸见[清单](../../data/asset_manifest.json)。
+- 运行 `python3 -B tools/art/market/plaza/landscape.py` 可用 Pillow 从[绘制脚本](../../tools/art/market/plaza/landscape.py)重建 26 张场景 PNG、图块集 PNG 和 TileSet。游戏不依赖 Python。提交时保留对应导入文件，尺寸见[清单](../../data/asset_manifest.json)。
 - `./tools/check.sh` 覆盖图集、导览、河岸阻挡、过桥、邮箱交互、腌菜缸状态及居民巡游。对照页保留升级时的截图，后续变化需重新采集。

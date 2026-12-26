@@ -117,7 +117,9 @@ flowchart LR
 | `raine_wardrobe` | 旅行斗篷衣柜 | 像素主角穿搭铁律彩蛋 | — | — |
 | `raine_desk` | 沾满墨水的制图桌 | 提示带烤肉串与烤小鱼出门 | 探索度 `+5%` | — |
 
-### 4.2 `room_wheat_town`（9 物件 + 10 名室外登记居民，地图探索度 `+57%`）
+### 4.2 `room_wheat_town`（9 物件 + 10 户门前调查点 + 10 名室外登记居民，地图探索度 `+57%`）
+
+[十户民宅](../market/commons.md)的门前见闻不增加地图探索度。[四户](../market/family.md)可在接待时段进屋，每户有两件可调查的物品。
 
 室外登记的居民包括下表四位任务角色、四名摊主（韦德、萝文、紫罗、塔里克）、信使派珀与学徒吉普。另有十名居民登记在店内。实际位置和人数随[作息与剧情](../market/life.md)变化。
 
@@ -193,7 +195,7 @@ flowchart LR
 
 ---
 
-### 5.5 客厅与专门店
+### 5.5 莱恩家客厅与专门店
 
 `home_kettle` 在莱恩家一楼，与驿站一楼的铁灶分开。六间店的展示物分别为铁匠铺 `forge_display`、杂货店 `supply_display`、药房 `herbs_display`、面包坊 `bakery_display`、裁缝铺 `tailor_display`、地图店 `charts_display`。调查展示物读当地对白，找当班店员交易。货品见[商街清单](../market/README.md)，店员与访客到岗时间见[作息](../market/life.md)。
 

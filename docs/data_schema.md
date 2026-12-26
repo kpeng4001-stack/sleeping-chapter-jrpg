@@ -38,7 +38,7 @@
 - `mood`（可选，默认 `"neutral"`），**合法枚举**（定义于 `GameConstants.VALID_MOODS`）：
   `neutral` | `happy` | `sweat` | `surprise` | `angry` | `embarrassed` | `sad` | `serious`
 
-  简短角色键优先查找 `assets/sprites/windbell/faces/{portrait}_{mood}.png`，表情缺图时查基础头像，未知简短键回退到旁白。显式 `res://` 路径直接加载，必须指向真实资源。
+  平静表情直接使用基础头像。其他合法情绪配合简短角色键查找 `assets/sprites/windbell/faces/{portrait}_{mood}.png`，表情缺图时查基础头像，未知简短键回退到旁白。显式 `res://` 路径直接加载，必须指向真实资源。
 
 #### B. 条件对象 `Condition`（用于 `interactables.json` 的 `default[].condition`）
 所有已填键采用 **AND** 逻辑，空对象 `{}` 恒为真。只允许下列键，次数均为非负整数。`equals` 必须搭配 `flag`。普通调查和地图指令的 `lines[].condition` 也可在对话开始时筛选台词，须保证至少有一行可播放。
@@ -247,7 +247,7 @@
 - `battle_default` 引用配乐。`encounters`、`story` 用真实战斗和独立对白 ID 覆盖配乐，`skills`、`weapons` 用技能 ID 和武器类型覆盖出招音。各表允许空对象。`DialogueLine.sfx` 可选，值必须是已登记音效键。
 - [播放规则及新增示例](audio.md) · [静态检查](../tools/validation/audio.py)。音量偏好独立保存在 `user://audio.cfg`，与下节存档无关。
 
-## 3. 存档 JSON 结构（`schema_version = 6`）
+## 3. 存档 JSON 结构
 
 `GameState.capture_save(position, facing)` 采集当前位置与朝向，调用 `to_save_dict()` 生成快照。`SaveSystem` 补入本地保存时间 `saved_at`，写入 `user://saves/auto.json`（槽 0）或 `slot_1.json` 至 `slot_3.json`（手动槽）。下例表示在阁楼普通调查书架一次，又用莱恩勘察一次的进度。
 

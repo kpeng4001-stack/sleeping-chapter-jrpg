@@ -1,7 +1,6 @@
-extends RefCounted
+extends "res://tests/integration/main_scene_suite.gd"
 
 var _check: Callable
-var _main: Node
 var _world: WorldMap
 var _ui: BattleUI
 var _tree: SceneTree
@@ -31,13 +30,6 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_main.queue_free()
 	await _tree.process_frame
 	GameState.reset_new_game()
-
-
-func _press(action: String) -> void:
-	var event: InputEventAction = InputEventAction.new()
-	event.action = action
-	event.pressed = true
-	_main.get_viewport().push_input(event, true)
 
 
 func _move_to(point: Vector2) -> void:

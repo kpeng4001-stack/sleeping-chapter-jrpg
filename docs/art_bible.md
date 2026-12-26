@@ -76,7 +76,7 @@ assets/
 | :--- | :---: | :--- | :--- |
 | **伙伴地图行走图** | 角色约 32×48，透明帧 64×64 | 下、左、上、右各 6 格 | 走跑各 8 拍，共用姿势 |
 | **伙伴战斗精灵** | 192×192 | 4 列 2 行 | 8 姿势组合 7 条通用轨，另有每人 2 条专招轨 |
-| **伙伴对话立绘** | 360×360 | 情绪独立 PNG | 每人 8 张 |
+| **伙伴对话立绘** | 360×360 | 平静表情复用默认头像 | 每人 8 种表情 |
 
 ### 3.2 六位主角基础资产
 | 资源键 | 角色 | 核心视觉剪影（一眼可辨） | 表情立绘数量 |
@@ -160,7 +160,7 @@ assets/
 
 ### 6.1 UI 与字体资产（`assets/fonts/` 与 `assets/sprites/ui/`）
 1. **中文字体**　[主题](../assets/themes/jrpg_theme.tres)使用 `SystemFont`，优先查找 Noto Serif CJK SC、思源宋体等系统字体。当前没有随包字体。发布前检查无首选字体环境下的字形、换行与缺字。
-2. **手账装帧与图标**　当前界面由 `jrpg_theme.tres` 统一分配材质。旧版 `tools/art/ui_kit.py` 的四张面板不再作为手账的设计基准。
+2. **手账装帧与图标**　当前界面由 `jrpg_theme.tres` 统一分配材质。面板、按钮与 HUD 使用的主题项见[界面规范](ui_ux_spec.md)。
    * `bindery_leather.png` 保留皮面压纹、缝线、麦穗包角与宝石。`bindery_paper.png` 用于暖纸人物卡和导览底页。主面板整幅铺放，切勿把边角拉进文字区。
    * `assets/themes/atlas_inlay.tres` 给矢量底板叠加纸纤维和皮纹，`atlas_locket.tres` 为头像加圆形金属边。两者分别对应 `assets/shaders/` 下的同名着色器。正文和按键由 Godot 绘制，避免把文字烘焙进底图。
    * `bindery_medals.png` 按 4×3 排列 11 枚招式、天赋徽章和一枚锁，`bindery_gear.png` 按 4×2 排列八件装备。两图导入均设置 `process/size_limit=384`、`mipmaps/generate=false`，导入后每格 96×96。用 `AtlasTexture` 按数据 ID 登记在主题的 `Technique` 和 `Gear` 下。扩展时同步检查导入尺寸、裁剪范围及相邻图标串色。
@@ -206,20 +206,19 @@ assets/
 
 ### 8.2 模块化工具链（`tools/art/`）
 
-运行游戏无需重新导入第三方素材。下表中的 `Texture` 和 `LPC_Revised` 是本地解压的素材目录，使用时传入实际路径。导入工具需安装 Pillow，LPC 角色对照图输出至 `build/`。
+运行游戏无需重新导入第三方素材。下表中的 `Texture` 和 `LPC_Revised` 是本地解压的素材目录，使用时传入实际路径。导入工具需安装 Pillow。重建第三方图块时先生成 LPC 图集，Cainos 导入器会从中取水岸、麦田和栅栏。
 
 | 脚本 | 职责 | 典型用法 |
 | :--- | :--- | :--- |
-| `tools/art/palette.py` | 共通色与地域色参考（与本文第 2 节同步） | 绘制和调色时查阅，UI 的渐变与边框色另见 `ui_kit.py` |
-| `tools/art/ui_kit.py` | 生成 4× 超采样高清九宫格面板、按钮与顶/底 HUD 飘带贴图 | `python3 tools/art/ui_kit.py` |
+| `tools/art/palette.py` | 共通色与地域色参考（与本文第 2 节同步） | 绘制和调色时查阅，界面颜色见[主题](../assets/themes/jrpg_theme.tres) |
 | `tools/art/process_sprite.py` | AI 生图确定性后处理（立绘与怪物精修）并自动写回 `protected: true` | `python3 tools/art/process_sprite.py --input raw.jpg --output assets/... --mode portrait --size 360x360` |
-| `tools/art/import_cainos.py` | 导入 Cainos 32×32 2.5D 户外图块集与精绘物件，并统一调色换门 | `python3 tools/art/import_cainos.py Texture` |
+| `tools/art/import_cainos.py` | 导入 Cainos 32×32 2.5D 户外图块集与精绘物件，并调整水岸和麦田色调 | `python3 tools/art/import_cainos.py Texture` |
 | `tools/art/market/` | 店铺、摊位和居民 | [商街与集市](market/README.md) |
 | `tools/art/chimes/` | 牧场与支线角色 | [响铃牧场](chimes/README.md) |
 | `tools/art/windbell/` | 序章人物、表情、驿道与战斗美术 | [离线重建步骤](windbell/README.md) |
-| `tools/art/import_lpc_chars.py` | 基于 ElizaWy LPC Revised + `HeadPlacement.json` 合成 64×64 立绘还原 8 帧角色精灵表 | `python3 tools/art/import_lpc_chars.py LPC_Revised` |
-| `tools/art/import_lpc_world.py` | 导入 ElizaWy LPC Revised 室内 32×32 图块集与室内家具物件 | `python3 tools/art/import_lpc_world.py LPC_Revised` |
-| `tools/art/world_25d.py` | 旧版地图挂画、彩旗、邮筒和风车叶片 | `python3 tools/art/world_25d.py` |
+| `tools/art/import_lpc_world.py` | 导入 ElizaWy LPC Revised 32×32 图块集 | `python3 tools/art/import_lpc_world.py LPC_Revised` |
+| `tools/art/world_25d.py` | 响铃牧场的邮筒与彩旗 | `python3 tools/art/world_25d.py` |
+| `tools/art/market/guild.gd` 配合 `ridge.json` 与 `plaza/ridge.py` | 遗迹石构、机关与桥面 | [旧风车岭](market/ridge.md) |
 | `tools/art/market/guild.gd` 配合 `family.json` 与 `plaza/family.py` | 四户家庭的窗景、炉灶、家具和地板 | [街坊人家与原画](market/family.md) |
 | `tools/art/market/guild.gd` 配合 `commons.json` 与 `plaza/stoop.py` | 十栋民宅、凉亭、温室、十二件院落物品和门阶 | [街区与原画](market/commons.md) |
 | `tools/art/market/guild.gd` 与 `plaza/guild.py` | 六间商铺的外观与陈设 | [工位与日夜对照](market/guild.md) |
@@ -234,5 +233,5 @@ assets/
 - **M4 [旧风车岭](market/ridge.md)**　南庭与北岸复用麦穗镇草地和动态河面。暖白石、氧化青铜与镀金羽翼贯穿风塔、转盘、桥灯、石栏和封门。风盘箭头沿用 `wind_needle.svg`，风向粒子随 `scenes/entities/wind_pointer.tscn` 转动。双盘、桥面与石碑以 `assets/sprites/market/ridge/` 中的成品为准。
 - **西境关口**　`assets/sprites/props/` 中的 `wind_pennant.svg`、`west_overlook.svg` 分别绘制关旗与峡谷远景。
 - **Godot 4 2D 实时光影与动态氛围层**：[world_map.gd](../scripts/world/world_map.gd) 接入 `CanvasModulate` 暖阳染色、多路 `PointLight2D`（石灯暖光、旅店/小屋窗光、青风之印与古石碑青光、阁楼晨光）、[cloud_shadows.gdshader](../assets/shaders/cloud_shadows.gdshader) 户外飘动云影与 [wind_sway.gdshader](../assets/shaders/wind_sway.gdshader) 树冠/灌木/彩旗风摆。
-- 序章两位主角以[双人设定稿](windbell/source/duo_model.png)为准。立绘以深青背景和暖色轮廓光统一，莱恩朝右、希尔达朝左。两人的默认头像均与中性表情同源，地图和战斗分别绘制，见[角色图集与实机截图](windbell/README.md)。六位伙伴均已绑定独立资源，LPC 旧人偶只留作历史参考。
+- 序章两位主角以[双人设定稿](windbell/source/duo_model.png)为准。立绘以深青背景和暖色轮廓光统一，莱恩朝右、希尔达朝左。两人的默认头像均与中性表情同源，地图和战斗分别绘制，见[角色图集与实机截图](windbell/README.md)。六位伙伴均已绑定独立资源。
 - 九种敌人均有独立的待机、蓄势、攻击与破防图，见[敌人对照图](windbell/foes.png)。普通敌人单格 240×240，风车傀儡和蒸汽巨像单格 320×320。

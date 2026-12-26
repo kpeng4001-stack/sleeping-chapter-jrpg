@@ -133,9 +133,11 @@ class MarketContracts(unittest.TestCase):
         layout = read("tools/art/market/layout.json")
         for key in layout["height"]:
             self.assertIn("npc_" + key, self.data["npcs"]["npcs"])
-            for asset in ("windbell_field_" + key, "portrait_" + key, "windbell_faces_" + key + "_neutral",
+            for asset in ("windbell_field_" + key, "portrait_" + key,
                           "windbell_faces_" + key + "_happy"):
                 self.assertTrue((ROOT / assets[asset]["path"]).is_file())
+            self.assertEqual(assets["portrait_" + key]["path"], f"assets/sprites/portraits/{key}.png")
+            self.assertNotIn("windbell_faces_" + key + "_neutral", assets)
         for key in ("fruit", "flower", "grill", "sea"):
             self.assertEqual(assets["market_" + key + "_stall"]["expected_size"], [142, 142])
         for name, prompt in read("docs/market/prompts.json").items():
