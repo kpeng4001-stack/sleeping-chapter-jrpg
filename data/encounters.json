@@ -1,0 +1,55 @@
+{
+  "encounters": {
+    "windbell_slimes": {
+      "id": "windbell_slimes",
+      "enemies": [
+        "wheat_slime",
+        "wheat_slime"
+      ],
+      "can_escape": true,
+      "clear_flag": "flag_road_slimes_defeated"
+    },
+    "windmill_guardian": {
+      "id": "windmill_guardian",
+      "enemies": [
+        "windmill_golem"
+      ],
+      "can_escape": false,
+      "clear_flag": "flag_boss_windmill_defeated"
+    },
+    "meadow_flock": {
+      "id": "meadow_flock",
+      "enemies": [
+        "lost_ram"
+      ],
+      "can_escape": true,
+      "clear_flag": "flag_meadow_flock"
+    },
+    "meadow_orchard": {
+      "id": "meadow_orchard",
+      "enemies": [
+        "honey_guard",
+        "dandelion_sprite"
+      ],
+      "can_escape": true,
+      "clear_flag": "flag_meadow_orchard"
+    },
+    "meadow_mail": {
+      "id": "meadow_mail",
+      "enemies": [
+        "mail_mole",
+        "grumpy_scarecrow"
+      ],
+      "can_escape": true,
+      "clear_flag": "flag_meadow_mail"
+    },
+    "meadow_nest": {
+      "id": "meadow_nest",
+      "enemies": [
+        "bell_magpie"
+      ],
+      "can_escape": true,
+      "clear_flag": "flag_meadow_nest"
+    }
+  }
+}

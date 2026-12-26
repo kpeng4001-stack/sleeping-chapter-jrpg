@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=29 format=3]
+[gd_resource type="Theme" load_steps=32 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_frame_wood.png" id="1_wood"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_frame_subpanel.png" id="2_sub"]
@@ -186,6 +186,15 @@ content_margin_top = 8.0
 content_margin_right = 8.0
 content_margin_bottom = 8.0
 
+[sub_resource type="StyleBoxFlat" id="MeterBase"]
+bg_color = Color(0.058, 0.07, 0.132, 1)
+
+[sub_resource type="StyleBoxFlat" id="MeterHealth"]
+bg_color = Color(0.405, 0.843, 0.688, 1)
+
+[sub_resource type="StyleBoxFlat" id="MeterSpirit"]
+bg_color = Color(0.412, 0.729, 0.986, 1)
+
 [resource]
 default_font = SubResource("SystemFont_regular")
 default_font_size = 21
@@ -246,3 +255,21 @@ TitleLabel/font_sizes/font_size = 28
 TitleLabel/fonts/font = SubResource("SystemFont_bold")
 ToastPanel/base_type = &"PanelContainer"
 ToastPanel/styles/panel = SubResource("StyleBoxTexture_toast")
+ExitLabel/base_type = &"Label"
+ExitLabel/colors/font_color = Color(1, 0.94, 0.71, 1)
+ExitLabel/colors/font_outline_color = Color(0.07, 0.08, 0.17, 1)
+ExitLabel/constants/outline_size = 5
+ExitLabel/font_sizes/font_size = 13
+ExitLabel/fonts/font = SubResource("SystemFont_bold")
+HealthBar/base_type = &"ProgressBar"
+HealthBar/styles/background = SubResource("MeterBase")
+HealthBar/styles/fill = SubResource("MeterHealth")
+SpiritBar/base_type = &"ProgressBar"
+SpiritBar/styles/background = SubResource("MeterBase")
+SpiritBar/styles/fill = SubResource("MeterSpirit")
+BattleCallout/base_type = &"Label"
+BattleCallout/colors/font_color = Color(1, 0.902, 0.58, 1)
+BattleCallout/colors/font_outline_color = Color(0.058, 0.063, 0.117, 1)
+BattleCallout/constants/outline_size = 8
+BattleCallout/font_sizes/font_size = 30
+BattleCallout/fonts/font = SubResource("SystemFont_bold")

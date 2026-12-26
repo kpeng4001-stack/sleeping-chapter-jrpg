@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/world/world_map.tscn" id="2_world"]
@@ -8,6 +8,10 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/path_action_menu.tscn" id="6_pa"]
 [ext_resource type="PackedScene" path="res://scenes/ui/book_reader_ui.tscn" id="7_book"]
 [ext_resource type="Script" path="res://scripts/systems/sfx_player.gd" id="8_sfx"]
+
+[ext_resource type="PackedScene" path="res://scenes/battle/battle_scene.tscn" id="9_battle"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/save_menu.tscn" id="10_save"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
@@ -58,4 +62,10 @@ layout_mode = 1
 layout_mode = 1
 
 [node name="BookReaderUI" parent="UILayer/UIRoot" instance=ExtResource("7_book")]
+layout_mode = 1
+
+[node name="BattleUI" parent="UILayer/UIRoot" instance=ExtResource("9_battle")]
+layout_mode = 1
+
+[node name="SaveMenu" parent="UILayer/UIRoot" instance=ExtResource("10_save")]
 layout_mode = 1

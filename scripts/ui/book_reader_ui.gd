@@ -34,6 +34,7 @@ var _selected_skit_id: String = ""
 
 func _ready() -> void:
 	visible = false
+	$CenterContainer/ModalPanel/MainVBox/HeaderHBox/SaveButton.pressed.connect(func() -> void: EventBus.save_menu_requested.emit(false))
 	close_btn.pressed.connect(close_journal)
 	tab_books_btn.pressed.connect(func() -> void: _switch_tab(0))
 	tab_codex_btn.pressed.connect(func() -> void: _switch_tab(1))

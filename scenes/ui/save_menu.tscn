@@ -1,0 +1,171 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/save_menu.gd" id="save"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_frame_wood.png" id="frame"]
+
+[node name="SaveMenu" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+script = ExtResource("save")
+
+[node name="Shade" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.025, 0.038, 0.09, 0.72)
+
+[node name="Board" type="NinePatchRect" parent="."]
+offset_left = 82.0
+offset_top = 62.0
+offset_right = 998.0
+offset_bottom = 898.0
+texture = ExtResource("frame")
+patch_margin_left = 28
+patch_margin_top = 28
+patch_margin_right = 28
+patch_margin_bottom = 28
+
+[node name="Title" type="Label" parent="Board"]
+offset_left = 42.0
+offset_top = 24.0
+offset_right = 387.0
+offset_bottom = 80.0
+mouse_filter = 2
+theme_type_variation = &"TitleLabel"
+vertical_alignment = 1
+horizontal_alignment = 0
+clip_text = true
+text = "旅途存档"
+theme_override_font_sizes/font_size = 32
+
+[node name="Save" type="Button" parent="Board"]
+offset_left = 391.0
+offset_top = 28.0
+offset_right = 545.0
+offset_bottom = 82.0
+focus_mode = 0
+text = "存档  [F5]"
+
+[node name="Load" type="Button" parent="Board"]
+offset_left = 553.0
+offset_top = 28.0
+offset_right = 707.0
+offset_bottom = 82.0
+focus_mode = 0
+text = "读档  [F9]"
+
+[node name="Close" type="Button" parent="Board"]
+offset_left = 721.0
+offset_top = 28.0
+offset_right = 881.0
+offset_bottom = 82.0
+focus_mode = 0
+text = "返回  [X]"
+
+[node name="Hint" type="Label" parent="Board"]
+offset_left = 43.0
+offset_top = 83.0
+offset_right = 874.0
+offset_bottom = 126.0
+mouse_filter = 2
+theme_type_variation = &"MutedLabel"
+vertical_alignment = 1
+horizontal_alignment = 0
+clip_text = true
+text = ""
+theme_override_font_sizes/font_size = 18
+
+[node name="Cards" type="VBoxContainer" parent="Board"]
+offset_left = 33.0
+offset_top = 139.0
+offset_right = 883.0
+offset_bottom = 713.0
+theme_override_constants/separation = 13
+
+[node name="Help" type="Label" parent="Board"]
+offset_left = 41.0
+offset_top = 735.0
+offset_right = 612.0
+offset_bottom = 800.0
+mouse_filter = 2
+theme_type_variation = &"MutedLabel"
+vertical_alignment = 1
+horizontal_alignment = 0
+clip_text = true
+text = "↑ ↓ 选择      ← → 切换      Z 确认      X 返回"
+theme_override_font_sizes/font_size = 17
+
+[node name="Action" type="Button" parent="Board"]
+offset_left = 620.0
+offset_top = 734.0
+offset_right = 879.0
+offset_bottom = 794.0
+focus_mode = 0
+text = "保存到此槽"
+
+[node name="Confirm" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+color = Color(0.02, 0.035, 0.09, 0.75)
+
+[node name="Box" type="NinePatchRect" parent="Confirm"]
+offset_left = 220.0
+offset_top = 335.0
+offset_right = 860.0
+offset_bottom = 625.0
+texture = ExtResource("frame")
+patch_margin_left = 28
+patch_margin_top = 28
+patch_margin_right = 28
+patch_margin_bottom = 28
+
+[node name="Title" type="Label" parent="Confirm/Box"]
+offset_left = 30.0
+offset_top = 34.0
+offset_right = 610.0
+offset_bottom = 89.0
+mouse_filter = 2
+theme_type_variation = &"TitleLabel"
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+text = ""
+
+[node name="Note" type="Label" parent="Confirm/Box"]
+offset_left = 24.0
+offset_top = 95.0
+offset_right = 616.0
+offset_bottom = 164.0
+mouse_filter = 2
+theme_type_variation = &"Label"
+vertical_alignment = 1
+horizontal_alignment = 1
+clip_text = true
+text = ""
+
+[node name="No" type="Button" parent="Confirm/Box"]
+offset_left = 94.0
+offset_top = 186.0
+offset_right = 306.0
+offset_bottom = 246.0
+focus_mode = 0
+text = "取消"
+
+[node name="Yes" type="Button" parent="Confirm/Box"]
+offset_left = 334.0
+offset_top = 186.0
+offset_right = 546.0
+offset_bottom = 246.0
+focus_mode = 0
+text = "确定"

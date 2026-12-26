@@ -13,6 +13,8 @@ const DATA_PATHS: Dictionary = {
 	"items": "res://data/items.json",
 	"skills": "res://data/skills.json",
 	"enemies": "res://data/enemies.json",
+	"battle_rules": "res://data/battle_rules.json",
+	"encounters": "res://data/encounters.json",
 }
 
 var characters: Dictionary = {}
@@ -27,6 +29,8 @@ var codex_entries: Dictionary = {}
 var items: Dictionary = {}
 var skills: Dictionary = {}
 var enemies: Dictionary = {}
+var encounters: Dictionary = {}
+var battle_rules: Dictionary = {}
 
 var _texture_cache: Dictionary = {}
 var _frames_cache: Dictionary = {}
@@ -50,6 +54,8 @@ func reload_all() -> void:
 	items = _load_section("items", "items")
 	skills = _load_section("skills", "skills")
 	enemies = _load_section("enemies", "enemies")
+	encounters = _load_section("encounters", "encounters")
+	battle_rules = _load_section("battle_rules", "battle_rules")
 
 
 func _load_section(key: String, root_field: String) -> Dictionary:
@@ -148,6 +154,33 @@ func get_enemy(enemy_id: String) -> Dictionary:
 	return (raw as Dictionary).duplicate(true) if typeof(raw) == TYPE_DICTIONARY else {}
 
 
+func get_encounter(encounter_id: String) -> Dictionary:
+	return encounters.get(encounter_id, {}).duplicate(true)
+
+
+func get_battle_setup(encounter_id: String, party: Array[String]) -> Dictionary:
+	if not encounters.has(encounter_id) or party.is_empty():
+		return {}
+	var encounter: Dictionary = get_encounter(encounter_id)
+	var heroes: Array[Dictionary] = []
+	var foes: Array[Dictionary] = []
+	for hero_id: String in party:
+		if not characters.has(hero_id) or party.count(hero_id) != 1:
+			return {}
+		heroes.append(get_character(hero_id))
+	for foe_id: String in encounter.enemies:
+		if not enemies.has(foe_id):
+			return {}
+		foes.append(get_enemy(foe_id))
+	if foes.is_empty():
+		return {}
+	return {
+		"id": encounter_id, "heroes": heroes, "foes": foes, "can_escape": encounter.can_escape,
+		"rules": battle_rules.duplicate(true), "skills": skills.duplicate(true),
+		"items": items.duplicate(true),
+	}
+
+
 func get_portrait_texture(portrait_key: String) -> Texture2D:
 	if portrait_key == "":
 		return load_texture(GameConstants.DEFAULT_PORTRAIT_PATH)
@@ -187,6 +220,10 @@ func load_sprite_frames(path: String) -> SpriteFrames:
 
 func _ensure_input_actions() -> void:
 	var bindings: Dictionary = {
+		GameConstants.ACTION_SAVE_MENU: [KEY_F5],
+		GameConstants.ACTION_LOAD_MENU: [KEY_F9],
+		GameConstants.ACTION_BOOST_DEC: [KEY_Q],
+		GameConstants.ACTION_BOOST_INC: [KEY_E],
 		GameConstants.ACTION_MOVE_UP: [KEY_W, KEY_UP],
 		GameConstants.ACTION_MOVE_DOWN: [KEY_S, KEY_DOWN],
 		GameConstants.ACTION_MOVE_LEFT: [KEY_A, KEY_LEFT],

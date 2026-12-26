@@ -4,7 +4,7 @@
       "id": "npc_uncle_ba",
       "name": "老巴叔",
       "title": "麦穗镇腌菜大师",
-      "sprite_frames": "res://assets/third_party/lpc/characters/uncle_ba_lpc_frames.tres",
+      "sprite_frames": "res://assets/sprites/windbell/field/uncle_ba.tres",
       "portrait": "res://assets/sprites/portraits/uncle_ba.png",
       "default_facing": "down",
       "interactable_id": "npc_uncle_ba"
@@ -13,7 +13,7 @@
       "id": "npc_roland",
       "name": "骑士团长·罗兰",
       "title": "白风骑士团团长",
-      "sprite_frames": "res://assets/third_party/lpc/characters/roland_lpc_frames.tres",
+      "sprite_frames": "res://assets/sprites/windbell/field/roland.tres",
       "portrait": "res://assets/sprites/portraits/roland.png",
       "default_facing": "down",
       "interactable_id": "npc_roland"
@@ -22,7 +22,7 @@
       "id": "npc_postman_joe",
       "name": "老邮差·乔",
       "title": "苍环大陆徒步邮差",
-      "sprite_frames": "res://assets/third_party/lpc/characters/postman_joe_lpc_frames.tres",
+      "sprite_frames": "res://assets/sprites/windbell/field/postman_joe.tres",
       "portrait": "res://assets/sprites/portraits/postman_joe.png",
       "default_facing": "down",
       "interactable_id": "npc_postman_joe"
@@ -31,10 +31,46 @@
       "id": "npc_mayor_barton",
       "name": "老镇长·巴顿",
       "title": "麦穗镇镇长兼畅销书作家",
-      "sprite_frames": "res://assets/third_party/lpc/characters/mayor_barton_lpc_frames.tres",
+      "sprite_frames": "res://assets/sprites/windbell/field/mayor_barton.tres",
       "portrait": "res://assets/sprites/portraits/mayor_barton.png",
       "default_facing": "down",
       "interactable_id": "npc_mayor_barton"
+    },
+    "npc_lina": {
+      "id": "npc_lina",
+      "name": "莉娜",
+      "title": "牧羊人",
+      "sprite_frames": "res://assets/sprites/chimes/lina.tres",
+      "portrait": "res://assets/sprites/portraits/lina.png",
+      "default_facing": "down",
+      "interactable_id": "npc_lina"
+    },
+    "npc_tov": {
+      "id": "npc_tov",
+      "name": "托夫",
+      "title": "铸铃匠",
+      "sprite_frames": "res://assets/sprites/chimes/tov.tres",
+      "portrait": "res://assets/sprites/portraits/tov.png",
+      "default_facing": "down",
+      "interactable_id": "npc_tov"
+    },
+    "npc_mira": {
+      "id": "npc_mira",
+      "name": "米拉",
+      "title": "养蜂人",
+      "sprite_frames": "res://assets/sprites/chimes/mira.tres",
+      "portrait": "res://assets/sprites/portraits/mira.png",
+      "default_facing": "down",
+      "interactable_id": "npc_mira"
+    },
+    "npc_finn": {
+      "id": "npc_finn",
+      "name": "芬恩",
+      "title": "白风见习哨兵",
+      "sprite_frames": "res://assets/sprites/chimes/finn.tres",
+      "portrait": "res://assets/sprites/portraits/finn.png",
+      "default_facing": "down",
+      "interactable_id": "npc_finn"
     }
   }
 }

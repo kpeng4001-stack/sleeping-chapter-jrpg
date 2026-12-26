@@ -79,6 +79,62 @@
       "subtitle": "徒步走遍苍环六域的传奇送信人",
       "description": "背着一只永远塞满旧信件的帆布邮包，十年前曾把莱恩父亲的半本手绘图千里迢迢送回麦穗镇。",
       "roast_note": "“据说他送迟到的信从来不是因为走得慢，而是每到一个镇子都要先喝完两壶热茶。”"
+    },
+    "codex_lina": {
+      "id": "codex_lina",
+      "category": "人物",
+      "title": "牧羊人·莉娜",
+      "subtitle": "数羊数到第七只就停",
+      "description": "她能凭蹄声认出每一只羊。最老的那只叫小七，眼睛看不清，走夜路总贴着她的靴子。",
+      "roast_note": "“她的头巾上也长角。小七坚持这是家族特征。”"
+    },
+    "codex_tov": {
+      "id": "codex_tov",
+      "category": "人物",
+      "title": "铸铃匠·托夫",
+      "subtitle": "听风要把手借给它",
+      "description": "托夫把铃架底座接到木扶手上。掌心贴住木头，车轮、雨点、羊蹄各有各的节奏。",
+      "roast_note": "“全镇唯一能隔着两条街发现徒弟偷工减料的人。”"
+    },
+    "codex_mira": {
+      "id": "codex_mira",
+      "category": "人物",
+      "title": "养蜂人·米拉",
+      "subtitle": "蜂箱里的节拍",
+      "description": "她把蜂箱贴在铃架下面。敲铃时要留两拍空隙，好让忙了一天的工蜂插得上嘴。",
+      "roast_note": "“蜂群欠她两罐蜜。她欠蜂群一顶开满雏菊的帽子。”"
+    },
+    "codex_finn": {
+      "id": "codex_finn",
+      "category": "人物",
+      "title": "见习哨兵·芬恩",
+      "subtitle": "第七个名字",
+      "description": "头一次值夜，芬恩差点点了整晚的名。他把亲手养大的羊也写进了花名册。",
+      "roast_note": "“罗兰批了四个字，另附一行小字。准予入列。军粮自备。”"
+    },
+    "codex_honey_guard": {
+      "id": "codex_honey_guard",
+      "category": "怪物",
+      "title": "六角护蜜蜂",
+      "subtitle": "Lv.2 · 护盾 2 · 弱点：风 / 盾",
+      "description": "花篮里装的都是花粉。受惊时会用一对蜂针，专挑离蜂箱最近的靴带下手。",
+      "roast_note": "“它们在花丛前排队，翅膀有六种不同的嗡法。”"
+    },
+    "codex_bell_magpie": {
+      "id": "codex_bell_magpie",
+      "category": "怪物",
+      "title": "衔铃喜鹊",
+      "subtitle": "Lv.3 · 护盾 4 · 弱点：弓 / 火",
+      "description": "筑巢时爱收集会响的亮物。每次俯冲后都会歇一歇，把刚偷来的铃摇给同伴听。",
+      "roast_note": "“它把铃还了。罗兰的袖扣还在谈。”"
+    },
+    "codex_mail_mole": {
+      "id": "codex_mail_mole",
+      "category": "怪物",
+      "title": "邮袋鼹",
+      "subtitle": "Lv.2 · 护盾 2 · 弱点：火 / 盾",
+      "description": "沿地下旧邮道收信的鼹鼠，认准红蜡就往包里装，至今仍在找收件人。",
+      "roast_note": "“乔曾在邮筒边蹲了三天，想问它愿不愿接夜班。”"
     }
   }
 }

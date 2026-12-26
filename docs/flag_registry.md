@@ -1,9 +1,9 @@
 # 《风信纪行：苍环大陆》全局剧情开关注册表（Flag Registry）
 
 > **定位**：全作所有 `flag_*` 布尔开关与阶段变量的**唯一登记处**，杜绝跨章节拼错开关名、重复占用或条件死锁。  
-> **工程约定（M3 门禁升级）**：后续 `tools/validate_project.py` 将新增 **Flag 闭环静态校验**：  
+> **检查范围**　M3.3 已检查战斗清除开关的登记、唯一性和写入来源。以下是 M3.4 全量闭环检查的目标。
 > 1. 所有在 `data/*.json` 或 `scripts/` 中写入或读取的 `flag_*` 必须登记于本表（或后续机器可读注册表）。  
-> 2. 标记为 `gate`（主线门控）的开关，**必须同时存在至少 1 个写入点与 1 个读取点**，防止“写了没人读”或“读了永远没法置真”的软锁。
+> 2. 标记为 `main_gate`（主线门控）的开关，**必须同时存在至少 1 个写入点与 1 个读取点**，防止“写了没人读”或“读了永远没法置真”的软锁。
 
 ---
 
@@ -26,31 +26,42 @@
 | :--- | :---: | :--- | :--- | :--- |
 | `flag_prologue_wakeup_done` | `main_gate` | `dialogues.json::dlg_prologue_wakeup` | `scripts/main.gd::_play_intro_if_needed` | 序章阁楼苏醒开场演出已播放（防切回小屋重复播放） |
 | `flag_wheat_town_intro_done` | `main_gate` | `dialogues.json::dlg_wheat_town_intro` | `scripts/main.gd::_on_room_loaded` | 首次踏入麦穗镇广场引导对话已播放 |
-| `flag_seen_pickle_seal` | `main_gate` | `interactables.json::pickle_jar_01` (default[0]) | *[M3 接入]* 东出镇口进入 `room_windbell_road` 前置提示 | 玩家已亲眼确认老巴叔腌菜缸上的青风之印 |
-| `flag_talked_uncle_ba` | `main_gate` | `interactables.json::npc_uncle_ba` (分支 0/1) | *[M3 接入]* 推进罗兰奔赴驿道遗迹对话 | 已向老巴叔打听完天降蓝石与罗兰滑倒经过 |
+| `flag_seen_pickle_seal` | `main_gate` | `interactables.json::pickle_jar_01` (default[0]) | `rooms.json::portal_to_windbell_road` 的 `requires_flag` | 普通调查已看到圆盘，仅放行东口，尚未获得青风之印 |
+| `flag_talked_uncle_ba` | `world_state` | `interactables.json::npc_uncle_ba` (分支 0/1) | 当前无读取，M3.4 可替换罗兰战前首句 | 已任选一个话题，不要求听完两项 |
+| `flag_meadow_flock` | `world_state` | `meadow_flock` 胜利结算 | `WorldMap` 与 `npc_lina` | 牧场明雷与对应回访 |
+| `flag_meadow_orchard` | `world_state` | `meadow_orchard` 胜利结算 | `WorldMap` 与 `npc_mira` | 牧场明雷与对应回访 |
+| `flag_meadow_mail` | `world_state` | `meadow_mail` 胜利结算 | `WorldMap` 与 `npc_finn` | 牧场明雷与对应回访 |
+| `flag_meadow_nest` | `world_state` | `meadow_nest` 胜利结算 | `WorldMap` 与 `npc_tov` | 牧场明雷与对应回访 |
+| `flag_meadow_lina` | `side_quest` | `npc_lina` 战后交谈 | 本人回访与 `npc_tov` | 第七声铃证词 |
+| `flag_meadow_mira` | `side_quest` | `npc_mira` 战后交谈 | 本人回访与 `npc_tov` | 第七声铃证词 |
+| `flag_meadow_finn` | `side_quest` | `npc_finn` 战后交谈 | 本人回访与 `npc_tov` | 第七声铃证词 |
+| `flag_meadow_home` | `side_quest` | `npc_tov` 结尾选择 | `road_signpost_01` | 牧场收尾与路牌变化 |
+| `flag_meadow_high` | `side_quest` | `npc_tov` 结尾选择 | `npc_tov` | 高挂铜铃 |
+| `flag_meadow_low` | `side_quest` | `npc_tov` 结尾选择 | `npc_tov` | 系在扶手 |
+| `flag_road_slimes_defeated` | `world_state` | `windbell_slimes` 胜利结算 | `WorldMap` 明雷生成、`GameState.begin_battle` | 风铃驿道教学战已通关，撤退不写入 |
+| `flag_boss_windmill_defeated` | `main_gate` | `windmill_guardian` 胜利结算 | `WorldMap` 明雷生成、`GameState.begin_battle` | 防止重复挑战和领奖，交印演出待 M3.4 |
 | `flag_found_bed_coins` | `telemetry` | `interactables.json::raine_bed` (default[1]) | 统计 / 未来成就 | 已在莱恩床缝里找到私房铜币 `+25 G` |
-| `flag_compass_inspected` | `world_state` | `interactables.json::raine_compass` (勘察) | *[M3/M4 接入]* 遗迹石碑额外联想台词 | 已用【勘察】发现父亲罗盘背面星纹『六风归位，星镜自明』 |
+| `flag_compass_inspected` | `world_state` | `interactables.json::raine_compass` (勘察) | 当前无读取，M3.4 战后追加星纹联想 | 已用【勘察】发现父亲罗盘背面星纹『六风归位，星镜自明』 |
 | `flag_traded_wind_pickle` | `telemetry` | `interactables.json::pickle_jar_01` (请客) | 统计 / 美食志 | 已用赤铜烤肉串向老巴叔换取清风酸萝卜干 |
 | `flag_fed_cat_dough` | `telemetry` | `interactables.json::cat_dough` (请客) | *[M4 接入]* 老镇长提及“面团今天心情很好”彩蛋 | 已投喂橘猫“面团”烤小鱼并获赠旧铜币 |
 | `flag_joe_letter_01_started` | `side_quest` | `interactables.json::npc_postman_joe` (default[0]) | `interactables.json::npc_mayor_barton` 交信分支 | 接取老邮差乔第 1 封信（《防呆指南》书迷来信） |
-| `flag_joe_letter_01_done` | `side_quest` | `interactables.json::npc_mayor_barton` (交信分支) | `npc_postman_joe` & `npc_mayor_barton` 后续对话防重复发奖 | 完成第 1 封信支线（+35 G） |
+| `flag_joe_letter_01_done` | `side_quest` | `interactables.json::npc_mayor_barton` (交信分支) | `npc_postman_joe` & `npc_mayor_barton` 后续对话防重复发奖 | 完成书迷来信（+35 G、暴躁稻草人见闻），M4 只补旧账回忆 |
 
-### 2.2 M3 / M4 规划新增开关（对齐 [docs/regions/00_greenfield.md](file:///home/pengkai/Data/game1/docs/regions/00_greenfield.md)）
+### 2.2 M3.4 / M4 规划新增开关（[分场稿](regions/00_greenfield_story.md)）
 
 | Flag 名称 | 分类 | 规划写入点 | 规划读取点 | 业务含义 |
 | :--- | :---: | :--- | :--- | :--- |
-| `flag_roland_headed_to_ruin` | `main_gate` | `room_wheat_town` 或 `room_windbell_road` 入口演出 | `room_old_windmill_ruin` Boss 前过场 | 罗兰离开广场前往旧风车岭遗迹 |
+| `flag_roland_headed_to_ruin` | `main_gate` | M3.4 驿道战前守车演出结束 | 重试战斗、镇上罗兰位置 | 防重复播放，已胜利旧档不要求补写此前置 |
 | `flag_ruin_wind_puzzle_solved` | `world_state` | `room_old_windmill_ruin` 风车风道双转盘机关 | `room_old_windmill_ruin` 吊桥通行 & 战败后保持开启 | 遗迹风力石桥已降下（战败不重置） |
-| `flag_boss_windmill_defeated` | `main_gate` | 序章 Boss `windmill_golem` 战胜利回调 | 老巴叔交印演出 & 防重复触发 Boss 战 | 已平复锈蚀风车傀儡 |
-| `flag_prologue_seal_obtained` | `world_state` | 战后老巴叔交出青风之印演出 | `pickle_jar_01` 换平底锅态、解锁「青风之印」共鸣槽、西境关口放行 | 正式获得「青风之印」 |
+| `flag_prologue_seal_obtained` | `main_gate` | M3.4 战后交印演出结束，同次获得制图师护目镜 | `pickle_jar_01` 换平底锅态、解锁「青风之印」共鸣槽、西境关口放行 | 正式获得「青风之印」 |
 | `flag_prologue_completed` | `main_gate` | `room_west_border_gate` 送别启程演出 | 第一章赤铜峡谷入口 & 序章 Demo 通关弹窗 | 序章完结，启程前往赤铜峡谷 |
-| `flag_returned_roland_kerchief` | `side_quest` | 交还 `roland_kerchief` 给罗兰 | 罗兰后续羞恼台词刷新 | 已归还白风骑士丝绸手帕 |
+| `flag_returned_roland_kerchief` | `side_quest` | M4 在广场交还 `roland_kerchief` 给罗兰 | 罗兰后续羞恼台词刷新 | 已归还白风骑士丝绸手帕 |
 
 ---
 
 ## 三、全作主线章节与贯穿支线预留命名段（M5 ~ M11）
 
-为防止后续各章 AI 自由发挥起名导致混乱，先锁定各章核心主线完成与入队 Flag 命名段（细项待各地域蓝图建立时补全）：
+以下仅为[分章草案](story_bible.md)预留，尚未写入游戏。第二至第五章由当地向导协助完成首次专属行动，正式入队后开放自由使用。主线取得实测记录不依赖书籍、送信或地图探索度。
 
 | 章节 | 队友入队开关 | 风信印回收开关 | 章节完结开关 | 邮差乔支线开关 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -63,9 +74,14 @@
 
 ---
 
-## 四、给静态校验器（`tools/validate_project.py`）的 M3 接入规则
+### 3.1 跨章判断
 
-M3 扩展静态校验器时，按以下 3 条实现 **Flag 闭环校验**：
-1. 扫描所有 `data/*.json`（及后续 `data/regions/**/*.json`）中 `action.type == "set_flag"` 的 `key` 集合记为 `WRITTEN_FLAGS`；扫描所有 `condition.flag` 与 `scripts/` 中的 `has_flag(...)` 记为 `READ_FLAGS`。
-2. 若存在 `READ_FLAGS - WRITTEN_FLAGS`（读取了一个从未被任何地方写入的 `flag_*`），**直接报错拦截**（必是拼写错误或死锁）。
-3. 将 `flag_*` 的合法命名正则锁定为 `^flag_[a-z0-9_]+$`，拒绝驼峰或无前缀裸键混入 `GameState.flags`。
+- 前一章的完结记录放行下一章。第五章出航前检查六印及全员到齐。星岛换图只改变印的保管位置，保留各章已获印记录与共鸣。
+- `flag_compass_recalibrated` 开启六域尾声，山坡收到当年新信后写 `flag_game_cleared`。外海新信不使用第七个支线编号。
+- `flag_joe_all_letters_done` 在六个投递完成标记全部为真且尚未发奖时写入，和「苍环罗盘」一起结算。最后交的可以是任意一封，通关后仍能补齐。
+
+## 四、静态校验器（`tools/validate_project.py`）的 M3.4 接入规则
+
+1. 统计写入来源，包括数据动作 `set_flag`、编队的 `clear_flag` 胜利结算与脚本写入。统计读取来源，包括 `condition.flag`、传送门 `requires_flag`、明雷生成、战斗准入、脚本调用与常量引用。
+2. 已接入游戏的开关必须登记，任何读取都须有可达的写入端。`main_gate` 要求双向闭环。仅写入的统计与待扩展世界状态保留用途说明。规划表中的预留名不视为已实装。
+3. 命名遵循 `^flag_[a-z0-9_]+$`。用集成测试覆盖跳过可选对白、战败重试、清除傀儡后读旧档、交印后重入与信件乱序补交，防止重复发奖和卡关。

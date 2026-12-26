@@ -6,6 +6,8 @@ extends Area2D
 
 var target_room: String = ""
 var target_spawn: String = GameConstants.DEFAULT_SPAWN_KEY
+var _requires_flag: String
+var _blocked_dialogue: String
 var _cooldown: float = 0.45
 
 
@@ -22,6 +24,18 @@ func _process(delta: float) -> void:
 func setup_from_config(cfg: Dictionary) -> void:
 	target_room = String(cfg.get("target_room", ""))
 	target_spawn = String(cfg.get("target_spawn", GameConstants.DEFAULT_SPAWN_KEY))
+	_requires_flag = cfg.get("requires_flag", "")
+	_blocked_dialogue = cfg.get("blocked_dialogue", "")
+	if cfg.get("show_label", false):
+		var label: Label = Label.new()
+		label.text = cfg.label
+		label.theme = preload("res://assets/themes/jrpg_theme.tres")
+		label.theme_type_variation = &"ExitLabel"
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.position = Vector2(-44, -26)
+		label.size = Vector2(88, 22)
+		label.z_index = 21
+		add_child(label)
 	var sprite_path: String = String(cfg.get("sprite_path", ""))
 	if sprite_path != "":
 		sprite.texture = DataManager.load_texture(sprite_path)
@@ -40,4 +54,7 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	if body is Player and target_room != "":
 		_cooldown = 0.6
+		if not _requires_flag.is_empty() and not GameState.has_flag(_requires_flag):
+			EventBus.dialogue_id_requested.emit(_blocked_dialogue)
+			return
 		EventBus.room_transition_requested.emit(target_room, target_spawn)

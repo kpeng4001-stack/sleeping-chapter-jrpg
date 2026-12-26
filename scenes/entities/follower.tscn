@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/follower.gd" id="1_follower"]
-[ext_resource type="SpriteFrames" path="res://assets/third_party/lpc/characters/hilda_lpc_frames.tres" id="2_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/windbell/field/hilda.tres" id="2_frames"]
 
 [node name="Follower" type="Node2D"]
 script = ExtResource("1_follower")

@@ -51,6 +51,18 @@
       "actions": [
         { "type": "set_flag", "key": "flag_wheat_town_intro_done", "value": true }
       ]
+    },
+    "dlg_road_closed": {
+      "id": "dlg_road_closed",
+      "lines": [
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "neutral",
+          "text": "等等，老巴叔院里那口腌菜缸还在发光呢！先去东北边看看，万一萝卜熟了呢？"
+        }
+      ],
+      "actions": []
     }
   }
 }

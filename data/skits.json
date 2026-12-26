@@ -22,6 +22,86 @@
         { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "哈哈哈！他到底是怎么做到的？" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "他极其认真地解释说是“光照角度诱发前庭觉偏移”，但我怀疑他只是闻到了磨坊旁边的烤羊排香味。" }
       ]
+    },
+    "skit_hoof_print": {
+      "id": "skit_hoof_print",
+      "title": "谁替羊写了封信",
+      "participants": [
+        "raine",
+        "hilda"
+      ],
+      "lines": [
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "neutral",
+          "text": "芬恩说小七在信上盖了个蹄印。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "sweat",
+          "text": "嗯，左边还少了一小块。我猜是前蹄受过伤。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "neutral",
+          "text": "拿你的饼干跟那枚印子比一比。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "surprise",
+          "text": "大小一样！这边也缺了一小块！"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "embarrassed",
+          "text": "我亲眼看着芬恩咬的。他问我，羊蹄是两瓣还是三瓣。"
+        }
+      ]
+    },
+    "skit_seventh_note": {
+      "id": "skit_seventh_note",
+      "title": "空出来的两拍",
+      "participants": [
+        "raine",
+        "hilda"
+      ],
+      "lines": [
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "serious",
+          "text": "我总以为铸铃匠最在乎的，是铃声能传多远。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "结果他最在乎的，是那两下不响的时候。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "sad",
+          "text": "刚才我数了。等蜂群接上去，托夫才笑。以前是谁陪他敲呢？"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "neutral",
+          "text": "明天你自己去问。现在，把你的杯子借我敲两下。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "happy",
+          "text": "叮，叮……等一下。希尔达，你在拿我的杯子叫羊来洗碗吗？"
+        }
+      ]
     }
   }
 }

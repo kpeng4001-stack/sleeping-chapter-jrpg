@@ -2,6 +2,7 @@ class_name WorldMap
 extends Node2D
 
 const INTERACTABLE_SCENE: PackedScene = preload("res://scenes/entities/interactable.tscn")
+const ENEMY_SCENE: PackedScene = preload("res://scenes/entities/field_enemy.tscn")
 const PORTAL_SCENE: PackedScene = preload("res://scenes/entities/portal.tscn")
 const WIND_SWAY_SHADER: Shader = preload("res://assets/shaders/wind_sway.gdshader")
 const LIGHT_RADIAL_TEX_PATH: String = "res://assets/sprites/effects/light_radial_soft.png"
@@ -78,6 +79,7 @@ func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_
 	_spawn_decorations(cfg.get("decorations", []))
 	_spawn_interactables(cfg.get("interactables", []))
 	_spawn_npcs(cfg.get("npcs", []))
+	_spawn_encounters(cfg.get("encounters", []))
 	_spawn_portals(cfg.get("portals", []))
 	_apply_atmosphere_and_lights(cfg, room_w_px, room_h_px)
 	_apply_ambience(cfg)
@@ -278,6 +280,17 @@ func _spawn_npcs(list: Array) -> void:
 		inst.setup_from_room_config(cfg, npc_data)
 
 
+func _spawn_encounters(list: Array) -> void:
+	for cfg: Dictionary in list:
+		var encounter: Dictionary = DataManager.get_encounter(cfg.id)
+		if encounter.is_empty() or GameState.has_flag(encounter.clear_flag):
+			continue
+		var marker: FieldEnemy = ENEMY_SCENE.instantiate() as FieldEnemy
+		marker.name = "Enemy_" + String(cfg.id)
+		entities_layer.add_child(marker)
+		marker.setup(cfg, encounter)
+
+
 func _spawn_portals(list: Array) -> void:
 	for raw in list:
 		if typeof(raw) != TYPE_DICTIONARY:
@@ -299,3 +312,20 @@ func _arr_to_vec2(raw: Variant, fallback: Vector2) -> Vector2:
 
 func get_player() -> Player:
 	return player
+
+
+func restore_player(xy: Array, direction: String) -> bool:
+	var room: Dictionary = DataManager.get_room(GameState.current_room_id)
+	var point: Vector2 = _arr_to_vec2(xy, Vector2(-1, -1))
+	var bounds: Rect2 = Rect2(0, 0, room.width_tiles * room.tile_size, room.height_tiles * room.tile_size)
+	var valid: bool = point.is_finite() and bounds.has_point(point)
+	if valid:
+		var pose: Transform2D = player.global_transform
+		pose.origin = map_root.to_global(point)
+		valid = not player.test_move(pose, Vector2.ZERO, null, 0.001, true)
+	if valid:
+		player.reset_trail(point)
+	player.restore_facing(direction)
+	follower.configure_character(GameState.get_follower_id(), player, GameConstants.FOLLOWER_TRAIL_SPACING)
+	player.camera.reset_smoothing()
+	return valid

@@ -1,7 +1,9 @@
 # 《风信纪行：苍环大陆》技术架构与模块接口（Architecture）
 
 > **定位**：AI 与开发者阅读和扩展代码时的“单一技术事实来源（SSOT）”。  
-> **引擎与渲染**：Godot 4.8（`GL Compatibility`）｜主窗口 `1080×960`（`canvas_items` + `keep`）｜传统 2.5D 像素逻辑视口 `540×480`（`SubViewportContainer.stretch_shrink = 2` + `NEAREST` + `snap_2d`，`32×32` 2.5D 图块 + `32×48` 四向 6 帧角色 + `Player/Camera2D` 平滑大卷轴）｜UI 高清层 `CanvasLayer(layer=10)`。  
+> **引擎与渲染**：Godot 4.8（`GL Compatibility`）｜主窗口 `1080×960`（`canvas_items` + `keep`）｜传统 2.5D 像素逻辑视口 `540×480`（`SubViewportContainer.stretch_shrink = 2` + `NEAREST` + `snap_2d`，`32×32` 2.5D 图块 + `32×48` 四向 6 帧角色规范，当前 LPC 资源差异见下文 + `Player/Camera2D` 平滑大卷轴）｜UI 高清层 `CanvasLayer(layer=10)`。
+> **当前资源差异**：序章六套 LPC 图集为 `64×64` 画布，行走与冲刺各 8 帧，见 `art_bible.md` §8.3。与 `AGENTS.md` 的角色规格仍有差异，M3.1 未改动渲染和资产。
+>
 > **维护规则**：新增 Autoload、核心脚本、`EventBus` 信号、输入模态或系统生命周期时，必须同步更新本文档。
 
 ---
@@ -21,15 +23,15 @@ game1/
 │   ├── main.gd                    # 根节点编排：渲染初始化、开场/进镇演出、统一输入模态仲裁
 │   ├── world/                     # 像素世界层（WorldMap, Player, Follower, Interactable, MapPortal）
 │   ├── ui/                        # 1080×960 高清 UI 层（HudOverlay, DialogueBox, PathActionMenu, BookReaderUI）
-│   ├── battle/                    # [规划] 回合制战斗核心逻辑（纯逻辑与表现分离）
-│   └── systems/                   # 运行时子系统（SfxPlayer 音效池；规划 SaveSystem / Encounter 等）
+│   ├── battle/                    # BattleEngine / BattleUnit 纯逻辑 + BattleUI / BattleCast 表现
+│   └── systems/                   # 运行时子系统（SfxPlayer 音效池；SaveSystem 存档读写）
 ├── scenes/
 │   ├── main.tscn                  # 主入口场景
 │   ├── world/world_map.tscn       # 通用房间容器（TileMapLayer + Entities + Portals）
 │   ├── entities/                  # player.tscn, follower.tscn, interactable.tscn, portal.tscn
 │   ├── ui/                        # hud_overlay.tscn, dialogue_box.tscn, path_action_menu.tscn, book_reader_ui.tscn
-│   └── battle/                    # [规划] 战斗场景
-├── data/                          # 12 个只读 JSON 配置表 + data/regions/（未来按地域拆分）
+│   └── battle/                    # 战斗场景与独立像素战场
+├── data/                          # 14 张运行期表 + 资产清单 + data/regions/（未来按地域拆分）
 ├── assets/
 │   ├── themes/jrpg_theme.tres     # 统一 UI 主题资源（禁止代码内 StyleBoxFlat.new）
 │   ├── tilesets/                  # 地域图块与 .tres
@@ -40,7 +42,7 @@ game1/
 └── tools/
     ├── check.sh                   # 一键门禁（静态校验 + Godot Import + 自动化测试）
     ├── validate_project.py        # 零注释、零硬编码、JSON Schema/外键、场景路径静态检查
-    └── generate_assets.py         # 占位像素资源与 .tres 生成脚本
+    └── art/                       # 素材导入与清单维护
 ```
 
 ---
@@ -53,7 +55,7 @@ flowchart LR
     C["scripts/core/constants.gd<br/>GameConstants"] --> DM["autoload/data_manager.gd<br/>只读配置 + 资源缓存"]
     DM --> GS["autoload/game_state.gd<br/>唯一状态写口 + 规则解析"]
     GS --> W["World 层<br/>WorldMap / Player / Interactable"]
-    GS --> B["Battle 层 [规划]"]
+    GS --> B["BattleUI 与 BattleEngine"]
     GS --> UI["UI 层<br/>HUD / Dialogue / PathAction / BookReader"]
     W <-->|"EventBus 信号"| UI
     B <-->|"EventBus 信号"| UI
@@ -84,7 +86,9 @@ Main (scripts/main.gd)
         ├── HudOverlay
         ├── DialogueBox
         ├── PathActionMenu
-        └── BookReaderUI
+        ├── BookReaderUI
+        ├── BattleUI（Field/View 像素战场、Actors、指令与结算）
+        └── SaveMenu（继续旅程、槽位卡片、二次确认）
 ```
 
 ---
@@ -96,6 +100,9 @@ Main (scripts/main.gd)
 | 信号 | 参数 | 发射方 | 监听方 |
 | :--- | :--- | :--- | :--- |
 | `dialogue_requested` | `(payload: Dictionary)` | `Main`, `Interactable`, `PathActionMenu` | `DialogueBox` |
+| `battle_requested` | `(encounter_id: String)` | `FieldEnemy` | `Main` |
+| `battle_finished` | `(battle: BattleEngine)` | `BattleUI` | `Main` |
+| `dialogue_id_requested` | `(dialogue_id: String)` | `MapPortal` | `Main` |
 | `dialogue_started` | `()` | `DialogueBox` | `HudOverlay` |
 | `dialogue_finished` | `(meta: Dictionary)` | `DialogueBox` | `HudOverlay` |
 | `path_action_menu_requested` | `(target_info: Dictionary)` | `Main` | `PathActionMenu`, `HudOverlay` |
@@ -108,22 +115,49 @@ Main (scripts/main.gd)
 | `journal_toggle_requested` | `(default_tab: int)` | `HudOverlay` | `BookReaderUI` |
 | `skit_play_requested` | `(skit_id: String)` | `HudOverlay`, `BookReaderUI` | `Main` |
 | `sfx_requested` | `(sfx_key: String, volume_db: float)` | `DialogueBox`, `BookReaderUI`, `Main` | `SfxPlayer` |
-
-> **规划新增信号（进入 M3 战斗/存档时补充）**：`battle_requested(encounter_id)`、`battle_finished(result)`、`save_completed(slot_idx)`、`bgm_requested(track_id)`。
+| `save_menu_requested` | `(loading: bool)` | `HudOverlay`, `BookReaderUI` | `Main` |
+| `save_slot_requested` / `load_slot_requested` | `(slot: int)` | `SaveMenu` | `Main` |
+| `new_journey_requested` | `()` | `SaveMenu` | `Main` |
+| `save_completed` | `(slot: int)` | `Main` | 写入成功通知 |
 
 ### 3.2 `DataManager`（`autoload/data_manager.gd`）
-- 启动 `_ready()` 时执行 `_ensure_input_actions()`（补齐按键映射兜底）与 `reload_all()`（读取 `data/` 下 12 个 JSON）。
-- 提供只读查询接口：`get_character`、`get_initial_party_ids`、`get_path_action`、`get_npc`、`get_room`、`get_interactable`、`get_interactables_in_room`、`get_dialogue`、`get_book`、`get_skit`、`get_codex_entry`、`get_item`、`get_skill`、`get_enemy`。
+- 启动 `_ready()` 时执行 `_ensure_input_actions()`（补齐按键映射兜底）与 `reload_all()`（读取 `data/` 下 14 张运行期表）。
+- 提供只读查询接口：`get_character`、`get_initial_party_ids`、`get_path_action`、`get_npc`、`get_room`、`get_interactable`、`get_interactables_in_room`、`get_dialogue`、`get_book`、`get_skit`、`get_codex_entry`、`get_item`、`get_skill`、`get_enemy`、`get_encounter`、`get_battle_setup`。
 - 提供带缓存的资源加载器：`load_texture(path)`、`load_sprite_frames(path)`、`get_portrait_texture(portrait_key)`（支持传入简短 key 或 `res://` 路径，缺失自动回退至 `GameConstants.DEFAULT_PORTRAIT_PATH`）。
 
 ### 3.3 `GameState`（`autoload/game_state.gd`）
-- **状态字段**：`current_room_id`、`ui_mode`、`party_ids`、`inspect_counts`、`path_action_used`、`flags`、`inventory`、`gold`、`region_progress`、`unlocked_books`、`unlocked_codex`、`unlocked_skits`、`watched_skits`。
+- **状态字段**：`current_room_id`、`ui_mode`、`party_ids`、`inspect_counts`、`path_action_used`、`flags`、`inventory`、`gold`、`region_progress`、`unlocked_books`、`unlocked_codex`、`unlocked_skits`、`watched_skits`、`vitals`、`party_exp`、`known_weaknesses`。
 - **关键方法**：
   - `can_player_move() -> bool`：仅当 `ui_mode == UIMode.EXPLORE` 时允许移动与触发传送门。
   - `resolve_default_interaction(interactable_id) -> Dictionary`：按顺序匹配 `default[]` 的 `condition`；无命中则回退末项（尾句循环）。
   - `resolve_path_action(interactable_id, action_id) -> Dictionary`：校验目标反应、幂等防重复（`used_key = "<id>::<action_id>"`）与 `cost_item` 扣除。
   - `apply_actions_batch(actions: Array)`：顺序执行所有副作用后**仅合并发射一次** `EventBus.state_changed`，并通过 `_emitting_state_changed` 阻止递归重入风暴。
-  - `to_save_dict()` / `from_save_dict(data)`：携带 `schema_version`（当前 `2`），读档时校验所有 ID 是否仍存在于 `DataManager`，自动过滤已删除的脏引用。
+  - `to_save_dict()` / `from_save_dict(data)`：携带 `schema_version`（当前 `4`），读档时校验所有 ID 是否仍存在于 `DataManager`，自动过滤已删除的脏引用。
+
+### 3.4 战斗核心（M3.1 已实现）
+
+`BattleEngine` 和 `BattleUnit` 都继承 `RefCounted`，只维护单场状态。它们不读取 Autoload、不接触场景树和全局随机数。
+
+1. 通过 `GameState.get_battle_setup(encounter_id)` 获取队伍与行囊快照。内部由 `DataManager.get_battle_setup(encounter_id, party)` 按顺序复制角色、编队、规则、技能和物品。无效编队或空队伍返回空字典，调用方应中止开战。
+2. 调用 `BattleEngine.new(setup, battle_seed, fixed_damage=false)`。构造时再次隔离传入快照，角色继承上场 HP/SP，首次满值入场。我方在前、敌方在后，槽位从 0 起算，阵亡不重排。同类敌人的血量和护盾独立，已知弱点按种类共享。
+3. `current_actor()` 返回当前槽位，结束后为 -1。`unit(slot)`、`turn_order()` 和 `next_order()` 返回独立快照。同速微调使用独立的回合种子。预测以当前状态为准，后续防御、破盾、击倒会改变顺序。
+4. 我方调用 `act(action, target=-1, id="", boost=0)`，指令见 `GameConstants.BattleAction`。单体目标填槽位，技能和物品填 ID，防御、撤退和全体技能无需指定目标。非法指令返回空字典，保留行动权和资源。敌方调用 `enemy_step()`，按实际行动次数循环技能，单体目标从存活队员中均匀选取。
+5. 每次有效行动返回 `round / actor / action / id / boost / effects / outcome`。每段伤害单独记录目标、实扣 HP、弱点、暴击、是否刚破盾、剩余 HP 和盾。治疗事件返回实际回复量，鹰眼返回揭露的标签。队列耗尽自动进下一回合。
+6. `result()` 返回编队 ID、回合、状态、单位快照、剩余行囊、已知弱点和奖励。仅胜利时逐敌累加 EXP、金币并独立抽取掉落，重复读取不会重抽。掉落与剩余行囊分开。胜利、全灭、撤退均拒绝后续行动。
+
+### 3.5 场景与结算（M3.2）
+
+- `WorldMap` 从房间配置生成 `FieldEnemy`。玩家碰到明雷后，Main 调用 `GameState.begin_battle(id, seed)` 检查探索状态、当前房间和通关标志。成功时锁定唯一战斗实例，隐藏探索视口和 HUD，打开 BattleUI。原地图与玩家坐标保留。
+- `BattleUI` 负责菜单、输入、回合队列、资源显示以及结算确认。`BattleCast` 负责战斗单位、鼠标选取、弱点高亮、动作与飘字。行动播放期间锁定指令，轮到敌方时自动执行。战斗引擎仍可独立模拟。
+- 结算确认后，Main 将同一实例交还 `GameState.finish_battle`，只接受当前且已结束的实例。先撤销结算资格，再回写行囊、HP/SP 与弱点记忆。胜利累计队伍经验和铜币，合并掉落、登记见闻、写入通关开关。撤退保留明雷，必须离开再接触才会重战。存活队伍中的倒地成员战后恢复至 1 HP。
+- 全灭时保留既有探索进度，消耗品照扣，按配表支付热茶费并清除体力快照以恢复满值。Main 加载指定房间与出生点。经验升级尚未接入。
+
+### 3.6 存档与恢复（M3.3）
+
+- `Main` 持有可注入目录的 `SaveSystem`。启动时扫描四槽，有记录则打开启动菜单。首次建图早于 Main 订阅 `room_loaded`，不会写入自动槽。
+- 切图到达、胜利和撤退完成后保存。全灭只在回城落点确定后保存一次。手动保存与自动保存共用 `GameState.capture_save()`，快照取自已结算状态和当前玩家位置。存档界面暂停计时并阻止移动。
+- `SaveSystem` 只负责版本、结构、大小校验与文件读写。临时文件写入后刷新并回读核对，保存上一份有效主文件为 `.bak`，再用同目录重命名替换主文件。主文件缺失或损坏时可回退备份，版本过高或不可访问时保护原档。
+- 操作前重新读取所选槽并核对卡片快照。确认可读后由 `GameState.from_save_dict()` 迁移并清理引用，`WorldMap` 重建场景。待物理碰撞体就绪后恢复位置、朝向、跟随轨迹与镜头，非法位置保留房间默认出生点。恢复期间锁住输入并跳过自动保存，进镇演出按剧情开关继续。
 
 ---
 
@@ -131,11 +165,12 @@ Main (scripts/main.gd)
 
 ### 4.1 统一输入仲裁（`scripts/main.gd::_unhandled_input`）
 输入严格按以下模态优先级分发，未命中更高优先级才向下透传：
-1. **手账/书架（`UIMode.JOURNAL`）**：`open_journal` / `cancel` 关闭手账。
-2. **对话框（`UIMode.DIALOGUE`）**：透传给 `DialogueBox.handle_input(event)`（打字机跳过、翻页、选项上下与确认）。
-3. **地图指令菜单（`UIMode.PATH_ACTION`）**：透传给 `PathActionMenu.handle_input(event)`。
-4. **战斗（`UIMode.BATTLE`）[规划]**：独立接管战斗指令与 BP 蓄力输入。
-5. **大地图探索（`UIMode.EXPLORE`）**：依次响应 `open_journal`、`open_skit`、`path_action`、`interact`；移动由 `Player._physics_process` 在 `can_player_move()` 为真时轮询 `Input.get_vector`。
+1. **存档（`UIMode.SAVE_MENU`）**：由 `SaveMenu` 独占输入。菜单关闭时，仅探索和手账可通过 F5/F9 进入。
+2. **战斗（`UIMode.BATTLE`）**：独立接管战斗指令与 BP 蓄力输入。
+3. **手账/书架（`UIMode.JOURNAL`）**：`open_journal` / `cancel` 关闭手账。
+4. **对话框（`UIMode.DIALOGUE`）**：透传给 `DialogueBox.handle_input(event)`（打字机跳过、翻页、选项上下与确认）。
+5. **地图指令菜单（`UIMode.PATH_ACTION`）**：透传给 `PathActionMenu.handle_input(event)`。
+6. **大地图探索（`UIMode.EXPLORE`）**：依次响应 `open_journal`、`open_skit`、`path_action`、`interact`；移动由 `Player._physics_process` 在 `can_player_move()` 为真时轮询 `Input.get_vector`。
 
 ### 4.2 物理碰撞层（`project.godot` & `GameConstants`）
 
@@ -158,7 +193,4 @@ Main (scripts/main.gd)
 
 | 模块 | 规划位置 | 设计边界 |
 | :--- | :--- | :--- |
-| **持久化存档读写** | `scripts/systems/save_system.gd` | 读写 `user://saves/slot_1..3.json` 与 `auto.json`，仅做 JSON I/O 与 `schema_version` 迁移，不持有游戏状态 |
-| **回合制战斗核心** | `scripts/battle/battle_engine.gd`（纯逻辑）+ `scenes/battle/battle_scene.tscn`（表现） | 纯逻辑类不依赖节点树，可直接单元测试 Break / Boost / 行动条 / 伤害公式 |
-| **世界/战斗现场切换** | `Main` 或 `scripts/systems/scene_router.gd` | 进战隐藏/暂停 `WorldMap` 保持坐标，战后无缝恢复；全灭回最近旅店并扣少量金币 |
 | **音频管理器** | `autoload/audio_manager.gd`（待立项） | 管理 `BGM` 淡入淡出、`SFX` 池与对话打字音调，响应 `EventBus` 音频信号 |

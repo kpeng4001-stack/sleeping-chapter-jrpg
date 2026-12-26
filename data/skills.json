@@ -149,7 +149,7 @@
     "wind_gust": {
       "id": "wind_gust",
       "name": "失衡阵风",
-      "sp_cost": 4,
+      "sp_cost": 0,
       "element": "wind",
       "weapon_type": "none",
       "hits": 1,
@@ -167,6 +167,83 @@
       "power": 1.0,
       "target": "single_ally",
       "description": "麦田史莱姆鼓起肚皮轻轻撞来。"
+    },
+    "ram_dash": {
+      "id": "ram_dash",
+      "name": "一头见礼",
+      "sp_cost": 0,
+      "element": "none",
+      "weapon_type": "shield",
+      "hits": 1,
+      "power": 1.16,
+      "target": "single_ally",
+      "description": "角羊低头向一人冲来。"
+    },
+    "straw_fork": {
+      "id": "straw_fork",
+      "name": "赶雀草叉",
+      "sp_cost": 0,
+      "element": "none",
+      "weapon_type": "axe",
+      "hits": 1,
+      "power": 0.9,
+      "target": "all_allies",
+      "description": "草叉横扫全队，连路过的麻雀也吓一跳。"
+    },
+    "pollen_shower": {
+      "id": "pollen_shower",
+      "name": "绒伞齐放",
+      "sp_cost": 0,
+      "element": "wind",
+      "weapon_type": "none",
+      "hits": 1,
+      "power": 0.8,
+      "target": "all_allies",
+      "description": "风灵抖开绒伞，花粉吹向全队。"
+    },
+    "honey_sting": {
+      "id": "honey_sting",
+      "name": "蜂针二连",
+      "sp_cost": 0,
+      "element": "leaf",
+      "weapon_type": "none",
+      "hits": 2,
+      "power": 1.16,
+      "target": "single_ally",
+      "description": "护蜜蜂绕着同一人连刺两下。"
+    },
+    "mail_claw": {
+      "id": "mail_claw",
+      "name": "急件签收",
+      "sp_cost": 0,
+      "element": "none",
+      "weapon_type": "dagger",
+      "hits": 1,
+      "power": 1.08,
+      "target": "single_ally",
+      "description": "邮袋鼹钻出地面，用爪子在靴面盖章。"
+    },
+    "bell_dive": {
+      "id": "bell_dive",
+      "name": "衔铃俯冲",
+      "sp_cost": 0,
+      "element": "wind",
+      "weapon_type": "none",
+      "hits": 2,
+      "power": 1.28,
+      "target": "single_ally",
+      "description": "喜鹊向同一人俯冲两次。"
+    },
+    "bell_echo": {
+      "id": "bell_echo",
+      "name": "满坡回响",
+      "sp_cost": 0,
+      "element": "wind",
+      "weapon_type": "none",
+      "hits": 1,
+      "power": 1.0,
+      "target": "all_allies",
+      "description": "铜铃声在草坡来回弹跳，波及全队。"
     }
   }
 }

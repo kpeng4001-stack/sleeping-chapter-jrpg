@@ -16,3 +16,13 @@ signal state_changed()
 signal journal_toggle_requested(default_tab: int)
 signal skit_play_requested(skit_id: String)
 signal sfx_requested(sfx_key: String, volume_db: float)
+
+signal battle_requested(encounter_id: String)
+signal battle_finished(battle: BattleEngine)
+signal dialogue_id_requested(dialogue_id: String)
+
+signal save_menu_requested(loading: bool)
+signal save_slot_requested(slot: int)
+signal load_slot_requested(slot: int)
+signal save_completed(slot: int)
+signal new_journey_requested()

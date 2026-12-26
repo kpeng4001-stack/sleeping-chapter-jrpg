@@ -1,0 +1,39 @@
+{
+  "battle_rules": {
+    "attack_factor": 2.0,
+    "defense_factor": 1.0,
+    "weakness_multiplier": 1.2,
+    "break_multiplier": 1.5,
+    "defend_multiplier": 0.5,
+    "variance": 0.05,
+    "critical_chance": 0.05,
+    "critical_multiplier": 1.35,
+    "tie_jitter": 0.02,
+    "bp_initial": 1,
+    "bp_cap": 5,
+    "bp_recovery": 1,
+    "damage_boost": [
+      1.0,
+      1.45,
+      1.9,
+      2.35
+    ],
+    "heal_boost": [
+      1.0,
+      1.35,
+      1.7,
+      2.1
+    ],
+    "escape_base": 0.6,
+    "escape_speed_factor": 0.02,
+    "escape_min": 0.35,
+    "escape_max": 0.95,
+    "defeat": {
+      "room": "room_wheat_town",
+      "spawn": "after_defeat",
+      "min_fee": 10,
+      "max_fee": 100,
+      "gold_rate": 0.05
+    }
+  }
+}

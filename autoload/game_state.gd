@@ -16,6 +16,14 @@ var unlocked_codex: Array[String] = []
 var unlocked_skits: Array[String] = []
 var watched_skits: Array[String] = []
 
+var played_seconds: float = 0.0
+var player_position: Array = []
+var player_facing: String = GameConstants.DIRECTION_DOWN
+var party_exp: int = 0
+var vitals: Dictionary = {}
+var known_weaknesses: Dictionary = {}
+var _active_battle: BattleEngine
+
 var _emitting_state_changed: bool = false
 
 
@@ -23,10 +31,27 @@ func _ready() -> void:
 	reset_new_game()
 
 
+func _process(delta: float) -> void:
+	if ui_mode != GameConstants.UIMode.SAVE_MENU:
+		played_seconds += delta
+
+
 func reset_new_game() -> void:
+	_reset_state()
+	_emit_state_changed()
+
+
+func _reset_state() -> void:
+	played_seconds = 0.0
+	player_position = []
+	player_facing = GameConstants.DIRECTION_DOWN
 	current_room_id = GameConstants.DEFAULT_ROOM_ID
 	ui_mode = GameConstants.UIMode.EXPLORE
 	party_ids = DataManager.get_initial_party_ids()
+	party_exp = 0
+	vitals.clear()
+	known_weaknesses.clear()
+	_active_battle = null
 	inspect_counts.clear()
 	path_action_used.clear()
 	flags.clear()
@@ -44,8 +69,6 @@ func reset_new_game() -> void:
 		if init_qty > 0:
 			inventory[String(item_id)] = init_qty
 
-	_emit_state_changed()
-
 
 func can_player_move() -> bool:
 	return ui_mode == GameConstants.UIMode.EXPLORE
@@ -56,6 +79,8 @@ func set_ui_mode(mode: GameConstants.UIMode) -> void:
 
 
 func set_current_room(room_id: String) -> void:
+	if current_room_id != room_id:
+		player_position = []
 	current_room_id = room_id
 	_emit_state_changed()
 
@@ -367,16 +392,28 @@ func _emit_state_changed() -> void:
 	_emitting_state_changed = false
 
 
+func capture_save(position: Vector2, facing: String) -> Dictionary:
+	player_position = [position.x, position.y]
+	player_facing = facing
+	return to_save_dict()
+
+
 func to_save_dict() -> Dictionary:
 	return {
 		"schema_version": GameConstants.SAVE_SCHEMA_VERSION,
 		"current_room_id": current_room_id,
+		"player_position": player_position.duplicate(),
+		"player_facing": player_facing,
+		"played_seconds": floori(played_seconds),
 		"party_ids": party_ids.duplicate(),
 		"inspect_counts": inspect_counts.duplicate(true),
 		"path_action_used": path_action_used.duplicate(true),
 		"flags": flags.duplicate(true),
 		"inventory": inventory.duplicate(true),
 		"gold": gold,
+		"party_exp": party_exp,
+		"vitals": vitals.duplicate(true),
+		"known_weaknesses": known_weaknesses.duplicate(true),
 		"region_progress": region_progress.duplicate(true),
 		"unlocked_books": unlocked_books.duplicate(),
 		"unlocked_codex": unlocked_codex.duplicate(),
@@ -386,42 +423,59 @@ func to_save_dict() -> Dictionary:
 
 
 func from_save_dict(data: Dictionary) -> void:
-	reset_new_game()
+	_reset_state()
 	var room_id: String = String(data.get("current_room_id", GameConstants.DEFAULT_ROOM_ID))
 	current_room_id = room_id if DataManager.rooms.has(room_id) else GameConstants.DEFAULT_ROOM_ID
-	gold = maxi(0, int(data.get("gold", GameConstants.DEFAULT_GOLD)))
+	gold = maxi(0, _read_stat(data.get("gold"), GameConstants.DEFAULT_GOLD))
+	played_seconds = maxf(0.0, _read_stat(data.get("played_seconds"), 0))
+	var xy: Variant = data.get("player_position")
+	if room_id == current_room_id and xy is Array and xy.size() == 2:
+		if (xy[0] is float or xy[0] is int) and (xy[1] is float or xy[1] is int):
+			player_position = xy.duplicate()
+	var facing: String = str(data.get("player_facing", ""))
+	if GameConstants.FACING_VECTORS.has(facing):
+		player_facing = facing
 
 	var raw_party: Variant = data.get("party_ids", [])
 	if typeof(raw_party) == TYPE_ARRAY and not (raw_party as Array).is_empty():
 		party_ids.clear()
 		for cid in raw_party as Array:
 			var c_str: String = String(cid)
-			if DataManager.characters.has(c_str):
+			if DataManager.characters.has(c_str) and c_str not in party_ids:
 				party_ids.append(c_str)
 	if party_ids.is_empty():
 		party_ids = DataManager.get_initial_party_ids()
 
-	if typeof(data.get("inspect_counts", {})) == TYPE_DICTIONARY:
+	if _read_stat(data.get("schema_version"), 0) >= GameConstants.BATTLE_SAVE_VERSION:
+		_restore_battle_data(data)
+
+	if data.get("inspect_counts") is Dictionary:
 		for k in (data["inspect_counts"] as Dictionary).keys():
 			if DataManager.interactables.has(String(k)):
-				inspect_counts[String(k)] = maxi(0, int((data["inspect_counts"] as Dictionary)[k]))
+				inspect_counts[String(k)] = maxi(0, _read_stat(data.inspect_counts[k], 0))
 
-	if typeof(data.get("path_action_used", {})) == TYPE_DICTIONARY:
-		path_action_used = (data["path_action_used"] as Dictionary).duplicate(true)
+	if data.get("path_action_used") is Dictionary:
+		for key: String in data.path_action_used:
+			var pair: PackedStringArray = key.split("::")
+			if pair.size() == 2 and DataManager.get_interactable(pair[0]).get("path_actions", {}).has(pair[1]):
+				path_action_used[key] = data.path_action_used[key] == true
 
-	if typeof(data.get("flags", {})) == TYPE_DICTIONARY:
-		flags = (data["flags"] as Dictionary).duplicate(true)
+	if data.get("flags") is Dictionary:
+		for flag: String in data.flags:
+			if data.flags[flag] is bool:
+				flags[flag] = data.flags[flag]
 
-	if typeof(data.get("inventory", {})) == TYPE_DICTIONARY:
+	if data.get("inventory") is Dictionary:
 		inventory.clear()
 		for item_id in (data["inventory"] as Dictionary).keys():
 			var iid: String = String(item_id)
-			var qty: int = int((data["inventory"] as Dictionary)[item_id])
+			var qty: int = _read_stat(data.inventory[item_id], 0)
 			if DataManager.items.has(iid) and qty > 0:
 				inventory[iid] = qty
 
-	if typeof(data.get("region_progress", {})) == TYPE_DICTIONARY:
-		region_progress = (data["region_progress"] as Dictionary).duplicate(true)
+	if data.get("region_progress") is Dictionary:
+		for region: String in data.region_progress:
+			region_progress[region] = clampi(_read_stat(data.region_progress[region], 0), 0, 100)
 
 	unlocked_books = _filter_valid_ids(data.get("unlocked_books", []), DataManager.books)
 	unlocked_codex = _filter_valid_ids(data.get("unlocked_codex", []), DataManager.codex_entries)
@@ -439,3 +493,98 @@ func _filter_valid_ids(raw_list: Variant, registry: Dictionary) -> Array[String]
 		if registry.has(s) and s not in result:
 			result.append(s)
 	return result
+
+
+func get_battle_setup(encounter_id: String) -> Dictionary:
+	var setup: Dictionary = DataManager.get_battle_setup(encounter_id, party_ids)
+	if not setup.is_empty():
+		setup["inventory"] = inventory.duplicate(true)
+		setup["known_weaknesses"] = known_weaknesses.duplicate(true)
+		for hero: Dictionary in setup.heroes:
+			if vitals.has(hero.id):
+				hero["vitals"] = vitals[hero.id].duplicate(true)
+	return setup
+
+
+func _read_stat(value: Variant, fallback: int) -> int:
+	return int(value) if value is int or value is float else fallback
+
+
+func _restore_battle_data(data: Dictionary) -> void:
+	party_exp = maxi(0, _read_stat(data.get("party_exp"), 0))
+	if data.get("vitals") is Dictionary:
+		for hero_id: String in party_ids:
+			var raw: Variant = data.vitals.get(hero_id)
+			if not raw is Dictionary:
+				continue
+			var stats: Dictionary = DataManager.get_character(hero_id).stats
+			vitals[hero_id] = {
+				"hp": clampi(_read_stat(raw.get("hp"), int(stats.max_hp)), 1, int(stats.max_hp)),
+				"sp": clampi(_read_stat(raw.get("sp"), int(stats.max_sp)), 0, int(stats.max_sp)),
+			}
+	if data.get("known_weaknesses") is Dictionary:
+		for key: Variant in data.known_weaknesses:
+			var foe: Dictionary = DataManager.get_enemy(str(key))
+			var tags: Variant = data.known_weaknesses[key]
+			if foe.is_empty() or not tags is Array:
+				continue
+			var known: Array = []
+			for tag: String in foe.weaknesses:
+				if tag in tags:
+					known.append(tag)
+			known_weaknesses[key] = known
+
+
+func begin_battle(encounter_id: String, battle_seed: int) -> BattleEngine:
+	if not can_player_move() or _active_battle != null:
+		return null
+	var encounter: Dictionary = DataManager.get_encounter(encounter_id)
+	if encounter.is_empty() or has_flag(encounter.clear_flag):
+		return null
+	var room: Dictionary = DataManager.get_room(current_room_id)
+	for spawn: Dictionary in room.get("encounters", []):
+		if spawn.id == encounter_id:
+			var setup: Dictionary = get_battle_setup(encounter_id)
+			if setup.is_empty():
+				return null
+			_active_battle = BattleEngine.new(setup, battle_seed)
+			set_ui_mode(GameConstants.UIMode.BATTLE)
+			return _active_battle
+	return null
+
+
+func defeat_fee() -> int:
+	var rule: Dictionary = DataManager.battle_rules.defeat.duplicate(true)
+	return mini(gold, clampi(floori(gold * float(rule.gold_rate)), int(rule.min_fee), int(rule.max_fee)))
+
+
+func finish_battle(battle: BattleEngine) -> bool:
+	if battle == null or battle != _active_battle or battle.outcome == GameConstants.BattleOutcome.ACTIVE:
+		return false
+	var report: Dictionary = battle.result()
+	_active_battle = null
+	inventory.clear()
+	for item_id: String in report.inventory:
+		if report.inventory[item_id] > 0:
+			inventory[item_id] = int(report.inventory[item_id])
+	known_weaknesses = report.known_weaknesses.duplicate(true)
+	for unit: Dictionary in report.units:
+		if not unit.enemy:
+			vitals[unit.id] = {"hp": maxi(1, int(unit.hp)), "sp": int(unit.sp)}
+	if battle.outcome == GameConstants.BattleOutcome.VICTORY:
+		var encounter: Dictionary = DataManager.get_encounter(report.encounter_id)
+		flags[encounter.clear_flag] = true
+		gold += int(report.rewards.gold)
+		party_exp += int(report.rewards.exp)
+		for item_id: String in report.rewards.drops:
+			inventory[item_id] = get_item_count(item_id) + int(report.rewards.drops[item_id])
+		for foe_id: String in encounter.enemies:
+			var entry: String = DataManager.get_enemy(foe_id).get("codex_id", "")
+			if entry != "" and entry not in unlocked_codex:
+				unlocked_codex.append(entry)
+	elif battle.outcome == GameConstants.BattleOutcome.DEFEAT:
+		gold -= defeat_fee()
+		vitals.clear()
+	set_ui_mode(GameConstants.UIMode.EXPLORE)
+	_emit_state_changed()
+	return true

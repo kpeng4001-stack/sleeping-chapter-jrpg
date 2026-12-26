@@ -31,8 +31,8 @@
       "exp_reward": 20,
       "gold_reward": 22,
       "drops": [{ "id": "roast_skewer", "chance": 0.2 }],
-      "skills": ["heavy_sweep"],
-      "sprite_path": "res://assets/sprites/enemies/enemy_grumpy_scarecrow.png",
+      "skills": ["straw_fork"],
+      "sprite_path": "res://assets/sprites/chimes/grumpy_scarecrow.png",
       "codex_id": "codex_grumpy_scarecrow",
       "codex_note": "因为连续三年没收到镇长发的草帽补贴，被青风魔力吹醒后见人就挥草叉。"
     },
@@ -49,8 +49,8 @@
       "exp_reward": 22,
       "gold_reward": 24,
       "drops": [{ "id": "baked_small_fish", "chance": 0.2 }],
-      "skills": ["slime_bump"],
-      "sprite_path": "res://assets/sprites/enemies/enemy_lost_ram.png",
+      "skills": ["ram_dash"],
+      "sprite_path": "res://assets/sprites/chimes/lost_ram.png",
       "codex_id": "codex_lost_ram",
       "codex_note": "曾创下把白风骑士团长顶飞三米远的辉煌战绩，脾气比双角还硬。"
     },
@@ -67,8 +67,8 @@
       "exp_reward": 24,
       "gold_reward": 26,
       "drops": [{ "id": "wind_pickle", "chance": 0.15 }],
-      "skills": ["wind_gust"],
-      "sprite_path": "res://assets/sprites/enemies/enemy_dandelion_sprite.png",
+      "skills": ["pollen_shower"],
+      "sprite_path": "res://assets/sprites/chimes/dandelion_sprite.png",
       "codex_id": "codex_dandelion_sprite",
       "codex_note": "乘着青风乱流飘进麦穗镇的小精灵，一受惊就会让人连打十个喷嚏。"
     },
@@ -106,6 +106,91 @@
       "skills": ["heavy_sweep"],
       "codex_id": "",
       "codex_note": "赤铜峡谷矿井深处因炽风之印过载暴走的蒸汽机械。"
+    },
+    "honey_guard": {
+      "id": "honey_guard",
+      "name": "六角护蜜蜂",
+      "level": 2,
+      "max_hp": 78,
+      "atk": 14,
+      "def": 6,
+      "spd": 13,
+      "max_shield": 2,
+      "weaknesses": [
+        "wind",
+        "shield"
+      ],
+      "exp_reward": 17,
+      "gold_reward": 15,
+      "drops": [
+        {
+          "id": "roast_skewer",
+          "chance": 0.25
+        }
+      ],
+      "skills": [
+        "honey_sting"
+      ],
+      "sprite_path": "res://assets/sprites/chimes/honey_guard.png",
+      "codex_id": "codex_honey_guard",
+      "codex_note": "花篮里装的都是花粉。受惊时会用一对蜂针，专挑离蜂箱最近的靴带下手。"
+    },
+    "bell_magpie": {
+      "id": "bell_magpie",
+      "name": "衔铃喜鹊",
+      "level": 3,
+      "max_hp": 152,
+      "atk": 19,
+      "def": 8,
+      "spd": 17,
+      "max_shield": 4,
+      "weaknesses": [
+        "bow",
+        "fire"
+      ],
+      "exp_reward": 32,
+      "gold_reward": 30,
+      "drops": [
+        {
+          "id": "wind_pickle",
+          "chance": 0.25
+        }
+      ],
+      "skills": [
+        "bell_dive",
+        "bell_echo"
+      ],
+      "sprite_path": "res://assets/sprites/chimes/bell_magpie.png",
+      "codex_id": "codex_bell_magpie",
+      "codex_note": "筑巢时爱收集会响的亮物。每次俯冲后都会歇一歇，把刚偷来的铃摇给同伴听。"
+    },
+    "mail_mole": {
+      "id": "mail_mole",
+      "name": "邮袋鼹",
+      "level": 2,
+      "max_hp": 86,
+      "atk": 14,
+      "def": 8,
+      "spd": 9,
+      "max_shield": 2,
+      "weaknesses": [
+        "fire",
+        "shield"
+      ],
+      "exp_reward": 19,
+      "gold_reward": 18,
+      "drops": [
+        {
+          "id": "baked_small_fish",
+          "chance": 0.25
+        }
+      ],
+      "skills": [
+        "mail_claw"
+      ],
+      "sprite_path": "res://assets/sprites/chimes/mail_mole.png",
+      "codex_id": "codex_mail_mole",
+      "codex_note": "沿地下旧邮道收信的鼹鼠，认准红蜡就往包里装，至今仍在找收件人。"
     }
   }
 }

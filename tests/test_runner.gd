@@ -1,5 +1,6 @@
 extends Node
 
+var _save_root: String = "user://tests_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
 var _failures: Array[String] = []
 
 
@@ -15,9 +16,20 @@ func _assert_true(cond: bool, msg: String) -> void:
 
 func _run_all_tests() -> void:
 	_test_data_manager_registries()
+	preload("res://tests/unit/test_windbell_art.gd").new().run(_assert_true)
+	GameState.reset_new_game()
+	var battle_tests: RefCounted = preload("res://tests/unit/test_battle.gd").new()
+	battle_tests.run(_assert_true)
+	var chimes: RefCounted = preload("res://tests/integration/test_chimes.gd").new()
+	await chimes.run(self, _assert_true)
 	_test_game_state_progression_and_path_actions()
 	_test_save_load_roundtrip_and_sanitization()
 	await _test_main_scene_integration()
+	var battle_flow: RefCounted = preload("res://tests/integration/test_battle_flow.gd").new()
+	await battle_flow.run(self, _assert_true, SaveSystem.new(_save_root.path_join("battles")))
+	var saves: RefCounted = preload("res://tests/integration/test_saves.gd").new()
+	await saves.run(self, _assert_true, _save_root.path_join("saves"))
+	_clean_test_saves(_save_root)
 
 	if _failures.is_empty():
 		print("ALL RUNTIME TESTS PASSED!")
@@ -32,13 +44,14 @@ func _run_all_tests() -> void:
 func _test_data_manager_registries() -> void:
 	_assert_true(DataManager.characters.size() == 6, "Expected 6 characters")
 	_assert_true(DataManager.path_actions.size() == 6, "Expected 6 path actions")
-	_assert_true(DataManager.rooms.size() == 2, "Expected 2 playable rooms")
-	_assert_true(DataManager.interactables.size() == 18, "Expected 18 interactables")
+	_assert_true(DataManager.rooms.size() == 4, "Expected 4 playable rooms")
+	_assert_true(DataManager.interactables.size() == 25, "Expected 25 interactables")
 	_assert_true(DataManager.books.size() == 3, "Expected 3 books")
-	_assert_true(DataManager.skits.size() == 2, "Expected 2 skits")
-	_assert_true(DataManager.codex_entries.size() == 10, "Expected 10 codex entries")
+	_assert_true(DataManager.skits.size() == 4, "Expected 4 skits")
+	_assert_true(DataManager.codex_entries.size() == 17, "Expected 17 codex entries")
 	_assert_true(DataManager.items.size() == 6, "Expected 6 items")
-	_assert_true(DataManager.enemies.size() == 6, "Expected 6 enemies")
+	_assert_true(DataManager.enemies.size() == 9, "Expected 9 enemies")
+	_assert_true(DataManager.npcs.size() == 8 and DataManager.encounters.size() == 6, "Expected 8 NPCs and 6 encounters")
 
 	var jar_copy: Dictionary = DataManager.get_interactable("pickle_jar_01")
 	jar_copy["display_name"] = "MUTATED"
@@ -113,6 +126,7 @@ func _test_main_scene_integration() -> void:
 	var main_packed: PackedScene = load("res://scenes/main.tscn") as PackedScene
 	_assert_true(main_packed != null, "main.tscn must load")
 	var main_node: Node = main_packed.instantiate()
+	main_node.save_system = SaveSystem.new(_save_root.path_join("intro"))
 	add_child(main_node)
 
 	await get_tree().process_frame
@@ -127,8 +141,8 @@ func _test_main_scene_integration() -> void:
 	_assert_true(dlg.is_dialogue_active(), "Intro wakeup dialogue should open on start")
 	_assert_true(_count_interactables(world_map) == 7, "Raine house should spawn 7 interactables")
 	_assert_true(world_map.ground_layer.get_used_cells().size() > 100, "Raine house should populate 32x32 2.5D TileMapLayer")
-	_assert_true(world_map.player.anim_sprite.sprite_frames.has_animation("run_left"), "Player must load LPC 4-dir walk/run SpriteFrames")
-	_assert_true(world_map.player.anim_sprite.sprite_frames.get_frame_count("walk_down") == 8, "LPC walk cycle must have 8 smooth frames")
+	_assert_true(world_map.player.anim_sprite.sprite_frames.has_animation("run_left"), "Player must load 4-dir walk/run SpriteFrames")
+	_assert_true(world_map.player.anim_sprite.sprite_frames.get_frame_count("walk_down") == 8, "Walk cycle must have 8 timing frames")
 	_assert_true(world_map.lights_layer.get_child_count() > 0, "Raine house should spawn PointLight2D atmosphere lights")
 
 	world_map.load_room(GameConstants.TOWN_ROOM_ID, "from_house")
@@ -165,3 +179,13 @@ func _count_interactables(world_map: WorldMap) -> int:
 		if child is Interactable:
 			count += 1
 	return count
+
+
+func _clean_test_saves(path: String) -> void:
+	if not path.begins_with(_save_root) or not DirAccess.dir_exists_absolute(path):
+		return
+	for directory: String in DirAccess.get_directories_at(path):
+		_clean_test_saves(path.path_join(directory))
+	for file: String in DirAccess.get_files_at(path):
+		DirAccess.remove_absolute(path.path_join(file))
+	DirAccess.remove_absolute(path)

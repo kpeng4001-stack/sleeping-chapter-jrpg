@@ -25,3 +25,12 @@
 
 ## 2. Fonts (`assets/fonts/`)
 - **Noto Serif CJK SC (思源宋体)**: SIL Open Font License 1.1 (OFL-1.1).
+
+## Windbell Road crops and flowers
+
+The three grain patches in `assets/sprites/windbell/road/` use two sheets from [LPC Revised](https://github.com/ElizaWy/LPC) under [OGA-BY 3.0](https://opengameart.org/content/oga-by-30-faq). The original sheets are in `docs/windbell/lpc/`. The patches crop, resize, mirror and rearrange the source sprites.
+
+- [Grains, Grasses](https://opengameart.org/content/lpc-food) by BlueCarrot16 and Eliza Wyatt (DeathsDarling).
+- [Wildflowers](https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles) and [winter stems](https://opengameart.org/content/lpc-winter-tiles) by Lanea Zimmerman (Sharm), Demetrius and Eliza Wyatt (DeathsDarling).
+
+Retain the credits above when distributing the patches. The [upstream credits](docs/windbell/licenses/) include the authors' original source notes.

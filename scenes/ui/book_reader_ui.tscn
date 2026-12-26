@@ -45,6 +45,11 @@ size_flags_horizontal = 3
 theme_type_variation = &"TitleLabel"
 text = "✦ 苍环旅人手账"
 
+[node name="SaveButton" type="Button" parent="CenterContainer/ModalPanel/MainVBox/HeaderHBox"]
+layout_mode = 2
+focus_mode = 0
+text = "存读档 [F5]"
+
 [node name="CloseButton" type="Button" parent="CenterContainer/ModalPanel/MainVBox/HeaderHBox"]
 layout_mode = 2
 focus_mode = 0

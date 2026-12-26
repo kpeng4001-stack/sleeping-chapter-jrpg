@@ -1445,6 +1445,793 @@
           ]
         }
       }
+    },
+    "road_signpost_01": {
+      "id": "road_signpost_01",
+      "room": "room_windbell_road",
+      "display_name": "风铃驿道路标",
+      "sprite_path": "res://assets/third_party/cainos/props/cainos_signpost.png",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_meadow_home",
+            "equals": true
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "路牌下多了七枚蹄印。最后一枚旁边，工工整整地刻着“明天见”。"
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "西往麦穗镇，东至旧风车岭。遇见麦团，试试风和火。补给箱往南是响铃牧场，铸铃匠正找人帮忙。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "东箭头底下有个红三角。父亲每次出门，都会在第一处岔路留下这样的基准点。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_map_progress",
+              "region": "greenfield",
+              "amount": 3
+            }
+          ]
+        }
+      }
+    },
+    "road_chest_01": {
+      "id": "road_chest_01",
+      "room": "room_windbell_road",
+      "display_name": "麦田边的旅行木箱",
+      "sprite_path": "res://assets/third_party/cainos/props/cainos_crate.png",
+      "default": [
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "给路上饿肚子的人。烤肉串归你，鱼要是还在，也归你。——驿站厨房"
+            }
+          ],
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "actions": [
+            {
+              "type": "add_item",
+              "id": "roast_skewer",
+              "qty": 2
+            },
+            {
+              "type": "add_item",
+              "id": "baked_small_fish",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "neutral",
+              "text": "只剩一张油纸。回程时，我也给下一位旅客留点吃的吧。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "road_stone_pillar": {
+      "id": "road_stone_pillar",
+      "room": "room_windbell_road",
+      "display_name": "倾斜的风纹界碑",
+      "sprite_path": "res://assets/third_party/cainos/props/cainos_monolith_rune.png",
+      "default": [
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "守卫还在巡路。碑上画着一张短弓、一团火和一柄斧头。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "把拓印转半圈……是旧帝国的风脉图！风车岭底下还有一条风道。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_map_progress",
+              "region": "greenfield",
+              "amount": 3
+            }
+          ]
+        }
+      }
+    },
+    "npc_lina": {
+      "id": "npc_lina",
+      "room": "room_bell_meadow",
+      "display_name": "牧羊人·莉娜",
+      "sprite_path": "",
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "头巾上的小角是空心木头，里面还塞了干豌豆。"
+            },
+            {
+              "speaker": "莉娜",
+              "portrait": "lina",
+              "mood": "neutral",
+              "text": "摇一摇，小七就知道我在哪儿。你可别摇，我还没站稳。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "unlock_codex",
+              "id": "codex_lina"
+            }
+          ]
+        },
+        "treat": {
+          "actor": "hilda",
+          "cost_item": "roast_skewer",
+          "lines": [
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "我给你烤了串肉。咦，你怎么把木签收起来了？"
+            },
+            {
+              "speaker": "莉娜",
+              "portrait": "lina",
+              "mood": "neutral",
+              "text": "小七要叼着它才能睡。上回叼的是团长的剑穗。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_item",
+              "id": "baked_small_fish",
+              "qty": 1
+            }
+          ]
+        }
+      },
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_meadow_flock",
+            "equals": false
+          },
+          "lines": [
+            {
+              "speaker": "莉娜",
+              "portrait": "lina",
+              "mood": "neutral",
+              "text": "嘘……一、二、三、四、五、六。又少了一声。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "surprise",
+              "text": "少了一只羊？"
+            },
+            {
+              "speaker": "莉娜",
+              "portrait": "lina",
+              "mood": "neutral",
+              "text": "羊都在。西北坡上那只叫小七。它眼睛不好，得听见第七声铃才肯回家。快帮我拦住它，别让它再撞篱笆了。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_meadow_lina",
+            "equals": false
+          },
+          "lines": [
+            {
+              "speaker": "莉娜",
+              "portrait": "lina",
+              "mood": "neutral",
+              "text": "小七！慢点。瞧，羊圈门口那截青绳都缠到它角上了。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "surprise",
+              "text": "它脖子上有只铃，怎么不摇给它听？"
+            },
+            {
+              "speaker": "莉娜",
+              "portrait": "lina",
+              "mood": "neutral",
+              "text": "试过了。只有托夫点名用的那只，敲完还会多嗡一会儿。小七认得那个尾音。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_meadow_lina",
+              "value": true
+            },
+            {
+              "type": "unlock_codex",
+              "id": "codex_lina"
+            },
+            {
+              "type": "add_item",
+              "id": "roast_skewer",
+              "qty": 2
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "莉娜",
+              "portrait": "lina",
+              "mood": "neutral",
+              "text": "小七睡着了。你听，鼻子里还在吹口哨。告诉托夫，小七一直在等他那声嗡。"
+            }
+          ]
+        }
+      ]
+    },
+    "npc_tov": {
+      "id": "npc_tov",
+      "room": "room_bell_meadow",
+      "display_name": "铸铃匠·托夫",
+      "sprite_path": "",
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "这排铜铃底下有根细木条，一直连到你的工作台。"
+            },
+            {
+              "speaker": "托夫",
+              "portrait": "tov",
+              "mood": "neutral",
+              "text": "把手搁上来。感觉到没？东边的马车瘸了一个轮子。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "unlock_codex",
+              "id": "codex_tov"
+            }
+          ]
+        },
+        "treat": {
+          "actor": "hilda",
+          "cost_item": "roast_skewer",
+          "lines": [
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "肉串趁热！师傅，你刚才怎么知道我在背后？"
+            },
+            {
+              "speaker": "托夫",
+              "portrait": "tov",
+              "mood": "neutral",
+              "text": "你那口盾每走一步都响，第三颗铆钉该紧了。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_item",
+              "id": "wind_pickle",
+              "qty": 1
+            }
+          ]
+        }
+      },
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_meadow_lina",
+            "equals": false
+          },
+          "lines": [
+            {
+              "speaker": "托夫",
+              "portrait": "tov",
+              "mood": "neutral",
+              "text": "每天收工我都敲七下，一只羊应一声。昨晚敲完第六下，手里一轻，青绳上只剩根羽毛。"
+            },
+            {
+              "speaker": "托夫",
+              "portrait": "tov",
+              "mood": "neutral",
+              "text": "先去西边问问牧羊人莉娜。找回小七后，记得听她说完。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_meadow_mira",
+            "equals": false
+          },
+          "lines": [
+            {
+              "speaker": "托夫",
+              "portrait": "tov",
+              "mood": "neutral",
+              "text": "小七还认得那声嗡？去东边问问养蜂人米拉。她家的蜂儿每天都要跟我抢拍子。帮完忙别忘了再找她。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_meadow_finn",
+            "equals": false
+          },
+          "lines": [
+            {
+              "speaker": "托夫",
+              "portrait": "tov",
+              "mood": "neutral",
+              "text": "空两拍，让蜂儿们唱。记下了。南边的哨兵芬恩说有我的信，怎么还没来？去看看他吧。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_meadow_nest",
+            "equals": false
+          },
+          "lines": [
+            {
+              "speaker": "托夫",
+              "portrait": "tov",
+              "mood": "neutral",
+              "text": "小七请我明天再来呢。东南那只喜鹊嘴里挂着一截青绳，能帮我换回铜铃吗？留点麦粒给它。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_meadow_home",
+            "equals": false
+          },
+          "lines": [
+            {
+              "speaker": "托夫",
+              "portrait": "tov",
+              "mood": "neutral",
+              "text": "这道磕痕……是我的铃。小七记得它，蜂儿们也等着接那两拍。你瞧，我都把锤子包好了……又拆了。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "serious",
+              "text": "师傅，上面有两处绳眼。"
+            },
+            {
+              "speaker": "托夫",
+              "portrait": "tov",
+              "mood": "neutral",
+              "text": "高的让远处的人听得见。低的连着扶手，手一搭就能跟着数。绳子只够穿一个眼，你说呢？"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_meadow_home",
+              "value": true
+            },
+            {
+              "type": "unlock_codex",
+              "id": "codex_tov"
+            },
+            {
+              "type": "unlock_skit",
+              "id": "skit_seventh_note"
+            },
+            {
+              "type": "add_gold",
+              "amount": 35
+            }
+          ],
+          "choices": [
+            {
+              "label": "挂高些，替走夜路的人报信",
+              "lines": [
+                {
+                  "speaker": "旁白",
+                  "portrait": "narrator",
+                  "mood": "neutral",
+                  "text": "第七声越过麦浪。小七抬了抬耳朵，朝羊圈迈开步子。"
+                },
+                {
+                  "speaker": "托夫",
+                  "portrait": "tov",
+                  "mood": "neutral",
+                  "text": "听见啦！脚底板都听见啦！小家伙跑得可真快。"
+                }
+              ],
+              "actions": [
+                {
+                  "type": "set_flag",
+                  "key": "flag_meadow_high",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "label": "系在扶手上，让手心也能听见",
+              "lines": [
+                {
+                  "speaker": "旁白",
+                  "portrait": "narrator",
+                  "mood": "neutral",
+                  "text": "木头轻轻一颤。托夫的掌心贴着扶手，另一只手给小七打起了拍子。"
+                },
+                {
+                  "speaker": "托夫",
+                  "portrait": "tov",
+                  "mood": "neutral",
+                  "text": "嗯，七只，都到齐了。明天还在这儿点名。"
+                }
+              ],
+              "actions": [
+                {
+                  "type": "set_flag",
+                  "key": "flag_meadow_low",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_meadow_high",
+            "equals": true
+          },
+          "lines": [
+            {
+              "speaker": "托夫",
+              "portrait": "tov",
+              "mood": "neutral",
+              "text": "夜里那盏路灯坏了。幸亏你选了高挂，赶夜路的人都跟着铃声回来了。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_meadow_low",
+            "equals": true
+          },
+          "lines": [
+            {
+              "speaker": "托夫",
+              "portrait": "tov",
+              "mood": "neutral",
+              "text": "昨天有人在扶手上敲了两下。我也敲了两下。素未谋面的老朋友啦！"
+            }
+          ]
+        }
+      ]
+    },
+    "npc_mira": {
+      "id": "npc_mira",
+      "room": "room_bell_meadow",
+      "display_name": "养蜂人·米拉",
+      "sprite_path": "",
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "蜂箱上这串日期……你连第一朵雏菊哪天开都记？"
+            },
+            {
+              "speaker": "米拉",
+              "portrait": "mira",
+              "mood": "neutral",
+              "text": "当然。花早开三天，整支采蜜队就得提早搬家。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "unlock_codex",
+              "id": "codex_mira"
+            }
+          ]
+        },
+        "treat": {
+          "actor": "hilda",
+          "cost_item": "roast_skewer",
+          "lines": [
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "这串只刷了一点蜜。怎么忽然多了这么多客人？"
+            },
+            {
+              "speaker": "米拉",
+              "portrait": "mira",
+              "mood": "neutral",
+              "text": "嘘。围着你的这批是质检员。等她们点头。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_item",
+              "id": "wind_pickle",
+              "qty": 1
+            }
+          ]
+        }
+      },
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_meadow_orchard",
+            "equals": false
+          },
+          "lines": [
+            {
+              "speaker": "米拉",
+              "portrait": "mira",
+              "mood": "neutral",
+              "text": "我的蜂儿们本该回家了，今天全在东北花圃兜圈子。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "surprise",
+              "text": "那团蒲公英在对它们吹气！"
+            },
+            {
+              "speaker": "米拉",
+              "portrait": "mira",
+              "mood": "neutral",
+              "text": "把风灵和那只护蜜蜂分开些，我想听听它们在哼什么。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_meadow_mira",
+            "equals": false
+          },
+          "lines": [
+            {
+              "speaker": "米拉",
+              "portrait": "mira",
+              "mood": "neutral",
+              "text": "嗡——停两拍，嗡——。你们听，蜂儿们还记得旧铃怎么唱！"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "sweat",
+              "text": "等等，我跟着拍。嗡、一、二……它们怎么全落到我手上了？"
+            },
+            {
+              "speaker": "米拉",
+              "portrait": "mira",
+              "mood": "neutral",
+              "text": "恭喜，你现在是临时蜂后了。告诉托夫，敲完第六声，留两拍给蜂儿们唱。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_meadow_mira",
+              "value": true
+            },
+            {
+              "type": "unlock_codex",
+              "id": "codex_mira"
+            },
+            {
+              "type": "add_item",
+              "id": "wind_pickle",
+              "qty": 2
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "米拉",
+              "portrait": "mira",
+              "mood": "neutral",
+              "text": "告诉托夫，敲完第六声，等蜂儿们唱两拍，再敲最后一下。"
+            }
+          ]
+        }
+      ]
+    },
+    "npc_finn": {
+      "id": "npc_finn",
+      "room": "room_bell_meadow",
+      "display_name": "白风见习哨兵·芬恩",
+      "sprite_path": "",
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "你的巡逻靴只有左脚沾了泥。"
+            },
+            {
+              "speaker": "芬恩",
+              "portrait": "finn",
+              "mood": "neutral",
+              "text": "小七一见我站好，就把左蹄搭上来。它在学敬礼。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "unlock_codex",
+              "id": "codex_finn"
+            }
+          ]
+        },
+        "treat": {
+          "actor": "hilda",
+          "cost_item": "roast_skewer",
+          "lines": [
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "哨兵先生，肉串要不要撒点盐？"
+            },
+            {
+              "speaker": "芬恩",
+              "portrait": "finn",
+              "mood": "neutral",
+              "text": "按条例，值勤期间……能用你那面盾挡一下团长的视线吗？"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_item",
+              "id": "baked_small_fish",
+              "qty": 1
+            }
+          ]
+        }
+      },
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_meadow_mail",
+            "equals": false
+          },
+          "lines": [
+            {
+              "speaker": "芬恩",
+              "portrait": "finn",
+              "mood": "neutral",
+              "text": "见习哨兵芬恩，正在追回一封……长了爪子的信。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "surprise",
+              "text": "连信都开始自己赶路啦？"
+            },
+            {
+              "speaker": "芬恩",
+              "portrait": "finn",
+              "mood": "neutral",
+              "text": "西南田埂的邮袋鼹把信叼走了。稻草人守在洞口，连我的通行证也给叉了。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_meadow_finn",
+            "equals": false
+          },
+          "lines": [
+            {
+              "speaker": "芬恩",
+              "portrait": "finn",
+              "mood": "neutral",
+              "text": "还好，蜡封没破。封面印着一枚蹄印。是小七给托夫师傅的信。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "surprise",
+              "text": "我想知道，它拿什么付邮费？"
+            },
+            {
+              "speaker": "芬恩",
+              "portrait": "finn",
+              "mood": "neutral",
+              "text": "一口嫩草。我替它写了句“明天也来点名吧”。师傅最近听不清高音，打算今天收工后就把锤子送人。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_meadow_finn",
+              "value": true
+            },
+            {
+              "type": "unlock_codex",
+              "id": "codex_finn"
+            },
+            {
+              "type": "unlock_skit",
+              "id": "skit_hoof_print"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "芬恩",
+              "portrait": "finn",
+              "mood": "neutral",
+              "text": "信我送去了。托夫读了三遍，问我羊怎么也会写错别字。"
+            }
+          ]
+        }
+      ]
     }
   }
 }

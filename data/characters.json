@@ -12,7 +12,7 @@
       "weapon_type": "bow",
       "element": "wind",
       "path_action_id": "inspect",
-      "sprite_frames": "res://assets/third_party/lpc/characters/raine_lpc_frames.tres",
+      "sprite_frames": "res://assets/sprites/windbell/field/raine.tres",
       "portrait": "res://assets/sprites/portraits/raine.png",
       "initial_in_party": true,
       "stats": {
@@ -38,7 +38,7 @@
       "weapon_type": "shield",
       "element": "fire",
       "path_action_id": "treat",
-      "sprite_frames": "res://assets/third_party/lpc/characters/hilda_lpc_frames.tres",
+      "sprite_frames": "res://assets/sprites/windbell/field/hilda.tres",
       "portrait": "res://assets/sprites/portraits/hilda.png",
       "initial_in_party": true,
       "stats": {

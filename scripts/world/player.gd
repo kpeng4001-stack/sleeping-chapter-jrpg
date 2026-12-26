@@ -181,3 +181,10 @@ func try_interact() -> bool:
 		_current_target.interact()
 		return true
 	return false
+
+
+func restore_facing(direction: String) -> void:
+	facing_dir = direction if GameConstants.FACING_VECTORS.has(direction) else GameConstants.DIRECTION_DOWN
+	facing_vector = GameConstants.FACING_VECTORS[facing_dir]
+	_update_sensor_position()
+	_play_anim(false, false)

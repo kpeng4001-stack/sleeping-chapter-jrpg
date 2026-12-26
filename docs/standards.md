@@ -35,8 +35,10 @@
 
 1. **单元测试**：覆盖 `DataManager` 加载与防御性拷贝、`GameState` 多阶段推进与尾句循环、`condition` 条件判定、地图指令幂等与消耗、`apply_actions_batch` 批量副作用、存档 `to_save_dict()` ↔ `from_save_dict()` 往返一致性及脏数据容错。
 2. **数据契约测试**：遍历 `data/interactables.json`、`data/rooms.json`、`data/dialogues.json` 中每一个房间、物体、阶段、分支选项和副作用指令，验证无空文本、无未处理指令、无断链引用。
-3. **集成冒烟测试**：实例化真实主场景 `scenes/main.tscn`，验证房间物体生成数量、开场对话激活、切图加载、地图指令菜单及手账四标签渲染。
-4. **后续模块准入**：新增战斗公式、Buff/Debuff、掉落、切图系统时，必须先写脱离 UI 的纯逻辑单测再合入。
+3. **集成冒烟测试**：实例化真实主场景 `scenes/main.tscn`，验证房间物体生成数量、开场对话激活、切图加载、地图指令菜单及手账四标签渲染。`tests/integration/test_battle_flow.gd` 覆盖实际传送门、碰撞进战、键盘菜单、战后恢复、重复结算保护、全灭回城及战后自动保存。
+4. **战斗模拟**：`tests/unit/test_battle.gd` 使用正式配表和隔离快照，覆盖固定伤害、种子重放、双史莱姆和风车傀儡各 64 个种子、资源边界、破盾时序、胜负与撤退。验收值见 `balance_and_formulas.md` 第四节。
+5. **持久化回归**：`tests/integration/test_saves.gd` 使用独立的 `user://tests_<进程号>_<时间戳>/` 并在结束后清理。各主场景在入树前注入测试目录。覆盖四槽隔离、覆盖与取消、旧版兼容、坏档回退、版本保护、读写失败、落点碰撞。另起 Godot 进程加载 `save_probe.tscn`，从启动菜单验证完整旅程恢复。静态检查同步核对存档示例和各房间默认出生点。
+6. **后续模块准入**：新增战斗公式、Buff/Debuff、掉落、切图系统时，必须先写脱离 UI 的纯逻辑单测再合入。
 
 ---
 
@@ -63,7 +65,7 @@
 4. **故障隔离与状态不锁死**
    - 任何单条损坏数据或缺失资源只做 `push_error` 并降级，禁止让玩家永久卡死在 `UIMode.DIALOGUE` / `UIMode.JOURNAL` 无法移动。
 5. **单一输入仲裁**
-   - 模态优先级（`JOURNAL > DIALOGUE > PATH_ACTION > BATTLE > EXPLORE`）由 `scripts/main.gd` 统一仲裁，避免多处 `_unhandled_input` 抢占或按键穿透。
+   - 模态优先级（`SAVE_MENU > BATTLE > JOURNAL > DIALOGUE > PATH_ACTION > EXPLORE`）由 `scripts/main.gd` 统一仲裁，避免多处 `_unhandled_input` 抢占或按键穿透。
 
 ---
 
@@ -73,6 +75,6 @@
 2. **命名与 ID 规范**：全部使用 `snake_case` 与统一前缀：`room_*`、`book_*`、`codex_*`、`item_*`、`enemy_*`、`dlg_*`、`flag_*`。
 3. **存档版本与向后兼容**：存档结构携带 `schema_version`，读档时执行版本迁移并过滤已删除的无效引用。
 4. **渲染与 Git 规范**：
-   - 像素地图严格保持 `360×320` + `NEAREST` + `snap_2d`；高清 UI 位于外部 `1080×960` `CanvasLayer`。
+   - 像素地图严格保持 `540×480` + `NEAREST` + `snap_2d`；高清 UI 位于外部 `1080×960` `CanvasLayer`。
    - Godot 4.8 生成的 `*.uid` 与 `*.import` 纳入 Git 跟踪，避免跨机引用漂移。
 5. **一键提交门禁**：每次提交前执行 `./tools/check.sh`，全部通过后方可提交。

@@ -12,10 +12,12 @@ extends Control
 @onready var party_label: Label = $BottomBar/PartyPanel/PartyLabel
 
 var _current_target: Dictionary = {}
+var _save_tween: Tween
 
 
 func _ready() -> void:
 	prompt_panel.visible = false
+	$BottomBar/SaveButton.pressed.connect(func() -> void: EventBus.save_menu_requested.emit(false))
 	journal_btn.focus_mode = Control.FOCUS_NONE
 	skit_btn.focus_mode = Control.FOCUS_NONE
 	journal_btn.pressed.connect(func() -> void: EventBus.journal_toggle_requested.emit(0))
@@ -70,8 +72,9 @@ func _refresh_party_bar() -> void:
 	var lv: int = int(stats.get("level", 1))
 	var hp: int = int(stats.get("max_hp", 100))
 	var sp: int = int(stats.get("max_sp", 30))
+	var current: Dictionary = GameState.vitals.get(GameState.get_leader_id(), {})
 	party_label.text = "领队：%s Lv.%d   HP %d/%d   SP %d/%d   |   WASD 移动 · Z 调查 · Tab 地图指令 · B 书架" % [
-		leader_name, lv, hp, hp, sp, sp
+		leader_name, lv, current.get("hp", hp), hp, current.get("sp", sp), sp
 	]
 
 
@@ -114,3 +117,14 @@ func show_toast(message: String, _accent_type: String = GameConstants.TOAST_INFO
 	tw.tween_interval(2.4)
 	tw.tween_property(panel, "modulate:a", 0.0, 0.35)
 	tw.tween_callback(panel.queue_free)
+
+
+func show_autosave() -> void:
+	if _save_tween != null:
+		_save_tween.kill()
+	$Autosave.show()
+	$Autosave.modulate.a = 1.0
+	_save_tween = create_tween()
+	_save_tween.tween_interval(1.4)
+	_save_tween.tween_property($Autosave, "modulate:a", 0.0, 0.35)
+	_save_tween.tween_callback($Autosave.hide)

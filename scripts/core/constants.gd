@@ -7,9 +7,20 @@ enum UIMode {
 	PATH_ACTION,
 	JOURNAL,
 	BATTLE,
+	SAVE_MENU,
 }
 
-const SAVE_SCHEMA_VERSION := 2
+const BATTLE_SAVE_VERSION := 3
+const SAVE_SCHEMA_VERSION := 4
+const SAVE_DIRECTORY := "user://saves"
+const AUTO_SLOT := 0
+const MANUAL_SLOTS := 3
+const MAX_SAVE_BYTES := 4194304
+const ACTION_SAVE_MENU := "open_save_menu"
+const ACTION_LOAD_MENU := "open_load_menu"
+
+enum SlotStatus { EMPTY, READY, DAMAGED, FUTURE, UNREADABLE }
+enum SavePrompt { NONE, OVERWRITE, LOAD, NEW_GAME }
 const DEFAULT_ROOM_ID := "room_raine_house"
 const DEFAULT_SPAWN_KEY := "default"
 const DEFAULT_REGION_ID := "greenfield"
@@ -74,6 +85,11 @@ const MOOD_SURPRISE := "surprise"
 const MOOD_ANGRY := "angry"
 const MOOD_EMBARRASSED := "embarrassed"
 
+const MOOD_SAD := "sad"
+const MOOD_SERIOUS := "serious"
+const EXPRESSION_PATH := "res://assets/sprites/windbell/faces/%s_%s.png"
+const BATTLE_POSES_PATH := "res://assets/sprites/windbell/battle/%s.tres"
+const FOE_POSES_PATH := "res://assets/sprites/windbell/battle/%s.png"
 const VALID_MOODS: Array[String] = [
 	MOOD_NEUTRAL,
 	MOOD_HAPPY,
@@ -81,6 +97,8 @@ const VALID_MOODS: Array[String] = [
 	MOOD_SURPRISE,
 	MOOD_ANGRY,
 	MOOD_EMBARRASSED,
+	MOOD_SAD,
+	MOOD_SERIOUS,
 ]
 
 const VALID_EFFECT_TYPES: Array[String] = [
@@ -103,7 +121,35 @@ const DIRECTION_UP := "up"
 const DIRECTION_DOWN := "down"
 const DIRECTION_LEFT := "left"
 const DIRECTION_RIGHT := "right"
+const FACING_VECTORS := {
+	DIRECTION_UP: Vector2.UP, DIRECTION_DOWN: Vector2.DOWN,
+	DIRECTION_LEFT: Vector2.LEFT, DIRECTION_RIGHT: Vector2.RIGHT,
+}
 
 const INDICATOR_NEW_PATH := "res://assets/sprites/props/indicator_new.png"
 const INDICATOR_DONE_PATH := "res://assets/sprites/props/indicator_done.png"
 const DEFAULT_PORTRAIT_PATH := "res://assets/sprites/portraits/narrator.png"
+
+enum BattleAction { ATTACK, SKILL, DEFEND, ITEM, ESCAPE }
+enum BattleOutcome { ACTIVE, VICTORY, DEFEAT, ESCAPED }
+
+const TARGET_SINGLE_ENEMY := "single_enemy"
+const TARGET_ALL_ENEMIES := "all_enemies"
+const TARGET_SINGLE_ALLY := "single_ally"
+const TARGET_ALL_ALLIES := "all_allies"
+const HEAL_HP := "heal_hp"
+const HEAL_SP := "heal_sp"
+
+enum BattleMenu { COMMAND, SKILL, ITEM, TARGET, RESOLVING, RESULT }
+
+const ACTION_BOOST_DEC := "battle_boost_dec"
+const ACTION_BOOST_INC := "battle_boost_inc"
+
+const BATTLE_COMMANDS: Array[BattleAction] = [
+	BattleAction.ATTACK, BattleAction.SKILL, BattleAction.ITEM, BattleAction.DEFEND, BattleAction.ESCAPE,
+]
+const COMMAND_NAMES: Array[String] = ["攻击", "技能", "防御", "料理", "撤退"]
+const BATTLE_TAGS := {
+	"bow": "弓", "shield": "盾", "staff": "杖", "dagger": "匕", "sword": "剑", "axe": "斧",
+	"wind": "风", "fire": "火", "ice": "冰", "lightning": "雷", "leaf": "叶", "dark": "暗",
+}

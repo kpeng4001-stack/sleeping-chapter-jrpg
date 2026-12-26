@@ -2,6 +2,7 @@
 """Static validator enforcing docs/standards.md and zero-hardcode contracts."""
 
 import json
+import math
 import pathlib
 import re
 import struct
@@ -10,7 +11,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ERRORS: list[str] = []
 
-VALID_MOODS = {"neutral", "happy", "sweat", "surprise", "angry", "embarrassed"}
+VALID_MOODS = {"neutral", "happy", "sweat", "surprise", "angry", "embarrassed", "sad", "serious"}
 VALID_ACTIONS = {
     "add_item",
     "add_gold",
@@ -48,13 +49,261 @@ def check_gd_files() -> None:
                 if re.search(r"(/home/|/Users/|[A-Za-z]:\\\\)", line):
                     ERRORS.append(f"[NoHardcode] {rel}:{idx} absolute host path forbidden")
                 if str(rel) != "autoload/game_state.gd":
-                    if re.search(r"GameState\.(inventory|flags|inspect_counts|path_action_used|region_progress)\s*\[[^\]]+\]\s*=", cleaned):
+                    if re.search(r"GameState\.(inventory|flags|inspect_counts|path_action_used|region_progress|vitals|known_weaknesses)\s*\[[^\]]+\]\s*=", cleaned):
                         ERRORS.append(f"[AntiAvalanche] {rel}:{idx} direct mutation of GameState dict forbidden")
                     if re.search(r"GameState\.(unlocked_books|unlocked_codex|unlocked_skits|watched_skits|party_ids)\.(append|clear|erase)\b", cleaned):
                         ERRORS.append(f"[AntiAvalanche] {rel}:{idx} direct mutation of GameState array forbidden")
             for banned in ("Image.create", "ImageTexture.create_from_image", "StyleBoxFlat.new", "SystemFont.new"):
                 if banned in text:
                     ERRORS.append(f"[NoHardcode] {rel} contains banned runtime builder '{banned}'")
+
+
+def check_battle_data(data: dict) -> None:
+    rules = data["battle_rules"]["battle_rules"]
+    encounters = data["encounters"]["encounters"]
+    skills = data["skills"]["skills"]
+    enemies = data["enemies"]["enemies"]
+    weapons = {"bow", "shield", "staff", "dagger", "sword", "axe", "none"}
+    elements = {"wind", "fire", "ice", "lightning", "leaf", "dark", "none"}
+    enemy_targets = {"single_ally", "all_allies"}
+    hero_targets = {"single_enemy", "all_enemies"}
+
+    def fail(ctx: str, field: str) -> None:
+        ERRORS.append(f"[Battle] Invalid {ctx}.{field}")
+
+    def number(value: object) -> bool:
+        return type(value) in (float, int) and math.isfinite(value)
+
+    def integer_fields(obj: dict, ctx: str, fields: tuple, minimum: int) -> None:
+        for key in fields:
+            if type(obj.get(key)) is not int or obj[key] < minimum:
+                fail(ctx, key)
+
+    for section in ("skills", "enemies", "characters", "items"):
+        for key, record in data[section][section].items():
+            if not isinstance(record, dict) or record.get("id") != key:
+                fail(section, f"{key}.id")
+                return
+            if section in ("characters", "enemies"):
+                ids = record.get("skills")
+                if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
+                    fail(key, "skills")
+                    return
+            if section == "characters" and not isinstance(record.get("stats"), dict):
+                fail(key, "stats")
+                return
+            if section == "enemies":
+                drops = record.get("drops")
+                if not isinstance(drops, list) or any(not isinstance(d, dict) or not isinstance(d.get("id"), str) for d in drops):
+                    fail(key, "drops")
+                    return
+    if not rules or not encounters:
+        fail("battle", "rules or encounters missing")
+        return
+    for key in ("attack_factor", "defense_factor", "escape_speed_factor"):
+        if not number(rules.get(key)) or rules[key] <= 0:
+            fail("battle_rules", key)
+    for key in ("weakness_multiplier", "break_multiplier", "critical_multiplier"):
+        if not number(rules.get(key)) or rules[key] < 1:
+            fail("battle_rules", key)
+    for key in ("variance", "critical_chance", "tie_jitter", "defend_multiplier",
+                "escape_base", "escape_min", "escape_max"):
+        if not number(rules.get(key)) or not 0 <= rules[key] <= 1:
+            fail("battle_rules", key)
+    bounds = [rules.get(k) for k in ("escape_min", "escape_base", "escape_max")]
+    if all(map(number, bounds)) and bounds != sorted(bounds):
+        fail("battle_rules", "escape bounds")
+    integer_fields(rules, "battle_rules", ("bp_initial", "bp_cap", "bp_recovery"), 1)
+    if all(type(rules.get(k)) is int for k in ("bp_initial", "bp_cap", "bp_recovery")):
+        if rules["bp_cap"] < max(3, rules["bp_initial"], rules["bp_recovery"]):
+            fail("battle_rules", "bp_cap")
+    for key in ("damage_boost", "heal_boost"):
+        curve = rules.get(key)
+        if (not isinstance(curve, list) or len(curve) != 4 or not all(map(number, curve))
+                or curve[0] != 1 or any(a >= b for a, b in zip(curve, curve[1:]))):
+            fail("battle_rules", key)
+
+    for key, entry in encounters.items():
+        if not isinstance(entry, dict) or entry.get("id") != key or type(entry.get("can_escape")) is not bool:
+            fail(key, "id/can_escape")
+            continue
+        ids = entry.get("enemies")
+        if not isinstance(ids, list) or not ids or any(not isinstance(i, str) or i not in enemies for i in ids):
+            fail(key, "enemies")
+
+    for key, skill in skills.items():
+        integer_fields(skill, key, ("sp_cost", "hits"), 0)
+        if skill.get("id") != key or str(skill.get("weapon_type")) not in weapons or str(skill.get("element")) not in elements:
+            fail(key, "id/weapon_type/element")
+        if str(skill.get("target")) not in hero_targets | enemy_targets:
+            fail(key, "target")
+        if not number(skill.get("power")) or skill["power"] < 0 or (skill["power"] > 0) != bool(skill.get("hits")):
+            fail(key, "power/hits")
+        if "heal_hp" in skill:
+            integer_fields(skill, key, ("heal_hp",), 1)
+            if skill.get("hits") or skill.get("target") != "all_allies":
+                fail(key, "heal_hp target/hits")
+        if "reveal_weakness" in skill:
+            if skill["reveal_weakness"] is not True or skill.get("hits") or skill.get("target") != "single_enemy":
+                fail(key, "reveal_weakness")
+
+    for key, hero in data["characters"]["characters"].items():
+        stats = hero.get("stats", {})
+        integer_fields(stats, key, ("level", "max_hp", "atk", "spd"), 1)
+        integer_fields(stats, key, ("max_sp", "def"), 0)
+        if str(hero.get("weapon_type")) not in weapons:
+            fail(key, "weapon_type")
+        for sid in hero.get("skills", []):
+            skill = skills.get(sid, {})
+            if skill.get("hits") and str(skill.get("target")) not in hero_targets:
+                fail(key, f"skill target {sid}")
+            if hero.get("initial_in_party") and not any(skill.get(k) for k in ("hits", "heal_hp", "reveal_weakness")):
+                fail(key, f"unsupported starting skill {sid}")
+
+    for key, foe in enemies.items():
+        integer_fields(foe, key, ("level", "max_hp", "max_shield", "atk", "spd"), 1)
+        integer_fields(foe, key, ("def", "exp_reward", "gold_reward"), 0)
+        tags = foe.get("weaknesses")
+        if (not isinstance(tags, list) or not tags or any(not isinstance(t, str) or t not in (weapons | elements) - {"none"} for t in tags)
+                or len(set(tags)) != len(tags)):
+            fail(key, "weaknesses")
+        if not foe.get("skills"):
+            fail(key, "skills")
+        for sid in foe.get("skills", []):
+            skill = skills.get(sid, {})
+            if str(skill.get("target")) not in enemy_targets or not skill.get("hits") or skill.get("sp_cost") != 0:
+                fail(key, f"enemy skill {sid}")
+        for drop in foe["drops"]:
+            if not number(drop.get("chance")) or not 0 <= drop["chance"] <= 1:
+                fail(key, "drop chance")
+
+    for key, item in data["items"]["items"].items():
+        effect = item.get("battle_effect")
+        if effect is not None:
+            if not isinstance(effect, dict) or effect.get("type") not in ("heal_hp", "heal_sp"):
+                fail(key, "battle_effect")
+            else:
+                integer_fields(effect, key, ("value",), 1)
+
+
+def check_field_encounters(data: dict) -> None:
+    rooms = data["rooms"]["rooms"]
+    encounters = data["encounters"]["encounters"]
+    foes = data["enemies"]["enemies"]
+    registry = (ROOT / "docs/flag_registry.md").read_text(encoding="utf-8")
+    registered = set(re.findall(r"^\| `(flag_[a-z0-9_]+)` \|", registry, re.MULTILINE))
+    clear_flags: set[str] = set()
+    placed: set[str] = set()
+    writers: set[str] = set()
+
+    def find_writers(obj: object) -> None:
+        if isinstance(obj, dict):
+            if obj.get("type") == "set_flag" and obj.get("value", True) is True:
+                writers.add(str(obj.get("key", "")))
+            for value in obj.values():
+                find_writers(value)
+        elif isinstance(obj, list):
+            for value in obj:
+                find_writers(value)
+
+    def point(pair: object) -> bool:
+        return (isinstance(pair, list) and len(pair) == 2
+                and all(type(n) in (int, float) and math.isfinite(n) for n in pair))
+
+    def valid_spawn(room_id: object, key: object) -> bool:
+        return (isinstance(room_id, str) and isinstance(key, str)
+                and point(rooms.get(room_id, {}).get("spawn_points", {}).get(key)))
+
+    find_writers(data["interactables"])
+    find_writers(data["dialogues"])
+    defeat = data["battle_rules"]["battle_rules"].get("defeat")
+    if (not isinstance(defeat, dict) or not valid_spawn(defeat.get("room"), defeat.get("spawn"))
+            or type(defeat.get("min_fee")) is not int or type(defeat.get("max_fee")) is not int
+            or not 0 <= defeat["min_fee"] <= defeat["max_fee"]
+            or type(defeat.get("gold_rate")) not in (int, float) or not 0 <= defeat["gold_rate"] <= 1):
+        ERRORS.append("[Battle] Invalid battle_rules.defeat destination or fee")
+
+    for eid, encounter in encounters.items():
+        flag = encounter.get("clear_flag")
+        if not isinstance(flag, str) or flag not in registered or flag in clear_flags or flag in writers:
+            ERRORS.append(f"[Battle] Missing, unregistered or reused clear_flag in {eid}")
+        else:
+            clear_flags.add(flag)
+
+    for obj_id, obj in data["interactables"]["interactables"].items():
+        for stage in obj.get("default", []):
+            condition = stage.get("condition", {})
+            if "flag" in condition:
+                key = condition["flag"]
+                if not isinstance(key, str) or key not in registered or key not in writers | clear_flags:
+                    ERRORS.append(f"[Story] Unknown or unreachable flag {key} in {obj_id}")
+                if type(condition.get("equals", True)) is not bool:
+                    ERRORS.append(f"[Story] Non-boolean flag test in {obj_id}")
+
+    for rid, room in rooms.items():
+        markers = room.get("encounters", [])
+        if not isinstance(markers, list):
+            ERRORS.append(f"[Battle] Invalid encounters array in {rid}")
+            continue
+        for marker in markers:
+            eid = marker.get("id") if isinstance(marker, dict) else None
+            if not isinstance(eid, str) or eid not in encounters or eid in placed:
+                ERRORS.append(f"[Battle] Unknown or repeated encounter {eid} in {rid}")
+                continue
+            placed.add(eid)
+            pos, size, scale = marker.get("pos"), marker.get("size"), marker.get("scale")
+            if (not point(pos) or not point(size) or min(size) <= 0
+                    or type(scale) not in (int, float) or not math.isfinite(scale) or scale <= 0
+                    or not 0 <= pos[0] < room["width_tiles"] * room["tile_size"]
+                    or not 0 <= pos[1] < room["height_tiles"] * room["tile_size"]):
+                ERRORS.append(f"[Battle] Invalid bounds/scale for {eid} in {rid}")
+            for foe in encounters[eid]["enemies"]:
+                if not foes[foe].get("sprite_path"):
+                    ERRORS.append(f"[Battle] Missing enemy sprite for {foe} in {eid}")
+        for portal in room.get("portals", []):
+            if not valid_spawn(portal.get("target_room"), portal.get("target_spawn")):
+                ERRORS.append(f"[Room] Invalid portal destination in {rid}: {portal.get('id')}")
+            if type(portal.get("show_label", False)) is not bool or (portal.get("show_label") and not portal.get("label")):
+                ERRORS.append(f"[Room] Invalid portal label in {rid}")
+            if "requires_flag" in portal or "blocked_dialogue" in portal:
+                flag = str(portal.get("requires_flag", ""))
+                dialogue = data["dialogues"]["dialogues"].get(str(portal.get("blocked_dialogue", "")), {})
+                if flag not in registered or flag not in writers | clear_flags or not dialogue.get("lines"):
+                    ERRORS.append(f"[Room] Broken gate or missing hint in {rid}: {portal.get('id')}")
+    for eid in encounters.keys() - placed:
+        ERRORS.append(f"[Battle] Unplaced encounter {eid}")
+
+
+def check_save_contract(data: dict) -> None:
+    rooms = data["rooms"]["rooms"]
+    for rid, room in rooms.items():
+        spawns = room.get("spawn_points")
+        point = spawns.get("default") if isinstance(spawns, dict) else None
+        if (not isinstance(point, list) or len(point) != 2
+                or not all(type(n) in (int, float) and math.isfinite(n) for n in point)
+                or not 0 <= point[0] < room["width_tiles"] * room["tile_size"]
+                or not 0 <= point[1] < room["height_tiles"] * room["tile_size"]):
+            ERRORS.append(f"[Save] Missing or out-of-bounds default spawn in {rid}")
+
+    schema = (ROOT / "docs/data_schema.md").read_text(encoding="utf-8")
+    section = schema.partition("## 3. 存档 JSON")[2]
+    try:
+        example = json.loads(section.partition("```json")[2].partition("```")[0])
+    except json.JSONDecodeError as exc:
+        ERRORS.append(f"[Save] Invalid or missing save example: {exc}")
+        return
+    constants = (ROOT / "scripts/core/constants.gd").read_text(encoding="utf-8")
+    version = re.search(r"^const SAVE_SCHEMA_VERSION := (\d+)", constants, re.MULTILINE)
+    if not isinstance(example, dict) or not version or example.get("schema_version") != int(version[1]):
+        ERRORS.append("[Save] Example must match GameConstants.SAVE_SCHEMA_VERSION")
+        return
+    source = (ROOT / "autoload/game_state.gd").read_text(encoding="utf-8")
+    method = source.partition("func to_save_dict()")[2].partition("\nfunc ")[0]
+    keys = set(re.findall(r'^\s*"([a-z_]+)":', method, re.MULTILINE)) | {"saved_at"}
+    if keys != set(example):
+        ERRORS.append(f"[Save] Snapshot fields differ from docs: {sorted(keys ^ set(example))}")
+    if example.get("current_room_id") not in rooms:
+        ERRORS.append("[Save] Example refers to an unknown room")
 
 
 def check_json_data() -> None:
@@ -71,6 +320,8 @@ def check_json_data() -> None:
         "items",
         "skills",
         "enemies",
+        "battle_rules",
+        "encounters",
     ]
     data: dict[str, dict] = {}
     for name in required_files:
@@ -84,6 +335,18 @@ def check_json_data() -> None:
             ERRORS.append(f"[Data] Invalid JSON in data/{name}.json: {exc}")
             return
 
+    for name, table in data.items():
+        section = "entries" if name == "codex" else name
+        if not isinstance(table, dict) or not isinstance(table.get(section), dict):
+            ERRORS.append(f"[Data] Missing object {name}.{section}")
+            return
+    previous_errors = len(ERRORS)
+    check_battle_data(data)
+    if len(ERRORS) > previous_errors:
+        return
+
+    check_field_encounters(data)
+    check_save_contract(data)
     characters = data["characters"]["characters"]
     path_actions = data["path_actions"]["path_actions"]
     npcs = data["npcs"]["npcs"]

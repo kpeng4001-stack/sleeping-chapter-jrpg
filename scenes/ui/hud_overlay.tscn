@@ -132,3 +132,20 @@ theme_type_variation = &"MutedLabel"
 text = "领队：莱恩 Lv.3   HP 120/120   SP 45/45"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="SaveButton" type="Button" parent="BottomBar"]
+layout_mode = 2
+focus_mode = 0
+text = "[F5] 存读档"
+
+[node name="Autosave" type="Label" parent="."]
+visible = false
+offset_left = 802.0
+offset_top = 88.0
+offset_right = 1048.0
+offset_bottom = 126.0
+theme_type_variation = &"ExitLabel"
+theme_override_font_sizes/font_size = 17
+text = "◆  已自动保存"
+horizontal_alignment = 2
+mouse_filter = 2

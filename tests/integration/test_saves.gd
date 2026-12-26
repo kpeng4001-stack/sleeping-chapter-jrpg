@@ -1,0 +1,211 @@
+extends RefCounted
+
+var _main: Node
+var _menu: SaveMenu
+var _tree: SceneTree
+var _check: Callable
+var _store: SaveSystem
+var _directory: String
+
+
+func run(parent: Node, check: Callable, directory: String) -> void:
+	_check = check
+	_tree = parent.get_tree()
+	_directory = directory
+	_store = SaveSystem.new(directory)
+	_test_files()
+	_store = SaveSystem.new(directory.path_join("session"))
+	_prepare_state()
+	_main = preload("res://scenes/main.tscn").instantiate()
+	_main.save_system = _store
+	parent.add_child(_main)
+	_menu = _main.save_menu
+	await _frames()
+	_test_save_ui()
+	_test_new_process()
+	await _test_load_ui()
+	await _test_collisions()
+	_test_changed_slot()
+	_main.queue_free()
+	await _tree.process_frame
+	GameState.reset_new_game()
+	print("Save slots, atomic writes, backup recovery and cross-process load passed")
+
+
+func _frames() -> void:
+	for i: int in range(7):
+		await _tree.physics_frame
+
+
+func _press(action: String) -> void:
+	var event: InputEventAction = InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	_main.get_viewport().push_input(event, true)
+
+
+func _file(name: String, text: String) -> void:
+	var file: FileAccess = FileAccess.open(_directory.path_join(name), FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+
+func _test_files() -> void:
+	GameState.reset_new_game()
+	var snapshot: Dictionary = GameState.capture_save(Vector2(192, 192), GameConstants.DIRECTION_DOWN)
+	_check.call(_store.slots().size() == 4 and _store.read_slot(0).status == GameConstants.SlotStatus.EMPTY, "Four empty slots")
+	_check.call(_store.write_slot(-1, snapshot) != OK and _store.write_slot(4, snapshot) != OK, "Reject invalid slots")
+	for i: int in range(4):
+		snapshot.gold = 20 + i
+		_check.call(_store.write_slot(i, snapshot) == OK, "Write slot %d" % i)
+		_check.call(_store.read_slot(i).data.gold == 20 + i, "Independent slot %d" % i)
+	snapshot.gold = 81
+	_check.call(_store.write_slot(1, snapshot) == OK, "Replace existing slot")
+	_file("slot_1.json", "{truncated")
+	var recovered: Dictionary = _store.read_slot(1)
+	_check.call(recovered.get("recovered", false) and recovered.data.gold == 21, "Restore last verified backup")
+	_check.call(_store.write_slot(1, snapshot) == OK and _store.read_slot(1).data.gold == 81, "Repair slot")
+	_file("slot_2.json", JSON.stringify({"schema_version": GameConstants.SAVE_SCHEMA_VERSION + 1}))
+	_check.call(_store.read_slot(2).status == GameConstants.SlotStatus.FUTURE and _store.write_slot(2, snapshot) != OK, "Never overwrite newer format")
+	_file("slot_3.json", "[]")
+	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject JSON arrays")
+	_file("slot_3.json", '{"schema_version":4,"gold":42}')
+	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject incomplete saves")
+	_file("slot_3.json.tmp", "interrupted")
+	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Ignore stray temporary files")
+	var damaged: Dictionary = _store.read_slot(1).data
+	damaged.vitals = {"raine": {"hp": "unknown", "sp": 1}}
+	_file("slot_3.json", JSON.stringify(damaged))
+	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject malformed battle data")
+	var legacy: Dictionary = snapshot.duplicate(true)
+	for key: String in ["player_position", "player_facing", "played_seconds"]:
+		legacy.erase(key)
+	legacy.schema_version = 3
+	_file("slot_3.json", JSON.stringify(legacy))
+	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.READY, "Accept v3 saves")
+	legacy.schema_version = 2
+	for key: String in ["party_exp", "vitals", "known_weaknesses"]:
+		legacy.erase(key)
+	_file("slot_3.json", JSON.stringify(legacy))
+	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.READY, "Accept v2 saves")
+	var blocked: SaveSystem = SaveSystem.new(_directory.path_join("slot_2.json"))
+	_check.call(blocked.write_slot(1, snapshot) != OK, "Surface filesystem write errors")
+	_check.call(_store.read_slot(0).data.gold == 20, "Manual slot operations cannot touch auto")
+	snapshot.flags = {"x".repeat(GameConstants.MAX_SAVE_BYTES): true}
+	_check.call(_store.write_slot(1, snapshot) != OK and _store.read_slot(1).data.gold == 81, "Oversized saves cannot replace a valid slot")
+
+
+func _prepare_state() -> void:
+	var snapshot: Dictionary = GameState.to_save_dict()
+	snapshot.flags = {"flag_prologue_wakeup_done": true, "flag_wheat_town_intro_done": true, "flag_road_slimes_defeated": true}
+	snapshot.current_room_id = "room_windbell_road"
+	snapshot.vitals = {"raine": {"hp": 107, "sp": 33}}
+	snapshot.known_weaknesses = {"wheat_slime": ["wind"]}
+	snapshot.inventory = {"roast_skewer": 2}
+	snapshot.party_exp = 28
+	snapshot.gold = 123
+	snapshot.region_progress = {"greenfield": 39}
+	snapshot.played_seconds = 3750
+	snapshot.unlocked_books.append("book_greenfield_guide")
+	GameState.from_save_dict(snapshot)
+
+
+func _test_save_ui() -> void:
+	_check.call(not _menu.visible and _store.read_slot(0).status == GameConstants.SlotStatus.EMPTY, "Boot never writes autosave")
+	_main.world_map.player.reset_trail(Vector2(345.25, 301.5))
+	_main.world_map.player.restore_facing(GameConstants.DIRECTION_LEFT)
+	_press(GameConstants.ACTION_SAVE_MENU)
+	_check.call(_menu.visible and not _menu.loading and _menu.selected == 1 and not GameState.can_player_move(), "Manual menu defaults to first empty slot")
+	_press(GameConstants.ACTION_MOVE_UP)
+	_check.call(_menu.selected == 3, "Manual selection skips auto")
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(not _menu.visible and _store.read_slot(1).data.gold == 123, "Write first manual slot")
+	GameState.apply_actions_batch([{"type": GameConstants.EFFECT_ADD_GOLD, "amount": 7}])
+	_press(GameConstants.ACTION_SAVE_MENU)
+	_press(GameConstants.ACTION_MOVE_UP)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(_menu.get_node("Confirm").visible, "Prompt before overwrite")
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(_menu.visible and not _menu.get_node("Confirm").visible and _store.read_slot(1).data.gold == 123, "Default confirmation cancels")
+	_press(GameConstants.ACTION_CANCEL)
+
+
+func _test_new_process() -> void:
+	var lines: Array = []
+	var args: PackedStringArray = [
+		"--headless", "--path", ProjectSettings.globalize_path("res://"),
+		"res://tests/integration/save_probe.tscn", "--", _directory.path_join("session"),
+	]
+	var code: int = OS.execute(OS.get_executable_path(), args, lines, true)
+	var output: String = str(lines)
+	_check.call(code == 0 and "CROSS-PROCESS LOAD PASSED" in output and "ERROR:" not in output and "WARNING:" not in output, "Cross-process load: " + output)
+	_check.call(_store.read_slot(0).status == GameConstants.SlotStatus.EMPTY, "Continuing never overwrites auto")
+
+
+func _test_load_ui() -> void:
+	_main.world_map.load_room(GameConstants.TOWN_ROOM_ID, "from_road")
+	await _frames()
+	var auto: Dictionary = _store.read_slot(0).data
+	_check.call(auto.current_room_id == GameConstants.TOWN_ROOM_ID and auto.player_position == [1250.0, 624.0], "Autosave captures destination spawn")
+	_press(GameConstants.ACTION_OPEN_JOURNAL)
+	_press(GameConstants.ACTION_LOAD_MENU)
+	_check.call(_menu.visible and _menu.loading and not _main.book_reader_ui.is_journal_open(), "Journal to load menu")
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_CANCEL)
+	_check.call(_menu.visible and GameState.gold == 130, "Cancel load keeps progress")
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_INTERACT)
+	await _frames()
+	_check.call(not _menu.visible and GameState.can_player_move() and GameState.gold == 123, "Confirmed load restores game")
+	_check.call(_main.world_map.player.position == Vector2(345.25, 301.5), "Restore exact coordinates")
+	_check.call(auto == _store.read_slot(0).data, "Manual load does not replace autosave")
+	_press(GameConstants.ACTION_LOAD_MENU)
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_INTERACT)
+	await _frames()
+	_check.call(GameState.current_room_id == GameConstants.TOWN_ROOM_ID and GameState.gold == 130, "Load autosave")
+	_press(GameConstants.ACTION_SAVE_MENU)
+	_press(GameConstants.ACTION_MOVE_UP)
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(_store.read_slot(1).data.gold == 130, "Confirm manual overwrite")
+
+
+func _test_collisions() -> void:
+	var snapshot: Dictionary = GameState.capture_save(Vector2(592, 544), GameConstants.DIRECTION_DOWN)
+	_check.call(_store.write_slot(1, snapshot) == OK, "Write displaced save")
+	_press(GameConstants.ACTION_LOAD_MENU)
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_INTERACT)
+	await _frames()
+	_check.call(_main.world_map.player.position == Vector2(288, 286), "Blocked coordinates return to safe spawn")
+	_check.call(not _main.world_map.restore_player([-200, 150], "bad"), "Reject invalid position")
+	_check.call(_main.world_map.player.facing_dir == GameConstants.DIRECTION_DOWN, "Fallback facing")
+
+
+func _test_changed_slot() -> void:
+	var point: Vector2 = _main.world_map.player.position
+	var before: Dictionary = GameState.capture_save(point, GameConstants.DIRECTION_DOWN)
+	_press(GameConstants.ACTION_SAVE_MENU)
+	_check.call(_menu.selected == 2 and _store.write_slot(2, before) == OK, "Another session fills the selected empty slot")
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(_menu.visible and not FileAccess.file_exists(_directory.path_join("session/slot_2.json.bak")), "Stale menu cannot overwrite a new file")
+	_press(GameConstants.ACTION_CANCEL)
+	_press(GameConstants.ACTION_LOAD_MENU)
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(_menu.get_node("Confirm").visible, "Prompt for valid save before corruption")
+	_file("session/slot_2.json", "{broken")
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(_menu.visible and not _menu.busy and GameState.to_save_dict() == before and _main.world_map.player.position == point, "Failed load keeps the current journey intact")
+	_press(GameConstants.ACTION_CANCEL)
+	_check.call(GameState.can_player_move(), "Resume after failed load")

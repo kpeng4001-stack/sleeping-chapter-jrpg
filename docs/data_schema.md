@@ -35,7 +35,9 @@
 - `speaker`（可选，默认 `"旁白"`）。
 - `portrait`（可选，传 `portraits/<key>.png` 的 `<key>` 或完整 `res://...` 路径；为空或缺失自动回退 `narrator`）。
 - `mood`（可选，默认 `"neutral"`），**合法枚举**（定义于 `GameConstants.VALID_MOODS`）：
-  `neutral` | `happy` | `sweat` | `surprise` | `angry` | `embarrassed`
+  `neutral` | `happy` | `sweat` | `surprise` | `angry` | `embarrassed` | `sad` | `serious`
+
+  简短角色键优先查找 `assets/sprites/windbell/faces/{portrait}_{mood}.png`，缺图和显式资源路径沿用原立绘。
 
 #### B. 条件对象 `Condition`（用于 `interactables.json` 的 `default[].condition`）
 所有已填键采用 **AND** 逻辑，空对象 `{}` 恒为真：
@@ -58,7 +60,7 @@
 
 ---
 
-## 2. 现有 12 张核心数据表契约（`data/*.json`）
+## 2. 现有 14 张核心数据表契约（`data/*.json`）
 
 > 所有文件顶层均为一个 JSON Object，包含唯一主键容器（如 `{"rooms": {...}}`）。下表按 `DataManager` 加载清单逐一列出。
 
@@ -77,7 +79,7 @@
 ### 2.4 `data/rooms.json`（根键：`rooms`）
 房间地图网格、出生点、物件/NPC 布局与传送门。
 - **核心字段**：
-  - 基础：`id`, `name`, `region`, `subtitle`, `tileset`（`res://*.tres`）, `tile_size` (`16`), `width_tiles`, `height_tiles`, `origin` (`[x, y]`)。
+  - 基础：`id`, `name`, `region`, `subtitle`, `tileset`（`res://*.tres`）, `tile_size` (`32`), `width_tiles`, `height_tiles`, `origin` (`[x, y]`)。
   - Route 1 高清手绘场景模式（可选，存在 `backdrop_path` 时生效）：`backdrop_path`（`res://assets/maps/*.png`，`1080×810`）、`backdrop_scale`（默认 `1/3`）、`backdrop_offset` (`[x, y]`)、`collision_rects` (`[[x, y, w, h], ...]`，按逻辑坐标生成 `StaticBody2D` 墙体)；此时 `ground_grid` / `wall_grid` / `overhead_grid` 可留空 `[]`。
   - 出生点：`player_spawn` (`[x, y]`), `spawn_points` (`{ "<spawn_key>": [x, y] }`)。
   - 瓦片层：`legend` (`{ "<char>": [atlas_x, atlas_y] | null }`), `ground_grid`, `wall_grid`, `overhead_grid`（每个非空 grid 必须严格满足 `height_tiles` 行 × `width_tiles` 字符）。
@@ -85,7 +87,8 @@
   - `ambience`（可选环境氛围）：`{ "particles": "dust_motes" | "wind_petals" }`。
   - `interactables[]`：`id`（FK→`interactables`）, `pos` (`[x, y]`), `hotspot_only`（可选 `bool`，为 `true` 时隐藏物件贴图、直接附着于底图手绘地标并显示金色呼吸闪光提示）, `hd_sprite`（可选高清精灵 `res://*.png`）, `solid`, `collider_size`, `collider_offset`, `trigger_size`, `trigger_offset`, `indicator_offset`, `gentle_breathe`, `z_index`。
   - `npcs[]`：`npc_id`（FK→`npcs`）, `pos`, `collider_size`, `collider_offset`, `trigger_size`, `trigger_offset`, `indicator_offset`。
-  - `portals[]`：`id`, `label`, `pos`, `size`, `sprite_path`（可选 `res://`）, `target_room`（FK→`rooms`）, `target_spawn`。
+  - `portals[]`：`id`, `label`, `pos`, `size`, `sprite_path`（可选 `res://`）, `target_room`（FK→`rooms`）, `target_spawn`（目标房间存在的出生点）。`show_label` 为可选布尔值，开启后显示路标。`requires_flag` 与 `blocked_dialogue` 成对出现，未达成时播放提示。
+  - `encounters[]`（可选）：`id` 引用战斗编队，`pos` 为明雷脚点，`size` 为接触区域的正宽高，`scale` 为正数。以首个敌人的精灵作标记，每处明雷使用独立编队 ID。
 - **强约束**：`interactables.json` 中定义的每一项都必须在 `rooms.json` 的 `interactables[]` 或 `npcs[]`（通过 `npc.interactable_id`）中被放置，禁止孤儿交互物。
 
 ### 2.5 `data/interactables.json`（根键：`interactables`）
@@ -141,23 +144,52 @@
 道具、料理、关键物与战利品。
 - **核心字段**：`id`, `name`, `category`, `description`, `roast`, `price` (`int`), `initial_qty` (`int`, 新游戏初始发放数量), `battle_effect`（可选对象，如 `{"type": "heal_hp", "value": 45}`）。
 
+- M3.1 的 `battle_effect` 取 null 或 `{type, value}`，类型为 `heal_hp` 或 `heal_sp`，数值为正整数。消耗 1 件，作用于一个存活队员。物品描述中的额外状态效果待实现。
+
 ### 2.11 `data/skills.json`（根键：`skills`）
 我方与敌方战斗技能。
-- **核心字段**：`id`, `name`, `sp_cost` (`int`), `element` (`wind|fire|ice|lightning|leaf|dark|none`), `weapon_type` (`bow|shield|staff|dagger|sword|axe|none`), `hits` (`int`), `power` (`float`, 技能总倍率), `target` (`single_enemy|all_enemies|single_ally|all_allies|self`), `description`。
+- **核心字段**：`id`, `name`, `sp_cost` (`int`), `element` (`wind|fire|ice|lightning|leaf|dark|none`), `weapon_type` (`bow|shield|staff|dagger|sword|axe|none`), `hits` (`int`), `power` (`float`, 技能总倍率), `target` (`single_enemy|all_enemies|single_ally|all_allies`), `description`。
 - **可选特化字段**：`heal_hp` (`int`), `reveal_weakness` (`bool`, 揭露敌人未知弱点)。
+
+- 目标阵营以玩家视角命名。`*_enemy` 指怪物，`*_ally` 指队伍。序章支持伤害、全队治疗和单敌侦查。伤害技能的段数与总倍率都必须大于零，回复和侦查均为 0 段、0 倍。敌方没有 SP 池，技能费用必须为 0。后续角色的偷窃、战歌和睡眠等附加机制尚未接入。
 
 ### 2.12 `data/enemies.json`（根键：`enemies`）
 常规怪与 Boss 配置。
 - **核心字段**：`id`, `name`, `level`, `max_hp`, `atk`, `def`, `spd`, `max_shield`, `weaknesses` (`string[]`, 武器或属性标签), `exp_reward`, `gold_reward`, `sprite_path`（可选，战斗怪物精灵 `res://*.png`）, `drops` (`[{ "id": "<item_id>", "chance": 0.0~1.0 }]`, FK→`items`), `skills` (`string[]`, FK→`skills`), `codex_id`（可选 FK→`codex`）, `codex_note`。
 
+- `skills` 是非空的行动循环，`weaknesses` 是非空、无重复的武器或元素标签数组，不含 `none`。每条掉落独立抽取，命中获得 1 件。
+
+### 2.13 `data/encounters.json`（根键 `encounters`）
+
+每项含与键相同的 `id`、非空敌人 ID 数组 `enemies`、布尔值 `can_escape` 和已登记的独立胜利开关 `clear_flag`。按数组顺序生成，允许同种敌人重复出现。`windbell_slimes` 包含两只麦田史莱姆，可撤退。`windmill_guardian` 包含一只风车傀儡，不可撤退。已接入地图触发，交印剧情待实现。
+
+### 2.14 `data/battle_rules.json`（根键 `battle_rules`）
+
+| 字段 | 契约 |
+| --- | --- |
+| `attack_factor`, `defense_factor` | 正数，分别乘攻击、防御后相减 |
+| `weakness_multiplier`, `break_multiplier`, `critical_multiplier` | 不低于 1 的伤害倍率 |
+| `variance`, `critical_chance`, `tie_jitter`, `defend_multiplier` | 0～1，分别为伤害浮动半径、暴击概率、同速扰动半径、防御承伤比例 |
+| `bp_initial`, `bp_cap`, `bp_recovery` | 正整数，上限至少为 3 且能容纳初始值和单次恢复量 |
+| `damage_boost`, `heal_boost` | 从 1 开始严格递增的四档数组，下标对应消耗 0～3 BP |
+| `escape_min`, `escape_base`, `escape_max`, `escape_speed_factor` | 前三项在 0～1 内依次非递减，最后一项为每点平均速度差的正系数 |
+| `defeat` | `room` 和 `spawn` 必须指向有效复活点，整数 `min_fee ≤ max_fee` 均非负，`gold_rate` 在 0～1 范围内 |
+
 ---
 
-## 3. 存档 JSON 结构（`schema_version = 2`）
+## 3. 存档 JSON 结构（`schema_version = 4`）
 
-由 `GameState.to_save_dict()` 生成，未来由 `SaveSystem` 写入 `user://saves/slot_X.json`：
+`GameState.capture_save()` 采集当前位置与朝向，调用 `to_save_dict()` 生成快照。`SaveSystem` 补入本地保存时间 `saved_at`，写入 `user://saves/auto.json`（槽 0）或 `slot_1.json` 至 `slot_3.json`（手动槽）。
 ```json
 {
-  "schema_version": 2,
+  "schema_version": 4,
+  "saved_at": "2026-12-26 16:20:45",
+  "played_seconds": 3750,
+  "player_position": [288.0, 256.0],
+  "player_facing": "down",
+  "party_exp": 28,
+  "vitals": {"raine": {"hp": 108, "sp": 33}, "hilda": {"hp": 185, "sp": 16}},
+  "known_weaknesses": {"wheat_slime": ["wind", "fire"]},
   "current_room_id": "room_raine_house",
   "party_ids": ["raine", "hilda"],
   "inspect_counts": { "pickle_jar_01": 2 },
@@ -172,13 +204,16 @@
   "watched_skits": []
 }
 ```
-> 后续新增战斗成长字段（角色等级/当前 HP/SP/装备、玩家坐标、游玩时长）时，须将 `GameConstants.SAVE_SCHEMA_VERSION` 递增并在 `from_save_dict()` 保留向下兼容迁移。
+
+- `player_position` 是房间内像素坐标 `[x, y]`，保留小数。旧档缺失位置、坐标越界或撞墙时，使用该房间的 `spawn_points.default`。房间已移除时回到初始房间出生点。`player_facing` 为 `up/down/left/right`，默认朝下。
+- `played_seconds` 是非负整秒，存读档界面暂停计时。旧档从 0 开始，未记录日期时显示「旧版存档」。
+- v2 及更早快照恢复为满 HP/SP、0 队伍经验、空弱点记忆。自 v3 起保存战后资源，按当前配表过滤失效 ID、重复弱点并限制数值范围。未记录的成员默认满值。战斗中的行动队列和 BP 不保存。
+- 读取兼容旧版，下一次保存写为 v4。高版本与无法访问的文件禁止覆盖。单文件上限 4 MiB，忽略中断遗留的 `.tmp`。主文件缺失或损坏时优先读取同槽上一次有效的 `.bak`，不在读档时改写文件。
 
 ---
 
 ## 4. 规划新增数据表（随系统推进再建）
 
-- `data/encounters.json`（M3 战斗）：明雷遇敌编队、战后回调 `flag` 与 Boss 战配置。
 - `data/recipes.json`（料理系统）：食材配方 → 料理产出的映射。
 - `data/shops.json`（商店系统）：各城镇商店货架与议价折扣规则。
 - `data/regions/*.json`（中后期扩容）：当全大陆对话与房间增长到多地域时，将 `rooms` / `interactables` / `dialogues` 按地域拆分子文件并由 `DataManager` 合并加载。
