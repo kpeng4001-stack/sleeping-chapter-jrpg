@@ -167,3 +167,32 @@ assets/
 | **批次 2** | 通用室内包 + **风车绿野** Tileset、招牌物件、怪物与 Boss | 优先在 itch.io 选 **同一画师的全套 16×16 奇幻系列包**做基础地表/建筑，再按 2.2 节色板统一调色；腌菜缸、橘猫、风车傀儡单独精绘 |
 | **批次 3~7** | 依次完成 **赤铜峡谷 → 霜镜高地 → 珊瑚商都 → 翠影古林 → 白沙古国** 的地域 Tileset、招牌物件、常规怪与章节 Boss | 复用通用室内包与 NPC 体型模板，每域只做差异化地貌与 1 个精绘大 Boss |
 | **批次 8** | **中央星岛** Tileset、大司南仪星盘、最终两阶段 Boss + 全量音频润色 | Boss 精绘 + 免费 CC0 / 商用买断 RPG 音乐包统一混音音量 |
+
+---
+
+## 八、AI 自治防腐化资产管线与状态追踪（SSOT）
+
+为防止多轮迭代出现“资产覆盖事故、像素密度混用（Mixels）、孤儿贴图堆积或导入发糊”，所有视觉与音频资产纳入以下工程化管线与门禁：
+
+### 8.1 资产清册与门禁（`data/asset_manifest.json` + `tools/validate_project.py`）
+- **单一清册**：`assets/` 下全部 `.png` / `.wav` / `.ogg` 必须在 [data/asset_manifest.json](file:///home/pengkai/Data/game1/data/asset_manifest.json) 登记 `path`、`category`、`region`、`tier`（`procedural` / `ai_processed` / `final`）、`expected_size` 与 `protected`。
+- **防误覆盖保护**：当资产升级为 `ai_processed` 或 `final` 并置 `protected: true` 后，程序化生成器（`tools/generate_assets.py`、`tools/art/prologue_art.py`）运行前自动跳过该路径，严禁覆盖终稿。
+- **自动校验**：`./tools/check.sh` 强制校验所有 PNG 实际分辨率与 `expected_size` 一致、无未登记孤儿资源、且所有 `.png.import` 保持 `compress/mode=0`（无损）与 `mipmaps/generate=false`。
+
+### 8.2 模块化工具链（`tools/art/`）
+| 脚本 | 职责 | 典型用法 |
+| :--- | :--- | :--- |
+| `tools/art/palette.py` | 主色板与七域 HEX 色值唯一代码源（与本文第 2 节同步） | 被所有美术脚本导入 |
+| `tools/art/ui_kit.py` | 生成 3× 像素对齐的 `48×48` 九宫格面板/按钮贴图与 `192×48` `16×16` 图标图集 | `python3 tools/art/ui_kit.py` |
+| `tools/art/process_sprite.py` | AI 生图确定性后处理（`portrait` 90×90→180×180 像素化降色；`sprite` 去背+统一度量+`#2A1F2D`描边）并自动写回 `protected: true` | `python3 tools/art/process_sprite.py --input raw.jpg --output assets/... --mode portrait --size 180x180 --logical 90x90` |
+| `tools/art/prologue_art.py` | 序章立绘与 Boss 的确定性像素生成兜底（自动尊重 `protected` 锁） | `python3 tools/art/prologue_art.py` |
+| `tools/art/world_greenfield.py` | 按方案 B《星之海》高饱和色板生成风车绿野 Tileset、`16×24` 四角色行走精灵表与 17 个场景物件（尊重 `protected` 锁） | `python3 tools/art/world_greenfield.py` |
+| `tools/art/sfx_synth.py` | 合成零版权风险的 16-bit 复古 `.wav` 音效集 | `python3 tools/art/sfx_synth.py` |
+| `tools/art/sync_manifest.py` | 扫描 `assets/` 增量同步清册，保留已有 `tier` / `protected` 标记 | `python3 tools/art/sync_manifest.py` |
+
+### 8.3 序章当前资产完成度快照
+- **UI 现代星夜鎏金九宫格皮肤（`4×` 超采样 `128×128`）与图标集**：`8` 张极细香槟金星轨玻璃面板/羊皮纸书页/青风提示框/四态按钮与 `192×48` 图标图集已生成并接入 [assets/themes/jrpg_theme.tres](file:///home/pengkai/Data/game1/assets/themes/jrpg_theme.tres)。
+- **序章全员高精立绘（`360×360`，`protected: true`）**：已正式锁定 **当代精品独立像素立绘风（《星之海 Sea of Stars》×《宿命残响》锋利高饱和现代像素 + 深青靛暮光背景 + 金色风尘 + 轮廓光）**，唯一风格基准锚点归档于 `tools/art/anchors/portrait_anchor_raine.jpg`。`raine`、`hilda`、`uncle_ba`、`roland` 均已对齐该锚点定稿入库；`narrator` 为 `4×` 超采样 `360×360` 发光星盘徽章（`final`）。
+- **序章 Boss 高精立绘精灵（`320×320`，`protected: true`）**：`assets/sprites/enemies/boss_windmill_golem.png` 已完成同款现代奇幻精绘与干净透明去背入库。
+- **序章大地图像素资产（已按方案 B 色板统一升级）**：[greenfield_tiles.png](file:///home/pengkai/Data/game1/assets/tilesets/greenfield_tiles.png)、4 位序章角色 `16×24` 行走表与全部 `17` 个序章物件已由 `tools/art/world_greenfield.py` 统一升级为多阶高饱和受光像素质感。
+- **序章复古音效（`assets/audio/sfx/`）**：`11` 个核心 UI/打字/破盾/蓄力 `.wav` 已合成为标准资产并入册。

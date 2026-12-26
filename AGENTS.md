@@ -3,8 +3,15 @@
 Godot 4.8 + GDScript 完整版像素风环大陆 JRPG。仅约束骨架与硬红线，文档与代码随开发同步演进。
 
 ## 文档路由（按需阅读，变更同步更新/拆分）
-- 剧情、世界观、角色、文本 → `docs/story_bible.md`
-- 玩法系统、架构、JSON 契约 → `docs/prototype_design.md`
+- 迭代阶段、进度与文档规划 → `docs/roadmap.md`
+- 技术架构、场景树与模块接口 → `docs/architecture.md`
+- JSON 数据契约与字段枚举 → `docs/data_schema.md`
+- 核心玩法与系统设计 → `docs/gdd.md`
+- 战斗公式、数值梯度与共鸣/饰品预算 → `docs/balance_and_formulas.md`
+- UI/UX 线框、键位与手感反馈规范 → `docs/ui_ux_spec.md`
+- 剧情、世界观、角色、文风与词典 → `docs/story_bible.md`
+- 全局剧情开关与闭环注册表 → `docs/flag_registry.md`
+- 分地域关卡与内容蓝图 → `docs/regions/0X_*.md`（序章见 `docs/regions/00_greenfield.md`）
 - 像素规范、色板、资产清单 → `docs/art_bible.md`
 - 代码标准、防雪崩与门禁细则 → `docs/standards.md`
 
