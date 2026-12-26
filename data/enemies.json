@@ -12,7 +12,7 @@
       "weaknesses": ["fire", "wind"],
       "exp_reward": 14,
       "gold_reward": 16,
-      "drops": [{ "id": "roast_skewer", "chance": 0.25 }],
+      "drops": [{ "id": "slime_gel", "chance": 1.0 }, { "id": "roast_skewer", "chance": 0.25 }],
       "skills": ["slime_bump"],
       "sprite_path": "res://assets/sprites/enemies/enemy_wheat_slime.png",
       "codex_id": "codex_wheat_slime",
@@ -30,7 +30,7 @@
       "weaknesses": ["bow", "fire"],
       "exp_reward": 20,
       "gold_reward": 22,
-      "drops": [{ "id": "roast_skewer", "chance": 0.2 }],
+      "drops": [{ "id": "tough_fiber", "chance": 1.0 }, { "id": "roast_skewer", "chance": 0.2 }],
       "skills": ["straw_fork"],
       "sprite_path": "res://assets/sprites/chimes/grumpy_scarecrow.png",
       "codex_id": "codex_grumpy_scarecrow",
@@ -48,7 +48,7 @@
       "weaknesses": ["bow", "wind"],
       "exp_reward": 22,
       "gold_reward": 24,
-      "drops": [{ "id": "baked_small_fish", "chance": 0.2 }],
+      "drops": [{ "id": "tough_fiber", "chance": 1.0 }, { "id": "baked_small_fish", "chance": 0.2 }],
       "skills": ["ram_dash"],
       "sprite_path": "res://assets/sprites/chimes/lost_ram.png",
       "codex_id": "codex_lost_ram",
@@ -66,7 +66,7 @@
       "weaknesses": ["fire", "bow"],
       "exp_reward": 24,
       "gold_reward": 26,
-      "drops": [{ "id": "wind_pickle", "chance": 0.15 }],
+      "drops": [{ "id": "wind_dust", "chance": 1.0 }, { "id": "wind_pickle", "chance": 0.15 }],
       "skills": ["pollen_shower"],
       "sprite_path": "res://assets/sprites/chimes/dandelion_sprite.png",
       "codex_id": "codex_dandelion_sprite",
@@ -124,6 +124,7 @@
       "exp_reward": 17,
       "gold_reward": 15,
       "drops": [
+        { "id": "honey_wax", "chance": 1.0 },
         {
           "id": "roast_skewer",
           "chance": 0.25
@@ -152,6 +153,7 @@
       "exp_reward": 32,
       "gold_reward": 30,
       "drops": [
+        { "id": "wind_dust", "chance": 1.0 },
         {
           "id": "wind_pickle",
           "chance": 0.25
@@ -181,6 +183,7 @@
       "exp_reward": 19,
       "gold_reward": 18,
       "drops": [
+        { "id": "tough_fiber", "chance": 1.0 },
         {
           "id": "baked_small_fish",
           "chance": 0.25

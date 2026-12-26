@@ -168,6 +168,9 @@ def check_battle_data(data: dict) -> None:
             skill = skills.get(sid, {})
             if str(skill.get("target")) not in enemy_targets or not skill.get("hits") or skill.get("sp_cost") != 0:
                 fail(key, f"enemy skill {sid}")
+        if not any(drop.get("chance") == 1 and data["items"]["items"].get(drop["id"], {}).get("material") is True
+                   for drop in foe["drops"]):
+            fail(key, "guaranteed material drop")
         for drop in foe["drops"]:
             if not number(drop.get("chance")) or not 0 <= drop["chance"] <= 1:
                 fail(key, "drop chance")
@@ -183,7 +186,7 @@ def check_battle_data(data: dict) -> None:
         fail("battle_rules", "field_loot fields")
     else:
         material = items.get(str(loot["material"]), {})
-        if (material.get("material") is not True or "passive" in material or "battle_effect" in material
+        if (material.get("material") is not True or material.get("catalyst") or "passive" in material or "battle_effect" in material
                 or not number(loot["chance"]) or not 0 < loot["chance"] < 1
                 or type(loot["salvage"]) is not int or loot["salvage"] <= 0):
             fail("battle_rules", "field_loot reward")
@@ -225,6 +228,8 @@ def check_battle_data(data: dict) -> None:
             used.add(accessory)
 
     for key, item in items.items():
+        if "catalyst" in item and (item["catalyst"] is not True or item.get("material") is not True):
+            fail(key, "catalyst")
         if "material" in item and (item["material"] is not True or "passive" in item or "battle_effect" in item):
             fail(key, "material")
         if "passive" in item:
@@ -586,7 +591,7 @@ def valid_offer(offer: dict, items: dict, enemies: dict) -> bool:
     costs = offer["costs"]
     for key, qty in costs.items():
         ingredient = items.get(key, {})
-        if type(qty) is not int or qty <= 0 or not (ingredient.get("material") or ingredient.get("battle_effect")):
+        if type(qty) is not int or qty <= 0 or ingredient.get("catalyst") or not (ingredient.get("material") or ingredient.get("battle_effect")):
             return False
     if "restore" in fields:
         heal = offer["restore"]
@@ -599,7 +604,7 @@ def valid_offer(offer: dict, items: dict, enemies: dict) -> bool:
     for key, qty in offer["items"].items():
         output = items.get(key, {})
         craft = output.get("passive")
-        if type(qty) is not int or qty <= 0 or key in costs:
+        if type(qty) is not int or qty <= 0 or key in costs or output.get("catalyst"):
             return False
         if not (output.get("material") or output.get("battle_effect")
                 or (isinstance(craft, dict) and craft.get("type") == "town_craft" and qty == 1)):
@@ -660,7 +665,7 @@ def check_shops(data: dict) -> None:
         for key in stock:
             item = items.get(key, {})
             if (type(item.get("price")) is not int or item["price"] * shop["resale"] < 1
-                    or not (item.get("material") or item.get("battle_effect") or item.get("passive", {}).get("type") in ("town_craft", "weapon"))):
+                    or item.get("catalyst") or not (item.get("material") or item.get("battle_effect") or item.get("passive", {}).get("type") in ("town_craft", "weapon"))):
                 ERRORS.append(f"[Shop] Invalid merchandise: {owner}/{key}")
     for rid, room in rooms.items():
         for portal in room.get("portals", []):

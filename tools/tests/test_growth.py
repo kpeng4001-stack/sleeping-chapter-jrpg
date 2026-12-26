@@ -58,6 +58,13 @@ class GrowthContracts(unittest.TestCase):
                 validator.check_battle_data(self.data)
                 self.assertIn("forge", str(errors))
 
+    def test_every_enemy_guarantees_a_material(self):
+        for enemy in self.data["enemies"]["enemies"].values():
+            with patch.dict(enemy, drops=[{"id": "iron_sand", "chance": 0.9}, {"id": "wheat_roll", "chance": 1}]), patch.object(validator, "ERRORS", []) as errors:
+                validator.check_battle_data(self.data)
+                self.assertIn("guaranteed material drop", str(errors))
+                self.assertIn(enemy["id"], str(errors))
+
     def test_field_loot(self):
         loot = self.data["battle_rules"]["battle_rules"]["field_loot"]
         for change in [{"material": "missing"}, {"chance": True}, {"salvage": -1},

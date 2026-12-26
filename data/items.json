@@ -61,13 +61,14 @@
     },
     "old_gear": {
       "id": "old_gear",
+      "catalyst": true,
       "name": "古代星仪齿轮",
-      "category": "素材",
+      "category": "材料",
+      "material": true,
       "description": "旧帝国机械守卫掉落的精密铜齿轮，赤铜峡谷的工匠们非常喜欢。",
       "roast": "五百年了齿牙依然严丝合缝，比阁楼那只老闹钟靠谱多了。",
       "price": 40,
-      "initial_qty": 0,
-      "battle_effect": null
+      "initial_qty": 0
     },
     "green_wind_seal": {
       "id": "green_wind_seal",
@@ -486,6 +487,46 @@
         "stat": "spd",
         "value": 3
       }
+    },
+    "slime_gel": {
+      "id": "slime_gel",
+      "name": "麦胶",
+      "category": "材料",
+      "description": "炼金原料。来自风铃驿道的麦田史莱姆。",
+      "roast": "只碰了一下，食指和拇指就分不开了。",
+      "price": 0,
+      "initial_qty": 0,
+      "material": true
+    },
+    "tough_fiber": {
+      "id": "tough_fiber",
+      "name": "韧纤维",
+      "category": "材料",
+      "description": "炼金原料。来自驿道的暴躁稻草人、牧场的角羊和邮袋鼹。",
+      "roast": "扯不断，拴好地图应该够牢了。",
+      "price": 0,
+      "initial_qty": 0,
+      "material": true
+    },
+    "wind_dust": {
+      "id": "wind_dust",
+      "name": "青风粉",
+      "category": "材料",
+      "description": "炼金原料。来自响铃牧场的蒲公英风灵和衔铃喜鹊。",
+      "roast": "一开瓶，风就往外跑。",
+      "price": 0,
+      "initial_qty": 0,
+      "material": true
+    },
+    "honey_wax": {
+      "id": "honey_wax",
+      "name": "六角蜂蜡",
+      "category": "材料",
+      "description": "炼金原料。来自响铃牧场东侧的六角护蜜蜂。",
+      "roast": "每一块都有六条边，希尔达说正好分六口。",
+      "price": 0,
+      "initial_qty": 0,
+      "material": true
     }
   }
 }

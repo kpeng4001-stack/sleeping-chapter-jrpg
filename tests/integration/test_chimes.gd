@@ -117,7 +117,11 @@ func _test_repeatable_fights() -> void:
 				if battle == null:
 					return
 				_win(battle, marker.id)
+				var drops: Dictionary = battle.result().rewards.drops
 				for foe: String in encounter.enemies:
+					for drop: Dictionary in DataManager.get_enemy(foe).drops:
+						if DataManager.get_item(drop.id).get("material", false):
+							_check.call(drops.get(drop.id, 0) >= encounter.enemies.count(foe), "Every field enemy gives its own reagent " + foe)
 					expected_exp += int(DataManager.get_enemy(foe).exp_reward)
 					expected_gold += int(DataManager.get_enemy(foe).gold_reward)
 				_check.call(GameState.finish_battle(battle) and not GameState.finish_battle(battle), "Each fresh patrol pays once")

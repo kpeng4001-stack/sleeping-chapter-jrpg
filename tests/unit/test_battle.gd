@@ -224,7 +224,7 @@ func _test_defeat_and_escape() -> void:
 	source.rules.escape_min = 1
 	var escaped: BattleEngine = BattleEngine.new(source, 5)
 	escaped.act(GameConstants.BattleAction.ESCAPE)
-	_check.call(escaped.outcome == GameConstants.BattleOutcome.ESCAPED and escaped.result().rewards.exp == 0, "No escape rewards")
+	_check.call(escaped.outcome == GameConstants.BattleOutcome.ESCAPED and escaped.result().rewards.exp == 0 and escaped.result().rewards.drops.is_empty(), "No escape rewards")
 
 
 func _test_encounters() -> void:
@@ -284,6 +284,7 @@ func _simulate(boss: bool, battle_seed: int, fixed: bool) -> Array[Dictionary]:
 		_check.call(summary.rewards == {"exp": 45, "gold": 80, "drops": {"old_gear": 1}}, "Boss rewards: " + context)
 		_check.call(summary.inventory.roast_skewer == 1, "Exactly one skewer spent: " + context)
 	else:
+		_check.call(summary.rewards.drops.get("slime_gel") == 2, "One material for each defeated slime")
 		_check.call(summary.round <= 4 and summary.rewards.exp == 28 and summary.rewards.gold == 32, "Slime pacing and rewards: " + context)
 		for slot: int in [0, 1]:
 			_check.call(battle.unit(slot).hp * 2 >= battle.unit(slot).max_hp, "Tutorial HP floor: " + context)

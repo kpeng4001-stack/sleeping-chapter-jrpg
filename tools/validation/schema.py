@@ -16,7 +16,7 @@ RECORDS = {
     "enemies": ("id name level max_hp atk def spd max_shield weaknesses exp_reward gold_reward drops skills",
                 "sprite_path codex_id codex_note"),
     "interactables": ("id default display_name room path_actions", "sprite_path sprite_variant wind_dial"),
-    "items": ("id name category description roast price initial_qty", "battle_effect passive material"),
+    "items": ("id name category description roast price initial_qty", "battle_effect passive material catalyst"),
     "npcs": ("id name title sprite_frames portrait default_facing interactable_id", ""),
     "path_actions": ("id name actor_id description fallback_lines", ""),
     "rooms": ("id name region subtitle tile_size width_tiles height_tiles origin player_spawn spawn_points "
