@@ -109,7 +109,15 @@ func read_pages(tag: String) -> void:
 			await pause(maxf(1.6, line.length() / 7.0 + 0.45))
 			if n == 0 or line.length() > 48:
 				await photo(tag + str(n))
-		if tag == "ruin_survey_plate" and n == 0:
+		if box.register.visible:
+			var page: int = box.register.page
+			if page in [GameConstants.Register.TOWN, GameConstants.Register.KITCHEN]:
+				press(GameConstants.ACTION_MOVE_RIGHT)
+			if page == GameConstants.Register.TITLE:
+				await pause(2.6)
+			await photo("register" + str(page))
+			press()
+		elif tag == "ruin_survey_plate" and n == 0:
 			if box.text_label.visible_characters >= 0:
 				press()
 			if not box.choice_detail.visible or not box.choices_panel.visible:

@@ -14,6 +14,7 @@ enum UIMode {
 	PRELUDE,
 }
 
+enum Register { FRONT, TOWN, KITCHEN, ADDRESS, BAND, RAINE, HILDA, SIGNED, TITLE, READ }
 enum Memory { BOOTS, BACK, PENCIL, LEAD, WAIT, BOOT, SOCK, PAPER, PLACE, WRONG, LOOK, TRACE, TURN, CHASE, LAMP, LATE, AWAY, PROMISE, CREASE, POST, STOVE, STARS, COPY, BUNS, TEAR }
 
 const AUDIO_CHANNELS: Array[String] = ["music", "ambience", "effects", "dialogue"]

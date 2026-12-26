@@ -325,7 +325,7 @@ func _on_battle_finished(battle: BattleEngine) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventMouse and dialogue_box.survey.selecting:
+	if event is InputEventMouse and (dialogue_box.survey.selecting or dialogue_box.register.visible):
 		dialogue_box.handle_input(event)
 		get_viewport().set_input_as_handled()
 		return

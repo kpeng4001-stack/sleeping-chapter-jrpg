@@ -611,7 +611,7 @@
     },
     "dlg_west_farewell": {
       "id": "dlg_west_farewell",
-      "title": "序章终幕 · 别擦掉那条旧线",
+      "title": "西境关口　·　第一次署名",
       "staging": {
         "focus": [
           384,
@@ -650,6 +650,24 @@
             ],
             "facing": "right"
           }
+        ],
+        "props": [
+          {
+            "sprite_path": "res://assets/sprites/props/wind_pennant.svg",
+            "pos": [
+              323,
+              284
+            ],
+            "scale": 0.65
+          },
+          {
+            "sprite_path": "res://assets/sprites/market/houses/ledger.png",
+            "pos": [
+              357,
+              318
+            ],
+            "scale": 0.62
+          }
         ]
       },
       "lines": [
@@ -657,7 +675,14 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "西境关口。老巴叔拎着一小包磕掉角的萝卜赶来送行。罗兰的披风又挂住了，这回他干脆把它系成了风向标。"
+          "text": "老巴叔捎来一小包磕了角的萝卜。罗兰的披风又挂上了树。他索性把它系成了风向标。",
+          "motion": {
+            "prop0": [
+              179,
+              229
+            ]
+          },
+          "sfx": "gust"
         },
         {
           "speaker": "罗兰",
@@ -678,31 +703,90 @@
           "text": "春天还会涨水。接我班的人，总得知道上次河水走到了哪儿。"
         },
         {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "莱恩给旧线添上年份，折缝绕开黄窗。罗兰摊开过路簿，左页记去向，右页捎桥况、水位和风向。",
+          "sfx": "page_turn"
+        },
+        {
+          "speaker": "罗兰",
+          "portrait": "roland",
+          "mood": "neutral",
+          "text": "新桥走得通。这一条我替二位抄在风信栏了。回头有人来问，找谁核对？"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "neutral",
+          "text": "写我家吧。过磨坊，楼上挂着个少一只耳朵的……"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "莱恩低头看了看脚边的行囊。去向那一格，还是空的。",
+          "register": "address"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "happy",
+          "text": "要是有个背地图筒的老头来问我，麻烦把这一页翻给他看。"
+        },
+        {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "happy",
-          "text": "小哥，留点纸边给我。第一道菜名我想好了，叫『一路平安酸萝卜』。"
+          "text": "顺便加上我。找希尔达，找莱恩，都往一个地方送，省你抄两遍。",
+          "motion": {
+            "hilda": [
+              401,
+              329
+            ]
+          }
         },
         {
-          "speaker": "老巴叔",
-          "portrait": "uncle_ba",
+          "speaker": "罗兰",
+          "portrait": "roland",
+          "mood": "sweat",
+          "text": "那得填个旅团名。上回有人写「我们俩」，上个月来了六对领信的。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
           "mood": "happy",
-          "text": "好名字！你往驿道木箱旁搁的那包，我已经替你添了双筷子。"
+          "text": "就借你右边这两个字吧。希尔达，你把名字签我旁边。",
+          "register": "sign"
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "sfx": "seal_resonance",
-          "sfx_at": "轻轻一响",
-          "sfx_db": -9,
-          "text": "莱恩在旧线旁补上年份，合起地图。青风之印贴着罗盘轻轻一响，指针转向西北。远处，红烟堡的烟囱冒出第一缕白烟。"
+          "text": "希尔达在签名旁添了只饭盒。等两个人走远，罗兰才合上簿子。封面下露出半截纸条。",
+          "motion": {
+            "raine": [
+              352,
+              -60
+            ],
+            "hilda": [
+              399,
+              -27
+            ],
+            "npc_roland": [
+              353,
+              297
+            ]
+          },
+          "sfx": "page_turn",
+          "sfx_at": "合上"
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "序章 · 风车绿野　完\n下一站，赤铜峡谷。沿南侧驿道可返回麦穗镇，继续未完的委托。"
+          "text": "红烟堡。",
+          "register": "title"
         }
       ],
       "actions": [

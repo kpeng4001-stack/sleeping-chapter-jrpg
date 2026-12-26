@@ -1,6 +1,7 @@
 class_name DialogueBox
 extends Control
 
+var register: Passbook = Passbook.new()
 var text_speed: int = GameConstants.NORMAL_TEXT_SPEED
 
 const MOOD_LABELS: Dictionary = {
@@ -51,6 +52,10 @@ func _ready() -> void:
 	visible = false
 	choices_panel.visible = false
 	portrait_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	add_child(register)
+	register.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	register.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	register.turned.connect(_advance_line)
 	survey.located.connect(_advance_line)
 	EventBus.dialogue_requested.connect(start_dialogue)
 
@@ -69,6 +74,7 @@ func start_dialogue(payload: Dictionary) -> void:
 		return
 
 	survey.fold()
+	register.dismiss()
 	close_up.texture = payload.get("choice_detail")
 	choice_detail.visible = false
 	_lines = selected.duplicate(true)
@@ -149,7 +155,11 @@ func _show_current_line() -> void:
 		_current_speaker_sfx = "type_narrator"
 	_is_typing = true
 	continue_label.text = "Z 显示全文"
-	if line.has("bridge_survey"):
+	if line.has("register"):
+		register.open(line.register)
+		_finish_typing_current_line()
+		continue_label.text = "西境关口　·　过路簿"
+	elif line.has("bridge_survey"):
 		survey.unfold(line.bridge_survey)
 		_finish_typing_current_line()
 		continue_label.text = "← → 移笔　Z 选址　X 提示　或直接点击桥址"
@@ -308,6 +318,9 @@ func _select_choice(idx: int) -> void:
 
 
 func click_text() -> void:
+	if register.visible:
+		register.confirm()
+		return
 	if survey.selecting:
 		return
 	if _active and not _waiting_for_choice:
@@ -321,6 +334,14 @@ func handle_input(event: InputEvent) -> bool:
 	if not _active:
 		return false
 
+	if register.visible:
+		if event.is_action_pressed(GameConstants.ACTION_INTERACT):
+			register.confirm()
+		elif event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT) or event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT):
+			register.select(int(event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT)))
+		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			register.pick(event.position)
+		return true
 	if survey.selecting:
 		survey.handle_input(event)
 		return true

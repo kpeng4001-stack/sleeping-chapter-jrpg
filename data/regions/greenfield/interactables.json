@@ -1798,6 +1798,26 @@
       "default": [
         {
           "condition": {
+            "flag": "flag_prologue_completed",
+            "inspect_count_gte": 1
+          },
+          "lines": [
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "第一道菜名我想好了，叫「一路平安酸萝卜」！"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "happy",
+              "text": "老巴叔还给下一位添了双筷子。仔细看，筷子一长一短。"
+            }
+          ]
+        },
+        {
+          "condition": {
             "flag": "flag_prologue_seal_obtained",
             "inspect_count_gte": 1
           },
@@ -2830,7 +2850,7 @@
     "gate_milestone": {
       "id": "gate_milestone",
       "room": "room_west_border_gate",
-      "display_name": "西境里程碑",
+      "display_name": "里程碑旁的过路簿",
       "sprite_path": "res://assets/third_party/cainos/props/cainos_monolith_rune.png",
       "default": [
         {
@@ -2839,7 +2859,8 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "旧桥旁多了今年的水位线，落款是两个人的笔迹。西北，赤铜峡谷。南边是回家的路。"
+              "text": "纸条还在。莱恩的名字旁边挤着希尔达的名字，饭盒的一只脚越过了格。",
+              "register": "read"
             }
           ],
           "condition": {

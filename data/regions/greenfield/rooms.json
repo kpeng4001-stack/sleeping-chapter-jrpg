@@ -9907,7 +9907,7 @@
     "room_west_border_gate": {
       "id": "room_west_border_gate",
       "name": "风车绿野 · 西境关口",
-      "subtitle": "西北望见红烟堡  ·  南返风铃驿道",
+      "subtitle": "东侧翻过路簿  ·  南返风铃驿道",
       "region": "greenfield",
       "tileset": "res://assets/third_party/cainos/tilesets/greenfield_cainos_tileset.tres",
       "tile_size": 32,

@@ -506,6 +506,28 @@ func _test_guardian_retry() -> void:
 	_check.call(not _main.dialogue_box.is_dialogue_active() and GameState.get_item_count("cartographer_goggles") == 1 and GameState.gold == before + 80, "No repeat payouts")
 
 
+func _sign_register() -> void:
+	var book: Passbook = _main.dialogue_box.register
+	var shown: Array[int] = []
+	for i: int in 48:
+		if not _main.dialogue_box.is_dialogue_active():
+			break
+		if book.visible:
+			shown.append(book.page)
+			_press(GameConstants.ACTION_CANCEL)
+			_check.call(book.visible and not GameState.has_flag("flag_prologue_completed"), "Cannot close unsigned register")
+			if book.page in [GameConstants.Register.TOWN, GameConstants.Register.KITCHEN]:
+				_press(GameConstants.ACTION_INTERACT)
+				_check.call(book.wrong and book.visible, "Home address cannot sign the party")
+				_press(GameConstants.ACTION_MOVE_RIGHT)
+			if book.page == GameConstants.Register.TITLE:
+				_press(GameConstants.ACTION_INTERACT)
+				_check.call(book.visible and not GameState.has_flag("flag_prologue_completed"), "Title plays before rewards")
+				book._process(2.6)
+		_press(GameConstants.ACTION_INTERACT)
+	_check.call(shown == range(9), "Turn, fill destination, countersign and see title")
+
+
 func _test_farewell() -> void:
 	_check.call(GameState.equipped.get("windmill_badge") == "raine" and not GameState.equipped.has("cartographer_goggles"), "Handoff respects equipped accessory")
 	_check.call(GameState.equip("cartographer_goggles", "raine") and not GameState.equipped.has("windmill_badge"), "Swap accessory without affecting resonance")
@@ -514,7 +536,7 @@ func _test_farewell() -> void:
 	_check.call(_main.dialogue_box.is_dialogue_active() and _world._stage != null and not GameState.has_flag("flag_prologue_completed"), "Farewell begins before completion")
 	var checkpoint: Dictionary = _main.save_system.read_slot(0).data
 	_check.call(checkpoint.current_room_id == "room_west_border_gate" and not checkpoint.flags.has("flag_prologue_completed"), "Pre-farewell save")
-	_dismiss_dialogue()
+	_sign_register()
 	var saved: Dictionary = _main.save_system.read_slot(0).data
 	_check.call(saved.flags.has("flag_prologue_completed") and GameState.inventory == inventory and GameState.can_player_move(), "Farewell saves without spending food")
 	await _portal(Vector2(384, 490), "room_windbell_road")
@@ -533,6 +555,12 @@ func _test_farewell() -> void:
 	await _portal(Vector2(416, 653), "room_windbell_road")
 	await _portal(Vector2(423, 193), "room_west_border_gate")
 	_check.call(not _main.dialogue_box.is_dialogue_active() and _world._stage == null, "Revisiting gate skips farewell")
+	_world.entities_layer.get_node("Obj_gate_milestone").interact()
+	_check.call(_main.dialogue_box.register.visible and _main.dialogue_box.register.page == GameConstants.Register.READ, "Signed page remains at gate")
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(GameState.can_player_move() and GameState.get_item_count("cartographer_goggles") == 1, "Read-only revisit")
+	var revisit: Dictionary = GameState.resolve_default_interaction("road_chest_01").entry
+	_check.call("筷子" in revisit.lines.back().text and revisit.get("actions", []).is_empty(), "Chopsticks after taking provisions")
 	_check.call(_main.save_system.write_slot(0, checkpoint) == OK, "Simulate interruption before last line")
 	var parent: Node = _main.get_parent()
 	var store: SaveSystem = _main.save_system
@@ -549,7 +577,7 @@ func _test_farewell() -> void:
 	for frame: int in range(6):
 		await _tree.physics_frame
 	_check.call(_main.dialogue_box.is_dialogue_active() and not GameState.has_flag("flag_prologue_completed"), "Loading gate checkpoint resumes farewell")
-	_dismiss_dialogue()
+	_sign_register()
 	_check.call(GameState.has_flag("flag_prologue_completed"), "Restored farewell completes exactly once")
 	_check.call(GameState.study_plan("raine").left == 4, "Restored farewell grants one point")
 	print("M4: wind dials, survey plate, hidden badge, physical bridge, guardian retry and west gate passed")

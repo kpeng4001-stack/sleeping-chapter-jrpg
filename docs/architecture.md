@@ -164,7 +164,7 @@ Main (scripts/main.gd)
 | `audio_menu_requested` | `()` | `AtlasIndex`, `BookReaderUI`, `HudOverlay`, `SaveMenu` | `Main` |
 | `footstep` | `()` | `Player` | `SfxPlayer` |
 | `battle_music_changed` | `(encounter_id: String)` | `Main` | `SfxPlayer`，空串表示结算成功 |
-| `sfx_requested` | `(sfx_key: String, volume_db: float)` | `Main`, `GameState`, `DialogueBox`, `Prelude`, `BridgeSurvey`, `BookReaderUI`, `AudioMenu`, `SaveMenu`, `BattleUI`, `BattleCast`, `BattleMotion` | `SfxPlayer` |
+| `sfx_requested` | `(sfx_key: String, volume_db: float)` | `Main`, `GameState`, `DialogueBox`, `Prelude`, `Passbook`, `BridgeSurvey`, `BookReaderUI`, `AudioMenu`, `SaveMenu`, `BattleUI`, `BattleCast`, `BattleMotion` | `SfxPlayer` |
 | `town_minute_changed` | `(minute: int)` | `GameState` | `WorldMap`, `HudOverlay` |
 | `shop_transaction_completed` | `()` | `GameState` | `Main` 自动保存 |
 | `save_menu_requested` | `(loading: bool)` | `AtlasIndex`, `HudOverlay`, `BookReaderUI` | `Main` |
@@ -240,7 +240,7 @@ Main (scripts/main.gd)
 
 - `Interactable` 将风盘调查转给 `GameState.turn_wind_dial()`。状态层校验房间和输入模式，累加次数并检查风向组合。图层经 `EventBus.state_changed` 更新箭头、风粒子、干草与宝箱。落桥时 `WorldMap` 只擦除桥面覆盖的河道碰撞瓦片，再放置桥面精灵，其他河岸仍阻挡通行。
 - 守卫只生成于遗迹。即使越过地形触发战斗请求，`GameState.current_encounter()` 也会核对落桥开关。已击败守卫的旧档进入遗迹时补开桥，驿道只接续交印。
-- `Main._resume_room_story()` 在关口按房间配置接入分场 07。入场和完成各存一次，中断后可从开场续看，完成后回访保留自由移动。第一章地图尚未接入。
+- `Main._resume_room_story()` 在关口按房间配置接入分场 07。对白框内的 Passbook 独占翻面、地址选择、共同签字和标题输入，临时笔迹只在本场有效。标题结束确认后才应用完成动作。入场和完成各存一次，中断后可从开场续看，完成后回访保留自由移动。第一章地图尚未接入。
 
 ## 4. 关键运行生命周期与物理/输入规则
 

@@ -30,7 +30,7 @@ RECORDS = {
     "skits": ("id title participants lines", ""),
 }
 CONFIGS = {
-    "journey": "prelude inscription address",
+    "journey": "prelude inscription address register",
     "audio": "levels fade_seconds duck_db victory_duck_db typing_interval clause_pause target_delay bridge_delay "
              "step_distance tracks ambience sfx zones rooms battle_default encounters story weapons skills",
     "battle_rules": "attack_factor defense_factor weakness_multiplier break_multiplier defend_multiplier variance "
@@ -92,11 +92,18 @@ class Schema:
     def lines(self, obj, path, key="lines", choice=False):
         guaranteed = False
         alternatives = defaultdict(set)
-        spec = ("text", "speaker portrait mood sfx sfx_at sfx_db bridge_survey" + (" motion paper" if path.startswith("dialogues.") else "") + ("" if choice else " condition"))
+        spec = ("text", "speaker portrait mood sfx sfx_at sfx_db bridge_survey register" + (" motion paper" if path.startswith("dialogues.") else "") + ("" if choice else " condition"))
         for line, where in self.children(obj, path, key, spec):
             for field in ("speaker", "mood", "text"):
                 if field in line and not isinstance(line[field], str):
                     self.fail(where + "." + field, "expected string")
+            if "register" in line:
+                section = line["register"]
+                if (section not in ("address", "sign", "title", "read") or "condition" in line
+                        or "bridge_survey" in line or "paper" in line
+                        or (section == "read" and not path.startswith("interactables.gate_milestone."))
+                        or (section != "read" and path != "dialogues.dlg_west_farewell")):
+                    self.fail(where + ".register", "invalid passbook section or location")
             if "paper" in line:
                 paper = line["paper"]
                 if (not isinstance(paper, list) or len(paper) != 3
@@ -140,6 +147,16 @@ class Schema:
         return tables
 
     def journey(self, config: dict) -> None:
+        book = config["register"]
+        if self.fields(book, "journey.register", "home inn town place band year report names columns retry prompts"):
+            for name, value in book.items():
+                count = {"names": 2, "columns": 2, "prompts": 10}.get(name)
+                parts = value if count else [value]
+                if (not isinstance(parts, list) or len(parts) != (count or 1)
+                        or not all(isinstance(s, str) and s.strip() and len(s) <= 32 for s in parts)):
+                    self.fail("journey.register." + name, "invalid register text")
+            if [book[k] for k in ("band", "town", "place", "names")] != ["风信旅团", "红烟堡", "井口食堂", ["莱恩", "希尔达"]]:
+                self.fail("journey.register", "unexpected signature or destination")
         beats = "boots back pencil lead wait boot sock paper place wrong look trace turn chase lamp late away promise crease post stove stars copy buns tear"
         if self.fields(config["prelude"], "journey.prelude", beats):
             for name, lines in config["prelude"].items():
@@ -162,6 +179,10 @@ class Schema:
             if not isinstance(actor, str) or tables["characters"].get(actor, {}).get("path_action_id") != key:
                 self.fail(f"path_actions.{key}.actor_id", "actor must point back to this action")
             self.lines(obj, f"path_actions.{key}", "fallback_lines")
+        farewell = tables["dialogues"].get("dlg_west_farewell", {}).get("lines", [])
+        if (not farewell or [l["register"] for l in farewell if "register" in l] != ["address", "sign", "title"]
+                or farewell[-1].get("register") != "title"):
+            self.fail("dlg_west_farewell.register", "expected address, signatures and final title")
         for name in ("dialogues", "skits"):
             for key, obj in tables[name].items():
                 self.lines(obj, f"{name}.{key}")

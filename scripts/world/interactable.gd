@@ -41,6 +41,10 @@ func _ready() -> void:
 	_refresh_indicator_texture()
 
 
+func _draw_ledger() -> void:
+	prop_sprite.draw_texture_rect(preload("res://assets/sprites/market/houses/ledger.png"), Rect2(-21, -23, 42, 31), false)
+
+
 func _draw_oilpaper() -> void:
 	prop_sprite.draw_rect(Rect2(9, -23, 17, 16), Color("f8d588"))
 	prop_sprite.draw_line(Vector2(12, -22), Vector2(12, -8), Color("a4714d"))
@@ -70,6 +74,8 @@ func setup_from_room_config(cfg: Dictionary, npc_data: Dictionary = {}) -> void:
 
 
 func _apply_visual_and_physics() -> void:
+	if interactable_id == "gate_milestone" and not prop_sprite.draw.is_connected(_draw_ledger):
+		prop_sprite.draw.connect(_draw_ledger)
 	if interactable_id == "raine_desk" and not prop_sprite.draw.is_connected(_draw_oilpaper):
 		prop_sprite.draw.connect(_draw_oilpaper)
 	prop_sprite.visible = false

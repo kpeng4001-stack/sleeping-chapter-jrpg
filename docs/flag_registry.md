@@ -43,7 +43,7 @@
 | `flag_prologue_seal_obtained` | `main_gate` | `dlg_borrow_seal` 结束，同次获得制图师护目镜 | `pickle_jar_01` 换平底锅态、获得可装备的青风之印、西境关口放行、计入交印经验并开放研习 | 正式获得「青风之印」 |
 | `flag_roland_headed_to_ruin` | `main_gate` | `dlg_road_guard` 结束 | 重试战斗、镇上罗兰位置、战后首句分支 | 防重复播放，已胜利旧档不要求补写此前置 |
 | `flag_ruin_wind_puzzle_solved` | `world_state` | `room_old_windmill_ruin` 风车风道双转盘机关 | `room_old_windmill_ruin` 石桥通行、守卫准入与战败后保持开启 | 遗迹风力石桥已降下（战败不重置） |
-| `flag_prologue_completed` | `main_gate` | `room_west_border_gate` 送别启程演出 | 关口里程碑、送别防重播、全员技艺点 +1 与自动保存 | 序章完结，启程前往赤铜峡谷 |
+| `flag_prologue_completed` | `main_gate` | `room_west_border_gate` 送别启程演出 | 过路簿签名页、补给箱筷子、送别防重播、全员技艺点 +1 与自动保存 | 序章完结，启程前往赤铜峡谷 |
 | `flag_ruin_hay_cleared` | `world_state` | 左风盘向东 | `ruin_badge_chest` 外观及可用性 | 干草吹散后不再遮住铜扣箱 |
 | `flag_ruin_dividers_found` | `side_quest` | `ruin_survey_plate` 双线交点选对菱形钉 | 石板外观与回访 | 鹰嘴分规只发一次，独立于风盘、草堆与放桥 |
 | `flag_ruin_badge_taken` | `side_quest` | 铜扣箱发放旧风车铜徽 | 铜扣箱回访 | 仅发放一次 |
