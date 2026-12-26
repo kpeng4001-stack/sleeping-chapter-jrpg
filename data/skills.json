@@ -1,0 +1,172 @@
+{
+  "skills": {
+    "skill_gale_shot": {
+      "id": "skill_gale_shot",
+      "name": "疾风二连矢",
+      "sp_cost": 6,
+      "element": "wind",
+      "weapon_type": "bow",
+      "hits": 2,
+      "power": 1.15,
+      "target": "single_enemy",
+      "description": "以短弓连续射出两支缠绕清风的箭矢，擅长快速削减敌方护盾。"
+    },
+    "skill_survey_eye": {
+      "id": "skill_survey_eye",
+      "name": "制图师鹰眼",
+      "sp_cost": 4,
+      "element": "none",
+      "weapon_type": "none",
+      "hits": 0,
+      "power": 0.0,
+      "target": "single_enemy",
+      "reveal_weakness": true,
+      "description": "看破一名敌人的未知弱点，并记录进见闻录。"
+    },
+    "skill_iron_bash": {
+      "id": "skill_iron_bash",
+      "name": "炙烤铁板猛击",
+      "sp_cost": 7,
+      "element": "fire",
+      "weapon_type": "shield",
+      "hits": 1,
+      "power": 1.5,
+      "target": "single_enemy",
+      "description": "将秘银大盾烧得微红后猛烈撞击敌人，造成火属性物理伤害。"
+    },
+    "skill_skillet_feast": {
+      "id": "skill_skillet_feast",
+      "name": "战地铁板热餐",
+      "sp_cost": 9,
+      "element": "fire",
+      "weapon_type": "none",
+      "hits": 0,
+      "power": 0.0,
+      "heal_hp": 55,
+      "target": "all_allies",
+      "description": "现场翻炒一锅热乎乎的料理，为全队恢复体力。"
+    },
+    "skill_star_frost": {
+      "id": "skill_star_frost",
+      "name": "霜镜星落",
+      "sp_cost": 10,
+      "element": "ice",
+      "weapon_type": "staff",
+      "hits": 2,
+      "power": 1.2,
+      "target": "all_enemies",
+      "description": "唤来两段冰晶星芒扫过全体敌人。"
+    },
+    "skill_arc_spark": {
+      "id": "skill_arc_spark",
+      "name": "星仪雷弧",
+      "sp_cost": 8,
+      "element": "lightning",
+      "weapon_type": "staff",
+      "hits": 2,
+      "power": 1.1,
+      "target": "single_enemy",
+      "description": "对单体敌方降下两道电弧。"
+    },
+    "skill_double_nick": {
+      "id": "skill_double_nick",
+      "name": "鉴宝双刃",
+      "sp_cost": 6,
+      "element": "dark",
+      "weapon_type": "dagger",
+      "hits": 2,
+      "power": 1.1,
+      "target": "single_enemy",
+      "description": "高速二连斩击。"
+    },
+    "skill_pocket_check": {
+      "id": "skill_pocket_check",
+      "name": "顺手估价",
+      "sp_cost": 5,
+      "element": "none",
+      "weapon_type": "dagger",
+      "hits": 1,
+      "power": 0.9,
+      "target": "single_enemy",
+      "description": "攻击同时顺手摸走敌人兜里的零钱或道具。"
+    },
+    "skill_herb_mist": {
+      "id": "skill_herb_mist",
+      "name": "翠影清露",
+      "sp_cost": 8,
+      "element": "leaf",
+      "weapon_type": "staff",
+      "hits": 0,
+      "power": 0.0,
+      "heal_hp": 70,
+      "target": "all_allies",
+      "description": "播撒温和草药雾气治愈全队。"
+    },
+    "skill_lullaby_spore": {
+      "id": "skill_lullaby_spore",
+      "name": "眠风孢子",
+      "sp_cost": 7,
+      "element": "leaf",
+      "weapon_type": "staff",
+      "hits": 1,
+      "power": 0.8,
+      "target": "all_enemies",
+      "description": "让吵闹的敌人陷入困倦。"
+    },
+    "skill_dune_cleave": {
+      "id": "skill_dune_cleave",
+      "name": "朔风沙斩",
+      "sp_cost": 9,
+      "element": "wind",
+      "weapon_type": "sword",
+      "hits": 1,
+      "power": 1.7,
+      "target": "single_enemy",
+      "description": "凌厉的沙海弯刀斩击。"
+    },
+    "skill_captain_shanty": {
+      "id": "skill_captain_shanty",
+      "name": "沙舟船长战歌",
+      "sp_cost": 8,
+      "element": "none",
+      "weapon_type": "none",
+      "hits": 0,
+      "power": 0.0,
+      "target": "all_allies",
+      "description": "鼓舞全队士气，提升攻击与速度。"
+    },
+    "heavy_sweep": {
+      "id": "heavy_sweep",
+      "name": "锈铁横扫",
+      "sp_cost": 0,
+      "element": "none",
+      "weapon_type": "axe",
+      "hits": 1,
+      "power": 1.25,
+      "target": "all_allies",
+      "description": "风车傀儡沉重的叶片横扫。"
+    },
+    "wind_gust": {
+      "id": "wind_gust",
+      "name": "失衡阵风",
+      "sp_cost": 4,
+      "element": "wind",
+      "weapon_type": "none",
+      "hits": 1,
+      "power": 1.1,
+      "target": "single_ally",
+      "description": "卷起夹杂麦秸的强风。"
+    },
+    "slime_bump": {
+      "id": "slime_bump",
+      "name": "慢悠悠弹撞",
+      "sp_cost": 0,
+      "element": "none",
+      "weapon_type": "none",
+      "hits": 1,
+      "power": 1.0,
+      "target": "single_ally",
+      "description": "麦田史莱姆鼓起肚皮轻轻撞来。"
+    }
+  }
+}

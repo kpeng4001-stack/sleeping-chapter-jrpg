@@ -1,0 +1,88 @@
+{
+  "path_actions": {
+    "inspect": {
+      "id": "inspect",
+      "name": "勘察",
+      "actor_id": "raine",
+      "description": "透视场景与物件隐藏细节，记录地理冷知识并提升区域探索度。",
+      "fallback_lines": [
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "neutral",
+          "text": "拿着放大镜仔仔细细端详了一圈……好吧，这里确实只是个普通的角落，没有暗门。"
+        }
+      ]
+    },
+    "treat": {
+      "id": "treat",
+      "name": "请客",
+      "actor_id": "hilda",
+      "description": "递出随身携带的当地美味小吃，套取隐藏情报或与小动物交朋友。",
+      "fallback_lines": [
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "sweat",
+          "text": "就算我的手艺再好，也不好意思硬把烤串塞给家具或者不饿的人呀！"
+        }
+      ]
+    },
+    "research": {
+      "id": "research",
+      "name": "考据",
+      "actor_id": "noah",
+      "description": "盘问地方野史或破译古代文献，将珍贵藏书收入《风物书架》。",
+      "fallback_lines": [
+        {
+          "speaker": "诺亚",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "此处未检测到可供考据的旧帝国铭文。"
+        }
+      ]
+    },
+    "bargain": {
+      "id": "bargain",
+      "name": "议价",
+      "actor_id": "fina",
+      "description": "低价淘走稀奇道具或摸出藏起来的吐槽便条。",
+      "fallback_lines": [
+        {
+          "speaker": "菲娜",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "这里没有能换金币的宝贝，跳过！"
+        }
+      ]
+    },
+    "soothe": {
+      "id": "soothe",
+      "name": "安抚",
+      "actor_id": "amu",
+      "description": "与动物植物对话或让狂躁对象冷静下来。",
+      "fallback_lines": [
+        {
+          "speaker": "阿木",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "它又不是活物，我可懒得浪费草药香。"
+        }
+      ]
+    },
+    "duel": {
+      "id": "duel",
+      "name": "切磋",
+      "actor_id": "kasim",
+      "description": "与武人以武会友或在酒馆讲古吸引秘密线人。",
+      "fallback_lines": [
+        {
+          "speaker": "卡西姆",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "哈哈，这儿可不适合拔刀切磋。"
+        }
+      ]
+    }
+  }
+}

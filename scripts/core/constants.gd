@@ -1,0 +1,101 @@
+class_name GameConstants
+extends RefCounted
+
+enum UIMode {
+	EXPLORE,
+	DIALOGUE,
+	PATH_ACTION,
+	JOURNAL,
+	BATTLE,
+}
+
+const SAVE_SCHEMA_VERSION := 2
+const DEFAULT_ROOM_ID := "room_raine_house"
+const DEFAULT_SPAWN_KEY := "default"
+const DEFAULT_REGION_ID := "greenfield"
+const DEFAULT_GOLD := 50
+const INTRO_DIALOGUE_ID := "dlg_prologue_wakeup"
+const INTRO_DONE_FLAG := "flag_prologue_wakeup_done"
+const TOWN_ROOM_ID := "room_wheat_town"
+const TOWN_INTRO_DIALOGUE_ID := "dlg_wheat_town_intro"
+const TOWN_INTRO_DONE_FLAG := "flag_wheat_town_intro_done"
+
+const PIXEL_SCALE := 3
+const DIALOGUE_CHARS_PER_SEC := 42.0
+const PLAYER_MOVE_SPEED := 72.0
+const PLAYER_SENSOR_DISTANCE := 12.0
+const PLAYER_SENSOR_OFFSET_Y := 2.0
+const FOLLOWER_TRAIL_SPACING := 14
+const SOLID_TARGET_PRIORITY_BIAS := -100.0
+
+const ACTION_MOVE_UP := "move_up"
+const ACTION_MOVE_DOWN := "move_down"
+const ACTION_MOVE_LEFT := "move_left"
+const ACTION_MOVE_RIGHT := "move_right"
+const ACTION_INTERACT := "interact"
+const ACTION_CANCEL := "cancel"
+const ACTION_PATH_ACTION := "path_action"
+const ACTION_OPEN_JOURNAL := "open_journal"
+const ACTION_OPEN_SKIT := "open_skit"
+
+const EFFECT_ADD_ITEM := "add_item"
+const EFFECT_ADD_GOLD := "add_gold"
+const EFFECT_UNLOCK_BOOK := "unlock_book"
+const EFFECT_UNLOCK_CODEX := "unlock_codex"
+const EFFECT_UNLOCK_SKIT := "unlock_skit"
+const EFFECT_ADD_MAP_PROGRESS := "add_map_progress"
+const EFFECT_SET_FLAG := "set_flag"
+const EFFECT_TOAST := "toast"
+
+const TOAST_INFO := "info"
+const TOAST_ITEM := "item"
+const TOAST_BOOK := "book"
+const TOAST_CODEX := "codex"
+const TOAST_GOLD := "gold"
+const TOAST_SKIT := "skit"
+
+const META_TYPE_INTERACTABLE := "interactable"
+const META_TYPE_PATH_ACTION := "path_action"
+const META_TYPE_DIALOGUE := "dialogue"
+const META_TYPE_SKIT := "skit"
+
+const MOOD_NEUTRAL := "neutral"
+const MOOD_HAPPY := "happy"
+const MOOD_SWEAT := "sweat"
+const MOOD_SURPRISE := "surprise"
+const MOOD_ANGRY := "angry"
+const MOOD_EMBARRASSED := "embarrassed"
+
+const VALID_MOODS: Array[String] = [
+	MOOD_NEUTRAL,
+	MOOD_HAPPY,
+	MOOD_SWEAT,
+	MOOD_SURPRISE,
+	MOOD_ANGRY,
+	MOOD_EMBARRASSED,
+]
+
+const VALID_EFFECT_TYPES: Array[String] = [
+	EFFECT_ADD_ITEM,
+	EFFECT_ADD_GOLD,
+	EFFECT_UNLOCK_BOOK,
+	EFFECT_UNLOCK_CODEX,
+	EFFECT_UNLOCK_SKIT,
+	EFFECT_ADD_MAP_PROGRESS,
+	EFFECT_SET_FLAG,
+	EFFECT_TOAST,
+]
+
+const COLLISION_LAYER_WORLD_SOLID := 1
+const COLLISION_LAYER_INTERACTABLE := 2
+const COLLISION_LAYER_PLAYER := 4
+const COLLISION_LAYER_PORTAL := 8
+
+const DIRECTION_UP := "up"
+const DIRECTION_DOWN := "down"
+const DIRECTION_LEFT := "left"
+const DIRECTION_RIGHT := "right"
+
+const INDICATOR_NEW_PATH := "res://assets/sprites/props/indicator_new.png"
+const INDICATOR_DONE_PATH := "res://assets/sprites/props/indicator_done.png"
+const DEFAULT_PORTRAIT_PATH := "res://assets/sprites/portraits/narrator.png"

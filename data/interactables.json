@@ -1,0 +1,616 @@
+{
+  "interactables": {
+    "raine_bed": {
+      "id": "raine_bed",
+      "room": "room_raine_house",
+      "display_name": "莱恩的单人床",
+      "sprite_path": "res://assets/sprites/props/bed.png",
+      "default": [
+        {
+          "condition": { "inspect_count_eq": 0 },
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "sweat", "text": "被子叠得像刚画废的等高线草图……算了，反正今晚还要睡。" },
+            { "speaker": "旁白", "portrait": "narrator", "mood": "neutral", "text": "床角散落着几张标着“明天一定早起去画东境山脉”的旧纸条。" }
+          ]
+        },
+        {
+          "condition": { "inspect_count_eq": 1 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "happy", "text": "你顺手拍了拍枕头，竟从床缝里滚出一小袋之前藏好的旅费铜币！" }
+          ],
+          "actions": [
+            { "type": "add_gold", "amount": 25 },
+            { "type": "set_flag", "key": "flag_found_bed_coins", "value": true }
+          ]
+        },
+        {
+          "condition": { "inspect_count_gte": 2 },
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "老巴叔还在楼下喊呢，现在回笼觉可就太不像话了。" }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "happy", "text": "床底木板拼缝还挺严实——确认完毕，没有通往地下遗迹的暗道，也没有逃跑的袜子。" }
+          ],
+          "actions": [
+            { "type": "add_map_progress", "region": "greenfield", "amount": 4 }
+          ]
+        }
+      }
+    },
+    "raine_compass": {
+      "id": "raine_compass",
+      "room": "room_raine_house",
+      "display_name": "父亲留下的旧罗盘",
+      "sprite_path": "res://assets/sprites/props/compass_table.png",
+      "default": [
+        {
+          "condition": { "inspect_count_eq": 0 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "surprise", "text": "铜制罗盘正以诡异的速度微微震颤，指针死死偏向镇口老巴叔院子的方向。" },
+            { "speaker": "莱恩", "portrait": "raine", "mood": "surprise", "text": "喂，老伙计，大清早转成风车似的，你是打算自己飞出去画地图吗？" }
+          ],
+          "actions": [
+            { "type": "unlock_codex", "id": "codex_raine_compass" }
+          ]
+        },
+        {
+          "condition": { "inspect_count_gte": 1 },
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "十年前父亲寄回它时，指针就从不老实指北……今天偏得尤其厉害，难道跟刚才天上掉下来的发光石头有关？" }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "surprise", "text": "罗盘背面刻着一行极细的星纹：『六风归位，星镜自明』。跟古籍里的索尔王朝纹章一模一样！" }
+          ],
+          "actions": [
+            { "type": "set_flag", "key": "flag_compass_inspected", "value": true },
+            { "type": "add_map_progress", "region": "greenfield", "amount": 6 }
+          ]
+        }
+      }
+    },
+    "raine_map_poster": {
+      "id": "raine_map_poster",
+      "room": "room_raine_house",
+      "display_name": "墙上的苍环大陆草图",
+      "sprite_path": "res://assets/sprites/props/map_poster.png",
+      "default": [
+        {
+          "condition": { "inspect_count_eq": 0 },
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "东南角珊瑚商都还是空白，北方霜镜高地也只潦草标着“很冷，记得穿秋裤”……" },
+            { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "哈哈，至少风车绿野画得挺细嘛！等咱们出发，我负责在每个城镇旁边帮你补注当地招牌菜！" }
+          ]
+        },
+        {
+          "condition": { "inspect_count_gte": 1 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "neutral", "text": "地图正中央的星镜海位置被红笔圈了三道，旁边写着父亲潦草的字迹：“大司南仪并非兵器。”" }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "happy", "text": "把今天清晨的风向偏差补进草图边缘，区域制图进度又推进了一点！" }
+          ],
+          "actions": [
+            { "type": "add_map_progress", "region": "greenfield", "amount": 5 }
+          ]
+        }
+      }
+    },
+    "raine_window": {
+      "id": "raine_window",
+      "room": "room_raine_house",
+      "display_name": "朝向广场的阁楼木窗",
+      "sprite_path": "res://assets/sprites/props/window_attic.png",
+      "default": [
+        {
+          "condition": { "inspect_count_eq": 0 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "neutral", "text": "推开木窗，带着麦香的晨风扑面而来。远处广场上的大风车正悠闲转动，楼下老巴叔院子门口却聚满了看热闹的乡亲。" },
+            { "speaker": "莱恩", "portrait": "raine", "mood": "sweat", "text": "看来真出大事了，咱们赶紧走南边楼梯下楼去麦穗镇广场瞧瞧吧。" }
+          ]
+        },
+        {
+          "condition": { "inspect_count_gte": 1 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "neutral", "text": "草坡边缘有两只麦田史莱姆正在慢悠悠地晒太阳。" }
+          ],
+          "actions": [
+            { "type": "unlock_codex", "id": "codex_wheat_slime" }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "风速每分钟大约九圈半——按照麦穗镇风车定律，今天非常适合出门闲逛或者晒太阳。" }
+          ],
+          "actions": [
+            { "type": "add_map_progress", "region": "greenfield", "amount": 4 }
+          ]
+        }
+      }
+    },
+    "raine_bookshelf": {
+      "id": "raine_bookshelf",
+      "room": "room_raine_house",
+      "display_name": "塞满游记的松木书架",
+      "sprite_path": "res://assets/sprites/props/bookshelf.png",
+      "default": [
+        {
+          "condition": { "inspect_count_eq": 0 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "happy", "text": "书架最显眼的位置放着老镇长巴顿编撰的《风车绿野日常防呆指南（修订第 3 版）》！" },
+            { "speaker": "莱恩", "portrait": "raine", "mood": "happy", "text": "把它收进《风物书架》吧！按 B 键随时能双页翻阅，连带搞笑脚注呢。" }
+          ],
+          "actions": [
+            { "type": "unlock_book", "id": "book_greenfield_guide" }
+          ]
+        },
+        {
+          "condition": { "inspect_count_eq": 1 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "surprise", "text": "你又从顶层翻出一卷夹满红笔批注的手抄残卷：《论古代索尔帝国的“永春之祸”与天气预报史》。" },
+            { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "这好像是上次那位路痴占星学徒诺亚落在这里的借阅抄本，先收起来细读。" }
+          ],
+          "actions": [
+            { "type": "unlock_book", "id": "book_sol_chronicle" }
+          ]
+        },
+        {
+          "condition": { "inspect_count_gte": 2 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "neutral", "text": "其余都是各地客栈价目表与制图墨水配方，暂时没有新的藏书了。" }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "happy", "text": "书架夹层还卡着一份我整理的《苍环冒险者破防与蓄力备忘录》！" }
+          ],
+          "actions": [
+            { "type": "unlock_book", "id": "book_battle_memo" },
+            { "type": "add_map_progress", "region": "greenfield", "amount": 5 }
+          ]
+        }
+      }
+    },
+    "raine_wardrobe": {
+      "id": "raine_wardrobe",
+      "room": "room_raine_house",
+      "display_name": "旅行斗篷衣柜",
+      "sprite_path": "res://assets/sprites/props/wardrobe.png",
+      "default": [
+        {
+          "condition": { "inspect_count_eq": 0 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "neutral", "text": "里面挂着三件一模一样的深绿旅行披风，下摆沾着不同年份的麦田草籽。" },
+            { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "嗯，像素风主角的穿搭铁律——绝不轻易换配色，省得大家走散了认不出来！" }
+          ]
+        },
+        {
+          "condition": { "inspect_count_gte": 1 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "neutral", "text": "衣柜底层飘出一股淡淡的晒干薰衣草香，确实没有隐藏宝箱。" }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "raine_desk": {
+      "id": "raine_desk",
+      "room": "room_raine_house",
+      "display_name": "沾满墨水的制图桌",
+      "sprite_path": "res://assets/sprites/props/drafting_desk.png",
+      "default": [
+        {
+          "condition": { "inspect_count_eq": 0 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "neutral", "text": "桌上摊着半本《苍环手绘图》，墨水瓶旁边还放着希尔达刚烤好的两串赤铜烤肉串。" },
+            { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "出门前记得带上我的烤串和烤小鱼！对镇上乡亲或小猫按 Tab 用【请客】，保准有意外收获！" }
+          ]
+        },
+        {
+          "condition": { "inspect_count_gte": 1 },
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "sweat", "text": "左手指尖的墨水又蹭到烤肉串竹签上了……希望不会影响风味。" }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "happy", "text": "顺手校对了麦穗镇与风车岭的等高线比例尺，强迫症舒坦多了！" }
+          ],
+          "actions": [
+            { "type": "add_map_progress", "region": "greenfield", "amount": 5 }
+          ]
+        }
+      }
+    },
+    "pickle_jar_01": {
+      "id": "pickle_jar_01",
+      "room": "room_wheat_town",
+      "display_name": "老巴叔的腌菜缸",
+      "sprite_path": "res://assets/sprites/props/pickle_jar.png",
+      "default": [
+        {
+          "condition": { "inspect_count_eq": 0 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "surprise", "text": "一口饱经风霜的粗陶大缸，表面贴着红纸：“非经本人允许，严禁偷吃，包括猫。”缸盖上赫然压着一枚散发柔和青光的古代圆盘！" },
+            { "speaker": "莱恩", "portrait": "raine", "mood": "sweat", "text": "……老巴叔居然真的把刚才砸穿房顶的天降圣物拿来压酸萝卜了？！" },
+            { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "等等，你闻这股清冽微风香气！老伯，这缸酸萝卜配我的赤铜五花肉简直绝配啊！" }
+          ],
+          "actions": [
+            { "type": "set_flag", "key": "flag_seen_pickle_seal", "value": true },
+            { "type": "unlock_skit", "id": "skit_shield_egg" }
+          ]
+        },
+        {
+          "condition": { "inspect_count_eq": 1 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "neutral", "text": "你忍不住又凑近闻了闻。酸爽中带着一丝来自五百年前古代帝国的庄严微风——奇妙，但居然很下饭。" }
+          ]
+        },
+        {
+          "condition": { "inspect_count_gte": 2 },
+          "lines": [
+            { "speaker": "老巴叔", "portrait": "uncle_ba", "mood": "happy", "text": "哈哈，莱恩小子，再闻下去我这缸萝卜都要被你把清风味吸淡喽！" }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "surprise", "text": "缸底刻着『麦穗窑·第 42 年制』。缸身右侧有一道极细裂纹，竟在十米高空坠物冲击下奇迹生还——而顶上那块圆盘，和父亲罗盘背面的星纹如出一辙！" }
+          ],
+          "actions": [
+            { "type": "unlock_codex", "id": "codex_pickle_jar" },
+            { "type": "add_map_progress", "region": "greenfield", "amount": 10 }
+          ]
+        },
+        "treat": {
+          "actor": "hilda",
+          "cost_item": "roast_skewer",
+          "lines": [
+            { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "盐水比例 1:8，加了两片月桂叶和三颗干辣椒！老伯，用我刚烤好的赤铜烤肉串换你半罐酸萝卜干怎么样？" },
+            { "speaker": "老巴叔", "portrait": "uncle_ba", "mood": "happy", "text": "哎哟好香！这丫头懂行！拿去拿去，吃完了再来舀！" }
+          ],
+          "actions": [
+            { "type": "add_item", "id": "wind_pickle", "qty": 1 },
+            { "type": "set_flag", "key": "flag_traded_wind_pickle", "value": true }
+          ]
+        }
+      }
+    },
+    "cat_dough": {
+      "id": "cat_dough",
+      "room": "room_wheat_town",
+      "display_name": "橘猫“面团”",
+      "sprite_path": "res://assets/sprites/props/cat_dough.png",
+      "default": [
+        {
+          "condition": { "inspect_count_eq": 0 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "happy", "text": "一只圆润得像刚发酵好面团的橘猫正仰面晒太阳。你摸了摸它的肚皮，它连眼都没睁，只发出一阵旧风箱般的呼噜声。" }
+          ]
+        },
+        {
+          "condition": { "inspect_count_gte": 1 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "sweat", "text": "你又摸了一把。它终于睁开一只眼看了你半秒，眼神写满：“今天免费抚摸额度已用完，请按 Tab 投喂烤小鱼。”" }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "据《防呆指南》记载，它在麦穗镇的实际话语权比老镇长还高出三成。" }
+          ],
+          "actions": [
+            { "type": "add_map_progress", "region": "greenfield", "amount": 5 }
+          ]
+        },
+        "treat": {
+          "actor": "hilda",
+          "cost_item": "baked_small_fish",
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "happy", "text": "面团以完全不符合它体型的闪电速度翻身坐起，三口吃光烤小鱼，随后郑重其事地用肉垫往你兜里拍了一枚旧铜币！" },
+            { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "哈哈，不愧是风车下的收税官，礼尚往来很讲究嘛！" }
+          ],
+          "actions": [
+            { "type": "add_item", "id": "old_copper_coin", "qty": 1 },
+            { "type": "unlock_codex", "id": "codex_cat_dough" },
+            { "type": "set_flag", "key": "flag_fed_cat_dough", "value": true }
+          ]
+        }
+      }
+    },
+    "notice_board_01": {
+      "id": "notice_board_01",
+      "room": "room_wheat_town",
+      "display_name": "风铃驿站告示牌",
+      "sprite_path": "res://assets/sprites/props/notice_board.png",
+      "default": [
+        {
+          "condition": { "inspect_count_eq": 0 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "neutral", "text": "上面密密麻麻钉着纸条：\n1.《寻猪启事》：左耳缺一角，特别喜欢听人念抒情诗。\n2.《紧急通告》：请勿把风车叶片当旋转木马坐，尤其是白风骑士团的两位蓝甲副官。" },
+            { "speaker": "旁白", "portrait": "narrator", "mood": "surprise", "text": "3.《借书提醒》：诺亚先生（如途经本地），您在驿站借走的《绿野野菇图鉴》已逾期四个月。" }
+          ],
+          "actions": [
+            { "type": "unlock_skit", "id": "skit_noah_lost" }
+          ]
+        },
+        {
+          "condition": { "inspect_count_gte": 1 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "neutral", "text": "告示牌最角落还贴着十七封白风骑士团寄给木刻社的抗议信，都被邮差老乔当笑话钉在这里了。" }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "happy", "text": "背面还夹着一份最新的风车绿野驿道维护图！驿道遗迹最近似乎有古代傀儡苏醒的目击报告。" }
+          ],
+          "actions": [
+            { "type": "unlock_codex", "id": "codex_windmill_golem" },
+            { "type": "add_map_progress", "region": "greenfield", "amount": 8 }
+          ]
+        }
+      }
+    },
+    "npc_uncle_ba": {
+      "id": "npc_uncle_ba",
+      "room": "room_wheat_town",
+      "display_name": "老巴叔",
+      "sprite_path": "",
+      "default": [
+        {
+          "condition": { "inspect_count_eq": 0 },
+          "lines": [
+            { "speaker": "老巴叔", "portrait": "uncle_ba", "mood": "happy", "text": "莱恩小子你可算下来了！昨晚那道青色流星砸穿我柴房顶，我一摸不烫手，分量刚好十二斤半，就拿来压酸萝卜啦！" }
+          ],
+          "choices": [
+            {
+              "label": "这真是五百年前的古代圣物啊老伯！",
+              "lines": [
+                { "speaker": "老巴叔", "portrait": "uncle_ba", "mood": "happy", "text": "圣物也得干活嘛！你看今天这缸萝卜，透着一股清风爽口劲儿！" }
+              ],
+              "actions": [
+                { "type": "set_flag", "key": "flag_talked_uncle_ba", "value": true }
+              ]
+            },
+            {
+              "label": "刚才骑士团长是不是来过这里？",
+              "lines": [
+                { "speaker": "老巴叔", "portrait": "uncle_ba", "mood": "sweat", "text": "可不嘛！那位金发小伙子甩着披风刚喊完口号，一脚踩到地上腌萝卜，飞进南边草垛里去了，现在还在那儿整理发型呢！" }
+              ],
+              "actions": [
+                { "type": "set_flag", "key": "flag_talked_uncle_ba", "value": true }
+              ]
+            }
+          ]
+        },
+        {
+          "condition": { "inspect_count_gte": 1 },
+          "lines": [
+            { "speaker": "老巴叔", "portrait": "uncle_ba", "mood": "neutral", "text": "要是你们真要去大陆各地查这圆盘的来头，记得多带点希尔达丫头的烤肉干，别在路上饿着！" }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "happy", "text": "老巴叔围裙兜里还别着半根没啃完的脆黄瓜，麦穗镇的烟火气真是永远不会变。" }
+          ],
+          "actions": []
+        },
+        "treat": {
+          "actor": "hilda",
+          "cost_item": "roast_skewer",
+          "lines": [
+            { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "老伯，趁热尝一串刚出炉的赤铜烤串！" },
+            { "speaker": "老巴叔", "portrait": "uncle_ba", "mood": "happy", "text": "香得嘞！来，这 30 枚铜币拿去买路上的干粮，别跟老伯客气！" }
+          ],
+          "actions": [
+            { "type": "add_gold", "amount": 30 }
+          ]
+        }
+      }
+    },
+    "npc_roland": {
+      "id": "npc_roland",
+      "room": "room_wheat_town",
+      "display_name": "骑士团长·罗兰",
+      "sprite_path": "",
+      "default": [
+        {
+          "condition": { "inspect_count_eq": 0 },
+          "lines": [
+            { "speaker": "骑士团长·罗兰", "portrait": "roland", "mood": "embarrassed", "text": "咳咳！刚才我只是以骑士俯冲姿态检验麦穗镇干草堆的缓冲系数，绝不是踩到腌萝卜滑倒！" },
+            { "speaker": "莱恩", "portrait": "raine", "mood": "sweat", "text": "可是团长大人，你头顶还插着三根麦穗呢……" }
+          ],
+          "actions": [
+            { "type": "unlock_codex", "id": "codex_roland_cape" }
+          ]
+        },
+        {
+          "condition": { "inspect_count_gte": 1 },
+          "lines": [
+            { "speaker": "骑士团长·罗兰", "portrait": "roland", "mood": "angry", "text": "听好了制图师！白风骑士团迟早会堂堂正正回收『青风之印』——前提是我先把卡在灌木丛里的披风扣找回来！" }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "仔细看他的盔甲擦得锃亮，袖口还细心缝过补丁——虽然运气极差，但人其实挺认真的。" }
+          ],
+          "actions": [
+            { "type": "add_map_progress", "region": "greenfield", "amount": 6 }
+          ]
+        },
+        "treat": {
+          "actor": "hilda",
+          "cost_item": "roast_skewer",
+          "lines": [
+            { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "摔进草垛肯定消耗体力了吧？来一串烤肉压压惊！" },
+            { "speaker": "骑士团长·罗兰", "portrait": "roland", "mood": "embarrassed", "text": "呜……太香了！骑士绝不白吃群众的食物，请收下这枚我刚顺路捡到的古代齿轮！" }
+          ],
+          "actions": [
+            { "type": "add_item", "id": "old_gear", "qty": 1 }
+          ]
+        }
+      }
+    },
+    "town_windmill": {
+      "id": "town_windmill",
+      "room": "room_wheat_town",
+      "display_name": "麦穗镇旧风车",
+      "sprite_path": "res://assets/sprites/props/windmill.png",
+      "default": [
+        {
+          "condition": { "inspect_count_eq": 0 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "neutral", "text": "木质风车叶片发出规律的吱呀声。在风车绿野，大家习惯数风车每分钟转几圈来决定今天该干活还是午睡。" }
+          ]
+        },
+        {
+          "condition": { "inspect_count_gte": 1 },
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "如果风速超过每分钟十二圈，就千万别在下面吃炒面——这是《防呆指南》第一条。" }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "surprise", "text": "风车塔基居然用旧帝国时期的白石砌成，难怪刮五百年风都没歪！" }
+          ],
+          "actions": [
+            { "type": "add_map_progress", "region": "greenfield", "amount": 8 }
+          ]
+        }
+      }
+    },
+    "town_haystack": {
+      "id": "town_haystack",
+      "room": "room_wheat_town",
+      "display_name": "压出人形坑的干草堆",
+      "sprite_path": "res://assets/sprites/props/haystack.png",
+      "default": [
+        {
+          "condition": { "inspect_count_eq": 0 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "happy", "text": "金黄色的干草堆上留着一个棱角分明的骑士轮廓大坑，草缝里似乎有什么白色布料在反光。" }
+          ]
+        },
+        {
+          "condition": { "inspect_count_eq": 1 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "happy", "text": "你在干草深处摸出了一块绣着金线的“白风骑士团丝绸手帕”！" }
+          ],
+          "actions": [
+            { "type": "add_item", "id": "roland_kerchief", "qty": 1 }
+          ]
+        },
+        {
+          "condition": { "inspect_count_gte": 2 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "neutral", "text": "晒得暖烘烘的干草堆，散发着安心的麦秸香味。" }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "sweat", "text": "按落地角度推算，罗兰团长至少在空中划出了一道相当标准的 45 度抛物线。" }
+          ],
+          "actions": [
+            { "type": "add_map_progress", "region": "greenfield", "amount": 5 }
+          ]
+        }
+      }
+    },
+    "town_well": {
+      "id": "town_well",
+      "room": "room_wheat_town",
+      "display_name": "广场古石井",
+      "sprite_path": "res://assets/sprites/props/well.png",
+      "default": [
+        {
+          "condition": { "inspect_count_eq": 0 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "neutral", "text": "清澈冰凉的井水倒映着蓝天与转动的风车。按照 JRPG 传统，你往井里仔细瞅了一眼。" },
+            { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "嗯，下面没有通往海底神殿的阶梯，只有几枚乡亲许愿扔下去的铜板。" }
+          ]
+        },
+        {
+          "condition": { "inspect_count_gte": 1 },
+          "lines": [
+            { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "这口井的水甘甜得很，用来煮麦穗炖肉汤简直一绝！" }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "town_mailbox": {
+      "id": "town_mailbox",
+      "room": "room_wheat_town",
+      "display_name": "老邮差乔的蓝色信箱",
+      "sprite_path": "res://assets/sprites/props/mailbox.png",
+      "default": [
+        {
+          "condition": { "inspect_count_eq": 0 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "neutral", "text": "信箱上贴着老邮差乔留下的纸条：“各位乡亲，我又去环游苍环大陆送信啦，回程顺带给麦穗镇带珊瑚港的盐焗杏仁！”" },
+            { "speaker": "莱恩", "portrait": "raine", "mood": "happy", "text": "当年父亲那半本《苍环手绘图》就是乔大叔千里迢迢送回来的……这次环大陆旅行，说不定能在路上再遇见他。" }
+          ]
+        },
+        {
+          "condition": { "inspect_count_gte": 1 },
+          "lines": [
+            { "speaker": "旁白", "portrait": "narrator", "mood": "neutral", "text": "信箱小红旗立着，静静等待着来自大陆远方的新来信。" }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            { "speaker": "莱恩", "portrait": "raine", "mood": "happy", "text": "信箱底座涂着防潮鲸油，邮差老乔的足迹怕是比大陆上任何学者都广。" }
+          ],
+          "actions": [
+            { "type": "add_map_progress", "region": "greenfield", "amount": 5 }
+          ]
+        }
+      }
+    }
+  }
+}

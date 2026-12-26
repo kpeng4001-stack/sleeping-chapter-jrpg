@@ -1,0 +1,27 @@
+{
+  "skits": {
+    "skit_shield_egg": {
+      "id": "skit_shield_egg",
+      "title": "关于大盾到底该用来挡刀还是煎蛋",
+      "participants": ["raine", "hilda"],
+      "lines": [
+        { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "希尔达，我一直有个很严肃的战术问题想请教你。" },
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "（正往秘银大盾背面刷油，滋滋作响）说吧，是不是觉得我今天那招盾击帅呆了？" },
+        { "speaker": "莱恩", "portrait": "raine", "mood": "sweat", "text": "帅是挺帅的……但你刚才用盾挡完史莱姆的酸液，现在又拿同一面盾煎荷包蛋，吃完真的不会长触角吗？" },
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "放心！我用的是背面！正面挡怪、背面煎蛋，中间隔着三厘米厚高纯度秘银呢——而且酸液擦一擦刚好除锈，这叫“战地厨具保养学”。" },
+        { "speaker": "莱恩", "portrait": "raine", "mood": "embarrassed", "text": "（看着金黄流心的荷包蛋默默咽了口水）……那请给我来两份，谢谢。" }
+      ]
+    },
+    "skit_noah_lost": {
+      "id": "skit_noah_lost",
+      "title": "关于那位借书逾期四个月的占星学徒",
+      "participants": ["raine", "hilda"],
+      "lines": [
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "surprise", "text": "告示牌上那位“诺亚先生”，就是你书架上留下批注的霜镜高地学徒吗？" },
+        { "speaker": "莱恩", "portrait": "raine", "mood": "sweat", "text": "对，上次他在风铃驿站借完书，明明沿着没有岔路的直道往北走，结果两小时后从镇南边面粉磨坊里钻了出来。" },
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "哈哈哈！他到底是怎么做到的？" },
+        { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "他极其认真地解释说是“光照角度诱发前庭觉偏移”，但我怀疑他只是闻到了磨坊旁边的烤羊排香味。" }
+      ]
+    }
+  }
+}

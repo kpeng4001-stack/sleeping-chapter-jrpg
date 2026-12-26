@@ -1,0 +1,43 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/world_map.gd" id="1_world"]
+[ext_resource type="TileSet" path="res://assets/tilesets/greenfield_tileset.tres" id="2_tileset"]
+[ext_resource type="PackedScene" path="res://scenes/entities/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/entities/follower.tscn" id="4_follower"]
+
+[node name="WorldMap" type="Node2D"]
+script = ExtResource("1_world")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+z_index = -20
+offset_right = 360.0
+offset_bottom = 320.0
+color = Color(0.0823529, 0.0941176, 0.145098, 1)
+
+[node name="MapRoot" type="Node2D" parent="."]
+
+[node name="GroundLayer" type="TileMapLayer" parent="MapRoot"]
+z_index = -5
+texture_filter = 1
+tile_set = ExtResource("2_tileset")
+collision_enabled = false
+
+[node name="WallLayer" type="TileMapLayer" parent="MapRoot"]
+z_index = -4
+texture_filter = 1
+tile_set = ExtResource("2_tileset")
+
+[node name="Portals" type="Node2D" parent="MapRoot"]
+
+[node name="Entities" type="Node2D" parent="MapRoot"]
+y_sort_enabled = true
+
+[node name="Follower" parent="MapRoot/Entities" instance=ExtResource("4_follower")]
+
+[node name="Player" parent="MapRoot/Entities" instance=ExtResource("3_player")]
+
+[node name="OverheadLayer" type="TileMapLayer" parent="MapRoot"]
+z_index = 15
+texture_filter = 1
+tile_set = ExtResource("2_tileset")
+collision_enabled = false

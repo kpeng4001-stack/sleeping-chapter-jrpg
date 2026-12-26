@@ -1,0 +1,52 @@
+{
+  "entries": {
+    "codex_raine_compass": {
+      "id": "codex_raine_compass",
+      "category": "器物",
+      "title": "父亲的星纹旧罗盘",
+      "subtitle": "从不老实指北的神秘航具",
+      "description": "莱恩父亲十年前出海绘制星镜海前寄回的旧铜罗盘，背面刻有索尔王朝星纹，遇到风信印会产生强烈共振。",
+      "roast_note": "“虽然拿来找正北完全没用，但用来找天降麻烦准确率高达百分之百。”"
+    },
+    "codex_pickle_jar": {
+      "id": "codex_pickle_jar",
+      "category": "奇闻",
+      "title": "麦穗窑腌菜缸与青风之印",
+      "subtitle": "承受十米高空坠物冲击的民间工艺奇迹",
+      "description": "老巴叔家祖传的粗陶腌菜缸，现正承担着“镇压五百年前古代气象圣物”的崇高职责，附带提升酸萝卜风味的效果。",
+      "roast_note": "“五百年后的帝国皇帝如果知道圣物被用来压萝卜，大概会气得从星盘上跳下来。”"
+    },
+    "codex_cat_dough": {
+      "id": "codex_cat_dough",
+      "category": "生物",
+      "title": "风车下的收税官·面团",
+      "subtitle": "麦穗镇实际话语权排名第一的橘猫",
+      "description": "常驻风车绿野草坪的圆润橘猫。免费抚摸额度仅限一次，投喂烤小鱼则有概率收获它私藏的古旧铜币。",
+      "roast_note": "“据说风车根本不是风吹动的，是它半夜用眼神盯着才不敢偷懒。”"
+    },
+    "codex_roland_cape": {
+      "id": "codex_roland_cape",
+      "category": "人物",
+      "title": "白风骑士团的悲惨披风",
+      "subtitle": "永远在关键时刻勾住灌木丛的纯白礼服",
+      "description": "白风骑士团长罗兰引以为傲的出场标配，曾创下单周内被灌木勾住三次、被山羊啃掉一角的辉煌战绩。",
+      "roast_note": "“骑士团经费里大概有四成都花在了披风干洗和缝补上。”"
+    },
+    "codex_wheat_slime": {
+      "id": "codex_wheat_slime",
+      "category": "怪物",
+      "title": "麦田史莱姆",
+      "subtitle": "Lv.1 · 护盾 2 · 弱点：火 / 风",
+      "description": "栖息在风车绿野田埂的凝胶生物，喜欢在清晨排成一列晒太阳，体内偶尔能找到掉落的麦粒。",
+      "roast_note": "“希尔达评价它：弹性极佳，可惜吃起来像没放糖的青草冻。”"
+    },
+    "codex_windmill_golem": {
+      "id": "codex_windmill_golem",
+      "category": "怪物",
+      "title": "锈蚀风车傀儡",
+      "subtitle": "序章 Boss · 护盾 4 · 弱点：弓 / 火 / 斧",
+      "description": "被青风之印共振吵醒的旧驿站古代机关守卫，全身覆盖着发出吱呀响声的旧铜齿轮。",
+      "roast_note": "“其实它并没有毁灭世界的野心，只是想找人给它五百年没保养的关节上点机油。”"
+    }
+  }
+}

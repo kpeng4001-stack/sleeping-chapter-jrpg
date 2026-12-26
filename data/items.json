@@ -1,0 +1,64 @@
+{
+  "items": {
+    "roast_skewer": {
+      "id": "roast_skewer",
+      "name": "赤铜烤肉串",
+      "category": "料理",
+      "description": "希尔达用大盾背面煎烤的招牌肉串，恢复 45 点 HP，也可用于【请客】地图指令。",
+      "roast": "香气能穿透三条街，对饿肚子骑士和老乡亲均有奇效。",
+      "price": 18,
+      "initial_qty": 3,
+      "battle_effect": { "type": "heal_hp", "value": 45 }
+    },
+    "baked_small_fish": {
+      "id": "baked_small_fish",
+      "name": "香烤小鱼",
+      "category": "料理",
+      "description": "酥脆焦香的河鲜小鱼，恢复 25 点 SP，更是橘猫“面团”的指定通行证。",
+      "roast": "在麦穗镇广场拿出来超过三秒，就会被两只琥珀色猫眼锁定。",
+      "price": 15,
+      "initial_qty": 2,
+      "battle_effect": { "type": "heal_sp", "value": 25 }
+    },
+    "wind_pickle": {
+      "id": "wind_pickle",
+      "name": "清风酸萝卜干",
+      "category": "料理",
+      "description": "经青风之印镇压腌制的传奇小菜，恢复 60 点 HP 并提升速度 2 回合。",
+      "roast": "咬下去的瞬间，耳边仿佛响起了五百年前索尔帝国的庄严钟声。",
+      "price": 35,
+      "initial_qty": 0,
+      "battle_effect": { "type": "heal_hp", "value": 60 }
+    },
+    "old_copper_coin": {
+      "id": "old_copper_coin",
+      "name": "生锈的古铜币",
+      "category": "关键物品",
+      "description": "橘猫“面团”珍藏的旧帝国时期流通硬币，隐约刻着风车与星盘图案。",
+      "roast": "比现代金币值钱，但前提是别在面团面前拿它去换小鱼干。",
+      "price": 50,
+      "initial_qty": 0,
+      "battle_effect": null
+    },
+    "roland_kerchief": {
+      "id": "roland_kerchief",
+      "name": "白风骑士丝绸手帕",
+      "category": "关键物品",
+      "description": "罗兰团长栽进干草堆时遗落的金线手帕，闻起来有一股精致的桂花香水味。",
+      "roast": "归还给他的话，他大概会红着脸否认这是自己的。",
+      "price": 0,
+      "initial_qty": 0,
+      "battle_effect": null
+    },
+    "old_gear": {
+      "id": "old_gear",
+      "name": "古代星仪齿轮",
+      "category": "素材",
+      "description": "旧帝国机械守卫掉落的精密铜齿轮，赤铜峡谷的工匠们非常喜欢。",
+      "roast": "五百年了齿牙依然严丝合缝，比阁楼那只老闹钟靠谱多了。",
+      "price": 40,
+      "initial_qty": 0,
+      "battle_effect": null
+    }
+  }
+}

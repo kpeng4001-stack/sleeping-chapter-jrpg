@@ -1,0 +1,335 @@
+{
+  "rooms": {
+    "room_raine_house": {
+      "id": "room_raine_house",
+      "name": "麦穗镇 · 莱恩的阁楼小屋",
+      "region": "greenfield",
+      "subtitle": "风车绿野 · 堆满地图与罗盘的清晨阁楼",
+      "tileset": "res://assets/tilesets/greenfield_tileset.tres",
+      "tile_size": 16,
+      "width_tiles": 18,
+      "height_tiles": 13,
+      "origin": [36, 48],
+      "player_spawn": [128, 124],
+      "spawn_points": {
+        "default": [128, 124],
+        "from_town": [144, 168]
+      },
+      "legend": {
+        ".": null,
+        "w": [0, 0],
+        "a": [1, 0],
+        "s": [5, 2],
+        "c": [6, 0],
+        "d": [7, 0],
+        "m": [4, 2],
+        "T": [0, 1],
+        "B": [1, 1],
+        "X": [2, 1]
+      },
+      "ground_grid": [
+        "XXXXXXXXXXXXXXXXXX",
+        "XTTTTTTTTTTTTTTTTX",
+        "XBBBBBBBBBBBBBBBBX",
+        "XddddddddddddddddX",
+        "XwawwwssswwwwwawwX",
+        "XawwwwssswwwwwwawX",
+        "XwawwccccccwwwawwX",
+        "XawawccccccwwwwawX",
+        "XwawwccccccwwwawwX",
+        "XawawawwwwwwwwwawX",
+        "XwawawawwmmwwwawwX",
+        "XawawawawmmwwwwawX",
+        "XXXXXXXXXXXXXXXXXX"
+      ],
+      "wall_grid": [
+        "XXXXXXXXXXXXXXXXXX",
+        "XTTTTTTTTTTTTTTTTX",
+        "XBBBBBBBBBBBBBBBBX",
+        "X................X",
+        "X................X",
+        "X................X",
+        "X................X",
+        "X................X",
+        "X................X",
+        "X................X",
+        "X................X",
+        "X................X",
+        "XXXXXXXXXXXXXXXXXX"
+      ],
+      "overhead_grid": [],
+      "interactables": [
+        {
+          "id": "raine_bed",
+          "pos": [38, 62],
+          "solid": true,
+          "collider_size": [22, 24],
+          "collider_offset": [0, 3],
+          "trigger_size": [30, 36],
+          "trigger_offset": [0, 2],
+          "indicator_offset": [0, -22]
+        },
+        {
+          "id": "raine_compass",
+          "pos": [68, 56],
+          "solid": true,
+          "collider_size": [14, 12],
+          "collider_offset": [0, 2],
+          "trigger_size": [22, 20],
+          "trigger_offset": [0, 3],
+          "indicator_offset": [0, -14]
+        },
+        {
+          "id": "raine_map_poster",
+          "pos": [104, 30],
+          "solid": false,
+          "trigger_size": [24, 26],
+          "trigger_offset": [0, 18],
+          "indicator_offset": [0, -14],
+          "z_index": -1
+        },
+        {
+          "id": "raine_window",
+          "pos": [144, 30],
+          "solid": false,
+          "trigger_size": [34, 26],
+          "trigger_offset": [0, 18],
+          "indicator_offset": [0, -15],
+          "z_index": -1
+        },
+        {
+          "id": "raine_bookshelf",
+          "pos": [202, 48],
+          "solid": true,
+          "collider_size": [26, 16],
+          "collider_offset": [0, 6],
+          "trigger_size": [32, 24],
+          "trigger_offset": [0, 8],
+          "indicator_offset": [0, -19]
+        },
+        {
+          "id": "raine_wardrobe",
+          "pos": [248, 50],
+          "solid": true,
+          "collider_size": [22, 18],
+          "collider_offset": [0, 6],
+          "trigger_size": [28, 26],
+          "trigger_offset": [0, 7],
+          "indicator_offset": [0, -20]
+        },
+        {
+          "id": "raine_desk",
+          "pos": [242, 126],
+          "solid": true,
+          "collider_size": [28, 14],
+          "collider_offset": [0, 2],
+          "trigger_size": [36, 26],
+          "trigger_offset": [-2, 2],
+          "indicator_offset": [0, -16]
+        }
+      ],
+      "npcs": [],
+      "portals": [
+        {
+          "id": "portal_to_wheat_town",
+          "pos": [144, 184],
+          "size": [28, 16],
+          "sprite_path": "res://assets/sprites/props/stairs_down.png",
+          "target_room": "room_wheat_town",
+          "target_spawn": "from_house",
+          "label": "下楼前往麦穗镇广场"
+        }
+      ]
+    },
+    "room_wheat_town": {
+      "id": "room_wheat_town",
+      "name": "风车绿野 · 麦穗镇广场",
+      "region": "greenfield",
+      "subtitle": "老巴叔院子与风铃驿站前 · 青风之印坠落现场",
+      "tileset": "res://assets/tilesets/greenfield_tileset.tres",
+      "tile_size": 16,
+      "width_tiles": 22,
+      "height_tiles": 16,
+      "origin": [4, 32],
+      "player_spawn": [72, 92],
+      "spawn_points": {
+        "default": [72, 92],
+        "from_house": [72, 84]
+      },
+      "legend": {
+        ".": null,
+        "g": [2, 0],
+        "f": [3, 0],
+        "p": [4, 0],
+        "o": [5, 0],
+        "q": [3, 2],
+        "R": [0, 2],
+        "r": [1, 2],
+        "E": [2, 2],
+        "P": [4, 1],
+        "F": [5, 1],
+        "H": [6, 1],
+        "W": [7, 1],
+        "S": [3, 1]
+      },
+      "ground_grid": [
+        "HHHHHHHHHHHHHHHHHHHHHH",
+        "HggggggggggggggggggggH",
+        "HggggggggggggggggggggH",
+        "HggfgggggggggggggfgggH",
+        "HggggppppppppppppggggH",
+        "HggggpoooooooooopggggH",
+        "HggfppooooooooooppgggH",
+        "HgggppooooooooooppfggH",
+        "HqqgppooooooooooppgggH",
+        "HqqgppooooooooooppgfgH",
+        "HqqgppppppppppppppgggH",
+        "HggggggggppggggggfgggH",
+        "HggfgggggppggggggggggH",
+        "HggggggggppggggggggggH",
+        "HggggfgggppggggfgggggH",
+        "HHHHHHHHHHHHHHHHHHHHHH"
+      ],
+      "wall_grid": [
+        "HHHHHHHHHHHHHHHHHHHHHH",
+        "H.RRRRRR.....SSSSSS..H",
+        "H.rrrrrr.....S....S..H",
+        "H.PP.PPP.....F....F..H",
+        "H....................H",
+        "H....................H",
+        "H....................H",
+        "H....................H",
+        "H....................H",
+        "H....................H",
+        "H....................H",
+        "H..FFFFF.....FFFFF...H",
+        "H....................H",
+        "H....................H",
+        "H....................H",
+        "HHHHHHHHHHHHHHHHHHHHHH"
+      ],
+      "overhead_grid": [
+        "......................",
+        "..RRRRRR..............",
+        "..EEEEEE..............",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................"
+      ],
+      "interactables": [
+        {
+          "id": "pickle_jar_01",
+          "pos": [248, 66],
+          "solid": true,
+          "collider_size": [18, 16],
+          "collider_offset": [0, 3],
+          "trigger_size": [28, 26],
+          "trigger_offset": [0, 2],
+          "indicator_offset": [0, -18]
+        },
+        {
+          "id": "cat_dough",
+          "pos": [64, 152],
+          "solid": true,
+          "collider_size": [16, 12],
+          "collider_offset": [0, 2],
+          "trigger_size": [26, 22],
+          "trigger_offset": [0, 1],
+          "indicator_offset": [0, -14],
+          "gentle_breathe": true
+        },
+        {
+          "id": "notice_board_01",
+          "pos": [168, 56],
+          "solid": true,
+          "collider_size": [24, 14],
+          "collider_offset": [0, 4],
+          "trigger_size": [32, 24],
+          "trigger_offset": [0, 6],
+          "indicator_offset": [0, -18]
+        },
+        {
+          "id": "town_windmill",
+          "pos": [310, 114],
+          "solid": true,
+          "collider_size": [26, 26],
+          "collider_offset": [0, 8],
+          "trigger_size": [38, 36],
+          "trigger_offset": [-4, 8],
+          "indicator_offset": [0, -28]
+        },
+        {
+          "id": "town_haystack",
+          "pos": [288, 174],
+          "solid": true,
+          "collider_size": [20, 14],
+          "collider_offset": [0, 2],
+          "trigger_size": [28, 22],
+          "trigger_offset": [0, 2],
+          "indicator_offset": [0, -15]
+        },
+        {
+          "id": "town_well",
+          "pos": [154, 134],
+          "solid": true,
+          "collider_size": [20, 16],
+          "collider_offset": [0, 4],
+          "trigger_size": [28, 24],
+          "trigger_offset": [0, 3],
+          "indicator_offset": [0, -18]
+        },
+        {
+          "id": "town_mailbox",
+          "pos": [112, 66],
+          "solid": true,
+          "collider_size": [12, 12],
+          "collider_offset": [0, 3],
+          "trigger_size": [20, 22],
+          "trigger_offset": [0, 3],
+          "indicator_offset": [0, -16]
+        }
+      ],
+      "npcs": [
+        {
+          "npc_id": "npc_uncle_ba",
+          "pos": [224, 82],
+          "collider_size": [12, 10],
+          "collider_offset": [0, 5],
+          "trigger_size": [24, 24],
+          "trigger_offset": [0, 2],
+          "indicator_offset": [0, -18]
+        },
+        {
+          "npc_id": "npc_roland",
+          "pos": [254, 168],
+          "collider_size": [12, 10],
+          "collider_offset": [0, 5],
+          "trigger_size": [24, 24],
+          "trigger_offset": [0, 2],
+          "indicator_offset": [0, -18]
+        }
+      ],
+      "portals": [
+        {
+          "id": "portal_to_raine_house",
+          "pos": [72, 58],
+          "size": [22, 16],
+          "sprite_path": "res://assets/sprites/props/door_house.png",
+          "target_room": "room_raine_house",
+          "target_spawn": "from_town",
+          "label": "返回莱恩的阁楼小屋"
+        }
+      ]
+    }
+  }
+}

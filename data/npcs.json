@@ -1,0 +1,22 @@
+{
+  "npcs": {
+    "npc_uncle_ba": {
+      "id": "npc_uncle_ba",
+      "name": "老巴叔",
+      "title": "麦穗镇腌菜大师",
+      "sprite_frames": "res://assets/sprites/characters/uncle_ba_frames.tres",
+      "portrait": "res://assets/sprites/portraits/uncle_ba.png",
+      "default_facing": "down",
+      "interactable_id": "npc_uncle_ba"
+    },
+    "npc_roland": {
+      "id": "npc_roland",
+      "name": "骑士团长·罗兰",
+      "title": "白风骑士团团长",
+      "sprite_frames": "res://assets/sprites/characters/roland_frames.tres",
+      "portrait": "res://assets/sprites/portraits/roland.png",
+      "default_facing": "down",
+      "interactable_id": "npc_roland"
+    }
+  }
+}

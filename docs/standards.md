@@ -1,0 +1,78 @@
+# 《沉睡之章》工程开发规范
+
+本项目采用 **Godot 4.8 + GDScript + `data/*.json` 数据驱动架构**。以下规范作为长期开发与提交门禁（`./tools/check.sh`）的执行标准。
+
+---
+
+## 1. 零注释与代码自解释（No Comments / Self-Documenting Code）
+
+- **禁止在 `autoload/`、`scripts/`、`tests/` 的 `.gd` 源码中编写 `#` 或 `##` 注释**（静态分析器强制校验）。
+- 用结构与命名直接表达意图：
+  - 所有变量、参数、返回值必须有明确类型标注。
+  - 使用清晰语义命名（如 `resolve_interactable_stage`、`is_stage_exhausted`、`apply_effects_batch`），替代“模糊命名 + 注释解释”。
+  - 单个函数只做一件事，长度尽量控制在 40~50 行以内；复杂分支拆分为语义明确的私有辅助函数。
+- 架构说明、数据结构契约、踩坑记录与里程碑计划统一沉淀在 `docs/*.md`，不散落在源码注释里。
+
+---
+
+## 2. 静态分析（Static Analysis）
+
+1. **引擎编译期告警（`project.godot`）**
+   - 开启 GDScript 严格静态告警：`untyped_declaration`、`unused_variable`、`unused_parameter`、`shadowed_variable`、`return_value_discarded`、`narrowing_conversion` 等。
+   - 所有修改必须通过 `godot --headless --import --quit` 且零 `ERROR` / `SCRIPT ERROR` / 警告。
+2. **项目静态校验器（`tools/validate_project.py`）**
+   - **零注释校验**：扫描 `autoload/`、`scripts/`、`tests/` 下全部 `.gd` 文件，拒绝包含源码注释。
+   - **JSON Schema 与枚举校验**：校验 `data/*.json` 的必需字段、字段类型及合法枚举值（`mood`、`effect.type`、`category` 等）。
+   - **跨文件外键引用校验**：验证 `item_id`、`book_id`、`codex_id`、`dialogue_id`、`room`、`sprite_key` 均指向真实存在的目标定义。
+   - **场景与脚本一致性校验**：验证所有 `res://` 路径存在、`.tscn` 节点路径与 `@onready $Path` 匹配、`load_steps` 准确、锚点偏移无越界、Autoload 与 `class_name` 无重名。
+   - **像素画与资源校验**：验证程序化像素画行宽一致、调色盘键完整、`.uid` 无孤儿文件。
+
+---
+
+## 3. 自动化测试（Automated Testing）
+
+通过 `tests/test_runner.tscn` 在 `godot --headless` 下运行完整 `SceneTree + Autoload` 测试套件（禁止仅用 `--script` 跑依赖 Autoload 的场景测试）：
+
+1. **单元测试**：覆盖 `DataManager` 加载、`GameState` 多阶段推进与尾句循环、`override_stages` 条件判定、`apply_effects` 幂等性、存档 `to_save_dict()` ↔ `from_save_dict()` 往返一致性及脏数据容错。
+2. **数据契约测试**：遍历 `data/interactables.json`、`data/rooms.json`、`data/dialogues.json` 中每一个房间、物体、阶段、分支选项和副作用指令，验证无空文本、无未处理指令、无断链引用。
+3. **集成冒烟测试**：实例化真实主场景 `scenes/main.tscn`，验证房间物体生成数量、开场对话激活、多阶段交互推进、分支选择、手账三标签渲染及状态安全恢复。
+4. **后续模块准入**：新增战斗公式、Buff/Debuff、掉落、切图系统时，必须先写脱离 UI 的纯逻辑单测再合入。
+
+---
+
+## 4. 硬编码治理（Hardcoding Prevention）
+
+- **内容层归 JSON**：所有剧情文本、多阶段吐槽、书籍正文、图鉴、道具/敌人数值、房间物体布局与碰撞配置统一放 `data/*.json`（包括 `data/rooms.json`），严禁写死在 `.gd` 中。
+- **枚举与常量统一收口**：`UIMode`、`EffectType`、`ToastAccent`、`MoodType`、`InputAction`、`CollisionLayer`、存档版本号统一定义在 `scripts/core/constants.gd`（`GameConstants`），禁止在业务脚本里散落魔法字符串或裸位掩码。
+- **视觉主题集中管理**：颜色、字体回退链、边框与圆角样式统一收口到 `scripts/core/ui_theme_factory.gd`。
+- **路径规则**：禁止绝对路径；只读资源一律 `res://`，运行期存档/配置一律 `user://`。
+
+---
+
+## 5. 防雪崩设计（Anti-Avalanche & Blast-Radius Control）
+
+1. **严格单向依赖**
+   - `GameConstants` → `DataManager`（只读配置） → `GameState`（状态机与规则） → `World / Battle / UI`（表现与输入）。
+   - `World` 不直接操作 `UI` 节点，`UI` 不直接改写 `Player` 物理状态；跨层通讯只经 `EventBus` 或明确方法接口。
+   - 禁止使用 `get_parent().get_parent().get_node(...)` 等脆弱相对层级路径。
+2. **状态写口收口与防事件风暴**
+   - 所有状态变更必须通过 `GameState` 方法完成，禁止外部直接写入 `inventory`、`flags`、`interact_progress`。
+   - 批量 `apply_effects` 在结束时合并触发一次 `state_changed`，并通过重入保护防止 `state_changed` 监听者反向引发信号死循环或 UI 重绘雪崩。
+3. **源数据不可变隔离**
+   - `DataManager` 返回的配置视作只读，运行时消费前必须做防御性拷贝（`.duplicate(true)`），防止一次交互污染源配置。
+4. **故障隔离与状态不锁死**
+   - 任何单条损坏数据或缺失资源只做 `push_error` 并降级，禁止让玩家永久卡死在 `UIMode.DIALOGUE` / `UIMode.JOURNAL` 无法移动。
+5. **单一输入仲裁**
+   - 模态优先级（`JOURNAL > DIALOGUE > BATTLE > EXPLORE`）由 `scripts/main.gd` 统一仲裁，避免多处 `_unhandled_input` 抢占或按键穿透。
+
+---
+
+## 6. 一致性保障（Consistency）
+
+1. **单一事实来源（SSOT）**：探索总数、书籍/图鉴总数以 `DataManager` 为准，探索进度以 `GameState` 为准；HUD、场景气泡仅作状态投影。
+2. **命名与 ID 规范**：全部使用 `snake_case` 与统一前缀：`room_*`、`book_*`、`codex_*`、`item_*`、`enemy_*`、`dlg_*`、`flag_*`。
+3. **存档版本与向后兼容**：存档结构携带 `schema_version`，读档时执行版本迁移并过滤已删除的无效引用。
+4. **渲染与 Git 规范**：
+   - 像素地图严格保持 `360×320` + `NEAREST` + `snap_2d`；高清 UI 位于外部 `1080×960` `CanvasLayer`。
+   - Godot 4.8 生成的 `*.uid` 与 `*.import` 纳入 Git 跟踪，避免跨机引用漂移。
+5. **一键提交门禁**：每次提交前执行 `./tools/check.sh`，全部通过后方可提交。

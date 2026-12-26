@@ -1,0 +1,218 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/book_reader_ui.gd" id="1_book"]
+
+[node name="BookReaderUI" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_book")
+
+[node name="DimBg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0313726, 0.0431373, 0.0823529, 0.75)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ModalPanel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(980, 780)
+layout_mode = 2
+
+[node name="MainVBox" type="VBoxContainer" parent="CenterContainer/ModalPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HeaderHBox" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/ModalPanel/MainVBox/HeaderHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+text = "✦ 苍环旅人手账"
+
+[node name="CloseButton" type="Button" parent="CenterContainer/ModalPanel/MainVBox/HeaderHBox"]
+layout_mode = 2
+focus_mode = 0
+text = "关闭 [Esc / B]"
+
+[node name="TabHBox" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TabBooks" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "风物书架"
+
+[node name="TabCodex" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "见闻录"
+
+[node name="TabItems" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "行囊"
+
+[node name="TabSkits" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "营火剧场"
+
+[node name="BodyHBox" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="ListPanel" type="PanelContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_type_variation = &"SubPanel"
+
+[node name="ListScroll" type="ScrollContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/ListPanel"]
+layout_mode = 2
+
+[node name="ListVBox" type="VBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/ListPanel/ListScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="DetailPanel" type="PanelContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SubPanel"
+
+[node name="DetailVBox" type="VBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BookSpread" type="VBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="BookTitle" type="Label" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread"]
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+text = "《藏书》"
+
+[node name="BookMeta" type="Label" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "作者 / 出版社"
+autowrap_mode = 3
+
+[node name="PagesHBox" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="LeftPage" type="PanelContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BookPagePanel"
+
+[node name="LeftVBox" type="VBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/LeftPage"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LeftBody" type="RichTextLabel" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/LeftPage/LeftVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"BookBodyText"
+bbcode_enabled = true
+
+[node name="LeftFootnote" type="Label" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/LeftPage/LeftVBox"]
+layout_mode = 2
+theme_type_variation = &"BookFootnoteText"
+autowrap_mode = 3
+
+[node name="RightPage" type="PanelContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BookPagePanel"
+
+[node name="RightVBox" type="VBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/RightPage"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RightBody" type="RichTextLabel" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/RightPage/RightVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"BookBodyText"
+bbcode_enabled = true
+
+[node name="RightFootnote" type="Label" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/RightPage/RightVBox"]
+layout_mode = 2
+theme_type_variation = &"BookFootnoteText"
+autowrap_mode = 3
+
+[node name="PageBar" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="PrevPageButton" type="Button" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PageBar"]
+layout_mode = 2
+focus_mode = 0
+text = "◀ 上一跨页"
+
+[node name="PageLabel" type="Label" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PageBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "第 1-2 页 / 共 2 页"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NextPageButton" type="Button" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PageBar"]
+layout_mode = 2
+focus_mode = 0
+text = "下一跨页 ▶"
+
+[node name="GenericDetail" type="VBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="DetailTitle" type="Label" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/GenericDetail"]
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+text = "标题"
+
+[node name="DetailMeta" type="Label" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/GenericDetail"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "副标题"
+
+[node name="Sep" type="HSeparator" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/GenericDetail"]
+layout_mode = 2
+
+[node name="DetailBody" type="RichTextLabel" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/GenericDetail"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+
+[node name="ActionButton" type="Button" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/GenericDetail"]
+visible = false
+layout_mode = 2
+focus_mode = 0
+text = "▶ 播放"

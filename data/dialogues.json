@@ -1,0 +1,56 @@
+{
+  "dialogues": {
+    "dlg_prologue_wakeup": {
+      "id": "dlg_prologue_wakeup",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "清晨阳光透过像素格窗洒在满地地图卷轴上，桌上父亲留下的旧罗盘指针正在疯狂打转。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "sweat",
+          "text": "……喂，老伙计，大清早转成风车似的，你是打算自己飞出去画地图吗？"
+        },
+        {
+          "speaker": "老巴叔",
+          "portrait": "uncle_ba",
+          "mood": "surprise",
+          "text": "（楼下传来震天敲门声）莱恩小子！快带希尔达下来！天上掉下来一块会发光的蓝石头，把我家柴房顶砸了个窟窿！"
+        },
+        {
+          "speaker": "提示",
+          "portrait": "narrator",
+          "mood": "happy",
+          "text": "WASD/方向键移动，Z/Enter 调查物件（多段吐槽），Tab/C 发动专属地图指令【勘察/请客】，B 打开风物书架与图鉴，H 观看营火小剧场！"
+        }
+      ],
+      "actions": [
+        { "type": "set_flag", "key": "flag_prologue_wakeup_done", "value": true }
+      ]
+    },
+    "dlg_wheat_town_intro": {
+      "id": "dlg_wheat_town_intro",
+      "lines": [
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "哇，麦穗镇的晨风真是舒服！快看东北角老巴叔的院子，那口腌菜缸上是不是有什么东西在发光？"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "sweat",
+          "text": "而且广场南边草垛旁边还站着一位浑身草屑的金发骑士……走，咱们挨个去调查和发动【勘察】【请客】看看！"
+        }
+      ],
+      "actions": [
+        { "type": "set_flag", "key": "flag_wheat_town_intro_done", "value": true }
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+extends Node
+
+signal dialogue_requested(payload: Dictionary)
+signal dialogue_started()
+signal dialogue_finished(meta: Dictionary)
+
+signal path_action_menu_requested(target_info: Dictionary)
+signal path_action_menu_closed()
+
+signal interaction_target_changed(target_info: Dictionary)
+signal room_transition_requested(target_room: String, target_spawn: String)
+signal room_loaded(room_id: String)
+
+signal toast_requested(message: String, accent_type: String)
+signal state_changed()
+signal journal_toggle_requested(default_tab: int)
+signal skit_play_requested(skit_id: String)

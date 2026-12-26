@@ -1,0 +1,55 @@
+{
+  "enemies": {
+    "wheat_slime": {
+      "id": "wheat_slime",
+      "name": "麦田史莱姆",
+      "level": 1,
+      "max_hp": 68,
+      "atk": 12,
+      "def": 4,
+      "spd": 8,
+      "max_shield": 2,
+      "weaknesses": ["fire", "wind"],
+      "exp_reward": 14,
+      "gold_reward": 16,
+      "drops": [{ "id": "roast_skewer", "chance": 0.25 }],
+      "skills": ["slime_bump"],
+      "codex_id": "codex_wheat_slime",
+      "codex_note": "喜欢在清晨排成一排晒太阳的草坪原住民，弹性极佳。"
+    },
+    "windmill_golem": {
+      "id": "windmill_golem",
+      "name": "锈蚀风车傀儡",
+      "level": 4,
+      "max_hp": 320,
+      "atk": 24,
+      "def": 10,
+      "spd": 12,
+      "max_shield": 4,
+      "weaknesses": ["bow", "fire", "axe"],
+      "exp_reward": 45,
+      "gold_reward": 80,
+      "drops": [{ "id": "old_gear", "chance": 1.0 }],
+      "skills": ["heavy_sweep", "wind_gust"],
+      "codex_id": "codex_windmill_golem",
+      "codex_note": "被青风之印吵醒的旧驿站守卫，其实只是想找人给它的生锈关节上点机油。"
+    },
+    "steam_colossus": {
+      "id": "steam_colossus",
+      "name": "过热蒸汽巨像",
+      "level": 8,
+      "max_hp": 620,
+      "atk": 34,
+      "def": 16,
+      "spd": 10,
+      "max_shield": 6,
+      "weaknesses": ["ice", "bow", "dagger"],
+      "exp_reward": 110,
+      "gold_reward": 180,
+      "drops": [{ "id": "old_gear", "chance": 1.0 }],
+      "skills": ["heavy_sweep"],
+      "codex_id": "",
+      "codex_note": "赤铜峡谷矿井深处因炽风之印过载暴走的蒸汽机械。"
+    }
+  }
+}
