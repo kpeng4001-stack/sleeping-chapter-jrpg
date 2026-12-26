@@ -500,19 +500,39 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "surprise",
-              "text": "一口饱经风霜的粗陶大缸，表面贴着红纸：“非经本人允许，严禁偷吃，包括猫。”缸盖上赫然压着一枚散发柔和青光的古代圆盘！"
+              "text": "缸上贴着红纸。「非经本人允许，严禁偷吃，包括猫。」缸盖上的圆盘透出一圈青光。"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "sweat",
-              "text": "……老巴叔居然真的把砸穿柴房顶的天降圣物拿来压酸萝卜了？！"
+              "text": "老巴叔，你真把砸穿柴房的东西拿来压萝卜啦？"
+            },
+            {
+              "speaker": "老巴叔",
+              "portrait": "uncle_ba",
+              "mood": "sweat",
+              "text": "那位团长说这叫青风之印。他要拿走，倒是先赔我个十二斤半的压缸石呀。"
+            },
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "东门传来一声路钟。圆盘一亮，罗盘针直指旧桥。",
+              "sfx": "wind_dial",
+              "sfx_at": "路钟"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
-              "mood": "happy",
-              "text": "这萝卜配烤肉正好！咦，东门那边在敲路钟。带上罗盘，去驿道瞧瞧！"
+              "mood": "surprise",
+              "text": "今早两辆面粉车出镇，我帮着抬的袋子。怎么又在敲过桥的钟？"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "serious",
+              "text": "这声是上游的旧钟。春汛把桥冲走了，谁还在那儿招呼车过去？"
             }
           ],
           "actions": [
@@ -852,7 +872,7 @@
               "speaker": "老巴叔",
               "portrait": "uncle_ba",
               "mood": "neutral",
-              "text": "金发小伙子还在旧风车岭守着面粉车呢。喝口热茶，顺着驿道往东，过了石拱门再去帮他。"
+              "text": "两车面粉停稳啦。那小伙子就守在车旁，等你们喝完茶，再去岭上瞧瞧。"
             }
           ],
           "actions": []
@@ -1142,10 +1162,10 @@
           },
           "lines": [
             {
-              "speaker": "骑士团长·罗兰",
+              "speaker": "罗兰",
               "portrait": "roland",
-              "mood": "angry",
-              "text": "听好了制图师！白风骑士团迟早会堂堂正正回收『青风之印』——前提是我先把卡在灌木丛里的披风扣找回来！"
+              "mood": "serious",
+              "text": "马已卸了，车轮底下也打了木楔。等我去旧风车岭请那位铜向导搭把手。"
             }
           ]
         }
@@ -1735,6 +1755,12 @@
         {
           "lines": [
             {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "箭头下这枚红三角，是我爹画的。三步半，从这儿量起。"
+            },
+            {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
@@ -1843,7 +1869,26 @@
           ]
         },
         {
+          "condition": {
+            "flag": "flag_roland_headed_to_ruin"
+          },
           "lines": [
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "neutral",
+              "text": "车都停稳了。这回只管让老向导歇一会儿。试试弓、火或斧。"
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "两匹马在吃草，木楔也钉得结实。咱们先看好路再走。"
+            },
             {
               "speaker": "旁白",
               "portrait": "narrator",

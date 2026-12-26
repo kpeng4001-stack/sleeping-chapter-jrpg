@@ -70,6 +70,8 @@
 
 > 所有文件顶层均为一个 JSON Object，包含唯一主键容器（如 `{"rooms": {...}}`）。下表按 `DataManager` 加载清单逐一列出。静态检查对照实际文件、全局与地域加载登记和校验清单。Python 校验、制图脚本和回归用例通过 [tables.py](../tools/validation/tables.py) 按表名读取数据，解析时拒绝重复键。资产清单单独校验。按 ID 索引的记录必须与内部 `id` 一致，商店以交互物为键，音频、时刻表与战斗规则为配置对象。
 
+**分场演出**　独立对白的 `motion` 把演员 ID、按顺序编号的 `prop0` 等道具或 `camera` 映射到演出坐标，两轴都必须是有限数。编队 `story.roadside` 为真时在场上预摆战前道具和非队员，`first_break` 为首次破盾日志。
+
 **journey.json**　`prelude` 按 `GameConstants.Memory` 的小写键提供标题与一至两行短句，`inscription` 和 `address` 是敕令与寄件签。键和长度由 Schema 校验。
 
 **地域分片**　15 张全局表由 `DATA_PATHS` 登记。`REGION_DIRS` 中的绿野对应 [greenfield 目录](../data/regions/greenfield/)。新增地域在 `data/regions/<地域 ID>/` 放齐 `rooms.json`、`interactables.json` 和 `dialogues.json`，再按地域 ID 升序在 `DataManager.REGION_DIRS` 登记目录。地域 ID 以小写字母开头，只用小写字母、数字和下划线。每片必须含唯一同名根对象，暂无记录时写空对象。房间的 `region` 必须匹配地域 ID。每张表内的 ID 跨地域唯一，禁止覆盖。表内保留原记录顺序。

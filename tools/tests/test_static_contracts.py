@@ -50,6 +50,18 @@ class StaticContracts(unittest.TestCase):
             validator.check_choice_detail("plate", obj, bad)
             self.assertIn("choice_detail", str(self.errors))
 
+    def test_roadside_cues(self):
+        data = tables.load_tables(validator.ROOT)
+        validator.check_story(data)
+        self.assertFalse(self.errors)
+        guard = data["dialogues"]["dialogues"]["dlg_road_guard"]
+        guard["lines"][0]["motion"] = {"prop2": [1, 2], "hilda": [1]}
+        story = data["encounters"]["encounters"]["windmill_guardian"]["story"]
+        story.update(first_break="", roadside=1)
+        validator.check_story(data)
+        for field in ("motion", "first_break", "roadside"):
+            self.assertIn(field, str(self.errors))
+
     def test_bridge_survey_contract(self):
         data = tables.load_table(validator.ROOT, "dialogues")
         lines = data["dialogues"]["dlg_redraw_bridge"]["lines"]

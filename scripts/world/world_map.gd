@@ -33,6 +33,7 @@ var _roamers: Array[FieldEnemy] = []
 var _room_id: String
 var _ambient: Color
 var _bridge: Dictionary = {}
+var _convoy: Node2D
 var _stage: Node2D
 var _camera_home: Vector2
 var _rotating_props: Array[Dictionary] = []
@@ -41,6 +42,7 @@ var _rotating_props: Array[Dictionary] = []
 func _ready() -> void:
 	EventBus.town_minute_changed.connect(_update_town)
 	EventBus.state_changed.connect(_update_bridge)
+	EventBus.stage_motion.connect(_move_stage)
 	EventBus.dialogue_requested.connect(_stage_dialogue)
 	EventBus.dialogue_finished.connect(_clear_stage)
 	map_root.scale = Vector2.ONE
@@ -52,20 +54,34 @@ func _stage_dialogue(payload: Dictionary) -> void:
 	if config.is_empty():
 		return
 	var offset: Vector2 = MapGeometry.vector(payload.get("stage_offset"))
+	if is_instance_valid(_convoy):
+		_convoy.hide()
 	_stage = Node2D.new()
 	_stage.position = offset
 	_stage.y_sort_enabled = true
 	_stage.z_index = 1
 	_stage.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	map_root.add_child(_stage)
+	_populate_stage(_stage, config)
+	player.anim_sprite.hide()
+	follower.anim_sprite.hide()
+	_camera_home = player.camera.position
+	player.camera.position = MapGeometry.vector(config.focus, player.position) + offset - player.position
+	player.camera.reset_smoothing()
+
+
+func _populate_stage(group: Node2D, config: Dictionary, roadside: bool = false) -> void:
 	for prop: Dictionary in config.get("props", []):
 		var sprite := Sprite2D.new()
 		sprite.texture = DataManager.load_texture(prop.sprite_path)
 		sprite.position = MapGeometry.vector(prop.pos)
 		sprite.scale = Vector2.ONE * float(prop.get("scale", 1.0))
 		sprite.offset.y = -sprite.texture.get_height() * 0.5
-		_stage.add_child(sprite)
+		sprite.name = "prop%d" % group.get_child_count()
+		group.add_child(sprite)
 	for actor: Dictionary in config.actors:
+		if roadside and actor.id in GameState.party_ids:
+			continue
 		var source: Dictionary = DataManager.get_character(actor.id)
 		if source.is_empty():
 			source = DataManager.get_npc(actor.id)
@@ -75,17 +91,36 @@ func _stage_dialogue(payload: Dictionary) -> void:
 		figure.position = MapGeometry.vector(actor.pos)
 		figure.offset = player.anim_sprite.position
 		figure.play("idle_" + String(actor.facing))
-		_stage.add_child(figure)
-	player.anim_sprite.hide()
-	follower.anim_sprite.hide()
-	_camera_home = player.camera.position
-	player.camera.position = MapGeometry.vector(config.focus, player.position) + offset - player.position
-	player.camera.reset_smoothing()
+		group.add_child(figure)
+
+
+func _move_stage(targets: Dictionary) -> void:
+	if _stage == null:
+		return
+	for key: String in targets:
+		var point: Vector2 = MapGeometry.vector(targets[key])
+		if key == "camera":
+			player.camera.position = point + _stage.position - player.position
+			player.camera.reset_smoothing()
+			continue
+		var actor: Node2D = _stage.get_node_or_null(key) as Node2D
+		if actor == null:
+			continue
+		var move: Tween = actor.create_tween()
+		if actor is AnimatedSprite2D:
+			var direction: String = "left" if actor.position.x > point.x else "right"
+			var walk: String = "walk_" + direction
+			if actor.sprite_frames.has_animation(walk):
+				actor.play(walk)
+				move.finished.connect(actor.play.bind("idle_" + direction))
+		move.tween_property(actor, "position", point, 0.65).set_trans(Tween.TRANS_SINE)
 
 
 func _clear_stage(_meta: Dictionary) -> void:
 	if _stage == null:
 		return
+	if is_instance_valid(_convoy):
+		_convoy.show()
 	_stage.hide()
 	_stage.queue_free()
 	_stage = null
@@ -189,6 +224,7 @@ func _clear_dynamic_nodes() -> void:
 	_town_cast.clear()
 	_patrols.clear()
 	_roamers.clear()
+	_convoy = null
 	for child in entities_layer.get_children():
 		if child != player and child != follower:
 			if child is Interactable:
@@ -458,8 +494,29 @@ func _spawn_encounters(list: Array) -> void:
 		marker.name = "Enemy_" + String(cfg.id)
 		entities_layer.add_child(marker)
 		marker.setup(cfg, encounter)
+		if encounter.get("story", {}).get("roadside", false):
+			_park_convoy(marker, encounter.story)
 		if cfg.has("patrol"):
 			_roamers.append(marker)
+
+
+func _park_convoy(marker: FieldEnemy, story: Dictionary) -> void:
+	var scene: Dictionary = DataManager.get_dialogue(story.intro)
+	if not scene.has("staging"):
+		return
+	_convoy = Node2D.new()
+	_convoy.name = "Roadside"
+	_convoy.y_sort_enabled = true
+	_convoy.position = MapGeometry.vector(DataManager.get_room(_room_id).get("encounter_stage_offset"))
+	_convoy.position -= marker.position
+	marker.add_child(_convoy)
+	_populate_stage(_convoy, scene.staging, true)
+	if GameState.has_flag(story.intro_flag):
+		for line: Dictionary in scene.lines:
+			var targets: Dictionary = line.get("motion", {})
+			for actor: Node2D in _convoy.get_children():
+				if targets.has(String(actor.name)):
+					actor.position = MapGeometry.vector(targets[String(actor.name)])
 
 
 func _spawn_portals(list: Array) -> void:

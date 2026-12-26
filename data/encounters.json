@@ -18,6 +18,8 @@
       "clear_flag": "flag_boss_windmill_defeated",
       "story": {
         "intro": "dlg_road_guard",
+        "roadside": true,
+        "first_break": "铜臂翻开了！掌心刻着一座磨得发亮的旧桥。",
         "intro_flag": "flag_roland_headed_to_ruin",
         "outro": [
           "dlg_redraw_bridge",

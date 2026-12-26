@@ -149,6 +149,7 @@ Main (scripts/main.gd)
 | `battle_requested` | `(encounter_id: String)` | `FieldEnemy` | `Main` |
 | `battle_finished` | `(battle: BattleEngine)` | `BattleUI` | `Main` |
 | `dialogue_id_requested` | `(dialogue_id: String)` | `MapPortal` | `Main` |
+| `stage_motion` | `(targets: Dictionary)` | `DialogueBox` | `WorldMap` |
 | `dialogue_started` | `()` | `DialogueBox` | `HudOverlay`, `SfxPlayer` |
 | `dialogue_finished` | `(meta: Dictionary)` | `DialogueBox` | `HudOverlay`, `WorldMap`, `Main`, `SfxPlayer` |
 | `path_action_menu_requested` | `(target_info: Dictionary)` | `Main` | `PathActionMenu`, `HudOverlay`, `SfxPlayer` |
@@ -230,6 +231,7 @@ Main (scripts/main.gd)
 ### 3.7 遭遇剧情与装备（M3.4）
 
 - `Main` 按当前房间的遭遇配置调度。战前对白结束写入开关后才允许开战。全灭保留开关，再挑战跳过守车。
+- 每页开始按 `motion` 移动演出替身或切换取景，结束时一并释放绑定在替身上的补间。守车队列挂在明雷下，重战时按最后站位还原。首次破盾提示只记在当场 BattleUI。
 - `WorldMap` 响应 `EventBus.dialogue_requested`，按 `staging` 临时切换镜头与角色精灵。真实碰撞体、跟随轨迹和存档坐标保持原位。`dialogue_finished` 先撤场，再由 `Main` 接下一段或进入战斗。
 - 胜利结算后先自动保存。进图、读档和战斗返回时，若已胜利且尚未交印，接续改图和交印。最后一段的动作批次发放两件装备并写入开关，随后再次自动保存。
 - `GameState.equip()` 校验行囊、队员和槽位。开战时按队员复制被动配置，战斗引擎只在本场记录触发次数与优先回合。弱点发现通过既有战后流程合并。

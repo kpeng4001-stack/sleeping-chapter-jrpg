@@ -93,6 +93,7 @@ func _test_charged_attack() -> void:
 	_ui._process(0.42)
 	_check.call(_ui.cast.motion._numbers["2/damage"].count == 4 and fight.unit(0).bp == 0, "Dropped frames catch up all four hits and spend BP once")
 	_check.call((actor as AnimatedSprite2D).frame == 2, "Volley shows an empty bow on the last contact")
+	_check.call("掌心" in _ui.log_text.text and _ui._break_note.is_empty(), "First break reveals the old bridge only once")
 	_check.call(_cues.count("bow") == 1 and _cues.count("shield_break") == 1, "One release and one break")
 	_ui._process(0.32)
 	_check.call(actor.position == start and _ui.cast.displayed_unit(2).hp == fight.unit(2).hp, "Charged volley finishes in place")

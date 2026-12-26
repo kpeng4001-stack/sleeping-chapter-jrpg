@@ -92,7 +92,7 @@ class Schema:
     def lines(self, obj, path, key="lines", choice=False):
         guaranteed = False
         alternatives = defaultdict(set)
-        spec = ("text", "speaker portrait mood sfx sfx_at sfx_db bridge_survey" + ("" if choice else " condition"))
+        spec = ("text", "speaker portrait mood sfx sfx_at sfx_db bridge_survey" + (" motion" if path.startswith("dialogues.") else "") + ("" if choice else " condition"))
         for line, where in self.children(obj, path, key, spec):
             for field in ("speaker", "mood", "text"):
                 if field in line and not isinstance(line[field], str):

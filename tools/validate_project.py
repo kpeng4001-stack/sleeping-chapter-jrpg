@@ -442,6 +442,13 @@ def check_staging(key: str, dialogue: dict, cast: dict) -> None:
             ERRORS.append(f"[Story] Invalid or repeated actor in {key}")
         else:
             seen.add(actor["id"])
+    targets = seen | {"camera"} | {f"prop{i}" for i in range(len(stage.get("props", [])))}
+    for i, line in enumerate(dialogue.get("lines", [])):
+        if "motion" in line:
+            motion = line["motion"]
+            if (not isinstance(motion, dict) or not motion or motion.keys() - targets
+                    or not all(point(p) for p in motion.values())):
+                ERRORS.append(f"[Story] Invalid motion in {key}.lines[{i}]")
     for prop in stage.get("props", []):
         path = prop.get("sprite_path") if isinstance(prop, dict) else None
         if (not isinstance(path, str) or not path.startswith("res://assets/") or ".." in path.split("/")
@@ -523,6 +530,8 @@ def check_story(data: dict) -> None:
         check_bridge_survey(key, dialogue.get("lines", []))
         if "staging" in dialogue:
             check_staging(key, dialogue, cast)
+        elif any("motion" in line for line in dialogue.get("lines", [])):
+            ERRORS.append(f"[Story] Motion without staging: {key}")
     for eid, encounter in data["encounters"]["encounters"].items():
         if "story" not in encounter:
             continue
@@ -535,6 +544,12 @@ def check_story(data: dict) -> None:
                 or len(set(sequence)) != len(sequence)):
             ERRORS.append(f"[Story] Missing or repeated dialogue in {eid}")
             continue
+        if (type(story.get("roadside", False)) is not bool or
+                (story.get("roadside") and not dialogues[sequence[0]].get("staging"))):
+            ERRORS.append(f"[Story] Invalid roadside staging in {eid}")
+        if "first_break" in story and (not isinstance(story["first_break"], str)
+                                      or not 1 <= len(story["first_break"].strip()) <= 32):
+            ERRORS.append(f"[Story] Invalid first_break in {eid}")
         for key in sequence:
             lines = dialogues[key]["lines"]
             if not any(not line.get("condition") for line in lines):

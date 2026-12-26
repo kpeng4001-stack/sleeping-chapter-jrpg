@@ -64,7 +64,25 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "sweat",
-          "text": "还有东门那个人形草坑……先去看缸。按 M 看图，老巴叔家在二号。"
+          "text": "东门那堆草里还有个人形的坑……咱们镇上昨晚到底掉下来几样东西？",
+          "motion": {
+            "camera": [
+              1232,
+              748
+            ]
+          }
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "至少有一样，自己爬出来了。",
+          "motion": {
+            "camera": [
+              288,
+              302
+            ]
+          }
         }
       ],
       "actions": [
@@ -73,7 +91,32 @@
           "key": "flag_wheat_town_intro_done",
           "value": true
         }
-      ]
+      ],
+      "title": "广场上的两桩怪事",
+      "staging": {
+        "focus": [
+          1164,
+          314
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              288,
+              286
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              258,
+              292
+            ],
+            "facing": "right"
+          }
+        ]
+      }
     },
     "dlg_road_closed": {
       "id": "dlg_road_closed",
@@ -143,7 +186,18 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "断桥边，罗兰正把披风塞进面粉车轮下。傀儡每挥一下手，车就往河边滑一寸。"
+          "text": "风穿过双盘，铜臂一挥，面粉车往断桥滑去。罗兰把披风塞进后轮。",
+          "motion": {
+            "prop0": [
+              560,
+              266
+            ],
+            "prop1": [
+              628,
+              286
+            ]
+          },
+          "sfx": "golem"
         },
         {
           "speaker": "罗兰",
@@ -169,7 +223,18 @@
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "surprise",
-          "text": "踩好了！这大铁家伙每回都等人站稳了才挥手，它在给谁带路呢？"
+          "text": "盾抵住了！这大铁家伙每次都等人站稳才挥手。它在给谁带路呢？",
+          "motion": {
+            "hilda": [
+              658,
+              302
+            ],
+            "npc_roland": [
+              610,
+              316
+            ]
+          },
+          "sfx": "guard"
         },
         {
           "speaker": "莱恩",
@@ -180,8 +245,8 @@
         {
           "speaker": "罗兰",
           "portrait": "roland",
-          "mood": "neutral",
-          "text": "昨夜天上写着『重登星岛，改写风向』。今早它醒了，我一敲路钟，它便开始领路。"
+          "mood": "sweat",
+          "text": "我以为敲一声旧钟，它就肯帮着推车。它倒好，连垫轮子的木头都替我拔了！"
         },
         {
           "speaker": "莱恩",
@@ -193,7 +258,26 @@
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "happy",
-          "text": "收到！骑士先生，面粉归你。今晚吃不吃得上面包就看你了！"
+          "text": "收到！骑士先生，面粉归你。今晚吃不吃得上面包就看你了！",
+          "motion": {
+            "prop0": [
+              506,
+              232
+            ],
+            "prop1": [
+              574,
+              248
+            ],
+            "npc_roland": [
+              568,
+              274
+            ],
+            "hilda": [
+              700,
+              310
+            ]
+          },
+          "sfx": "step_stone"
         }
       ],
       "actions": [
@@ -294,9 +378,27 @@
             "start": 0,
             "answer": 2,
             "sites": [
-              {"label": "旧桥墩", "x": 164, "north": 90, "south": 188, "note": "这条虚线是爹画的。春汛冲走了桥，往下游找找。"},
-              {"label": "芦苇滩", "x": 448, "north": 154, "south": 259, "note": "芦苇滩只有一片沙，岸上没车辙。再往下游看看。"},
-              {"label": "风车湾", "x": 732, "north": 91, "south": 193, "note": "两岸车辙接上了。新桥落墨，旧线还留在图上。"}
+              {
+                "label": "旧桥墩",
+                "x": 164,
+                "north": 90,
+                "south": 188,
+                "note": "这条虚线是爹画的。春汛冲走了桥，往下游找找。"
+              },
+              {
+                "label": "芦苇滩",
+                "x": 448,
+                "north": 154,
+                "south": 259,
+                "note": "芦苇滩只有一片沙，岸上没车辙。再往下游看看。"
+              },
+              {
+                "label": "风车湾",
+                "x": 732,
+                "north": 91,
+                "south": 193,
+                "note": "两岸车辙接上了。新桥落墨，旧线还留在图上。"
+              }
             ]
           }
         },

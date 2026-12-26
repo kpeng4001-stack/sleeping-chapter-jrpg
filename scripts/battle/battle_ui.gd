@@ -21,6 +21,7 @@ var _boost: int = 0
 var _action: GameConstants.BattleAction
 var _id: String = ""
 var _last_action: String = ""
+var _break_note: String
 var _damage: Dictionary = {}
 
 
@@ -59,6 +60,7 @@ func handle_pointer(event: InputEvent) -> void:
 
 func open(engine: BattleEngine) -> void:
 	battle = engine
+	_break_note = DataManager.get_encounter(battle.result().encounter_id).get("story", {}).get("first_break", "")
 	feedback.reset()
 	$Finish.hide()
 	show()
@@ -433,6 +435,10 @@ func _on_impact(hits: Array) -> void:
 		if hit.has("damage"):
 			_damage[hit.target] = int(_damage.get(hit.target, 0)) + int(hit.damage)
 			if hit["break"]:
+				if not _break_note.is_empty():
+					_last_action = _break_note
+					log_text.text = _break_note
+					_break_note = ""
 				hint.text = "护盾击碎    ·    敌人失衡，追击伤害提升"
 			elif hit.weak and hint.text.is_empty():
 				hint.text = "命中弱点"

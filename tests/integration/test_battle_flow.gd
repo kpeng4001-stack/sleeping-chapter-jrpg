@@ -374,6 +374,7 @@ func _test_defeat() -> void:
 	var before: int = GameState.gold
 	var original_camera: Vector2 = _world.player.camera.position
 	await _move_to(Vector2(512, 202))
+	_check.call(not _world._convoy.visible and _world._stage.has_node("prop1"), "Convoy hands off to moving carts")
 	_check.call(_world._stage != null and _world._stage.has_node("npc_roland") and not _world.player.anim_sprite.visible, "Roland blocks the carts without moving the player")
 	_check.call(_main.sound.music.current_id == "ruin" and _main.sound.music.duck < 1.0, "Intro ducks ruin music before fight")
 	_check.call(_main.dialogue_box.is_dialogue_active() and not _ui.visible, "Guardian plays intro before battle")
@@ -446,6 +447,7 @@ func _test_guardian_retry() -> void:
 	_world.load_room("room_windbell_road")
 	await _portal(Vector2(816, 190), "room_old_windmill_ruin")
 	_check.call(not _bridge_blocked(416), "Defeat never resets bridge")
+	_check.call(_world._convoy.visible and _world._convoy.get_node("prop0").position == Vector2(506, 232) and _world._convoy.has_node("npc_roland"), "Retry restores the parked convoy")
 	await _move_to(Vector2(512, 202))
 	_check.call(_ui.visible and not _main.dialogue_box.is_dialogue_active(), "Retry skips intro")
 	if not _ui.visible:

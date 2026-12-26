@@ -88,7 +88,7 @@
       "skills": ["heavy_sweep", "wind_gust"],
       "sprite_path": "res://assets/sprites/enemies/boss_windmill_golem.png",
       "codex_id": "codex_windmill_golem",
-      "codex_note": "被青风之印吵醒的旧驿站守卫，其实只是想找人给它的生锈关节上点机油。"
+      "codex_note": "掌心的桥磨得发亮。它每次给人指路，都先拿指尖沿着桥面走一遍。"
     },
     "steam_colossus": {
       "id": "steam_colossus",

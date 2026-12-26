@@ -109,6 +109,8 @@ func _update_stage_badge() -> void:
 
 func _show_current_line() -> void:
 	var line: Dictionary = _lines[_line_index]
+	if line.has("motion"):
+		EventBus.stage_motion.emit(line.motion)
 	var speaker: String = String(line.get("speaker", "旁白"))
 	var mood: String = String(line.get("mood", GameConstants.MOOD_NEUTRAL))
 	var portrait_key: String = String(line.get("portrait", ""))
