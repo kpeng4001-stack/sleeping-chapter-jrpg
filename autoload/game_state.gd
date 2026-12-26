@@ -26,6 +26,7 @@ var vitals: Dictionary = {}
 var known_weaknesses: Dictionary = {}
 var secondary: Array[String] = []
 var training: Dictionary = {}
+var _grades: Dictionary = {}
 var _respawn_at: Dictionary = {}
 var _active_battle: BattleEngine
 
@@ -76,6 +77,7 @@ func _reset_state() -> void:
 	ui_mode = GameConstants.UIMode.EXPLORE
 	party_ids = DataManager.get_initial_party_ids()
 	party_exp = 0
+	_grades.clear()
 	_respawn_at.clear()
 	vitals.clear()
 	known_weaknesses.clear()
@@ -253,10 +255,7 @@ func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wa
 			inventory[item_id] = get_item_count(item_id) + 1
 		GameConstants.ShopAction.SELL:
 			gold += int(quote.price)
-			if get_item_count(item_id) == 1:
-				inventory.erase(item_id)
-			else:
-				inventory[item_id] = get_item_count(item_id) - 1
+			_take_item(item_id, 1)
 	_emit_state_changed()
 	if action == GameConstants.ShopAction.REST:
 		EventBus.town_minute_changed.emit(day_minute())
@@ -341,6 +340,7 @@ func _take_item(item_id: String, qty: int) -> bool:
 		inventory.erase(item_id)
 		equipped.erase(item_id)
 		secondary.erase(item_id)
+		_grades.erase(item_id)
 	else:
 		inventory[item_id] = remaining
 	return true
@@ -524,8 +524,8 @@ func resolve_path_action(interactable_id: String, action_id: String) -> Dictiona
 	var cost_item: String = String(spec.get("cost_item", ""))
 	if cost_item != "":
 		if get_item_count(cost_item) <= 0:
-			var item_info: Dictionary = DataManager.get_item(cost_item)
-			var item_name: String = String(item_info.get("name", cost_item))
+			var cost_info: Dictionary = DataManager.get_item(cost_item)
+			var item_name: String = String(cost_info.get("name", cost_item))
 			return {
 				"success": false,
 				"lines": [
@@ -688,6 +688,7 @@ func to_save_dict() -> Dictionary:
 		"training": training.duplicate(true),
 		"gold": gold,
 		"party_exp": party_exp,
+		"grades": _grades.duplicate(),
 		"respawn_at": _respawn_at.duplicate(),
 		"vitals": vitals.duplicate(true),
 		"known_weaknesses": known_weaknesses.duplicate(true),
@@ -763,6 +764,12 @@ func from_save_dict(data: Dictionary) -> void:
 			if DataManager.items.has(item_id) and qty > 0:
 				inventory[item_id] = qty
 
+	if data.get("grades") is Dictionary:
+		for id: String in data.grades:
+			var tier: int = _read_stat(data.grades[id], 0)
+			if inventory.has(id) and tier > 0 and tier < DataManager.battle_rules.field_loot.grades.size() and DataManager.items[id].get("passive", {}).has("stat"):
+				_grades[id] = tier
+
 	var second: Array = data.secondary if version >= GameConstants.SAVE_SCHEMA_VERSION and data.get("secondary") is Array else []
 	if version >= GameConstants.EQUIPMENT_SAVE_VERSION and data.get("equipped") is Dictionary:
 		for item_id: String in data.equipped:
@@ -788,6 +795,16 @@ func _filter_valid_ids(raw_list: Variant, registry: Dictionary) -> Array[String]
 		if entry is String and registry.has(entry) and entry not in result:
 			result.append(entry)
 	return result
+
+
+func item_info(id: String) -> Dictionary:
+	var item: Dictionary = DataManager.get_item(id)
+	if not item.get("passive", {}).has("stat"):
+		return item
+	var grade: Dictionary = DataManager.battle_rules.field_loot.grades[_grades.get(id, 0)]
+	item.passive.value = int(item.passive.value) + int(grade.bonus)
+	item["quality"] = grade.name
+	return item
 
 
 func _fits(actor: String, passive: Dictionary, second: bool) -> bool:
@@ -816,7 +833,7 @@ func _outfit(actor: String, ids: Array[String], battle: bool = false) -> Diction
 	var passives: Dictionary = {}
 	var pair: String = ""
 	for id: String in ids:
-		var passive: Dictionary = DataManager.get_item(id).passive
+		var passive: Dictionary = item_info(id).passive
 		if passive.has("stat"):
 			stats[passive.stat] += int(passive.value)
 		else:
@@ -852,6 +869,7 @@ func equipment_preview(actor: String, item_id: String, second: bool = false) -> 
 func get_battle_setup(encounter_id: String) -> Dictionary:
 	var setup: Dictionary = DataManager.get_battle_setup(encounter_id, party_ids)
 	if not setup.is_empty():
+		setup["grades"] = _grades.duplicate()
 		setup["inventory"] = inventory.duplicate(true)
 		setup["known_weaknesses"] = known_weaknesses.duplicate(true)
 		for hero: Dictionary in setup.heroes:
@@ -986,6 +1004,10 @@ func finish_battle(battle: BattleEngine) -> bool:
 		var before: Dictionary = _growth_snapshot()
 		party_exp += int(report.rewards.exp)
 		_apply_levels(before)
+		if report.rewards.has("gear"):
+			var gear: Dictionary = report.rewards.gear
+			if gear.tier > 0 and (not gear.owned or gear.upgrade):
+				_grades[gear.id] = gear.tier
 		for item_id: String in report.rewards.drops:
 			inventory[item_id] = get_item_count(item_id) + int(report.rewards.drops[item_id])
 		for foe_id: String in encounter.enemies:

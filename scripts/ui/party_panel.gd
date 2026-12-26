@@ -125,10 +125,10 @@ func _button(parent: Control, label: String, selected: bool, action: Callable, g
 		button.add_theme_font_size_override("font_size", 21)
 		if gear and has_theme_icon(gear, &"Gear"):
 			button.icon = get_theme_icon(gear, &"Gear")
-		elif _picking < 0:
+		elif _picking < 0 or gear:
 			var icon: AtlasTexture = AtlasTexture.new()
 			icon.atlas = SIGILS
-			icon.region = Rect2(_rows.get_child_count() * 44, 0, 44, 44)
+			icon.region = Rect2((_rows.get_child_count() if _picking < 0 else _picking) * 44, 0, 44, 44)
 			button.icon = icon
 		button.theme_type_variation = &"IconChosen" if selected else &"GearEntry"
 	else:
@@ -205,6 +205,19 @@ func _equipped_id(actor: String, index: int) -> String:
 	return GameState.equipped_item(actor, SLOTS[index], index == 2)
 
 
+static func gear_label(id: String) -> String:
+	var item: Dictionary = GameState.item_info(id)
+	return "%s·%s" % [item.quality, item.name] if item.has("quality") else item.get("name", id)
+
+
+static func gear_description(id: String) -> String:
+	var item: Dictionary = GameState.item_info(id)
+	var prefix: String = ""
+	if item.has("quality"):
+		prefix = "%s  %s +%d　" % [item.quality, STATS[item.passive.stat], item.passive.value]
+	return prefix + item.description
+
+
 static func pair_hint(id: String, active: String = "") -> String:
 	for weapon: String in DataManager.battle_rules.gear_pairs:
 		var bonus: Dictionary = DataManager.battle_rules.gear_pairs[weapon]
@@ -250,7 +263,7 @@ func _describe_slot(actor: String) -> void:
 	if not current:
 		text.text = "尚未换装。选择此栏，查看行囊和同伴身上适用的装备。"
 		return
-	text.text = DataManager.get_item(current).description
+	text.text = gear_description(current)
 	var hint: String = pair_hint(current, GameState.equipment_preview(actor, current, _cursor == 2).pair)
 	if hint:
 		text.text += "\n" + hint
@@ -271,7 +284,7 @@ func _show_candidates(hero: Dictionary) -> void:
 		var status: String = "行囊" if owner.is_empty() else DataManager.get_character(owner).name
 		if owner and passive.slot == GameConstants.SLOT_ACCESSORY:
 			status += " Ⅱ" if id in GameState.secondary else " Ⅰ"
-		_button(_rows, "%s     ·     %s" % [item.name, status], _ids.size() == _cursor, _select.bind(_ids.size()), id)
+		_button(_rows, "%s     ·     %s" % [gear_label(id), status], _ids.size() == _cursor, _select.bind(_ids.size()), id)
 		_ids.append(id)
 	_other.text = "返回  X"
 	_accept.visible = not _ids.is_empty()
@@ -286,7 +299,7 @@ func _describe_pick(actor: String) -> void:
 	_accept.text = "移至此栏" if GameState.equipped.has(pick) else "装备"
 	var preview: Dictionary = GameState.equipment_preview(actor, pick, _picking == 2)
 	var text: Label = _column.get_node("Text")
-	text.text = DataManager.get_item(pick).description
+	text.text = gear_description(pick)
 	var hint: String = pair_hint(pick, preview.pair)
 	if preview.lost_pair:
 		hint = "解除与%s的搭配" % DataManager.get_item(preview.lost_pair).name

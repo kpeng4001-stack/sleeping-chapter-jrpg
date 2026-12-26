@@ -470,8 +470,19 @@ func _finish() -> void:
 			EventBus.sfx_requested.emit("victory", -7.0)
 			$Finish/Panel/Title.text = "战斗胜利"
 			details = "%d 回合      +%d EXP      +%d G" % [battle.round_number, report.rewards.exp, report.rewards.gold]
+			var drops: Array[String] = []
+			var gear: Dictionary = report.rewards.get("gear", {})
 			for id: String in report.rewards.drops:
-				details += "   %s ×%d" % [DataManager.get_item(id).name, report.rewards.drops[id]]
+				if id != gear.get("id", ""):
+					drops.append("%s ×%d" % [DataManager.get_item(id).name, report.rewards.drops[id]])
+			if drops:
+				details += "\n" + "    ".join(drops)
+			if gear:
+				var grade: Dictionary = DataManager.battle_rules.field_loot.grades[gear.tier]
+				var gear_status: String = "新装备"
+				if gear.owned:
+					gear_status = "品质提升，旧件拆解" if gear.upgrade else "重复装备，已拆解"
+				details += "\n%s·%s　%s" % [grade.name, DataManager.get_item(gear.id).name, gear_status]
 			var reward: int = report.rewards.exp
 			var growth: Dictionary = GameState.progression(GameState.get_leader_id(), reward)
 			details += "\n已满级" if growth.need == 0 else "\n本级 %d / %d    距升级 %d EXP" % [growth.current, growth.need, growth.need - growth.current]

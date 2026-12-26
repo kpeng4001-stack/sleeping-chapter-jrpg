@@ -62,6 +62,7 @@
     },
     "road_grass": {
       "id": "road_grass",
+      "gear_drop": "wheat_pendant",
       "enemies": [
         "wheat_slime"
       ],
@@ -70,6 +71,7 @@
     },
     "road_thicket": {
       "id": "road_thicket",
+      "gear_drop": "thorn_bow",
       "enemies": [
         "grumpy_scarecrow",
         "wheat_slime"
@@ -79,6 +81,7 @@
     },
     "meadow_breeze": {
       "id": "meadow_breeze",
+      "gear_drop": "fluff_knot",
       "enemies": [
         "dandelion_sprite"
       ],
@@ -87,6 +90,7 @@
     },
     "meadow_swarm": {
       "id": "meadow_swarm",
+      "gear_drop": "honey_shield",
       "enemies": [
         "honey_guard",
         "honey_guard"

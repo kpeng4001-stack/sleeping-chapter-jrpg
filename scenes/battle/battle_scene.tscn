@@ -492,9 +492,9 @@ color = Color(0.108, 0.055, 0.024, 0.71)
 
 [node name="Panel" type="Panel" parent="Finish"]
 offset_left = 225.0
-offset_top = 311.0
+offset_top = 263.0
 offset_right = 855.0
-offset_bottom = 649.0
+offset_bottom = 697.0
 theme_override_styles/panel = SubResource("panel")
 mouse_filter = 2
 
@@ -513,7 +513,7 @@ theme_override_font_sizes/font_size = 35
 offset_left = 23.0
 offset_top = 94.0
 offset_right = 607.0
-offset_bottom = 232.0
+offset_bottom = 328.0
 autowrap_mode = 2
 theme_type_variation = &"Label"
 horizontal_alignment = 1
@@ -523,8 +523,8 @@ theme_override_font_sizes/font_size = 20
 
 [node name="Close" type="Button" parent="Finish/Panel"]
 offset_left = 165.0
-offset_top = 244.0
+offset_top = 340.0
 offset_right = 465.0
-offset_bottom = 300.0
+offset_bottom = 396.0
 focus_mode = 0
 text = "Z   继续旅程"

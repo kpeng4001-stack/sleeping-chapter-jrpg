@@ -4,6 +4,8 @@ extends RefCounted
 var round_number: int = 1
 var outcome: GameConstants.BattleOutcome = GameConstants.BattleOutcome.ACTIVE
 
+var _gear_drop: String
+var _grades: Dictionary
 var _encounter_id: String
 var _rules: Dictionary
 var _skills: Dictionary
@@ -23,6 +25,8 @@ var _rewards: Dictionary = {"exp": 0, "gold": 0, "drops": {}}
 func _init(source: Dictionary, battle_seed: int, fixed_damage: bool = false) -> void:
 	var setup: Dictionary = source.duplicate(true)
 	_encounter_id = setup.id
+	_gear_drop = setup.get("gear_drop", "")
+	_grades = setup.get("grades", {})
 	_rules = setup.rules
 	_skills = setup.skills
 	_items = setup.items
@@ -397,6 +401,26 @@ func _roll_rewards() -> void:
 		for drop: Dictionary in foe.data.drops:
 			if float(drop.chance) >= 1.0 or _rng.randf() < float(drop.chance):
 				_rewards.drops[drop.id] = int(_rewards.drops.get(drop.id, 0)) + 1
+
+	if _gear_drop.is_empty():
+		return
+	var loot: Dictionary = _rules.field_loot
+	_rewards.drops[loot.material] = int(_rewards.drops.get(loot.material, 0)) + 1
+	if _rng.randf() >= float(loot.chance):
+		return
+	var roll: int = _rng.randi_range(1, 100)
+	for tier: int in loot.grades.size():
+		roll -= int(loot.grades[tier].weight)
+		if roll > 0:
+			continue
+		var owned: bool = int(_inventory.get(_gear_drop, 0)) > 0
+		if owned:
+			_rewards.drops[loot.material] += int(loot.salvage)
+		else:
+			_rewards.drops[_gear_drop] = 1
+		_rewards["gear"] = {"id": _gear_drop, "tier": tier, "owned": owned,
+			"upgrade": owned and tier > int(_grades.get(_gear_drop, 0))}
+		break
 
 
 func _average_speed(enemy: bool) -> float:

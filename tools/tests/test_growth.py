@@ -51,6 +51,19 @@ class GrowthContracts(unittest.TestCase):
         for field in ("study_skill", "per_level", "talents.ink", "hints"):
             self.assertIn(field, messages)
 
+    def test_field_loot(self):
+        loot = self.data["battle_rules"]["battle_rules"]["field_loot"]
+        for change in [{"material": "missing"}, {"chance": True}, {"salvage": -1},
+                       {"grades": []}, {"grades": loot["grades"][:2]}, {"grades": [None, None]}]:
+            with patch.dict(loot, change), patch.object(validator, "ERRORS", []) as errors:
+                validator.check_battle_data(self.data)
+                self.assertIn("field_loot", str(errors))
+        for fight, item in [("road_grass", "iron_sand"), ("windbell_slimes", "reed_bow")]:
+            self.data["encounters"]["encounters"][fight]["gear_drop"] = item
+            with patch.object(validator, "ERRORS", []) as errors:
+                validator.check_battle_data(self.data)
+                self.assertIn(fight, str(errors))
+
     def test_equipment_pairs(self):
         rules = self.data["battle_rules"]["battle_rules"]
         bow = rules["gear_pairs"]["reed_bow"]

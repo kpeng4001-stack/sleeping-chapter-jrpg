@@ -302,6 +302,77 @@
         "type": "heal_sp",
         "value": 9
       }
+    },
+    "wheat_pendant": {
+      "id": "wheat_pendant",
+      "name": "麦穗坠",
+      "category": "饰品",
+      "description": "驿道西南的草丛里偶尔能找到。",
+      "roast": "这一粒怎么嚼不动？还好没咽下去。",
+      "price": 0,
+      "initial_qty": 0,
+      "passive": {
+        "slot": "accessory",
+        "type": "town_craft",
+        "stat": "atk",
+        "value": 1
+      }
+    },
+    "thorn_bow": {
+      "id": "thorn_bow",
+      "name": "荆枝猎弓",
+      "category": "主武器",
+      "description": "驿道东南，稻草人背着的弓。",
+      "roast": "稻草人没用过这把弓。两只手忙着赶鸟呢。",
+      "price": 0,
+      "initial_qty": 0,
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "stat": "atk",
+        "value": 3,
+        "weapon_type": "bow"
+      }
+    },
+    "fluff_knot": {
+      "id": "fluff_knot",
+      "name": "风绒结",
+      "category": "饰品",
+      "description": "牧场西侧的风灵把绒毛编成了结。",
+      "roast": "打个喷嚏的工夫，它已经先到前面去了。",
+      "price": 0,
+      "initial_qty": 0,
+      "passive": {
+        "slot": "accessory",
+        "type": "town_craft",
+        "stat": "spd",
+        "value": 2
+      }
+    },
+    "honey_shield": {
+      "id": "honey_shield",
+      "name": "蜂蜡圆盾",
+      "category": "主武器",
+      "description": "牧场东侧的蜂巢层层压成的盾。",
+      "roast": "烤肉时千万别拿它当锅。",
+      "price": 0,
+      "initial_qty": 0,
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "stat": "def",
+        "value": 4,
+        "weapon_type": "shield"
+      }
+    },
+    "iron_sand": {
+      "id": "iron_sand",
+      "name": "铁砂",
+      "category": "材料",
+      "description": "在红砧铁匠铺强化武器。击败游荡怪必得，重复装备也能拆出铁砂。",
+      "roast": "希尔达说，今晚的麦包里最好一粒也别有。",
+      "price": 0,
+      "initial_qty": 0
     }
   }
 }

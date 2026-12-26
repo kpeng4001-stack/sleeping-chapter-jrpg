@@ -83,6 +83,12 @@ func _valid_snapshot(data: Dictionary) -> bool:
 					return false
 			elif not _whole(value):
 				return false
+	if data.has("grades"):
+		if not data.grades is Dictionary:
+			return false
+		for grade: Variant in data.grades.values():
+			if not _whole(grade):
+				return false
 	if data.has("respawn_at"):
 		if not data.respawn_at is Dictionary:
 			return false

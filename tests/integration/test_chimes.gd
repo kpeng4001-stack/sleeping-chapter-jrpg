@@ -35,6 +35,7 @@ func run(parent: Node, check: Callable) -> void:
 			_win(battle, fight)
 	map.queue_free()
 	await parent.get_tree().process_frame
+	_test_field_loot()
 	_test_repeatable_fights()
 	_play_branch(0)
 	_play_branch(1)
@@ -56,6 +57,45 @@ func _win(battle: BattleEngine, fight: String) -> void:
 		else:
 			battle.act(GameConstants.BattleAction.ATTACK, target, "", actor.bp)
 	_check.call(battle.outcome == GameConstants.BattleOutcome.VICTORY, "Defeat " + fight)
+
+
+func _test_field_loot() -> void:
+	GameState.reset_new_game()
+	GameState.set_current_room("room_windbell_road")
+	var sand: int = 0
+	var best: int = -1
+	for tier: int in [-1, 0, 2, 1, 2]:
+		var setup: Dictionary = GameState.get_battle_setup("road_thicket")
+		var chosen: int = -1
+		for trial: int in range(512):
+			var probe: BattleEngine = BattleEngine.new(setup, trial)
+			_win(probe, setup.id)
+			if probe.result().rewards.get("gear", {}).get("tier", -1) == tier:
+				chosen = trial
+				break
+		_check.call(chosen >= 0, "Find seed for tier %d" % tier)
+		if chosen < 0:
+			return
+		var fight: BattleEngine = GameState.begin_battle(setup.id, chosen)
+		_win(fight, setup.id)
+		var rewards: Dictionary = fight.result().rewards
+		_check.call(rewards.get("gear", {}).get("tier", -1) == tier, "Seed reproduces the loot roll")
+		sand += 3 if best >= 0 else 1
+		best = maxi(tier, best)
+		_check.call(GameState.finish_battle(fight) and not GameState.finish_battle(fight), "Loot claimed once")
+		_check.call(GameState.get_item_count("iron_sand") == sand and GameState.get_item_count("thorn_bow") == int(best >= 0), "Duplicates return material, never a second copy")
+		if tier == 0:
+			_check.call(GameState.equip("thorn_bow", "raine"), "Wear the ordinary bow")
+		var save: Dictionary = GameState.to_save_dict()
+		save.world_minutes = save.respawn_at[setup.id]
+		GameState.from_save_dict(JSON.parse_string(JSON.stringify(save)))
+		if best >= 0:
+			_check.call(GameState.equipped_stats("raine").atk == GameState.progression("raine").stats.atk + 3 + best and GameState.equipped.thorn_bow == "raine", "Keep highest quality and equipped owner through reload")
+	_check.call(GameState.item_info("thorn_bow").quality == "稀有" and DataManager.get_item("thorn_bow").passive.value == 3, "Grade only affects the owned copy")
+	var corrupt: Dictionary = GameState.to_save_dict()
+	corrupt.grades = {"thorn_bow": 99, "iron_sand": 2, "missing": 1}
+	GameState.from_save_dict(corrupt)
+	_check.call(GameState.to_save_dict().grades.is_empty() and GameState.equipped_stats("raine").atk == 24, "Discard invalid or orphan grades")
 
 
 func _test_repeatable_fights() -> void:

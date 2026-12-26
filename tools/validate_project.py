@@ -173,6 +173,32 @@ def check_battle_data(data: dict) -> None:
                 fail(key, "drop chance")
 
     items = data["items"]["items"]
+    loot = rules.get("field_loot")
+    if not isinstance(loot, dict) or set(loot) != {"material", "salvage", "chance", "grades"}:
+        fail("battle_rules", "field_loot fields")
+    else:
+        material = items.get(str(loot["material"]), {})
+        if (not material or "passive" in material or "battle_effect" in material
+                or not number(loot["chance"]) or not 0 < loot["chance"] < 1
+                or type(loot["salvage"]) is not int or loot["salvage"] <= 0):
+            fail("battle_rules", "field_loot reward")
+        grades = loot["grades"]
+        if (not isinstance(grades, list) or len(grades) < 2
+                or any(not isinstance(g, dict) or set(g) != {"weight", "name", "bonus"}
+                       or not isinstance(g["name"], str) or not g["name"].strip()
+                       or type(g["weight"]) is not int or g["weight"] <= 0
+                       or type(g["bonus"]) is not int or g["bonus"] < 0 for g in grades)
+                or sum(g["weight"] for g in grades) != 100 or grades[0]["bonus"] != 0
+                or len({g["name"] for g in grades}) != len(grades)
+                or any(a["bonus"] >= b["bonus"] for a, b in zip(grades, grades[1:]))):
+            fail("battle_rules", "field_loot grades")
+    for key, entry in encounters.items():
+        if not isinstance(entry, dict) or "gear_drop" not in entry:
+            continue
+        passive = items.get(str(entry["gear_drop"]), {}).get("passive")
+        if ("respawn_minutes" not in entry or not isinstance(entry["gear_drop"], str)
+                or not isinstance(passive, dict) or passive.get("type") not in ("weapon", "town_craft")):
+            fail(key, "gear_drop")
     pairs = rules.get("gear_pairs")
     if not isinstance(pairs, dict):
         fail("battle_rules", "gear_pairs")

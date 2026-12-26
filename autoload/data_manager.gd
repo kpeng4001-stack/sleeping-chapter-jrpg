@@ -218,7 +218,7 @@ func get_battle_setup(encounter_id: String, party: Array[String]) -> Dictionary:
 	if foes.is_empty():
 		return {}
 	return {
-		"id": encounter_id, "heroes": heroes, "foes": foes, "can_escape": encounter.can_escape,
+		"id": encounter_id, "gear_drop": encounter.get("gear_drop", ""), "heroes": heroes, "foes": foes, "can_escape": encounter.can_escape,
 		"rules": battle_rules.duplicate(true), "skills": skills.duplicate(true),
 		"items": items.duplicate(true),
 	}

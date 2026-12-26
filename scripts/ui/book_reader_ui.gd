@@ -348,8 +348,7 @@ func _render_items_tab() -> void:
 		var qty: int = int(GameState.inventory[iid])
 		if qty <= 0:
 			continue
-		var item: Dictionary = DataManager.get_item(iid)
-		var caption: String = "%s  ×%d" % [String(item.get("name", iid)), qty]
+		var caption: String = "%s  ×%d" % [PartyPanel.gear_label(iid), qty]
 		var btn: Button = _add_entry(iid, caption, _show_item_detail.bind(iid))
 		if has_theme_icon(iid, &"Gear"):
 			btn.icon = get_theme_icon(iid, &"Gear")
@@ -390,7 +389,7 @@ func _show_item_detail(item_id: String) -> void:
 		int(item.get("price", 0)),
 	]
 	detail_body.text = "%s\n\n【物品吐槽】\n%s" % [
-		String(item.get("description", "")),
+		PartyPanel.gear_description(item_id),
 		String(item.get("roast", "")),
 	]
 	action_btn.visible = item.has("passive")
