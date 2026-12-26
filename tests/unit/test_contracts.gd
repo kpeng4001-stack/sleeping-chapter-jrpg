@@ -7,6 +7,9 @@ func run(check: Callable) -> void:
 	_assert_true = check
 	_test_read_only_tables()
 	_test_record_queries()
+	var icon_path: String = ProjectSettings.get_setting("application/config/icon")
+	var icon: Texture2D = load(icon_path) as Texture2D
+	_assert_true.call(icon_path == GameConstants.DEFAULT_PORTRAIT_PATH and icon != null and icon.get_width() == icon.get_height(), "Project icon shares the narrator compass")
 	_test_input_actions()
 	_test_batch_notifications()
 	_test_handover()

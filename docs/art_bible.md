@@ -159,7 +159,7 @@ assets/
 
 ### 6.1 UI 与字体资产（`assets/fonts/` 与 `assets/sprites/ui/`）
 1. **中文字体**　[主题](../assets/themes/jrpg_theme.tres)使用 `SystemFont`，优先查找 Noto Serif CJK SC、思源宋体等系统字体。当前没有随包字体。发布前检查无首选字体环境下的字形、换行与缺字。
-2. **手账装帧与图标**　当前界面由 `jrpg_theme.tres` 统一分配材质。面板、按钮与 HUD 使用的主题项见[界面规范](ui_ux_spec.md)。
+2. **手账装帧与图标**　项目图标与旁白共用[金色罗盘](../assets/sprites/portraits/narrator.png)。当前界面由 `jrpg_theme.tres` 统一分配材质。面板、按钮与 HUD 使用的主题项见[界面规范](ui_ux_spec.md)。
    * `bindery_leather.png` 保留皮面压纹、缝线、麦穗包角与宝石。`bindery_paper.png` 用于暖纸人物卡和导览底页。主面板整幅铺放，切勿把边角拉进文字区。
    * `assets/themes/atlas_inlay.tres` 给矢量底板叠加纸纤维和皮纹，`atlas_locket.tres` 为头像加圆形金属边。两者分别对应 `assets/shaders/` 下的同名着色器。正文和按键由 Godot 绘制，避免把文字烘焙进底图。
    * `bindery_medals.png` 按 4×3 排列 11 枚招式、天赋徽章和一枚锁，`bindery_gear.png` 按 4×2 排列八件装备。两图导入均设置 `process/size_limit=384`、`mipmaps/generate=false`，导入后每格 96×96。用 `AtlasTexture` 按数据 ID 登记在主题的 `Technique` 和 `Gear` 下。扩展时同步检查导入尺寸、裁剪范围及相邻图标串色。
