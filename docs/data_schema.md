@@ -197,7 +197,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 常规怪与 Boss 配置。
 - **核心字段**：`id`, `name`, `level`, `max_hp`, `atk`, `def`, `spd`, `max_shield`, `weaknesses` (`string[]`, 武器或属性标签), `exp_reward`, `gold_reward`, `sprite_path`（可选，战斗怪物精灵 `res://*.png`）, `drops` (`[{ "id": "<item_id>", "chance": 0.0~1.0 }]`, FK→`items`), `skills` (`string[]`, FK→`skills`), `codex_id`（可选 FK→`codex`）, `codex_note`。
 
-- `skills` 是非空的行动循环，`weaknesses` 是非空、无重复的武器或元素标签数组，不含 `none`。每条掉落独立抽取，命中获得 1 件。每种敌人至少有一条概率为 1 的材料掉落。相同敌人按只数累计，战败与撤退没有掉落。带 `catalyst: true` 的材料是保留触媒，不得作为商品、普通服务原料、产物或强化消耗。
+- `skills` 是非空的行动循环，`weaknesses` 是非空、无重复的武器或元素标签数组，不含 `none`。每条掉落独立抽取，命中获得 1 件。每种敌人至少有一条概率为 1 的材料掉落。相同敌人按只数累计，战败与撤退没有掉落。带 `catalyst_rate` 的材料是保留触媒，数值为大于 0、小于 1 的工费倍率，不得作为商品、普通服务原料、产物或强化消耗。
 
 ### 2.13 `data/encounters.json`（根键 `encounters`）
 
@@ -234,6 +234,9 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
   - `items` 列出产物，可发材料、消耗品和限一件的固定属性饰品，不可与原料重复。
   - `survey` 引用敌人 ID，查阅只写入下一项未知弱点，共用 `known_weaknesses`。
   - `restore` 含 `hp` 和 `sp`，用餐按各队员缺口实际回复，不推进世界时间。
+- 药房 `alchemy` 以配方 ID 为键。产物 `product` 引用战斗消耗品或固定属性装备。正整数 `required_level` 不超过等级上限，工费 `price` 是正整数。用量表 `costs` 含一至三种可重复获得的保底材料及正整数数量。每种原料填写来源提示 `source`。
+  - 装备配方须含品质下标 `tier`，同一装备从 0 起连续递增且所需等级逐阶提高。高阶以原件为基础，保留持有人、槽位和强化等级。
+  - 可选的 `catalyst` 引用触媒物品。持有时自动折算工费并向上取整。缺少触媒仍可按原价炼成。
 - 铁匠铺填 `forge: true`，货架至少有一件主武器。可强化已持有的全部武器，包含野外专属掉落。
 - 休整点的键是已置入对应房间的交互物，`host` 引用提供服务的 NPC，`goods` 为空数组。确认后免费恢复同行队员的 HP、SP。
 - `rooms.*.guide` 可选。`roads / water` 由图例字符组成，`pins` 按显示顺序将本房间传送门、交互物或 NPC ID 映射为地名，最多 15 处。坐标取实体的 `pos`。麦穗镇室外的 `home_*` 交互物另绘民宅图标，不占用地标编号。传送门的 `target_spawn` 必须存在于目标房间的 `spawn_points`。

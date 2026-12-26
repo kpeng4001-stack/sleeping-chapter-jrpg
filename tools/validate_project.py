@@ -186,7 +186,7 @@ def check_battle_data(data: dict) -> None:
         fail("battle_rules", "field_loot fields")
     else:
         material = items.get(str(loot["material"]), {})
-        if (material.get("material") is not True or material.get("catalyst") or "passive" in material or "battle_effect" in material
+        if (material.get("material") is not True or material.get("catalyst_rate") or "passive" in material or "battle_effect" in material
                 or not number(loot["chance"]) or not 0 < loot["chance"] < 1
                 or type(loot["salvage"]) is not int or loot["salvage"] <= 0):
             fail("battle_rules", "field_loot reward")
@@ -228,8 +228,9 @@ def check_battle_data(data: dict) -> None:
             used.add(accessory)
 
     for key, item in items.items():
-        if "catalyst" in item and (item["catalyst"] is not True or item.get("material") is not True):
-            fail(key, "catalyst")
+        if "catalyst_rate" in item and (not number(item["catalyst_rate"]) or not 0 < item["catalyst_rate"] < 1
+                                        or item.get("material") is not True):
+            fail(key, "catalyst_rate")
         if "material" in item and (item["material"] is not True or "passive" in item or "battle_effect" in item):
             fail(key, "material")
         if "passive" in item:
@@ -591,7 +592,7 @@ def valid_offer(offer: dict, items: dict, enemies: dict) -> bool:
     costs = offer["costs"]
     for key, qty in costs.items():
         ingredient = items.get(key, {})
-        if type(qty) is not int or qty <= 0 or ingredient.get("catalyst") or not (ingredient.get("material") or ingredient.get("battle_effect")):
+        if type(qty) is not int or qty <= 0 or ingredient.get("catalyst_rate") or not (ingredient.get("material") or ingredient.get("battle_effect")):
             return False
     if "restore" in fields:
         heal = offer["restore"]
@@ -604,12 +605,80 @@ def valid_offer(offer: dict, items: dict, enemies: dict) -> bool:
     for key, qty in offer["items"].items():
         output = items.get(key, {})
         craft = output.get("passive")
-        if type(qty) is not int or qty <= 0 or key in costs or output.get("catalyst"):
+        if type(qty) is not int or qty <= 0 or key in costs or output.get("catalyst_rate"):
             return False
         if not (output.get("material") or output.get("battle_effect")
                 or (isinstance(craft, dict) and craft.get("type") == "town_craft" and qty == 1)):
             return False
     return True
+
+
+def check_alchemy(data: dict) -> None:
+    rules = data["battle_rules"]["battle_rules"]
+    items = data["items"]["items"]
+    enemies = data["enemies"]["enemies"]
+    sources = set()
+    for encounter in data["encounters"]["encounters"].values():
+        if "respawn_minutes" not in encounter:
+            continue
+        if not isinstance(encounter.get("enemies"), list):
+            continue
+        for enemy in encounter["enemies"]:
+            drops = enemies.get(str(enemy), {}).get("drops")
+            if not isinstance(drops, list):
+                continue
+            for drop in drops:
+                if isinstance(drop, dict) and drop.get("chance") == 1:
+                    sources.add(str(drop.get("id")))
+    for key, item in items.items():
+        if "source" in item and (item.get("material") is not True or not isinstance(item["source"], str)
+                                 or not item["source"].strip()):
+            ERRORS.append(f"[Alchemy] Invalid material source: {key}")
+    grades = rules.get("field_loot", {})
+    tiers = grades.get("grades", []) if isinstance(grades, dict) else []
+    growth_rules = rules.get("growth")
+    if not isinstance(tiers, list) or not isinstance(growth_rules, dict) or type(growth_rules.get("cap")) is not int:
+        return
+    for owner, shop in data["shops"]["shops"].items():
+        if "alchemy" not in shop:
+            continue
+        recipes = shop["alchemy"]
+        if shop["rest"] or not isinstance(recipes, dict) or not recipes:
+            ERRORS.append(f"[Alchemy] Invalid station: {owner}")
+            continue
+        paths = {}
+        for key, entry in recipes.items():
+            if (not key.strip() or key in items or not isinstance(entry, dict)
+                    or set(entry) - {"price", "costs", "required_level", "product", "tier", "catalyst"}
+                    or type(entry.get("required_level")) is not int
+                    or not 1 <= entry["required_level"] <= rules["growth"]["cap"]
+                    or type(entry.get("price")) is not int or entry["price"] <= 0
+                    or not isinstance(entry.get("costs"), dict) or not 1 <= len(entry["costs"]) <= 3
+                    or not isinstance(entry.get("product"), str)):
+                ERRORS.append(f"[Alchemy] Invalid recipe: {owner}/{key}")
+                continue
+            for ingredient, qty in entry["costs"].items():
+                item = items.get(ingredient, {})
+                if (ingredient not in sources or not item.get("source") or not item.get("material")
+                        or item.get("catalyst_rate") or type(qty) is not int or qty <= 0):
+                    ERRORS.append(f"[Alchemy] Invalid or nonrenewable material: {key}/{ingredient}")
+            if "catalyst" in entry and not items.get(str(entry["catalyst"]), {}).get("catalyst_rate"):
+                ERRORS.append(f"[Alchemy] Invalid catalyst: {key}")
+            product = entry["product"]
+            item = items.get(product, {})
+            if "tier" in entry:
+                rank = entry["tier"]
+                path = paths.setdefault(product, {})
+                if (type(rank) is not int or not 0 <= rank < len(tiers) or rank in path
+                        or not isinstance(item.get("passive"), dict) or "stat" not in item["passive"]):
+                    ERRORS.append(f"[Alchemy] Invalid equipment tier: {key}")
+                    continue
+                path[rank] = entry["required_level"]
+            elif not item.get("battle_effect"):
+                ERRORS.append(f"[Alchemy] Invalid consumable: {key}")
+        for product, path in paths.items():
+            if sorted(path) != list(range(len(path))) or any(path[i] <= path[i - 1] for i in range(1, len(path))):
+                ERRORS.append(f"[Alchemy] Missing or unordered tier: {product}")
 
 
 def check_shops(data: dict) -> None:
@@ -665,7 +734,7 @@ def check_shops(data: dict) -> None:
         for key in stock:
             item = items.get(key, {})
             if (type(item.get("price")) is not int or item["price"] * shop["resale"] < 1
-                    or item.get("catalyst") or not (item.get("material") or item.get("battle_effect") or item.get("passive", {}).get("type") in ("town_craft", "weapon"))):
+                    or item.get("catalyst_rate") or not (item.get("material") or item.get("battle_effect") or item.get("passive", {}).get("type") in ("town_craft", "weapon"))):
                 ERRORS.append(f"[Shop] Invalid merchandise: {owner}/{key}")
     for rid, room in rooms.items():
         for portal in room.get("portals", []):
@@ -858,6 +927,7 @@ def check_json_data() -> None:
     ERRORS.extend(audio.check(data, ROOT))
     ERRORS.extend(growth.check(data))
     check_shops(data)
+    check_alchemy(data)
     check_town_life(data)
     check_field_encounters(data)
     check_story(data)

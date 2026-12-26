@@ -84,6 +84,99 @@
             }
           }
         }
+      },
+      "alchemy": {
+        "gale_bow_3": {
+          "product": "gale_bow",
+          "required_level": 3,
+          "price": 24,
+          "costs": {
+            "tough_fiber": 2,
+            "slime_gel": 2
+          },
+          "tier": 0
+        },
+        "amber_shield_3": {
+          "product": "amber_shield",
+          "required_level": 3,
+          "price": 24,
+          "costs": {
+            "slime_gel": 3,
+            "tough_fiber": 1
+          },
+          "tier": 0
+        },
+        "gel_salve_3": {
+          "product": "gel_salve",
+          "required_level": 3,
+          "price": 4,
+          "costs": {
+            "slime_gel": 1
+          }
+        },
+        "gale_bow_4": {
+          "product": "gale_bow",
+          "required_level": 4,
+          "price": 44,
+          "costs": {
+            "wind_dust": 2,
+            "tough_fiber": 3
+          },
+          "tier": 1
+        },
+        "amber_shield_4": {
+          "product": "amber_shield",
+          "required_level": 4,
+          "price": 44,
+          "costs": {
+            "honey_wax": 4,
+            "slime_gel": 3
+          },
+          "tier": 1
+        },
+        "wind_draught_4": {
+          "product": "wind_draught",
+          "required_level": 4,
+          "price": 6,
+          "costs": {
+            "wind_dust": 1,
+            "honey_wax": 1
+          }
+        },
+        "gale_bow_5": {
+          "product": "gale_bow",
+          "required_level": 5,
+          "price": 80,
+          "costs": {
+            "wind_dust": 4,
+            "honey_wax": 4,
+            "tough_fiber": 4
+          },
+          "tier": 2,
+          "catalyst": "old_gear"
+        },
+        "amber_shield_5": {
+          "product": "amber_shield",
+          "required_level": 5,
+          "price": 80,
+          "costs": {
+            "honey_wax": 6,
+            "wind_dust": 3,
+            "slime_gel": 4
+          },
+          "tier": 2,
+          "catalyst": "old_gear"
+        },
+        "amber_elixir_5": {
+          "product": "amber_elixir",
+          "required_level": 5,
+          "price": 12,
+          "costs": {
+            "honey_wax": 2,
+            "slime_gel": 2
+          },
+          "catalyst": "old_gear"
+        }
       }
     },
     "npc_bess": {

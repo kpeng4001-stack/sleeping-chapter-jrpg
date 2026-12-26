@@ -51,6 +51,19 @@ class GrowthContracts(unittest.TestCase):
         for field in ("study_skill", "per_level", "talents.ink", "hints"):
             self.assertIn(field, messages)
 
+    def test_alchemy_paths_and_renewable_inputs(self):
+        recipes = self.data["shops"]["shops"]["npc_orio"]["alchemy"]
+        for change in [{"price": False}, {"tier": -1}, {"tier": 0}, {"costs": {"old_gear": 1}},
+                       {"required_level": 3}, {"costs": {"wind_dust": -1}}, {"product": "unknown"},
+                       {"catalyst": "wheat_roll"}, {"product": "gel_salve"}, {"unknown": 1}]:
+            with self.subTest(change=change), patch.dict(recipes["gale_bow_4"], change), patch.object(validator, "ERRORS", []) as errors:
+                validator.check_alchemy(self.data)
+                self.assertIn("[Alchemy]", str(errors))
+        del recipes["amber_shield_4"]
+        with patch.object(validator, "ERRORS", []) as errors:
+            validator.check_alchemy(self.data)
+            self.assertIn("unordered tier", str(errors))
+
     def test_forge_costs(self):
         rules = self.data["battle_rules"]["battle_rules"]
         for costs in [None, [], [{}], [{"price": False, "material": 1}], [{"price": 9, "material": -1}]]:

@@ -228,6 +228,8 @@ func shop_entries(keeper: String, action: GameConstants.ShopAction) -> Array[Str
 			for id: String in shop.goods:
 				if _is_weapon(id):
 					ids.append(id)
+	elif action == GameConstants.ShopAction.ALCHEMY and shop.has("alchemy"):
+		ids.assign(shop.alchemy.keys())
 	elif action == GameConstants.ShopAction.SERVICE and shop.has("service"):
 		ids.assign(shop.service.offers.keys())
 	elif action in [GameConstants.ShopAction.BUY, GameConstants.ShopAction.SELL]:
@@ -294,6 +296,30 @@ func _offer_quote(offer: Dictionary) -> Dictionary:
 	return offer
 
 
+func _alchemy_quote(recipe: Dictionary) -> Dictionary:
+	if recipe.is_empty():
+		return {}
+	var id: String = recipe.product
+	var item: Dictionary = item_info(id)
+	recipe["name"] = item.name
+	if recipe.has("catalyst") and inventory.has(recipe.catalyst):
+		recipe.price = ceili(recipe.price * DataManager.get_item(recipe.catalyst).catalyst_rate)
+	var quote: Dictionary = _offer_quote(recipe)
+	if progression(get_leader_id()).stats.level < recipe.required_level:
+		quote.reason = "队伍达到 Lv.%d 后开放。" % recipe.required_level
+	if recipe.has("tier"):
+		var grades: Array = DataManager.battle_rules.field_loot.grades
+		var grade: Dictionary = grades[recipe.tier]
+		var prior: int = _grades.get(id, 0) if inventory.has(id) else -1
+		quote.name = "%s·%s" % [grade.name, item.name]
+		quote["value"] = int(DataManager.get_item(id).passive.value) + int(grade.bonus) + int(item.enhancement)
+		if prior >= recipe.tier:
+			quote.reason = "已有同等或更高品质。"
+		elif prior + 1 < recipe.tier:
+			quote.reason = "先炼成%s·%s。" % [grades[prior + 1].name, item.name]
+	return quote
+
+
 func shop_quote(keeper: String, item_id: String, action: GameConstants.ShopAction) -> Dictionary:
 	var shop: Dictionary = DataManager.get_shop(keeper)
 	if not shop_open(keeper) or DataManager.get_interactable(keeper).get("room") != current_room_id:
@@ -302,6 +328,8 @@ func shop_quote(keeper: String, item_id: String, action: GameConstants.ShopActio
 		if shop.get("rest", false) and item_id.is_empty():
 			return {"price": 0, "reason": ""}
 		return {}
+	if action == GameConstants.ShopAction.ALCHEMY:
+		return _alchemy_quote(shop.get("alchemy", {}).get(item_id, {}))
 	if action == GameConstants.ShopAction.SERVICE:
 		if shop.get("forge", false):
 			return _forge_quote(item_id)
@@ -342,11 +370,19 @@ func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wa
 			for actor: String in party_ids:
 				var stats: Dictionary = progression(actor).stats
 				vitals[actor] = {"hp": int(stats.max_hp), "sp": int(stats.max_sp)}
-		GameConstants.ShopAction.SERVICE:
+		GameConstants.ShopAction.SERVICE, GameConstants.ShopAction.ALCHEMY:
 			for material: String in quote.costs:
 				_take_item(material, quote.costs[material])
 			gold -= int(quote.price)
-			if quote.has("level"):
+			if quote.has("product"):
+				var id: String = quote.product
+				if quote.has("tier"):
+					inventory[id] = 1
+					if quote.tier > 0:
+						_grades[id] = int(quote.tier)
+				else:
+					inventory[id] = get_item_count(id) + 1
+			elif quote.has("level"):
 				_enhancements[item_id] = quote.level + 1
 			elif quote.has("reveal"):
 				known_weaknesses.get_or_add(quote.survey, []).append(quote.reveal)

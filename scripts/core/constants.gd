@@ -32,7 +32,7 @@ const TALENT_APRON := "apron"
 const TALENT_EXTRA := "extra"
 const PASSIVE_BREAK_PRIORITY := "break_priority"
 const PASSIVE_TOWN_CRAFT := "town_craft"
-enum ShopAction { BUY, SELL, REST, SERVICE }
+enum ShopAction { BUY, SELL, REST, SERVICE, ALCHEMY }
 const PASSIVE_SWIFT_START := "swift_start"
 const PASSIVE_OPENING_SURVEY := "opening_survey"
 const SAVE_DIRECTORY := "user://saves"

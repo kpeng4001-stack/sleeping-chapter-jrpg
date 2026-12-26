@@ -16,7 +16,7 @@ RECORDS = {
     "enemies": ("id name level max_hp atk def spd max_shield weaknesses exp_reward gold_reward drops skills",
                 "sprite_path codex_id codex_note"),
     "interactables": ("id default display_name room path_actions", "sprite_path sprite_variant wind_dial"),
-    "items": ("id name category description roast price initial_qty", "battle_effect passive material catalyst"),
+    "items": ("id name category description roast price initial_qty", "battle_effect passive material catalyst_rate source"),
     "npcs": ("id name title sprite_frames portrait default_facing interactable_id", ""),
     "path_actions": ("id name actor_id description fallback_lines", ""),
     "rooms": ("id name region subtitle tile_size width_tiles height_tiles origin player_spawn spawn_points "
@@ -24,7 +24,7 @@ RECORDS = {
               "tileset legend ambience ambient_color arrival cloud_shadows collision_rects decorations "
               "encounter_stage_offset encounters guide hints lights resume_encounters wind_puzzle "
               "backdrop_path backdrop_scale backdrop_offset"),
-    "shops": ("name caption goods resale rest", "host forge shelves service"),
+    "shops": ("name caption goods resale rest", "host forge shelves service alchemy"),
     "skills": ("id name description element hits power sp_cost target weapon_type",
                "heal_hp learn_cost learn_level reveal_weakness self_heal"),
     "skits": ("id title participants lines", ""),

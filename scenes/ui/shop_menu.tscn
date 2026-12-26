@@ -106,6 +106,13 @@ theme_override_font_sizes/font_size = 24
 focus_mode = 0
 text = "卖出"
 
+[node name="Alchemy" type="Button" parent="Board/Tabs"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+focus_mode = 0
+text = "炼金"
+
 [node name="Service" type="Button" parent="Board/Tabs"]
 layout_mode = 2
 size_flags_horizontal = 3

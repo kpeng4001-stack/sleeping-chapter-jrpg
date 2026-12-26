@@ -61,11 +61,11 @@
     },
     "old_gear": {
       "id": "old_gear",
-      "catalyst": true,
+      "catalyst_rate": 0.5,
       "name": "古代星仪齿轮",
       "category": "材料",
       "material": true,
-      "description": "旧帝国机械守卫掉落的精密铜齿轮，赤铜峡谷的工匠们非常喜欢。",
+      "description": "守卫掉落的炼金触媒。五级配方费用减半，齿轮不会被消耗。",
       "roast": "五百年了齿牙依然严丝合缝，比阁楼那只老闹钟靠谱多了。",
       "price": 40,
       "initial_qty": 0
@@ -490,6 +490,7 @@
     },
     "slime_gel": {
       "id": "slime_gel",
+      "source": "驿道史莱姆",
       "name": "麦胶",
       "category": "材料",
       "description": "炼金原料。来自风铃驿道的麦田史莱姆。",
@@ -500,6 +501,7 @@
     },
     "tough_fiber": {
       "id": "tough_fiber",
+      "source": "驿道稻草人",
       "name": "韧纤维",
       "category": "材料",
       "description": "炼金原料。来自驿道的暴躁稻草人、牧场的角羊和邮袋鼹。",
@@ -510,6 +512,7 @@
     },
     "wind_dust": {
       "id": "wind_dust",
+      "source": "牧场风灵",
       "name": "青风粉",
       "category": "材料",
       "description": "炼金原料。来自响铃牧场的蒲公英风灵和衔铃喜鹊。",
@@ -520,6 +523,7 @@
     },
     "honey_wax": {
       "id": "honey_wax",
+      "source": "牧场护蜜蜂",
       "name": "六角蜂蜡",
       "category": "材料",
       "description": "炼金原料。来自响铃牧场东侧的六角护蜜蜂。",
@@ -527,6 +531,77 @@
       "price": 0,
       "initial_qty": 0,
       "material": true
+    },
+    "gale_bow": {
+      "id": "gale_bow",
+      "name": "鸣风弓",
+      "category": "主武器",
+      "description": "莱恩专用。拉满弓弦，能听见两声风铃。",
+      "roast": "我按着地图走，弓却总朝有风的地方响。",
+      "price": 0,
+      "initial_qty": 0,
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "bow",
+        "stat": "atk",
+        "value": 4
+      }
+    },
+    "amber_shield": {
+      "id": "amber_shield",
+      "name": "琥珀盾",
+      "category": "主武器",
+      "description": "希尔达专用。盾面封着一朵蒲公英。",
+      "roast": "炖汤时别让我拿它盖锅。花会醒的。",
+      "price": 0,
+      "initial_qty": 0,
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "shield",
+        "stat": "def",
+        "value": 5
+      }
+    },
+    "gel_salve": {
+      "id": "gel_salve",
+      "name": "麦胶软膏",
+      "category": "炼金药剂",
+      "description": "战斗中为一名伙伴恢复 65 点 HP。",
+      "roast": "涂得太厚，揭下来还能看见伤口的地图。",
+      "price": 0,
+      "initial_qty": 0,
+      "battle_effect": {
+        "type": "heal_hp",
+        "value": 65
+      }
+    },
+    "wind_draught": {
+      "id": "wind_draught",
+      "name": "青风灵露",
+      "category": "炼金药剂",
+      "description": "战斗中为一名伙伴恢复 40 点 SP。",
+      "roast": "得捏紧瓶口，不然一转眼就只剩瓶子。",
+      "price": 0,
+      "initial_qty": 0,
+      "battle_effect": {
+        "type": "heal_sp",
+        "value": 40
+      }
+    },
+    "amber_elixir": {
+      "id": "amber_elixir",
+      "name": "琥珀灵药",
+      "category": "炼金药剂",
+      "description": "战斗中为一名伙伴恢复 150 点 HP。",
+      "roast": "这一滴在瓶底滚来滚去，怎么也不肯化。",
+      "price": 0,
+      "initial_qty": 0,
+      "battle_effect": {
+        "type": "heal_hp",
+        "value": 150
+      }
     }
   }
 }

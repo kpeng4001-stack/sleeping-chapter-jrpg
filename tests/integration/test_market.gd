@@ -38,6 +38,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	await _test_forge()
 	await _test_counters()
 	await _test_services()
+	await _test_alchemy()
 	await _test_letter_revisit()
 	await _test_kerchief()
 	await _test_party_pages()
@@ -479,6 +480,91 @@ func _test_order_checks() -> void:
 	GameState.from_save_dict(save)
 	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
 	_check.call(not GameState.trade("npc_maud", "soup", service) and GameState.gold == 100, "No charge at full health")
+
+
+func _test_alchemy() -> void:
+	var before: Dictionary = GameState.to_save_dict()
+	_world.load_room("room_mint_leaf")
+	await _tree.process_frame
+	var save: Dictionary = GameState.to_save_dict()
+	save.world_minutes = 630
+	save.gold = 500
+	save.inventory = {"tough_fiber": 20, "slime_gel": 20, "honey_wax": 20, "wind_dust": 20, "iron_sand": 2}
+	GameState.from_save_dict(save)
+	var brew: GameConstants.ShopAction = GameConstants.ShopAction.ALCHEMY
+	var menu: ShopMenu = _main.shop_menu
+	menu.open("npc_orio")
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_check.call(menu.action == brew and menu.goods.size() == 9, "Three pages of alchemy at the pharmacy")
+	var prior: Dictionary = GameState.to_save_dict()
+	_check.call(not GameState.trade("npc_orio", "gale_bow_4", brew) and not GameState.trade("npc_orio", "wind_draught_4", brew), "No skipping tiers or levels")
+	_check.call(not GameState.trade("npc_orio", "missing", brew) and not GameState.trade("npc_iris", "gale_bow_3", brew), "Reject unknown or remote recipes")
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_CANCEL)
+	_check.call(GameState.to_save_dict() == prior, "No cost for previews, locked recipes or cancellation")
+	for i: int in range(9):
+		var key: String = menu.goods[i]
+		var quote: Dictionary = GameState.shop_quote("npc_orio", key, brew)
+		if i in [3, 6]:
+			_press(GameConstants.ACTION_CANCEL)
+			save = GameState.to_save_dict()
+			save.party_exp = 167 if i == 3 else 423
+			GameState.from_save_dict(save)
+			if i == 3:
+				_check.call(GameState.equip("gale_bow", "raine") and GameState.equip("amber_shield", "hilda"), "Equip both crafted weapons")
+				GameState.set_current_room("room_red_anvil")
+				GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+				_check.call(GameState.trade("npc_brann", "gale_bow", GameConstants.ShopAction.SERVICE), "Smith can enhance crafted weapons")
+				GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
+				GameState.set_current_room("room_mint_leaf")
+			else:
+				_check.call(GameState.shop_quote("npc_orio", key, brew).price == 80, "Regular fee without catalyst")
+				save.inventory.old_gear = 1
+				GameState.from_save_dict(save)
+				_check.call(GameState.shop_quote("npc_orio", key, brew).price == 40, "Reusable gear halves the final fee")
+			menu.open("npc_orio")
+			_press(GameConstants.ACTION_MOVE_RIGHT)
+			_press(GameConstants.ACTION_MOVE_RIGHT)
+			for step: int in i:
+				_press(GameConstants.ACTION_MOVE_DOWN)
+			quote = GameState.shop_quote("npc_orio", key, brew)
+		await _tree.process_frame
+		var detail: Label = menu.get_node("Board/Detail")
+		_check.call(detail.get_rect().end.y <= menu.get_node("Board/Message").position.y and "材料" in detail.text, "Recipe fits above confirmation " + key)
+		prior = GameState.to_save_dict()
+		for ingredient: String in quote.costs:
+			_check.call(DataManager.get_item(ingredient).source in menu.get_node("Board/Caption").text, "Show material source " + ingredient)
+		_press(GameConstants.ACTION_INTERACT)
+		_press(GameConstants.ACTION_INTERACT)
+		var auto: Dictionary = _main.save_system.read_slot(0).data
+		_check.call(auto.gold == prior.gold - quote.price and auto.inventory.get(quote.product) == 1, "Auto-save correct recipe " + key)
+		for ingredient: String in quote.costs:
+			_check.call(auto.inventory.get(ingredient, 0) == prior.inventory[ingredient] - quote.costs[ingredient], "Exact alchemy ingredients " + key)
+		if quote.has("tier"):
+			_check.call(not GameState.trade("npc_orio", key, brew) and auto.grades.get(quote.product, 0) == quote.tier, "No duplicate weapon " + key)
+		else:
+			_check.call(GameState.trade("npc_orio", key, brew) and GameState.get_item_count(quote.product) == 2, "Repeat potion " + key)
+		_press(GameConstants.ACTION_MOVE_DOWN)
+	_press(GameConstants.ACTION_CANCEL)
+	save = _main.save_system.read_slot(0).data
+	GameState.from_save_dict(save)
+	var setup: Dictionary = GameState.get_battle_setup("windmill_guardian")
+	_check.call(GameState.get_item_count("old_gear") == 1 and setup.heroes[0].stats.atk == 31 and setup.heroes[1].stats.def == 30, "Keep catalyst, owner, grade and enhancement through reload")
+	_check.call(GameState.item_info("gale_bow").enhancement == 1 and GameState.item_info("amber_shield").quality == "稀有", "Alchemy keeps forging and quality")
+	setup.heroes[0].vitals = {"hp": 1, "sp": 0}
+	for potion: String in ["gel_salve", "wind_draught", "amber_elixir"]:
+		var fight: BattleEngine = BattleEngine.new(setup, 2, true)
+		var result: Dictionary = fight.act(GameConstants.BattleAction.ITEM, 0, potion)
+		var effect: Dictionary = DataManager.get_item(potion).battle_effect
+		_check.call(result.effects[0][effect.type] == effect.value and fight.result().inventory[potion] == 1, "Use alchemy product in battle " + potion)
+	save.inventory.erase("slime_gel")
+	save.inventory.erase("amber_shield")
+	GameState.from_save_dict(save)
+	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+	prior = GameState.to_save_dict()
+	_check.call(not GameState.trade("npc_orio", "amber_shield_3", brew) and not GameState.trade("npc_orio", "amber_shield_5", brew) and GameState.to_save_dict() == prior, "No partial ingredient loss or bypass at high level")
+	GameState.from_save_dict(before)
 
 
 func _check_routes() -> void:
