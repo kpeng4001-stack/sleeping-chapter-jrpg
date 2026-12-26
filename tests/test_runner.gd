@@ -200,15 +200,33 @@ func _test_main_scene_integration() -> void:
 		{ "type": GameConstants.EFFECT_UNLOCK_CODEX, "id": "codex_pickle_jar" },
 		{ "type": GameConstants.EFFECT_UNLOCK_SKIT, "id": "skit_shield_egg" },
 	])
+	var entries: Array[Array] = [DataManager.books.keys(), DataManager.codex_entries.keys(), GameState.inventory.keys(), DataManager.skits.keys()]
+	var unlocked: Array[Array] = [GameState.unlocked_books, GameState.unlocked_codex, GameState.inventory.keys(), GameState.unlocked_skits]
 	for tab_i in range(6):
 		book_ui.open_journal(tab_i)
 		_assert_true(book_ui.is_journal_open() and book_ui._active_tab == tab_i, "Journal tab %d" % tab_i)
 		_assert_true(book_ui.party_panel.visible == (tab_i >= 4), "Party view on journal tab %d" % tab_i)
+		if tab_i < entries.size():
+			_check_journal_entries(book_ui, entries[tab_i], unlocked[tab_i])
 	book_ui.close_journal()
 	_assert_true(not book_ui.is_journal_open(), "Journal must close")
 
 	main_node.queue_free()
 	await get_tree().process_frame
+
+
+func _check_journal_entries(book: BookReaderUI, entries: Array, unlocked: Array) -> void:
+	_assert_true(book.list_vbox.get_child_count() == entries.size(), "All journal entries are listed")
+	for row: Button in book.list_vbox.get_children():
+		var id: String = row.get_meta("id")
+		_assert_true(entries[row.get_index()] == id, "List order for " + id)
+		_assert_true(not row.text.is_empty() and row.text == row.tooltip_text, "Tooltip for " + id)
+		_assert_true(row.disabled == (id not in unlocked), "Availability of " + id)
+		if row.disabled:
+			_assert_true(row.pressed.get_connections().is_empty(), "No action for locked entry " + id)
+		else:
+			row.pressed.emit()
+			_assert_true(book._row == row.get_index(), "Select the clicked entry " + id)
 
 
 func _count_interactables(world_map: WorldMap) -> int:

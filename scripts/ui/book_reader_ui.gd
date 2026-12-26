@@ -191,48 +191,46 @@ func _render_current_tab() -> void:
 	if party_panel.visible:
 		party_panel.render(_active_tab == 5)
 		return
+	book_spread.visible = _active_tab == 0
+	generic_detail.visible = _active_tab != 0
 	match _active_tab:
 		0:
-			book_spread.visible = true
-			generic_detail.visible = false
 			_render_books_tab()
 		1:
-			book_spread.visible = false
-			generic_detail.visible = true
 			_render_codex_tab()
 		2:
-			book_spread.visible = false
-			generic_detail.visible = true
 			_render_items_tab()
 		3:
-			book_spread.visible = false
-			generic_detail.visible = true
 			_render_skits_tab()
+
+
+func _add_entry(id: String, caption: String, select: Callable = Callable()) -> Button:
+	var btn := Button.new()
+	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.custom_minimum_size = Vector2(0.0, 46.0)
+	btn.clip_text = true
+	btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	btn.text = caption
+	btn.tooltip_text = caption
+	btn.set_meta("id", id)
+	btn.disabled = not select.is_valid()
+	if not btn.disabled:
+		btn.pressed.connect(select)
+	list_vbox.add_child(btn)
+	return btn
 
 
 func _render_books_tab() -> void:
 	var first_unlocked: String = ""
-	for book_id: String in DataManager.books.keys():
-		var bid: String = String(book_id)
+	for bid: String in DataManager.books:
+		if bid not in GameState.unlocked_books:
+			_add_entry(bid, "—  未收录藏书")
+			continue
 		var book: Dictionary = DataManager.get_book(bid)
-		var unlocked: bool = bid in GameState.unlocked_books
-		var btn := Button.new()
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.focus_mode = Control.FOCUS_NONE
-		btn.custom_minimum_size = Vector2(0.0, 46.0)
-		btn.clip_text = true
-		btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		if unlocked:
-			btn.text = "◆ " + String(book.get("title", bid))
-			btn.pressed.connect(func() -> void: _show_book_spread(bid, 0))
-			if first_unlocked == "":
-				first_unlocked = bid
-		else:
-			btn.text = "—  未收录藏书"
-			btn.disabled = true
-		btn.set_meta("id", bid)
-		btn.tooltip_text = btn.text
-		list_vbox.add_child(btn)
+		_add_entry(bid, "◆ " + String(book.get("title", bid)), _show_book_spread.bind(bid, 0))
+		if first_unlocked == "":
+			first_unlocked = bid
 
 	if first_unlocked != "":
 		var target: String = _selected_book_id if _selected_book_id in GameState.unlocked_books else first_unlocked
@@ -312,27 +310,15 @@ func _on_next_spread() -> void:
 
 func _render_codex_tab() -> void:
 	var first_unlocked: String = ""
-	for codex_id: String in DataManager.codex_entries.keys():
-		var cid: String = String(codex_id)
+	for cid: String in DataManager.codex_entries:
+		if cid not in GameState.unlocked_codex:
+			_add_entry(cid, "—  未收录条目")
+			continue
 		var entry: Dictionary = DataManager.get_codex_entry(cid)
-		var unlocked: bool = cid in GameState.unlocked_codex
-		var btn := Button.new()
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.focus_mode = Control.FOCUS_NONE
-		btn.custom_minimum_size = Vector2(0.0, 46.0)
-		btn.clip_text = true
-		btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		if unlocked:
-			btn.text = "[%s] %s" % [String(entry.get("category", "见闻")), String(entry.get("title", cid))]
-			btn.pressed.connect(func() -> void: _show_codex_detail(cid))
-			if first_unlocked == "":
-				first_unlocked = cid
-		else:
-			btn.text = "—  未收录条目"
-			btn.disabled = true
-		btn.set_meta("id", cid)
-		btn.tooltip_text = btn.text
-		list_vbox.add_child(btn)
+		var caption: String = "[%s] %s" % [String(entry.get("category", "见闻")), String(entry.get("title", cid))]
+		_add_entry(cid, caption, _show_codex_detail.bind(cid))
+		if first_unlocked == "":
+			first_unlocked = cid
 
 	if first_unlocked != "":
 		_show_codex_detail(first_unlocked)
@@ -358,28 +344,18 @@ func _show_codex_detail(codex_id: String) -> void:
 
 func _render_items_tab() -> void:
 	var first_item: String = ""
-	for item_id: String in GameState.inventory.keys():
-		var iid: String = String(item_id)
+	for iid: String in GameState.inventory:
 		var qty: int = int(GameState.inventory[iid])
 		if qty <= 0:
 			continue
 		var item: Dictionary = DataManager.get_item(iid)
-		var btn := Button.new()
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.focus_mode = Control.FOCUS_NONE
-		btn.custom_minimum_size = Vector2(0.0, 46.0)
-		btn.clip_text = true
-		btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		var caption: String = "%s  ×%d" % [String(item.get("name", iid)), qty]
+		var btn: Button = _add_entry(iid, caption, _show_item_detail.bind(iid))
 		if has_theme_icon(iid, &"Gear"):
 			btn.icon = get_theme_icon(iid, &"Gear")
 			btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 			btn.expand_icon = true
 			btn.add_theme_constant_override("icon_max_width", 30)
-		btn.text = "%s  ×%d" % [String(item.get("name", iid)), qty]
-		btn.pressed.connect(func() -> void: _show_item_detail(iid))
-		btn.set_meta("id", iid)
-		btn.tooltip_text = btn.text
-		list_vbox.add_child(btn)
 		if first_item == "":
 			first_item = iid
 
@@ -428,28 +404,15 @@ func _show_item_detail(item_id: String) -> void:
 
 func _render_skits_tab() -> void:
 	var first_skit: String = ""
-	for skit_id: String in DataManager.skits.keys():
-		var sid: String = String(skit_id)
+	for sid: String in DataManager.skits:
+		if sid not in GameState.unlocked_skits:
+			_add_entry(sid, "—  未解锁小剧场")
+			continue
 		var skit: Dictionary = DataManager.get_skit(sid)
-		var unlocked: bool = sid in GameState.unlocked_skits
-		var btn := Button.new()
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.focus_mode = Control.FOCUS_NONE
-		btn.custom_minimum_size = Vector2(0.0, 46.0)
-		btn.clip_text = true
-		btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		if unlocked:
-			var mark: String = "◆ " if sid not in GameState.watched_skits else "✓ "
-			btn.text = mark + String(skit.get("title", sid))
-			btn.pressed.connect(func() -> void: _show_skit_detail(sid))
-			if first_skit == "":
-				first_skit = sid
-		else:
-			btn.text = "—  未解锁小剧场"
-			btn.disabled = true
-		btn.set_meta("id", sid)
-		btn.tooltip_text = btn.text
-		list_vbox.add_child(btn)
+		var mark: String = "◆ " if sid not in GameState.watched_skits else "✓ "
+		_add_entry(sid, mark + String(skit.get("title", sid)), _show_skit_detail.bind(sid))
+		if first_skit == "":
+			first_skit = sid
 
 	if first_skit != "":
 		_show_skit_detail(first_skit)
