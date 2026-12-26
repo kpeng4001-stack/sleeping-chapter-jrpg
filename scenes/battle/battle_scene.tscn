@@ -519,7 +519,7 @@ theme_type_variation = &"Label"
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 
 [node name="Close" type="Button" parent="Finish/Panel"]
 offset_left = 165.0

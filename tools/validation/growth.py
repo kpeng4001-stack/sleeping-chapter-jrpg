@@ -16,12 +16,17 @@ def check(data: dict) -> list[str]:
     def integer(value):
         return type(value) is int and value > 0
 
-    for field in ("cap", "unlock_exp", "passive_slots"):
+    for field in ("cap", "passive_slots"):
         if not integer(rules.get(field)):
             errors.append(f"[Growth] Invalid {field}")
     for field in ("exp_factor", "exp_power", "exp_linear"):
         if not positive(rules.get(field)):
             errors.append(f"[Growth] Invalid {field}")
+    rewards = rules.get("quest_exp")
+    if (not isinstance(rewards, dict) or not isinstance(rules.get("unlock_flag"), str)
+            or rules["unlock_flag"] not in rewards or "unlock_exp" in rules
+            or not all(isinstance(k, str) and k.startswith("flag_") and integer(v) for k, v in rewards.items())):
+        errors.append("[Growth] Invalid quest_exp or missing unlock reward")
     flags = rules.get("point_flags")
     if (not isinstance(rules.get("unlock_flag"), str) or not isinstance(flags, list)
             or not all(isinstance(k, str) for k in flags) or len(set(flags)) != len(flags)):

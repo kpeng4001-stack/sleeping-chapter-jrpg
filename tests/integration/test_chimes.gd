@@ -85,6 +85,8 @@ func _play_branch(branch: int) -> void:
 	var before: int = GameState.gold
 	GameState.apply_actions_batch(ending.actions + ending.choices[branch].actions)
 	GameState.from_save_dict(JSON.parse_string(JSON.stringify(GameState.to_save_dict())))
+	var growth: Dictionary = GameState.progression("raine")
+	_check.call(growth.exp == 234 and growth.stats.level == 4 and not growth.unlocked, "Both endings grant 100 EXP, study waits for seal")
 	_check.call(GameState.gold == before + 35 and GameState.has_flag("flag_meadow_home"), "Keep ending")
 	_check.call(GameState.has_flag("flag_meadow_high") == (branch == 0) and GameState.has_flag("flag_meadow_low") == (branch == 1), "Exclusive bell location")
 	_check.call(not GameState.resolve_default_interaction("npc_tov").entry.has("actions"), "No duplicate ending reward")

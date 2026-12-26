@@ -121,6 +121,7 @@ func _choose_kerchief(give: bool) -> void:
 func _check_payment(gold: int, food: int) -> void:
 	_check.call(GameState.has_flag("flag_returned_roland_kerchief") and GameState.get_item_count("roland_kerchief") == 0, "Consume kerchief and complete quest")
 	_check.call(GameState.get_item_count("roast_skewer") == food + 2 and GameState.gold == gold + 40, "Pay two skewers and forty coins exactly once")
+	_check.call(GameState.progression("raine").quest_exp == 152, "Return adds exactly 30 quest EXP on either route")
 	_check.call("codex_roland_cape" in GameState.unlocked_codex, "Roland codex can unlock on first handover")
 
 
@@ -405,6 +406,8 @@ func _test_party_pages() -> void:
 	_press(GameConstants.ACTION_INTERACT)
 	await _tree.process_frame
 	_check.call(book.party_panel.is_visible_in_tree(), "Open equipment tab")
+	var summary: String = book.party_panel.get_node("Build/Column/Trait").text
+	_check.call("战斗 45 EXP" in summary and "任务 152 EXP" in summary and "距升级 226 EXP" in summary and "HP +20" in summary, "Show quest and combat credit with next level gains")
 	var rows: VBoxContainer = book.party_panel._rows
 	var first: Button = rows.get_child(0)
 	var second: Button = rows.get_child(1)

@@ -10,6 +10,7 @@ func run(check: Callable) -> void:
 	_test_study()
 	_test_gear()
 	_test_persistence()
+	_test_quest_growth()
 	GameState.reset_new_game()
 
 
@@ -19,7 +20,7 @@ func _test_levels() -> void:
 	_check.call(next.stats.level == 4 and next.current == 0 and next.need == 256, "First threshold and next cost")
 	_check.call(GameState.progression("hilda", 423).stats.max_sp == 37, "Fractional gains accumulate before flooring")
 	var cap: Dictionary = GameState.progression("raine", 100000000)
-	_check.call(cap.stats.level == 50 and cap.need == 0, "Capped progression")
+	_check.call(cap.stats.level == 50 and cap.need == 0 and cap.current == 0 and cap.next_gains.is_empty(), "Capped progression")
 	_check.call(not GameState.set_study("raine", {"familiar": 1}, []), "Study locked until handoff")
 	var snapshot: Dictionary = GameState.to_save_dict()
 	snapshot.party_exp = 45
@@ -100,3 +101,28 @@ func _test_persistence() -> void:
 	GameState.from_save_dict(save)
 	_check.call(GameState.equipped == save.equipped and GameState.secondary.is_empty() and GameState.training.is_empty(), "Preserve old equipment in v5")
 	_check.call(GameState.progression("raine").stats.level == 4 and GameState.study_plan("hilda").left == 5, "Reconstruct earned credit from legacy flags")
+
+
+func _test_quest_growth() -> void:
+	GameState.reset_new_game()
+	var save: Dictionary = GameState.to_save_dict()
+	save.party_exp = 207
+	save.flags = {"flag_prologue_seal_obtained": true, "flag_prologue_completed": true}
+	save.vitals = {"raine": {"hp": 45, "sp": 2}, "hilda": {"hp": 50, "sp": 3}}
+	GameState.from_save_dict(save)
+	var prior: Dictionary = GameState.progression("hilda")
+	_check.call(prior.exp == 329 and prior.current == 162 and prior.next_gains.max_sp == 4, "All fights before the bell")
+	GameState.set_flag("flag_meadow_home")
+	var growth: Dictionary = GameState.progression("hilda")
+	_check.call(growth.stats.level == 5 and growth.current == 6 and growth.points == 5, "Meadow ending crosses Lv.5")
+	_check.call(growth.battle_exp == 207 and growth.quest_exp == 222 and growth.exp == 429, "Separate battle and quest credit")
+	for stat: String in prior.next_gains:
+		_check.call(growth.stats[stat] == prior.stats[stat] + prior.next_gains[stat], "Exact next level " + stat)
+	GameState.set_flag("flag_meadow_home")
+	_check.call(GameState.vitals.raine == {"hp": 65, "sp": 7} and GameState.vitals.hilda == {"hp": 80, "sp": 7}, "Increase vitals once")
+	save = GameState.to_save_dict()
+	save.schema_version = 5
+	GameState.from_save_dict(JSON.parse_string(JSON.stringify(save)))
+	_check.call(GameState.progression("hilda") == growth and GameState.vitals.hilda.sp == 7, "Old quest flags reconstruct without healing")
+	GameState.set_flag("flag_returned_roland_kerchief")
+	_check.call(GameState.progression("raine").exp == 459 and GameState.party_exp == 207, "Handover is not battle EXP")

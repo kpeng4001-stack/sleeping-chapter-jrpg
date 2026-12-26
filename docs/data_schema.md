@@ -208,7 +208,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 
 ### 2.14 `data/battle_rules.json`（根键 `battle_rules`）
 
-`growth` 的 `cap` 限制等级，`exp_factor / exp_power / exp_linear` 定义[经验公式](balance_and_formulas.md)。`unlock_flag` 触发 `unlock_exp` 和研习，`point_flags` 为不重复的任务开关。`rank_levels / rank_costs / rank_bonus` 依次表示各阶最低等级、主动累计升阶费用和加成率。三个数组均为两项，首值分别为 1、0、0。`passive_slots` 为正整数。加载分配时按技能树前置顺序复核。
+`growth` 的 `cap` 限制等级，`exp_factor / exp_power / exp_linear` 定义[经验公式](balance_and_formulas.md)。`quest_exp` 将任务完成开关映射到正整数经验，必须包含研习开放开关 `unlock_flag`。战斗结算只增加 `party_exp`，任务经验按已完成的开关重算。`point_flags` 为不重复的任务开关。`rank_levels / rank_costs / rank_bonus` 依次表示各阶最低等级、主动累计升阶费用和加成率。三个数组均为两项，首值分别为 1、0、0。`passive_slots` 为正整数。加载分配时按技能树前置顺序复核。
 
 | 字段 | 契约 |
 | --- | --- |

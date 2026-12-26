@@ -35,7 +35,7 @@
 | `flag_meadow_lina` | `side_quest` | `npc_lina` 战后交谈 | 本人回访与 `npc_tov` | 第七声铃证词 |
 | `flag_meadow_mira` | `side_quest` | `npc_mira` 战后交谈 | 本人回访与 `npc_tov` | 第七声铃证词 |
 | `flag_meadow_finn` | `side_quest` | `npc_finn` 战后交谈 | 本人回访与 `npc_tov` | 第七声铃证词 |
-| `flag_meadow_home` | `side_quest` | `npc_tov` 结尾选择 | `road_signpost_01` | 牧场收尾与路牌变化 |
+| `flag_meadow_home` | `side_quest` | `npc_tov` 结尾选择 | `road_signpost_01` | 牧场收尾、路牌变化与队伍 100 EXP |
 | `flag_meadow_high` | `side_quest` | `npc_tov` 结尾选择 | `npc_tov` | 高挂铜铃 |
 | `flag_meadow_low` | `side_quest` | `npc_tov` 结尾选择 | `npc_tov` | 系在扶手 |
 | `flag_road_slimes_defeated` | `world_state` | `windbell_slimes` 胜利结算 | `WorldMap` 明雷生成、`GameState.begin_battle` | 风铃驿道教学战已通关，撤退不写入 |
@@ -53,7 +53,7 @@
 | `flag_fed_cat_dough` | `world_state` | `interactables.json::cat_dough` (请客) | `cat_dough` 投喂后不再提示请客 | 已投喂橘猫“面团”烤小鱼并获赠旧铜币 |
 | `flag_joe_letter_01_started` | `side_quest` | `interactables.json::npc_postman_joe` (default[0]) | `npc_mayor_barton` 交信分支、`town_mailbox` 茶杯印 | 接取老邮差乔第 1 封信（《防呆指南》书迷来信） |
 | `flag_joe_letter_01_done` | `side_quest` | `interactables.json::npc_mayor_barton` (交信分支) | `npc_postman_joe`、`npc_mayor_barton` 后续对话及 `inn_display` 夹页、全员技艺点 +1 | 完成书迷来信（+35 G、暴躁稻草人见闻），回看账簿不再发奖 |
-| `flag_returned_roland_kerchief` | `side_quest` | `npc_roland` 归还选项结尾的 `handover` | 罗兰回访及交付去重 | 交印后归还金线手帕，获得两串赤铜烤肉与 40 G |
+| `flag_returned_roland_kerchief` | `side_quest` | `npc_roland` 归还选项结尾的 `handover` | 罗兰回访及交付去重 | 交印后归还金线手帕，获得两串赤铜烤肉、40 G 和 30 EXP |
 
 ### 2.2 M4 支线记录
 

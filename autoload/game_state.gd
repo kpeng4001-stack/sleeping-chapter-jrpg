@@ -145,11 +145,14 @@ func set_flag(flag_name: String, value: bool = true) -> void:
 func _write_flag(key: String, value: bool) -> void:
 	var rules: Dictionary = DataManager.battle_rules.growth
 	var granted: bool = value and not has_flag(key)
-	var before: Dictionary = _growth_snapshot() if granted and key == rules.unlock_flag else {}
+	var reward: int = int(rules.quest_exp.get(key, 0))
+	var before: Dictionary = _growth_snapshot() if reward > 0 and value != has_flag(key) else {}
 	flags[key] = value
 	if not before.is_empty():
 		_apply_levels(before)
-		EventBus.toast_requested.emit("研习开放  ·  +%d EXP  ·  按 B 分配技艺点" % int(rules.unlock_exp), GameConstants.TOAST_INFO)
+		if granted:
+			var message: String = "研习开放  ·  +%d EXP  ·  按 B 分配技艺点" if key == rules.unlock_flag else "委托完成  ·  全队 +%d EXP"
+			EventBus.toast_requested.emit(message % reward, GameConstants.TOAST_INFO)
 	if granted and key in rules.point_flags:
 		EventBus.toast_requested.emit("全员技艺点 +1  ·  %s" % ("按 B 研习" if has_flag(rules.unlock_flag) else "交印后可研习"), GameConstants.TOAST_INFO)
 
@@ -892,12 +895,13 @@ func _apply_levels(prior: Dictionary) -> void:
 	var changes: PackedStringArray = []
 	for id: String in party_ids:
 		var stats: Dictionary = progression(id).stats
-		if stats.level <= prior[id].level:
+		if stats.level == prior[id].level:
 			continue
 		if vitals.has(id):
-			vitals[id].hp += int(stats.max_hp) - int(prior[id].max_hp)
-			vitals[id].sp += int(stats.max_sp) - int(prior[id].max_sp)
-		changes.append("%s Lv.%d" % [DataManager.get_character(id).name, stats.level])
+			vitals[id].hp = clampi(int(vitals[id].hp) + int(stats.max_hp) - int(prior[id].max_hp), 1, stats.max_hp)
+			vitals[id].sp = clampi(int(vitals[id].sp) + int(stats.max_sp) - int(prior[id].max_sp), 0, stats.max_sp)
+		if stats.level > prior[id].level:
+			changes.append("%s Lv.%d → %d" % [DataManager.get_character(id).name, prior[id].level, stats.level])
 	if not changes.is_empty():
 		EventBus.toast_requested.emit("升级   " + "  ·  ".join(changes), GameConstants.TOAST_INFO)
 

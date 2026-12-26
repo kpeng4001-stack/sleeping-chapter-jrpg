@@ -446,6 +446,18 @@ func _on_impact(hits: Array) -> void:
 	$Commands/Notes.text = "\n".join(notes)
 
 
+func _victory_line(member: Dictionary, reward: int) -> String:
+	var before: Dictionary = GameState.progression(member.id).stats
+	var after: Dictionary = GameState.progression(member.id, reward).stats
+	var level: String = "Lv.%d" % before.level
+	if after.level > before.level:
+		level += " → %d" % after.level
+	return "%s   %s     HP %d/%d     SP %d/%d" % [
+		DataManager.get_character(member.id).name, level,
+		maxi(1, member.hp) + after.max_hp - before.max_hp, after.max_hp,
+		member.sp + after.max_sp - before.max_sp, after.max_sp]
+
+
 func _finish() -> void:
 	menu = GameConstants.BattleMenu.RESULT
 	feedback.reset()
@@ -460,12 +472,12 @@ func _finish() -> void:
 			details = "%d 回合      +%d EXP      +%d G" % [battle.round_number, report.rewards.exp, report.rewards.gold]
 			for id: String in report.rewards.drops:
 				details += "   %s ×%d" % [DataManager.get_item(id).name, report.rewards.drops[id]]
-			var growth: Dictionary = GameState.progression(GameState.get_leader_id(), int(report.rewards.exp))
-			var stock: PackedStringArray = []
+			var reward: int = report.rewards.exp
+			var growth: Dictionary = GameState.progression(GameState.get_leader_id(), reward)
+			details += "\n已满级" if growth.need == 0 else "\n本级 %d / %d    距升级 %d EXP" % [growth.current, growth.need, growth.need - growth.current]
 			for member: Dictionary in report.units:
 				if not member.enemy:
-					stock.append("%s  SP %d/%d" % [DataManager.get_character(member.id).name, member.sp, member.max_sp])
-			details += "\nLv.%d    %s\n%s" % [growth.stats.level, "已满级" if growth.need == 0 else "距升级 %d EXP" % (growth.need - growth.current), "      ".join(stock)]
+					details += "\n" + _victory_line(member, reward)
 		GameConstants.BattleOutcome.DEFEAT:
 			$Finish/Panel/Title.text = "全队倒下了"
 			details = "返回镇上休整，体力与精神全部恢复。\n热茶费  %d G" % GameState.defeat_fee()

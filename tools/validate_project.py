@@ -396,6 +396,11 @@ def check_story(data: dict) -> None:
             if ("absent_after" in obj) != ("return_after" in obj):
                 ERRORS.append(f"[Story] Incomplete NPC absence rule in {path}")
             for key, value in obj.items():
+                if key == "quest_exp" and isinstance(value, dict):
+                    for flag in value:
+                        note(flag, readers, path)
+                        if registered.get(flag) not in ("main_gate", "side_quest"):
+                            ERRORS.append(f"[Growth] Expected quest completion flag: {flag}")
                 if key == "point_flags" and isinstance(value, list):
                     for flag in value:
                         note(flag, readers, path)

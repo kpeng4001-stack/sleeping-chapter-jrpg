@@ -22,6 +22,17 @@ class GrowthContracts(unittest.TestCase):
         rules["rank_bonus"] = [0, True]
         self.assertEqual(len(validator.growth.check(self.data)), 3)
 
+    def test_quest_exp_needs_valid_rewards_and_completion_flags(self):
+        rules = self.data["battle_rules"]["battle_rules"]["growth"]
+        for broken in [None, {}, {"flag_other": 5}, {rules["unlock_flag"]: True}, {rules["unlock_flag"]: -1}]:
+            rules["quest_exp"] = broken
+            self.assertIn("quest_exp", str(validator.growth.check(self.data)))
+        rules["quest_exp"] = {"flag_unknown": 50, "flag_meadow_flock": 10}
+        with patch.object(validator, "ERRORS", []) as errors:
+            validator.check_story(self.data)
+            self.assertIn("flag_unknown", str(errors))
+            self.assertIn("flag_meadow_flock", str(errors))
+
     def test_repeated_tree_node(self):
         self.data["characters"]["characters"]["raine"]["study_paths"][-1].append("co_draw")
         self.assertIn("study_paths", str(validator.growth.check(self.data)))

@@ -34,7 +34,11 @@
       "exp_power": 1.65,
       "exp_linear": 15,
       "unlock_flag": "flag_prologue_seal_obtained",
-      "unlock_exp": 122,
+      "quest_exp": {
+        "flag_prologue_seal_obtained": 122,
+        "flag_meadow_home": 100,
+        "flag_returned_roland_kerchief": 30
+      },
       "point_flags": [
         "flag_joe_letter_01_done",
         "flag_prologue_completed"

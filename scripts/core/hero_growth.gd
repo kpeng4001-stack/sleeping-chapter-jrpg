@@ -6,7 +6,11 @@ static func progress(hero: Dictionary, rules: Dictionary, exp_total: int, flags:
 	var stats: Dictionary = hero.stats.duplicate(true)
 	var level: int = int(stats.level)
 	var unlocked: bool = flags.get(rules.unlock_flag, false)
-	var total: int = maxi(0, exp_total) + (int(rules.unlock_exp) if unlocked else 0)
+	var quest_exp: int = 0
+	for key: String in rules.quest_exp:
+		if flags.get(key, false):
+			quest_exp += int(rules.quest_exp[key])
+	var total: int = maxi(0, exp_total) + quest_exp
 	var remaining: int = total
 	var need: int = 0
 	while level < int(rules.cap):
@@ -16,15 +20,24 @@ static func progress(hero: Dictionary, rules: Dictionary, exp_total: int, flags:
 		remaining -= need
 		level += 1
 		need = 0
+	if need == 0:
+		remaining = 0
 	var gained: int = level - int(stats.level)
+	var gains: Dictionary = {}
 	for stat: String in hero.per_level:
-		stats[stat] = int(stats[stat]) + floori(float(hero.per_level[stat]) * gained)
+		var rate: float = hero.per_level[stat]
+		stats[stat] = int(stats[stat]) + floori(rate * gained)
+		if need > 0:
+			gains[stat] = floori(rate * (gained + 1)) - floori(rate * gained)
 	stats.level = level
 	var points: int = level - 1
 	for key: String in rules.point_flags:
 		if flags.get(key, false):
 			points += 1
-	return {"stats": stats, "exp": total, "current": remaining, "need": need, "points": points, "unlocked": unlocked}
+	return {
+		"stats": stats, "exp": total, "battle_exp": maxi(0, exp_total), "quest_exp": quest_exp,
+		"current": remaining, "need": need, "next_gains": gains, "points": points, "unlocked": unlocked,
+	}
 
 
 static func courses(hero: Dictionary, skills: Dictionary) -> Array:

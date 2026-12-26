@@ -172,7 +172,7 @@ func render(study: bool) -> void:
 	if study:
 		_show_study(hero, growth, build)
 	else:
-		_show_gear(hero)
+		_show_gear(hero, growth)
 
 
 func _slot(actor: String, slot: String, second: bool = false) -> String:
@@ -210,8 +210,17 @@ func _equipped_id(actor: String, index: int) -> String:
 	return ""
 
 
-func _show_gear(hero: Dictionary) -> void:
-	_column.get_node("Trait").hide()
+func _show_gear(hero: Dictionary, growth: Dictionary) -> void:
+	var summary: Label = _column.get_node("Trait")
+	summary.show()
+	summary.text = "战斗 %d EXP    任务 %d EXP" % [growth.battle_exp, growth.quest_exp]
+	if growth.need > 0:
+		var gains: Dictionary = growth.next_gains
+		summary.text += "    距升级 %d EXP" % (growth.need - growth.current)
+		summary.text += "\n下一级    HP +%d   SP +%d   攻 +%d   防 +%d   速 +%d" % [
+			gains.max_hp, gains.max_sp, gains.atk, gains.def, gains.spd]
+	else:
+		summary.text += "    已满级"
 	_other.disabled = false
 	_accept.disabled = false
 	if _picking >= 0:

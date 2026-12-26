@@ -114,7 +114,9 @@ func _test_victory() -> void:
 		_press(GameConstants.ACTION_INTERACT)
 		await _wait_for_input()
 	_check.call(_ui.menu == GameConstants.BattleMenu.RESULT and original.outcome == GameConstants.BattleOutcome.VICTORY, "Victory summary after four commands")
-	_check.call(GameState.gold == before, "Payout waits for confirmation")
+	var details: Label = _ui.get_node("Finish/Panel/Details")
+	_check.call("28 / 167" in details.text and "SP 33/45" in details.text and "SP 16/30" in details.text, "Preview earned progress and each survivor")
+	_check.call(GameState.gold == before and GameState.party_exp == 0, "Payout waits for confirmation")
 	_press(GameConstants.ACTION_INTERACT)
 	await _tree.process_frame
 	var auto: Dictionary = _main.save_system.read_slot(0).data
