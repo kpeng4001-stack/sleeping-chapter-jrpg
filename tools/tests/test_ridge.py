@@ -1,20 +1,18 @@
 """Geometry and artwork shared by the two banks of Old Windmill Ridge."""
-import json
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
-def read(name):
-    return json.loads((ROOT / "data" / (name + ".json")).read_text(encoding="utf-8"))
+sys.path.insert(0, str(ROOT / "tools"))
+from validation import tables
 
 
 class RidgeTests(unittest.TestCase):
     def setUp(self):
-        self.room = read("rooms")["rooms"]["room_old_windmill_ruin"]
+        self.room = tables.load_table(ROOT, "rooms")["rooms"]["room_old_windmill_ruin"]
         self.sizes = {"res://" + item["path"]: item.get("expected_size")
-                      for item in read("asset_manifest")["assets"].values()}
+                      for item in tables.read_json(ROOT / "data/asset_manifest.json")["assets"].values()}
 
     def test_bridge_matches_channel(self):
         room = self.room
@@ -41,7 +39,7 @@ class RidgeTests(unittest.TestCase):
         self.assertEqual(court["pos"], [n//2 for n in size])
         self.assertEqual(court["layer"], "back")
         self.assertNotIn("solid_rect", court)
-        props = read("interactables")["interactables"]
+        props = tables.load_table(ROOT, "interactables")["interactables"]
         for side in ("l", "r"):
             dial = props["ruin_wind_dial_" + side]
             self.assertEqual(self.sizes[dial["sprite_path"]], [80, 80])

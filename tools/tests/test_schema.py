@@ -1,6 +1,5 @@
 """Mutate copies of the shipped content to verify errors identify the offending record."""
 
-import json
 from pathlib import Path
 import re
 import sys
@@ -9,14 +8,14 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+from validation import tables
 import validate_project as validator
 from validation import schema
 
 
 class SchemaTests(unittest.TestCase):
     def setUp(self):
-        self.data = {path.stem: json.loads(path.read_text(encoding="utf8"))
-                     for path in (ROOT / "data").glob("*.json") if path.stem != "asset_manifest"}
+        self.data = tables.load_tables(ROOT)
         self.jar = self.data["interactables"]["interactables"]["pickle_jar_01"]
         self.house = self.data["rooms"]["rooms"]["room_raine_house"]
 

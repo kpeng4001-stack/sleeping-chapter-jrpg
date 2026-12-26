@@ -67,7 +67,7 @@
 
 ## 2. 现有 17 张核心数据表契约（`data/*.json`）
 
-> 所有文件顶层均为一个 JSON Object，包含唯一主键容器（如 `{"rooms": {...}}`）。下表按 `DataManager` 加载清单逐一列出。静态检查对照实际文件、`DATA_PATHS`、`_load_section` 和校验清单。资产清单单独校验。按 ID 索引的记录必须与内部 `id` 一致，商店以交互物为键，音频、时刻表与战斗规则为配置对象。
+> 所有文件顶层均为一个 JSON Object，包含唯一主键容器（如 `{"rooms": {...}}`）。下表按 `DataManager` 加载清单逐一列出。静态检查对照实际文件、`DATA_PATHS`、`_load_section` 和校验清单。Python 校验、制图脚本和回归用例通过 [tables.py](../tools/validation/tables.py) 按表名读取数据，解析时拒绝重复键。资产清单单独校验。按 ID 索引的记录必须与内部 `id` 一致，商店以交互物为键，音频、时刻表与战斗规则为配置对象。
 
 ### 2.1 `data/characters.json`（根键：`characters`）
 可入队主角配置（当前 6 位主角）。

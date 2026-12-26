@@ -1,18 +1,18 @@
 """Reject bad audio routes before the player reaches the affected room."""
 
-import json
 from pathlib import Path
 import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+from validation import tables
 from validation import audio
 
 
 class AudioContracts(unittest.TestCase):
     def setUp(self):
-        self.data = {p.stem: json.loads(p.read_text(encoding="utf8")) for p in (ROOT / "data").glob("*.json")}
+        self.data = tables.load_tables(ROOT)
         self.cfg = self.data["audio"]["audio"]
 
     def assert_fields(self, *fields):

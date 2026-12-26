@@ -12,13 +12,14 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+from validation import tables
 from art import sync_manifest
 from validation import api, architecture
 
 
 class DocumentationTests(unittest.TestCase):
     def test_greenfield_room_directory(self):
-        rooms = json.loads((ROOT / "data/rooms.json").read_text(encoding="utf8"))["rooms"]
+        rooms = tables.load_table(ROOT, "rooms")["rooms"]
         blueprint = (ROOT / "docs/regions/00_greenfield.md").read_text(encoding="utf8")
         rows = re.findall(
             r"^\| `(room_\w+)` \| ([^|]+) \| (\d+) × (\d+) \| [^|]+ \| (.+) \|$",
@@ -33,8 +34,8 @@ class DocumentationTests(unittest.TestCase):
                                       [f"{p['target_room']}:{p['target_spawn']}" for p in room["portals"]])
 
     def test_market_directory_matches_retail_stock(self):
-        shops = json.loads((ROOT / "data/shops.json").read_text(encoding="utf8"))["shops"]
-        items = json.loads((ROOT / "data/items.json").read_text(encoding="utf8"))["items"]
+        shops = tables.load_table(ROOT, "shops")["shops"]
+        items = tables.load_table(ROOT, "items")["items"]
         market = (ROOT / "docs/market/README.md").read_text(encoding="utf8")
         rows = re.findall(r"^\| \[([^\]]+)\]\([^)]+\) \| [^|]+ \| ([^|]+) \|$", market, re.MULTILINE)
         retail = [shop for shop in shops.values() if not shop["rest"]]
@@ -53,8 +54,8 @@ class DocumentationTests(unittest.TestCase):
 
     def test_implemented_collections(self):
         story = (ROOT / "docs/story_bible.md").read_text(encoding="utf8")
-        books = json.loads((ROOT / "data/books.json").read_text(encoding="utf8"))["books"]
-        skits = json.loads((ROOT / "data/skits.json").read_text(encoding="utf8"))["skits"]
+        books = tables.load_table(ROOT, "books")["books"]
+        skits = tables.load_table(ROOT, "skits")["skits"]
         self.assertCountEqual(re.findall(r"★《([^》]+)》", story),
                               [entry["title"] for entry in [*books.values(), *skits.values()]])
         for book in books.values():
@@ -102,7 +103,7 @@ class DocumentationTests(unittest.TestCase):
     def test_schema_examples(self):
         guide = (ROOT / "docs/data_schema.md").read_text(encoding="utf8")
         examples = [json.loads(block) for block in re.findall(r"```json\n(.*?)\n```", guide, re.S)]
-        props = json.loads((ROOT / "data/interactables.json").read_text(encoding="utf8"))["interactables"]
+        props = tables.load_table(ROOT, "interactables")["interactables"]
         self.assertIn({"town_south_sign": props["town_south_sign"]}, examples)
 
     def test_literal_project_paths(self):

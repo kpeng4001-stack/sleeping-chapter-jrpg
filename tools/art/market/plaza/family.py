@@ -1,8 +1,7 @@
 """Bake the four receiving rooms with the town's existing oak joinery."""
-import json
 from random import Random
 
-from joinery import BLUE, MOSS, ROOT, WINE, depth, planks, rug, threshold, trim, walls
+from joinery import BLUE, MOSS, ROOT, WINE, depth, load_rooms, planks, rug, threshold, trim, walls
 from ground import Canvas, TEAL
 
 LAYOUTS = {
@@ -31,6 +30,6 @@ def bake(name, room):
 
 
 if __name__ == "__main__":
-    rooms = json.loads((ROOT / "data/rooms.json").read_text(encoding="utf8"))["rooms"]
+    rooms = load_rooms()
     for name in LAYOUTS:
         bake(name, rooms["room_home_" + name])

@@ -1,10 +1,9 @@
 """Bake the six shop interiors and street thresholds using the town joinery."""
-import json
 from random import Random
 
 from fittings import beam
 from ground import Canvas, GOLD, INK, OAK, STONE, tile
-from joinery import BLUE, MOSS, WINE, ROOT, depth, diamond, planks, rug, threshold, trim, walls
+from joinery import BLUE, MOSS, WINE, ROOT, depth, diamond, load_rooms, planks, rug, threshold, trim, walls
 
 OUT = ROOT / "assets/sprites/market/guild"
 HEATHER = ["#291f33", "#432744", "#603858", "#8d5588", "#c278a1", "#ffd3bb"]
@@ -86,7 +85,7 @@ def step(shop, colors):
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    rooms = json.loads((ROOT / "data/rooms.json").read_text(encoding="utf8"))["rooms"]
+    rooms = load_rooms()
     for key, shop, colors in [
         ("red_anvil", "forge", COPPER), ("field_goods", "supply", MOSS),
         ("mint_leaf", "herbs", MOSS), ("golden_loaf", "bakery", WINE),

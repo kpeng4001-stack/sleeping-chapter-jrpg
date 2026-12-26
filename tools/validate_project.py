@@ -11,26 +11,17 @@ import sys
 if __package__:
     from .art.image_size import image_size
     from .check_integrity import project_files
-    from .validation import api, architecture, audio, contracts, growth, schema
+    from .validation import api, architecture, audio, contracts, growth, schema, tables
 else:
     from art.image_size import image_size
     from check_integrity import project_files
-    from validation import api, architecture, audio, contracts, growth, schema
+    from validation import api, architecture, audio, contracts, growth, schema, tables
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ERRORS: list[str] = []
 
 VALID_MOODS = {"neutral", "happy", "sweat", "surprise", "angry", "embarrassed", "sad", "serious"}
 VALID_ACTIONS = set(contracts.ACTION_FIELDS)
-
-
-def _unique_fields(pairs: list[tuple[str, object]]) -> dict:
-    record = {}
-    for key, value in pairs:
-        if key in record:
-            raise ValueError(f"duplicate JSON key {key!r}")
-        record[key] = value
-    return record
 
 
 def strip_strings(line: str) -> str:
@@ -685,37 +676,12 @@ def check_town_life(data: dict) -> None:
 
 
 def check_json_data() -> None:
-    required_files = [
-        "characters",
-        "shops",
-        "audio",
-        "town_life",
-        "path_actions",
-        "npcs",
-        "rooms",
-        "interactables",
-        "dialogues",
-        "books",
-        "skits",
-        "codex",
-        "items",
-        "skills",
-        "enemies",
-        "battle_rules",
-        "encounters",
-    ]
-    ERRORS.extend(contracts.check_registry(ROOT, required_files))
-    data: dict[str, dict] = {}
-    for name in required_files:
-        p = ROOT / "data" / f"{name}.json"
-        if not p.exists():
-            ERRORS.append(f"[Data] Missing data/{name}.json")
-            return
-        try:
-            data[name] = json.loads(p.read_text(encoding="utf-8"), object_pairs_hook=_unique_fields)
-        except Exception as exc:
-            ERRORS.append(f"[Data] Invalid JSON in data/{name}.json: {exc}")
-            return
+    ERRORS.extend(contracts.check_registry(ROOT, tables.TABLES))
+    try:
+        data = tables.load_tables(ROOT)
+    except ValueError as exc:
+        ERRORS.append(f"[Data] {exc}")
+        return
 
     for name, table in data.items():
         section = "entries" if name == "codex" else name
@@ -1077,7 +1043,7 @@ def check_asset_manifest() -> None:
         ERRORS.append("[AssetManifest] Missing data/asset_manifest.json")
         return
     try:
-        doc = json.loads(manifest_path.read_text(encoding="utf-8"), object_pairs_hook=_unique_fields)
+        doc = tables.read_json(manifest_path)
     except Exception as exc:
         ERRORS.append(f"[AssetManifest] Invalid JSON: {exc}")
         return

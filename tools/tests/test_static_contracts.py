@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from validation import tables
 from art import tileset
 import check_integrity as integrity
 import validate_project as validator
@@ -30,8 +31,14 @@ class StaticContracts(unittest.TestCase):
                 self.assertEqual(tileset.greenfield_atlas(texture).encode("utf8"), resource.read_bytes())
 
     def test_duplicate_nested_key(self):
-        with self.assertRaisesRegex(ValueError, "duplicate JSON key 'id'"):
-            json.loads('{"actors":[{"id":"first","id":"second"}]}', object_pairs_hook=validator._unique_fields)
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp, "data")
+            folder.mkdir()
+            (folder / "items.json").write_text('{"actors":[{"id":"first","id":"second"}]}')
+            with self.assertRaisesRegex(ValueError, "items.json.*duplicate JSON key 'id'"):
+                tables.load_tables(Path(tmp), ["items"])
+            with self.assertRaisesRegex(ValueError, "skills.json"):
+                tables.load_tables(Path(tmp), ["skills"])
 
     def test_choice_detail_needs_a_visible_source_and_a_choice(self):
         prop = {"sprite_path": "res://assets/sprites/props/survey_plate.svg"}
@@ -44,7 +51,7 @@ class StaticContracts(unittest.TestCase):
             self.assertIn("choice_detail", str(self.errors))
 
     def test_bridge_survey_contract(self):
-        data = json.loads((validator.ROOT / "data/dialogues.json").read_text(encoding="utf-8"))
+        data = tables.load_table(validator.ROOT, "dialogues")
         lines = data["dialogues"]["dlg_redraw_bridge"]["lines"]
         i, = [i for i, line in enumerate(lines) if "bridge_survey" in line]
         validator.check_bridge_survey("redraw", lines)
@@ -60,7 +67,7 @@ class StaticContracts(unittest.TestCase):
         self.assertIn("follow-up", str(self.errors))
 
     def test_nondefault_spawn_outside_map(self):
-        rooms = json.loads((validator.ROOT / "data/rooms.json").read_text(encoding="utf-8"))
+        rooms = tables.load_table(validator.ROOT, "rooms")
         room_id, room = next(iter(rooms["rooms"].items()))
         room["spawn_points"]["bad_return"] = [room["width_tiles"] * room["tile_size"], 1]
         validator.check_save_contract({"rooms": rooms})
@@ -137,18 +144,14 @@ class StaticContracts(unittest.TestCase):
             self.assertTrue(any("finished 2 times" in msg for msg in issues))
 
     def test_m4_bridge_and_arrival_guards(self):
-        rooms = validator.ROOT / "data/rooms.json"
-        read_text = Path.read_text
-        data = json.loads(read_text(rooms, encoding="utf-8"))
+        fixture = tables.load_tables(validator.ROOT)
+        data = fixture["rooms"]
         ruin = data["rooms"]["room_old_windmill_ruin"]
         ruin["wind_puzzle"]["rules"][0]["directions"] = {"unknown_dial": "up"}
         ruin["encounters"][0].pop("requires_flag")
         data["rooms"]["room_west_border_gate"]["arrival"]["dialogue"] = "missing"
 
-        def read_fixture(path, *args, **kwargs):
-            return json.dumps(data) if path == rooms else read_text(path, *args, **kwargs)
-
-        with patch.object(Path, "read_text", read_fixture):
+        with patch.object(tables, "load_tables", return_value=fixture):
             validator.check_json_data()
         for issue in ("Invalid trigger", "Disconnected bridge", "Missing arrival"):
             self.assertTrue(any(issue in msg for msg in self.errors), issue)

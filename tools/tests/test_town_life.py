@@ -1,20 +1,19 @@
 """Exercise schedule data, shift boundaries, routes and town layout."""
 
 from pathlib import Path
-import json
 import sys
 import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+from validation import tables
 import validate_project as validator
 
 
 class TownLifeContracts(unittest.TestCase):
     def setUp(self):
-        self.data = {k: json.loads((ROOT / f"data/{k}.json").read_text(encoding="utf-8"))
-                     for k in ("shops", "rooms", "town_life")}
+        self.data = tables.load_tables(ROOT, ("shops", "rooms", "town_life"))
         self.config = self.data["town_life"]["town_life"]
         self.plans = self.config["residents"]
         self.town = self.data["rooms"]["rooms"]["room_wheat_town"]
@@ -140,7 +139,7 @@ class TownLifeContracts(unittest.TestCase):
 
     def test_private_doorsteps(self):
         homes = [prop for prop in self.town["interactables"] if prop["id"].startswith("home_")]
-        definitions = json.loads((ROOT / "data/interactables.json").read_text(encoding="utf-8"))["interactables"]
+        definitions = tables.load_table(ROOT, "interactables")["interactables"]
         steps = [d["pos"] for d in self.town["decorations"] if d["sprite_path"].endswith("/commons/stoop.png")]
         self.assertEqual(len(homes), 10)
         self.assertEqual(len({definitions[h["id"]]["sprite_path"] for h in homes}), len(homes))

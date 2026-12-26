@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+from validation import tables
 import validate_project as validator
 
 
@@ -17,7 +18,7 @@ def read(path):
 
 class MarketContracts(unittest.TestCase):
     def setUp(self):
-        self.data = {k: read(f"data/{k}.json") for k in ("shops", "items", "rooms", "interactables", "npcs")}
+        self.data = tables.load_tables(ROOT, ("shops", "items", "rooms", "interactables", "npcs"))
         self.shops = self.data["shops"]["shops"]
         self.rooms = self.data["rooms"]["rooms"]
 

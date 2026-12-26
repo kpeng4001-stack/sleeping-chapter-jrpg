@@ -1,7 +1,7 @@
 """Original pixel joinery, inlaid floors and textiles for the two homes."""
-import json
 from math import pi, sin, cos
 from pathlib import Path
+import sys
 from random import Random
 
 from PIL import Image, ImageDraw
@@ -10,10 +10,17 @@ from fittings import beam, foliage, wheat
 from ground import Canvas, GOLD, INK, OAK, TEAL, oval, tile, tint
 
 ROOT = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(ROOT / "tools"))
+from validation import tables
+
 OUT = ROOT / "assets/sprites/market/houses"
 WINE = ["#342038", "#602738", "#862838", "#b14039", "#df7353", "#ffb75a"]
 MOSS = ["#18283c", "#173f49", "#215b58", "#317b69", "#58a98a", "#89c9a1"]
 BLUE = ["#211d34", "#282445", "#343864", "#4c5485", "#7784ac", "#b4c6d1"]
+
+
+def load_rooms():
+    return tables.load_table(ROOT, "rooms")["rooms"]
 
 
 def diamond(d, x, y, w, h, color):
@@ -283,7 +290,7 @@ def fittings():
 
 if __name__=="__main__":
     OUT.mkdir(parents=True,exist_ok=True)
-    rooms = json.loads((ROOT / "data/rooms.json").read_text(encoding="utf8"))["rooms"]
+    rooms = load_rooms()
     for key, room_id in (("attic", "room_raine_house"), ("living", "room_raine_living"),
                          ("lobby", "room_windbell_inn"), ("guestroom", "room_inn_upstairs")):
         casing(key, rooms[room_id])

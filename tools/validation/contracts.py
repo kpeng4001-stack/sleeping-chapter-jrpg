@@ -13,7 +13,7 @@ ACTION_FIELDS = {
 COUNTS = {"inspect_count_eq", "inspect_count_gte", "min_explored_objects"}
 
 
-def check_registry(root: Path, tables: list[str]) -> list[str]:
+def check_registry(root: Path, tables: list[str] | tuple[str, ...]) -> list[str]:
     errors = []
     expected = {key: f"data/{key}.json" for key in tables}
     actual = {p.relative_to(root).as_posix() for p in (root / "data").rglob("*.json")}

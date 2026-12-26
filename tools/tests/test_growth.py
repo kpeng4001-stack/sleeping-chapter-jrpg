@@ -1,6 +1,5 @@
 """Malformed content should fail before entering the game."""
 
-import json
 from pathlib import Path
 import sys
 import unittest
@@ -8,12 +7,13 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+from validation import tables
 import validate_project as validator
 
 
 class GrowthContracts(unittest.TestCase):
     def setUp(self):
-        self.data = {p.stem: json.loads(p.read_text(encoding="utf8")) for p in (ROOT / "data").glob("*.json")}
+        self.data = tables.load_tables(ROOT)
 
     def test_broken_rank_and_flag_budget(self):
         rules = self.data["battle_rules"]["battle_rules"]["growth"]
