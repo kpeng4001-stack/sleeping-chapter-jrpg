@@ -100,13 +100,17 @@ func play_memory() -> void:
 func read_pages(tag: String) -> void:
 	var box: DialogueBox = main.dialogue_box
 	var n: int = 0
+	var previous: String = ""
 	while box.is_dialogue_active():
 		var line: String = box.text_label.text
-		pages += 1
-		chars += line.length()
-		log_event(line)
+		var fresh: bool = line != previous
+		if fresh:
+			pages += 1
+			chars += line.length()
+			log_event(line)
+			previous = line
 		if not fast:
-			await pause(maxf(1.6, line.length() / 7.0 + 0.45))
+			await pause(maxf(1.6, line.length() / 7.0 + 0.45) if fresh else 1.0)
 			if n == 0 or line.length() > 48:
 				await photo(tag + str(n))
 		if box.register.visible:
@@ -277,6 +281,65 @@ func fight(tag: String) -> void:
 	log_event("finished " + tag + " " + str(GameState.vitals))
 
 
+func save_and_return() -> void:
+	var here: Vector2 = player.position
+	var journey: Dictionary = GameState.journey_progress()
+	var inventory: Dictionary = GameState.inventory.duplicate(true)
+	var flags: Dictionary = GameState.flags.duplicate(true)
+	press(GameConstants.ACTION_SAVE_MENU)
+	await photo("manual")
+	press()
+	await pause(0.2)
+	await walk(416, 554)
+	if player.position.distance_to(here) < 60.0:
+		fail("did not leave save point")
+		return
+	press(GameConstants.ACTION_LOAD_MENU)
+	press("move_down")
+	press()
+	await photo("load")
+	press("move_right")
+	press()
+	await pause(0.4)
+	if not GameState.can_player_move() or player.position.distance_to(here) > 1.0 or GameState.flags != flags or GameState.inventory != inventory or GameState.journey_progress() != journey:
+		fail("manual reload lost progress")
+		return
+	log_event("manual reload OK")
+
+
+func lose_and_return() -> void:
+	var ui: BattleUI = main.battle_ui
+	var gold: int = GameState.gold
+	var exp_before: int = GameState.party_exp
+	for i: int in 120:
+		while ui.menu == GameConstants.BattleMenu.RESOLVING:
+			await get_tree().process_frame
+		if ui.menu == GameConstants.BattleMenu.RESULT:
+			break
+		for step: int in GameConstants.BATTLE_COMMANDS.find(GameConstants.BattleAction.DEFEND):
+			press("move_down")
+		press()
+	if ui.battle.outcome != GameConstants.BattleOutcome.DEFEAT:
+		fail("expected defeat")
+		return
+	log_event("defeat after defending %d rounds" % ui.battle.round_number)
+	await photo("defeat")
+	press()
+	await pause(0.6)
+	if GameState.current_room_id != GameConstants.TOWN_ROOM_ID or not GameState.has_flag("flag_roland_headed_to_ruin") or GameState.has_flag("flag_boss_windmill_defeated") or GameState.gold != gold - 10 or GameState.party_exp != exp_before:
+		fail("unexpected loss settlement")
+		return
+	log_event("revived")
+	await walk(1378, 624)
+	await walk(816, 190)
+	await walk(416, 390)
+	await walk(512, 202)
+	if not ui.visible or main.dialogue_box.is_dialogue_active():
+		fail("expected immediate retry")
+		return
+	log_event("retry OK")
+
+
 func _ready() -> void:
 	if "--record-mix" in OS.get_cmdline_user_args():
 		recorder = MixRecorder.new()
@@ -307,6 +370,16 @@ func _ready() -> void:
 	await inspect_at("pickle_jar_01", 1174, 326)
 	await walk(1378, 624)
 	await inspect_at("road_signpost_01", 178, 283)
+	if "--meadow" in OS.get_cmdline_user_args():
+		var goal: String = GameState.journey_progress().goal
+		await walk(320, 387)
+		await inspect_at("npc_tov", 473, 242)
+		await inspect_at("npc_lina", 385, 292)
+		await walk(512, 88)
+		if GameState.journey_progress().goal != goal or GameState.get_inspect_count("npc_lina") != 1:
+			fail("meadow visit")
+			return
+		log_event("meadow visit OK")
 	await walk(420, 332)
 	await fight("slimes")
 	await inspect_at("road_stone_pillar", 632, 250)
@@ -320,9 +393,13 @@ func _ready() -> void:
 		fail("unexpected survey plate reward")
 		return
 	await inspect_at("ruin_wind_dial_r", 543, 534)
+	if "--reload" in OS.get_cmdline_user_args():
+		await save_and_return()
 	await walk(416, 390)
 	await walk(512, 202)
 	await read_pages("guard")
+	if "--retry" in OS.get_cmdline_user_args():
+		await lose_and_return()
 	await fight("guardian")
 	await read_pages("seal")
 	await pause(0.3)
@@ -348,6 +425,10 @@ func _ready() -> void:
 	press(GameConstants.ACTION_OPEN_JOURNAL)
 	if survey_ruin and (GameState.equipped.get("hawk_dividers") != "raine" or GameState.get_item_count("cartographer_goggles") != 1):
 		fail("unexpected handoff equipment")
+		return
+	var saved: Dictionary = main.save_system.read_slot(GameConstants.AUTO_SLOT).data
+	if not saved.flags.get("flag_prologue_completed", false) or saved.current_room_id != GameState.current_room_id or GameState.journey_progress().papers.size() != 9:
+		fail("gate save or pages")
 		return
 	log_event("END " + str(GameState.flags) + " corrections " + str(corrections) + " game " + str(GameState.played_seconds))
 	await pause(0.1 if fast else 3.3)
