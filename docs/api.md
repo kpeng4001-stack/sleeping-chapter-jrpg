@@ -66,6 +66,7 @@ func consume_item(item_id: String, qty: int = 1) -> bool
 func current_encounter(encounter_id: String) -> Dictionary
 func day_minute() -> int
 func defeat_fee() -> int
+func encounter_ready(encounter_id: String) -> bool
 func equip(item_id: String, owner: String, second: bool = false) -> bool
 func equipped_stats(actor: String) -> Dictionary
 func evaluate_condition(condition: Dictionary, interactable_id: String) -> bool

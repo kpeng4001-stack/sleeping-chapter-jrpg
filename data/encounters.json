@@ -59,6 +59,40 @@
       ],
       "can_escape": true,
       "clear_flag": "flag_meadow_nest"
+    },
+    "road_grass": {
+      "id": "road_grass",
+      "enemies": [
+        "wheat_slime"
+      ],
+      "can_escape": true,
+      "respawn_minutes": 24
+    },
+    "road_thicket": {
+      "id": "road_thicket",
+      "enemies": [
+        "grumpy_scarecrow",
+        "wheat_slime"
+      ],
+      "can_escape": true,
+      "respawn_minutes": 36
+    },
+    "meadow_breeze": {
+      "id": "meadow_breeze",
+      "enemies": [
+        "dandelion_sprite"
+      ],
+      "can_escape": true,
+      "respawn_minutes": 30
+    },
+    "meadow_swarm": {
+      "id": "meadow_swarm",
+      "enemies": [
+        "honey_guard",
+        "honey_guard"
+      ],
+      "can_escape": true,
+      "respawn_minutes": 36
     }
   }
 }

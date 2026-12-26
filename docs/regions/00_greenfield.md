@@ -58,7 +58,7 @@ flowchart TB
 | `room_windbell_inn` | 风铃驿站 · 一楼大堂 | 18 × 15 | 莫德 · 餐饮、账簿与大铁灶 | `room_wheat_town:from_inn`<br/>`room_inn_upstairs:from_lobby` |
 | `room_inn_upstairs` | 风铃驿站 · 二楼客房 | 18 × 15 | 两间客房，任选一床休整 | `room_windbell_inn:from_guestroom` |
 | `room_windbell_road` | 风车绿野 · 风铃驿道 | 30 × 18 | 史莱姆、补给箱与通往关口的石阶 | `room_wheat_town:from_road`<br/>`room_bell_meadow:from_road`<br/>`room_old_windmill_ruin:from_road`<br/>`room_west_border_gate:from_road` |
-| `room_bell_meadow` | 风车绿野 · 响铃牧场 | 32 × 24 | 四组明雷、三份证词、铜铃悬挂选择 | `room_windbell_road:from_meadow` |
+| `room_bell_meadow` | 风车绿野 · 响铃牧场 | 32 × 24 | 四组任务怪、两组游荡怪、三份证词、铜铃悬挂选择 | `room_windbell_road:from_meadow` |
 | `room_old_windmill_ruin` | 旧风车岭 · 古代风道遗迹 | 26 × 22 | 双转盘、隐藏宝箱、桥后傀儡战与交印 | `room_windbell_road:from_ruin` |
 | `room_west_border_gate` | 风车绿野 · 西境关口 | 24 × 17 | 送别演出与序章回访 | `room_windbell_road:from_gate` |
 
@@ -145,11 +145,11 @@ flowchart LR
 
 ### 5.1 `room_windbell_road`（风铃驿道与遗迹外围 · M3.2 已实装）
 
-从腌菜棚经南侧石阶和围栏缺口上大路，向东出镇。沿驿道从东端石拱门进入独立遗迹。驿道只保留史莱姆明雷和旧胜利档补交印入口。
+从腌菜棚经南侧石阶和围栏缺口上大路，向东出镇。沿驿道从东端石拱门进入独立遗迹。驿道保留旧胜利档补交印入口。西南草地有落单的史莱姆，东南草地有稻草人与史莱姆结伴巡游。
 
 - **布局结构**（`30 × 18` 瓦片）：西接麦穗镇广场，中段为麦田与风铃木路牌构成的乡间小路（麦田边有旅行补给箱），东端石拱门通旧风车岭，北侧石阶的三列踏步均可进入西境关口（取得青风之印后放行）。
 - **明雷遇敌编队**（教学强度，玩家 Lv.3 轻松体验 Break + Boost）：
-  - 唯一编队 `windbell_slimes`：`wheat_slime ×2`（路牌提示：火/风弱点。敌人配表为护盾 2，鼓励用莱恩疾风二连矢与希尔达火技破防）。
+  - 固定编队 `windbell_slimes`：`wheat_slime ×2`（路牌提示：火/风弱点。敌人配表为护盾 2，鼓励用莱恩疾风二连矢与希尔达火技破防）。
   - 暴躁稻草人与邮袋鼹在响铃牧场西南的 `meadow_mail` 同场出现。
 - **核心物件与 NPC（已实装 `+6%` 探索度）**：
   - `road_signpost_01`（风铃驿道路标）：普通调查标明西往麦穗镇、东往旧风车岭、南往响铃牧场及风火提示；莱恩【勘察】发现刻着父亲十年前留下的制图基准点标记（探索度 `+3%`）。
@@ -159,7 +159,7 @@ flowchart LR
 
 #### 5.1.1 `room_bell_meadow`（响铃牧场 · 已实装支路）
 
-从补给箱南下，北口原路返回。四战可乱序，战后向莉娜、米拉、芬恩分别取证，再带喜鹊衔走的铃回托夫处。高挂与系在扶手上共享结算，回访不同。路牌出现七枚蹄印，四位新人物的勘察不加探索度。详见[第七声铃](../chimes/README.md)。不参与乔的六封信或风信印主线。
+从补给箱南下，北口原路返回。田埂还有两组可反复遇到的游荡怪。四场任务战可乱序，战后向莉娜、米拉、芬恩分别取证，再带喜鹊衔走的铃回托夫处。高挂与系在扶手上共享结算，回访不同。路牌出现七枚蹄印，四位新人物的勘察不加探索度。详见[第七声铃](../chimes/README.md)。不参与乔的六封信或风信印主线。
 
 ### 5.2 `room_old_windmill_ruin`（旧风车岭遗迹 · M4 独立地图）
 - **[两岸布局](../market/ridge.md)**（26 × 22 格）　南庭石碑居中，西支路通断柱暗格，东支路通干草堆。风盘嵌铜线指向中央石桥。北岸双鹰护栏外接两座风塔，圆形星纹广场给守卫、面粉车和队员留出站位。翼门封闭，南阶原路返回。

@@ -29,6 +29,7 @@ var _street_lamps: Array[Dictionary] = []
 var _booths: Dictionary = {}
 var _town_cast: Array[Dictionary] = []
 var _patrols: Dictionary = {}
+var _roamers: Array[FieldEnemy] = []
 var _room_id: String
 var _ambient: Color
 var _bridge: Dictionary = {}
@@ -187,6 +188,7 @@ func _clear_dynamic_nodes() -> void:
 	_window_views.clear()
 	_town_cast.clear()
 	_patrols.clear()
+	_roamers.clear()
 	for child in entities_layer.get_children():
 		if child != player and child != follower:
 			if child is Interactable:
@@ -443,17 +445,21 @@ func _physics_process(delta: float) -> void:
 	for id: String in _patrols:
 		var patrol: TownPatrol = _patrols[id]
 		patrol.advance(delta, player.position)
+	for marker: FieldEnemy in _roamers:
+		marker.advance(delta, player.position)
 
 
 func _spawn_encounters(list: Array) -> void:
 	for cfg: Dictionary in list:
 		var encounter: Dictionary = DataManager.get_encounter(cfg.id)
-		if encounter.is_empty() or GameState.has_flag(encounter.clear_flag):
+		if encounter.is_empty() or (not cfg.has("patrol") and not GameState.encounter_ready(cfg.id)):
 			continue
 		var marker: FieldEnemy = ENEMY_SCENE.instantiate() as FieldEnemy
 		marker.name = "Enemy_" + String(cfg.id)
 		entities_layer.add_child(marker)
 		marker.setup(cfg, encounter)
+		if cfg.has("patrol"):
+			_roamers.append(marker)
 
 
 func _spawn_portals(list: Array) -> void:

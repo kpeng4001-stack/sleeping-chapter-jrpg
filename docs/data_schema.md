@@ -200,7 +200,9 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 
 ### 2.13 `data/encounters.json`（根键 `encounters`）
 
-每项含与键相同的 `id`、非空敌人 ID 数组 `enemies`、布尔值 `can_escape` 和已登记的独立胜利开关 `clear_flag`。按数组顺序生成，允许同种敌人重复出现。`windbell_slimes` 包含两只麦田史莱姆，可撤退。`windmill_guardian` 包含一只风车傀儡，不可撤退。
+每项含与键相同的 `id`、非空敌人 ID 数组 `enemies`、布尔值 `can_escape`。固定编队另填已登记的独立胜利开关 `clear_flag`。按数组顺序生成，允许同种敌人重复出现。`windbell_slimes` 包含两只麦田史莱姆，可撤退。`windmill_guardian` 包含一只风车傀儡，不可撤退。
+
+游荡编队改填正整数 `respawn_minutes`，单位为游戏内分钟，必须可撤退，禁止 `story` 和 `clear_flag`。房间里的对应明雷须配置 `patrol`，含每秒 1～100 逻辑像素的整数 `speed` 和非空坐标列表 `points`。从 `pos` 依次走到各点后返回起点。静态校验检查边界、重复点和出生点间距，实机测试用玩家碰撞体沿每段扫过。
 
 可选 `story` 指定战前对白 ID `intro` 和非空的战后对白 ID 数组 `outro`，各 ID 互异。战前末尾须写入 `intro_flag`，最后一段战后对白须写入 `outro_flag`。已写 `clear_flag` 且缺 `outro_flag` 时从战后首段恢复，跳过战斗结算。
 
@@ -268,6 +270,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
   "player_position": [288.0, 256.0],
   "player_facing": "down",
   "party_exp": 0,
+  "respawn_at": {},
   "vitals": {},
   "known_weaknesses": {},
   "current_room_id": "room_raine_house",
@@ -289,6 +292,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 - v6 新增 `secondary`（占用饰品Ⅱ的物品 ID 数组）和 `training`（队员 ID → `{ranks: {技能或被动 ID: 阶数}, worn: [已装被动 ID]}`）。两者旧档默认空。加载按持有量、槽位、级别与点数预算过滤，等级、剩余点数与装备属性不重复存档。
 - v5 新增 `equipped`，保存物品 ID → 队员 ID 的映射，卸下时移除该项。v4 及更早版本默认空映射，读档时过滤已删除的成员与未持有的装备。
 - v4 起 `player_position` 是房间内像素坐标 `[x, y]`，保留小数。v4 及以上磁盘档必须提供位置数组、`played_seconds` 整数以及 `saved_at` 和 `player_facing` 字符串。更早版本未记录位置，或位置数组为空、坐标越界或撞墙时，使用该房间的 `spawn_points.default`。房间已移除时回到初始房间出生点。`player_facing` 为 `up/down/left/right`，默认朝下。
+- `respawn_at` 可省略，按游荡编队 ID 保存再次出现的世界分钟数。旧档缺省全部可出现。读档过滤未知、固定、过期的记录，剩余时间不超过该编队的刷新间隔。
 - `world_minutes` 保存游戏世界累计分钟，可包含小数。v5 兼容未带此项的旧档，缺失、非数字、非有限、负值或超出支持范围时采用开局时间。一天 1440 分钟，位置与营业状态按当前时段重建。
 - `played_seconds` 是非负整秒，存读档界面暂停计时。旧档从 0 开始，未记录日期时显示「旧版存档」。
 - v2 及更早快照恢复为满 HP/SP、0 队伍经验、空弱点记忆。自 v3 起保存战后资源，按当前配表过滤失效 ID、重复弱点并限制数值范围。未记录的成员默认满值。战斗中的行动队列和 BP 不保存。

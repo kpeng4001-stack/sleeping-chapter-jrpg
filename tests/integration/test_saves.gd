@@ -67,6 +67,12 @@ func _test_files() -> void:
 	_file("slot_3.json.tmp", "interrupted")
 	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Ignore stray temporary files")
 	var damaged: Dictionary = _store.read_slot(1).data
+	damaged.respawn_at = {"road_grass": -1}
+	_file("slot_3.json", JSON.stringify(damaged))
+	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject invalid patrol timestamp")
+	damaged.erase("respawn_at")
+	_file("slot_3.json", JSON.stringify(damaged))
+	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.READY, "Accept v6 before patrols")
 	damaged.vitals = {"raine": {"hp": "unknown", "sp": 1}}
 	_file("slot_3.json", JSON.stringify(damaged))
 	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject malformed battle data")

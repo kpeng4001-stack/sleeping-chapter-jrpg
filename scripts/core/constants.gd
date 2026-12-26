@@ -49,6 +49,7 @@ const DEFAULT_ROOM_ID := "room_raine_house"
 const DEFAULT_SPAWN_KEY := "default"
 const DEFAULT_REGION_ID := "greenfield"
 const DAY_MINUTES := 1440
+const ROAM_CLEARANCE := 64.0
 const TOWN_PERSONAL_SPACE := 24.0
 const DEFAULT_GOLD := 50
 const INTRO_DIALOGUE_ID := "dlg_prologue_wakeup"

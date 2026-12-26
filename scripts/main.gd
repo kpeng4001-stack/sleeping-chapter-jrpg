@@ -279,7 +279,7 @@ func _on_battle_requested(encounter_id: String) -> void:
 	if not GameState.can_player_move() or _transitioning:
 		return
 	var encounter: Dictionary = GameState.current_encounter(encounter_id)
-	if encounter.is_empty() or GameState.has_flag(encounter.clear_flag):
+	if encounter.is_empty() or not GameState.encounter_ready(encounter_id):
 		return
 	if encounter.has("story") and not GameState.has_flag(encounter.story.intro_flag):
 		_play_dialogue_by_id(encounter.story.intro, encounter_id)

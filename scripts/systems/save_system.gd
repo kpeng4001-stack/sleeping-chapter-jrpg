@@ -83,6 +83,12 @@ func _valid_snapshot(data: Dictionary) -> bool:
 					return false
 			elif not _whole(value):
 				return false
+	if data.has("respawn_at"):
+		if not data.respawn_at is Dictionary:
+			return false
+		for deadline: Variant in data.respawn_at.values():
+			if not (deadline is int or deadline is float) or not is_finite(deadline) or deadline < 0:
+				return false
 	if data.schema_version >= GameConstants.BATTLE_SAVE_VERSION:
 		if not _whole(data.get("party_exp")) or not data.get("vitals") is Dictionary or not data.get("known_weaknesses") is Dictionary:
 			return false

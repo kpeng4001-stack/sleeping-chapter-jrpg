@@ -480,7 +480,7 @@ func _finish() -> void:
 					details += "\n" + _victory_line(member, reward)
 		GameConstants.BattleOutcome.DEFEAT:
 			$Finish/Panel/Title.text = "全队倒下了"
-			details = "返回镇上休整，体力与精神全部恢复。\n热茶费  %d G" % GameState.defeat_fee()
+			details = "回镇休整，体力与精神全部恢复。热茶费 %d G\n驿道南侧有游荡的怪物。击败它们可以升级，\n赚到的铜币能在红砧铁匠铺买武器。" % GameState.defeat_fee()
 		GameConstants.BattleOutcome.ESCAPED:
 			$Finish/Panel/Title.text = "成功撤退"
 			details = "离开敌人后可再次挑战。"

@@ -82,7 +82,7 @@ func _test_data_manager_registries() -> void:
 	_assert_true(DataManager.dialogues.size() == 8, "Expected 8 dialogues")
 	_assert_true(DataManager.items.size() == 22, "Expected 10 adventure items and 12 trade goods")
 	_assert_true(DataManager.enemies.size() == 9, "Expected 9 enemies")
-	_assert_true(DataManager.npcs.size() == 24 and DataManager.encounters.size() == 6, "Expected 24 NPCs and 6 encounters")
+	_assert_true(DataManager.npcs.size() == 24 and DataManager.encounters.size() == 10, "Expected 24 NPCs, six fixed encounters and four patrols")
 
 	var jar_copy: Dictionary = DataManager.get_interactable("pickle_jar_01")
 	jar_copy["display_name"] = "MUTATED"

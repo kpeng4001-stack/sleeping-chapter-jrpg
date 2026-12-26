@@ -26,6 +26,7 @@ var vitals: Dictionary = {}
 var known_weaknesses: Dictionary = {}
 var secondary: Array[String] = []
 var training: Dictionary = {}
+var _respawn_at: Dictionary = {}
 var _active_battle: BattleEngine
 
 var _emitting_state_changed: bool = false
@@ -75,6 +76,7 @@ func _reset_state() -> void:
 	ui_mode = GameConstants.UIMode.EXPLORE
 	party_ids = DataManager.get_initial_party_ids()
 	party_exp = 0
+	_respawn_at.clear()
 	vitals.clear()
 	known_weaknesses.clear()
 	_active_battle = null
@@ -688,6 +690,7 @@ func to_save_dict() -> Dictionary:
 		"training": training.duplicate(true),
 		"gold": gold,
 		"party_exp": party_exp,
+		"respawn_at": _respawn_at.duplicate(),
 		"vitals": vitals.duplicate(true),
 		"known_weaknesses": known_weaknesses.duplicate(true),
 		"region_progress": region_progress.duplicate(true),
@@ -707,6 +710,12 @@ func from_save_dict(data: Dictionary) -> void:
 	var elapsed: Variant = data.get("world_minutes")
 	if (elapsed is float or elapsed is int) and is_finite(elapsed) and elapsed >= 0.0 and elapsed < 1e12:
 		world_minutes = float(elapsed)
+	if data.get("respawn_at") is Dictionary:
+		for id: String in data.respawn_at:
+			var deadline: Variant = data.respawn_at[id]
+			var delay: float = DataManager.get_encounter(id).get("respawn_minutes", 0)
+			if (deadline is int or deadline is float) and is_finite(deadline) and delay > 0 and deadline > world_minutes:
+				_respawn_at[id] = minf(deadline, world_minutes + delay)
 	var xy: Variant = data.get("player_position")
 	if room_id == current_room_id and xy is Array and xy.size() == 2:
 		if (xy[0] is float or xy[0] is int) and (xy[1] is float or xy[1] is int):
@@ -863,11 +872,18 @@ func current_encounter(encounter_id: String) -> Dictionary:
 	return {}
 
 
+func encounter_ready(encounter_id: String) -> bool:
+	var entry: Dictionary = DataManager.encounters.get(encounter_id, {})
+	if entry.has("respawn_minutes"):
+		return world_minutes >= float(_respawn_at.get(encounter_id, 0.0))
+	return entry.has("clear_flag") and not has_flag(entry.clear_flag)
+
+
 func begin_battle(encounter_id: String, battle_seed: int) -> BattleEngine:
 	if not can_player_move() or _active_battle != null:
 		return null
 	var encounter: Dictionary = current_encounter(encounter_id)
-	if encounter.is_empty() or has_flag(encounter.clear_flag):
+	if encounter.is_empty() or not encounter_ready(encounter_id):
 		return null
 	if encounter.has("story") and not has_flag(encounter.story.intro_flag):
 		return null
@@ -921,7 +937,10 @@ func finish_battle(battle: BattleEngine) -> bool:
 			vitals[unit.id] = {"hp": maxi(1, int(unit.hp)), "sp": int(unit.sp)}
 	if battle.outcome == GameConstants.BattleOutcome.VICTORY:
 		var encounter: Dictionary = DataManager.get_encounter(report.encounter_id)
-		flags[encounter.clear_flag] = true
+		if encounter.has("respawn_minutes"):
+			_respawn_at[report.encounter_id] = world_minutes + float(encounter.respawn_minutes)
+		else:
+			flags[encounter.clear_flag] = true
 		gold += int(report.rewards.gold)
 		var before: Dictionary = _growth_snapshot()
 		party_exp += int(report.rewards.exp)

@@ -22,6 +22,15 @@ func run(parent: Node, check: Callable) -> void:
 			_check_tiles(world.ground_layer, room, "ground_grid", check)
 			_check_tiles(world.wall_layer, room, "wall_grid", check)
 			_check_tiles(world.overhead_layer, room, "overhead_grid", check)
+		for marker: Dictionary in room.get("encounters", []):
+			if marker.has("patrol"):
+				var start: Vector2 = MapGeometry.vector(marker.pos)
+				for point: Array in marker.patrol.points + [marker.pos]:
+					var end: Vector2 = MapGeometry.vector(point)
+					var pose: Transform2D = world.player.global_transform
+					pose.origin = world.map_root.to_global(start)
+					check.call(not world.player.test_move(pose, end - start, null, 0.01, true), "Unobstructed patrol " + marker.id + str(start))
+					start = end
 		for key: String in room.spawn_points:
 			var point: Array = room.spawn_points[key]
 			var label: String = room_id + "/" + key

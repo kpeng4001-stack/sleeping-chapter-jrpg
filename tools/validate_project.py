@@ -239,6 +239,12 @@ def check_field_encounters(data: dict) -> None:
         ERRORS.append("[Battle] Invalid battle_rules.defeat destination or fee")
 
     for eid, encounter in encounters.items():
+        if "respawn_minutes" in encounter:
+            delay = encounter["respawn_minutes"]
+            if (type(delay) is not int or delay <= 0 or not encounter.get("can_escape")
+                    or "clear_flag" in encounter or "story" in encounter):
+                ERRORS.append(f"[Battle] Invalid respawn_minutes or permanent reward on {eid}")
+            continue
         flag = encounter.get("clear_flag")
         if not isinstance(flag, str) or flag not in registered or flag in clear_flags or flag in writers:
             ERRORS.append(f"[Battle] Missing, unregistered or reused clear_flag in {eid}")
@@ -272,6 +278,29 @@ def check_field_encounters(data: dict) -> None:
                     or not 0 <= pos[0] < room["width_tiles"] * room["tile_size"]
                     or not 0 <= pos[1] < room["height_tiles"] * room["tile_size"]):
                 ERRORS.append(f"[Battle] Invalid bounds/scale for {eid} in {rid}")
+            if "patrol" in marker or "respawn_minutes" in encounters[eid]:
+                patrol = marker.get("patrol")
+                if ("respawn_minutes" not in encounters[eid] or not isinstance(patrol, dict)
+                        or set(patrol) != {"speed", "points"} or type(patrol["speed"]) is not int
+                        or not 0 < patrol["speed"] <= 100 or not isinstance(patrol["points"], list)
+                        or not patrol["points"] or not point(pos)
+                        or not all(point(p) for p in patrol["points"])):
+                    ERRORS.append(f"[Battle] Invalid patrol on {rid}/{eid}")
+                    continue
+                route = [pos, *patrol["points"], pos]
+                for a, b in zip(route, route[1:]):
+                    if (a == b or not 0 <= a[0] < room["width_tiles"] * room["tile_size"]
+                            or not 0 <= a[1] < room["height_tiles"] * room["tile_size"]):
+                        ERRORS.append(f"[Battle] Invalid patrol segment {rid}/{eid}: {a} -> {b}")
+                        continue
+                    dx, dy = b[0] - a[0], b[1] - a[1]
+                    for spawn, xy in room["spawn_points"].items():
+                        if not point(xy):
+                            continue
+                        t = ((xy[0] - a[0]) * dx + (xy[1] - a[1]) * dy) / (dx * dx + dy * dy)
+                        t = min(1, max(0, t))
+                        if math.dist(xy, (a[0] + t * dx, a[1] + t * dy)) < 48:
+                            ERRORS.append(f"[Battle] Patrol crosses spawn {rid}/{eid}/{spawn}")
             for foe in encounters[eid]["enemies"]:
                 if not foes[foe].get("sprite_path"):
                     ERRORS.append(f"[Battle] Missing enemy sprite for {foe} in {eid}")

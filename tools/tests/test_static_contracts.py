@@ -143,6 +143,26 @@ class StaticContracts(unittest.TestCase):
             issues = integrity.check_suites(Path(td), {"tests/unit/test_demo.gd"}, log)
             self.assertTrue(any("finished 2 times" in msg for msg in issues))
 
+    def test_patrol_contract(self):
+        data = tables.load_tables(validator.ROOT)
+        road = data["rooms"]["rooms"]["room_windbell_road"]
+        marker = next(m for m in road["encounters"] if "patrol" in m)
+        encounter = data["encounters"]["encounters"][marker["id"]]
+        validator.check_field_encounters(data)
+        self.assertEqual(self.errors, [])
+        for target, changes in (
+            (encounter, {"respawn_minutes": True}), (encounter, {"respawn_minutes": -1}),
+            (encounter, {"clear_flag": "flag_road_slimes_defeated"}), (encounter, {"story": {}}),
+            (encounter, {"can_escape": False}), (marker, {"patrol": {}}),
+            (marker["patrol"], {"speed": 0}), (marker["patrol"], {"points": [[12]]}),
+            (marker["patrol"], {"points": [[-4, 15]]}), (marker["patrol"], {"points": [marker["pos"]]}),
+            (marker["patrol"], {"points": [road["spawn_points"]["default"]]}),
+        ):
+            with self.subTest(changes=changes), patch.dict(target, changes):
+                self.errors.clear()
+                validator.check_field_encounters(data)
+                self.assertIn(marker["id"], str(self.errors))
+
     def test_m4_bridge_and_arrival_guards(self):
         fixture = tables.load_tables(validator.ROOT)
         data = fixture["rooms"]

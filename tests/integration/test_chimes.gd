@@ -35,6 +35,7 @@ func run(parent: Node, check: Callable) -> void:
 			_win(battle, fight)
 	map.queue_free()
 	await parent.get_tree().process_frame
+	_test_repeatable_fights()
 	_play_branch(0)
 	_play_branch(1)
 	GameState.reset_new_game()
@@ -55,6 +56,37 @@ func _win(battle: BattleEngine, fight: String) -> void:
 		else:
 			battle.act(GameConstants.BattleAction.ATTACK, target, "", actor.bp)
 	_check.call(battle.outcome == GameConstants.BattleOutcome.VICTORY, "Defeat " + fight)
+
+
+func _test_repeatable_fights() -> void:
+	GameState.reset_new_game()
+	var expected_exp: int = 0
+	var expected_gold: int = GameState.gold
+	for area: String in ["room_windbell_road", ROOM]:
+		GameState.set_current_room(area)
+		for marker: Dictionary in DataManager.get_room(area).encounters:
+			if not marker.has("patrol"):
+				continue
+			var encounter: Dictionary = DataManager.get_encounter(marker.id)
+			for cycle: int in range(2):
+				var battle: BattleEngine = GameState.begin_battle(marker.id, cycle)
+				_check.call(battle != null, "Ready to roam " + marker.id)
+				if battle == null:
+					return
+				_win(battle, marker.id)
+				for foe: String in encounter.enemies:
+					expected_exp += int(DataManager.get_enemy(foe).exp_reward)
+					expected_gold += int(DataManager.get_enemy(foe).gold_reward)
+				_check.call(GameState.finish_battle(battle) and not GameState.finish_battle(battle), "Each fresh patrol pays once")
+				_check.call(GameState.party_exp == expected_exp and GameState.gold == expected_gold and GameState.flags.is_empty(), "Wild rewards never write quest flags")
+				var save: Dictionary = GameState.to_save_dict()
+				save.world_minutes += encounter.respawn_minutes - 0.5
+				GameState.from_save_dict(save)
+				_check.call(not GameState.encounter_ready(marker.id), "Wait the entire interval")
+				save.world_minutes += 0.5
+				GameState.from_save_dict(save)
+	_check.call(GameState.party_exp == 212 and GameState.progression("raine").stats.level == 4, "Level up before the guardian with two circuits")
+	_check.call(not GameState.encounter_ready("unknown"), "Unknown encounters stay unavailable")
 
 
 func _play_branch(branch: int) -> void:

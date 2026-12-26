@@ -20,6 +20,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_world = _main.world_map
 	_ui = _main.battle_ui
 	await _test_gate_and_road()
+	await _test_roaming()
 	await _test_victory()
 	_test_save_and_escape()
 	await _test_wind_puzzle()
@@ -79,6 +80,64 @@ func _test_gate_and_road() -> void:
 		_world.entities_layer.get_node("Obj_road_chest_01").interact()
 		_dismiss_dialogue()
 	_check.call(GameState.get_item_count("roast_skewer") == skewers + 2, "Road provisions awarded once")
+
+
+func _test_roaming() -> void:
+	var prior: Dictionary = GameState.to_save_dict()
+	var enemy: FieldEnemy = _world.entities_layer.get_node("Enemy_road_grass")
+	await _tree.physics_frame
+	var start: Vector2 = enemy.position
+	await _tree.physics_frame
+	_check.call(enemy.visible and enemy.position != start, "Grass slime walks while exploring")
+	_press(GameConstants.ACTION_OPEN_JOURNAL)
+	start = enemy.position
+	await _tree.physics_frame
+	_check.call(enemy.position == start, "Journal pauses roaming")
+	_press(GameConstants.ACTION_CANCEL)
+	await _move_to(enemy.position)
+	_check.call(_ui.visible and _ui.battle.result().encounter_id == "road_grass", "Actual contact with moving enemy")
+	if not _ui.visible:
+		return
+	var battle: BattleEngine = _ui.battle
+	for turn: int in range(8):
+		if _ui.menu == GameConstants.BattleMenu.RESULT:
+			break
+		_press(GameConstants.ACTION_INTERACT)
+		_press(GameConstants.ACTION_INTERACT)
+		await _wait_for_input()
+	_press(GameConstants.ACTION_INTERACT)
+	await _tree.physics_frame
+	var save: Dictionary = _main.save_system.read_slot(0).data
+	_check.call(not enemy.visible and save.party_exp == 14 and save.gold == prior.gold + 16, "Patrol rewards saved")
+	_check.call(not GameState.finish_battle(battle) and save.flags == prior.flags, "No double payment or story flag")
+	_check.call(save.respawn_at.has("road_grass") and not GameState.encounter_ready("road_grass"), "Cooldown saved")
+	GameState.from_save_dict(save)
+	_check.call(GameState.begin_battle("road_grass", 1) == null, "Reload cannot bypass cooldown")
+	await _move_to(Vector2(117, 381))
+	save.world_minutes = save.respawn_at.road_grass
+	GameState.from_save_dict(save)
+	await _tree.physics_frame
+	await _tree.physics_frame
+	_check.call(not enemy.visible and GameState.can_player_move(), "No respawn on player")
+	await _move_to(Vector2(180, 305))
+	_check.call(enemy.visible and GameState.encounter_ready("road_grass"), "Returns when safe")
+	seed(170)
+	await _move_to(enemy.position)
+	start = enemy.position
+	for turn: int in range(12):
+		if _ui.menu == GameConstants.BattleMenu.RESULT:
+			break
+		_press(GameConstants.ACTION_MOVE_UP)
+		_press(GameConstants.ACTION_INTERACT)
+		await _wait_for_input()
+	_check.call(_ui.battle.outcome == GameConstants.BattleOutcome.ESCAPED, "Can escape a returning slime")
+	_press(GameConstants.ACTION_INTERACT)
+	await _move_to(start + Vector2(35, 0))
+	_check.call(GameState.can_player_move() and enemy.visible and enemy.position == start, "Retreat leaves room to walk away")
+	_check.call(GameState.party_exp == 14 and GameState.gold == save.gold, "Retreat gives no loot")
+	await _move_to(Vector2(180, 305))
+	_check.call(enemy.position != start, "Patrol resumes when player moves away")
+	GameState.from_save_dict(prior)
 
 
 func _test_victory() -> void:

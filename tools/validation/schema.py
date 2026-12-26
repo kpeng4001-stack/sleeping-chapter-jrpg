@@ -12,7 +12,7 @@ RECORDS = {
                    "study_paths study_skill talents trait trait_text"),
     "codex": ("id title category description roast_note subtitle", ""),
     "dialogues": ("id lines actions", "staging title"),
-    "encounters": ("id can_escape enemies", "clear_flag story"),
+    "encounters": ("id can_escape enemies", "clear_flag story respawn_minutes"),
     "enemies": ("id name level max_hp atk def spd max_shield weaknesses exp_reward gold_reward drops skills",
                 "sprite_path codex_id codex_note"),
     "interactables": ("id default display_name room path_actions", "sprite_path sprite_variant wind_dial"),
@@ -45,7 +45,7 @@ PLACEMENTS = {
                        "indicator_offset solid sprite_path trigger_offset trigger_size z_index"),
     "npcs": ("npc_id pos", "absent_after collider_offset collider_size indicator_offset return_after trigger_offset trigger_size"),
     "portals": ("id pos size target_room target_spawn", "blocked_dialogue label requires_flag show_label sprite_path"),
-    "encounters": ("id pos size scale", "requires_flag"),
+    "encounters": ("id pos size scale", "requires_flag patrol"),
 }
 PREFIX = {"books": "book_", "codex": "codex_", "dialogues": "dlg_", "rooms": "room_", "npcs": "npc_", "skits": "skit_"}
 
