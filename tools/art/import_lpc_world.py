@@ -6,6 +6,11 @@ from argparse import ArgumentParser
 from pathlib import Path
 from PIL import Image, ImageDraw
 
+if __package__:
+    from .tileset import greenfield_atlas
+else:
+    from tileset import greenfield_atlas
+
 ROOT = Path(__file__).resolve().parents[2]
 LPC: Path
 OUT_TILES = ROOT / "assets" / "third_party" / "lpc" / "tilesets"
@@ -206,31 +211,8 @@ def build_tileset() -> None:
     out_png = OUT_TILES / "greenfield_lpc_tiles.png"
     sheet.save(out_png, "PNG", optimize=True)
 
-    # Write Godot 4.8 TileSet (.tres): Rows 0..3 walkable, Rows 4..7 solid!
-    lines = [
-        '[gd_resource type="TileSet" load_steps=3 format=3]',
-        '',
-        '[ext_resource type="Texture2D" path="res://assets/third_party/lpc/tilesets/greenfield_lpc_tiles.png" id="1_tiles"]',
-        '',
-        '[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_main"]',
-        'texture = ExtResource("1_tiles")',
-        'texture_region_size = Vector2i(32, 32)',
-    ]
-    for cy in range(8):
-        for cx in range(16):
-            lines.append(f'{cx}:{cy}/0 = 0')
-            if cy >= 4:
-                lines.append(f'{cx}:{cy}/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)')
-    lines.extend([
-        '',
-        '[resource]',
-        'tile_size = Vector2i(32, 32)',
-        'physics_layer_0/collision_layer = 1',
-        'physics_layer_0/collision_mask = 0',
-        'sources/0 = SubResource("TileSetAtlasSource_main")',
-        '',
-    ])
-    (OUT_TILES / "greenfield_lpc_tileset.tres").write_text("\n".join(lines), encoding="utf-8")
+    atlas = greenfield_atlas(out_png.relative_to(ROOT))
+    (OUT_TILES / "greenfield_lpc_tileset.tres").write_text(atlas, encoding="utf-8", newline="\n")
     print("Built LPC 32x32 tileset:", out_png.relative_to(ROOT))
 
 

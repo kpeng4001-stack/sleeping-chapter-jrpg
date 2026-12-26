@@ -211,7 +211,8 @@ assets/
 | 脚本 | 职责 | 典型用法 |
 | :--- | :--- | :--- |
 | `tools/art/palette.py` | 共通色与地域色参考（与本文第 2 节同步） | 绘制和调色时查阅，界面颜色见[主题](../assets/themes/jrpg_theme.tres) |
-| `tools/art/process_sprite.py` | AI 生图确定性后处理（立绘与怪物精修）并自动写回 `protected: true` | `python3 tools/art/process_sprite.py --input raw.jpg --output assets/... --mode portrait --size 360x360` |
+| `tools/art/process_sprite.py` | 按 `--size` 直接输出立绘或精灵，自动写回 `protected: true` | `python3 tools/art/process_sprite.py --input raw.jpg --output assets/... --mode portrait --size 360x360` |
+| [图块集生成器](../tools/art/tileset.py) | Cainos 与 LPC 共用 16 列 × 8 行布局，上四行可走，下四行整格碰撞 | 由下列导入脚本调用 |
 | `tools/art/import_cainos.py` | 导入 Cainos 32×32 2.5D 户外图块集与精绘物件，并调整水岸和麦田色调 | `python3 tools/art/import_cainos.py Texture` |
 | `tools/art/market/` | 店铺、摊位和居民 | [商街与集市](market/README.md) |
 | `tools/art/chimes/` | 牧场与支线角色 | [响铃牧场](chimes/README.md) |

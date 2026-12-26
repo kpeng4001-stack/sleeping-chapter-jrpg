@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from art import tileset
 import check_integrity as integrity
 import validate_project as validator
 
@@ -18,6 +19,15 @@ class StaticContracts(unittest.TestCase):
         errors = patch.object(validator, "ERRORS", self.errors)
         errors.start()
         self.addCleanup(errors.stop)
+
+    def test_imported_tilesets_match_shipped_collisions(self):
+        for pack in ("lpc", "cainos"):
+            with self.subTest(pack=pack):
+                folder = Path("assets/third_party") / pack / "tilesets"
+                texture = folder / f"greenfield_{pack}_tiles.png"
+                resource = validator.ROOT / folder / f"greenfield_{pack}_tileset.tres"
+                self.assertTrue((validator.ROOT / texture).is_file())
+                self.assertEqual(tileset.greenfield_atlas(texture).encode("utf8"), resource.read_bytes())
 
     def test_duplicate_nested_key(self):
         with self.assertRaisesRegex(ValueError, "duplicate JSON key 'id'"):

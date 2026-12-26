@@ -112,7 +112,7 @@ def _quantize_preserving_alpha(im: Image.Image, colors: int = 96) -> Image.Image
     return out
 
 
-def _process_portrait(src: Image.Image, logical_size: tuple[int, int], out_size: tuple[int, int], colors: int) -> Image.Image:
+def _process_portrait(src: Image.Image, out_size: tuple[int, int], colors: int) -> Image.Image:
     sq = _center_square_crop(src.convert("RGBA"))
     sq = ImageEnhance.Color(sq).enhance(1.04)
     sq = ImageEnhance.Contrast(sq).enhance(1.03)
@@ -188,8 +188,7 @@ def main() -> None:
     parser.add_argument("--input", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--mode", choices=["portrait", "sprite"], required=True)
-    parser.add_argument("--size", required=True, help="Target PNG size, e.g. 180x180 or 96x96")
-    parser.add_argument("--logical", default="180x180", help="Logical pixel size for portrait mode")
+    parser.add_argument("--size", required=True, help="Target PNG size, e.g. 360x360 or 96x96")
     parser.add_argument("--colors", type=int, default=128)
     parser.add_argument("--category", default="portrait")
     parser.add_argument("--region", default="greenfield")
@@ -204,8 +203,7 @@ def main() -> None:
     src = Image.open(in_path)
     out_size = _parse_size(args.size)
     if args.mode == "portrait":
-        logical_size = _parse_size(args.logical)
-        result = _process_portrait(src, logical_size, out_size, args.colors)
+        result = _process_portrait(src, out_size, args.colors)
     else:
         result = _process_sprite(src, out_size, args.colors)
 
