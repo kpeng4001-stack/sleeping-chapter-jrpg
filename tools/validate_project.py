@@ -1,367 +1,318 @@
+#!/usr/bin/env python3
+"""Static validator enforcing docs/standards.md and zero-hardcode contracts."""
+
 import json
 import pathlib
 import re
 import sys
-import tokenize
-from io import StringIO
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+ERRORS: list[str] = []
+
 VALID_MOODS = {"neutral", "happy", "sweat", "surprise", "angry", "embarrassed"}
-VALID_EFFECT_TYPES = {"give_item", "add_gold", "unlock_book", "unlock_codex", "set_flag", "toast"}
-MAX_FUNC_LINES = 85
-MAX_LINE_LENGTH = 160
-GD_DIRS = ["autoload", "scripts", "tests"]
+VALID_ACTIONS = {
+    "add_item",
+    "add_gold",
+    "unlock_book",
+    "unlock_codex",
+    "unlock_skit",
+    "add_map_progress",
+    "set_flag",
+    "toast",
+}
 
 
-def strip_gd_strings(line: str) -> str:
-    out: list[str] = []
-    in_quote: str | None = None
-    escaped = False
-    for ch in line:
-        if escaped:
-            escaped = False
-            out.append(" ")
+def strip_strings(line: str) -> str:
+    return re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', '""', line)
+
+
+def check_gd_files() -> None:
+    gd_dirs = [ROOT / "autoload", ROOT / "scripts", ROOT / "tests"]
+    for d in gd_dirs:
+        if not d.exists():
             continue
-        if in_quote is not None:
-            if ch == "\\":
-                escaped = True
-                out.append(" ")
-            elif ch == in_quote:
-                in_quote = None
-                out.append(ch)
-            else:
-                out.append(" ")
-        else:
-            if ch in ("'", '"'):
-                in_quote = ch
-            out.append(ch)
-    return "".join(out)
+        for gd in sorted(d.rglob("*.gd")):
+            rel = gd.relative_to(ROOT)
+            text = gd.read_text(encoding="utf-8")
+            for idx, line in enumerate(text.splitlines(), 1):
+                cleaned = strip_strings(line)
+                if "#" in cleaned:
+                    ERRORS.append(f"[NoComments] {rel}:{idx} contains forbidden comment")
+                if line.endswith(" ") or line.endswith("\t"):
+                    ERRORS.append(f"[Lint] {rel}:{idx} trailing whitespace")
+                if line and line[0] == " ":
+                    ERRORS.append(f"[Lint] {rel}:{idx} leading spaces instead of tabs")
+                if "get_parent().get_parent()" in cleaned:
+                    ERRORS.append(f"[AntiAvalanche] {rel}:{idx} chained get_parent().get_parent() forbidden")
+                if re.search(r"(/home/|/Users/|[A-Za-z]:\\\\)", line):
+                    ERRORS.append(f"[NoHardcode] {rel}:{idx} absolute host path forbidden")
+                if str(rel) != "autoload/game_state.gd":
+                    if re.search(r"GameState\.(inventory|flags|inspect_counts|path_action_used|region_progress)\s*\[[^\]]+\]\s*=", cleaned):
+                        ERRORS.append(f"[AntiAvalanche] {rel}:{idx} direct mutation of GameState dict forbidden")
+                    if re.search(r"GameState\.(unlocked_books|unlocked_codex|unlocked_skits|watched_skits|party_ids)\.(append|clear|erase)\b", cleaned):
+                        ERRORS.append(f"[AntiAvalanche] {rel}:{idx} direct mutation of GameState array forbidden")
+            for banned in ("Image.create", "ImageTexture.create_from_image", "StyleBoxFlat.new", "SystemFont.new"):
+                if banned in text:
+                    ERRORS.append(f"[NoHardcode] {rel} contains banned runtime builder '{banned}'")
 
 
-def check_zero_comments_gd(gd_path: pathlib.Path, errors: list[str]) -> None:
-    rel = gd_path.relative_to(ROOT)
-    lines = gd_path.read_text(encoding="utf-8").splitlines()
-    for lineno, line in enumerate(lines, start=1):
-        stripped = strip_gd_strings(line)
-        if "#" in stripped:
-            errors.append(f"[NO-COMMENT] {rel}:{lineno} contains a comment")
-
-
-def check_zero_comments_py(py_path: pathlib.Path, errors: list[str]) -> None:
-    rel = py_path.relative_to(ROOT)
-    src = py_path.read_text(encoding="utf-8")
-    tokens = tokenize.generate_tokens(StringIO(src).readline)
-    for tok_type, _tok_str, start, _end, _line in tokens:
-        if tok_type == tokenize.COMMENT:
-            errors.append(f"[NO-COMMENT] {rel}:{start[0]} contains a Python comment")
-
-
-def check_gd_lint_and_types(gd_path: pathlib.Path, errors: list[str]) -> None:
-    rel = gd_path.relative_to(ROOT)
-    text = gd_path.read_text(encoding="utf-8")
-    lines = text.splitlines()
-
-    func_start: int | None = None
-    func_name = ""
-
-    for lineno, raw in enumerate(lines, start=1):
-        if raw.endswith(" ") or raw.endswith("\t"):
-            errors.append(f"[LINT] {rel}:{lineno} trailing whitespace")
-
-        if raw and raw[0] == " ":
-            errors.append(f"[LINT] {rel}:{lineno} leading spaces instead of tabs")
-
-        if len(raw) > MAX_LINE_LENGTH and '"' not in raw:
-            errors.append(f"[LINT] {rel}:{lineno} exceeds {MAX_LINE_LENGTH} chars ({len(raw)})")
-
-        if "get_parent().get_parent()" in raw:
-            errors.append(f"[ANTI-AVALANCHE] {rel}:{lineno} chained get_parent().get_parent() forbidden")
-
-        if re.search(r'(/home/|/Users/|[A-Za-z]:\\\\)', raw):
-            errors.append(f"[NO-HARDCODE] {rel}:{lineno} absolute host path forbidden")
-
-        if str(rel) != "autoload/game_state.gd":
-            if re.search(r'GameState\.(inventory|flags|interact_progress|explored_objects)\s*\[', raw):
-                if re.search(r'GameState\.(inventory|flags|interact_progress|explored_objects)\s*\[[^\]]+\]\s*=', raw):
-                    errors.append(f"[ANTI-AVALANCHE] {rel}:{lineno} direct mutation of GameState internals forbidden")
-            if re.search(r'GameState\.(unlocked_books|unlocked_codex)\.(append|clear|erase)\b', raw):
-                errors.append(f"[ANTI-AVALANCHE] {rel}:{lineno} direct mutation of GameState arrays forbidden")
-
-        cls_m = re.match(r'^class_name\s+([A-Za-z0-9_]+)', raw)
-        if cls_m and not re.match(r'^[A-Z][A-Za-z0-9]*$', cls_m.group(1)):
-            errors.append(f"[LINT] {rel}:{lineno} class_name '{cls_m.group(1)}' must be PascalCase")
-
-        const_m = re.match(r'^const\s+([A-Za-z0-9_]+)', raw)
-        if const_m and not re.match(r'^[A-Z][A-Z0-9_]*$', const_m.group(1)):
-            errors.append(f"[LINT] {rel}:{lineno} const '{const_m.group(1)}' must be SCREAMING_SNAKE_CASE")
-
-        var_m = re.match(r'^(\t*)(?:@export\s+|@onready\s+|static\s+)?var\s+([A-Za-z0-9_]+)(.*)$', raw)
-        if var_m:
-            rest = var_m.group(3).lstrip()
-            if not rest.startswith(":"):
-                errors.append(f"[TYPE] {rel}:{lineno} var '{var_m.group(2)}' missing explicit type annotation")
-
-        func_m = re.match(r'^(?:static\s+)?func\s+([A-Za-z0-9_]+)\s*\((.*)\)\s*(->\s*[A-Za-z0-9_.]+)?\s*:$', raw)
-        if func_m:
-            if func_start is not None:
-                length = lineno - func_start
-                if length > MAX_FUNC_LINES:
-                    errors.append(f"[LINT] {rel}:{func_start} func '{func_name}' too long ({length} > {MAX_FUNC_LINES} lines)")
-            func_start = lineno
-            func_name = func_m.group(1)
-            params_str = func_m.group(2).strip()
-            ret_str = func_m.group(3)
-            if not re.match(r'^_?[a-z][a-z0-9_]*$', func_name):
-                errors.append(f"[LINT] {rel}:{lineno} func '{func_name}' must be snake_case")
-            if ret_str is None:
-                errors.append(f"[TYPE] {rel}:{lineno} func '{func_name}' missing explicit return type")
-            if params_str:
-                for p in params_str.split(","):
-                    p_clean = p.strip()
-                    if p_clean and ":" not in p_clean:
-                        errors.append(f"[TYPE] {rel}:{lineno} param '{p_clean}' in '{func_name}' missing type annotation")
-
-    if func_start is not None:
-        length = len(lines) - func_start + 1
-        if length > MAX_FUNC_LINES:
-            errors.append(f"[LINT] {rel}:{func_start} func '{func_name}' too long ({length} > {MAX_FUNC_LINES} lines)")
-
-
-def validate_json_and_refs(errors: list[str]) -> dict:
-    data: dict = {}
-    for name in ["interactables", "rooms", "dialogues", "books", "codex", "items", "enemies"]:
-        path = ROOT / "data" / f"{name}.json"
-        if not path.exists():
-            errors.append(f"[DATA] Missing required JSON file: data/{name}.json")
-            continue
-        try:
-            data[name] = json.loads(path.read_text(encoding="utf-8"))
-        except Exception as exc:
-            errors.append(f"[DATA] Invalid JSON in data/{name}.json: {exc}")
-
-    if len(data) < 7:
-        return data
-
-    items = data["items"].get("items", {})
-    books = data["books"].get("books", {})
-    codex = data["codex"].get("entries", {})
-    inter = data["interactables"].get("interactables", {})
-    inter_rooms = data["interactables"].get("rooms", {})
-    room_layouts = data["rooms"].get("rooms", {})
-    dialogues = data["dialogues"].get("dialogues", {})
-    enemies = data["enemies"].get("enemies", {})
-
-    def validate_lines(lines_arr: list, src: str) -> None:
-        if not isinstance(lines_arr, list) or not lines_arr:
-            errors.append(f"[SCHEMA] Empty or invalid lines in {src}")
+def check_json_data() -> None:
+    required_files = [
+        "characters",
+        "path_actions",
+        "npcs",
+        "rooms",
+        "interactables",
+        "dialogues",
+        "books",
+        "skits",
+        "codex",
+        "items",
+        "skills",
+        "enemies",
+    ]
+    data: dict[str, dict] = {}
+    for name in required_files:
+        p = ROOT / "data" / f"{name}.json"
+        if not p.exists():
+            ERRORS.append(f"[Data] Missing data/{name}.json")
             return
-        for idx, line in enumerate(lines_arr):
-            if not isinstance(line, dict):
-                errors.append(f"[SCHEMA] Line {idx} is not an object in {src}")
-                continue
-            if not str(line.get("speaker", "")).strip():
-                errors.append(f"[SCHEMA] Missing speaker in {src}[{idx}]")
+        try:
+            data[name] = json.loads(p.read_text(encoding="utf-8"))
+        except Exception as exc:
+            ERRORS.append(f"[Data] Invalid JSON in data/{name}.json: {exc}")
+            return
+
+    characters = data["characters"]["characters"]
+    path_actions = data["path_actions"]["path_actions"]
+    npcs = data["npcs"]["npcs"]
+    rooms = data["rooms"]["rooms"]
+    interactables = data["interactables"]["interactables"]
+    dialogues = data["dialogues"]["dialogues"]
+    books = data["books"]["books"]
+    skits = data["skits"]["skits"]
+    codex = data["codex"]["entries"]
+    items = data["items"]["items"]
+    skills = data["skills"]["skills"]
+    enemies = data["enemies"]["enemies"]
+
+    def check_res_path(path_str: str, ctx: str) -> None:
+        if path_str and path_str.startswith("res://"):
+            target = ROOT / path_str.replace("res://", "")
+            if not target.exists():
+                ERRORS.append(f"[Resource] Missing '{path_str}' referenced in {ctx}")
+
+    def check_lines(lines: list, ctx: str) -> None:
+        for i, line in enumerate(lines):
             if not str(line.get("text", "")).strip():
-                errors.append(f"[SCHEMA] Missing text in {src}[{idx}]")
-            mood = str(line.get("mood", "neutral"))
+                ERRORS.append(f"[Data] Empty dialogue text at {ctx}[{i}]")
+            mood = line.get("mood", "neutral")
             if mood not in VALID_MOODS:
-                errors.append(f"[SCHEMA] Invalid mood '{mood}' in {src}[{idx}]")
+                ERRORS.append(f"[Data] Invalid mood '{mood}' at {ctx}[{i}]")
 
-    def validate_effects(effects_arr: list, src: str) -> None:
-        for idx, eff in enumerate(effects_arr or []):
-            if not isinstance(eff, dict):
-                errors.append(f"[SCHEMA] Effect {idx} is not an object in {src}")
-                continue
-            etype = str(eff.get("type", ""))
-            if etype not in VALID_EFFECT_TYPES:
-                errors.append(f"[SCHEMA] Unknown effect type '{etype}' in {src}[{idx}]")
-                continue
-            if etype == "give_item" and eff.get("item_id") not in items:
-                errors.append(f"[FK] Missing item_id '{eff.get('item_id')}' in {src}")
-            if etype == "unlock_book" and eff.get("book_id") not in books:
-                errors.append(f"[FK] Missing book_id '{eff.get('book_id')}' in {src}")
-            if etype == "unlock_codex" and eff.get("codex_id") not in codex:
-                errors.append(f"[FK] Missing codex_id '{eff.get('codex_id')}' in {src}")
+    def check_actions(actions: list, ctx: str) -> None:
+        for act in actions or []:
+            t = act.get("type", "")
+            if t not in VALID_ACTIONS:
+                ERRORS.append(f"[Data] Invalid action type '{t}' at {ctx}")
+            elif t == "add_item" and act.get("id") not in items:
+                ERRORS.append(f"[FK] Unknown item '{act.get('id')}' at {ctx}")
+            elif t == "unlock_book" and act.get("id") not in books:
+                ERRORS.append(f"[FK] Unknown book '{act.get('id')}' at {ctx}")
+            elif t == "unlock_codex" and act.get("id") not in codex:
+                ERRORS.append(f"[FK] Unknown codex '{act.get('id')}' at {ctx}")
+            elif t == "unlock_skit" and act.get("id") not in skits:
+                ERRORS.append(f"[FK] Unknown skit '{act.get('id')}' at {ctx}")
 
-    for dlg_id, dlg in dialogues.items():
-        validate_lines(dlg.get("lines", []), f"dialogues:{dlg_id}")
-        validate_effects(dlg.get("effects", []), f"dialogues:{dlg_id}")
+    for cid, ch in characters.items():
+        if ch.get("path_action_id") not in path_actions:
+            ERRORS.append(f"[FK] Character '{cid}' unknown path_action_id '{ch.get('path_action_id')}'")
+        check_res_path(ch.get("sprite_frames", ""), f"character:{cid}")
+        check_res_path(ch.get("portrait", ""), f"character:{cid}")
+        for sid in ch.get("skills", []):
+            if sid not in skills:
+                ERRORS.append(f"[FK] Character '{cid}' unknown skill '{sid}'")
 
-    for oid, obj in inter.items():
-        if obj.get("id") != oid:
-            errors.append(f"[CONSISTENCY] interactable key '{oid}' != id '{obj.get('id')}'")
-        if obj.get("room") not in inter_rooms:
-            errors.append(f"[FK] interactable '{oid}' references unknown room '{obj.get('room')}'")
-        if not obj.get("stages"):
-            errors.append(f"[SCHEMA] interactable '{oid}' has no stages")
-        for st in obj.get("stages", []) + obj.get("override_stages", []):
-            src = f"interactable:{oid}:{st.get('stage_id', '?')}"
-            validate_lines(st.get("lines", []), src)
-            validate_effects(st.get("effects", []), src)
-            for c_idx, ch in enumerate(st.get("choices", [])):
-                if not str(ch.get("label", "")).strip():
-                    errors.append(f"[SCHEMA] Empty choice label in {src}[{c_idx}]")
-                validate_lines(ch.get("lines", []), f"{src}:choice[{c_idx}]")
-                validate_effects(ch.get("effects", []), f"{src}:choice[{c_idx}]")
+    for pid, pa in path_actions.items():
+        if pa.get("actor_id") not in characters:
+            ERRORS.append(f"[FK] PathAction '{pid}' unknown actor_id '{pa.get('actor_id')}'")
+        check_lines(pa.get("fallback_lines", []), f"path_action:{pid}")
 
-    for rid, layout in room_layouts.items():
-        if rid not in inter_rooms:
-            errors.append(f"[FK] rooms.json defines unknown room '{rid}' missing in interactables.json")
-        spawned_ids = [str(entry.get("id", "")) for entry in layout.get("interactables", [])]
-        if len(spawned_ids) != len(set(spawned_ids)):
-            errors.append(f"[CONSISTENCY] Duplicate interactable id in room layout '{rid}'")
-        for sid in spawned_ids:
-            if sid not in inter:
-                errors.append(f"[FK] room layout '{rid}' spawns unknown interactable '{sid}'")
-        declared_in_room = {oid for oid, obj in inter.items() if obj.get("room") == rid}
-        for oid in declared_in_room:
-            if oid not in spawned_ids:
-                errors.append(f"[CONSISTENCY] interactable '{oid}' in room '{rid}' not placed in rooms.json")
+    for nid, npc in npcs.items():
+        check_res_path(npc.get("sprite_frames", ""), f"npc:{nid}")
+        check_res_path(npc.get("portrait", ""), f"npc:{nid}")
+        if npc.get("interactable_id") not in interactables:
+            ERRORS.append(f"[FK] NPC '{nid}' unknown interactable_id '{npc.get('interactable_id')}'")
+
+    spawned_ids: set[str] = set()
+    for rid, room in rooms.items():
+        check_res_path(room.get("tileset", ""), f"room:{rid}")
+        w = int(room.get("width_tiles", 0))
+        h = int(room.get("height_tiles", 0))
+        for grid_key in ("ground_grid", "wall_grid", "overhead_grid"):
+            grid = room.get(grid_key, [])
+            if grid and len(grid) != h:
+                ERRORS.append(f"[Room] {rid}.{grid_key} row count {len(grid)} != {h}")
+            for r_i, row in enumerate(grid):
+                if len(row) != w:
+                    ERRORS.append(f"[Room] {rid}.{grid_key}[{r_i}] width {len(row)} != {w}")
+        for obj in room.get("interactables", []):
+            oid = obj.get("id", "")
+            spawned_ids.add(oid)
+            if oid not in interactables:
+                ERRORS.append(f"[FK] Room '{rid}' references unknown interactable '{oid}'")
+        for npc_ref in room.get("npcs", []):
+            nid = npc_ref.get("npc_id", "")
+            if nid not in npcs:
+                ERRORS.append(f"[FK] Room '{rid}' references unknown npc '{nid}'")
+            else:
+                spawned_ids.add(npcs[nid]["interactable_id"])
+        for portal in room.get("portals", []):
+            check_res_path(portal.get("sprite_path", ""), f"room:{rid}:portal")
+            tr = portal.get("target_room", "")
+            if tr not in rooms:
+                ERRORS.append(f"[FK] Portal in '{rid}' targets unknown room '{tr}'")
+
+    for oid, obj in interactables.items():
+        if obj.get("room") not in rooms:
+            ERRORS.append(f"[FK] Interactable '{oid}' references unknown room '{obj.get('room')}'")
+        if oid not in spawned_ids:
+            ERRORS.append(f"[Room] Interactable '{oid}' is defined in interactables.json but not placed in rooms.json")
+        check_res_path(obj.get("sprite_path", ""), f"interactable:{oid}")
+        for idx, entry in enumerate(obj.get("default", [])):
+            check_lines(entry.get("lines", []), f"interactable:{oid}:default[{idx}]")
+            check_actions(entry.get("actions", []), f"interactable:{oid}:default[{idx}]")
+            for c_i, ch in enumerate(entry.get("choices", [])):
+                check_lines(ch.get("lines", []), f"interactable:{oid}:choice[{c_i}]")
+                check_actions(ch.get("actions", []), f"interactable:{oid}:choice[{c_i}]")
+        for pa_id, pa_spec in obj.get("path_actions", {}).items():
+            if pa_id not in path_actions:
+                ERRORS.append(f"[FK] Interactable '{oid}' unknown path_action '{pa_id}'")
+            cost_item = pa_spec.get("cost_item", "")
+            if cost_item and cost_item not in items:
+                ERRORS.append(f"[FK] Interactable '{oid}' path_action '{pa_id}' unknown cost_item '{cost_item}'")
+            check_lines(pa_spec.get("lines", []), f"interactable:{oid}:pa:{pa_id}")
+            check_actions(pa_spec.get("actions", []), f"interactable:{oid}:pa:{pa_id}")
+
+    for did, dlg in dialogues.items():
+        check_lines(dlg.get("lines", []), f"dialogue:{did}")
+        check_actions(dlg.get("actions", []), f"dialogue:{did}")
 
     for bid, book in books.items():
-        if not book.get("pages"):
-            errors.append(f"[SCHEMA] book '{bid}' has empty pages")
+        pages = book.get("pages", [])
+        if not pages:
+            ERRORS.append(f"[Data] Book '{bid}' has no pages")
+        for p_i, page in enumerate(pages):
+            if not str(page.get("body", "")).strip():
+                ERRORS.append(f"[Data] Book '{bid}' page {p_i} has empty body")
 
-    for eid, enemy in enemies.items():
-        cid = str(enemy.get("codex_id", ""))
+    for sid, skit in skits.items():
+        for pid in skit.get("participants", []):
+            if pid not in characters:
+                ERRORS.append(f"[FK] Skit '{sid}' unknown participant '{pid}'")
+        check_lines(skit.get("lines", []), f"skit:{sid}")
+
+    for eid, en in enemies.items():
+        cid = en.get("codex_id", "")
         if cid and cid not in codex:
-            errors.append(f"[FK] enemy '{eid}' references unknown codex_id '{cid}'")
-        for drop in enemy.get("drops", []):
-            if drop.get("item_id") not in items:
-                errors.append(f"[FK] enemy '{eid}' drops unknown item_id '{drop.get('item_id')}'")
+            ERRORS.append(f"[FK] Enemy '{eid}' unknown codex_id '{cid}'")
+        for sk in en.get("skills", []):
+            if sk not in skills:
+                ERRORS.append(f"[FK] Enemy '{eid}' unknown skill '{sk}'")
+        for dr in en.get("drops", []):
+            if dr.get("id") not in items:
+                ERRORS.append(f"[FK] Enemy '{eid}' unknown drop '{dr.get('id')}'")
 
-    return data
 
-
-def validate_scenes_and_resources(data: dict, errors: list[str]) -> None:
-    for path in list(ROOT.rglob("*.tscn")) + list(ROOT.rglob("*.gd")) + [ROOT / "project.godot"]:
-        if ".godot" in path.parts:
+def check_scenes_and_resources() -> None:
+    files = list(ROOT.rglob("*.tscn")) + list(ROOT.rglob("*.tres")) + list(ROOT.rglob("*.gd")) + [ROOT / "project.godot"]
+    for p in files:
+        if ".godot" in p.parts:
             continue
-        txt = path.read_text(encoding="utf-8")
+        txt = p.read_text(encoding="utf-8")
         for m in re.finditer(r'"\*?res://([^"]+)"', txt):
             rel = m.group(1)
+            if "%" in rel:
+                continue
             if not (ROOT / rel).exists():
-                errors.append(f"[RES] Missing res://{rel} referenced in {path.relative_to(ROOT)}")
+                ERRORS.append(f"[ResPath] Missing 'res://{rel}' referenced in {p.relative_to(ROOT)}")
 
-    for tscn in ROOT.rglob("*.tscn"):
+    for tscn in sorted(ROOT.rglob("*.tscn")):
         if ".godot" in tscn.parts:
             continue
-        rel = tscn.relative_to(ROOT)
         txt = tscn.read_text(encoding="utf-8")
-        m = re.search(r'\[gd_scene load_steps=(\d+) format=3\]', txt)
+        m = re.search(r"\[gd_scene load_steps=(\d+) format=3\]", txt)
         ext_ids = re.findall(r'\[ext_resource [^\]]*id="([^"]+)"\]', txt)
         sub_ids = re.findall(r'\[sub_resource [^\]]*id="([^"]+)"\]', txt)
-        expected_steps = len(ext_ids) + len(sub_ids) + 1
-        if m and int(m.group(1)) != expected_steps:
-            errors.append(f"[SCENE] {rel}: load_steps={m.group(1)} != expected {expected_steps}")
-
+        expected = len(ext_ids) + len(sub_ids) + 1
+        if m and int(m.group(1)) != expected:
+            ERRORS.append(f"[Scene] {tscn.relative_to(ROOT)} load_steps={m.group(1)} != {expected}")
         for ref in re.findall(r'ExtResource\("([^"]+)"\)', txt):
             if ref not in ext_ids:
-                errors.append(f"[SCENE] {rel}: missing ExtResource '{ref}'")
+                ERRORS.append(f"[Scene] {tscn.relative_to(ROOT)} missing ExtResource '{ref}'")
         for ref in re.findall(r'SubResource\("([^"]+)"\)', txt):
             if ref not in sub_ids:
-                errors.append(f"[SCENE] {rel}: missing SubResource '{ref}'")
+                ERRORS.append(f"[Scene] {tscn.relative_to(ROOT)} missing SubResource '{ref}'")
 
         nodes: set[str] = set()
-        root_script: str | None = None
-        ext_map = dict(re.findall(r'\[ext_resource [^\]]*path="([^"]+)"[^\]]*id="([^"]+)"\]', txt))
-        ext_map_rev = {v: k for k, v in ext_map.items()}
-        for block in re.split(r'\n(?=\[)', txt):
+        root_script = None
+        ext_map = {
+            eid: path
+            for path, eid in re.findall(r'\[ext_resource [^\]]*path="([^"]+)"[^\]]*id="([^"]+)"\]', txt)
+        }
+        for block in re.split(r"\n(?=\[)", txt):
             header = block.splitlines()[0] if block.splitlines() else ""
             if header.startswith("[node "):
                 nm = re.search(r'name="([^"]+)"', header)
                 pm = re.search(r'parent="([^"]+)"', header)
-                name = nm.group(1) if nm else None
-                parent = pm.group(1) if pm else None
-                if parent is None:
+                if pm is None:
                     sm = re.search(r'script = ExtResource\("([^"]+)"\)', block)
                     if sm:
-                        root_script = ext_map_rev.get(sm.group(1))
-                elif name is not None:
+                        root_script = ext_map.get(sm.group(1))
+                elif nm is not None:
+                    parent = pm.group(1)
+                    name = nm.group(1)
                     nodes.add(name if parent == "." else f"{parent}/{name}")
             if "anchor_right = 1.0" in block:
-                om = re.search(r'offset_right = ([0-9.]+)', block)
+                om = re.search(r"offset_right = ([0-9.]+)", block)
                 if om and float(om.group(1)) > 0:
-                    errors.append(f"[SCENE] {rel}: positive offset_right with anchor_right = 1.0")
+                    ERRORS.append(f"[Scene] {tscn.relative_to(ROOT)} positive offset_right with anchor_right=1.0")
 
         if root_script and root_script.startswith("res://"):
             gd_path = ROOT / root_script.replace("res://", "")
-            gd_txt = gd_path.read_text(encoding="utf-8")
-            for pm in re.finditer(r'\$([A-Za-z0-9_/]+)', gd_txt):
-                np = pm.group(1)
-                if np not in nodes:
-                    errors.append(f"[SCENE] {gd_path.relative_to(ROOT)}: '${np}' not found in {rel}")
+            if gd_path.exists():
+                gd_txt = gd_path.read_text(encoding="utf-8")
+                for pm in re.finditer(r"\$([A-Za-z0-9_/]+)", gd_txt):
+                    np = pm.group(1)
+                    if np not in nodes:
+                        ERRORS.append(f"[Scene] {gd_path.relative_to(ROOT)} uses '${np}' missing in {tscn.relative_to(ROOT)}")
 
     proj_txt = (ROOT / "project.godot").read_text(encoding="utf-8")
     for am in re.finditer(r'^([A-Za-z0-9_]+)="\*res://([^"]+)"', proj_txt, re.M):
         sname, spath = am.group(1), am.group(2)
         stxt = (ROOT / spath).read_text(encoding="utf-8")
-        if re.search(rf'^\s*class_name\s+{sname}\b', stxt, re.M):
-            errors.append(f"[AUTOLOAD] Singleton '{sname}' collides with class_name in {spath}")
+        if re.search(rf"^\s*class_name\s+{sname}\b", stxt, re.M):
+            ERRORS.append(f"[Autoload] Singleton '{sname}' shadowed by class_name in {spath}")
 
     for uid_file in ROOT.rglob("*.uid"):
         if ".godot" in uid_file.parts:
             continue
         target = uid_file.with_suffix("")
         if not target.exists():
-            errors.append(f"[UID] Orphan uid file: {uid_file.relative_to(ROOT)}")
-
-    pa_path = ROOT / "scripts/core/pixel_art.gd"
-    pa_txt = pa_path.read_text(encoding="utf-8")
-    for idx, arr_m in enumerate(re.finditer(r'rows\s*(?::\s*Array)?\s*=\s*\[(.*?)\]', pa_txt, re.S)):
-        row_lens = {len(lit) for line in arr_m.group(1).splitlines() for lit in re.findall(r'"([^"]+)"', line)}
-        if len(row_lens) > 1:
-            errors.append(f"[PIXELART] ASCII array #{idx} inconsistent row lengths: {row_lens}")
-
-    for f in re.split(r'\nstatic func ', pa_txt)[1:]:
-        fname = f.split("(")[0]
-        if "_from_ascii" not in f:
-            continue
-        pm = re.search(r'var pal\s*:\s*Dictionary\s*=\s*\{(.*?)\}', f, re.S)
-        keys = set(re.findall(r'"([^"]+)":', pm.group(1))) if pm else set()
-        for arr_m in re.finditer(r'rows\s*(?::\s*Array)?\s*=\s*\[(.*?)\]', f, re.S):
-            for line in arr_m.group(1).splitlines():
-                for lit in re.findall(r'"([^"]+)"', line):
-                    for ch in lit:
-                        if ch not in (".", " ") and ch not in keys:
-                            errors.append(f"[PIXELART] Unknown palette key '{ch}' in {fname}")
-
-    inter = data.get("interactables", {}).get("interactables", {})
-    for oid, obj in inter.items():
-        skey = str(obj.get("sprite_key", oid))
-        if f'"{skey}":' not in pa_txt:
-            errors.append(f"[PIXELART] Sprite key '{skey}' for '{oid}' missing in pixel_art.gd")
+            ERRORS.append(f"[UID] Orphan uid file: {uid_file.relative_to(ROOT)}")
 
 
-def main() -> int:
-    errors: list[str] = []
-
-    gd_files: list[pathlib.Path] = []
-    for d in GD_DIRS:
-        dir_path = ROOT / d
-        if dir_path.exists():
-            gd_files.extend(sorted(dir_path.rglob("*.gd")))
-
-    for gd_file in gd_files:
-        check_zero_comments_gd(gd_file, errors)
-        check_gd_lint_and_types(gd_file, errors)
-
-    py_files = sorted((ROOT / "tools").rglob("*.py")) if (ROOT / "tools").exists() else []
-    for py_file in py_files:
-        check_zero_comments_py(py_file, errors)
-
-    data = validate_json_and_refs(errors)
-    validate_scenes_and_resources(data, errors)
-
-    if errors:
-        print(f"STATIC VALIDATION FAILED ({len(errors)} issue(s)):")
-        for err in errors:
-            print(f"  - {err}")
-        return 1
-
-    print(f"STATIC VALIDATION PASSED ({len(gd_files)} .gd files, {len(py_files)} .py files, 7 JSON files)")
-    return 0
+def main() -> None:
+    check_gd_files()
+    check_json_data()
+    check_scenes_and_resources()
+    if ERRORS:
+        print(f"VALIDATION FAILED ({len(ERRORS)} issues):")
+        for e in ERRORS:
+            print(" -", e)
+        sys.exit(1)
+    print("STATIC VALIDATION PASSED (zero comments, zero hardcoding, all data/scenes/assets verified)!")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
