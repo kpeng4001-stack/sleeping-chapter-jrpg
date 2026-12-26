@@ -1,4 +1,4 @@
-# 《风信纪行：苍环大陆》 · Godot 4.8 / GDScript
+# 《风信旅团》 · Godot 4.8 / GDScript
 
 按 [README 索引](README.md#按任务查文档)查阅相关文档。遵守[架构边界](docs/architecture.md)和[开发规范](docs/standards.md)。
 

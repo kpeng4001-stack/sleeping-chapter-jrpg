@@ -1,4 +1,4 @@
-# 风信纪行：苍环大陆
+# 风信旅团
 
 使用 Godot 4.8 打开 [project.godot](project.godot)，或在仓库根目录运行 `godot --path .`。序章从莱恩家的二楼阁楼开始，主线可玩到西境关口送别。
 

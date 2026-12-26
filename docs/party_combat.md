@@ -1,4 +1,4 @@
-# 《风信纪行：苍环大陆》伙伴战斗设计
+# 《风信旅团》伙伴战斗设计
 
 [故事与人物](story_bible.md) · [战斗公式](balance_and_formulas.md) · [技能数据契约](data_schema.md) · [现有角色](../data/characters.json) · [现有技能](../data/skills.json)
 

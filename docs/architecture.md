@@ -1,4 +1,4 @@
-# 《风信纪行：苍环大陆》技术架构与模块接口（Architecture）
+# 《风信旅团》技术架构与模块接口（Architecture）
 
 > **定位**：AI 与开发者阅读和扩展代码时的“单一技术事实来源（SSOT）”。  
 > **引擎与渲染**：Godot 4.8（`GL Compatibility`）｜主窗口 `1080×960`（`canvas_items` + `keep`）｜传统 2.5D 像素逻辑视口 `540×480`（`SubViewportContainer.stretch_shrink = 2` + `NEAREST` + `snap_2d`，`32×32` 2.5D 图块 + `32×48` 四向 6 帧角色规范 + `Player/Camera2D` 平滑大卷轴）｜UI 高清层 `CanvasLayer(layer=10)`。

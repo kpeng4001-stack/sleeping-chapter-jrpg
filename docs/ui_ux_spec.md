@@ -1,4 +1,4 @@
-# 《风信纪行：苍环大陆》UI/UX 交互与手感规范（UI/UX Spec）
+# 《风信旅团》UI/UX 交互与手感规范（UI/UX Spec）
 
 > **定位**：`1080×960` 高清 UI 层（`CanvasLayer(layer=10)`）的视觉样式、线框布局、键位焦点流转与打击感（Juice）统一标准。  
 > **主题唯一收口**：通用字体、面板、按钮与颜色变体定义于 [assets/themes/jrpg_theme.tres](../assets/themes/jrpg_theme.tres)，禁止在 `.gd` 脚本中运行期调用 `StyleBoxFlat.new()` 或 `SystemFont.new()`。
