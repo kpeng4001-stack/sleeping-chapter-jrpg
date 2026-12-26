@@ -37,6 +37,8 @@ def _infer_category(rel: str) -> str:
         return "sfx"
     if rel.startswith("assets/audio/bgm/"):
         return "bgm"
+    if rel.startswith("assets/audio/ambience/"):
+        return "ambience"
     return "other"
 
 

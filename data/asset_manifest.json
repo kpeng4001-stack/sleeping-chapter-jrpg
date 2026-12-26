@@ -1,71 +1,222 @@
 {
   "schema_version": 1,
   "assets": {
-    "prop_west_overlook": {
-      "path": "assets/sprites/props/west_overlook.svg",
-      "tier": "procedural",
-      "category": "prop",
+    "ambience_birds": {
+      "path": "assets/audio/ambience/birds.ogg",
+      "category": "ambience",
       "region": "greenfield",
-      "protected": false,
-      "expected_size": [
-        768,
-        192
-      ]
+      "tier": "final",
+      "protected": true
     },
-    "prop_wind_pennant": {
-      "path": "assets/sprites/props/wind_pennant.svg",
-      "tier": "procedural",
-      "category": "prop",
+    "ambience_water": {
+      "path": "assets/audio/ambience/water.ogg",
+      "category": "ambience",
       "region": "greenfield",
-      "protected": false,
-      "expected_size": [
-        32,
-        66
-      ]
+      "tier": "final",
+      "protected": true
     },
-    "prop_wind_bridge": {
-      "path": "assets/sprites/props/wind_bridge.svg",
-      "tier": "procedural",
-      "category": "prop",
+    "ambience_wind": {
+      "path": "assets/audio/ambience/wind.ogg",
+      "category": "ambience",
       "region": "greenfield",
-      "protected": false,
-      "expected_size": [
-        128,
-        96
-      ]
+      "tier": "final",
+      "protected": true
     },
-    "prop_wind_needle": {
-      "path": "assets/sprites/props/wind_needle.svg",
-      "tier": "procedural",
-      "category": "prop",
+    "bgm_battle": {
+      "path": "assets/audio/bgm/battle.ogg",
+      "category": "bgm",
       "region": "greenfield",
-      "protected": false,
-      "expected_size": [
-        44,
-        44
-      ]
+      "tier": "final",
+      "protected": true
     },
-    "prop_wind_dial": {
-      "path": "assets/sprites/props/wind_dial.svg",
-      "tier": "procedural",
-      "category": "prop",
+    "bgm_guardian": {
+      "path": "assets/audio/bgm/guardian.ogg",
+      "category": "bgm",
       "region": "greenfield",
-      "protected": false,
+      "tier": "final",
+      "protected": true
+    },
+    "bgm_road": {
+      "path": "assets/audio/bgm/road.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "final",
+      "protected": true
+    },
+    "bgm_ruin": {
+      "path": "assets/audio/bgm/ruin.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "final",
+      "protected": true
+    },
+    "bgm_seal": {
+      "path": "assets/audio/bgm/seal.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "final",
+      "protected": true
+    },
+    "bgm_town": {
+      "path": "assets/audio/bgm/town.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "final",
+      "protected": true
+    },
+    "chimes_character_finn": {
+      "path": "assets/sprites/chimes/finn.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
       "expected_size": [
         64,
-        72
-      ]
+        256
+      ],
+      "protected": true
     },
-    "prop_pickle_pan": {
-      "path": "assets/sprites/props/pickle_pan.svg",
-      "tier": "procedural",
-      "category": "prop",
+    "chimes_character_lina": {
+      "path": "assets/sprites/chimes/lina.png",
+      "category": "character",
       "region": "greenfield",
-      "protected": false,
+      "tier": "ai_processed",
       "expected_size": [
-        44,
-        45
-      ]
+        64,
+        256
+      ],
+      "protected": true
+    },
+    "chimes_character_mira": {
+      "path": "assets/sprites/chimes/mira.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        64,
+        256
+      ],
+      "protected": true
+    },
+    "chimes_character_tov": {
+      "path": "assets/sprites/chimes/tov.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        64,
+        256
+      ],
+      "protected": true
+    },
+    "chimes_enemy_bell_magpie": {
+      "path": "assets/sprites/chimes/bell_magpie.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "chimes_enemy_dandelion_sprite": {
+      "path": "assets/sprites/chimes/dandelion_sprite.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "chimes_enemy_grumpy_scarecrow": {
+      "path": "assets/sprites/chimes/grumpy_scarecrow.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "chimes_enemy_honey_guard": {
+      "path": "assets/sprites/chimes/honey_guard.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "chimes_enemy_lost_ram": {
+      "path": "assets/sprites/chimes/lost_ram.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "chimes_enemy_mail_mole": {
+      "path": "assets/sprites/chimes/mail_mole.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "chimes_portrait_finn": {
+      "path": "assets/sprites/portraits/finn.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "chimes_portrait_lina": {
+      "path": "assets/sprites/portraits/lina.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "chimes_portrait_mira": {
+      "path": "assets/sprites/portraits/mira.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "chimes_portrait_tov": {
+      "path": "assets/sprites/portraits/tov.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
     },
     "effect_light_radial_soft": {
       "path": "assets/sprites/effects/light_radial_soft.png",
@@ -77,6 +228,17 @@
         128,
         128
       ]
+    },
+    "enemy_boss_steam_colossus": {
+      "path": "assets/sprites/enemies/boss_steam_colossus.png",
+      "category": "enemy",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        320,
+        320
+      ],
+      "protected": true
     },
     "enemy_boss_windmill_golem": {
       "path": "assets/sprites/enemies/boss_windmill_golem.png",
@@ -95,6 +257,479 @@
       "region": "greenfield",
       "tier": "procedural",
       "protected": false,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
+    "market_anvil": {
+      "path": "assets/sprites/market/anvil.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        52,
+        52
+      ]
+    },
+    "market_armor": {
+      "path": "assets/sprites/market/armor.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        82,
+        82
+      ]
+    },
+    "market_bakery": {
+      "path": "assets/sprites/market/bakery.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
+    "market_bellows": {
+      "path": "assets/sprites/market/bellows.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        66,
+        66
+      ]
+    },
+    "market_bottles": {
+      "path": "assets/sprites/market/bottles.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        90,
+        90
+      ]
+    },
+    "market_bread": {
+      "path": "assets/sprites/market/bread.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        50,
+        50
+      ]
+    },
+    "market_cauldron": {
+      "path": "assets/sprites/market/cauldron.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        83,
+        83
+      ]
+    },
+    "market_chart": {
+      "path": "assets/sprites/market/chart.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        96,
+        96
+      ]
+    },
+    "market_charts": {
+      "path": "assets/sprites/market/charts.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
+    "market_cottage": {
+      "path": "assets/sprites/market/cottage.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
+    "market_counter": {
+      "path": "assets/sprites/market/counter.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "final",
+      "protected": true,
+      "expected_size": [
+        128,
+        32
+      ]
+    },
+    "market_dining": {
+      "path": "assets/sprites/market/dining.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "final",
+      "protected": true,
+      "expected_size": [
+        128,
+        74
+      ]
+    },
+    "market_dough": {
+      "path": "assets/sprites/market/dough.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        83,
+        51
+      ]
+    },
+    "market_draft": {
+      "path": "assets/sprites/market/draft.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        86,
+        51
+      ]
+    },
+    "market_dress": {
+      "path": "assets/sprites/market/dress.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        78,
+        78
+      ]
+    },
+    "market_flower_stall": {
+      "path": "assets/sprites/market/flower_stall.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        142,
+        142
+      ]
+    },
+    "market_forge": {
+      "path": "assets/sprites/market/forge.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
+    "market_forge_fire": {
+      "path": "assets/sprites/market/forge_fire.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        104,
+        104
+      ]
+    },
+    "market_fruit_stall": {
+      "path": "assets/sprites/market/fruit_stall.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        142,
+        142
+      ]
+    },
+    "market_globe": {
+      "path": "assets/sprites/market/globe.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        56,
+        56
+      ]
+    },
+    "market_goods": {
+      "path": "assets/sprites/market/goods.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        92,
+        92
+      ]
+    },
+    "market_grill_stall": {
+      "path": "assets/sprites/market/grill_stall.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        142,
+        142
+      ]
+    },
+    "market_herb_line": {
+      "path": "assets/sprites/market/herb_line.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        80,
+        80
+      ]
+    },
+    "market_herbs": {
+      "path": "assets/sprites/market/herbs.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
+    "market_inn": {
+      "path": "assets/sprites/market/inn.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
+    "market_loom": {
+      "path": "assets/sprites/market/loom.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        96,
+        96
+      ]
+    },
+    "market_oak_panel": {
+      "path": "assets/sprites/market/oak_panel.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "final",
+      "protected": true,
+      "expected_size": [
+        32,
+        52
+      ]
+    },
+    "market_oak_post": {
+      "path": "assets/sprites/market/oak_post.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "final",
+      "protected": true,
+      "expected_size": [
+        20,
+        56
+      ]
+    },
+    "market_oak_rail": {
+      "path": "assets/sprites/market/oak_rail.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "final",
+      "protected": true,
+      "expected_size": [
+        16,
+        32
+      ]
+    },
+    "market_oven": {
+      "path": "assets/sprites/market/oven.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        98,
+        98
+      ]
+    },
+    "market_pickle_shed": {
+      "path": "assets/sprites/market/pickle_shed.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
+    "market_plant": {
+      "path": "assets/sprites/market/plant.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        56,
+        56
+      ]
+    },
+    "market_quench": {
+      "path": "assets/sprites/market/quench.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        62,
+        62
+      ]
+    },
+    "market_rack": {
+      "path": "assets/sprites/market/rack.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        82,
+        82
+      ]
+    },
+    "market_rolls": {
+      "path": "assets/sprites/market/rolls.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        62,
+        62
+      ]
+    },
+    "market_sacks": {
+      "path": "assets/sprites/market/sacks.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        52,
+        52
+      ]
+    },
+    "market_scale": {
+      "path": "assets/sprites/market/scale.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        74,
+        51
+      ]
+    },
+    "market_scope": {
+      "path": "assets/sprites/market/scope.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        91,
+        91
+      ]
+    },
+    "market_sea_stall": {
+      "path": "assets/sprites/market/sea_stall.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        142,
+        142
+      ]
+    },
+    "market_sewing": {
+      "path": "assets/sprites/market/sewing.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        84,
+        51
+      ]
+    },
+    "market_steps": {
+      "path": "assets/sprites/market/steps.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "final",
+      "protected": true,
+      "expected_size": [
+        88,
+        88
+      ]
+    },
+    "market_supply": {
+      "path": "assets/sprites/market/supply.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
+    "market_tailor": {
+      "path": "assets/sprites/market/tailor.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
       "expected_size": [
         240,
         240
@@ -628,6 +1263,325 @@
         256
       ]
     },
+    "plaza_approach": {
+      "path": "assets/sprites/market/plaza/approach.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        128,
+        160
+      ]
+    },
+    "plaza_bell_festoons": {
+      "path": "assets/sprites/market/plaza/bell_festoons.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        244,
+        46
+      ]
+    },
+    "plaza_bell_lane": {
+      "path": "assets/sprites/market/plaza/bell_lane.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        176,
+        288
+      ]
+    },
+    "plaza_crabapple": {
+      "path": "assets/sprites/market/plaza/crabapple.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        114,
+        124
+      ]
+    },
+    "plaza_fair_paving": {
+      "path": "assets/sprites/market/plaza/fair_paving.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        512,
+        448
+      ]
+    },
+    "plaza_festival_posts": {
+      "path": "assets/sprites/market/plaza/festival_posts.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        268,
+        108
+      ]
+    },
+    "plaza_flower_deck": {
+      "path": "assets/sprites/market/plaza/flower_deck.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        176,
+        154
+      ]
+    },
+    "plaza_fruit_deck": {
+      "path": "assets/sprites/market/plaza/fruit_deck.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        176,
+        154
+      ]
+    },
+    "plaza_garden_corner": {
+      "path": "assets/sprites/market/plaza/garden_corner.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        140,
+        178
+      ]
+    },
+    "plaza_grain_banner": {
+      "path": "assets/sprites/market/plaza/grain_banner.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        56,
+        108
+      ]
+    },
+    "plaza_grill_deck": {
+      "path": "assets/sprites/market/plaza/grill_deck.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        176,
+        154
+      ]
+    },
+    "plaza_honey_lamp": {
+      "path": "assets/sprites/market/plaza/honey_lamp.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        48,
+        76
+      ]
+    },
+    "plaza_hours_board": {
+      "path": "assets/sprites/market/plaza/hours_board.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        102,
+        34
+      ]
+    },
+    "plaza_junction": {
+      "path": "assets/sprites/market/plaza/junction.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        128,
+        112
+      ]
+    },
+    "plaza_peony_box": {
+      "path": "assets/sprites/market/plaza/peony_box.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        68,
+        56
+      ]
+    },
+    "plaza_reading_seat": {
+      "path": "assets/sprites/market/plaza/reading_seat.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        86,
+        58
+      ]
+    },
+    "plaza_sea_deck": {
+      "path": "assets/sprites/market/plaza/sea_deck.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        176,
+        154
+      ]
+    },
+    "plaza_sunblooms": {
+      "path": "assets/sprites/market/plaza/sunblooms.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        146,
+        84
+      ]
+    },
+    "plaza_verge": {
+      "path": "assets/sprites/market/plaza/verge.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        146,
+        84
+      ]
+    },
+    "plaza_well_paving": {
+      "path": "assets/sprites/market/plaza/well_paving.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        448,
+        320
+      ]
+    },
+    "plaza_wheat_box": {
+      "path": "assets/sprites/market/plaza/wheat_box.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        68,
+        56
+      ]
+    },
+    "plaza_wishing_well": {
+      "path": "assets/sprites/market/plaza/wishing_well.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        104,
+        116
+      ]
+    },
+    "portrait_amu": {
+      "path": "assets/sprites/portraits/amu.png",
+      "category": "portrait",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "portrait_bert": {
+      "path": "assets/sprites/portraits/bert.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "portrait_bess": {
+      "path": "assets/sprites/portraits/bess.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "portrait_brann": {
+      "path": "assets/sprites/portraits/brann.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "portrait_dolly": {
+      "path": "assets/sprites/portraits/dolly.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "portrait_eve": {
+      "path": "assets/sprites/portraits/eve.png",
+      "category": "portrait",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "portrait_fina": {
+      "path": "assets/sprites/portraits/fina.png",
+      "category": "portrait",
+      "region": "coral_port",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
     "portrait_hilda": {
       "path": "assets/sprites/portraits/hilda.png",
       "category": "portrait",
@@ -638,6 +1592,61 @@
         360
       ],
       "protected": true
+    },
+    "portrait_iris": {
+      "path": "assets/sprites/portraits/iris.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "portrait_kasim": {
+      "path": "assets/sprites/portraits/kasim.png",
+      "category": "portrait",
+      "region": "white_sand",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "portrait_kip": {
+      "path": "assets/sprites/portraits/kip.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "portrait_lew": {
+      "path": "assets/sprites/portraits/lew.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "portrait_maud": {
+      "path": "assets/sprites/portraits/maud.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
     },
     "portrait_mayor_barton": {
       "path": "assets/sprites/portraits/mayor_barton.png",
@@ -650,8 +1659,74 @@
         360
       ]
     },
+    "portrait_mia": {
+      "path": "assets/sprites/portraits/mia.png",
+      "category": "portrait",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "portrait_miye": {
+      "path": "assets/sprites/portraits/miye.png",
+      "category": "portrait",
+      "region": "common",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
     "portrait_narrator": {
       "path": "assets/sprites/portraits/narrator.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "portrait_nella": {
+      "path": "assets/sprites/portraits/nella.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "portrait_noah": {
+      "path": "assets/sprites/portraits/noah.png",
+      "category": "portrait",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "portrait_orio": {
+      "path": "assets/sprites/portraits/orio.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "portrait_piper": {
+      "path": "assets/sprites/portraits/piper.png",
       "category": "portrait",
       "region": "greenfield",
       "tier": "ai_processed",
@@ -694,6 +1769,39 @@
       ],
       "protected": true
     },
+    "portrait_rowan": {
+      "path": "assets/sprites/portraits/rowan.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "portrait_soren": {
+      "path": "assets/sprites/portraits/soren.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "portrait_tarek": {
+      "path": "assets/sprites/portraits/tarek.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
     "portrait_uncle_ba": {
       "path": "assets/sprites/portraits/uncle_ba.png",
       "category": "portrait",
@@ -704,6 +1812,28 @@
         360
       ],
       "protected": true
+    },
+    "portrait_violet": {
+      "path": "assets/sprites/portraits/violet.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "portrait_wade": {
+      "path": "assets/sprites/portraits/wade.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
     },
     "prop_cat_dough_hd": {
       "path": "assets/sprites/props/cat_dough_hd.png",
@@ -738,6 +1868,94 @@
         10
       ]
     },
+    "prop_pickle_pan": {
+      "path": "assets/sprites/props/pickle_pan.svg",
+      "tier": "procedural",
+      "category": "prop",
+      "region": "greenfield",
+      "protected": false,
+      "expected_size": [
+        44,
+        45
+      ]
+    },
+    "prop_survey_plate": {
+      "path": "assets/sprites/props/survey_plate.svg",
+      "tier": "procedural",
+      "category": "prop",
+      "region": "greenfield",
+      "protected": false,
+      "expected_size": [
+        128,
+        80
+      ]
+    },
+    "prop_survey_plate_open": {
+      "path": "assets/sprites/props/survey_plate_open.svg",
+      "tier": "procedural",
+      "category": "prop",
+      "region": "greenfield",
+      "protected": false,
+      "expected_size": [
+        128,
+        80
+      ]
+    },
+    "prop_west_overlook": {
+      "path": "assets/sprites/props/west_overlook.svg",
+      "tier": "procedural",
+      "category": "prop",
+      "region": "greenfield",
+      "protected": false,
+      "expected_size": [
+        768,
+        192
+      ]
+    },
+    "prop_wind_bridge": {
+      "path": "assets/sprites/props/wind_bridge.svg",
+      "tier": "procedural",
+      "category": "prop",
+      "region": "greenfield",
+      "protected": false,
+      "expected_size": [
+        128,
+        96
+      ]
+    },
+    "prop_wind_dial": {
+      "path": "assets/sprites/props/wind_dial.svg",
+      "tier": "procedural",
+      "category": "prop",
+      "region": "greenfield",
+      "protected": false,
+      "expected_size": [
+        64,
+        72
+      ]
+    },
+    "prop_wind_needle": {
+      "path": "assets/sprites/props/wind_needle.svg",
+      "tier": "procedural",
+      "category": "prop",
+      "region": "greenfield",
+      "protected": false,
+      "expected_size": [
+        44,
+        44
+      ]
+    },
+    "prop_wind_pennant": {
+      "path": "assets/sprites/props/wind_pennant.svg",
+      "tier": "procedural",
+      "category": "prop",
+      "region": "greenfield",
+      "protected": false,
+      "expected_size": [
+        32,
+        66
+      ]
+    },
     "sfx_sfx_boost_up": {
       "path": "assets/audio/sfx/sfx_boost_up.wav",
       "category": "sfx",
@@ -745,12 +1963,33 @@
       "tier": "procedural",
       "protected": false
     },
+    "sfx_sfx_bow": {
+      "path": "assets/audio/sfx/sfx_bow.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_bridge": {
+      "path": "assets/audio/sfx/sfx_bridge.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
     "sfx_sfx_cancel": {
       "path": "assets/audio/sfx/sfx_cancel.wav",
       "category": "sfx",
       "region": "common",
       "tier": "procedural",
       "protected": false
+    },
+    "sfx_sfx_coin": {
+      "path": "assets/audio/sfx/sfx_coin.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
     },
     "sfx_sfx_confirm": {
       "path": "assets/audio/sfx/sfx_confirm.wav",
@@ -766,12 +2005,96 @@
       "tier": "procedural",
       "protected": false
     },
+    "sfx_sfx_door": {
+      "path": "assets/audio/sfx/sfx_door.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_equip": {
+      "path": "assets/audio/sfx/sfx_equip.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_flame": {
+      "path": "assets/audio/sfx/sfx_flame.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_golem": {
+      "path": "assets/audio/sfx/sfx_golem.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_guard": {
+      "path": "assets/audio/sfx/sfx_guard.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_gust": {
+      "path": "assets/audio/sfx/sfx_gust.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_heal": {
+      "path": "assets/audio/sfx/sfx_heal.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_impact": {
+      "path": "assets/audio/sfx/sfx_impact.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_invalid": {
+      "path": "assets/audio/sfx/sfx_invalid.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
     "sfx_sfx_page_turn": {
       "path": "assets/audio/sfx/sfx_page_turn.wav",
       "category": "sfx",
       "region": "common",
       "tier": "procedural",
       "protected": false
+    },
+    "sfx_sfx_save": {
+      "path": "assets/audio/sfx/sfx_save.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_scan": {
+      "path": "assets/audio/sfx/sfx_scan.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_seal_resonance": {
+      "path": "assets/audio/sfx/sfx_seal_resonance.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "ai_processed",
+      "protected": true
     },
     "sfx_sfx_shield_break": {
       "path": "assets/audio/sfx/sfx_shield_break.wav",
@@ -786,6 +2109,69 @@
       "region": "common",
       "tier": "procedural",
       "protected": false
+    },
+    "sfx_sfx_skillet_bash": {
+      "path": "assets/audio/sfx/sfx_skillet_bash.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "sfx_sfx_slime": {
+      "path": "assets/audio/sfx/sfx_slime.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_step_grass": {
+      "path": "assets/audio/sfx/sfx_step_grass.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_step_grass_b": {
+      "path": "assets/audio/sfx/sfx_step_grass_b.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_step_stone": {
+      "path": "assets/audio/sfx/sfx_step_stone.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_step_stone_b": {
+      "path": "assets/audio/sfx/sfx_step_stone_b.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_step_wood": {
+      "path": "assets/audio/sfx/sfx_step_wood.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_step_wood_b": {
+      "path": "assets/audio/sfx/sfx_step_wood_b.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_swing": {
+      "path": "assets/audio/sfx/sfx_swing.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
     },
     "sfx_sfx_toast": {
       "path": "assets/audio/sfx/sfx_toast.wav",
@@ -814,6 +2200,238 @@
       "region": "common",
       "tier": "procedural",
       "protected": false
+    },
+    "sfx_sfx_victory": {
+      "path": "assets/audio/sfx/sfx_victory.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_wind_dial": {
+      "path": "assets/audio/sfx/sfx_wind_dial.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "ui_atlas_battle": {
+      "path": "assets/sprites/ui/atlas_battle.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1080,
+        436
+      ]
+    },
+    "ui_atlas_brush": {
+      "path": "assets/sprites/ui/atlas_brush.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        276,
+        45
+      ]
+    },
+    "ui_atlas_cover": {
+      "path": "assets/sprites/ui/atlas_cover.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        360,
+        220
+      ]
+    },
+    "ui_atlas_orders": {
+      "path": "assets/sprites/ui/atlas_orders.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        318,
+        313
+      ]
+    },
+    "ui_atlas_strip": {
+      "path": "assets/sprites/ui/atlas_strip.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [480, 64]
+    },
+    "ui_atlas_settings": {
+      "path": "assets/sprites/ui/atlas_settings.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [1080, 960]
+    },
+    "ui_atlas_gear": {
+      "path": "assets/sprites/ui/atlas_gear.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [176, 44]
+    },
+    "ui_bridge_survey": {
+      "path": "assets/sprites/ui/bridge_survey.svg",
+      "category": "ui",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [896, 352]
+    },
+    "ui_survey_quill": {
+      "path": "assets/sprites/ui/survey_quill.svg",
+      "category": "ui",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [76, 98]
+    },
+    "ui_atlas_dial": {
+      "path": "assets/sprites/ui/atlas_dial.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [32, 34]
+    },
+    "ui_atlas_folio": {
+      "path": "assets/sprites/ui/atlas_folio.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [316, 580]
+    },
+    "ui_atlas_pin": {
+      "path": "assets/sprites/ui/atlas_pin.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        80,
+        96
+      ]
+    },
+    "ui_atlas_post": {
+      "path": "assets/sprites/ui/atlas_post.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1000,
+        236
+      ]
+    },
+    "ui_atlas_ribbon": {
+      "path": "assets/sprites/ui/atlas_ribbon.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        420,
+        60
+      ]
+    },
+    "ui_atlas_route": {
+      "path": "assets/sprites/ui/atlas_route.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1044,
+        95
+      ]
+    },
+    "ui_atlas_wash": {
+      "path": "assets/sprites/ui/atlas_wash.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1080,
+        960
+      ]
+    },
+    "ui_bindery_gear": {
+      "path": "assets/sprites/ui/bindery_gear.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [1774, 887]
+    },
+    "ui_bindery_leather": {
+      "path": "assets/sprites/ui/bindery_leather.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        1402,
+        1122
+      ]
+    },
+    "ui_bindery_paper": {
+      "path": "assets/sprites/ui/bindery_paper.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        936,
+        1681
+      ]
+    },
+    "ui_bindery_medals": {
+      "path": "assets/sprites/ui/bindery_medals.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        1448,
+        1086
+      ]
+    },
+    "ui_greenfield_atlas": {
+      "path": "assets/sprites/ui/greenfield_atlas.png",
+      "category": "ui",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        1330,
+        1182
+      ]
+    },
+    "ui_greenfield_field": {
+      "path": "assets/sprites/ui/greenfield_field.png",
+      "category": "ui",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        1672,
+        941
+      ]
     },
     "ui_ui_btn_disabled": {
       "path": "assets/sprites/ui/ui_btn_disabled.png",
@@ -936,578 +2554,6 @@
         60
       ]
     },
-    "windbell_battle_hilda": {
-      "path": "assets/sprites/windbell/battle/hilda.png",
-      "category": "battle",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        768,
-        384
-      ],
-      "protected": true
-    },
-    "windbell_battle_raine": {
-      "path": "assets/sprites/windbell/battle/raine.png",
-      "category": "battle",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        768,
-        384
-      ],
-      "protected": true
-    },
-    "windbell_battle_wheat_slime": {
-      "path": "assets/sprites/windbell/battle/wheat_slime.png",
-      "category": "battle",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        720,
-        240
-      ],
-      "protected": true
-    },
-    "windbell_battle_windmill_golem": {
-      "path": "assets/sprites/windbell/battle/windmill_golem.png",
-      "category": "battle",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        960,
-        320
-      ],
-      "protected": true
-    },
-    "windbell_faces_hilda_angry": {
-      "path": "assets/sprites/windbell/faces/hilda_angry.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_hilda_embarrassed": {
-      "path": "assets/sprites/windbell/faces/hilda_embarrassed.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_hilda_happy": {
-      "path": "assets/sprites/windbell/faces/hilda_happy.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_hilda_neutral": {
-      "path": "assets/sprites/windbell/faces/hilda_neutral.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_hilda_sad": {
-      "path": "assets/sprites/windbell/faces/hilda_sad.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_hilda_serious": {
-      "path": "assets/sprites/windbell/faces/hilda_serious.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_hilda_surprise": {
-      "path": "assets/sprites/windbell/faces/hilda_surprise.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_hilda_sweat": {
-      "path": "assets/sprites/windbell/faces/hilda_sweat.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_raine_angry": {
-      "path": "assets/sprites/windbell/faces/raine_angry.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_raine_embarrassed": {
-      "path": "assets/sprites/windbell/faces/raine_embarrassed.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_raine_happy": {
-      "path": "assets/sprites/windbell/faces/raine_happy.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_raine_neutral": {
-      "path": "assets/sprites/windbell/faces/raine_neutral.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_raine_sad": {
-      "path": "assets/sprites/windbell/faces/raine_sad.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_raine_serious": {
-      "path": "assets/sprites/windbell/faces/raine_serious.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_raine_surprise": {
-      "path": "assets/sprites/windbell/faces/raine_surprise.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_raine_sweat": {
-      "path": "assets/sprites/windbell/faces/raine_sweat.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_field_hilda": {
-      "path": "assets/sprites/windbell/field/hilda.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        384,
-        256
-      ],
-      "protected": true
-    },
-    "windbell_field_mayor_barton": {
-      "path": "assets/sprites/windbell/field/mayor_barton.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        64,
-        256
-      ],
-      "protected": true
-    },
-    "windbell_field_postman_joe": {
-      "path": "assets/sprites/windbell/field/postman_joe.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        64,
-        256
-      ],
-      "protected": true
-    },
-    "windbell_field_raine": {
-      "path": "assets/sprites/windbell/field/raine.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        384,
-        256
-      ],
-      "protected": true
-    },
-    "windbell_field_roland": {
-      "path": "assets/sprites/windbell/field/roland.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        64,
-        256
-      ],
-      "protected": true
-    },
-    "windbell_field_uncle_ba": {
-      "path": "assets/sprites/windbell/field/uncle_ba.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        64,
-        256
-      ],
-      "protected": true
-    },
-    "windbell_road_arch": {
-      "path": "assets/sprites/windbell/road/arch.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        106,
-        108
-      ],
-      "protected": true
-    },
-    "windbell_road_cart": {
-      "path": "assets/sprites/windbell/road/cart.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        82,
-        72
-      ],
-      "protected": true
-    },
-    "windbell_road_grain_0": {
-      "path": "assets/sprites/windbell/road/grain_0.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "final",
-      "expected_size": [
-        96,
-        64
-      ],
-      "protected": true
-    },
-    "windbell_road_grain_1": {
-      "path": "assets/sprites/windbell/road/grain_1.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "final",
-      "expected_size": [
-        96,
-        64
-      ],
-      "protected": true
-    },
-    "windbell_road_grain_2": {
-      "path": "assets/sprites/windbell/road/grain_2.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "final",
-      "expected_size": [
-        96,
-        64
-      ],
-      "protected": true
-    },
-    "windbell_road_sheaves": {
-      "path": "assets/sprites/windbell/road/sheaves.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        56,
-        52
-      ],
-      "protected": true
-    },
-    "windbell_road_wind_bells": {
-      "path": "assets/sprites/windbell/road/wind_bells.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        96,
-        88
-      ],
-      "protected": true
-    },
-    "chimes_character_lina": {
-      "path": "assets/sprites/chimes/lina.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        64,
-        256
-      ],
-      "protected": true
-    },
-    "chimes_portrait_lina": {
-      "path": "assets/sprites/portraits/lina.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "chimes_character_tov": {
-      "path": "assets/sprites/chimes/tov.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        64,
-        256
-      ],
-      "protected": true
-    },
-    "chimes_portrait_tov": {
-      "path": "assets/sprites/portraits/tov.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "chimes_character_mira": {
-      "path": "assets/sprites/chimes/mira.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        64,
-        256
-      ],
-      "protected": true
-    },
-    "chimes_portrait_mira": {
-      "path": "assets/sprites/portraits/mira.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "chimes_character_finn": {
-      "path": "assets/sprites/chimes/finn.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        64,
-        256
-      ],
-      "protected": true
-    },
-    "chimes_portrait_finn": {
-      "path": "assets/sprites/portraits/finn.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "chimes_enemy_bell_magpie": {
-      "path": "assets/sprites/chimes/bell_magpie.png",
-      "category": "enemy",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        240,
-        240
-      ],
-      "protected": true
-    },
-    "chimes_enemy_dandelion_sprite": {
-      "path": "assets/sprites/chimes/dandelion_sprite.png",
-      "category": "enemy",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        240,
-        240
-      ],
-      "protected": true
-    },
-    "chimes_enemy_grumpy_scarecrow": {
-      "path": "assets/sprites/chimes/grumpy_scarecrow.png",
-      "category": "enemy",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        240,
-        240
-      ],
-      "protected": true
-    },
-    "chimes_enemy_honey_guard": {
-      "path": "assets/sprites/chimes/honey_guard.png",
-      "category": "enemy",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        240,
-        240
-      ],
-      "protected": true
-    },
-    "chimes_enemy_lost_ram": {
-      "path": "assets/sprites/chimes/lost_ram.png",
-      "category": "enemy",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        240,
-        240
-      ],
-      "protected": true
-    },
-    "chimes_enemy_mail_mole": {
-      "path": "assets/sprites/chimes/mail_mole.png",
-      "category": "enemy",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        240,
-        240
-      ],
-      "protected": true
-    },
-    "portrait_noah": {
-      "path": "assets/sprites/portraits/noah.png",
-      "category": "portrait",
-      "region": "frost_mirror",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "portrait_fina": {
-      "path": "assets/sprites/portraits/fina.png",
-      "category": "portrait",
-      "region": "coral_port",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "portrait_amu": {
-      "path": "assets/sprites/portraits/amu.png",
-      "category": "portrait",
-      "region": "emerald_forest",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "portrait_kasim": {
-      "path": "assets/sprites/portraits/kasim.png",
-      "category": "portrait",
-      "region": "white_sand",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "enemy_boss_steam_colossus": {
-      "path": "assets/sprites/enemies/boss_steam_colossus.png",
-      "category": "enemy",
-      "region": "red_canyon",
-      "tier": "ai_processed",
-      "expected_size": [
-        320,
-        320
-      ],
-      "protected": true
-    },
     "windbell_battle_amu": {
       "path": "assets/sprites/windbell/battle/amu.png",
       "category": "battle",
@@ -1541,6 +2587,17 @@
       ],
       "protected": true
     },
+    "windbell_battle_eve": {
+      "path": "assets/sprites/windbell/battle/eve.png",
+      "category": "battle",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "expected_size": [
+        768,
+        384
+      ],
+      "protected": true
+    },
     "windbell_battle_fina": {
       "path": "assets/sprites/windbell/battle/fina.png",
       "category": "battle",
@@ -1560,6 +2617,28 @@
       "expected_size": [
         720,
         240
+      ],
+      "protected": true
+    },
+    "windbell_battle_hilda": {
+      "path": "assets/sprites/windbell/battle/hilda.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        768,
+        384
+      ],
+      "protected": true
+    },
+    "windbell_battle_hilda_cover": {
+      "path": "assets/sprites/windbell/battle/hilda_cover.png",
+      "category": "battle",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        768,
+        384
       ],
       "protected": true
     },
@@ -1607,10 +2686,65 @@
       ],
       "protected": true
     },
+    "windbell_battle_mia": {
+      "path": "assets/sprites/windbell/battle/mia.png",
+      "category": "battle",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        768,
+        384
+      ],
+      "protected": true
+    },
+    "windbell_battle_miye": {
+      "path": "assets/sprites/windbell/battle/miye.png",
+      "category": "battle",
+      "region": "common",
+      "tier": "ai_processed",
+      "expected_size": [
+        768,
+        384
+      ],
+      "protected": true
+    },
     "windbell_battle_noah": {
       "path": "assets/sprites/windbell/battle/noah.png",
       "category": "battle",
       "region": "frost_mirror",
+      "tier": "ai_processed",
+      "expected_size": [
+        768,
+        384
+      ],
+      "protected": true
+    },
+    "windbell_battle_party_signals": {
+      "path": "assets/sprites/windbell/battle/party_signals.png",
+      "category": "effect",
+      "region": "common",
+      "tier": "final",
+      "expected_size": [
+        192,
+        144
+      ],
+      "protected": true
+    },
+    "windbell_battle_raine": {
+      "path": "assets/sprites/windbell/battle/raine.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        768,
+        384
+      ],
+      "protected": true
+    },
+    "windbell_battle_raine_chart": {
+      "path": "assets/sprites/windbell/battle/raine_chart.png",
+      "category": "battle",
+      "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
         768,
@@ -1626,6 +2760,61 @@
       "expected_size": [
         960,
         320
+      ],
+      "protected": true
+    },
+    "windbell_battle_techniques": {
+      "path": "assets/sprites/windbell/battle/techniques.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        768,
+        576
+      ],
+      "protected": true
+    },
+    "windbell_battle_wheat_slime": {
+      "path": "assets/sprites/windbell/battle/wheat_slime.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
+    "windbell_battle_windmill_golem": {
+      "path": "assets/sprites/windbell/battle/windmill_golem.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        960,
+        320
+      ],
+      "protected": true
+    },
+    "windbell_battle_xiaobai": {
+      "path": "assets/sprites/windbell/battle/xiaobai.png",
+      "category": "battle",
+      "region": "common",
+      "tier": "ai_processed",
+      "expected_size": [
+        384,
+        192
+      ],
+      "protected": true
+    },
+    "windbell_battle_xuetuan": {
+      "path": "assets/sprites/windbell/battle/xuetuan.png",
+      "category": "battle",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "expected_size": [
+        384,
+        192
       ],
       "protected": true
     },
@@ -1710,6 +2899,182 @@
       "path": "assets/sprites/windbell/faces/amu_sweat.png",
       "category": "portrait",
       "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_bert_happy": {
+      "path": "assets/sprites/windbell/faces/bert_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_bert_neutral": {
+      "path": "assets/sprites/windbell/faces/bert_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_bess_happy": {
+      "path": "assets/sprites/windbell/faces/bess_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_bess_neutral": {
+      "path": "assets/sprites/windbell/faces/bess_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_brann_happy": {
+      "path": "assets/sprites/windbell/faces/brann_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_brann_neutral": {
+      "path": "assets/sprites/windbell/faces/brann_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_dolly_happy": {
+      "path": "assets/sprites/windbell/faces/dolly_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_dolly_neutral": {
+      "path": "assets/sprites/windbell/faces/dolly_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_eve_angry": {
+      "path": "assets/sprites/windbell/faces/eve_angry.png",
+      "category": "portrait",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_eve_embarrassed": {
+      "path": "assets/sprites/windbell/faces/eve_embarrassed.png",
+      "category": "portrait",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_eve_happy": {
+      "path": "assets/sprites/windbell/faces/eve_happy.png",
+      "category": "portrait",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_eve_neutral": {
+      "path": "assets/sprites/windbell/faces/eve_neutral.png",
+      "category": "portrait",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_eve_sad": {
+      "path": "assets/sprites/windbell/faces/eve_sad.png",
+      "category": "portrait",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_eve_serious": {
+      "path": "assets/sprites/windbell/faces/eve_serious.png",
+      "category": "portrait",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_eve_surprise": {
+      "path": "assets/sprites/windbell/faces/eve_surprise.png",
+      "category": "portrait",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_eve_sweat": {
+      "path": "assets/sprites/windbell/faces/eve_sweat.png",
+      "category": "portrait",
+      "region": "frost_mirror",
       "tier": "ai_processed",
       "expected_size": [
         360,
@@ -1827,6 +3192,116 @@
       ],
       "protected": true
     },
+    "windbell_faces_hilda_angry": {
+      "path": "assets/sprites/windbell/faces/hilda_angry.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_hilda_embarrassed": {
+      "path": "assets/sprites/windbell/faces/hilda_embarrassed.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_hilda_happy": {
+      "path": "assets/sprites/windbell/faces/hilda_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_hilda_neutral": {
+      "path": "assets/sprites/windbell/faces/hilda_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_hilda_sad": {
+      "path": "assets/sprites/windbell/faces/hilda_sad.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_hilda_serious": {
+      "path": "assets/sprites/windbell/faces/hilda_serious.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_hilda_surprise": {
+      "path": "assets/sprites/windbell/faces/hilda_surprise.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_hilda_sweat": {
+      "path": "assets/sprites/windbell/faces/hilda_sweat.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_iris_happy": {
+      "path": "assets/sprites/windbell/faces/iris_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_iris_neutral": {
+      "path": "assets/sprites/windbell/faces/iris_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
     "windbell_faces_kasim_angry": {
       "path": "assets/sprites/windbell/faces/kasim_angry.png",
       "category": "portrait",
@@ -1915,6 +3390,50 @@
       ],
       "protected": true
     },
+    "windbell_faces_kip_happy": {
+      "path": "assets/sprites/windbell/faces/kip_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_kip_neutral": {
+      "path": "assets/sprites/windbell/faces/kip_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_lew_happy": {
+      "path": "assets/sprites/windbell/faces/lew_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_lew_neutral": {
+      "path": "assets/sprites/windbell/faces/lew_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
     "windbell_faces_lina_happy": {
       "path": "assets/sprites/windbell/faces/lina_happy.png",
       "category": "portrait",
@@ -1936,6 +3455,28 @@
         360
       ],
       "protected": true
+    },
+    "windbell_faces_maud_happy": {
+      "path": "assets/sprites/windbell/faces/maud_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_maud_neutral": {
+      "path": "assets/sprites/windbell/faces/maud_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
     },
     "windbell_faces_mayor_barton_happy": {
       "path": "assets/sprites/windbell/faces/mayor_barton_happy.png",
@@ -1974,534 +3515,6 @@
       "path": "assets/sprites/windbell/faces/mayor_barton_surprise.png",
       "category": "portrait",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_mira_happy": {
-      "path": "assets/sprites/windbell/faces/mira_happy.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_mira_neutral": {
-      "path": "assets/sprites/windbell/faces/mira_neutral.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_noah_angry": {
-      "path": "assets/sprites/windbell/faces/noah_angry.png",
-      "category": "portrait",
-      "region": "frost_mirror",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_noah_embarrassed": {
-      "path": "assets/sprites/windbell/faces/noah_embarrassed.png",
-      "category": "portrait",
-      "region": "frost_mirror",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_noah_happy": {
-      "path": "assets/sprites/windbell/faces/noah_happy.png",
-      "category": "portrait",
-      "region": "frost_mirror",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_noah_neutral": {
-      "path": "assets/sprites/windbell/faces/noah_neutral.png",
-      "category": "portrait",
-      "region": "frost_mirror",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_noah_sad": {
-      "path": "assets/sprites/windbell/faces/noah_sad.png",
-      "category": "portrait",
-      "region": "frost_mirror",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_noah_serious": {
-      "path": "assets/sprites/windbell/faces/noah_serious.png",
-      "category": "portrait",
-      "region": "frost_mirror",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_noah_surprise": {
-      "path": "assets/sprites/windbell/faces/noah_surprise.png",
-      "category": "portrait",
-      "region": "frost_mirror",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_noah_sweat": {
-      "path": "assets/sprites/windbell/faces/noah_sweat.png",
-      "category": "portrait",
-      "region": "frost_mirror",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_postman_joe_happy": {
-      "path": "assets/sprites/windbell/faces/postman_joe_happy.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_postman_joe_neutral": {
-      "path": "assets/sprites/windbell/faces/postman_joe_neutral.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_postman_joe_serious": {
-      "path": "assets/sprites/windbell/faces/postman_joe_serious.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_roland_angry": {
-      "path": "assets/sprites/windbell/faces/roland_angry.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_roland_embarrassed": {
-      "path": "assets/sprites/windbell/faces/roland_embarrassed.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_roland_happy": {
-      "path": "assets/sprites/windbell/faces/roland_happy.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_roland_neutral": {
-      "path": "assets/sprites/windbell/faces/roland_neutral.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_roland_sweat": {
-      "path": "assets/sprites/windbell/faces/roland_sweat.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_tov_happy": {
-      "path": "assets/sprites/windbell/faces/tov_happy.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_tov_neutral": {
-      "path": "assets/sprites/windbell/faces/tov_neutral.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_uncle_ba_happy": {
-      "path": "assets/sprites/windbell/faces/uncle_ba_happy.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_uncle_ba_neutral": {
-      "path": "assets/sprites/windbell/faces/uncle_ba_neutral.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_uncle_ba_surprise": {
-      "path": "assets/sprites/windbell/faces/uncle_ba_surprise.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_uncle_ba_sweat": {
-      "path": "assets/sprites/windbell/faces/uncle_ba_sweat.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_field_amu": {
-      "path": "assets/sprites/windbell/field/amu.png",
-      "category": "character",
-      "region": "emerald_forest",
-      "tier": "ai_processed",
-      "expected_size": [
-        384,
-        256
-      ],
-      "protected": true
-    },
-    "windbell_field_fina": {
-      "path": "assets/sprites/windbell/field/fina.png",
-      "category": "character",
-      "region": "coral_port",
-      "tier": "ai_processed",
-      "expected_size": [
-        384,
-        256
-      ],
-      "protected": true
-    },
-    "windbell_field_kasim": {
-      "path": "assets/sprites/windbell/field/kasim.png",
-      "category": "character",
-      "region": "white_sand",
-      "tier": "ai_processed",
-      "expected_size": [
-        384,
-        256
-      ],
-      "protected": true
-    },
-    "windbell_field_noah": {
-      "path": "assets/sprites/windbell/field/noah.png",
-      "category": "character",
-      "region": "frost_mirror",
-      "tier": "ai_processed",
-      "expected_size": [
-        384,
-        256
-      ],
-      "protected": true
-    },
-    "windbell_battle_techniques": {
-      "path": "assets/sprites/windbell/battle/techniques.png",
-      "category": "battle",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        768,
-        576
-      ],
-      "protected": true
-    },
-    "portrait_mia": {
-      "path": "assets/sprites/portraits/mia.png",
-      "category": "portrait",
-      "region": "red_canyon",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "portrait_eve": {
-      "path": "assets/sprites/portraits/eve.png",
-      "category": "portrait",
-      "region": "frost_mirror",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "portrait_miye": {
-      "path": "assets/sprites/portraits/miye.png",
-      "category": "portrait",
-      "region": "common",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_battle_eve": {
-      "path": "assets/sprites/windbell/battle/eve.png",
-      "category": "battle",
-      "region": "frost_mirror",
-      "tier": "ai_processed",
-      "expected_size": [
-        768,
-        384
-      ],
-      "protected": true
-    },
-    "windbell_battle_hilda_cover": {
-      "path": "assets/sprites/windbell/battle/hilda_cover.png",
-      "category": "battle",
-      "region": "red_canyon",
-      "tier": "ai_processed",
-      "expected_size": [
-        768,
-        384
-      ],
-      "protected": true
-    },
-    "windbell_battle_mia": {
-      "path": "assets/sprites/windbell/battle/mia.png",
-      "category": "battle",
-      "region": "red_canyon",
-      "tier": "ai_processed",
-      "expected_size": [
-        768,
-        384
-      ],
-      "protected": true
-    },
-    "windbell_battle_miye": {
-      "path": "assets/sprites/windbell/battle/miye.png",
-      "category": "battle",
-      "region": "common",
-      "tier": "ai_processed",
-      "expected_size": [
-        768,
-        384
-      ],
-      "protected": true
-    },
-    "windbell_battle_party_signals": {
-      "path": "assets/sprites/windbell/battle/party_signals.png",
-      "category": "effect",
-      "region": "common",
-      "tier": "final",
-      "expected_size": [
-        192,
-        144
-      ],
-      "protected": true
-    },
-    "windbell_battle_raine_chart": {
-      "path": "assets/sprites/windbell/battle/raine_chart.png",
-      "category": "battle",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "expected_size": [
-        768,
-        384
-      ],
-      "protected": true
-    },
-    "windbell_battle_xiaobai": {
-      "path": "assets/sprites/windbell/battle/xiaobai.png",
-      "category": "battle",
-      "region": "common",
-      "tier": "ai_processed",
-      "expected_size": [
-        384,
-        192
-      ],
-      "protected": true
-    },
-    "windbell_battle_xuetuan": {
-      "path": "assets/sprites/windbell/battle/xuetuan.png",
-      "category": "battle",
-      "region": "frost_mirror",
-      "tier": "ai_processed",
-      "expected_size": [
-        384,
-        192
-      ],
-      "protected": true
-    },
-    "windbell_faces_eve_angry": {
-      "path": "assets/sprites/windbell/faces/eve_angry.png",
-      "category": "portrait",
-      "region": "frost_mirror",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_eve_embarrassed": {
-      "path": "assets/sprites/windbell/faces/eve_embarrassed.png",
-      "category": "portrait",
-      "region": "frost_mirror",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_eve_happy": {
-      "path": "assets/sprites/windbell/faces/eve_happy.png",
-      "category": "portrait",
-      "region": "frost_mirror",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_eve_neutral": {
-      "path": "assets/sprites/windbell/faces/eve_neutral.png",
-      "category": "portrait",
-      "region": "frost_mirror",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_eve_sad": {
-      "path": "assets/sprites/windbell/faces/eve_sad.png",
-      "category": "portrait",
-      "region": "frost_mirror",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_eve_serious": {
-      "path": "assets/sprites/windbell/faces/eve_serious.png",
-      "category": "portrait",
-      "region": "frost_mirror",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_eve_surprise": {
-      "path": "assets/sprites/windbell/faces/eve_surprise.png",
-      "category": "portrait",
-      "region": "frost_mirror",
-      "tier": "ai_processed",
-      "expected_size": [
-        360,
-        360
-      ],
-      "protected": true
-    },
-    "windbell_faces_eve_sweat": {
-      "path": "assets/sprites/windbell/faces/eve_sweat.png",
-      "category": "portrait",
-      "region": "frost_mirror",
       "tier": "ai_processed",
       "expected_size": [
         360,
@@ -2597,6 +3610,28 @@
       ],
       "protected": true
     },
+    "windbell_faces_mira_happy": {
+      "path": "assets/sprites/windbell/faces/mira_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_mira_neutral": {
+      "path": "assets/sprites/windbell/faces/mira_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
     "windbell_faces_miye_angry": {
       "path": "assets/sprites/windbell/faces/miye_angry.png",
       "category": "portrait",
@@ -2685,6 +3720,567 @@
       ],
       "protected": true
     },
+    "windbell_faces_nella_happy": {
+      "path": "assets/sprites/windbell/faces/nella_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_nella_neutral": {
+      "path": "assets/sprites/windbell/faces/nella_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_noah_angry": {
+      "path": "assets/sprites/windbell/faces/noah_angry.png",
+      "category": "portrait",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_noah_embarrassed": {
+      "path": "assets/sprites/windbell/faces/noah_embarrassed.png",
+      "category": "portrait",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_noah_happy": {
+      "path": "assets/sprites/windbell/faces/noah_happy.png",
+      "category": "portrait",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_noah_neutral": {
+      "path": "assets/sprites/windbell/faces/noah_neutral.png",
+      "category": "portrait",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_noah_sad": {
+      "path": "assets/sprites/windbell/faces/noah_sad.png",
+      "category": "portrait",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_noah_serious": {
+      "path": "assets/sprites/windbell/faces/noah_serious.png",
+      "category": "portrait",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_noah_surprise": {
+      "path": "assets/sprites/windbell/faces/noah_surprise.png",
+      "category": "portrait",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_noah_sweat": {
+      "path": "assets/sprites/windbell/faces/noah_sweat.png",
+      "category": "portrait",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_orio_happy": {
+      "path": "assets/sprites/windbell/faces/orio_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_orio_neutral": {
+      "path": "assets/sprites/windbell/faces/orio_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_piper_happy": {
+      "path": "assets/sprites/windbell/faces/piper_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_piper_neutral": {
+      "path": "assets/sprites/windbell/faces/piper_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_postman_joe_happy": {
+      "path": "assets/sprites/windbell/faces/postman_joe_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_postman_joe_neutral": {
+      "path": "assets/sprites/windbell/faces/postman_joe_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_postman_joe_serious": {
+      "path": "assets/sprites/windbell/faces/postman_joe_serious.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_raine_angry": {
+      "path": "assets/sprites/windbell/faces/raine_angry.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_raine_embarrassed": {
+      "path": "assets/sprites/windbell/faces/raine_embarrassed.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_raine_happy": {
+      "path": "assets/sprites/windbell/faces/raine_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_raine_neutral": {
+      "path": "assets/sprites/windbell/faces/raine_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_raine_sad": {
+      "path": "assets/sprites/windbell/faces/raine_sad.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_raine_serious": {
+      "path": "assets/sprites/windbell/faces/raine_serious.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_raine_surprise": {
+      "path": "assets/sprites/windbell/faces/raine_surprise.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_raine_sweat": {
+      "path": "assets/sprites/windbell/faces/raine_sweat.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_roland_angry": {
+      "path": "assets/sprites/windbell/faces/roland_angry.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_roland_embarrassed": {
+      "path": "assets/sprites/windbell/faces/roland_embarrassed.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_roland_happy": {
+      "path": "assets/sprites/windbell/faces/roland_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_roland_neutral": {
+      "path": "assets/sprites/windbell/faces/roland_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_roland_sweat": {
+      "path": "assets/sprites/windbell/faces/roland_sweat.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_rowan_happy": {
+      "path": "assets/sprites/windbell/faces/rowan_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_rowan_neutral": {
+      "path": "assets/sprites/windbell/faces/rowan_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_soren_happy": {
+      "path": "assets/sprites/windbell/faces/soren_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_soren_neutral": {
+      "path": "assets/sprites/windbell/faces/soren_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_tarek_happy": {
+      "path": "assets/sprites/windbell/faces/tarek_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_tarek_neutral": {
+      "path": "assets/sprites/windbell/faces/tarek_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_tov_happy": {
+      "path": "assets/sprites/windbell/faces/tov_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_tov_neutral": {
+      "path": "assets/sprites/windbell/faces/tov_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_uncle_ba_happy": {
+      "path": "assets/sprites/windbell/faces/uncle_ba_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_uncle_ba_neutral": {
+      "path": "assets/sprites/windbell/faces/uncle_ba_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_uncle_ba_surprise": {
+      "path": "assets/sprites/windbell/faces/uncle_ba_surprise.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_uncle_ba_sweat": {
+      "path": "assets/sprites/windbell/faces/uncle_ba_sweat.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_violet_happy": {
+      "path": "assets/sprites/windbell/faces/violet_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_violet_neutral": {
+      "path": "assets/sprites/windbell/faces/violet_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_wade_happy": {
+      "path": "assets/sprites/windbell/faces/wade_happy.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_faces_wade_neutral": {
+      "path": "assets/sprites/windbell/faces/wade_neutral.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "windbell_field_amu": {
+      "path": "assets/sprites/windbell/field/amu.png",
+      "category": "character",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        384,
+        256
+      ],
+      "protected": true
+    },
+    "windbell_field_bert": {
+      "path": "assets/sprites/windbell/field/bert.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        64,
+        256
+      ]
+    },
+    "windbell_field_bess": {
+      "path": "assets/sprites/windbell/field/bess.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        64,
+        256
+      ]
+    },
+    "windbell_field_brann": {
+      "path": "assets/sprites/windbell/field/brann.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        64,
+        256
+      ]
+    },
+    "windbell_field_dolly": {
+      "path": "assets/sprites/windbell/field/dolly.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        64,
+        256
+      ]
+    },
     "windbell_field_eve": {
       "path": "assets/sprites/windbell/field/eve.png",
       "category": "character",
@@ -2692,6 +4288,94 @@
       "tier": "ai_processed",
       "expected_size": [
         384,
+        256
+      ],
+      "protected": true
+    },
+    "windbell_field_fina": {
+      "path": "assets/sprites/windbell/field/fina.png",
+      "category": "character",
+      "region": "coral_port",
+      "tier": "ai_processed",
+      "expected_size": [
+        384,
+        256
+      ],
+      "protected": true
+    },
+    "windbell_field_hilda": {
+      "path": "assets/sprites/windbell/field/hilda.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        384,
+        256
+      ],
+      "protected": true
+    },
+    "windbell_field_iris": {
+      "path": "assets/sprites/windbell/field/iris.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        64,
+        256
+      ]
+    },
+    "windbell_field_kasim": {
+      "path": "assets/sprites/windbell/field/kasim.png",
+      "category": "character",
+      "region": "white_sand",
+      "tier": "ai_processed",
+      "expected_size": [
+        384,
+        256
+      ],
+      "protected": true
+    },
+    "windbell_field_kip": {
+      "path": "assets/sprites/windbell/field/kip.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        64,
+        256
+      ]
+    },
+    "windbell_field_lew": {
+      "path": "assets/sprites/windbell/field/lew.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        64,
+        256
+      ]
+    },
+    "windbell_field_maud": {
+      "path": "assets/sprites/windbell/field/maud.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        64,
+        256
+      ]
+    },
+    "windbell_field_mayor_barton": {
+      "path": "assets/sprites/windbell/field/mayor_barton.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        64,
         256
       ],
       "protected": true
@@ -2718,6 +4402,149 @@
       ],
       "protected": true
     },
+    "windbell_field_nella": {
+      "path": "assets/sprites/windbell/field/nella.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        64,
+        256
+      ]
+    },
+    "windbell_field_noah": {
+      "path": "assets/sprites/windbell/field/noah.png",
+      "category": "character",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "expected_size": [
+        384,
+        256
+      ],
+      "protected": true
+    },
+    "windbell_field_orio": {
+      "path": "assets/sprites/windbell/field/orio.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        64,
+        256
+      ]
+    },
+    "windbell_field_piper": {
+      "path": "assets/sprites/windbell/field/piper.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        64,
+        256
+      ]
+    },
+    "windbell_field_postman_joe": {
+      "path": "assets/sprites/windbell/field/postman_joe.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        64,
+        256
+      ],
+      "protected": true
+    },
+    "windbell_field_raine": {
+      "path": "assets/sprites/windbell/field/raine.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        384,
+        256
+      ],
+      "protected": true
+    },
+    "windbell_field_roland": {
+      "path": "assets/sprites/windbell/field/roland.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        64,
+        256
+      ],
+      "protected": true
+    },
+    "windbell_field_rowan": {
+      "path": "assets/sprites/windbell/field/rowan.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        64,
+        256
+      ]
+    },
+    "windbell_field_soren": {
+      "path": "assets/sprites/windbell/field/soren.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        64,
+        256
+      ]
+    },
+    "windbell_field_tarek": {
+      "path": "assets/sprites/windbell/field/tarek.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        64,
+        256
+      ]
+    },
+    "windbell_field_uncle_ba": {
+      "path": "assets/sprites/windbell/field/uncle_ba.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        64,
+        256
+      ],
+      "protected": true
+    },
+    "windbell_field_violet": {
+      "path": "assets/sprites/windbell/field/violet.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        64,
+        256
+      ]
+    },
+    "windbell_field_wade": {
+      "path": "assets/sprites/windbell/field/wade.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        64,
+        256
+      ]
+    },
     "windbell_field_xiaobai": {
       "path": "assets/sprites/windbell/field/xiaobai.png",
       "category": "character",
@@ -2740,547 +4567,690 @@
       ],
       "protected": true
     },
-    "portrait_brann": {
-      "path": "assets/sprites/portraits/brann.png",
-      "category": "portrait",
+    "windbell_road_arch": {
+      "path": "assets/sprites/windbell/road/arch.png",
+      "category": "prop",
       "region": "greenfield",
       "tier": "ai_processed",
-      "protected": true,
       "expected_size": [
-        360,
-        360
+        106,
+        108
+      ],
+      "protected": true
+    },
+    "windbell_road_cart": {
+      "path": "assets/sprites/windbell/road/cart.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        82,
+        72
+      ],
+      "protected": true
+    },
+    "windbell_road_grain_0": {
+      "path": "assets/sprites/windbell/road/grain_0.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "final",
+      "expected_size": [
+        96,
+        64
+      ],
+      "protected": true
+    },
+    "windbell_road_grain_1": {
+      "path": "assets/sprites/windbell/road/grain_1.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "final",
+      "expected_size": [
+        96,
+        64
+      ],
+      "protected": true
+    },
+    "windbell_road_grain_2": {
+      "path": "assets/sprites/windbell/road/grain_2.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "final",
+      "expected_size": [
+        96,
+        64
+      ],
+      "protected": true
+    },
+    "windbell_road_sheaves": {
+      "path": "assets/sprites/windbell/road/sheaves.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        56,
+        52
+      ],
+      "protected": true
+    },
+    "windbell_road_wind_bells": {
+      "path": "assets/sprites/windbell/road/wind_bells.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        96,
+        88
+      ],
+      "protected": true
+    },
+    "landscape_wheat_town": {
+      "path": "assets/tilesets/wheat_town.png",
+      "category": "tileset",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        512,
+        288
       ]
     },
-    "windbell_field_brann": {
-      "path": "assets/sprites/windbell/field/brann.png",
-      "category": "character",
+    "landscape_amber": {
+      "path": "assets/sprites/market/landscape/amber.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
-        64,
-        256
+        144,
+        164
       ]
     },
-    "windbell_faces_brann_neutral": {
-      "path": "assets/sprites/windbell/faces/brann_neutral.png",
-      "category": "portrait",
+    "landscape_aster": {
+      "path": "assets/sprites/market/landscape/aster.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "windbell_faces_brann_happy": {
-      "path": "assets/sprites/windbell/faces/brann_happy.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "portrait_nella": {
-      "path": "assets/sprites/portraits/nella.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "windbell_field_nella": {
-      "path": "assets/sprites/windbell/field/nella.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        64,
-        256
-      ]
-    },
-    "windbell_faces_nella_neutral": {
-      "path": "assets/sprites/windbell/faces/nella_neutral.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "windbell_faces_nella_happy": {
-      "path": "assets/sprites/windbell/faces/nella_happy.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "portrait_orio": {
-      "path": "assets/sprites/portraits/orio.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "windbell_field_orio": {
-      "path": "assets/sprites/windbell/field/orio.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        64,
-        256
-      ]
-    },
-    "windbell_faces_orio_neutral": {
-      "path": "assets/sprites/windbell/faces/orio_neutral.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "windbell_faces_orio_happy": {
-      "path": "assets/sprites/windbell/faces/orio_happy.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "portrait_bess": {
-      "path": "assets/sprites/portraits/bess.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "windbell_field_bess": {
-      "path": "assets/sprites/windbell/field/bess.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
         64,
-        256
+        48
       ]
     },
-    "windbell_faces_bess_neutral": {
-      "path": "assets/sprites/windbell/faces/bess_neutral.png",
-      "category": "portrait",
+    "landscape_board": {
+      "path": "assets/sprites/market/landscape/board.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
-        360,
-        360
+        96,
+        86
       ]
     },
-    "windbell_faces_bess_happy": {
-      "path": "assets/sprites/windbell/faces/bess_happy.png",
-      "category": "portrait",
+    "landscape_east_sign": {
+      "path": "assets/sprites/market/landscape/east_sign.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "portrait_iris": {
-      "path": "assets/sprites/portraits/iris.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "windbell_field_iris": {
-      "path": "assets/sprites/windbell/field/iris.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
         64,
-        256
+        68
       ]
     },
-    "windbell_faces_iris_neutral": {
-      "path": "assets/sprites/windbell/faces/iris_neutral.png",
-      "category": "portrait",
+    "landscape_elm": {
+      "path": "assets/sprites/market/landscape/elm.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
-        360,
-        360
+        144,
+        164
       ]
     },
-    "windbell_faces_iris_happy": {
-      "path": "assets/sprites/windbell/faces/iris_happy.png",
-      "category": "portrait",
+    "landscape_finial": {
+      "path": "assets/sprites/market/landscape/finial.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
-        360,
-        360
+        44,
+        96
       ]
     },
-    "portrait_soren": {
-      "path": "assets/sprites/portraits/soren.png",
-      "category": "portrait",
+    "landscape_flags": {
+      "path": "assets/sprites/market/landscape/flags.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
-        360,
-        360
+        160,
+        40
       ]
     },
-    "windbell_field_soren": {
-      "path": "assets/sprites/windbell/field/soren.png",
-      "category": "character",
+    "landscape_footbridge": {
+      "path": "assets/sprites/market/landscape/footbridge.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
-        64,
-        256
+        112,
+        160
       ]
     },
-    "windbell_faces_soren_neutral": {
-      "path": "assets/sprites/windbell/faces/soren_neutral.png",
-      "category": "portrait",
+    "landscape_harvest": {
+      "path": "assets/sprites/market/landscape/harvest.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
-        360,
-        360
+        368,
+        192
       ]
     },
-    "windbell_faces_soren_happy": {
-      "path": "assets/sprites/windbell/faces/soren_happy.png",
-      "category": "portrait",
+    "landscape_hay": {
+      "path": "assets/sprites/market/landscape/hay.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
-        360,
-        360
+        88,
+        76
       ]
     },
-    "portrait_maud": {
-      "path": "assets/sprites/portraits/maud.png",
-      "category": "portrait",
+    "landscape_iris": {
+      "path": "assets/sprites/market/landscape/iris.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
-        360,
-        360
+        94,
+        56
       ]
     },
-    "windbell_field_maud": {
-      "path": "assets/sprites/windbell/field/maud.png",
-      "category": "character",
+    "landscape_jasmine": {
+      "path": "assets/sprites/market/landscape/jasmine.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        64,
-        256
-      ]
-    },
-    "windbell_faces_maud_neutral": {
-      "path": "assets/sprites/windbell/faces/maud_neutral.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "windbell_faces_maud_happy": {
-      "path": "assets/sprites/windbell/faces/maud_happy.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "portrait_wade": {
-      "path": "assets/sprites/portraits/wade.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "windbell_field_wade": {
-      "path": "assets/sprites/windbell/field/wade.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
         64,
-        256
+        48
       ]
     },
-    "windbell_faces_wade_neutral": {
-      "path": "assets/sprites/windbell/faces/wade_neutral.png",
-      "category": "portrait",
+    "landscape_lime": {
+      "path": "assets/sprites/market/landscape/lime.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
-        360,
-        360
+        144,
+        164
       ]
     },
-    "windbell_faces_wade_happy": {
-      "path": "assets/sprites/windbell/faces/wade_happy.png",
-      "category": "portrait",
+    "landscape_mailbox": {
+      "path": "assets/sprites/market/landscape/mailbox.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
-        360,
-        360
+        60,
+        70
       ]
     },
-    "portrait_piper": {
-      "path": "assets/sprites/portraits/piper.png",
-      "category": "portrait",
+    "landscape_pan_jar": {
+      "path": "assets/sprites/market/landscape/pan_jar.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "windbell_field_piper": {
-      "path": "assets/sprites/windbell/field/piper.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
         64,
-        256
+        68
       ]
     },
-    "windbell_faces_piper_neutral": {
-      "path": "assets/sprites/windbell/faces/piper_neutral.png",
-      "category": "portrait",
+    "landscape_patch": {
+      "path": "assets/sprites/market/landscape/patch.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
-        360,
-        360
+        112,
+        192
       ]
     },
-    "windbell_faces_piper_happy": {
-      "path": "assets/sprites/windbell/faces/piper_happy.png",
-      "category": "portrait",
+    "landscape_pear": {
+      "path": "assets/sprites/market/landscape/pear.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
-        360,
-        360
+        144,
+        164
       ]
     },
-    "portrait_bert": {
-      "path": "assets/sprites/portraits/bert.png",
-      "category": "portrait",
+    "landscape_plot": {
+      "path": "assets/sprites/market/landscape/plot.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
-        360,
-        360
+        240,
+        160
       ]
     },
-    "windbell_field_bert": {
-      "path": "assets/sprites/windbell/field/bert.png",
-      "category": "character",
+    "landscape_rose": {
+      "path": "assets/sprites/market/landscape/rose.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        64,
-        256
-      ]
-    },
-    "windbell_faces_bert_neutral": {
-      "path": "assets/sprites/windbell/faces/bert_neutral.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "windbell_faces_bert_happy": {
-      "path": "assets/sprites/windbell/faces/bert_happy.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "portrait_kip": {
-      "path": "assets/sprites/portraits/kip.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "windbell_field_kip": {
-      "path": "assets/sprites/windbell/field/kip.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
         64,
-        256
+        48
       ]
     },
-    "windbell_faces_kip_neutral": {
-      "path": "assets/sprites/windbell/faces/kip_neutral.png",
-      "category": "portrait",
+    "landscape_rushes": {
+      "path": "assets/sprites/market/landscape/rushes.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
-        360,
-        360
+        94,
+        56
       ]
     },
-    "windbell_faces_kip_happy": {
-      "path": "assets/sprites/windbell/faces/kip_happy.png",
-      "category": "portrait",
+    "landscape_sails": {
+      "path": "assets/sprites/market/landscape/sails.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
-        360,
-        360
+        180,
+        180
       ]
     },
-    "portrait_dolly": {
-      "path": "assets/sprites/portraits/dolly.png",
-      "category": "portrait",
+    "landscape_seal_jar": {
+      "path": "assets/sprites/market/landscape/seal_jar.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "windbell_field_dolly": {
-      "path": "assets/sprites/windbell/field/dolly.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
         64,
-        256
+        68
       ]
     },
-    "windbell_faces_dolly_neutral": {
-      "path": "assets/sprites/windbell/faces/dolly_neutral.png",
-      "category": "portrait",
+    "landscape_signpost": {
+      "path": "assets/sprites/market/landscape/signpost.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
-        360,
-        360
+        64,
+        68
       ]
     },
-    "windbell_faces_dolly_happy": {
-      "path": "assets/sprites/windbell/faces/dolly_happy.png",
-      "category": "portrait",
+    "landscape_south_walk": {
+      "path": "assets/sprites/market/landscape/south_walk.png",
+      "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
-        360,
-        360
+        352,
+        160
       ]
     },
-    "market_anvil": {
-      "path": "assets/sprites/market/anvil.png",
+    "landscape_stones": {
+      "path": "assets/sprites/market/landscape/stones.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        80,
+        64
+      ]
+    },
+    "landscape_wheat_edge": {
+      "path": "assets/sprites/market/landscape/wheat_edge.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        112,
+        64
+      ]
+    },
+    "landscape_windmill": {
+      "path": "assets/sprites/market/landscape/windmill.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        148,
+        208
+      ]
+    },
+    "house_attic_floor": {
+      "path": "assets/sprites/market/houses/attic_floor.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        448
+      ]
+    },
+    "house_bed_east": {
+      "path": "assets/sprites/market/houses/bed_east.png",
       "category": "prop",
       "region": "greenfield",
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        52,
+        62,
+        99
+      ]
+    },
+    "house_bed_raine": {
+      "path": "assets/sprites/market/houses/bed_raine.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        57,
+        96
+      ]
+    },
+    "house_bed_west": {
+      "path": "assets/sprites/market/houses/bed_west.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        62,
+        99
+      ]
+    },
+    "house_breakfast": {
+      "path": "assets/sprites/market/houses/breakfast.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        69,
+        67
+      ]
+    },
+    "house_chair": {
+      "path": "assets/sprites/market/houses/chair.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        60,
+        56
+      ]
+    },
+    "house_chime": {
+      "path": "assets/sprites/market/houses/chime.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        31,
+        55
+      ]
+    },
+    "house_compass": {
+      "path": "assets/sprites/market/houses/compass.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        40,
+        57
+      ]
+    },
+    "house_dormer": {
+      "path": "assets/sprites/market/houses/dormer.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        79,
+        61
+      ]
+    },
+    "house_downstairs": {
+      "path": "assets/sprites/market/houses/downstairs.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        96,
+        64
+      ]
+    },
+    "house_drafting": {
+      "path": "assets/sprites/market/houses/drafting.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        99,
+        77
+      ]
+    },
+    "house_drapes": {
+      "path": "assets/sprites/market/houses/drapes.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        76,
+        76
+      ]
+    },
+    "house_fern": {
+      "path": "assets/sprites/market/houses/fern.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        55,
+        56
+      ]
+    },
+    "house_globe": {
+      "path": "assets/sprites/market/houses/globe.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        51,
+        63
+      ]
+    },
+    "house_guestroom_floor": {
+      "path": "assets/sprites/market/houses/guestroom_floor.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "house_keg": {
+      "path": "assets/sprites/market/houses/keg.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        60,
+        61
+      ]
+    },
+    "house_keys": {
+      "path": "assets/sprites/market/houses/keys.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        54,
+        47
+      ]
+    },
+    "house_kitchen": {
+      "path": "assets/sprites/market/houses/kitchen.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        66,
+        48
+      ]
+    },
+    "house_ledger": {
+      "path": "assets/sprites/market/houses/ledger.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        73,
+        88
+      ]
+    },
+    "house_library": {
+      "path": "assets/sprites/market/houses/library.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        68,
+        78
+      ]
+    },
+    "house_living_floor": {
+      "path": "assets/sprites/market/houses/living_floor.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "house_lobby_floor": {
+      "path": "assets/sprites/market/houses/lobby_floor.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "house_luggage": {
+      "path": "assets/sprites/market/houses/luggage.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        55,
+        55
+      ]
+    },
+    "house_map": {
+      "path": "assets/sprites/market/houses/map.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        77,
+        53
+      ]
+    },
+    "house_oak_panel": {
+      "path": "assets/sprites/market/houses/oak_panel.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        32,
         52
       ]
     },
-    "market_bakery": {
-      "path": "assets/sprites/market/bakery.png",
+    "house_oak_post": {
+      "path": "assets/sprites/market/houses/oak_post.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        20,
+        56
+      ]
+    },
+    "house_oak_rail": {
+      "path": "assets/sprites/market/houses/oak_rail.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        16,
+        32
+      ]
+    },
+    "house_raine_home": {
+      "path": "assets/sprites/market/houses/raine_home.png",
       "category": "prop",
       "region": "greenfield",
       "tier": "ai_processed",
@@ -3290,30 +5260,151 @@
         240
       ]
     },
-    "market_bottles": {
-      "path": "assets/sprites/market/bottles.png",
+    "house_reading_light": {
+      "path": "assets/sprites/market/houses/reading_light.png",
       "category": "prop",
       "region": "greenfield",
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        90,
+        36,
+        59
+      ]
+    },
+    "house_reception": {
+      "path": "assets/sprites/market/houses/reception.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        130,
+        48
+      ]
+    },
+    "house_stair_sign": {
+      "path": "assets/sprites/market/houses/stair_sign.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        86,
+        24
+      ]
+    },
+    "house_stove": {
+      "path": "assets/sprites/market/houses/stove.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        87,
+        102
+      ]
+    },
+    "house_supper": {
+      "path": "assets/sprites/market/houses/supper.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        108,
+        82
+      ]
+    },
+    "house_tapestry": {
+      "path": "assets/sprites/market/houses/tapestry.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        43,
+        56
+      ]
+    },
+    "house_tea": {
+      "path": "assets/sprites/market/houses/tea.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        109,
+        80
+      ]
+    },
+    "house_upstairs": {
+      "path": "assets/sprites/market/houses/upstairs.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        84,
         90
       ]
     },
-    "market_bread": {
-      "path": "assets/sprites/market/bread.png",
+    "house_wardrobe": {
+      "path": "assets/sprites/market/houses/wardrobe.png",
       "category": "prop",
       "region": "greenfield",
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        50,
-        50
+        62,
+        81
       ]
     },
-    "market_chart": {
-      "path": "assets/sprites/market/chart.png",
+    "house_windbell_inn": {
+      "path": "assets/sprites/market/houses/windbell_inn.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
+    "guild_anvil": {
+      "path": "assets/sprites/market/guild/anvil.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        55,
+        51
+      ]
+    },
+    "guild_apothecary": {
+      "path": "assets/sprites/market/guild/apothecary.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        108,
+        103
+      ]
+    },
+    "guild_armor": {
+      "path": "assets/sprites/market/guild/armor.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        61,
+        105
+      ]
+    },
+    "guild_arms": {
+      "path": "assets/sprites/market/guild/arms.png",
       "category": "prop",
       "region": "greenfield",
       "tier": "ai_processed",
@@ -3323,140 +5414,19 @@
         96
       ]
     },
-    "market_charts": {
-      "path": "assets/sprites/market/charts.png",
+    "guild_atlas": {
+      "path": "assets/sprites/market/guild/atlas.png",
       "category": "prop",
       "region": "greenfield",
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        240,
-        240
-      ]
-    },
-    "market_counter": {
-      "path": "assets/sprites/market/counter.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "final",
-      "protected": true,
-      "expected_size": [
-        128,
-        32
-      ]
-    },
-    "market_dress": {
-      "path": "assets/sprites/market/dress.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        78,
-        78
-      ]
-    },
-    "market_forge": {
-      "path": "assets/sprites/market/forge.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        240,
-        240
-      ]
-    },
-    "market_forge_fire": {
-      "path": "assets/sprites/market/forge_fire.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        104,
-        104
-      ]
-    },
-    "market_globe": {
-      "path": "assets/sprites/market/globe.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        56,
-        56
-      ]
-    },
-    "market_goods": {
-      "path": "assets/sprites/market/goods.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        92,
-        92
-      ]
-    },
-    "market_herbs": {
-      "path": "assets/sprites/market/herbs.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        240,
-        240
-      ]
-    },
-    "market_oven": {
-      "path": "assets/sprites/market/oven.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        98,
+        100,
         98
       ]
     },
-    "market_plant": {
-      "path": "assets/sprites/market/plant.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        56,
-        56
-      ]
-    },
-    "market_rolls": {
-      "path": "assets/sprites/market/rolls.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        62,
-        62
-      ]
-    },
-    "market_sacks": {
-      "path": "assets/sprites/market/sacks.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        52,
-        52
-      ]
-    },
-    "market_supply": {
-      "path": "assets/sprites/market/supply.png",
+    "guild_bakery": {
+      "path": "assets/sprites/market/guild/bakery.png",
       "category": "prop",
       "region": "greenfield",
       "tier": "ai_processed",
@@ -3466,261 +5436,30 @@
         240
       ]
     },
-    "market_tailor": {
-      "path": "assets/sprites/market/tailor.png",
+    "guild_bakery_floor": {
+      "path": "assets/sprites/market/guild/bakery_floor.png",
       "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
-        240,
-        240
+        576,
+        480
       ]
     },
-    "market_cottage": {
-      "path": "assets/sprites/market/cottage.png",
+    "guild_bakery_step": {
+      "path": "assets/sprites/market/guild/bakery_step.png",
       "category": "prop",
       "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
-        240,
-        240
+        232,
+        58
       ]
     },
-    "market_inn": {
-      "path": "assets/sprites/market/inn.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        240,
-        240
-      ]
-    },
-    "market_pickle_shed": {
-      "path": "assets/sprites/market/pickle_shed.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        240,
-        240
-      ]
-    },
-    "market_dining": {
-      "path": "assets/sprites/market/dining.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "final",
-      "protected": true,
-      "expected_size": [
-        128,
-        74
-      ]
-    },
-    "market_steps": {
-      "path": "assets/sprites/market/steps.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "final",
-      "protected": true,
-      "expected_size": [
-        88,
-        88
-      ]
-    },
-    "portrait_rowan": {
-      "path": "assets/sprites/portraits/rowan.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "windbell_field_rowan": {
-      "path": "assets/sprites/windbell/field/rowan.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        64,
-        256
-      ]
-    },
-    "windbell_faces_rowan_neutral": {
-      "path": "assets/sprites/windbell/faces/rowan_neutral.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "windbell_faces_rowan_happy": {
-      "path": "assets/sprites/windbell/faces/rowan_happy.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "portrait_violet": {
-      "path": "assets/sprites/portraits/violet.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "windbell_field_violet": {
-      "path": "assets/sprites/windbell/field/violet.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        64,
-        256
-      ]
-    },
-    "windbell_faces_violet_neutral": {
-      "path": "assets/sprites/windbell/faces/violet_neutral.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "windbell_faces_violet_happy": {
-      "path": "assets/sprites/windbell/faces/violet_happy.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "portrait_tarek": {
-      "path": "assets/sprites/portraits/tarek.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "windbell_field_tarek": {
-      "path": "assets/sprites/windbell/field/tarek.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        64,
-        256
-      ]
-    },
-    "windbell_faces_tarek_neutral": {
-      "path": "assets/sprites/windbell/faces/tarek_neutral.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "windbell_faces_tarek_happy": {
-      "path": "assets/sprites/windbell/faces/tarek_happy.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "portrait_lew": {
-      "path": "assets/sprites/portraits/lew.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "windbell_field_lew": {
-      "path": "assets/sprites/windbell/field/lew.png",
-      "category": "character",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        64,
-        256
-      ]
-    },
-    "windbell_faces_lew_neutral": {
-      "path": "assets/sprites/windbell/faces/lew_neutral.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "windbell_faces_lew_happy": {
-      "path": "assets/sprites/windbell/faces/lew_happy.png",
-      "category": "portrait",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        360,
-        360
-      ]
-    },
-    "market_armor": {
-      "path": "assets/sprites/market/armor.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        82,
-        82
-      ]
-    },
-    "market_bellows": {
-      "path": "assets/sprites/market/bellows.png",
+    "guild_basket": {
+      "path": "assets/sprites/market/guild/basket.png",
       "category": "prop",
       "region": "greenfield",
       "tier": "ai_processed",
@@ -3730,74 +5469,1042 @@
         66
       ]
     },
-    "market_cauldron": {
-      "path": "assets/sprites/market/cauldron.png",
+    "guild_bellows": {
+      "path": "assets/sprites/market/guild/bellows.png",
       "category": "prop",
       "region": "greenfield",
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        83,
-        83
+        60,
+        49
       ]
     },
-    "market_dough": {
-      "path": "assets/sprites/market/dough.png",
+    "guild_bolts": {
+      "path": "assets/sprites/market/guild/bolts.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        78,
+        92
+      ]
+    },
+    "guild_bread": {
+      "path": "assets/sprites/market/guild/bread.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        88,
+        100
+      ]
+    },
+    "guild_cart": {
+      "path": "assets/sprites/market/guild/cart.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        99,
+        78
+      ]
+    },
+    "guild_cauldron": {
+      "path": "assets/sprites/market/guild/cauldron.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        66,
+        72
+      ]
+    },
+    "guild_charts": {
+      "path": "assets/sprites/market/guild/charts.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
+    "guild_charts_floor": {
+      "path": "assets/sprites/market/guild/charts_floor.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "guild_charts_step": {
+      "path": "assets/sprites/market/guild/charts_step.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        232,
+        58
+      ]
+    },
+    "guild_dough": {
+      "path": "assets/sprites/market/guild/dough.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        118,
+        53
+      ]
+    },
+    "guild_draft": {
+      "path": "assets/sprites/market/guild/draft.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        122,
+        54
+      ]
+    },
+    "guild_drying": {
+      "path": "assets/sprites/market/guild/drying.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        69,
+        56
+      ]
+    },
+    "guild_forge": {
+      "path": "assets/sprites/market/guild/forge.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
+    "guild_forge_floor": {
+      "path": "assets/sprites/market/guild/forge_floor.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "guild_forge_step": {
+      "path": "assets/sprites/market/guild/forge_step.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        232,
+        58
+      ]
+    },
+    "guild_freight": {
+      "path": "assets/sprites/market/guild/freight.png",
       "category": "prop",
       "region": "greenfield",
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
         83,
+        73
+      ]
+    },
+    "guild_fuel": {
+      "path": "assets/sprites/market/guild/fuel.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        75,
         51
       ]
     },
-    "market_draft": {
-      "path": "assets/sprites/market/draft.png",
+    "guild_furnace": {
+      "path": "assets/sprites/market/guild/furnace.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        112,
+        113
+      ]
+    },
+    "guild_gown": {
+      "path": "assets/sprites/market/guild/gown.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        62,
+        110
+      ]
+    },
+    "guild_grain": {
+      "path": "assets/sprites/market/guild/grain.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        78,
+        60
+      ]
+    },
+    "guild_herbs": {
+      "path": "assets/sprites/market/guild/herbs.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
+    "guild_herbs_floor": {
+      "path": "assets/sprites/market/guild/herbs_floor.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "guild_herbs_step": {
+      "path": "assets/sprites/market/guild/herbs_step.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        232,
+        58
+      ]
+    },
+    "guild_loom": {
+      "path": "assets/sprites/market/guild/loom.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        95,
+        99
+      ]
+    },
+    "guild_mirror": {
+      "path": "assets/sprites/market/guild/mirror.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        68,
+        96
+      ]
+    },
+    "guild_mortar": {
+      "path": "assets/sprites/market/guild/mortar.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        112,
+        52
+      ]
+    },
+    "guild_nursery": {
+      "path": "assets/sprites/market/guild/nursery.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        90,
+        94
+      ]
+    },
+    "guild_orrery": {
+      "path": "assets/sprites/market/guild/orrery.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        54,
+        84
+      ]
+    },
+    "guild_oven": {
+      "path": "assets/sprites/market/guild/oven.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        102,
+        112
+      ]
+    },
+    "guild_parcels": {
+      "path": "assets/sprites/market/guild/parcels.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        100,
+        96
+      ]
+    },
+    "guild_produce": {
+      "path": "assets/sprites/market/guild/produce.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        97,
+        92
+      ]
+    },
+    "guild_quench": {
+      "path": "assets/sprites/market/guild/quench.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        64,
+        49
+      ]
+    },
+    "guild_scales": {
+      "path": "assets/sprites/market/guild/scales.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        122,
+        54
+      ]
+    },
+    "guild_scope": {
+      "path": "assets/sprites/market/guild/scope.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        72,
+        94
+      ]
+    },
+    "guild_scrolls": {
+      "path": "assets/sprites/market/guild/scrolls.png",
       "category": "prop",
       "region": "greenfield",
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
         86,
+        96
+      ]
+    },
+    "guild_shears": {
+      "path": "assets/sprites/market/guild/shears.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        117,
+        53
+      ]
+    },
+    "guild_silks": {
+      "path": "assets/sprites/market/guild/silks.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        57,
+        63
+      ]
+    },
+    "guild_supply": {
+      "path": "assets/sprites/market/guild/supply.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
+    "guild_supply_floor": {
+      "path": "assets/sprites/market/guild/supply_floor.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "guild_supply_step": {
+      "path": "assets/sprites/market/guild/supply_step.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        232,
+        58
+      ]
+    },
+    "guild_tailor": {
+      "path": "assets/sprites/market/guild/tailor.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
+    "guild_tailor_floor": {
+      "path": "assets/sprites/market/guild/tailor_floor.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "guild_tailor_step": {
+      "path": "assets/sprites/market/guild/tailor_step.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        232,
+        58
+      ]
+    },
+    "guild_tarts": {
+      "path": "assets/sprites/market/guild/tarts.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        89,
+        67
+      ]
+    },
+    "guild_tonics": {
+      "path": "assets/sprites/market/guild/tonics.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        67,
+        80
+      ]
+    },
+    "guild_tools": {
+      "path": "assets/sprites/market/guild/tools.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        101,
+        65
+      ]
+    },
+    "commons_bath": {
+      "path": "assets/sprites/market/commons/bath.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        46,
+        63
+      ]
+    },
+    "commons_bell": {
+      "path": "assets/sprites/market/commons/bell.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        156,
+        148
+      ]
+    },
+    "commons_bird": {
+      "path": "assets/sprites/market/commons/bird.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        168,
+        166
+      ]
+    },
+    "commons_cart": {
+      "path": "assets/sprites/market/commons/cart.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        82,
+        68
+      ]
+    },
+    "commons_dairy": {
+      "path": "assets/sprites/market/commons/dairy.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        164,
+        165
+      ]
+    },
+    "commons_farm": {
+      "path": "assets/sprites/market/commons/farm.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        174,
+        166
+      ]
+    },
+    "commons_fisher": {
+      "path": "assets/sprites/market/commons/fisher.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        172,
+        168
+      ]
+    },
+    "commons_garden": {
+      "path": "assets/sprites/market/commons/garden.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        171,
+        171
+      ]
+    },
+    "commons_glass": {
+      "path": "assets/sprites/market/commons/glass.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        131,
+        129
+      ]
+    },
+    "commons_greens": {
+      "path": "assets/sprites/market/commons/greens.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        78,
+        49
+      ]
+    },
+    "commons_hearth": {
+      "path": "assets/sprites/market/commons/hearth.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        164,
+        168
+      ]
+    },
+    "commons_hydrangea": {
+      "path": "assets/sprites/market/commons/hydrangea.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        45,
+        44
+      ]
+    },
+    "commons_lace": {
+      "path": "assets/sprites/market/commons/lace.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        169,
+        166
+      ]
+    },
+    "commons_letters": {
+      "path": "assets/sprites/market/commons/letters.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        72,
+        68
+      ]
+    },
+    "commons_logpile": {
+      "path": "assets/sprites/market/commons/logpile.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        69,
+        53
+      ]
+    },
+    "commons_maps": {
+      "path": "assets/sprites/market/commons/maps.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        58,
+        52
+      ]
+    },
+    "commons_mint": {
+      "path": "assets/sprites/market/commons/mint.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        160,
+        158
+      ]
+    },
+    "commons_nets": {
+      "path": "assets/sprites/market/commons/nets.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        71,
+        57
+      ]
+    },
+    "commons_pavilion": {
+      "path": "assets/sprites/market/commons/pavilion.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        146,
+        141
+      ]
+    },
+    "commons_post": {
+      "path": "assets/sprites/market/commons/post.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        154,
+        152
+      ]
+    },
+    "commons_radish": {
+      "path": "assets/sprites/market/commons/radish.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        73,
+        55
+      ]
+    },
+    "commons_shawls": {
+      "path": "assets/sprites/market/commons/shawls.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        68,
         51
       ]
     },
-    "market_flower_stall": {
-      "path": "assets/sprites/market/flower_stall.png",
+    "commons_stoop": {
+      "path": "assets/sprites/market/commons/stoop.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        150,
+        48
+      ]
+    },
+    "commons_tea": {
+      "path": "assets/sprites/market/commons/tea.png",
       "category": "prop",
       "region": "greenfield",
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        142,
-        142
+        86,
+        63
       ]
     },
-    "market_fruit_stall": {
-      "path": "assets/sprites/market/fruit_stall.png",
+    "commons_washing": {
+      "path": "assets/sprites/market/commons/washing.png",
       "category": "prop",
       "region": "greenfield",
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        142,
-        142
+        99,
+        74
       ]
     },
-    "market_grill_stall": {
-      "path": "assets/sprites/market/grill_stall.png",
+    "family_apples": {
+      "path": "assets/sprites/market/family/apples.png",
       "category": "prop",
       "region": "greenfield",
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        142,
-        142
+        98,
+        95
       ]
     },
-    "market_herb_line": {
-      "path": "assets/sprites/market/herb_line.png",
+    "family_bird_floor": {
+      "path": "assets/sprites/market/family/bird_floor.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "family_boots": {
+      "path": "assets/sprites/market/family/boots.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        81,
+        70
+      ]
+    },
+    "family_farm_floor": {
+      "path": "assets/sprites/market/family/farm_floor.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "family_field": {
+      "path": "assets/sprites/market/family/field.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        68,
+        65
+      ]
+    },
+    "family_fisher_floor": {
+      "path": "assets/sprites/market/family/fisher_floor.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "family_lemon": {
+      "path": "assets/sprites/market/family/lemon.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        54,
+        65
+      ]
+    },
+    "family_mail": {
+      "path": "assets/sprites/market/family/mail.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        77,
+        93
+      ]
+    },
+    "family_oar": {
+      "path": "assets/sprites/market/family/oar.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        67,
+        93
+      ]
+    },
+    "family_post_floor": {
+      "path": "assets/sprites/market/family/post_floor.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "family_range": {
+      "path": "assets/sprites/market/family/range.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        78,
+        85
+      ]
+    },
+    "family_river": {
+      "path": "assets/sprites/market/family/river.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        68,
+        65
+      ]
+    },
+    "family_stitch": {
+      "path": "assets/sprites/market/family/stitch.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        95,
+        94
+      ]
+    },
+    "family_tackle": {
+      "path": "assets/sprites/market/family/tackle.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        95,
+        94
+      ]
+    },
+    "family_toys": {
+      "path": "assets/sprites/market/family/toys.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        73,
+        79
+      ]
+    },
+    "family_writing": {
+      "path": "assets/sprites/market/family/writing.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        96,
+        95
+      ]
+    },
+    "ridge_arch": {
+      "path": "assets/sprites/market/ridge/arch.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        140,
+        141
+      ]
+    },
+    "ridge_bluff": {
+      "path": "assets/sprites/market/ridge/bluff.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        94,
+        89
+      ]
+    },
+    "ridge_bridge": {
+      "path": "assets/sprites/market/ridge/bridge.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        144,
+        112
+      ]
+    },
+    "ridge_broken": {
+      "path": "assets/sprites/market/ridge/broken.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        41,
+        65
+      ]
+    },
+    "ridge_cart": {
+      "path": "assets/sprites/market/ridge/cart.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        81,
+        68
+      ]
+    },
+    "ridge_cog": {
+      "path": "assets/sprites/market/ridge/cog.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        68,
+        47
+      ]
+    },
+    "ridge_court": {
+      "path": "assets/sprites/market/ridge/court.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        832,
+        704
+      ]
+    },
+    "ridge_crate": {
+      "path": "assets/sprites/market/ridge/crate.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        54,
+        41
+      ]
+    },
+    "ridge_dial": {
+      "path": "assets/sprites/market/ridge/dial.png",
       "category": "prop",
       "region": "greenfield",
       "tier": "ai_processed",
@@ -3807,114 +6514,202 @@
         80
       ]
     },
-    "market_loom": {
-      "path": "assets/sprites/market/loom.png",
+    "ridge_fire": {
+      "path": "assets/sprites/market/ridge/fire.png",
       "category": "prop",
       "region": "greenfield",
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        96,
-        96
+        40,
+        50
       ]
     },
-    "market_quench": {
-      "path": "assets/sprites/market/quench.png",
+    "ridge_flag": {
+      "path": "assets/sprites/market/ridge/flag.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        64,
+        77
+      ]
+    },
+    "ridge_flowers": {
+      "path": "assets/sprites/market/ridge/flowers.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        56,
+        46
+      ]
+    },
+    "ridge_hawk": {
+      "path": "assets/sprites/market/ridge/hawk.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        54,
+        83
+      ]
+    },
+    "ridge_hay": {
+      "path": "assets/sprites/market/ridge/hay.png",
       "category": "prop",
       "region": "greenfield",
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
         62,
-        62
+        50
       ]
     },
-    "market_rack": {
-      "path": "assets/sprites/market/rack.png",
+    "ridge_lamp": {
+      "path": "assets/sprites/market/ridge/lamp.png",
       "category": "prop",
       "region": "greenfield",
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        82,
-        82
-      ]
-    },
-    "market_scale": {
-      "path": "assets/sprites/market/scale.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        74,
-        51
-      ]
-    },
-    "market_scope": {
-      "path": "assets/sprites/market/scope.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        91,
-        91
-      ]
-    },
-    "market_sea_stall": {
-      "path": "assets/sprites/market/sea_stall.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        142,
-        142
-      ]
-    },
-    "market_sewing": {
-      "path": "assets/sprites/market/sewing.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "ai_processed",
-      "protected": true,
-      "expected_size": [
-        84,
-        51
-      ]
-    },
-    "market_oak_panel": {
-      "path": "assets/sprites/market/oak_panel.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "final",
-      "protected": true,
-      "expected_size": [
-        32,
-        52
-      ]
-    },
-    "market_oak_post": {
-      "path": "assets/sprites/market/oak_post.png",
-      "category": "prop",
-      "region": "greenfield",
-      "tier": "final",
-      "protected": true,
-      "expected_size": [
-        20,
+        36,
         56
       ]
     },
-    "market_oak_rail": {
-      "path": "assets/sprites/market/oak_rail.png",
+    "ridge_mill": {
+      "path": "assets/sprites/market/ridge/mill.png",
       "category": "prop",
       "region": "greenfield",
-      "tier": "final",
+      "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        16,
-        32
+        147,
+        200
+      ]
+    },
+    "ridge_pillar": {
+      "path": "assets/sprites/market/ridge/pillar.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        46,
+        110
+      ]
+    },
+    "ridge_plume": {
+      "path": "assets/sprites/market/ridge/plume.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        54,
+        48
+      ]
+    },
+    "ridge_rail": {
+      "path": "assets/sprites/market/ridge/rail.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        99,
+        64
+      ]
+    },
+    "ridge_reeds": {
+      "path": "assets/sprites/market/ridge/reeds.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        53,
+        47
+      ]
+    },
+    "ridge_rubble": {
+      "path": "assets/sprites/market/ridge/rubble.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        93,
+        64
+      ]
+    },
+    "ridge_sails": {
+      "path": "assets/sprites/market/ridge/sails.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        186,
+        186
+      ]
+    },
+    "ridge_stele": {
+      "path": "assets/sprites/market/ridge/stele.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        62,
+        76
+      ]
+    },
+    "ridge_stone": {
+      "path": "assets/sprites/market/ridge/stone.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        54,
+        43
+      ]
+    },
+    "ridge_stump": {
+      "path": "assets/sprites/market/ridge/stump.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        65,
+        57
+      ]
+    },
+    "ridge_wall": {
+      "path": "assets/sprites/market/ridge/wall.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        97,
+        80
+      ]
+    },
+    "ridge_wreck": {
+      "path": "assets/sprites/market/ridge/wreck.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        75,
+        64
       ]
     }
   }

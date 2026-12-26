@@ -7,7 +7,10 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "清晨阳光透过像素格窗洒在满地地图卷轴上，桌上父亲留下的旧罗盘指针正在疯狂打转。"
+          "sfx": "wind_dial",
+          "sfx_at": "嗒嗒",
+          "sfx_db": -10,
+          "text": "晨光爬过满地的地图。父亲留下的旧罗盘在桌上嗒嗒直响，指针转个不停。"
         },
         {
           "speaker": "莱恩",
@@ -19,13 +22,16 @@
           "speaker": "老巴叔",
           "portrait": "uncle_ba",
           "mood": "surprise",
-          "text": "（楼下传来震天敲门声）莱恩小子！快带希尔达下来！天上掉下来一块会发光的蓝石头，把我家柴房顶砸了个窟窿！"
+          "sfx": "impact",
+          "sfx_at": "敲门声",
+          "sfx_db": -5,
+          "text": "（楼下传来震天敲门声）莱恩小子！快带希尔达下来！昨晚天上掉下来一块会发光的蓝石头，把我家柴房顶砸了个窟窿！"
         },
         {
           "speaker": "提示",
           "portrait": "narrator",
           "mood": "happy",
-          "text": "WASD/方向键移动，Z/Enter 调查物件（多段吐槽），Tab/C 发动专属地图指令【勘察/请客】，B 打开风物书架与图鉴，H 观看营火小剧场！"
+          "text": "方向键或 WASD 移动，按住 Shift 切换走跑。沿南侧楼梯下楼。"
         }
       ],
       "actions": [
@@ -43,13 +49,13 @@
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "happy",
-          "text": "哇，麦穗镇的晨风真是舒服！快看东北角老巴叔的院子，那口腌菜缸上是不是有什么东西在发光？"
+          "text": "小哥，快看东北角老巴叔的院子！那口腌菜缸上是不是有什么东西在发光？"
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "sweat",
-          "text": "而且广场南边草垛旁边还站着一位浑身草屑的金发骑士……走，咱们挨个去调查和发动【勘察】【请客】看看！"
+          "text": "还有东门那个人形草坑……先去看缸。按 M 看图，老巴叔家在二号。"
         }
       ],
       "actions": [
@@ -67,7 +73,7 @@
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "neutral",
-          "text": "等等，老巴叔院里那口腌菜缸还在发光呢！先去东北边看看，万一萝卜熟了呢？"
+          "text": "等等，老巴叔院里那口腌菜缸还在发光呢！先到镇子东北角，靠近缸按 Z 调查一下，万一萝卜熟了呢？"
         }
       ],
       "actions": []
@@ -108,14 +114,14 @@
         ],
         "props": [
           {
-            "sprite_path": "res://assets/sprites/windbell/road/cart.png",
+            "sprite_path": "res://assets/sprites/market/ridge/cart.png",
             "pos": [
               540,
               253
             ]
           },
           {
-            "sprite_path": "res://assets/sprites/windbell/road/cart.png",
+            "sprite_path": "res://assets/sprites/market/ridge/cart.png",
             "pos": [
               608,
               273
@@ -225,14 +231,14 @@
         ],
         "props": [
           {
-            "sprite_path": "res://assets/sprites/windbell/road/cart.png",
+            "sprite_path": "res://assets/sprites/market/ridge/cart.png",
             "pos": [
               540,
               253
             ]
           },
           {
-            "sprite_path": "res://assets/sprites/windbell/road/cart.png",
+            "sprite_path": "res://assets/sprites/market/ridge/cart.png",
             "pos": [
               608,
               273
@@ -260,40 +266,36 @@
           }
         },
         {
-          "speaker": "旁白",
-          "portrait": "narrator",
-          "mood": "neutral",
-          "text": "傀儡跪下来，护着一块「行人先过」的铜牌。希尔达给旧铜轴滴了两滴油。"
-        },
-        {
-          "speaker": "莱恩",
-          "portrait": "raine",
-          "mood": "surprise",
-          "text": "怪了，连我爹这张图上的桥也在上游。他画这段路，才过了十年。"
-        },
-        {
           "speaker": "罗兰",
           "portrait": "roland",
           "mood": "neutral",
-          "text": "今年春汛冲断的。我们搬了桥，刻了新路牌，倒忘了知会这位老先生。"
-        },
-        {
-          "speaker": "希尔达",
-          "portrait": "hilda",
-          "mood": "happy",
-          "text": "我在红烟堡也干过这事。厨房搬了三天，还有人端着空碗去敲仓库。"
+          "text": "今年春汛冲断了桥。我们把桥搬到下游，忘了告诉这位老先生。",
+          "condition": {
+            "flag": "flag_roland_headed_to_ruin"
+          }
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "neutral",
-          "text": "新桥画在这儿，再添两道坡。老伙计，你看看，这趟能走通吗？"
+          "text": "爹的图上还是旧桥。看看两岸的车辙，哪儿能接上？",
+          "bridge_survey": {
+            "title": "旧风车岭 · 补绘新桥",
+            "hint": "往下游看，风车旁的两道车辙正好隔河相对。",
+            "start": 0,
+            "answer": 2,
+            "sites": [
+              {"label": "旧桥墩", "x": 164, "north": 90, "south": 188, "note": "这条虚线是爹画的。春汛冲走了桥，往下游找找。"},
+              {"label": "芦苇滩", "x": 448, "north": 154, "south": 259, "note": "芦苇滩只有一片沙，岸上没车辙。再往下游看看。"},
+              {"label": "风车湾", "x": 732, "north": 91, "south": 193, "note": "两岸车辙接上了。新桥落墨，旧线还留在图上。"}
+            ]
+          }
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "铜指尖顺着湿墨慢慢划到下游。它朝新桥让开半步，举起了那块小牌。"
+          "text": "铜指尖沿着湿墨划到下游。傀儡让开半步，举起「行人先过」的铜牌。"
         },
         {
           "speaker": "莱恩",
@@ -309,7 +311,7 @@
           "speaker": "罗兰",
           "portrait": "roland",
           "mood": "happy",
-          "text": "制图师，收下这副护目镜吧。镜片上那两圈面粉，擦一擦照样看得清！"
+          "text": "制图师，护目镜送你！上头那两圈面粉，吹吹就好。"
         }
       ],
       "actions": []
@@ -358,14 +360,14 @@
         ],
         "props": [
           {
-            "sprite_path": "res://assets/sprites/windbell/road/cart.png",
+            "sprite_path": "res://assets/sprites/market/ridge/cart.png",
             "pos": [
               540,
               253
             ]
           },
           {
-            "sprite_path": "res://assets/sprites/windbell/road/cart.png",
+            "sprite_path": "res://assets/sprites/market/ridge/cart.png",
             "pos": [
               608,
               273
@@ -378,61 +380,32 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "老巴叔搭着回程车赶到，怀里抱着圆盘和一封赤铜急件。缸盖上已经换了旧平底锅。"
-        },
-        {
-          "speaker": "老巴叔",
-          "portrait": "uncle_ba",
-          "mood": "happy",
-          "text": "莱恩小子，你那只罗盘在找它吧？这一路颠得我连筐带人都朝西北偏！"
-        },
-        {
-          "speaker": "罗兰",
-          "portrait": "roland",
-          "mood": "neutral",
-          "text": "青风之印，骑士团本该接管。可我刚看过本团的巡防图，桥也画错了。"
+          "text": "老巴叔搭着回程车赶来，怀里抱着圆盘和一封赤铜急件。"
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "happy",
-          "text": "老巴叔，借我带它走一趟吧。我给您打张借据，十二斤半，分量没记错吧？"
+          "text": "老巴叔，借我带青风之印走一趟吧！借据上写十二斤半，对吧？"
         },
         {
           "speaker": "老巴叔",
           "portrait": "uncle_ba",
           "mood": "happy",
-          "text": "借据写在你那张图背面。回来时替我看看，西北边哪条路能让萝卜少磕两个角。"
+          "text": "就写在图背面！缸有锅压着了。回来替我挑条路，叫萝卜少磕两个角。"
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "圆盘贴近旧罗盘，一道青光越过新画的河湾，停在西北一团被油渍洇开的红墨上。"
+          "sfx": "seal_resonance",
+          "text": "圆盘贴近旧罗盘，一道青光沿着新画的河湾，直指西北的红烟堡。"
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "serious",
-          "text": "红烟堡。驿站急件上说，矿井换班的钟响了两遍，人却没上来。"
-        },
-        {
-          "speaker": "莱恩",
-          "portrait": "raine",
-          "mood": "neutral",
-          "text": "那咱们赶第一班车。矿井那一页我还空着，得找个熟人带路。"
-        },
-        {
-          "speaker": "希尔达",
-          "portrait": "hilda",
-          "mood": "serious",
-          "text": "带路行。到了井口，先陪我数数挂着的饭盒。少一个都得下去找。"
-        },
-        {
-          "speaker": "旁白",
-          "portrait": "narrator",
-          "mood": "neutral",
-          "text": "老巴叔在借据末尾按了个油指印。罗兰展开巡防图，郑重地向莱恩借了一支笔。"
+          "text": "急件上说，矿井响了两遍换班钟，人还没上来。走，跟我去井口数饭盒。少一个都得下去找。"
         }
       ],
       "actions": [
@@ -450,10 +423,6 @@
           "type": "add_item",
           "id": "cartographer_goggles",
           "qty": 1
-        },
-        {
-          "type": "toast",
-          "text": "青风之印与护目镜已收入行囊。返回驿道，沿北侧石阶前往西境关口。"
         }
       ]
     },
@@ -567,6 +536,9 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
+          "sfx": "seal_resonance",
+          "sfx_at": "轻轻一响",
+          "sfx_db": -9,
           "text": "莱恩在旧线旁补上年份，合起地图。青风之印贴着罗盘轻轻一响，指针转向西北。远处，红烟堡的烟囱冒出第一缕白烟。"
         },
         {

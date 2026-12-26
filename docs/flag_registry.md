@@ -25,7 +25,7 @@
 | Flag 名称 | 分类 | 写入点（Writer） | 读取点（Reader） | 业务含义 |
 | :--- | :---: | :--- | :--- | :--- |
 | `flag_prologue_wakeup_done` | `main_gate` | `dialogues.json::dlg_prologue_wakeup` | `scripts/main.gd::_play_intro_if_needed` | 序章阁楼苏醒开场演出已播放（防切回小屋重复播放） |
-| `flag_wheat_town_intro_done` | `main_gate` | `dialogues.json::dlg_wheat_town_intro` | `scripts/main.gd::_on_room_loaded` | 首次踏入麦穗镇广场引导对话已播放 |
+| `flag_wheat_town_intro_done` | `main_gate` | `dialogues.json::dlg_wheat_town_intro` | `scripts/main.gd::_resume_room_story` | 首次踏入麦穗镇广场引导对话已播放 |
 | `flag_seen_pickle_seal` | `main_gate` | `interactables.json::pickle_jar_01` (default[0]) | `rooms.json::portal_to_windbell_road` 的 `requires_flag` | 普通调查已看到圆盘，仅放行东口，尚未获得青风之印 |
 | `flag_talked_uncle_ba` | `world_state` | `interactables.json::npc_uncle_ba` (分支 0/1) | `dlg_road_guard` 替换罗兰战前台词 | 已任选一个话题，不要求听完两项 |
 | `flag_meadow_flock` | `world_state` | `meadow_flock` 胜利结算 | `WorldMap` 与 `npc_lina` | 牧场明雷与对应回访 |
@@ -40,24 +40,24 @@
 | `flag_meadow_low` | `side_quest` | `npc_tov` 结尾选择 | `npc_tov` | 系在扶手 |
 | `flag_road_slimes_defeated` | `world_state` | `windbell_slimes` 胜利结算 | `WorldMap` 明雷生成、`GameState.begin_battle` | 风铃驿道教学战已通关，撤退不写入 |
 | `flag_boss_windmill_defeated` | `main_gate` | `windmill_guardian` 胜利结算 | `WorldMap` 明雷生成、`GameState.begin_battle` | 防止重复挑战和领奖，胜利后可恢复交印演出 |
-| `flag_prologue_seal_obtained` | `main_gate` | `dlg_borrow_seal` 结束，同次获得制图师护目镜 | `pickle_jar_01` 换平底锅态、解锁「青风之印」共鸣槽、西境关口放行 | 正式获得「青风之印」 |
-| `flag_roland_headed_to_ruin` | `main_gate` | `dlg_road_guard` 结束 | 重试战斗、镇上罗兰位置 | 防重复播放，已胜利旧档不要求补写此前置 |
-| `flag_ruin_wind_puzzle_solved` | `world_state` | `room_old_windmill_ruin` 风车风道双转盘机关 | `room_old_windmill_ruin` 吊桥通行 & 战败后保持开启 | 遗迹风力石桥已降下（战败不重置） |
-| `flag_prologue_completed` | `main_gate` | `room_west_border_gate` 送别启程演出 | 关口里程碑、送别防重播与自动保存 | 序章完结，启程前往赤铜峡谷 |
+| `flag_prologue_seal_obtained` | `main_gate` | `dlg_borrow_seal` 结束，同次获得制图师护目镜 | `pickle_jar_01` 换平底锅态、获得可装备的青风之印、西境关口放行、计入交印经验并开放研习 | 正式获得「青风之印」 |
+| `flag_roland_headed_to_ruin` | `main_gate` | `dlg_road_guard` 结束 | 重试战斗、镇上罗兰位置、战后首句分支 | 防重复播放，已胜利旧档不要求补写此前置 |
+| `flag_ruin_wind_puzzle_solved` | `world_state` | `room_old_windmill_ruin` 风车风道双转盘机关 | `room_old_windmill_ruin` 石桥通行、守卫准入与战败后保持开启 | 遗迹风力石桥已降下（战败不重置） |
+| `flag_prologue_completed` | `main_gate` | `room_west_border_gate` 送别启程演出 | 关口里程碑、送别防重播、全员技艺点 +1 与自动保存 | 序章完结，启程前往赤铜峡谷 |
 | `flag_ruin_hay_cleared` | `world_state` | 左风盘向东 | `ruin_badge_chest` 外观及可用性 | 干草吹散后不再遮住铜扣箱 |
+| `flag_ruin_dividers_found` | `side_quest` | `ruin_survey_plate` 双线交点选对菱形钉 | 石板外观与回访 | 鹰嘴分规只发一次，独立于风盘、草堆与放桥 |
 | `flag_ruin_badge_taken` | `side_quest` | 铜扣箱发放旧风车铜徽 | 铜扣箱回访 | 仅发放一次 |
 | `flag_found_bed_coins` | `telemetry` | `interactables.json::raine_bed` (default[1]) | 统计 / 未来成就 | 已在莱恩床缝里找到私房铜币 `+25 G` |
 | `flag_compass_inspected` | `world_state` | `interactables.json::raine_compass` (勘察) | `dlg_redraw_bridge` 追加星纹联想 | 已用【勘察】发现父亲罗盘背面星纹『六风归位，星镜自明』 |
 | `flag_traded_wind_pickle` | `telemetry` | `interactables.json::pickle_jar_01` (请客) | 统计 / 美食志 | 已用赤铜烤肉串向老巴叔换取清风酸萝卜干 |
-| `flag_fed_cat_dough` | `telemetry` | `interactables.json::cat_dough` (请客) | *[M4 接入]* 老镇长提及“面团今天心情很好”彩蛋 | 已投喂橘猫“面团”烤小鱼并获赠旧铜币 |
-| `flag_joe_letter_01_started` | `side_quest` | `interactables.json::npc_postman_joe` (default[0]) | `interactables.json::npc_mayor_barton` 交信分支 | 接取老邮差乔第 1 封信（《防呆指南》书迷来信） |
-| `flag_joe_letter_01_done` | `side_quest` | `interactables.json::npc_mayor_barton` (交信分支) | `npc_postman_joe` & `npc_mayor_barton` 后续对话防重复发奖 | 完成书迷来信（+35 G、暴躁稻草人见闻），M4 只补旧账回忆 |
+| `flag_fed_cat_dough` | `world_state` | `interactables.json::cat_dough` (请客) | `cat_dough` 投喂后不再提示请客 | 已投喂橘猫“面团”烤小鱼并获赠旧铜币 |
+| `flag_joe_letter_01_started` | `side_quest` | `interactables.json::npc_postman_joe` (default[0]) | `npc_mayor_barton` 交信分支、`town_mailbox` 茶杯印 | 接取老邮差乔第 1 封信（《防呆指南》书迷来信） |
+| `flag_joe_letter_01_done` | `side_quest` | `interactables.json::npc_mayor_barton` (交信分支) | `npc_postman_joe`、`npc_mayor_barton` 后续对话及 `inn_display` 夹页、全员技艺点 +1 | 完成书迷来信（+35 G、暴躁稻草人见闻），回看账簿不再发奖 |
+| `flag_returned_roland_kerchief` | `side_quest` | `npc_roland` 归还选项结尾的 `handover` | 罗兰回访及交付去重 | 交印后归还金线手帕，获得两串赤铜烤肉与 40 G |
 
-### 2.2 M4 规划新增开关（[分场稿](regions/00_greenfield_story.md)）
+### 2.2 M4 支线记录
 
-| Flag 名称 | 分类 | 规划写入点 | 规划读取点 | 业务含义 |
-| :--- | :---: | :--- | :--- | :--- |
-| `flag_returned_roland_kerchief` | `side_quest` | M4 在广场交还 `roland_kerchief` 给罗兰 | 罗兰后续羞恼台词刷新 | 已归还白风骑士丝绸手帕 |
+手帕在 `town_haystack` 第二次普通调查时获得，是否持有查背包。修灶回忆可重复查看，沿用 `inn_stove_01` 调查次数，不另设开关。
 
 ---
 
@@ -78,6 +78,8 @@
 
 ### 3.1 跨章判断
 
+本节的入队开关仅指六人主线。可选伙伴的招募、技艺点和个人事件仍在[伙伴提案](party_combat.md)阶段。不可用 NPC 已出场、已有图集或支线已完成来推断入队。
+
 - 前一章的完结记录放行下一章。第五章出航前检查六印及全员到齐。星岛换图只改变印的保管位置，保留各章已获印记录与共鸣。
 - `flag_compass_recalibrated` 开启六域尾声，山坡收到当年新信后写 `flag_game_cleared`。外海新信不使用第七个支线编号。
 - `flag_joe_all_letters_done` 在六个投递完成标记全部为真且尚未发奖时写入，和「苍环罗盘」一起结算。最后交的可以是任意一封，通关后仍能补齐。
@@ -85,5 +87,5 @@
 ## 四、静态校验器（`tools/validate_project.py`）的 M3.4 接入规则
 
 1. 统计写入来源，包括数据动作 `set_flag`、编队的 `clear_flag` 胜利结算与脚本写入。统计读取来源，包括 `condition.flag`、传送门 `requires_flag`、明雷生成、战斗准入、脚本调用与常量引用。
-2. 已接入游戏的开关必须登记，任何读取都须有可达的写入端。`main_gate` 要求双向闭环。仅写入的统计与待扩展世界状态保留用途说明。规划表中的预留名不视为已实装。
+2. 已接入游戏的开关必须登记，静态检查核对是否有写入来源，不能据此推断玩家一定走得到。互斥分支、班次、重复交付和读档恢复由流程测试验证。`main_gate` 要求双向闭环。仅写入的统计与待扩展世界状态保留用途说明。规划表中的预留名不视为已实装。
 3. 命名遵循 `^flag_[a-z0-9_]+$`。用集成测试覆盖跳过可选对白、战败重试、清除傀儡后读旧档、交印后重入，防止重复发奖和卡关。信件系统落地后再覆盖乱序补交。

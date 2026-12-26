@@ -1,0 +1,291 @@
+class_name BattleInk
+extends Node2D
+
+const LIGHT: Texture2D = preload("res://assets/sprites/effects/light_radial_soft.png")
+const GOLD: Color = Color("ffd45b")
+const CORE: Color = Color("fffada")
+const BRASS: Color = Color("9d4017")
+
+var rush_from: Vector2 = Vector2.ZERO
+var _source: Vector2
+var _point: Vector2
+var _hit: Dictionary
+var _weapon: String
+var _boost: int
+var _guard: bool
+var _index: int
+var _at: float
+var _age: float
+var _color: Color
+var _wind: bool
+var _element: String
+var _flight: float
+
+
+func prepare(origin: Vector2, target: Vector2, effect: Dictionary, weapon: String, element: String, boost: int, guard: bool, index: int, at: float, flight: float = 0.068) -> void:
+	_source = origin
+	_point = target
+	_hit = effect
+	_weapon = weapon
+	_boost = boost
+	_guard = guard
+	_index = index
+	_at = at
+	_element = element
+	_flight = flight
+	_wind = element == "wind"
+	_color = Color("8fffba") if _wind else (Color("ff7328") if element == "fire" else GOLD)
+	match element:
+		"ice":
+			_color = Color("b0f7ff")
+		"leaf":
+			_color = Color("b4f45c")
+		"dark":
+			_color = Color("df95fc")
+	sample(0)
+
+
+func sample(time: float) -> void:
+	_age = time - _at
+	visible = _age >= -0.13 and _age < 0.48
+	if visible:
+		queue_redraw()
+
+
+func _draw() -> void:
+	if _hit.has("revealed"):
+		_survey()
+	elif _hit.has("damage"):
+		if _weapon == "bow":
+			_arrow()
+		elif _weapon == "staff":
+			_spell()
+		elif _weapon in ["sword", "dagger"]:
+			_cut()
+		elif _weapon == "axe" or _wind:
+			_sweep()
+		elif _weapon == "shield":
+			_bash()
+		if _age >= 0:
+			_impact()
+			if _hit["break"]:
+				_break()
+	elif not _guard:
+		_restore()
+	if _guard:
+		_ward()
+
+
+func _glow(at: Vector2, radius: float, color: Color) -> void:
+	draw_texture_rect(LIGHT, Rect2(at - Vector2.ONE * radius, Vector2.ONE * radius * 2), false, color)
+
+
+func _ray(start: Vector2, end: Vector2, width: float, color: Color) -> void:
+	var normal: Vector2 = start.direction_to(end).orthogonal() * width
+	if width < 0.1 or start.distance_squared_to(end) < 0.1:
+		return
+	var mid: Vector2 = start.lerp(end, 0.26)
+	draw_colored_polygon(PackedVector2Array([start, mid + normal, end, mid - normal]), color)
+
+
+func _arrow() -> void:
+	var t: float = clampf((_age + _flight) / _flight, 0, 1)
+	var alpha: float = 1 - smoothstep(0, 0.092, _age)
+	if _boost and t < 1:
+		_glow(_source + Vector2(46, -19), 42 + 14 * _boost, Color(GOLD, sin(PI * t) * 0.7))
+	if alpha <= 0 or t == 0:
+		return
+	var side: float = -1.0 if _index % 2 == 0 else 1.0
+	var start: Vector2 = _source + Vector2(57, -14 + side * 7)
+	var direction: Vector2 = start.direction_to(_point)
+	var normal: Vector2 = direction.orthogonal()
+	var head: Vector2 = start.lerp(_point, t) + normal * sin(t * PI) * side * (22 if _wind else 8)
+	var tail: Vector2 = start.lerp(head, 0.15 + 0.75 * smoothstep(0, 0.105, _age))
+	_ray(head, tail, (7 + _boost) * alpha, Color(_color, 0.56 * alpha))
+	_ray(head + direction * 13, tail, 2.1, Color(CORE, alpha))
+	_ray(head - direction * 13, head + direction * 21, 5, Color(CORE, alpha))
+	if _wind:
+		for signum: float in [-1.0, 1.0]:
+			var curve: PackedVector2Array = []
+			for i: int in 14:
+				var u: float = i / 13.0
+				curve.append(head.lerp(tail, u) + normal * sin(u * TAU + t * PI) * signum * 13)
+			draw_polyline(curve, Color(_color, alpha * 0.82), 2.6, true)
+
+
+func _cut() -> void:
+	var short: bool = _weapon == "dagger"
+	var u: float = clampf((_age + 0.05) / (0.145 if short else 0.23), 0, 1)
+	if u <= 0 or u >= 1:
+		return
+	var angle: float = -0.8 if short else 0.31
+	if _index % 2 == 1:
+		angle = -angle
+	var axis: Vector2 = _source.direction_to(_point).rotated(angle)
+	var length: float = 87 if short else 133
+	var alpha: float = sin(PI * u)
+	var curve: PackedVector2Array = []
+	var colors: PackedColorArray = []
+	for i: int in 25:
+		var offset: float = float(i) / 24
+		var f: float = clampf(u * 3.6 - offset, 0, 1)
+		var a: Vector2 = _point + axis * length * (offset * 2 - 1)
+		curve.append(a + axis.orthogonal() * sin(PI * offset) * (6 if short else 40))
+		colors.append(Color(_color, alpha * f * sin(PI * offset)))
+	draw_polyline_colors(curve, colors, 7 if short else 15, true)
+	for i: int in colors.size():
+		colors[i] = Color(CORE, colors[i].a)
+	draw_polyline_colors(curve, colors, 3, true)
+
+
+func _spell() -> void:
+	var t: float = clampf((_age + 0.105) / 0.105, 0, 1)
+	var alpha: float = 1 - smoothstep(0, 0.095, _age)
+	if t <= 0 or alpha <= 0:
+		return
+	var wand: Vector2 = _source + Vector2(67, -19)
+	var head: Vector2 = wand.lerp(_point, t)
+	if _element == "leaf":
+		head.y -= sin(t * PI) * 67
+		for i: int in 5:
+			var turn: Vector2 = Vector2.from_angle(t * 4 + i * TAU / 5)
+			_ray(head + turn * 25, head + turn.orthogonal() * 14, 5, Color(_color, alpha))
+	else:
+		for i: int in 4:
+			var tip: Vector2 = Vector2.from_angle(i * PI / 2 + t)
+			_ray(head, head + tip * 38, 6, Color(_color, alpha))
+		_ray(head, head.lerp(wand, 0.55), 4, Color(CORE, alpha))
+	_glow(head, 50, Color(_color, alpha))
+
+
+func _sweep() -> void:
+	var t: float = clampf((_age + 0.108) / 0.27, 0, 1)
+	if t <= 0 or t >= 1:
+		return
+	var from: Vector2 = _source.lerp(_point, 0.13)
+	var path: PackedVector2Array = []
+	var colors: PackedColorArray = []
+	for i: int in 22:
+		var u: float = i / 21.0
+		var p: Vector2 = from.lerp(_point, u * minf(1.24, t * 2.5))
+		p.y += sin(PI * u) * 38 * (-1 if _index % 2 else 1)
+		path.append(p)
+		colors.append(Color(_color, sin(PI * u) * sin(PI * t)))
+	draw_polyline_colors(path, colors, 11 * sin(PI * t), true)
+	draw_polyline(path, Color(CORE, sin(PI * t)), 2.4, true)
+
+
+func _rush() -> void:
+	var start: Vector2 = rush_from + Vector2(-18, 72)
+	var end: Vector2 = _source + Vector2(0, 72)
+	for i: int in 9:
+		var t: float = clampf((_age + 0.11 - i * 0.011) / 0.17, 0, 1)
+		if t <= 0 or t >= 1:
+			continue
+		var p: Vector2 = start.lerp(end, smoothstep(0, 1, i / 9.0))
+		p.y -= sin(t * PI) * (5 + i % 3 * 8)
+		var alpha: float = sin(t * PI)
+		_ray(p, p - Vector2(42 + 31 * t, -8), 5 * alpha, Color(_color, alpha * 0.8))
+		_ray(p, p - Vector2(28, -3), 2 * alpha, Color(CORE, alpha))
+
+
+func _bash() -> void:
+	if not rush_from.is_zero_approx():
+		_rush()
+	var t: float = clampf((_age + 0.038) / 0.194, 0, 1)
+	if t <= 0 or t >= 1:
+		return
+	var v: Vector2 = _source.direction_to(_point)
+	var center: Vector2 = _source.lerp(_point, minf(t * 5, 1)) - v * 66
+	var power: float = sin(t * PI)
+	if _age >= 0:
+		for i: int in 7:
+			var grit: Vector2 = _source + Vector2(38, 71)
+			grit -= v * t * (61 + i * 21)
+			grit.y -= sin(t * PI) * (10 + i % 3 * 9)
+			_ray(grit, grit + v * (12 + i * 4), power * 4, Color(GOLD, power))
+	for i: int in 3:
+		var r: float = 62 + 11 * i + t * 20
+		var angle: float = v.angle()
+		draw_arc(center, r, angle - 1.04, angle + 1.04, 28, Color(_color, power * 0.84), 10 - i * 3, true)
+	draw_arc(center, 71 + t * 20, v.angle() - 0.88, v.angle() + 0.88, 24, Color(CORE, power), 4.0, true)
+
+
+func _impact() -> void:
+	var t: float = clampf(_age / 0.26, 0, 1)
+	if t >= 1:
+		return
+	var force: float = (1.16 if _hit.weak else 0.88) + _boost * 0.1 + (0.3 if _hit.critical else 0.0)
+	var alpha: float = 1 - t
+	var center: Vector2 = _point + Vector2(-20 if _point.x > _source.x else 24, 0)
+	_glow(center, 108 * force, Color(_color, 0.84 * alpha * alpha))
+	var spark: float = 1 - smoothstep(0.015, 0.128, _age)
+	for i: int in 12:
+		var direction: Vector2 = Vector2.from_angle(i * TAU / 12 + 0.35 + _index)
+		var reach: float = force * (102 if i % 3 == 0 else 52 + i % 4 * 8)
+		if spark > 0:
+			var length: float = reach * spark * (1.18 if i % 3 == 0 else 0.47)
+			_ray(center, center + direction * length, 7 * spark, Color(_color, spark))
+			_ray(center, center + direction * length * 0.85, 3.5 * spark, Color(CORE, spark))
+		var p: Vector2 = center + direction * reach * (0.32 + t) + Vector2.DOWN * t * t * 32
+		_ray(p, p + direction * (15 + i % 4 * 7) * alpha, 3 * alpha, Color(_color if i % 2 else CORE, alpha))
+	if _hit.weak:
+		draw_arc(center, (28 + 46 * (1 - alpha * alpha)) * force, 0, TAU, 44, Color(GOLD, alpha), 3 * alpha, true)
+
+
+func _break() -> void:
+	var t: float = clampf(_age / 0.44, 0, 1)
+	var fade: float = 1 - smoothstep(0.55, 1, t)
+	if fade <= 0:
+		return
+	for i: int in 13:
+		var angle: float = TAU * i / 13 + 0.18
+		var direction: Vector2 = Vector2.from_angle(angle)
+		var p: Vector2 = _point + direction * (36 + (46 + i % 3 * 18) * (1 - pow(1 - t, 3)))
+		p.y += 125 * t * t - 52 * t
+		var tip: Vector2 = direction.rotated(t * (6 if i % 2 else -5)) * (15 + i % 4) * fade
+		if tip.length_squared() < 0.25:
+			continue
+		var wing: Vector2 = tip.orthogonal() * 0.42
+		draw_colored_polygon(PackedVector2Array([p + tip, p - wing, p - tip * 0.7, p + wing]), Color(BRASS, fade))
+		draw_colored_polygon(PackedVector2Array([p + tip, p - wing, p - tip * 0.7]), Color(GOLD, fade))
+		draw_line(p + tip, p - wing, Color(CORE, fade), 1.7, true)
+	var scale_by: float = 1 + 0.48 * (1 - smoothstep(0, 0.24, t))
+	draw_set_transform(_point + Vector2(0, 12 - t * 15), -0.105, Vector2.ONE * scale_by)
+	_ray(Vector2(-87, 0), Vector2(96, 0), 23, Color("862413", fade))
+	var font: Font = ThemeDB.fallback_font
+	draw_string_outline(font, Vector2(-90, 10), "BREAK!", HORIZONTAL_ALIGNMENT_CENTER, 180, 31, 7, Color("471808", fade))
+	draw_string(font, Vector2(-90, 10), "BREAK!", HORIZONTAL_ALIGNMENT_CENTER, 180, 31, Color(GOLD, fade))
+	draw_set_transform(Vector2.ZERO)
+
+
+func _ward() -> void:
+	var t: float = clampf((_age + 0.06) / 0.4, 0, 1)
+	if t <= 0 or t >= 1:
+		return
+	var alpha: float = sin(t * PI)
+	var center: Vector2 = _point + Vector2(50, 0)
+	var rim: PackedVector2Array = PackedVector2Array([Vector2(0, -56), Vector2(32, -40), Vector2(26, 16), Vector2(0, 54), Vector2(-26, 16), Vector2(-32, -40), Vector2(0, -56)])
+	draw_set_transform(center)
+	draw_colored_polygon(rim.slice(0, 6), Color(GOLD, alpha * 0.24))
+	draw_polyline(rim, Color(CORE, alpha), 3, true)
+
+
+func _restore() -> void:
+	var t: float = clampf((_age + 0.08) / 0.52, 0, 1)
+	var alpha: float = sin(PI * t)
+	_glow(_point, 102, Color("ade865", alpha * 0.55))
+	for i: int in 8:
+		var p: Vector2 = _point + Vector2(cos(i * 2.4) * 52, 62 - t * 128 - i % 3 * 16)
+		draw_line(p - Vector2(0, 8), p + Vector2(0, 8), Color(CORE, alpha), 3, true)
+		draw_line(p - Vector2(5, 0), p + Vector2(5, 0), Color("d8ff95", alpha), 3, true)
+
+
+func _survey() -> void:
+	var t: float = clampf((_age + 0.11) / 0.52, 0, 1)
+	var alpha: float = sin(PI * t)
+	var radius: float = 50 + 44 * pow(1 - t, 3)
+	draw_arc(_point, radius, 0, TAU, 64, Color(GOLD, alpha), 2, true)
+	for i: int in 12:
+		var direction: Vector2 = Vector2.from_angle(i * TAU / 12 + t * 0.53)
+		draw_line(_point + direction * (radius - (14 if i % 3 == 0 else 4)), _point + direction * (radius + 8), Color(CORE, alpha), 2, true)

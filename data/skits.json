@@ -6,7 +6,7 @@
       "participants": ["raine", "hilda"],
       "lines": [
         { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "希尔达，我一直有个很严肃的战术问题想请教你。" },
-        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "（正往秘银大盾背面刷油，滋滋作响）说吧，是不是觉得我今天那招盾击帅呆了？" },
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "（正往秘银大盾背面刷油，滋滋作响）说吧，是不是觉得我在驿站那招盾击帅呆了？" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "sweat", "text": "帅是挺帅的……可要是哪天用盾挡了史莱姆的酸液，又拿同一面盾煎荷包蛋，吃完真的不会长触角吗？" },
         { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "放心！我用的是背面！正面挡怪、背面煎蛋，中间隔着三厘米厚高纯度秘银呢——而且酸液擦一擦刚好除锈，这叫“战地厨具保养学”。" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "embarrassed", "text": "（看着金黄流心的荷包蛋默默咽了口水）……那请给我来两份，谢谢。" }

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>麦穗镇商铺 · 实机对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#142725;color:#fff4d2;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1700px;margin:auto;padding:18px 24px}
+header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,footer{justify-content:space-between}
+h1{font:700 26px serif;margin:0}
+small,footer{color:#bbd4ca;font-size:14px}
+nav{padding:10px 0}
+button{border:1px solid #50756a;border-radius:5px;background:#213e38;color:inherit;padding:6px 14px;font:inherit;cursor:pointer}
+button[aria-pressed=true],button:hover{background:#ffda8e;border-color:#ffda8e;color:#112724}
+section{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+section a{display:block;position:relative;aspect-ratio:9/8}
+img{display:block;width:100%;height:auto;image-rendering:pixelated}
+strong{position:absolute;bottom:9%;left:2%;font-weight:500;background:#132623ef;color:#fff2c4;padding:4px 12px;border:1px solid #cb9e61;border-radius:3px}
+p{margin:12px 0 5px}
+@media(max-width:700px){section{grid-template-columns:1fr}main{padding:10px}button{padding:5px 8px;font-size:14px}h1{font-size:20px}}
+</style>
+<main>
+<header><h1>麦穗镇 · 六间商铺</h1><small>Godot 4.8　同机位　1080 × 960</small></header>
+<header>
+<nav id="store" aria-label="商铺">
+<button value="red_anvil">红砧铁匠铺</button>
+<button value="field_goods">四季杂货店</button>
+<button value="mint_leaf">薄荷药房</button>
+<button value="golden_loaf">金穗面包坊</button>
+<button value="blue_stitch">蓝线裁缝铺</button>
+<button value="north_star">北辰地图店</button>
+</nav>
+<nav id="view" aria-label="机位">
+<button value="">室内</button>
+<button value="front_">门面</button>
+<button value="night_">夜景</button>
+</nav>
+</header>
+<section>
+<a><img alt="升级前"><strong>升级前</strong></a>
+<a><img alt="升级后"><strong>升级后</strong></a>
+</section>
+<p aria-live="polite"></p>
+<footer><span>点击画面查看原图　← → 换店　↑ ↓ 切换机位</span><span id="clock"></span></footer>
+</main>
+<script>
+const notes = [
+  '西边的石砖区从锻炉、铁砧通向淬火桶。东边的武器架和护甲留给顾客查看。',
+  '天平让开了奈拉的脸。干货车在门左边，东侧的行李和麻袋靠近旅行货架。',
+  '西侧的分药柜与药锅在配药台后方。东侧窗下养草药，座椅和灯放在等候区。',
+  '备料和烤炉沿北墙布置。甜点和面包在右边，朵莉挑选面包时仍能走到左边的餐桌。',
+  '样衣、试衣镜和椅子在左边。裁衣台与织机间留出走道，布卷放在织机旁。',
+  '卷轴和书架靠近左边的阅读灯。旧镇地图和望远镜在东边，索伦能从绘图桌走去观测。'
+]
+const stores = Array.from(document.querySelectorAll('#store button'))
+const views = Array.from(document.querySelectorAll('#view button'))
+let store = 0, view = 0
+function show() {
+  for (const [list, index] of [[stores,store],[views,view]]) {
+    list.forEach((button,i) => button.setAttribute('aria-pressed',String(i === index)))
+  }
+  const file = views[view].value + stores[store].value + '.png'
+  document.querySelectorAll('section a').forEach((link,i) => {
+    const image = link.querySelector('img')
+    image.alt = stores[store].textContent + views[view].textContent + link.textContent
+    link.href = image.src = 'proof/guild/' + (i ? '' : 'before_') + file
+  })
+  document.querySelector('p').textContent = notes[store]
+  document.getElementById('clock').textContent = view === 2 ? '入夜 20:50' : '上午 11:30'
+}
+stores.forEach((button,i) => button.onclick = () => {store = i; show()})
+views.forEach((button,i) => button.onclick = () => {view = i; show()})
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.metaKey || event.ctrlKey) return
+  if (event.key === 'ArrowLeft') store = (store + stores.length - 1) % stores.length
+  else if (event.key === 'ArrowRight') store = (store + 1) % stores.length
+  else if (event.key === 'ArrowDown') view = (view + 1) % views.length
+  else if (event.key === 'ArrowUp') view = (view + views.length - 1) % views.length
+  else return
+  event.preventDefault()
+  show()
+})
+show()
+</script>
+</html>

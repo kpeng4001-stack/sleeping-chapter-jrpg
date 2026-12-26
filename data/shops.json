@@ -3,9 +3,11 @@
     "npc_brann": {
       "name": "红砧铁匠铺",
       "goods": [
-        "iron_wrist"
+        "iron_wrist",
+        "reed_bow",
+        "riveted_shield"
       ],
-      "caption": "腕扣一次只做一副。买下后在行囊里佩戴。",
+      "caption": "短弓配莱恩，锅盾配希尔达。在手账的「装备」页试配。",
       "rest": false,
       "resale": 0.5
     },
@@ -54,7 +56,7 @@
       "goods": [
         "route_pin"
       ],
-      "caption": "黄铜路针让脚步更快。按 M 查镇内路线。",
+      "caption": "黄铜路针让你在战斗中更快出手。回到街上按 M 查路线。",
       "rest": false,
       "resale": 0.5
     },

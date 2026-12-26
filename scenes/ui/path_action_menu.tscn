@@ -1,5 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
+[ext_resource type="Material" path="res://assets/themes/atlas_inlay.tres" id="inlay"]
 [ext_resource type="Script" path="res://scripts/ui/path_action_menu.gd" id="1_pa"]
 
 [node name="PathActionMenu" type="Control"]
@@ -13,14 +14,16 @@ mouse_filter = 2
 script = ExtResource("1_pa")
 
 [node name="MenuPanel" type="PanelContainer" parent="."]
+material = ExtResource("inlay")
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -520.0
-offset_top = -340.0
+theme_type_variation = &"Postcard"
+offset_left = -624.0
+offset_top = -438.0
 offset_right = -36.0
 offset_bottom = -110.0
 grow_horizontal = 0
@@ -32,8 +35,8 @@ theme_override_constants/separation = 10
 
 [node name="TargetLabel" type="Label" parent="MenuPanel/MenuVBox"]
 layout_mode = 2
-theme_type_variation = &"AccentLabel"
-text = "✦ 发动地图指令"
+theme_type_variation = &"InkTitle"
+text = "地图指令"
 
 [node name="ButtonsVBox" type="VBoxContainer" parent="MenuPanel/MenuVBox"]
 layout_mode = 2
@@ -41,6 +44,7 @@ theme_override_constants/separation = 8
 
 [node name="DescLabel" type="Label" parent="MenuPanel/MenuVBox"]
 layout_mode = 2
-theme_type_variation = &"MutedLabel"
+theme_type_variation = &"InkNote"
+theme_override_font_sizes/font_size = 19
 text = "选择在队角色的专属地图指令。"
 autowrap_mode = 3

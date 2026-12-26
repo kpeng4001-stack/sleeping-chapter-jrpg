@@ -9,8 +9,10 @@ extends CharacterBody2D
 var facing_dir: String = GameConstants.DIRECTION_DOWN
 var facing_vector: Vector2 = Vector2.DOWN
 var path_points: Array[Vector2] = []
+var run_by_default: bool = false
 var is_sprinting: bool = false
 var _current_target: Interactable = null
+var _step_distance: float = 0.0
 var _last_sample_pos: Vector2 = Vector2.ZERO
 
 
@@ -50,6 +52,7 @@ func configure_camera_limits(room_w_px: int, room_h_px: int) -> void:
 
 
 func reset_trail(spawn_pos: Vector2) -> void:
+	_step_distance = 0.0
 	position = spawn_pos
 	velocity = Vector2.ZERO
 	_last_sample_pos = spawn_pos
@@ -78,7 +81,7 @@ func _physics_process(delta: float) -> void:
 		GameConstants.ACTION_MOVE_DOWN
 	)
 	var has_input: bool = input_vec.length_squared() > 0.01
-	is_sprinting = has_input and Input.is_action_pressed(GameConstants.ACTION_SPRINT)
+	is_sprinting = has_input and (Input.is_action_pressed(GameConstants.ACTION_SPRINT) != run_by_default)
 	var max_speed: float = GameConstants.PLAYER_RUN_SPEED if is_sprinting else GameConstants.PLAYER_MOVE_SPEED
 
 	if has_input:
@@ -89,6 +92,10 @@ func _physics_process(delta: float) -> void:
 		velocity = velocity.move_toward(Vector2.ZERO, GameConstants.PLAYER_FRICTION * delta)
 
 	move_and_slide()
+	_step_distance += get_position_delta().length()
+	if _step_distance >= float(DataManager.audio.step_distance):
+		_step_distance = fmod(_step_distance, float(DataManager.audio.step_distance))
+		EventBus.footstep.emit()
 
 	var moving: bool = velocity.length_squared() > 36.0
 	foot_dust.emitting = moving and is_sprinting

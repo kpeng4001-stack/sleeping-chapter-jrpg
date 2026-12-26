@@ -30,7 +30,7 @@ func open_for_target(target_info: Dictionary) -> void:
 	if _actions.is_empty():
 		return
 
-	target_label.text = "✦ 对『%s』发动地图指令" % String(target_info.get("display_name", tid))
+	target_label.text = "%s   /   地图指令" % String(target_info.get("display_name", tid))
 	_rebuild_buttons()
 	_selected_idx = 0
 	_update_selection()
@@ -63,17 +63,29 @@ func _rebuild_buttons() -> void:
 		var btn := Button.new()
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.focus_mode = Control.FOCUS_NONE
-		btn.custom_minimum_size = Vector2(360.0, 44.0)
+		btn.custom_minimum_size = Vector2(360.0, 60.0)
+		btn.icon = DataManager.load_texture(pa.portrait)
+		btn.expand_icon = true
+		btn.add_theme_constant_override("icon_max_width", 48)
+		btn.add_theme_constant_override("h_separation", 15)
 		var idx_copy: int = i
-		btn.mouse_entered.connect(func() -> void:
-			_selected_idx = idx_copy
-			_update_selection()
+		btn.gui_input.connect(func(event: InputEvent) -> void:
+			if event is InputEventMouseMotion and not event.relative.is_zero_approx():
+				_select(idx_copy)
 		)
 		btn.pressed.connect(func() -> void: _execute_action(idx_copy))
 		btn.set_meta("has_reaction", pa_map.has(pa_id))
 		btn.set_meta("cost_item", String((pa_map.get(pa_id, {}) as Dictionary).get("cost_item", "")))
 		buttons_vbox.add_child(btn)
 		_buttons.append(btn)
+
+
+func _select(index: int) -> void:
+	var next: int = wrapi(index, 0, _buttons.size())
+	if _selected_idx != next:
+		AtlasMotion.focus(_buttons[_selected_idx], _buttons[next])
+		_selected_idx = next
+		_update_selection()
 
 
 func _update_selection() -> void:
@@ -84,14 +96,13 @@ func _update_selection() -> void:
 		var action_name: String = String(pa.get("name", ""))
 		var has_reaction: bool = bool(btn.get_meta("has_reaction", false))
 		var cost_item: String = String(btn.get_meta("cost_item", ""))
-		var tag: String = " ★有反应" if has_reaction else ""
+		var tag: String = "  ·  有线索" if has_reaction and cost_item.is_empty() else ""
 		if cost_item != "":
 			var item_info: Dictionary = DataManager.get_item(cost_item)
 			var item_name: String = String(item_info.get("name", cost_item))
-			tag += " (需%s ×1, 持有%d)" % [item_name, GameState.get_item_count(cost_item)]
-		var prefix: String = "▶ " if i == _selected_idx else "   "
-		btn.text = "%s%s · 【%s】%s" % [prefix, actor_name, action_name, tag]
-		btn.theme_type_variation = &"SelectedButton" if i == _selected_idx else &""
+			tag += "  /  需%s×1，持有%d" % [item_name, GameState.get_item_count(cost_item)]
+		btn.text = "  %s    %s%s" % [actor_name, action_name, tag]
+		btn.theme_type_variation = &"IconChosen" if i == _selected_idx else &"IconOrder"
 
 	if _selected_idx >= 0 and _selected_idx < _actions.size():
 		desc_label.text = String(_actions[_selected_idx].get("description", ""))
@@ -128,12 +139,10 @@ func handle_input(event: InputEvent) -> bool:
 		close_menu()
 		return true
 	if event.is_action_pressed(GameConstants.ACTION_MOVE_UP):
-		_selected_idx = (_selected_idx - 1 + _buttons.size()) % _buttons.size()
-		_update_selection()
+		_select(_selected_idx - 1)
 		return true
 	if event.is_action_pressed(GameConstants.ACTION_MOVE_DOWN):
-		_selected_idx = (_selected_idx + 1) % _buttons.size()
-		_update_selection()
+		_select(_selected_idx + 1)
 		return true
 	if event.is_action_pressed(GameConstants.ACTION_INTERACT):
 		_execute_action(_selected_idx)

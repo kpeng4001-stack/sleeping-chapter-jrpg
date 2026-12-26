@@ -1,6 +1,8 @@
 class_name DialogueBox
 extends Control
 
+var text_speed: int = GameConstants.NORMAL_TEXT_SPEED
+
 const MOOD_LABELS: Dictionary = {
 	GameConstants.MOOD_NEUTRAL: "",
 	GameConstants.MOOD_HAPPY: "♪ 心情不错",
@@ -12,13 +14,17 @@ const MOOD_LABELS: Dictionary = {
 	GameConstants.MOOD_SERIOUS: "神情认真",
 }
 
+@onready var survey: BridgeSurvey = $BridgeSurvey
 @onready var speaker_label: Label = $SpeakerPanel/SpeakerHBox/SpeakerLabel
 @onready var mood_label: Label = $SpeakerPanel/SpeakerHBox/MoodLabel
 @onready var portrait_rect: TextureRect = $BoxPanel/ContentHBox/PortraitPanel/PortraitTexture
 @onready var stage_badge: Label = $BoxPanel/ContentHBox/TextVBox/HeaderRow/StageBadge
 @onready var text_label: RichTextLabel = $BoxPanel/ContentHBox/TextVBox/DialogueText
 @onready var continue_label: Label = $BoxPanel/ContentHBox/TextVBox/FooterRow/ContinueHint
+@onready var choice_detail: PanelContainer = $ChoiceDetail
+@onready var close_up: TextureRect = $ChoiceDetail/CloseUp
 @onready var choices_panel: PanelContainer = $ChoicesPanel
+@onready var _choices_origin: Rect2 = choices_panel.get_rect()
 @onready var choices_vbox: VBoxContainer = $ChoicesPanel/ChoicesVBox
 
 var _active: bool = false
@@ -29,7 +35,10 @@ var _pending_actions: Array = []
 var _meta: Dictionary = {}
 
 var _visible_chars_float: float = 0.0
-var _last_sfx_char: int = 0
+var _type_elapsed: float = 0.0
+var _pause_remaining: float = 0.0
+var _plain_text: String = ""
+var _cue_position: int = -1
 var _current_speaker_sfx: String = "type_narrator"
 var _is_typing: bool = false
 var _waiting_for_choice: bool = false
@@ -42,6 +51,7 @@ func _ready() -> void:
 	visible = false
 	choices_panel.visible = false
 	portrait_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	survey.inked.connect(_advance_line)
 	EventBus.dialogue_requested.connect(start_dialogue)
 
 
@@ -58,6 +68,9 @@ func start_dialogue(payload: Dictionary) -> void:
 	if selected.is_empty():
 		return
 
+	survey.fold()
+	close_up.texture = payload.get("choice_detail")
+	choice_detail.visible = false
 	_lines = selected.duplicate(true)
 	_line_index = 0
 	_choices = (payload.get("choices", []) as Array).duplicate(true)
@@ -70,6 +83,8 @@ func start_dialogue(payload: Dictionary) -> void:
 	visible = true
 	GameState.set_ui_mode(GameConstants.UIMode.DIALOGUE)
 	EventBus.dialogue_started.emit()
+	if _meta.get("type") in [GameConstants.META_TYPE_INTERACTABLE, GameConstants.META_TYPE_PATH_ACTION] and not _lines[0].has("sfx"):
+		EventBus.sfx_requested.emit("confirm", -10.0)
 
 	_update_stage_badge()
 	_show_current_line()
@@ -111,7 +126,13 @@ func _show_current_line() -> void:
 	text_label.text = String(line.get("text", ""))
 	text_label.visible_characters = 0
 	_visible_chars_float = 0.0
-	_last_sfx_char = 0
+	_plain_text = text_label.get_parsed_text()
+	_cue_position = -1
+	if line.has("sfx"):
+		_cue_position = _plain_text.find(line.sfx_at) + 1 if line.has("sfx_at") else 0
+		_play_line_cue(0)
+	_pause_remaining = 0.0
+	_type_elapsed = 0.0
 	if portrait_key == "raine":
 		_current_speaker_sfx = "type_raine"
 	elif portrait_key == "hilda":
@@ -119,29 +140,67 @@ func _show_current_line() -> void:
 	else:
 		_current_speaker_sfx = "type_narrator"
 	_is_typing = true
-	continue_label.text = "…"
+	continue_label.text = "Z 显示全文"
+	if line.has("bridge_survey"):
+		survey.unfold(line.bridge_survey)
+		_finish_typing_current_line()
+		continue_label.text = "← → 选址　Z 落笔　X 提示　或直接点击桥址"
+	elif GameConstants.TEXT_SPEED_FACTORS[text_speed] == 0.0:
+		_finish_typing_current_line()
 
 
 func _process(delta: float) -> void:
 	if not _active:
 		return
 	if _is_typing:
-		_visible_chars_float += GameConstants.DIALOGUE_CHARS_PER_SEC * delta
-		var target_chars: int = int(_visible_chars_float)
-		var total_chars: int = text_label.get_total_character_count()
-		if target_chars >= total_chars:
-			_finish_typing_current_line()
-		else:
-			text_label.visible_characters = target_chars
-			if target_chars - _last_sfx_char >= 3:
-				_last_sfx_char = target_chars
-				EventBus.sfx_requested.emit(_current_speaker_sfx, -12.0)
+		_advance_text(delta)
 	elif not _waiting_for_choice:
 		_blink_time += delta
-		continue_label.modulate.a = 0.55 + 0.45 * sin(_blink_time * 5.0)
+		continue_label.modulate.a = 0.9 + 0.1 * sin(_blink_time * 3.0)
+
+
+func _advance_text(delta: float) -> void:
+	_type_elapsed += delta
+	var waiting: float = minf(_pause_remaining, delta)
+	_pause_remaining -= waiting
+	var speed: float = GameConstants.TEXT_SPEED_FACTORS[text_speed]
+	_visible_chars_float += GameConstants.DIALOGUE_CHARS_PER_SEC * speed * (delta - waiting)
+	var previous: int = text_label.visible_characters
+	var target: int = mini(int(_visible_chars_float), _plain_text.length())
+	if target <= previous:
+		if _plain_text.is_empty():
+			_finish_typing_current_line()
+		return
+	var punctuation: String = "，、。！？；：…"
+	for i: int in range(previous, target):
+		if _plain_text[i] in punctuation and i + 1 < _plain_text.length() and _plain_text[i + 1] not in punctuation:
+			target = i + 1
+			_visible_chars_float = float(target)
+			_pause_remaining = float(DataManager.audio.clause_pause) / speed
+			break
+	if target >= _plain_text.length():
+		_finish_typing_current_line()
+		return
+	text_label.visible_characters = target
+	_play_line_cue(target)
+	if _lines[_line_index].has("sfx") or _type_elapsed < float(DataManager.audio.typing_interval):
+		return
+	var glyph: String = _plain_text[target - 1]
+	if glyph not in punctuation and not glyph.strip_edges().is_empty():
+		_type_elapsed = 0.0
+		EventBus.sfx_requested.emit(_current_speaker_sfx, -12.0)
+
+
+func _play_line_cue(visible_count: int) -> void:
+	if _cue_position < 0 or visible_count < _cue_position:
+		return
+	_cue_position = -1
+	var line: Dictionary = _lines[_line_index]
+	EventBus.sfx_requested.emit(line.sfx, float(line.get("sfx_db", -3.0)))
 
 
 func _finish_typing_current_line() -> void:
+	_play_line_cue(_plain_text.length())
 	_is_typing = false
 	text_label.visible_characters = -1
 	_blink_time = 0.0
@@ -151,7 +210,20 @@ func _finish_typing_current_line() -> void:
 	if is_last_line and not _choices.is_empty():
 		_present_choices()
 	else:
-		continue_label.text = "▼ [Z / Enter] 继续" if not is_last_line else "◆ [Z / Enter] 结束"
+		var progress: String = "%d / %d   " % [_line_index + 1, _lines.size()] if _lines.size() > 1 else ""
+		if not is_last_line:
+			continue_label.text = progress + "▼ [Z / Enter] 继续"
+		elif _meta.get("has_next_scene", false):
+			continue_label.text = progress + "▼ [Z / Enter] 下一幕"
+		else:
+			continue_label.text = progress + "◆ [Z / Enter] 结束"
+
+
+func _can_leave_detail() -> bool:
+	if not choice_detail.visible or _choices.is_empty() or not _pending_actions.is_empty():
+		return false
+	var last: Dictionary = _choices.back()
+	return last.get("lines", []).is_empty() and last.get("actions", []).is_empty()
 
 
 func _present_choices() -> void:
@@ -177,7 +249,16 @@ func _present_choices() -> void:
 		choices_vbox.add_child(btn)
 		_choice_buttons.append(btn)
 
+	choice_detail.visible = close_up.texture != null
 	choices_panel.visible = true
+	if choice_detail.visible:
+		choices_panel.position.y = choice_detail.position.y
+		choices_panel.size.y = choice_detail.size.y
+		if _can_leave_detail():
+			continue_label.text = "↑↓ 选择　Z 确认　X 收起"
+	else:
+		choices_panel.position = _choices_origin.position
+		choices_panel.size = _choices_origin.size
 	_selected_choice_idx = 0
 	_highlight_choice()
 
@@ -200,9 +281,10 @@ func _select_choice(idx: int) -> void:
 	var chosen: Dictionary = _choices[idx]
 	_waiting_for_choice = false
 	choices_panel.visible = false
+	choice_detail.visible = false
 	_choices.clear()
 
-	for eff in chosen.get("actions", []):
+	for eff: Dictionary in chosen.get("actions", []):
 		_pending_actions.append(eff)
 
 	var branch_lines: Array = chosen.get("lines", [])
@@ -214,11 +296,28 @@ func _select_choice(idx: int) -> void:
 		_show_current_line()
 
 
+func click_text() -> void:
+	if survey.selecting:
+		return
+	if _active and not _waiting_for_choice:
+		if _is_typing:
+			_finish_typing_current_line()
+		else:
+			_advance_line()
+
+
 func handle_input(event: InputEvent) -> bool:
 	if not _active:
 		return false
 
+	if survey.selecting:
+		survey.handle_input(event)
+		return true
+
 	if _waiting_for_choice:
+		if event.is_action_pressed(GameConstants.ACTION_CANCEL) and _can_leave_detail():
+			_select_choice(_choices.size() - 1)
+			return true
 		if event.is_action_pressed(GameConstants.ACTION_MOVE_UP):
 			_selected_choice_idx = (_selected_choice_idx - 1 + _choice_buttons.size()) % _choice_buttons.size()
 			_highlight_choice()
@@ -233,16 +332,15 @@ func handle_input(event: InputEvent) -> bool:
 		return true
 
 	if event.is_action_pressed(GameConstants.ACTION_INTERACT) or event.is_action_pressed(GameConstants.ACTION_CANCEL):
-		if _is_typing:
-			_finish_typing_current_line()
-		else:
-			_advance_line()
+		click_text()
 		return true
 
 	return false
 
 
 func _advance_line() -> void:
+	if survey.visible and not _lines[_line_index].has("bridge_survey"):
+		survey.fold()
 	if _line_index < _lines.size() - 1:
 		_line_index += 1
 		_show_current_line()

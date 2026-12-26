@@ -1,8 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
+[ext_resource type="Material" path="res://assets/themes/atlas_inlay.tres" id="inlay"]
 [ext_resource type="Script" path="res://scripts/ui/shop_menu.gd" id="save"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_frame_wood.png" id="frame"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_leather.png" id="frame"]
 
 [node name="ShopMenu" type="Control"]
 anchors_preset = 15
@@ -19,7 +20,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.025, 0.038, 0.09, 0.72)
+color = Color(0.108, 0.055, 0.024, 0.72)
 
 [node name="Board" type="NinePatchRect" parent="."]
 offset_left = 82.0
@@ -27,13 +28,9 @@ offset_top = 128.0
 offset_right = 998.0
 offset_bottom = 832.0
 texture = ExtResource("frame")
-patch_margin_left = 28
-patch_margin_top = 28
-patch_margin_right = 28
-patch_margin_bottom = 28
 
 [node name="Title" type="Label" parent="Board"]
-offset_left = 52
+offset_left = 71
 offset_top = 35
 offset_right = 442
 offset_bottom = 91
@@ -106,43 +103,62 @@ theme_override_font_sizes/font_size = 24
 focus_mode = 0
 text = "卖出"
 
+[node name="Ledger" type="Panel" parent="Board"]
+material = ExtResource("inlay")
+offset_left = 356
+offset_top = 183
+offset_right = 880
+offset_bottom = 525
+theme_type_variation = &"OrderSheet"
+mouse_filter = 2
+
+[node name="Columns" type="Label" parent="Board/Ledger"]
+offset_left = 74
+offset_top = 17
+offset_right = 450
+offset_bottom = 52
+theme_type_variation = &"InkTitle"
+horizontal_alignment = 1
+text = "货    单"
+
 [node name="Rows" type="Control" parent="Board"]
 offset_left = 379
-offset_top = 191
+offset_top = 239
 offset_right = 861
-offset_bottom = 415
+offset_bottom = 398
 
 
 [node name="Row0" type="Button" parent="Board/Rows"]
 offset_left = 0
 offset_top = 0
 offset_right = 482
-offset_bottom = 66
+offset_bottom = 50
 theme_override_font_sizes/font_size = 23
 focus_mode = 0
 
 
 [node name="Row1" type="Button" parent="Board/Rows"]
 offset_left = 0
-offset_top = 75
+offset_top = 52
 offset_right = 482
-offset_bottom = 141
+offset_bottom = 102
 theme_override_font_sizes/font_size = 23
 focus_mode = 0
 
 
 [node name="Row2" type="Button" parent="Board/Rows"]
 offset_left = 0
-offset_top = 150
+offset_top = 104
 offset_right = 482
-offset_bottom = 216
+offset_bottom = 154
 theme_override_font_sizes/font_size = 23
 focus_mode = 0
 
 
 [node name="Detail" type="Label" parent="Board"]
 offset_left = 390
-offset_top = 417
+offset_top = 397
+theme_type_variation = &"InkNote"
 offset_right = 852
 offset_bottom = 513
 theme_override_font_sizes/font_size = 21
@@ -151,12 +167,12 @@ autowrap_mode = 3
 
 [node name="Message" type="Label" parent="Board"]
 offset_left = 381
-offset_top = 510
+offset_top = 518
 offset_right = 861
 offset_bottom = 558
 theme_override_font_sizes/font_size = 20
 vertical_alignment = 1
-theme_override_colors/font_color = Color(0.60,0.91,0.84,1)
+
 horizontal_alignment = 1
 
 [node name="Trade" type="Button" parent="Board"]

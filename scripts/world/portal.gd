@@ -57,4 +57,9 @@ func _on_body_entered(body: Node2D) -> void:
 		if not _requires_flag.is_empty() and not GameState.has_flag(_requires_flag):
 			EventBus.dialogue_id_requested.emit(_blocked_dialogue)
 			return
+		var visit: Dictionary = DataManager.town.visit(target_room, GameState.day_minute())
+		if not visit.is_empty() and visit.hosts.is_empty():
+			var when: String = ("明日 " if visit.tomorrow else "") + TownSchedule.clock(visit.next)
+			EventBus.toast_requested.emit("暂不接待　·　" + when + " 再来吧", GameConstants.TOAST_INFO)
+			return
 		EventBus.room_transition_requested.emit(target_room, target_spawn)

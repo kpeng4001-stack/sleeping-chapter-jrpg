@@ -29,10 +29,7 @@ static func rest(sprite: Node2D, unit: Dictionary, outcome: GameConstants.Battle
 static func act(sprite: Node2D, unit: Dictionary, event: Dictionary) -> void:
 	if sprite is Sprite2D:
 		var foe: Sprite2D = sprite as Sprite2D
-		if _foe_pose(foe, unit.id, 0):
-			var attack: Tween = foe.create_tween()
-			attack.tween_interval(0.12)
-			attack.tween_callback(_release.bind(foe))
+		_foe_pose(foe, unit.id, 0)
 		return
 	var hero: AnimatedSprite2D = sprite as AnimatedSprite2D
 	match event.action:
@@ -54,9 +51,36 @@ static func act(sprite: Node2D, unit: Dictionary, event: Dictionary) -> void:
 			_play(hero, &"support")
 
 
-static func _release(foe: Sprite2D) -> void:
-	if foe.hframes == 3 and foe.frame == 0:
-		foe.frame = 1
+static func strike(hero: AnimatedSprite2D, style: String, age: float, again: bool, phase: float, drawn: bool) -> void:
+	var count: int = hero.sprite_frames.get_frame_count(hero.animation)
+	if count < 4:
+		return
+	var frame: int = 0
+	if style == "bow":
+		if age >= -0.104:
+			frame = 1 if drawn else 2
+		if not again and age > 0.085 and count > 4:
+			frame = 3
+	elif style in ["leaf", "staff"]:
+		if age >= -0.105:
+			frame = 1
+		if age >= -0.052:
+			frame = 2
+		if count > 4 and age >= 0.03:
+			frame = 3
+	elif age >= -0.038:
+		frame = 1
+		if again and phase > 0.32 and phase < 0.8:
+			frame = 0
+		elif age >= 0 and style != "shield":
+			frame = 2
+		if not again and count > 4 and age >= 0.035:
+			frame = 3
+		elif not again and style == "shield" and count == 4 and age >= 0.12:
+			frame = 0
+	if not again and age >= (0.24 if style == "shield" else 0.18):
+		frame = count - 1
+	hero.set_frame_and_progress(frame, 0.0)
 
 
 static func hurt(hero: AnimatedSprite2D, defending: bool) -> void:

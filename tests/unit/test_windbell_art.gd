@@ -47,7 +47,28 @@ func _check_new_art(check: Callable) -> void:
 	check.call(signals_seen.size() == 12, "Independent status symbols")
 
 
+func _check_bindery(check: Callable) -> void:
+	var theme: Theme = preload("res://assets/themes/jrpg_theme.tres")
+	for group: StringName in [&"Technique", &"Gear"]:
+		var regions: Dictionary = {}
+		for id: String in theme.get_icon_list(group):
+			var cell: AtlasTexture = theme.get_icon(id, group) as AtlasTexture
+			check.call(cell != null and cell.atlas != null, "Missing atlas for " + id)
+			if cell == null or cell.atlas == null:
+				continue
+			check.call(cell.region.size == Vector2(96, 96) and Rect2(Vector2.ZERO, cell.atlas.get_size()).encloses(cell.region), "Icon cell bounds " + id)
+			check.call(not regions.has(cell.region), "Distinct icon for " + id)
+			regions[cell.region] = true
+			if group == &"Gear":
+				check.call(DataManager.items.get(id, {}).has("passive"), "Gear icon matches item " + id)
+	for actor: String in ["raine", "hilda"]:
+		for id: String in HeroGrowth.courses(DataManager.get_character(actor), DataManager.skills):
+			check.call(theme.has_icon(id, &"Technique"), "Study medal for " + id)
+	check.call(theme.has_icon(&"locked", &"Technique"), "Study lock badge")
+
+
 func run(check: Callable) -> void:
+	_check_bindery(check)
 	_check_new_art(check)
 	for id: String in DataManager.characters:
 		var frames: SpriteFrames = DataManager.load_sprite_frames(DataManager.get_character(id).sprite_frames)

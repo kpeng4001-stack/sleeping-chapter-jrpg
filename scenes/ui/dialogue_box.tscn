@@ -1,5 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
+[ext_resource type="Script" path="res://scripts/ui/bridge_survey.gd" id="survey"]
+[ext_resource type="Material" path="res://assets/themes/atlas_inlay.tres" id="inlay"]
 [ext_resource type="Script" path="res://scripts/ui/dialogue_box.gd" id="1_dlg"]
 
 [node name="DialogueBox" type="Control"]
@@ -12,7 +14,19 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_dlg")
 
+[node name="BridgeSurvey" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("survey")
+
 [node name="BoxPanel" type="PanelContainer" parent="."]
+material = ExtResource("inlay")
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -24,6 +38,7 @@ offset_right = -40.0
 offset_bottom = -22.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_type_variation = &"Postcard"
 
 [node name="ContentHBox" type="HBoxContainer" parent="BoxPanel"]
 layout_mode = 2
@@ -55,7 +70,7 @@ size_flags_horizontal = 3
 
 [node name="StageBadge" type="Label" parent="BoxPanel/ContentHBox/TextVBox/HeaderRow"]
 layout_mode = 2
-theme_type_variation = &"MutedLabel"
+theme_type_variation = &"InkNote"
 text = "✦ 剧情事件"
 
 [node name="DialogueText" type="RichTextLabel" parent="BoxPanel/ContentHBox/TextVBox"]
@@ -74,18 +89,19 @@ size_flags_horizontal = 3
 
 [node name="ContinueHint" type="Label" parent="BoxPanel/ContentHBox/TextVBox/FooterRow"]
 layout_mode = 2
-theme_type_variation = &"AccentLabel"
+theme_type_variation = &"PostHint"
 text = "▼ [Z / Enter] 继续"
 
 [node name="SpeakerPanel" type="PanelContainer" parent="."]
+material = ExtResource("inlay")
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 232.0
-offset_top = -286.0
-offset_right = 560.0
-offset_bottom = -238.0
+offset_left = 206.0
+offset_top = -294.0
+offset_right = 590.0
+offset_bottom = -236.0
 grow_vertical = 0
 theme_type_variation = &"SpeakerPanel"
 
@@ -102,6 +118,23 @@ text = "莱恩"
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 text = ""
+
+[node name="ChoiceDetail" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+offset_left = 64.0
+offset_top = 316.0
+offset_right = 504.0
+offset_bottom = 600.0
+mouse_filter = 2
+theme_type_variation = &"Postcard"
+
+[node name="CloseUp" type="TextureRect" parent="ChoiceDetail"]
+texture_filter = 1
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="ChoicesPanel" type="PanelContainer" parent="."]
 visible = false

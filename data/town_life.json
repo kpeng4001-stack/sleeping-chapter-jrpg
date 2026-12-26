@@ -64,7 +64,11 @@
       "room_north_star",
       "room_windbell_inn",
       "room_raine_living",
-      "room_inn_upstairs"
+      "room_inn_upstairs",
+      "room_home_post",
+      "room_home_fisher",
+      "room_home_farm",
+      "room_home_bird"
     ],
     "residents": {
       "npc_brann": {
@@ -91,6 +95,19 @@
               [144, 280, 3, "left"],
               [215, 279, 1, "up"]
             ]
+          },
+          {
+            "start": 1150,
+            "end": 1245,
+            "room": "room_wheat_town",
+            "home": true,
+            "task": "码柴火",
+            "remark": "塔里克收摊晚，炉子里得留点红炭。他明早醒来就能烧上一壶水。",
+            "stops": [
+              [563, 2133, 5, "up"],
+              [618, 2141, 3, "right"]
+            ],
+            "area": "炉边人家门前"
           }
         ]
       },
@@ -115,6 +132,18 @@
             "stops": [
               [234, 198, 5, "down"],
               [156, 182, 4, "left"]
+            ]
+          },
+          {
+            "start": 1240,
+            "end": 1310,
+            "room": "room_home_fisher",
+            "home": true,
+            "task": "替哥哥收线",
+            "remark": "我哥把渔线和包糖的绳子收在一个盒里。上次那包糖，三个人都没解开。",
+            "stops": [
+              [412, 381, 5, "up"],
+              [361, 386, 4, "left"]
             ]
           }
         ]
@@ -141,6 +170,19 @@
               [178, 240, 5, "down"],
               [143, 196, 4, "up"]
             ]
+          },
+          {
+            "start": 1270,
+            "end": 1320,
+            "room": "room_wheat_town",
+            "home": true,
+            "task": "采薄荷",
+            "remark": "邻居家的小孩给薄荷插了牌子，写的是“路上不晕”。比我的药方好懂。",
+            "stops": [
+              [375, 2084, 4, "up"],
+              [412, 2116, 5, "left"]
+            ],
+            "area": "薄荷人家门前"
           }
         ]
       },
@@ -166,12 +208,37 @@
               [346, 197, 5, "down"],
               [429, 197, 4, "up"]
             ]
+          },
+          {
+            "start": 1060,
+            "end": 1155,
+            "room": "room_wheat_town",
+            "home": true,
+            "task": "收窗纱",
+            "remark": "蓝蝴蝶是隔壁朵莉替我缝的。天天一开窗，它总比真蝴蝶先到。",
+            "stops": [
+              [1090, 2131, 4, "up"],
+              [1143, 2143, 3, "left"]
+            ],
+            "area": "紫藤小院门前"
           }
         ]
       },
       "npc_iris": {
         "speed": 26,
         "periods": [
+          {
+            "start": 405,
+            "end": 500,
+            "room": "room_home_bird",
+            "home": true,
+            "task": "给女儿扎辫子",
+            "remark": "她说今天想梳个跟小鸟一样的发型。唔，扎一根就够了吧？",
+            "stops": [
+              [125, 193, 4, "up"],
+              [207, 192, 5, "right"]
+            ]
+          },
           {
             "start": 510,
             "end": 960,
@@ -190,6 +257,18 @@
             "stops": [
               [338, 208, 5, "down"],
               [407, 201, 5, "right"]
+            ]
+          },
+          {
+            "start": 1155,
+            "end": 1335,
+            "room": "room_home_bird",
+            "home": true,
+            "task": "补蓝雀翅膀",
+            "remark": "我一低头，朵莉就把碎布往我袖口上比。她学会的第一针，倒是替我缝的。",
+            "stops": [
+              [431, 193, 4, "up"],
+              [393, 194, 4, "left"]
             ]
           }
         ]
@@ -222,6 +301,19 @@
               [330, 245, 1, "up"],
               [320, 166, 1, "left"]
             ]
+          },
+          {
+            "start": 1325,
+            "end": 1360,
+            "room": "room_wheat_town",
+            "home": true,
+            "task": "记夜露",
+            "remark": "紫罗婆婆托我替她记下夜露落在哪一盆。我画了张图，明早拿给她。",
+            "stops": [
+              [1281, 1673, 4, "up"],
+              [1323, 1692, 3, "left"]
+            ],
+            "area": "绣球花舍门前"
           }
         ]
       },
@@ -284,6 +376,18 @@
               [847, 1120, 2, "right"]
             ],
             "area": "蓝篷鲜鱼摊"
+          },
+          {
+            "start": 855,
+            "end": 1275,
+            "room": "room_home_fisher",
+            "home": true,
+            "task": "补网做船",
+            "remark": "我妹妹小时候拿木桶垫脚，现在站直了真比我高。可这艘小船，她还是要我替她修。",
+            "stops": [
+              [434, 191, 6, "up"],
+              [388, 196, 4, "left"]
+            ]
           }
         ]
       },
@@ -311,6 +415,18 @@
               [557, 1120, 2, "right"]
             ],
             "area": "青篷果蔬摊"
+          },
+          {
+            "start": 1095,
+            "end": 1305,
+            "room": "room_home_farm",
+            "home": true,
+            "task": "炖苹果汤",
+            "remark": "弟弟偷吃的事我早知道了。后来发现他连皮都削成了小兔子，给爹留了最大的一只。",
+            "stops": [
+              [457, 185, 4, "up"],
+              [371, 197, 5, "down"]
+            ]
           }
         ]
       },
@@ -338,6 +454,19 @@
               [558, 1344, 2, "right"]
             ],
             "area": "紫罗鲜花摊"
+          },
+          {
+            "start": 1150,
+            "end": 1230,
+            "room": "room_wheat_town",
+            "home": true,
+            "task": "浇绣球花",
+            "remark": "索伦在这儿租了间朝东的房。他替我画花圃，我替他留一扇看星星的窗。",
+            "stops": [
+              [1315, 1681, 5, "up"],
+              [1250, 1675, 3, "left"]
+            ],
+            "area": "绣球花舍门前"
           }
         ]
       },
@@ -365,6 +494,19 @@
               [845, 1344, 2, "right"]
             ],
             "area": "红篷炭烤摊"
+          },
+          {
+            "start": 1385,
+            "end": 1420,
+            "room": "room_wheat_town",
+            "home": true,
+            "task": "熄炉收炭",
+            "remark": "表哥给我留了火。我烤两块薯，等他明早去打铁，揣在手里刚好暖和。",
+            "stops": [
+              [587, 2120, 5, "right"],
+              [541, 2143, 3, "left"]
+            ],
+            "area": "炉边人家门前"
           }
         ]
       },
@@ -376,11 +518,13 @@
             "end": 720,
             "room": "room_wheat_town",
             "task": "翻晒萝卜",
+            "area": "腌菜棚前",
             "stops": [
               [1088, 336, 5, "down"],
-              [1145, 333, 4, "up"]
-            ],
-            "area": "腌菜棚前"
+              [1145, 333, 4, "up"],
+              [1073, 340, 1, "left"],
+              [954, 324, 5, "up"]
+            ]
           },
           {
             "start": 720,
@@ -392,6 +536,19 @@
               [1170, 335, 5, "up"]
             ],
             "area": "腌菜棚前"
+          },
+          {
+            "start": 1210,
+            "end": 1280,
+            "room": "room_wheat_town",
+            "home": true,
+            "task": "收晒架",
+            "remark": "我哥说要写本腌菜指南，叫我量一量“一小把盐”究竟是多少粒。",
+            "stops": [
+              [944, 323, 4, "up"],
+              [902, 317, 4, "right"]
+            ],
+            "area": "小钟人家门前"
           }
         ]
       },
@@ -464,6 +621,18 @@
               [878, 306, 3, "right"]
             ],
             "area": "广场北街"
+          },
+          {
+            "start": 1125,
+            "end": 1335,
+            "room": "room_home_post",
+            "home": true,
+            "task": "整理旧信",
+            "remark": "派珀第一次替我送信，收信人就是我。她一敲门，我还得赶紧绕回屋里接信。",
+            "stops": [
+              [139, 188, 5, "up"],
+              [207, 190, 4, "right"]
+            ]
           }
         ]
       },
@@ -487,12 +656,26 @@
             "end": 1230,
             "room": "room_wheat_town",
             "task": "听取民意",
+            "area": "石井旁长椅",
             "stops": [
               [736, 636, 4, "down"],
-              [793, 652, 5, "right"],
-              [755, 677, 2, "down"]
+              [790, 650, 5, "right"],
+              [831, 678, 3, "up"],
+              [767, 673, 1, "left"]
+            ]
+          },
+          {
+            "start": 1240,
+            "end": 1290,
+            "room": "room_wheat_town",
+            "home": true,
+            "task": "给弟弟递盐",
+            "remark": "我弟拿了一大把盐，告诉我这叫一小把。那一大把该用什么量？",
+            "stops": [
+              [832, 284, 4, "right"],
+              [859, 277, 3, "up"]
             ],
-            "area": "广场长椅"
+            "area": "小钟人家门前"
           }
         ]
       },
@@ -514,16 +697,29 @@
           },
           {
             "start": 720,
-            "end": 1110,
+            "end": 960,
             "room": "room_wheat_town",
             "task": "跑南街急件",
+            "area": "南街路口",
             "stops": [
               [496, 764, 2, "right"],
               [700, 761, 1, "down"],
               [700, 938, 3, "left"],
               [700, 761, 1, "left"]
-            ],
-            "area": "石井南路"
+            ]
+          },
+          {
+            "start": 960,
+            "end": 1110,
+            "room": "room_wheat_town",
+            "task": "挨家送信",
+            "area": "南巷东段",
+            "stops": [
+              [1036, 2148, 1, "right"],
+              [1100, 2120, 4, "up"],
+              [1304, 2095, 4, "up"],
+              [1136, 2156, 2, "left"]
+            ]
           },
           {
             "start": 1110,
@@ -535,6 +731,18 @@
               [373, 355, 3, "left"]
             ],
             "remark": "今天最后一封信送到啦。借这张桌子写完回执，我就收工。"
+          },
+          {
+            "start": 1295,
+            "end": 1350,
+            "room": "room_home_post",
+            "home": true,
+            "task": "给爷爷读信",
+            "remark": "爷爷总把字写得特别大，说这样读起来，远方的人就坐在近处了。",
+            "stops": [
+              [309, 199, 4, "up"],
+              [361, 184, 5, "left"]
+            ]
           }
         ]
       },
@@ -558,13 +766,17 @@
             "end": 1050,
             "room": "room_wheat_town",
             "task": "给铁匠送货",
+            "area": "手艺街西段",
             "stops": [
               [761, 1386, 2, "left"],
-              [708, 1386, 1, "down"],
-              [708, 1517, 3, "down"],
-              [708, 1386, 1, "up"]
-            ],
-            "area": "手艺街北口"
+              [710, 1404, 1, "down"],
+              [713, 1697, 1, "left"],
+              [340, 1697, 1, "up"],
+              [345, 1630, 6, "left"],
+              [340, 1697, 1, "right"],
+              [713, 1697, 1, "up"],
+              [710, 1404, 1, "right"]
+            ]
           },
           {
             "start": 1050,
@@ -576,6 +788,18 @@
               [260, 294, 2, "up"]
             ],
             "remark": "师傅说，先看铁的颜色，再听水里的声音。我两样都在学。"
+          },
+          {
+            "start": 1155,
+            "end": 1300,
+            "room": "room_home_farm",
+            "home": true,
+            "task": "给姐姐打下手",
+            "remark": "锤子可不能拿来敲果核。上次我敲了一下，姐姐洗了三回窗帘。",
+            "stops": [
+              [146, 184, 4, "up"],
+              [222, 199, 4, "right"]
+            ]
           }
         ]
       },
@@ -616,12 +840,50 @@
             ],
             "remark": "西边这排麦子熟得早，明天先从这头收。",
             "area": "东侧麦田"
+          },
+          {
+            "start": 1080,
+            "end": 1230,
+            "room": "room_wheat_town",
+            "task": "收菜归家",
+            "area": "南巷菜圃",
+            "stops": [
+              [121, 2134, 4, "up"],
+              [172, 2192, 5, "down"],
+              [287, 2183, 4, "down"],
+              [201, 2162, 1, "up"]
+            ],
+            "remark": "这筐胡萝卜留给隔壁。上回下雨，是他们帮忙收的麦子。"
+          },
+          {
+            "start": 1235,
+            "end": 1320,
+            "room": "room_home_farm",
+            "home": true,
+            "task": "等孩子开饭",
+            "remark": "吉普让我歇着，萝文收了我的镰刀。我只好去地里，把他俩忘在田埂上的外套拿回来。",
+            "stops": [
+              [405, 342, 4, "up"],
+              [474, 341, 4, "left"]
+            ]
           }
         ]
       },
       "npc_dolly": {
         "speed": 37,
         "periods": [
+          {
+            "start": 420,
+            "end": 500,
+            "room": "room_home_bird",
+            "home": true,
+            "task": "给布鸟梳毛",
+            "remark": "妈妈给我扎两根辫子。我给它梳了半天，它头顶也只有一根毛。",
+            "stops": [
+              [423, 384, 6, "up"],
+              [363, 383, 4, "left"]
+            ]
+          },
           {
             "start": 510,
             "end": 705,
@@ -644,6 +906,32 @@
             ],
             "remark": "花婆婆把掉下来的花瓣送我了。夹进书里，连作业都香了。",
             "area": "鲜花摊旁"
+          },
+          {
+            "start": 990,
+            "end": 1170,
+            "room": "room_wheat_town",
+            "task": "给蓝雀添水",
+            "area": "南巷凉亭",
+            "stops": [
+              [935, 2104, 5, "up"],
+              [866, 2134, 2, "left"],
+              [789, 2164, 4, "down"],
+              [866, 2134, 2, "up"]
+            ],
+            "remark": "我把水碗挪到树荫里啦。小鸟喝一口，还要歪着头看看我。"
+          },
+          {
+            "start": 1175,
+            "end": 1260,
+            "room": "room_home_bird",
+            "home": true,
+            "task": "哄布鸟睡觉",
+            "remark": "妈妈把小鸟的翅膀补好了。嘘，它今天飞了好远，从桌子一直飞到这儿。",
+            "stops": [
+              [423, 381, 6, "up"],
+              [354, 386, 3, "left"]
+            ]
           }
         ]
       },
@@ -686,6 +974,87 @@
       }
     },
     "indoor_tint": 0.32,
-    "night_light_gain": 1.85
+    "night_light_gain": 1.85,
+    "households": {
+      "home_post": {
+        "area": "北街西段",
+        "members": {
+          "npc_postman_joe": "爷爷",
+          "npc_piper": "孙女"
+        },
+        "room": "room_home_post"
+      },
+      "home_bell": {
+        "area": "北街东段",
+        "members": {
+          "npc_mayor_barton": "哥哥",
+          "npc_uncle_ba": "弟弟"
+        }
+      },
+      "home_fisher": {
+        "area": "木桥南岸",
+        "members": {
+          "npc_wade": "哥哥",
+          "npc_nella": "妹妹"
+        },
+        "room": "room_home_fisher"
+      },
+      "home_garden": {
+        "area": "地图店东",
+        "members": {
+          "npc_violet": "房东",
+          "npc_soren": "房客"
+        }
+      },
+      "home_farm": {
+        "area": "南巷西头",
+        "members": {
+          "npc_bert": "父亲",
+          "npc_rowan": "姐姐",
+          "npc_kip": "弟弟"
+        },
+        "room": "room_home_farm"
+      },
+      "home_mint": {
+        "area": "南巷西段",
+        "members": {
+          "npc_orio": "独居"
+        }
+      },
+      "home_hearth": {
+        "area": "凉亭西侧",
+        "members": {
+          "npc_brann": "表兄",
+          "npc_tarek": "表弟"
+        }
+      },
+      "home_bird": {
+        "area": "凉亭东侧",
+        "members": {
+          "npc_iris": "母亲",
+          "npc_dolly": "女儿"
+        },
+        "room": "room_home_bird"
+      },
+      "home_lace": {
+        "area": "南巷东段",
+        "members": {
+          "npc_bess": "独居"
+        }
+      },
+      "home_dairy": {
+        "area": "南巷东头",
+        "members": {
+          "npc_roland": "驻镇借宿"
+        }
+      },
+      "portal_to_windbell_inn": {
+        "area": "广场西侧",
+        "members": {
+          "npc_maud": "掌柜",
+          "npc_lew": "旅客"
+        }
+      }
+    }
   }
 }

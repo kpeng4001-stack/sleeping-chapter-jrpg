@@ -2,7 +2,13 @@
 
 使用 Godot 4.8 打开 [project.godot](project.godot)，或在仓库根目录运行 `godot --path .`。序章从莱恩家的二楼阁楼开始，主线可玩到西境关口送别。
 
-下楼穿过客厅进入麦穗镇。按 **M** 看导览，用 **← / →** 查营业时间和居民行踪。靠近店员按 **Z** 交谈，按 **X** 返回。风铃驿站二楼可免费休整并自动保存。
+下楼穿过客厅进入麦穗镇。按住 **Shift** 奔跑，在麦穗镇室外按 **M** 看导览，用 **← / →** 查营业时间、居民行踪和[街坊人家](docs/market/family.md)。靠近店员按 **Z** 交谈，按 **X** 返回。风铃驿站二楼可免费休整并自动保存。
+
+首次试玩可按[序章路线](docs/acceptance.md)从阁楼走到送别。文中含解谜答案、收藏位置与可选回访。驿站一楼西北角能看[修灶回忆](docs/market/proof/inn_stove.png)。交印后可以把东门草堆里的手帕[还给罗兰](docs/market/proof/roland_kerchief.png)。
+
+探索、查看手账或在存读档菜单空闲时按 **F6** 打开系统设置。音乐、环境声、操作与战斗、对白打字可以分别调整，文字速度和默认移动也可以调整，偏好在所有存档间共用。
+
+按 **B** 打开[苍环手绘图](docs/ui/proof/atlas.png)。选择[随身装备](docs/ui/proof/equipment.png)后按部位换装，交印后进入[技艺研习](docs/ui/proof/study.png)分配点数。详见[界面与操作](docs/ui_ux_spec.md)及[序章计时记录](docs/prologue_playtest.md)。
 
 ## 按任务查文档
 
@@ -12,11 +18,16 @@
 | 序章地图、店铺与居民 | [房间与传送门](docs/regions/00_greenfield.md) · [商街与集市](docs/market/README.md) · [作息](docs/market/life.md) · [响铃牧场](docs/chimes/README.md) |
 | 故事与任务 | [世界观和角色](docs/story_bible.md) · [序章分场](docs/regions/00_greenfield_story.md) · [剧情开关](docs/flag_registry.md) |
 | 战斗和成长 | [伙伴定位](docs/party_combat.md) · [技能分册索引](docs/skill_growth.md#三全员招式与被动索引) · [公式与数值](docs/balance_and_formulas.md) |
+| 声音与混音 | [音频接入和验收](docs/audio.md) · [配置表](data/audio.json) · [原始文件与许可](THIRD_PARTY_LICENSES.md#5-prologue-audio) |
 | 美术与制作 | [美术规范](docs/art_bible.md) · [角色制作](docs/windbell/README.md) · [伙伴进度](docs/windbell/party_art_review.md) · [技能分镜](docs/windbell/skill_art.md) · [资产清单](data/asset_manifest.json) · [第三方授权](THIRD_PARTY_LICENSES.md) |
-| 代码、数据与验证 | [架构](docs/architecture.md) · [数据契约](docs/data_schema.md) · [开发规范](docs/standards.md) |
+| 代码、数据与验证 | [架构](docs/architecture.md) · [公共 API](docs/api.md) · [数据契约](docs/data_schema.md) · [开发规范](docs/standards.md) |
+
+**如何判断是否已经可玩**　先看[路线图](docs/roadmap.md)，再核对实际场景、数据和测试。剧情设定、技能分册和美术试演描述的能力可能还在规划中。
 
 序章可操作莱恩和希尔达。[角色数据](data/characters.json)已有 6 人配置，技能设计覆盖 17 人。分册文件名使用角色英文标识，例如 [raine.md](docs/skills/raine.md) 和 [postman_joe.md](docs/skills/postman_joe.md)。第 17 位伙伴[弥夜](docs/skills/miye.md)指挥黑猫小白攻击，招募和战斗逻辑待接入。
 
-## 提交前检查
+## 开发与验证
+
+先看[目录与依赖边界](docs/architecture.md#21-分层依赖规则)，再按[变更流程](docs/standards.md#31-运行与排错)选择测试。日常可用 `python3 -B tools/validate_project.py` 快速检查脚本、API、配表和场景。类型检查和实机逻辑测试由完整门禁执行。
 
 在仓库根目录运行 `./tools/check.sh`，需要 Godot 4.8.x、Python 3.10+、Git、Bash 和 GNU coreutils。修改技能分册的表现描述后，用 `python3 -B tools/art/windbell/skill_art.py` 更新分镜再运行检查。

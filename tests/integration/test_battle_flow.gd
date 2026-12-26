@@ -16,6 +16,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	GameState.set_current_room(GameConstants.TOWN_ROOM_ID)
 	_main = preload("res://scenes/main.tscn").instantiate()
 	_main.save_system = saves
+	_main.audio_path = saves._directory.path_join("test_audio.cfg")
 	parent.add_child(_main)
 	_world = _main.world_map
 	_ui = _main.battle_ui
@@ -23,6 +24,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	await _test_victory()
 	_test_save_and_escape()
 	await _test_wind_puzzle()
+	await _test_survey_plate()
 	await _test_defeat()
 	await _test_guardian_retry()
 	await _test_farewell()
@@ -70,6 +72,11 @@ func _test_gate_and_road() -> void:
 	_world.entities_layer.get_node("Obj_pickle_jar_01").interact()
 	_dismiss_dialogue()
 	_check.call(GameState.has_flag("flag_seen_pickle_seal"), "Actual pickle jar dialogue unlocks east gate")
+	_check.call(GameState.room_guidance().get("pin") == "portal_to_windbell_road" and "石阶" in GameState.room_hint(), "East road marked after jar")
+	var pose: Transform2D = _world.player.global_transform
+	for x: int in [1072, 1104]:
+		pose.origin = Vector2(x, 368)
+		_check.call(not _world.player.test_move(pose, Vector2(0, 256)), "Both stair lanes connect to the east road")
 	await _tree.create_timer(0.65).timeout
 	await _move_to(Vector2(1378, 624))
 	_check.call(GameState.current_room_id == "room_windbell_road", "Enter Windbell Road through town exit")
@@ -84,6 +91,7 @@ func _test_gate_and_road() -> void:
 
 func _test_victory() -> void:
 	await _move_to(Vector2(420, 332))
+	_check.call(_main.sound.music.current_id == "battle" and _main.sound.ambience.current_id.is_empty(), "Wild encounter suspends wind")
 	_check.call(_ui.visible and not GameState.can_player_move() and not _main.hud.visible, "Contact pauses exploration")
 	if not _ui.visible:
 		return
@@ -119,6 +127,7 @@ func _test_victory() -> void:
 	await _tree.process_frame
 	var auto: Dictionary = _main.save_system.read_slot(0).data
 	_check.call(auto.flags.flag_road_slimes_defeated and auto.gold == before + 32 and auto.party_exp == 28, "Autosave includes settled reward and cleared marker")
+	_check.call(_main.sound.music.current_id == "road" and _main.sound.ambience.current_id == "wind", "Victory restores road and wind")
 	_check.call(_main.hud.visible and GameState.can_player_move() and _world.player.position == position, "Victory restores position and input")
 	_check.call(not _world.entities_layer.has_node("Enemy_windbell_slimes"), "Defeated field enemy disappears")
 	EventBus.battle_finished.emit(original)
@@ -157,6 +166,7 @@ func _test_save_and_escape() -> void:
 			fight.act(GameConstants.BattleAction.ESCAPE)
 	EventBus.battle_finished.emit(fight)
 	_check.call(fight.outcome == GameConstants.BattleOutcome.ESCAPED and GameState.can_player_move(), "Can retreat")
+	_check.call(_main.sound.music.current_id == "road", "Escape restores road music")
 	_check.call(GameState.gold == before and not GameState.has_flag("flag_road_slimes_defeated"), "Escape grants nothing and leaves enemy")
 	var auto: Dictionary = _main.save_system.read_slot(0).data
 	_check.call(auto.gold == before and not auto.flags.has("flag_road_slimes_defeated"), "Retreat autosave grants no reward or victory flag")
@@ -179,16 +189,41 @@ func _bridge_blocked(x: float) -> bool:
 	return _world.player.test_move(pose, Vector2(0, -140))
 
 
+func _ridge_path(points: PackedVector2Array) -> bool:
+	var pose: Transform2D = _world.player.global_transform
+	for i: int in range(1, points.size()):
+		pose.origin = points[i - 1]
+		if _world.player.test_move(pose, points[i] - pose.origin):
+			return false
+	return true
+
+
 func _test_wind_puzzle() -> void:
 	_check.call(not GameState.turn_wind_dial("ruin_wind_dial_l"), "Wind dial unavailable outside ruin")
-	await _portal(Vector2(423, 193), "room_windbell_road")
+	await _portal(Vector2(390, 193), "room_windbell_road")
 	_check.call(_main.dialogue_box.is_dialogue_active() and "封路" in _main.dialogue_box.text_label.text, "Gate requires the seal")
 	_dismiss_dialogue()
 	await _portal(Vector2(816, 190), "room_old_windmill_ruin")
 	_check.call(_bridge_blocked(416) and GameState.current_encounter("windmill_guardian").is_empty(), "Water blocks crossing and remote battle")
 	_check.call(_world.entities_layer.has_node("Enemy_windmill_guardian"), "Guardian guards north bank")
+	var approach: Vector2 = Vector2(416, 554)
+	_check.call(_ridge_path([Vector2(416, 653), approach, Vector2(289, 534), Vector2(202, 529)]), "West court leads to the survey plate")
+	_check.call(_ridge_path([approach, Vector2(543, 534), Vector2(649, 539)]), "East court leads to the hidden badge")
+	for side: int in [-1, 1]:
+		var x: int = 416 + side * 60
+		_check.call(_ridge_path([approach, Vector2(x, 550), Vector2(x, 432), Vector2(416, 406)]), "Pass on either side of the stele")
+	var mural: Interactable = _world.entities_layer.get_node("Obj_ruin_mural_01") as Interactable
+	mural.interact()
+	var riddle: String = _main.dialogue_box.text_label.text
+	_check.call("朝阳" in riddle and "朝右" not in riddle, "First reading invites deduction")
+	_dismiss_dialogue()
 	var clue: Dictionary = GameState.resolve_path_action("ruin_mural_01", "inspect")
-	_check.call(clue.success and "左盘迎北风" in clue.lines[0].text, "Mural gives both wind directions")
+	_check.call(clue.success and "左盘迎北风" in clue.lines[0].text and "朝右" in clue.lines[0].text, "Survey gives both wind directions")
+	for i: int in range(2):
+		mural.interact()
+		var answer: String = _main.dialogue_box.text_label.text
+		_check.call("左盘朝上" in answer and "右盘朝右" in answer and _bridge_blocked(416), "Repeatable help never solves the puzzle")
+		_dismiss_dialogue()
 	var chest: Interactable = _world.entities_layer.get_node("Obj_ruin_badge_chest") as Interactable
 	chest.interact()
 	_dismiss_dialogue()
@@ -216,11 +251,67 @@ func _test_wind_puzzle() -> void:
 		dial.interact()
 	await _tree.physics_frame
 	await _tree.physics_frame
+	_check.call(_main.sound._stream_cache.has("wind_dial"), "Turning the dial makes a click")
+	await _tree.create_timer(float(DataManager.audio.bridge_delay) + 0.1).timeout
+	_check.call(_main.sound._stream_cache.has("bridge"), "Bridge impact after the dial")
 	_check.call(GameState.has_flag("flag_ruin_wind_puzzle_solved") and not _bridge_blocked(416) and _bridge_blocked(300), "Cross only on the bridge")
+	_check.call(_ridge_path([Vector2(416, 406), Vector2(416, 244), Vector2(512, 202)]), "Walk between the eagle plinths to the guardian")
+	_check.call(_ridge_path([Vector2(512, 221), Vector2(512, 276), Vector2(416, 276), Vector2(416, 390)]), "Clear return past the east plinth")
 	dial.interact()
+	mural.interact()
+	_check.call("锁定" in _main.dialogue_box.text_label.text, "Bridge status takes priority over old clues")
+	_dismiss_dialogue()
 	await _portal(Vector2(416, 653), "room_windbell_road")
 	await _portal(Vector2(816, 190), "room_old_windmill_ruin")
 	_check.call(not _bridge_blocked(416) and GameState.has_flag("flag_ruin_badge_taken"), "Open bridge and chest persist after turning again and returning")
+
+
+func _test_survey_plate() -> void:
+	var before: Dictionary = GameState.to_save_dict()
+	var plate: Interactable = _world.entities_layer.get_node("Obj_ruin_survey_plate") as Interactable
+	var box: DialogueBox = _main.dialogue_box
+	_world.player.restore_facing(GameConstants.DIRECTION_UP)
+	await _move_to(Vector2(202, 529))
+	_check.call(_world.player.get_current_target_summary().get("id") == plate.interactable_id, "Face the plate after lowering the bridge")
+	_press(GameConstants.ACTION_PATH_ACTION)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call("一列" in box.text_label.text and not box.choice_detail.visible, "Survey explains the bearings without pressing any stud")
+	_dismiss_dialogue()
+	for pick: int in [-1, 0, 2, 3, 1]:
+		_press(GameConstants.ACTION_INTERACT)
+		if not box.choices_panel.visible:
+			_press(GameConstants.ACTION_INTERACT)
+		_check.call(box.choice_detail.visible and box.close_up.texture == plate.prop_sprite.texture and box.choices_panel.visible, "Read the same carving even with a follower in front")
+		if pick < 0:
+			_press(GameConstants.ACTION_CANCEL)
+		else:
+			for i: int in range(pick):
+				_press(GameConstants.ACTION_MOVE_DOWN)
+			_press(GameConstants.ACTION_INTERACT)
+		if pick in [-1, 3]:
+			_check.call(not box.is_dialogue_active(), "Leave without another page or a forced choice")
+		_check.call(not box.choice_detail.visible and GameState.get_item_count("hawk_dividers") == 0, "No early equipment before the last line")
+		_dismiss_dialogue()
+		if pick != 1:
+			_check.call(not GameState.get_interactable_summary(plate.interactable_id).is_exhausted and not GameState.has_flag("flag_ruin_dividers_found"), "Misses and leaving preserve the puzzle")
+	_check.call(GameState.has_flag("flag_ruin_dividers_found") and plate.prop_sprite.texture.resource_path.ends_with("survey_plate_open.svg"), "The concealed compartment opens instantly")
+	_check.call(GameState.get_item_count("hawk_dividers") == 1 and GameState.equipped == before.equipped, "Keep the badge equipped")
+	_check.call(not _bridge_blocked(416) and GameState.region_progress == before.region_progress and GameState.gold == before.gold, "No bridge or progress side effects")
+	var atk: int = GameState.equipped_stats("hilda").atk
+	_check.call(GameState.equip("hawk_dividers", "hilda") and GameState.equipped_stats("hilda").atk == atk + 2, "Dividers grant attack only when worn")
+	_check.call(_main.save_system.write_slot(2, GameState.to_save_dict()) == OK, "Save opened compartment")
+	GameState.from_save_dict(_main.save_system.read_slot(2).data)
+	_world.load_room("room_old_windmill_ruin")
+	await _tree.physics_frame
+	plate = _world.entities_layer.get_node("Obj_ruin_survey_plate") as Interactable
+	plate.interact()
+	_check.call(plate.prop_sprite.texture.resource_path.ends_with("survey_plate_open.svg") and "赶路的人" in box.text_label.text, "Restore the open plate and its inscription")
+	_dismiss_dialogue()
+	_check.call(GameState.get_item_count("hawk_dividers") == 1 and GameState.equipped.get("hawk_dividers") == "hilda", "No repeat payout across saves")
+	GameState.from_save_dict(before)
+	_world.load_room("room_old_windmill_ruin")
+	await _tree.physics_frame
+	_check.call(not GameState.has_flag("flag_ruin_dividers_found") and GameState.get_item_count("hawk_dividers") == 0, "Earlier save keeps the optional puzzle available")
 
 
 func _test_defeat() -> void:
@@ -231,10 +322,12 @@ func _test_defeat() -> void:
 	var original_camera: Vector2 = _world.player.camera.position
 	await _move_to(Vector2(512, 202))
 	_check.call(_world._stage != null and _world._stage.has_node("npc_roland") and not _world.player.anim_sprite.visible, "Roland blocks the carts without moving the player")
+	_check.call(_main.sound.music.current_id == "ruin" and _main.sound.music.duck < 1.0, "Intro ducks ruin music before fight")
 	_check.call(_main.dialogue_box.is_dialogue_active() and not _ui.visible, "Guardian plays intro before battle")
 	_dismiss_dialogue()
 	_check.call(_world._stage == null and _world.player.camera.position == original_camera, "Restore camera before combat")
 	_check.call(GameState.has_flag("flag_roland_headed_to_ruin"), "Guard scene recorded")
+	_check.call(_main.sound.music.current_id == "guardian" and _main.sound.music.duck == 1.0, "Guardian switches only after intro")
 	_check.call(_ui.visible and _ui.battle.escape_chance() == 0.0, "Guardian contact starts a forced battle")
 	if not _ui.visible:
 		return
@@ -244,11 +337,54 @@ func _test_defeat() -> void:
 	_check.call(_ui.menu == GameConstants.BattleMenu.RESULT and _ui.battle.outcome == GameConstants.BattleOutcome.DEFEAT, "Guardian sweep defeats weakened team")
 	_press(GameConstants.ACTION_INTERACT)
 	await _tree.process_frame
+	_check.call(_main.sound.music.current_id == "town" and _main.sound.ambience.current_id == "birds", "Defeat restores town instead of ruins")
 	_check.call(GameState.current_room_id == GameConstants.TOWN_ROOM_ID and _world.player.position == Vector2(592, 594), "Defeat returns to stone well")
 	var auto: Dictionary = _main.save_system.read_slot(0).data
 	_check.call(auto.current_room_id == GameConstants.TOWN_ROOM_ID and auto.gold == before - 10 and auto.vitals.is_empty(), "Defeat saves after revival")
 	_check.call(GameState.vitals.is_empty() and GameState.gold == before - 10 and GameState.can_player_move(), "Revive party and charge tea")
 	_check.call(not GameState.has_flag("flag_boss_windmill_defeated") and GameState.get_inspect_count("road_chest_01") == 2, "Defeat preserves chest and boss")
+
+
+func _survey_input() -> void:
+	var box: DialogueBox = _main.dialogue_box
+	var chart: BridgeSurvey = box.survey
+	var page: int = box._line_index
+	var before: Dictionary = GameState.to_save_dict()
+	_check.call(chart.selected == 0 and not GameState.can_player_move(), "Survey starts on the old bridge in dialogue mode")
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(chart.selecting and not chart._note.is_empty(), "Old bridge gives feedback, no accidental skip")
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(chart.selected == 1 and chart.selecting and not chart._note.is_empty(), "Shoal is not a crossing")
+	_press(GameConstants.ACTION_CANCEL)
+	_press(GameConstants.ACTION_SAVE_MENU)
+	_press(GameConstants.ACTION_OPEN_JOURNAL)
+	_check.call(chart._note == chart._chart.hint and not _main.save_menu.visible and not _main.book_reader_ui.visible, "Hint keeps survey modal")
+	_press(GameConstants.ACTION_MOVE_LEFT)
+	_check.call(chart.selected == 0 and chart._note.is_empty() and box._line_index == page, "Can reposition pen without changing page")
+	_check.call(GameState.to_save_dict() == before, "Looking for a crossing costs nothing")
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(chart.drawing and box._line_index == page + 1 and not chart.selecting, "Ink remains on the map during guardian response")
+	_check.call(not GameState.has_flag("flag_prologue_seal_obtained") and GameState.get_item_count("green_wind_seal") == 0, "Drawing never grants the seal")
+
+
+func _finish_scene(last_prompt: String, expected_surveys: int = 0) -> void:
+	var box: DialogueBox = _main.dialogue_box
+	var lines: int = box._lines.size()
+	var surveys: int = 0
+	for i: int in range(lines):
+		if box.survey.selecting:
+			surveys += 1
+			_survey_input()
+			continue
+		if box.text_label.visible_characters >= 0:
+			_press(GameConstants.ACTION_INTERACT)
+		if i == lines - 1:
+			_check.call(last_prompt in box.continue_label.text, "Scene boundary prompt: " + last_prompt)
+		_press(GameConstants.ACTION_INTERACT)
+	_check.call(not box.survey.visible and surveys == expected_surveys, "Exactly one chart before the handoff")
 
 
 func _test_guardian_retry() -> void:
@@ -278,20 +414,29 @@ func _test_guardian_retry() -> void:
 	var settled: Dictionary = _main.save_system.read_slot(0).data
 	_check.call(settled.flags.has("flag_boss_windmill_defeated") and not settled.flags.has("flag_prologue_seal_obtained"), "Checkpoint precedes handoff")
 	_check.call(_main.dialogue_box.is_dialogue_active() and not GameState.can_player_move(), "Redraw the bridge after payout")
-	for i: int in range(20):
-		if "老巴叔搭着" in _main.dialogue_box.text_label.text:
-			break
-		_press(GameConstants.ACTION_INTERACT)
-	_check.call(_main.dialogue_box.is_dialogue_active() and "老巴叔搭着" in _main.dialogue_box.text_label.text and GameState.equipped == {"windmill_badge": "raine"} and GameState.get_item_count("green_wind_seal") == 0 and GameState.get_item_count("cartographer_goggles") == 0, "Only hidden badge is held before handoff")
-	_dismiss_dialogue()
+	var redraw: Array = _main.dialogue_box._lines.duplicate()
+	_finish_scene("下一幕", 1)
+	var handoff: Array = redraw + _main.dialogue_box._lines
+	var seconds: float = 0.0
+	for line: Dictionary in handoff:
+		seconds += maxf(1.6, String(line.text).length() / 7.0 + 0.45)
+	_check.call(not redraw.is_empty() and handoff.size() > redraw.size() and handoff.size() <= 10 and seconds <= 50.0, "Guardian handoff budget including both scenes")
+	_check.call(_main.sound.music.current_id == "seal", "Handoff uses story music")
+	_check.call(_main.dialogue_box.is_dialogue_active() and _world._stage.has_node("npc_uncle_ba") and GameState.equipped == {"windmill_badge": "raine"} and GameState.get_item_count("green_wind_seal") == 0 and GameState.get_item_count("cartographer_goggles") == 0, "Only hidden badge is held before handoff")
+	_finish_scene("结束")
+	_check.call(_main.sound._stream_cache.has("seal_resonance"), "Compass contact triggers resonance")
+	_check.call(_main.sound.music.current_id == "ruin" and _main.sound.music.duck == 1.0, "Resume on handoff completion")
 	_check.call(_world._stage == null and _world.player.anim_sprite.visible and _world.player.camera.position == original_camera, "Restore exploration after handoff")
 	var saved: Dictionary = _main.save_system.read_slot(0).data
 	_check.call(saved.flags.has("flag_prologue_seal_obtained") and saved.equipped.size() == 2 and saved.gold == before + 80, "Seal and gear commit after handoff")
+	_check.call(GameState.progression("raine").exp == int(saved.party_exp) + 122 and GameState.progression("hilda").stats.level == 4, "Real handoff applies level and story EXP")
+	_check.call("南返驿道" in _main.hud.room_sub_label.text and "Lv.4" in _main.hud.party_label.text, "HUD points back after handoff")
 	_world.load_room(GameConstants.TOWN_ROOM_ID)
 	await _tree.process_frame
 	_check.call(_world.entities_layer.has_node("Npc_npc_roland"), "Roland returns to the square")
 	var jar: Interactable = _world.entities_layer.get_node("Obj_pickle_jar_01") as Interactable
-	_check.call(jar.prop_sprite.texture.resource_path.ends_with("pickle_pan.svg"), "Pan replaces seal")
+	var jar_art: Dictionary = DataManager.get_interactable("pickle_jar_01")
+	_check.call(jar_art.sprite_path != jar_art.sprite_variant.path and jar.prop_sprite.texture.resource_path == jar_art.sprite_variant.path and jar.prop_sprite.texture.resource_path.ends_with("/pan_jar.png"), "Pan replaces seal")
 	_check.call("锅柄" in GameState.resolve_default_interaction("pickle_jar_01").entry.lines[0].text, "Pan revisit")
 	var inspect: Dictionary = GameState.resolve_path_action("pickle_jar_01", "inspect")
 	_check.call(inspect.success, "Jar inspection remains available")
@@ -306,7 +451,7 @@ func _test_farewell() -> void:
 	_check.call(GameState.equipped.get("windmill_badge") == "raine" and not GameState.equipped.has("cartographer_goggles"), "Handoff respects equipped accessory")
 	_check.call(GameState.equip("cartographer_goggles", "raine") and not GameState.equipped.has("windmill_badge"), "Swap accessory without affecting resonance")
 	var inventory: Dictionary = GameState.inventory.duplicate(true)
-	await _portal(Vector2(423, 193), "room_west_border_gate")
+	await _portal(Vector2(473, 193), "room_west_border_gate")
 	_check.call(_main.dialogue_box.is_dialogue_active() and _world._stage != null and not GameState.has_flag("flag_prologue_completed"), "Farewell begins before completion")
 	var checkpoint: Dictionary = _main.save_system.read_slot(0).data
 	_check.call(checkpoint.current_room_id == "room_west_border_gate" and not checkpoint.flags.has("flag_prologue_completed"), "Pre-farewell save")
@@ -314,6 +459,19 @@ func _test_farewell() -> void:
 	var saved: Dictionary = _main.save_system.read_slot(0).data
 	_check.call(saved.flags.has("flag_prologue_completed") and GameState.inventory == inventory and GameState.can_player_move(), "Farewell saves without spending food")
 	await _portal(Vector2(384, 490), "room_windbell_road")
+	await _portal(Vector2(816, 190), "room_old_windmill_ruin")
+	_world.player.restore_facing(GameConstants.DIRECTION_UP)
+	await _move_to(Vector2(202, 529))
+	_press(GameConstants.ACTION_INTERACT)
+	if not _main.dialogue_box.choices_panel.visible:
+		_press(GameConstants.ACTION_INTERACT)
+	_check.call(_main.dialogue_box.choice_detail.visible, "Still solvable after farewell without surveying")
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_press(GameConstants.ACTION_INTERACT)
+	_dismiss_dialogue()
+	_check.call(GameState.get_item_count("hawk_dividers") == 1 and GameState.equipped.get("cartographer_goggles") == "raine", "Late pickup respects existing goggles")
+	_check.call(GameState.get_interactable_summary("ruin_survey_plate").is_exhausted and GameState.has_flag("flag_prologue_completed"), "First-try solution immediately changes the marker")
+	await _portal(Vector2(416, 653), "room_windbell_road")
 	await _portal(Vector2(423, 193), "room_west_border_gate")
 	_check.call(not _main.dialogue_box.is_dialogue_active() and _world._stage == null, "Revisiting gate skips farewell")
 	_check.call(_main.save_system.write_slot(0, checkpoint) == OK, "Simulate interruption before last line")
@@ -334,4 +492,5 @@ func _test_farewell() -> void:
 	_check.call(_main.dialogue_box.is_dialogue_active() and not GameState.has_flag("flag_prologue_completed"), "Loading gate checkpoint resumes farewell")
 	_dismiss_dialogue()
 	_check.call(GameState.has_flag("flag_prologue_completed"), "Restored farewell completes exactly once")
-	print("M4: wind dials, hidden badge, physical bridge, guardian retry and west gate passed")
+	_check.call(GameState.study_plan("raine").left == 4, "Restored farewell grants one point")
+	print("M4: wind dials, survey plate, hidden badge, physical bridge, guardian retry and west gate passed")

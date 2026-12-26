@@ -1,6 +1,7 @@
 extends Node
 
 const DATA_PATHS: Dictionary = {
+	"audio": "res://data/audio.json",
 	"town_life": "res://data/town_life.json",
 	"shops": "res://data/shops.json",
 	"characters": "res://data/characters.json",
@@ -19,6 +20,7 @@ const DATA_PATHS: Dictionary = {
 	"encounters": "res://data/encounters.json",
 }
 
+var audio: Dictionary = {}
 var characters: Dictionary = {}
 var path_actions: Dictionary = {}
 var npcs: Dictionary = {}
@@ -46,6 +48,7 @@ func _ready() -> void:
 
 
 func reload_all() -> void:
+	audio = _load_section("audio", "audio")
 	shops = _load_section("shops", "shops")
 	characters = _load_section("characters", "characters")
 	path_actions = _load_section("path_actions", "path_actions")
@@ -79,7 +82,21 @@ func _load_section(key: String, root_field: String) -> Dictionary:
 	if typeof(section) != TYPE_DICTIONARY:
 		push_error("[DataManager] Invalid section '%s' in %s" % [root_field, path])
 		return {}
+	_freeze_section(section)
 	return section
+
+
+func _freeze_section(value: Variant) -> void:
+	if value is Dictionary:
+		var mapping: Dictionary = value
+		for key: String in mapping:
+			_freeze_section(mapping[key])
+		mapping.make_read_only()
+	elif value is Array:
+		var entries: Array = value
+		for entry: Variant in entries:
+			_freeze_section(entry)
+		entries.make_read_only()
 
 
 func get_shop(keeper: String) -> Dictionary:
@@ -94,7 +111,7 @@ func get_character(char_id: String) -> Dictionary:
 
 func get_initial_party_ids() -> Array[String]:
 	var result: Array[String] = []
-	for char_id in characters.keys():
+	for char_id: String in characters.keys():
 		var c: Dictionary = characters[char_id]
 		if bool(c.get("initial_in_party", false)):
 			result.append(String(char_id))
@@ -123,7 +140,7 @@ func get_interactable(interactable_id: String) -> Dictionary:
 
 func get_interactables_in_room(room_id: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	for key in interactables.keys():
+	for key: String in interactables.keys():
 		var item: Dictionary = interactables[key]
 		if String(item.get("room", "")) == room_id:
 			result.append(item.duplicate(true))
@@ -231,8 +248,10 @@ func load_sprite_frames(path: String) -> SpriteFrames:
 
 func _ensure_input_actions() -> void:
 	var bindings: Dictionary = {
+		GameConstants.ACTION_AUDIO_MENU: [KEY_F6],
 		GameConstants.ACTION_SAVE_MENU: [KEY_F5],
 		GameConstants.ACTION_LOAD_MENU: [KEY_F9],
+		GameConstants.ACTION_NEW_GAME: [KEY_N],
 		GameConstants.ACTION_BOOST_DEC: [KEY_Q],
 		GameConstants.ACTION_BOOST_INC: [KEY_E],
 		GameConstants.ACTION_MOVE_UP: [KEY_W, KEY_UP],
@@ -247,7 +266,7 @@ func _ensure_input_actions() -> void:
 		GameConstants.ACTION_OPEN_JOURNAL: [KEY_B, KEY_I],
 		GameConstants.ACTION_OPEN_SKIT: [KEY_H],
 	}
-	for action_name in bindings.keys():
+	for action_name: String in bindings.keys():
 		var action_str: String = String(action_name)
 		if not InputMap.has_action(action_str):
 			InputMap.add_action(action_str)
@@ -259,9 +278,9 @@ func _ensure_input_actions() -> void:
 					key_ev_existing.physical_keycode if key_ev_existing.physical_keycode != 0 else key_ev_existing.keycode
 				)
 		var key_list: Array = bindings[action_name]
-		for kc in key_list:
+		for kc: int in key_list:
 			var code: int = int(kc)
 			if code not in existing_keys:
 				var key_ev := InputEventKey.new()
-				key_ev.physical_keycode = code
+				key_ev.physical_keycode = code as Key
 				InputMap.action_add_event(action_str, key_ev)

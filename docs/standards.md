@@ -8,9 +8,9 @@
 
 - **禁止在 `autoload/`、`scripts/`、`tests/` 的 `.gd` 源码中编写 `#` 或 `##` 注释**（静态分析器强制校验）。
 - 用结构与命名直接表达意图：
-  - 所有变量、参数、返回值必须有明确类型标注。
-  - 使用清晰语义命名（如 `resolve_interactable_stage`、`is_stage_exhausted`、`apply_effects_batch`），替代“模糊命名 + 注释解释”。
-  - 单个函数只做一件事，长度尽量控制在 40~50 行以内；复杂分支拆分为语义明确的私有辅助函数。
+  - 声明变量、参数和返回类型。仅当表达式的类型确定时使用 `:=`。读入 JSON、存档等动态数据时先用 `Variant` 接收并做类型与范围检查，再交给业务规则。
+  - 使用清晰语义命名（如 `resolve_default_interaction`、`get_interactable_summary`、`apply_actions_batch`），替代“模糊命名 + 注释解释”。
+  - 单个函数只做一件事，40～50 行是拆分参考，不设行数门禁；复杂分支拆分为语义明确的私有辅助函数。
 - 架构说明、数据结构契约、踩坑记录与里程碑计划统一沉淀在 `docs/*.md`，不散落在源码注释里。
 
 ---
@@ -18,11 +18,12 @@
 ## 2. 静态分析（Static Analysis）
 
 1. **引擎编译期告警（`project.godot`）**
-   - 开启 GDScript 严格静态告警：`untyped_declaration`、`unused_variable`、`unused_parameter`、`shadowed_variable`、`return_value_discarded`、`narrowing_conversion` 等。
+   - 17 项关键诊断设为错误，覆盖无类型声明、从 Variant 推断、枚举转换、窄化、缺失 await、未使用变量、遮蔽与不可达分支等。完整清单见 [REQUIRED_ERRORS](../tools/validation/architecture.py)。禁止 `@warning_ignore`。未开启全局 `return_value_discarded` 或所有动态属性访问告警，存档、交易与结算的返回值仍需显式检查。
    - 所有修改必须通过 `godot --headless --import --quit` 且零 `ERROR` / `SCRIPT ERROR` / 警告。
 2. **项目静态校验器（`tools/validate_project.py`）**
    - **零注释校验**：扫描 `autoload/`、`scripts/`、`tests/` 下全部 `.gd` 文件，拒绝包含源码注释。
-   - **JSON Schema 与枚举校验**：校验 `data/*.json` 的必需字段、字段类型及合法枚举值（`mood`、`effect.type`、`category` 等）。
+   - **依赖与写口**　按[目录表](architecture.md#21-分层依赖规则)检查类名、单例启动顺序、脚本和场景路径、全局输入、直接赋值与常用容器写操作。纯规则不能访问场景、文件或全局随机数。此检查基于源码，无法证明别名、动态拼接路径、反射或信号副作用安全。
+   - **数据契约**　校验表名、根键、记录 ID、条件字段、奖励字段与枚举。新 JSON 必须同时进入加载器、校验器和测试。未知条件键会造成误放行，作为错误处理。
    - **跨文件外键引用校验**：验证 `item_id`、`book_id`、`codex_id`、`dialogue_id`、`room`、`sprite_key` 均指向真实存在的目标定义。
    - **场景与脚本一致性校验**：验证所有 `res://` 路径存在、`.tscn` 节点路径与 `@onready $Path` 匹配、`load_steps` 准确、锚点偏移无越界、Autoload 与 `class_name` 无重名。
    - **数据与资源校验**　检查正式数据表和资源清单的重复 JSON 键、所有出生点的房间边界、PNG 与 SVG 的清单覆盖、尺寸和导入参数。
@@ -32,20 +33,36 @@
 
 ## 3. 自动化测试（Automated Testing）
 
-通过 `tests/test_runner.tscn` 在 `godot --headless` 下运行完整 `SceneTree + Autoload` 测试套件（禁止仅用 `--script` 跑依赖 Autoload 的场景测试）：
+先由 Python 做静态校验与工具回归，再用 `godot --headless` 加载 `tests/test_runner.tscn`，运行完整 `SceneTree + Autoload` 测试。禁止仅用 `--script` 跑依赖 Autoload 的场景测试。
 
 1. **单元测试**：覆盖 `DataManager` 加载与防御性拷贝、`GameState` 多阶段推进与尾句循环、`condition` 条件判定、地图指令幂等与消耗、`apply_actions_batch` 批量副作用、存档 `to_save_dict()` ↔ `from_save_dict()` 往返一致性及脏数据容错。
-2. **数据契约测试**：遍历 `data/interactables.json`、`data/rooms.json`、`data/dialogues.json` 中每一个房间、物体、阶段、分支选项和副作用指令，验证无空文本、无未处理指令、无断链引用。
-3. **集成冒烟测试**：实例化真实主场景 `scenes/main.tscn`，验证房间物体生成数量、开场对话激活、切图加载、地图指令菜单及手账四标签渲染。`tests/integration/test_battle_flow.gd` 覆盖实际传送门、碰撞进战、键盘菜单、战后恢复、重复结算保护、全灭回城及战后自动保存。
+2. **数据契约**　Python 校验器遍历 `data/interactables.json`、`data/rooms.json`、`data/dialogues.json` 中每一个房间、物体、阶段、分支选项和副作用指令，验证无空文本、无未处理指令、无断链引用。
+3. **集成冒烟测试**：实例化真实主场景 `scenes/main.tscn`，验证房间物体生成数量、开场对话激活、切图加载、地图指令菜单及手账目录和六页内容。`tests/integration/test_battle_flow.gd` 覆盖实际传送门、碰撞进战、键盘菜单、补绘桥址的错误落点、提示与成功反馈、战后恢复、重复结算保护、全灭回城及战后自动保存。
 4. **战斗模拟**：`tests/unit/test_battle.gd` 使用正式配表和隔离快照，覆盖固定伤害、种子重放、双史莱姆和风车傀儡各 64 个种子、资源边界、破盾时序、胜负与撤退。验收值见 `balance_and_formulas.md` 第四节。
 5. **持久化回归**：`tests/integration/test_saves.gd` 使用独立的 `user://tests_<进程号>_<时间戳>/` 并在结束后清理。各主场景在入树前注入测试目录。覆盖四槽隔离、覆盖与取消、旧版兼容、坏档回退、版本保护、读写失败、落点碰撞。另起 Godot 进程加载 `save_probe.tscn`，从启动菜单验证完整旅程恢复。静态检查同步核对存档示例和各房间默认出生点。
-6. **剧情与装备**　静态检查对照 `flag_registry.md` §2.1 核对读写、演出引用、站位与被动参数。运行期覆盖守车后战败重试、镜头恢复、胜利和交印两次保存、v4 胜利档续接、v5 换装恢复、重复进图、破盾优先级和护目镜揭露。
+6. **剧情与装备**　静态检查对照 `flag_registry.md` §2.1 核对读写、演出引用、站位与被动参数。运行期覆盖守车后战败重试、镜头恢复、胜利和交印两次保存、v4 胜利档续接、v5 换装恢复、v6 双饰品与研习树、偏好跨槽保存、重复进图、破盾优先级和护目镜揭露。
 7. **风道与送别**　检查双盘引用、四向枚举、桥面范围、剧情编队与抵达演出。集成测试验证实体碰撞、错误方向、开箱幂等、转向存读、桥后重战、旧档免解谜、关口拦截、通关与中断恢复。
 8. **出生点与碰撞**　`tests/integration/test_world_spawns.gd` 逐房加载真实地图，检查每个出生点能否精确恢复、是否撞墙或与传送门和明雷重叠。
-9. **商街与居民**　`tests/integration/test_market.gd` 和 `test_town_life.gd` 覆盖室内外切换、交易、休整、居民巡游和昼夜变化。静态检查同步核对货架、班次和巡游路线。
-10. **后续模块准入**：新增战斗公式、Buff/Debuff、掉落、切图系统时，必须先写脱离 UI 的纯逻辑单测再合入。
+9. **商街与居民**　`tests/integration/test_market.gd` 和 `test_town_life.gd` 覆盖室内外切换、交易、休整、居民巡游、昼夜变化、手帕交付及铁灶与账簿的独立选中。静态检查同步核对货架、班次和巡游路线。
+10. **契约与文档**　[运行期契约](../tests/unit/test_contracts.gd)检查配置冻结、批量通知、异常输入、旧档交付及重复发奖保护、见闻与敌人数值、探索度。测试入口加载运行期和测试目录内所有脚本，覆盖未被主场景引用的脚本。[文档回归](../tools/tests/test_documentation.py)对照绿野房间出口、尺寸和已实装藏书与剧场。
+11. **牧场与角色美术**　[响铃牧场](../tests/integration/test_chimes.gd)覆盖战后回访、挂铃选择与奖励。[角色图集](../tests/unit/test_windbell_art.gd)检查动作轨道、帧数、尺寸与留白。
+12. **界面动画**　`test_market.gd` 检查同帧连续换页、反向翻书、鼠标与键盘交替、换装后立即卸下、研习后立即退点，以及静止或退出时停止动画。`test_commands.gd` 检查蓄力预览、点击区域、目标取消、重复确认和命中时刷新。自动化覆盖时序和状态，视觉效果另看[实机演示](ui/proof/motion.mp4)。
+13. **战斗演出**　[test_battle_motion.gd](../tests/integration/test_battle_motion.gd) 用实际引擎和手动推进的场景时钟检查六人的步法、出手帧、击退、全部现有敌招的预警目标、逐段血盾、破盾声、防御、治疗、侦查、连击停止、群攻并行、掉帧补播与 820 毫秒行动边界。[test_battle.gd](../tests/unit/test_battle.gd) 验证预告不消耗随机数，已行动和破防的敌人不显示预告。录制[守卫战](ui/proof/guardian-intent.mp4)使用 `godot --fixed-fps 60 --write-movie /tmp/guardian.avi res://tests/integration/battle_reel.tscn`。录制[四人试演](ui/proof/roster.mp4)更换输出路径，并在命令末尾追加 `-- --roster`。请指定空闲路径，试演不发奖、不存档。
+14. **后续模块准入**：新增战斗公式、Buff/Debuff、掉落、切图系统时，必须先写脱离 UI 的纯逻辑单测再合入。
 
 ### 3.1 运行与排错
+
+| 改动 | 最小验证 |
+| --- | --- |
+| 玩法规则 | `tests/unit/` 先写成功、失败、重复调用和边界值。随机规则固定种子 |
+| 地图、交互、战斗与 UI | `tests/integration/` 跑真实场景，检查取消、回访、切图与中断恢复 |
+| 表、开关与存档 | 正常数据和故意损坏的数据各测一次。旧档兼容、重复领取与落点单独验证 |
+| 公共 API | 检索调用方与信号连接，核对失败返回值和副作用。先看 `python3 -B tools/validation/api.py` 的差异，有意改动再加 `--write` 更新[索引](api.md) |
+| 门禁与目录 | 在 `tools/tests/` 增加能通过的最小例子与应拒绝的反例，失败消息能定位文件或记录 |
+
+日常改对白、调数值、摆地图时，沿用现有表结构和接口即可，无需生成 API 索引。行数和拆分建议只用于评审。需要实机观察时，可从[序章试玩与验收路线](acceptance.md)选取相关场景。
+
+快速检查用 `python3 -B tools/validate_project.py`。只排查门禁时用 `python3 -B -m unittest discover -s tools/tests -v`。两者都不能代替完整验收。API 索引覆盖三个单例、日程、战斗引擎和存档服务的顶层公开声明与构造函数，方法行为和字典字段另由测试与数据契约约束。
 
 从仓库根目录执行 `./tools/check.sh`。脚本依次检查环境、静态数据、文件与测试注册及 Python 回归、Godot 导入、运行期场景、实际执行的测试套件。需要 Bash、Python 3.10+、Git、Godot 4.8.x 和支持 `-k` 的 `timeout`。首次加入资源时先通过 Godot 生成对应元数据。
 
@@ -56,10 +73,12 @@
 
 ---
 
+音频改动可先运行 `python3 -B -m unittest tools.tests.test_audio`。新增房间时同步写入 [音频表](../data/audio.json) 的 `rooms`，已有区域可以复用。新录音附[来源记录](../THIRD_PARTY_LICENSES.md#5-prologue-audio)，导入和试听见[音频规范](audio.md)。无界面运行检查解码、路由、剧情音效触发和同帧去重。影响混音时可选用[图形版录音回放](audio.md#录制完整主混音)，不增加日常门禁耗时。
+
 ## 4. 硬编码治理（Hardcoding Prevention）
 
 - **内容层归 JSON**：所有剧情文本、多阶段吐槽、书籍正文、图鉴、道具/敌人数值、房间物体布局与碰撞配置统一放 `data/*.json`（包括 `data/rooms.json`），严禁写死在 `.gd` 中。
-- **枚举与常量统一收口**：`UIMode`、`EffectType`、`ToastAccent`、`MoodType`、`InputAction`、`CollisionLayer`、存档版本号统一定义在 `scripts/core/constants.gd`（`GameConstants`），禁止在业务脚本里散落魔法字符串或裸位掩码。
+- **枚举与常量统一收口**：`UIMode`、`BattleAction` 等枚举与 `EFFECT_*`、`TOAST_*`、`MOOD_*`、`ACTION_*`、`COLLISION_LAYER_*` 常量、存档版本号统一定义在 `scripts/core/constants.gd`（`GameConstants`），禁止在业务脚本里散落魔法字符串或裸位掩码。
 - **视觉主题集中管理**：颜色、字体与边框圆角样式统一收口到 `assets/themes/jrpg_theme.tres`（禁止在 `.gd` 中调用 `StyleBoxFlat.new()` / `SystemFont.new()` 运行时拼装样式）。
 - **路径规则**：禁止绝对路径；只读资源一律 `res://`，运行期存档/配置一律 `user://`。
 
@@ -69,24 +88,24 @@
 
 1. **严格单向依赖**
    - `GameConstants` → `DataManager`（只读配置） → `GameState`（状态机与规则） → `World / Battle / UI`（表现与输入）。
-   - `World` 不直接操作 `UI` 节点，`UI` 不直接改写 `Player` 物理状态；跨层通讯只经 `EventBus` 或明确方法接口。
+   - `World` 不直接操作 `UI` 节点，`UI` 不直接改写 `Player` 物理状态；表现层之间只经 `EventBus` 通信，Main 负责组装。
    - 禁止使用 `get_parent().get_parent().get_node(...)` 等脆弱相对层级路径。
 2. **状态写口收口与防事件风暴**
-   - 所有状态变更必须通过 `GameState` 方法完成，禁止外部直接写入 `inventory`、`flags`、`inspect_counts`、`path_action_used`、`region_progress` 或直接修改状态数组。
+   - 所有跨场景游戏进度变更必须通过 `GameState` 方法完成，禁止外部直接写入 `inventory`、`flags`、`inspect_counts`、`path_action_used`、`region_progress` 或直接修改状态数组。
    - 批量 `apply_actions_batch` 在结束时合并触发一次 `state_changed`，并通过重入保护防止 `state_changed` 监听者反向引发信号死循环或 UI 重绘雪崩。
 3. **源数据不可变隔离**
-   - `DataManager` 返回的配置视作只读，运行时消费前必须做防御性拷贝（`.duplicate(true)`），防止一次交互污染源配置。
+   - `DataManager` 返回的配置视作只读，读取记录优先使用已深拷贝的 `get_*` 查询。直接从源表取出字典或数组用于本地修改时，先 `.duplicate(true)`。纹理和动画资源缓存只读。
 4. **故障隔离与状态不锁死**
    - 任何单条损坏数据或缺失资源只做 `push_error` 并降级，禁止让玩家永久卡死在 `UIMode.DIALOGUE` / `UIMode.JOURNAL` 无法移动。
 5. **单一输入仲裁**
-   - 模态优先级（`SAVE_MENU > BATTLE > JOURNAL > DIALOGUE > PATH_ACTION > EXPLORE`）由 `scripts/main.gd` 统一仲裁，避免多处 `_unhandled_input` 抢占或按键穿透。
+   - 模态优先级（`TOWN_GUIDE > SHOP > SAVE_MENU > BATTLE > JOURNAL > DIALOGUE > PATH_ACTION > EXPLORE`）由 `scripts/main.gd` 统一仲裁，避免多处 `_unhandled_input` 抢占或按键穿透。
 
 ---
 
 ## 6. 一致性保障（Consistency）
 
-1. **单一事实来源（SSOT）**：探索总数、书籍/图鉴总数以 `DataManager` 为准，探索进度以 `GameState` 为准；HUD、场景气泡仅作状态投影。
-2. **命名与 ID 规范**：全部使用 `snake_case` 与统一前缀：`room_*`、`book_*`、`codex_*`、`item_*`、`enemy_*`、`dlg_*`、`flag_*`。
+1. **状态与配置归属**：探索总数、书籍/图鉴总数以 `DataManager` 为准，探索进度以 `GameState` 为准；HUD、场景气泡仅作状态投影。
+2. **命名与 ID 规范**：使用 `snake_case`。道具与敌人用语义短名，其余按[数据契约](data_schema.md)分表命名。
 3. **存档版本与向后兼容**：存档结构携带 `schema_version`，读档时执行版本迁移并过滤已删除的无效引用。
 4. **渲染与 Git 规范**：
    - 像素地图严格保持 `540×480` + `NEAREST` + `snap_2d`；高清 UI 位于外部 `1080×960` `CanvasLayer`。

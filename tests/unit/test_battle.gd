@@ -13,6 +13,7 @@ func run(check: Callable) -> void:
 	_boss.inventory = {"roast_skewer": 2}
 	_check.call(GameState.get_battle_setup("unknown").is_empty(), "Reject unknown encounter")
 	_test_isolation()
+	_test_intent()
 	_test_break_and_order()
 	_test_boost_and_guard()
 	_test_late_break_and_dead_targets()
@@ -21,6 +22,8 @@ func run(check: Callable) -> void:
 	_test_damage_edges()
 	_test_defeat_and_escape()
 	_test_encounters()
+	_test_direct_route()
+	_test_survey_opening()
 	_test_passives()
 	var equipped: Dictionary = _slimes.duplicate(true)
 	equipped.heroes[1].passives = {GameConstants.PASSIVE_SWIFT_START: DataManager.get_item("windmill_badge").passive}
@@ -47,6 +50,30 @@ func _test_isolation() -> void:
 	var report: Dictionary = battle.result()
 	report.known_weaknesses.wheat_slime.clear()
 	_check.call(battle.result().known_weaknesses.wheat_slime == ["wind"], "Result is a snapshot")
+
+
+func _test_intent() -> void:
+	var seen: BattleEngine = BattleEngine.new(_boss, 31)
+	var blind: BattleEngine = BattleEngine.new(_boss, 31)
+	_check.call(seen.enemy_intent(-1) == "" and seen.enemy_intent(0) == "" and seen.enemy_intent(99) == "", "Only pending enemy slots have intent")
+	for id: String in ["heavy_sweep", "wind_gust"]:
+		for i: int in 6:
+			_check.call(seen.enemy_intent(2) == id, "Preview does not rotate the upcoming move")
+		for i: int in 2:
+			if seen.current_actor() == 2:
+				break
+			seen.act(GameConstants.BattleAction.DEFEND)
+			blind.act(GameConstants.BattleAction.DEFEND)
+		var event: Dictionary = seen.enemy_step()
+		_check.call(event.id == id and event == blind.enemy_step(), "Preview matches execution without drawing targets or damage")
+		_check.call(seen.result() == blind.result(), "Preview leaves combat and rewards unchanged")
+		if id == "heavy_sweep":
+			_check.call(seen.enemy_intent(2) == "", "Acted foe has no pending move")
+			seen.act(GameConstants.BattleAction.DEFEND)
+			blind.act(GameConstants.BattleAction.DEFEND)
+	var broken: BattleEngine = BattleEngine.new(_slimes, 7)
+	broken.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot")
+	_check.call(broken.enemy_intent(2) == "" and broken.enemy_intent(3) == "slime_bump", "Breaking one duplicate foe cancels only its own warning")
 
 
 func _test_break_and_order() -> void:
@@ -319,3 +346,64 @@ func _test_passives() -> void:
 			fight.act(GameConstants.BattleAction.DEFEND)
 	_check.call(fight.round_number == 6 and fight.unit(0).resonance_uses == 2 and fight.unit(0).bp == source.rules.bp_cap, "Two uses, BP cap and third break")
 	_check.call(fight.current_actor() == 1, "No persistent priority after limit")
+
+
+func _test_survey_opening() -> void:
+	var longest: int = 0
+	for battle_seed: int in range(64):
+		var fight: BattleEngine = BattleEngine.new(_boss, battle_seed, false)
+		fight.act(GameConstants.BattleAction.SKILL, 2, "skill_survey_eye")
+		fight.enemy_step()
+		fight.act(GameConstants.BattleAction.SKILL, 2, "skill_iron_bash")
+		_check.call(fight.unit(2).shield == 3, "Fire strips one shield after survey")
+		fight.act(GameConstants.BattleAction.ATTACK, 2, "", 2)
+		_check.call(fight.unit(2).shield == 0 and fight.current_actor() == 1, "Three arrows break before the second sweep")
+		fight.act(GameConstants.BattleAction.SKILL, 2, "skill_iron_bash", 2)
+		for step: int in range(6):
+			if fight.outcome != GameConstants.BattleOutcome.ACTIVE:
+				break
+			if fight.current_actor() == 2:
+				fight.enemy_step()
+			else:
+				fight.act(GameConstants.BattleAction.ATTACK, 2)
+		longest = maxi(longest, fight.round_number)
+		_check.call(fight.outcome == GameConstants.BattleOutcome.VICTORY and fight.unit(2).actions_taken == 1, "Survey and boost pacing, seed %d" % battle_seed)
+	_check.call(longest <= 4, "Survey opener needs at most four rounds")
+	print("Survey opener 64 seeds: guardian at most %d rounds" % longest)
+
+
+func _test_direct_route() -> void:
+	var shortest: int = 99
+	var longest: int = 0
+	var lowest: int = 999
+	var most_actions: int = 0
+	for battle_seed: int in range(64):
+		var boss: Dictionary = _boss.duplicate(true)
+		for setup: Dictionary in [_slimes, boss]:
+			var fight: BattleEngine = BattleEngine.new(setup, battle_seed, false)
+			for step: int in range(32):
+				if fight.outcome != GameConstants.BattleOutcome.ACTIVE:
+					break
+				var slot: int = fight.current_actor()
+				if slot >= 2:
+					fight.enemy_step()
+					continue
+				var hero: Dictionary = fight.unit(slot)
+				var skill: String = hero.skills[0]
+				var target: int = 2 if fight.unit(2).hp > 0 else 3
+				var boost: int = mini(2, hero.bp) if fight.round_number >= 3 else 0
+				if hero.sp >= fight.skill_info(skill).sp_cost:
+					fight.act(GameConstants.BattleAction.SKILL, target, skill, boost)
+				else:
+					fight.act(GameConstants.BattleAction.ATTACK, target, "", boost)
+			_check.call(fight.outcome == GameConstants.BattleOutcome.VICTORY, "Direct route seed %d" % battle_seed)
+			if setup.id == _slimes.id:
+				for i: int in [0, 1]:
+					boss.heroes[i].vitals = {"hp": fight.unit(i).hp, "sp": fight.unit(i).sp}
+			else:
+				shortest = mini(shortest, fight.round_number)
+				longest = maxi(longest, fight.round_number)
+				lowest = mini(lowest, mini(fight.unit(0).hp, fight.unit(1).hp))
+				most_actions = maxi(most_actions, fight.unit(2).actions_taken)
+	_check.call(shortest >= 2 and longest <= 5, "Reward breaking the guardian on the direct route")
+	print("Direct route 64 seeds: guardian %d..%d rounds, lowest HP %d, at most %d enemy actions" % [shortest, longest, lowest, most_actions])

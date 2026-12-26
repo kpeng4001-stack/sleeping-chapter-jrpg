@@ -1,0 +1,218 @@
+# 公共 API 索引
+
+[调用边界和返回约定](architecture.md#21-分层依赖规则) · [变更流程](standards.md#31-运行与排错)
+
+本页由 `python3 -B tools/validation/api.py --write` 生成。先检查调用方与兼容性，再更新并审查差异。下列公开字段供外部读取，游戏状态通过 GameState 方法修改。
+
+## [DataManager](../autoload/data_manager.gd)
+
+```gdscript
+func get_battle_setup(encounter_id: String, party: Array[String]) -> Dictionary
+func get_book(book_id: String) -> Dictionary
+func get_character(char_id: String) -> Dictionary
+func get_codex_entry(codex_id: String) -> Dictionary
+func get_dialogue(dialogue_id: String) -> Dictionary
+func get_encounter(encounter_id: String) -> Dictionary
+func get_enemy(enemy_id: String) -> Dictionary
+func get_initial_party_ids() -> Array[String]
+func get_interactable(interactable_id: String) -> Dictionary
+func get_interactables_in_room(room_id: String) -> Array[Dictionary]
+func get_item(item_id: String) -> Dictionary
+func get_npc(npc_id: String) -> Dictionary
+func get_path_action(action_id: String) -> Dictionary
+func get_portrait_texture(portrait_key: String) -> Texture2D
+func get_room(room_id: String) -> Dictionary
+func get_shop(keeper: String) -> Dictionary
+func get_skill(skill_id: String) -> Dictionary
+func get_skit(skit_id: String) -> Dictionary
+func load_sprite_frames(path: String) -> SpriteFrames
+func load_texture(path: String) -> Texture2D
+func reload_all() -> void
+var audio: Dictionary
+var battle_rules: Dictionary
+var books: Dictionary
+var characters: Dictionary
+var codex_entries: Dictionary
+var dialogues: Dictionary
+var encounters: Dictionary
+var enemies: Dictionary
+var interactables: Dictionary
+var items: Dictionary
+var npcs: Dictionary
+var path_actions: Dictionary
+var rooms: Dictionary
+var shops: Dictionary
+var skills: Dictionary
+var skits: Dictionary
+var town: TownSchedule
+```
+
+## [GameState](../autoload/game_state.gd)
+
+```gdscript
+func apply_actions_batch(actions: Array) -> void
+func begin_battle(encounter_id: String, battle_seed: int) -> BattleEngine
+func can_player_move() -> bool
+func capture_save(position: Vector2, facing: String) -> Dictionary
+func consume_item(item_id: String, qty: int = 1) -> bool
+func current_encounter(encounter_id: String) -> Dictionary
+func day_minute() -> int
+func defeat_fee() -> int
+func equip(item_id: String, owner: String, second: bool = false) -> bool
+func equipped_stats(actor: String) -> Dictionary
+func evaluate_condition(condition: Dictionary, interactable_id: String) -> bool
+func finish_battle(battle: BattleEngine) -> bool
+func from_save_dict(data: Dictionary) -> void
+func get_battle_setup(encounter_id: String) -> Dictionary
+func get_explored_count_in_room(room_id: String) -> int
+func get_follower_id() -> String
+func get_inspect_count(interactable_id: String) -> int
+func get_interactable_summary(interactable_id: String) -> Dictionary
+func get_item_count(item_id: String) -> int
+func get_leader_id() -> String
+func get_party_path_actions() -> Array[Dictionary]
+func get_region_progress(region_id: String) -> int
+func get_total_interactables_in_room(room_id: String) -> int
+func get_unwatched_skits() -> Array[String]
+func has_explored(interactable_id: String) -> bool
+func has_flag(flag_name: String) -> bool
+func mark_skit_watched(skit_id: String) -> void
+func progression(actor: String, additional_exp: int = 0) -> Dictionary
+func record_default_inspection(interactable_id: String) -> void
+func reset_new_game() -> void
+func resolve_default_interaction(interactable_id: String) -> Dictionary
+func resolve_path_action(interactable_id: String, action_id: String) -> Dictionary
+func room_guidance() -> Dictionary
+func room_hint() -> String
+func set_current_room(room_id: String) -> void
+func set_flag(flag_name: String, value: bool = true) -> void
+func set_study(actor: String, ranks: Dictionary, worn: Array) -> bool
+func set_ui_mode(mode: GameConstants.UIMode) -> void
+func shop_open(id: String) -> bool
+func shop_quote(keeper: String, item_id: String, action: GameConstants.ShopAction) -> Dictionary
+func study_plan(actor: String) -> Dictionary
+func to_save_dict() -> Dictionary
+func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wake_index: int = 0) -> bool
+func turn_wind_dial(dial_id: String) -> bool
+func wake_label(index: int) -> String
+func wind_direction(dial_id: String) -> int
+var current_room_id: String
+var equipped: Dictionary
+var flags: Dictionary
+var gold: int
+var inspect_counts: Dictionary
+var inventory: Dictionary
+var known_weaknesses: Dictionary
+var party_exp: int
+var party_ids: Array[String]
+var path_action_used: Dictionary
+var played_seconds: float
+var player_facing: String
+var player_position: Array
+var region_progress: Dictionary
+var secondary: Array[String]
+var training: Dictionary
+var ui_mode: GameConstants.UIMode
+var unlocked_books: Array[String]
+var unlocked_codex: Array[String]
+var unlocked_skits: Array[String]
+var vitals: Dictionary
+var watched_skits: Array[String]
+var world_minutes: float
+```
+
+## [EventBus](../autoload/event_bus.gd)
+
+```gdscript
+signal audio_menu_requested()
+signal battle_finished(battle: BattleEngine)
+signal battle_music_changed(encounter_id: String)
+signal battle_requested(encounter_id: String)
+signal dialogue_finished(meta: Dictionary)
+signal dialogue_id_requested(dialogue_id: String)
+signal dialogue_requested(payload: Dictionary)
+signal dialogue_started()
+signal footstep()
+signal interaction_target_changed(target_info: Dictionary)
+signal journal_toggle_requested(default_tab: int)
+signal load_slot_requested(slot: int)
+signal new_journey_requested()
+signal path_action_menu_closed()
+signal path_action_menu_requested(target_info: Dictionary)
+signal room_loaded(room_id: String)
+signal room_transition_requested(target_room: String, target_spawn: String)
+signal save_completed(slot: int)
+signal save_menu_requested(loading: bool)
+signal save_slot_requested(slot: int)
+signal sfx_requested(sfx_key: String, volume_db: float)
+signal shop_transaction_completed()
+signal skit_play_requested(skit_id: String)
+signal state_changed()
+signal toast_requested(message: String, accent_type: String)
+signal town_minute_changed(minute: int)
+```
+
+## [TownSchedule](../scripts/core/town_schedule.gd)
+
+```gdscript
+func _init(config: Dictionary, rooms: Dictionary, shops: Dictionary) -> void
+func address(id: String) -> String
+func applies(room: String) -> bool
+func hours(id: String) -> String
+func households() -> Dictionary
+func keeper(room: String) -> String
+func period(id: String, minute: int) -> Dictionary
+func periods(id: String) -> Array
+func placement(id: String) -> Dictionary
+func residents() -> Array
+func sky(minute: int) -> Dictionary
+func speed(id: String) -> float
+func visit(door_or_room: String, minute: int) -> Dictionary
+func visitors(room: String) -> Array[Dictionary]
+static func clock(minute: int) -> String
+var indoor_tint: float
+var night_light_gain: float
+var rate: float
+var start_minute: int
+var wake_times: Array[int]
+```
+
+## [BattleEngine](../scripts/battle/logic/battle_engine.gd)
+
+```gdscript
+func _init(source: Dictionary, battle_seed: int, fixed_damage: bool = false) -> void
+func act(action: GameConstants.BattleAction, target: int = -1, id: String = "", boost: int = 0) -> Dictionary
+func current_actor() -> int
+func enemy_intent(slot: int) -> String
+func enemy_step() -> Dictionary
+func escape_chance() -> float
+func next_order() -> Array[int]
+func result() -> Dictionary
+func skill_info(id: String) -> Dictionary
+func turn_order() -> Array[int]
+func unit(slot: int) -> Dictionary
+var opening_reveal: String
+var outcome: GameConstants.BattleOutcome
+var round_number: int
+```
+
+## [SaveSystem](../scripts/systems/save_system.gd)
+
+```gdscript
+func _init(directory: String = GameConstants.SAVE_DIRECTORY) -> void
+func read_slot(slot: int) -> Dictionary
+func slots() -> Array[Dictionary]
+func write_slot(slot: int, snapshot: Dictionary) -> Error
+```
+
+## [SfxPlayer](../scripts/systems/sfx_player.gd)
+
+```gdscript
+func configure(config: Dictionary, room: String, path: String = GameConstants.AUDIO_SETTINGS_PATH) -> void
+func play_sfx(sfx_key: String, volume_db: float = -4.0) -> void
+func save_levels() -> Error
+func set_level(channel: String, value: int) -> void
+var ambience: AudioLayer
+var levels: Dictionary
+var music: AudioLayer
+```

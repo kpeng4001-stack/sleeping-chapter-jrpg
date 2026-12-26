@@ -1,19 +1,22 @@
-[gd_resource type="Theme" load_steps=32 format=3]
+[gd_resource type="Theme" load_steps=74 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_frame_wood.png" id="1_wood"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_frame_subpanel.png" id="2_sub"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_frame_parchment.png" id="3_parch"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_frame_notice.png" id="4_notice"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_btn_normal.png" id="5_btn_n"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_btn_hover.png" id="6_btn_h"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_btn_selected.png" id="7_btn_s"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_btn_disabled.png" id="8_btn_d"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_hud_ribbon_left.png" id="9_hud_l"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_hud_ribbon_right.png" id="10_hud_r"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/ui_hud_bottom_strip.png" id="11_hud_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_gear.png" id="gear"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_dial.svg" id="dial"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_paper.png" id="folio"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_leather.png" id="1_wood"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_medals.png" id="medals"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_strip.svg" id="strip"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_orders.svg" id="orders"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_brush.svg" id="brush"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_post.svg" id="post"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_route.svg" id="route"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_ribbon.svg" id="ribbon"]
 
 [sub_resource type="SystemFont" id="SystemFont_regular"]
-font_names = PackedStringArray("Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "AR PL UMing CN", "Noto Sans CJK SC", "Microsoft YaHei", "Sans-Serif")
+font_names = PackedStringArray("Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC", "Noto Serif CJK SC", "Sans-Serif")
 subpixel_positioning = 1
 
 [sub_resource type="SystemFont" id="SystemFont_bold"]
@@ -23,179 +26,457 @@ subpixel_positioning = 1
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
 texture = ExtResource("1_wood")
-texture_margin_left = 28.0
-texture_margin_top = 28.0
-texture_margin_right = 28.0
-texture_margin_bottom = 28.0
-content_margin_left = 20.0
-content_margin_top = 14.0
-content_margin_right = 20.0
-content_margin_bottom = 14.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_subpanel"]
-texture = ExtResource("2_sub")
-texture_margin_left = 28.0
-texture_margin_top = 28.0
-texture_margin_right = 28.0
-texture_margin_bottom = 28.0
-content_margin_left = 16.0
-content_margin_top = 12.0
-content_margin_right = 16.0
-content_margin_bottom = 12.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_speaker"]
-texture = ExtResource("1_wood")
-texture_margin_left = 24.0
-texture_margin_top = 16.0
-texture_margin_right = 24.0
-texture_margin_bottom = 16.0
-content_margin_left = 20.0
-content_margin_top = 8.0
-content_margin_right = 20.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_prompt"]
-texture = ExtResource("4_notice")
-texture_margin_left = 24.0
-texture_margin_top = 16.0
-texture_margin_right = 24.0
-texture_margin_bottom = 16.0
-content_margin_left = 22.0
-content_margin_top = 10.0
-content_margin_right = 22.0
-content_margin_bottom = 10.0
+content_margin_left = 46.0
+content_margin_top = 42.0
+content_margin_right = 46.0
+content_margin_bottom = 46.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_book_page"]
-texture = ExtResource("3_parch")
-texture_margin_left = 24.0
-texture_margin_top = 24.0
-texture_margin_right = 24.0
-texture_margin_bottom = 24.0
+texture = ExtResource("folio")
 content_margin_left = 22.0
 content_margin_top = 18.0
 content_margin_right = 22.0
 content_margin_bottom = 18.0
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_toast"]
-texture = ExtResource("4_notice")
-texture_margin_left = 24.0
-texture_margin_top = 16.0
-texture_margin_right = 24.0
-texture_margin_bottom = 16.0
-content_margin_left = 18.0
-content_margin_top = 10.0
-content_margin_right = 18.0
-content_margin_bottom = 10.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_normal"]
-texture = ExtResource("5_btn_n")
-texture_margin_left = 16.0
-texture_margin_top = 14.0
-texture_margin_right = 16.0
-texture_margin_bottom = 14.0
-content_margin_left = 16.0
-content_margin_top = 8.0
-content_margin_right = 16.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_hover"]
-texture = ExtResource("6_btn_h")
-texture_margin_left = 16.0
-texture_margin_top = 14.0
-texture_margin_right = 16.0
-texture_margin_bottom = 14.0
-content_margin_left = 16.0
-content_margin_top = 8.0
-content_margin_right = 16.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_pressed"]
-texture = ExtResource("7_btn_s")
-texture_margin_left = 16.0
-texture_margin_top = 14.0
-texture_margin_right = 16.0
-texture_margin_bottom = 14.0
-content_margin_left = 16.0
-content_margin_top = 8.0
-content_margin_right = 16.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_selected"]
-texture = ExtResource("7_btn_s")
-texture_margin_left = 16.0
-texture_margin_top = 14.0
-texture_margin_right = 16.0
-texture_margin_bottom = 14.0
-content_margin_left = 16.0
-content_margin_top = 8.0
-content_margin_right = 16.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_disabled"]
-texture = ExtResource("8_btn_d")
-texture_margin_left = 16.0
-texture_margin_top = 14.0
-texture_margin_right = 16.0
-texture_margin_bottom = 14.0
-content_margin_left = 16.0
-content_margin_top = 8.0
-content_margin_right = 16.0
-content_margin_bottom = 8.0
-
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hud_left"]
-texture = ExtResource("9_hud_l")
-texture_margin_left = 60.0
-texture_margin_top = 12.0
-texture_margin_right = 96.0
-texture_margin_bottom = 12.0
-content_margin_left = 62.0
-content_margin_top = 12.0
-content_margin_right = 88.0
-content_margin_bottom = 13.0
+texture = ExtResource("route")
+texture_margin_left = 96.0
+texture_margin_top = 0.0
+texture_margin_right = 88.0
+texture_margin_bottom = 0.0
+content_margin_left = 106.0
+content_margin_top = 13.0
+content_margin_right = 80.0
+content_margin_bottom = 14.0
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hud_right"]
-texture = ExtResource("10_hud_r")
-texture_margin_left = 68.0
-texture_margin_top = 12.0
-texture_margin_right = 24.0
-texture_margin_bottom = 12.0
-content_margin_left = 54.0
+[sub_resource type="StyleBoxTexture" id="hud_strip"]
+texture = ExtResource("strip")
+texture_margin_left = 32.0
+texture_margin_right = 32.0
+content_margin_left = 36.0
+content_margin_right = 36.0
 content_margin_top = 10.0
-content_margin_right = 22.0
 content_margin_bottom = 10.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hud_bottom"]
-texture = ExtResource("11_hud_b")
-texture_margin_left = 64.0
-texture_margin_top = 6.0
-texture_margin_right = 64.0
-texture_margin_bottom = 6.0
-content_margin_left = 28.0
-content_margin_top = 8.0
-content_margin_right = 28.0
-content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_portrait"]
 texture = ExtResource("1_wood")
-texture_margin_left = 20.0
-texture_margin_top = 20.0
-texture_margin_right = 20.0
-texture_margin_bottom = 20.0
 content_margin_left = 8.0
 content_margin_top = 8.0
 content_margin_right = 8.0
 content_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxFlat" id="MeterBase"]
-bg_color = Color(0.058, 0.07, 0.132, 1)
+[sub_resource type="Gradient" id="MeterBase_dye"]
+offsets = PackedFloat32Array(0, 0.19, 0.37, 0.81, 1)
+colors = PackedColorArray(0.36, 0.21, 0.11, 1, 0.14, 0.078, 0.037, 1, 0.15, 0.07, 0.03, 1, 0.22, 0.11, 0.07, 1, 0.56, 0.36, 0.15, 1)
 
-[sub_resource type="StyleBoxFlat" id="MeterHealth"]
-bg_color = Color(0.405, 0.843, 0.688, 1)
+[sub_resource type="GradientTexture2D" id="MeterBase_tube"]
+gradient = SubResource("MeterBase_dye")
+width = 4
+height = 24
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
 
-[sub_resource type="StyleBoxFlat" id="MeterSpirit"]
-bg_color = Color(0.412, 0.729, 0.986, 1)
+[sub_resource type="StyleBoxTexture" id="MeterBase"]
+texture = SubResource("MeterBase_tube")
+
+[sub_resource type="Gradient" id="MeterHealth_dye"]
+offsets = PackedFloat32Array(0, 0.19, 0.37, 0.81, 1)
+colors = PackedColorArray(0.25, 0.35, 0.10, 1, 0.88, 0.97, 0.60, 1, 0.64, 0.82, 0.31, 1, 0.39, 0.59, 0.18, 1, 0.26, 0.36, 0.09, 1)
+
+[sub_resource type="GradientTexture2D" id="MeterHealth_tube"]
+gradient = SubResource("MeterHealth_dye")
+width = 4
+height = 24
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxTexture" id="MeterHealth"]
+texture = SubResource("MeterHealth_tube")
+
+[sub_resource type="Gradient" id="MeterSpirit_dye"]
+offsets = PackedFloat32Array(0, 0.19, 0.37, 0.81, 1)
+colors = PackedColorArray(0.52, 0.29, 0.06, 1, 1, 0.93, 0.62, 1, 1, 0.73, 0.29, 1, 0.90, 0.49, 0.1, 1, 0.5, 0.23, 0.02, 1)
+
+[sub_resource type="GradientTexture2D" id="MeterSpirit_tube"]
+gradient = SubResource("MeterSpirit_dye")
+width = 4
+height = 24
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxTexture" id="MeterSpirit"]
+texture = SubResource("MeterSpirit_tube")
+
+[sub_resource type="StyleBoxFlat" id="Surface"]
+bg_color = Color(0, 0, 0, 0)
+border_color = Color(0.78, 0.56, 0.31, 0.44)
+border_width_bottom = 1
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="Hover"]
+bg_color = Color(0.62, 0.28, 0.1, 0.22)
+border_color = Color(0.99, 0.74, 0.36, 1)
+border_width_bottom = 2
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="Picked"]
+bg_color = Color(0.67, 0.23, 0.065, 0.38)
+border_color = Color(0.99, 0.73, 0.31, 1)
+border_width_bottom = 2
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="BattlePicked"]
+bg_color = Color(1, 0.833, 0.478, 1)
+border_color = Color(1, 0.939, 0.726, 1)
+border_width_left = 4
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 1
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="Locked"]
+bg_color = Color(0, 0, 0, 0)
+border_color = Color(0.75, 0.55, 0.38, 0.22)
+border_width_bottom = 1
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="LockedFocus"]
+bg_color = Color(0.3, 0.1, 0.05, 0.33)
+border_color = Color(0.77, 0.49, 0.32, 1)
+border_width_bottom = 1
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="EnemyPlaque"]
+bg_color = Color(0.16, 0.088, 0.044, 0.96)
+border_color = Color(0.84, 0.58, 0.31, 0.85)
+border_width_top = 2
+border_width_bottom = 2
+corner_radius_top_left = 6
+corner_radius_bottom_right = 6
+shadow_color = Color(0.09, 0.03, 0.02, 0.53)
+shadow_size = 3
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="BattleTarget"]
+bg_color = Color(0.2235, 0.1294, 0.0824, 0.9804)
+border_color = Color(0.9686, 0.7804, 0.5176, 1.0)
+border_width_left = 3
+border_width_right = 3
+border_width_top = 3
+border_width_bottom = 3
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="ActorRow"]
+bg_color = Color(0.56, 0.24, 0.09, 0.45)
+border_color = Color(0.949, 0.7255, 0.4, 1.0)
+border_width_left = 4
+border_width_right = 0
+border_width_top = 0
+border_width_bottom = 0
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="Gradient" id="EnemyMeter_dye"]
+offsets = PackedFloat32Array(0, 0.19, 0.37, 0.81, 1)
+colors = PackedColorArray(0.48, 0.13, 0.06, 1, 1, 0.74, 0.52, 1, 1, 0.48, 0.31, 1, 0.86, 0.23, 0.14, 1, 0.57, 0.12, 0.05, 1)
+
+[sub_resource type="GradientTexture2D" id="EnemyMeter_tube"]
+gradient = SubResource("EnemyMeter_dye")
+width = 4
+height = 24
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxTexture" id="EnemyMeter"]
+texture = SubResource("EnemyMeter_tube")
+
+[sub_resource type="StyleBoxTexture" id="folio"]
+texture = ExtResource("folio")
+content_margin_left = 25.0
+content_margin_right = 25.0
+content_margin_top = 24.0
+content_margin_bottom = 32.0
+
+[sub_resource type="StyleBoxTexture" id="orders"]
+texture = ExtResource("orders")
+texture_margin_left = 0.0
+content_margin_left = 0.0
+texture_margin_right = 0.0
+content_margin_right = 0.0
+texture_margin_top = 0.0
+content_margin_top = 0.0
+texture_margin_bottom = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxTexture" id="brush"]
+texture = ExtResource("brush")
+texture_margin_left = 38.0
+content_margin_left = 12.0
+texture_margin_right = 38.0
+content_margin_right = 12.0
+texture_margin_top = 0.0
+content_margin_top = 5.0
+texture_margin_bottom = 0.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="icon_ribbon"]
+texture = ExtResource("brush")
+texture_margin_left = 38.0
+content_margin_left = 43.0
+texture_margin_right = 38.0
+content_margin_right = 39.0
+texture_margin_top = 0.0
+content_margin_top = 5.0
+texture_margin_bottom = 0.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="icon_clear"]
+bg_color = Color(0, 0, 0, 0)
+content_margin_left = 43.0
+content_margin_right = 39.0
+
+[sub_resource type="StyleBoxTexture" id="post"]
+texture = ExtResource("post")
+texture_margin_left = 0.0
+content_margin_left = 20.0
+texture_margin_right = 0.0
+content_margin_right = 41.0
+texture_margin_top = 0.0
+content_margin_top = 16.0
+texture_margin_bottom = 0.0
+content_margin_bottom = 30.0
+
+[sub_resource type="StyleBoxTexture" id="route"]
+texture = ExtResource("route")
+texture_margin_left = 98.0
+content_margin_left = 0.0
+texture_margin_right = 0.0
+content_margin_right = 0.0
+texture_margin_top = 0.0
+content_margin_top = 0.0
+texture_margin_bottom = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxTexture" id="ribbon"]
+texture = ExtResource("ribbon")
+texture_margin_left = 63.0
+content_margin_left = 65.0
+texture_margin_right = 63.0
+content_margin_right = 65.0
+texture_margin_top = 5.0
+content_margin_top = 6.0
+texture_margin_bottom = 5.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="PaperRow"]
+bg_color = Color(0, 0, 0, 0)
+content_margin_left = 12.0
+content_margin_right = 12.0
+
+[sub_resource type="StyleBoxFlat" id="Inkwell"]
+bg_color = Color(0.065, 0.035, 0.019, 0.30)
+border_color = Color(0.5961, 0.4118, 0.251, 1.0)
+border_width_bottom = 2
+border_width_top = 1
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 12.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="track"]
+bg_color = Color(0.106, 0.07, 0.047, 1)
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(0.582, 0.37, 0.155, 1)
+
+[sub_resource type="StyleBoxTexture" id="sound"]
+texture = SubResource("MeterSpirit_tube")
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="AtlasTexture" id="medal_skill_gale_shot"]
+atlas = ExtResource("medals")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="medal_skill_survey_eye"]
+atlas = ExtResource("medals")
+region = Rect2(96, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="medal_skill_fork_arrow"]
+atlas = ExtResource("medals")
+region = Rect2(192, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="medal_familiar"]
+atlas = ExtResource("medals")
+region = Rect2(288, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="medal_co_draw"]
+atlas = ExtResource("medals")
+region = Rect2(0, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="medal_ink"]
+atlas = ExtResource("medals")
+region = Rect2(96, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="medal_skill_iron_bash"]
+atlas = ExtResource("medals")
+region = Rect2(192, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="medal_skill_skillet_feast"]
+atlas = ExtResource("medals")
+region = Rect2(288, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="medal_skill_pan_flip"]
+atlas = ExtResource("medals")
+region = Rect2(0, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="medal_apron"]
+atlas = ExtResource("medals")
+region = Rect2(96, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="medal_extra"]
+atlas = ExtResource("medals")
+region = Rect2(192, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="medal_locked"]
+atlas = ExtResource("medals")
+region = Rect2(288, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gear_reed_bow"]
+atlas = ExtResource("gear")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gear_riveted_shield"]
+atlas = ExtResource("gear")
+region = Rect2(96, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gear_cartographer_goggles"]
+atlas = ExtResource("gear")
+region = Rect2(192, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gear_windmill_badge"]
+atlas = ExtResource("gear")
+region = Rect2(288, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gear_green_wind_seal"]
+atlas = ExtResource("gear")
+region = Rect2(0, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gear_iron_wrist"]
+atlas = ExtResource("gear")
+region = Rect2(96, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gear_quilt_band"]
+atlas = ExtResource("gear")
+region = Rect2(192, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gear_route_pin"]
+atlas = ExtResource("gear")
+region = Rect2(288, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="StyleBoxFlat" id="scroll_track"]
+bg_color = Color(0.14, 0.05, 0.03, 0.8)
+content_margin_left = 5.0
+content_margin_right = 5.0
+border_width_left = 1
+border_width_right = 1
+border_color = Color(0.56, 0.32, 0.12, 0.68)
+
+[sub_resource type="StyleBoxFlat" id="scroll_key"]
+bg_color = Color(0.65, 0.34, 0.14, 1)
+border_color = Color(0.98, 0.76, 0.4, 1)
+border_width_top = 3
+border_width_bottom = 3
+content_margin_top = 10.0
+content_margin_bottom = 10.0
 
 [resource]
+VScrollBar/styles/scroll = SubResource("scroll_track")
+VScrollBar/styles/grabber = SubResource("scroll_key")
+VScrollBar/styles/grabber_highlight = SubResource("scroll_key")
+VScrollBar/styles/grabber_pressed = SubResource("scroll_key")
+Gear/icons/reed_bow = SubResource("gear_reed_bow")
+Gear/icons/riveted_shield = SubResource("gear_riveted_shield")
+Gear/icons/cartographer_goggles = SubResource("gear_cartographer_goggles")
+Gear/icons/windmill_badge = SubResource("gear_windmill_badge")
+Gear/icons/green_wind_seal = SubResource("gear_green_wind_seal")
+Gear/icons/iron_wrist = SubResource("gear_iron_wrist")
+Gear/icons/quilt_band = SubResource("gear_quilt_band")
+Gear/icons/route_pin = SubResource("gear_route_pin")
+Technique/icons/skill_gale_shot = SubResource("medal_skill_gale_shot")
+Technique/icons/skill_survey_eye = SubResource("medal_skill_survey_eye")
+Technique/icons/skill_fork_arrow = SubResource("medal_skill_fork_arrow")
+Technique/icons/familiar = SubResource("medal_familiar")
+Technique/icons/co_draw = SubResource("medal_co_draw")
+Technique/icons/ink = SubResource("medal_ink")
+Technique/icons/skill_iron_bash = SubResource("medal_skill_iron_bash")
+Technique/icons/skill_skillet_feast = SubResource("medal_skill_skillet_feast")
+Technique/icons/skill_pan_flip = SubResource("medal_skill_pan_flip")
+Technique/icons/apron = SubResource("medal_apron")
+Technique/icons/extra = SubResource("medal_extra")
+Technique/icons/locked = SubResource("medal_locked")
+HSlider/icons/grabber = ExtResource("dial")
+HSlider/icons/grabber_highlight = ExtResource("dial")
+HSlider/styles/slider = SubResource("track")
+HSlider/styles/grabber_area = SubResource("sound")
+HSlider/styles/grabber_area_highlight = SubResource("sound")
 default_font = SubResource("SystemFont_regular")
 default_font_size = 21
 AccentLabel/base_type = &"Label"
@@ -211,50 +492,53 @@ BookFootnoteText/font_sizes/font_size = 16
 BookPagePanel/base_type = &"PanelContainer"
 BookPagePanel/styles/panel = SubResource("StyleBoxTexture_book_page")
 Button/colors/font_color = Color(0.960784, 0.94902, 0.909804, 1)
-Button/colors/font_disabled_color = Color(0.619608, 0.580392, 0.529412, 0.8)
+Button/colors/font_disabled_color = Color(0.707, 0.619, 0.52, 1)
 Button/colors/font_focus_color = Color(0.980392, 0.894118, 0.65098, 1)
 Button/colors/font_hover_color = Color(0.980392, 0.894118, 0.65098, 1)
 Button/font_sizes/font_size = 18
-Button/styles/disabled = SubResource("StyleBoxTexture_btn_disabled")
-Button/styles/focus = SubResource("StyleBoxTexture_btn_hover")
-Button/styles/hover = SubResource("StyleBoxTexture_btn_hover")
-Button/styles/normal = SubResource("StyleBoxTexture_btn_normal")
-Button/styles/pressed = SubResource("StyleBoxTexture_btn_pressed")
+Button/styles/disabled = SubResource("Locked")
+Button/styles/focus = SubResource("Hover")
+Button/styles/hover = SubResource("Hover")
+Button/styles/normal = SubResource("Surface")
+Button/styles/pressed = SubResource("Picked")
 DialogueBodyText/base_type = &"RichTextLabel"
-DialogueBodyText/colors/default_color = Color(0.960784, 0.94902, 0.909804, 1)
+DialogueBodyText/colors/default_color = Color(0.163, 0.122, 0.09, 1)
 DialogueBodyText/font_sizes/normal_font_size = 24
 HudBottomStrip/base_type = &"PanelContainer"
-HudBottomStrip/styles/panel = SubResource("StyleBoxTexture_hud_bottom")
+HudBottomStrip/styles/panel = SubResource("hud_strip")
 HudPanel/base_type = &"PanelContainer"
 HudPanel/styles/panel = SubResource("StyleBoxTexture_hud_left")
 HudRibbonRight/base_type = &"PanelContainer"
-HudRibbonRight/styles/panel = SubResource("StyleBoxTexture_hud_right")
+HudRibbonRight/styles/panel = SubResource("hud_strip")
 Label/colors/font_color = Color(0.960784, 0.94902, 0.909804, 1)
 Label/font_sizes/font_size = 19
 MutedLabel/base_type = &"Label"
-MutedLabel/colors/font_color = Color(0.815686, 0.776471, 0.698039, 1)
-MutedLabel/font_sizes/font_size = 15
+MutedLabel/colors/font_color = Color(0.884, 0.804, 0.69, 1)
+MutedLabel/font_sizes/font_size = 16
 PanelContainer/styles/panel = SubResource("StyleBoxTexture_panel")
 PortraitPanel/base_type = &"PanelContainer"
 PortraitPanel/styles/panel = SubResource("StyleBoxTexture_portrait")
 PromptPanel/base_type = &"PanelContainer"
-PromptPanel/styles/panel = SubResource("StyleBoxTexture_prompt")
+PromptPanel/styles/panel = SubResource("ribbon")
 RichTextLabel/colors/default_color = Color(0.960784, 0.94902, 0.909804, 1)
 RichTextLabel/font_sizes/normal_font_size = 21
 SelectedButton/base_type = &"Button"
 SelectedButton/colors/font_color = Color(0.980392, 0.894118, 0.65098, 1)
-SelectedButton/styles/hover = SubResource("StyleBoxTexture_btn_selected")
-SelectedButton/styles/normal = SubResource("StyleBoxTexture_btn_selected")
+SelectedButton/styles/hover = SubResource("Picked")
+SelectedButton/styles/normal = SubResource("Picked")
 SpeakerPanel/base_type = &"PanelContainer"
-SpeakerPanel/styles/panel = SubResource("StyleBoxTexture_speaker")
+SpeakerPanel/styles/panel = SubResource("ribbon")
 SubPanel/base_type = &"PanelContainer"
-SubPanel/styles/panel = SubResource("StyleBoxTexture_subpanel")
+SubPanel/styles/panel = SubResource("Inkwell")
 TitleLabel/base_type = &"Label"
 TitleLabel/colors/font_color = Color(0.980392, 0.894118, 0.65098, 1)
-TitleLabel/font_sizes/font_size = 28
+TitleLabel/font_sizes/font_size = 31
 TitleLabel/fonts/font = SubResource("SystemFont_bold")
+TitleLabel/colors/font_shadow_color = Color(0.12, 0.041, 0.02, 0.96)
+TitleLabel/constants/shadow_offset_x = 1
+TitleLabel/constants/shadow_offset_y = 2
 ToastPanel/base_type = &"PanelContainer"
-ToastPanel/styles/panel = SubResource("StyleBoxTexture_toast")
+ToastPanel/styles/panel = SubResource("ribbon")
 ExitLabel/base_type = &"Label"
 ExitLabel/colors/font_color = Color(1, 0.94, 0.71, 1)
 ExitLabel/colors/font_outline_color = Color(0.07, 0.08, 0.17, 1)
@@ -273,3 +557,104 @@ BattleCallout/colors/font_outline_color = Color(0.058, 0.063, 0.117, 1)
 BattleCallout/constants/outline_size = 8
 BattleCallout/font_sizes/font_size = 30
 BattleCallout/fonts/font = SubResource("SystemFont_bold")
+BattleSelected/base_type = &"Button"
+BattleSelected/colors/font_color = Color(0.063, 0.091, 0.157, 1)
+BattleSelected/colors/font_hover_color = Color(0.063, 0.091, 0.157, 1)
+BattleSelected/colors/font_pressed_color = Color(0.063, 0.091, 0.157, 1)
+BattleSelected/colors/font_disabled_color = Color(1, 0.78, 0.72, 1)
+BattleSelected/styles/disabled = SubResource("LockedFocus")
+BattleSelected/styles/normal = SubResource("BattlePicked")
+BattleSelected/styles/hover = SubResource("BattlePicked")
+BattleSelected/styles/pressed = SubResource("BattlePicked")
+SelectedButton/styles/pressed = SubResource("Picked")
+SelectedButton/styles/disabled = SubResource("LockedFocus")
+EnemyPlaque/base_type = &"Panel"
+EnemyPlaque/styles/panel = SubResource("EnemyPlaque")
+BattleTarget/base_type = &"Panel"
+BattleTarget/styles/panel = SubResource("BattleTarget")
+ActorRow/base_type = &"Panel"
+ActorRow/styles/panel = SubResource("ActorRow")
+EnemyBar/base_type = &"ProgressBar"
+EnemyBar/styles/background = SubResource("MeterBase")
+EnemyBar/styles/fill = SubResource("EnemyMeter")
+WarningLabel/base_type = &"Label"
+WarningLabel/colors/font_color = Color(1, 0.651, 0.531, 1)
+TurnLabel/base_type = &"Label"
+TurnLabel/colors/font_color = Color(1, 0.835, 0.48, 1)
+
+Folio/base_type = &"PanelContainer"
+Folio/styles/panel = SubResource("folio")
+Postcard/base_type = &"PanelContainer"
+Postcard/styles/panel = SubResource("post")
+InkNote/base_type = &"Label"
+InkNote/colors/font_color = Color(0.4, 0.243, 0.164, 1)
+InkNote/font_sizes/font_size = 16
+InkTitle/base_type = &"Label"
+InkTitle/colors/font_color = Color(0.203, 0.154, 0.104, 1)
+InkTitle/fonts/font = SubResource("SystemFont_bold")
+InkTitle/font_sizes/font_size = 22
+PostHint/base_type = &"Label"
+PostHint/colors/font_color = Color(0.55, 0.186, 0.113, 1)
+PostHint/font_sizes/font_size = 18
+OrderSheet/base_type = &"Panel"
+OrderSheet/styles/panel = SubResource("orders")
+RouteStrip/base_type = &"Panel"
+RouteStrip/styles/panel = SubResource("route")
+RouteNotice/base_type = &"Panel"
+RouteNotice/styles/panel = SubResource("ribbon")
+LedgerEntry/base_type = &"Button"
+LedgerEntry/colors/font_color = Color(0.96, 0.92, 0.81, 1)
+LedgerEntry/colors/font_hover_color = Color(1, 0.8, 0.42, 1)
+LedgerEntry/styles/normal = SubResource("PaperRow")
+LedgerEntry/styles/hover = SubResource("PaperRow")
+LedgerEntry/styles/pressed = SubResource("brush")
+Order/base_type = &"Button"
+Order/colors/font_color = Color(0.183, 0.144, 0.105, 1)
+Order/colors/font_hover_color = Color(0.62, 0.155, 0.106, 1)
+Order/colors/font_disabled_color = Color(0.437, 0.372, 0.268, 1)
+Order/styles/disabled = SubResource("PaperRow")
+Order/styles/normal = SubResource("PaperRow")
+Order/styles/hover = SubResource("PaperRow")
+Order/styles/pressed = SubResource("brush")
+OrderChosen/base_type = &"Button"
+OrderChosen/colors/font_color = Color(1, 0.965, 0.843, 1)
+OrderChosen/colors/font_hover_color = Color(1, 0.965, 0.843, 1)
+OrderChosen/colors/font_pressed_color = Color(1, 0.965, 0.843, 1)
+OrderChosen/colors/font_disabled_color = Color(1, 0.83, 0.746, 1)
+OrderChosen/styles/normal = SubResource("brush")
+OrderChosen/styles/hover = SubResource("brush")
+OrderChosen/styles/pressed = SubResource("brush")
+OrderChosen/styles/disabled = SubResource("LockedFocus")
+
+IndexEntry/base_type = &"Button"
+IndexEntry/fonts/font = SubResource("SystemFont_bold")
+IndexEntry/font_sizes/font_size = 25
+IndexEntry/colors/font_color = Color(0.237, 0.127, 0.083, 1)
+IndexEntry/colors/font_hover_color = Color(0.59, 0.166, 0.083, 1)
+IndexEntry/styles/normal = SubResource("PaperRow")
+IndexEntry/styles/pressed = SubResource("PaperRow")
+IndexEntry/styles/hover = SubResource("PaperRow")
+IndexChosen/base_type = &"Button"
+IndexChosen/fonts/font = SubResource("SystemFont_bold")
+IndexChosen/font_sizes/font_size = 27
+IndexChosen/colors/font_color = Color(1, 0.938, 0.787, 1)
+IndexChosen/colors/font_hover_color = Color(1, 0.938, 0.787, 1)
+IndexChosen/styles/normal = SubResource("brush")
+IndexChosen/styles/pressed = SubResource("brush")
+IndexChosen/styles/hover = SubResource("brush")
+BlankPanel/base_type = &"Panel"
+BlankPanel/styles/panel = SubResource("PaperRow")
+
+IconChosen/base_type = &"OrderChosen"
+IconChosen/styles/normal = SubResource("icon_ribbon")
+IconChosen/styles/hover = SubResource("icon_ribbon")
+IconChosen/styles/pressed = SubResource("icon_ribbon")
+IconOrder/base_type = &"Order"
+IconOrder/styles/normal = SubResource("icon_clear")
+IconOrder/styles/hover = SubResource("icon_clear")
+IconOrder/styles/disabled = SubResource("icon_clear")
+IconOrder/styles/pressed = SubResource("icon_ribbon")
+GearEntry/base_type = &"LedgerEntry"
+GearEntry/styles/normal = SubResource("icon_clear")
+GearEntry/styles/hover = SubResource("icon_clear")
+GearEntry/styles/pressed = SubResource("icon_ribbon")

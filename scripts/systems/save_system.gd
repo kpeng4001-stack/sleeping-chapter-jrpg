@@ -96,6 +96,21 @@ func _valid_snapshot(data: Dictionary) -> bool:
 				if not tag is String:
 					return false
 	if data.schema_version >= GameConstants.SAVE_SCHEMA_VERSION:
+		if not data.get("secondary") is Array or not data.get("training") is Dictionary:
+			return false
+		for item: Variant in data.secondary:
+			if not item is String:
+				return false
+		for build: Variant in data.training.values():
+			if not build is Dictionary or not build.get("ranks") is Dictionary or not build.get("worn") is Array:
+				return false
+			for rank: Variant in build.ranks.values():
+				if not _whole(rank):
+					return false
+			for talent: Variant in build.worn:
+				if not talent is String:
+					return false
+	if data.schema_version >= GameConstants.EQUIPMENT_SAVE_VERSION:
 		if not data.get("equipped") is Dictionary:
 			return false
 		for owner: Variant in data.equipped.values():

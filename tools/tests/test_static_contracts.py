@@ -23,6 +23,32 @@ class StaticContracts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate JSON key 'id'"):
             json.loads('{"actors":[{"id":"first","id":"second"}]}', object_pairs_hook=validator._unique_fields)
 
+    def test_choice_detail_needs_a_visible_source_and_a_choice(self):
+        prop = {"sprite_path": "res://assets/sprites/props/survey_plate.svg"}
+        entry = {"choice_detail": True, "choices": [{}, {}]}
+        validator.check_choice_detail("plate", prop, entry)
+        self.assertFalse(self.errors)
+        for obj, bad in (({}, entry), (prop, entry | {"choices": [{}]}), (prop, entry | {"choice_detail": 1})):
+            self.errors.clear()
+            validator.check_choice_detail("plate", obj, bad)
+            self.assertIn("choice_detail", str(self.errors))
+
+    def test_bridge_survey_contract(self):
+        data = json.loads((validator.ROOT / "data/dialogues.json").read_text(encoding="utf-8"))
+        lines = data["dialogues"]["dlg_redraw_bridge"]["lines"]
+        i, = [i for i, line in enumerate(lines) if "bridge_survey" in line]
+        validator.check_bridge_survey("redraw", lines)
+        self.assertFalse(self.errors)
+        chart = lines[i]["bridge_survey"]
+        for invalid in ({"start": chart["answer"]}, {"answer": True}, {"hint": ""},
+                        {"sites": chart["sites"][:2]}, {"sites": [chart["sites"][0]] * 3}):
+            self.errors.clear()
+            validator.check_bridge_survey("redraw", [{"bridge_survey": chart | invalid}, lines[i + 1]])
+            self.assertTrue(self.errors, invalid)
+        self.errors.clear()
+        validator.check_bridge_survey("redraw", lines[:i + 1])
+        self.assertIn("follow-up", str(self.errors))
+
     def test_nondefault_spawn_outside_map(self):
         rooms = json.loads((validator.ROOT / "data/rooms.json").read_text(encoding="utf-8"))
         room_id, room = next(iter(rooms["rooms"].items()))

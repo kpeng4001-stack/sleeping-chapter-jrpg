@@ -1,0 +1,195 @@
+extends RefCounted
+
+var _check: Callable
+var _ui: BattleUI
+var _cues: Array[String] = []
+
+
+func run(parent: Node, check: Callable) -> void:
+	_check = check
+	GameState.reset_new_game()
+	_ui = preload("res://scenes/battle/battle_scene.tscn").instantiate()
+	_ui.theme = preload("res://assets/themes/jrpg_theme.tres")
+	parent.add_child(_ui)
+	EventBus.sfx_requested.connect(_listen)
+	_test_double_shot()
+	_test_charged_attack()
+	_test_sweep()
+	_test_footwork()
+	_test_enemy_moves()
+	_test_support()
+	EventBus.sfx_requested.disconnect(_listen)
+	_ui.queue_free()
+	await parent.get_tree().process_frame
+	GameState.reset_new_game()
+
+
+func _listen(cue: String, _db: float) -> void:
+	_cues.append(cue)
+
+
+func _start(id: String, bp: int = 1) -> BattleEngine:
+	var setup: Dictionary = GameState.get_battle_setup(id)
+	setup.rules.bp_initial = bp
+	var fight: BattleEngine = BattleEngine.new(setup, 3, true)
+	_ui.open(fight)
+	_ui.set_process(false)
+	_cues.clear()
+	return fight
+
+
+func _test_double_shot() -> void:
+	var fight: BattleEngine = _start("windbell_slimes")
+	var cast: BattleCast = _ui.cast
+	var bar: ProgressBar = cast._cards[2].get_node("HP")
+	var origin: Vector2 = cast._sprites[2].position
+	var event: Dictionary = fight.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot")
+	var settled: Dictionary = fight.result()
+	var first: Dictionary = event.effects[0]
+	_ui._resolve(event)
+	_check.call(_ui.get_node("Commands/Action").visible and not _ui.plus.visible, "Resolve replaces commands with the move")
+	_ui._process(0.12)
+	_check.call(bar.value == fight.unit(2).max_hp and _cues == ["gust"], "One launch sound and no premature impact")
+	_ui._process(0.06)
+	_check.call(bar.value == first.hp and cast.displayed_unit(2).shield == 1, "First arrow shows intermediate HP and shield")
+	_check.call(_cues == ["gust", "shield_hit"] and cast._sprites[2].position.x > origin.x, "Weakness sound and directional recoil")
+	_check.call(cast._sprites[0].frame == 1, "Second arrow nocked in the gap")
+	_ui._process(0.05)
+	_check.call(cast._sprites[0].frame == 2 and bar.value == first.hp, "Second release precedes its impact")
+	_ui._process(0.06)
+	_check.call(bar.value == fight.unit(2).hp and cast.displayed_unit(2).shield == 0, "Second arrow breaks the shield")
+	_check.call(_cues == ["gust", "shield_hit", "shield_break"], "Break replaces contact sound on that beat only")
+	var number: Dictionary = cast.motion._numbers["2/damage"]
+	_check.call(number.count == 2 and number.total == fight.unit(2).max_hp - bar.value, "Multi-hit callout sums actual damage")
+	_check.call(number.label.mouse_filter == Control.MOUSE_FILTER_IGNORE and number.label.get_theme_constant("outline_size") > 0, "Callout is outlined and passes clicks through")
+	_ui._process(0.529)
+	_check.call(_ui.menu == GameConstants.BattleMenu.RESOLVING, "No shortened action")
+	_ui._process(0.002)
+	_check.call(_ui.menu == GameConstants.BattleMenu.COMMAND and _ui.plus.visible and not _ui.get_node("Commands/Action").visible, "Input restored at original action deadline")
+	_check.call(cast.motion.get_child_count() == 0 and cast._sprites[2].position == origin and cast._sprites[2].modulate == Color.WHITE, "No residual effects or displacement")
+	_check.call(not cast._cards[2].get_node("Intent").visible and cast._cards[3].get_node("Intent").visible, "Only the unbroken slime still shows its intent")
+	_check.call(fight.result() == settled, "Presentation never reapplies damage or SP cost")
+
+
+func _test_charged_attack() -> void:
+	var fight: BattleEngine = _start("windmill_guardian", 3)
+	var event: Dictionary = fight.act(GameConstants.BattleAction.ATTACK, 2, "", 3)
+	var actor: Node2D = _ui.cast._sprites[0]
+	var start: Vector2 = actor.position
+	_ui._resolve(event)
+	_ui._process(0.42)
+	_check.call(_ui.cast.motion._numbers["2/damage"].count == 4 and fight.unit(0).bp == 0, "Dropped frames catch up all four hits and spend BP once")
+	_check.call((actor as AnimatedSprite2D).frame == 2, "Volley shows an empty bow on the last contact")
+	_check.call(_cues.count("bow") == 1 and _cues.count("shield_break") == 1, "One release and one break")
+	_ui._process(0.32)
+	_check.call(actor.position == start and _ui.cast.displayed_unit(2).hp == fight.unit(2).hp, "Charged volley finishes in place")
+	var early: BattleEngine = _start("windbell_slimes", 3)
+	_ui._resolve(early.act(GameConstants.BattleAction.ATTACK, 2, "", 3))
+	_ui._process(0.5)
+	_check.call(_ui.cast.motion._numbers["2/damage"].count == 3 and early.unit(2).hp == 0, "No phantom fourth hit after lethal damage")
+
+
+func _test_sweep() -> void:
+	var fight: BattleEngine = _start("windmill_guardian")
+	var banner: TextureRect = _ui.cast._cards[2].get_node("Intent")
+	_check.call(banner.visible and banner.get_node("Move").text == "全体   ·   锈铁横扫", "Tell is readable before committing")
+	_ui._resolve(fight.act(GameConstants.BattleAction.DEFEND))
+	_check.call(not banner.visible, "No advance disclosure of the next turn during motion")
+	_ui._process(0.83)
+	_check.call(_ui.menu == GameConstants.BattleMenu.RESOLVING and _cues.has("golem"), "Enemy responds immediately after guard")
+	var left: Vector2 = _ui.cast._sprites[0].position
+	var right: Vector2 = _ui.cast._sprites[1].position
+	var warning: BattleWarning = _ui.cast.motion._warning
+	var foe: Sprite2D = _ui.cast._sprites[2]
+	var planted: Vector2 = foe.position
+	_ui._process(0.19)
+	_check.call(warning.visible and warning.targets.size() == 2 and foe.position.x > planted.x and foe.frame == 0, "Guardian raises its fist and both targets are warned")
+	_ui._process(0.165)
+	_check.call(_ui._damage.is_empty() and foe.frame == 1 and foe.position.x < planted.x, "Sweep is in flight with no early contact")
+	_ui._process(0.045)
+	_check.call(not warning.visible, "Warning ends on contact")
+	_check.call(_ui._damage.size() == 2 and _cues.count("guard") == 2, "Sweep hits both heroes in one beat with one guard contact")
+	var block: float = left.x - _ui.cast._sprites[0].position.x
+	var hurt: float = right.x - _ui.cast._sprites[1].position.x
+	_check.call(hurt > block and block > 0, "Blocking reduces knockback")
+	_ui._process(0.419)
+	_check.call(_ui.menu == GameConstants.BattleMenu.RESOLVING, "Warning consumes existing time")
+	_ui._process(0.002)
+	_check.call(not banner.visible and foe.position == planted, "Acted enemy returns and its banner stays hidden")
+	_check.call(_ui.menu == GameConstants.BattleMenu.COMMAND and fight.current_actor() == 1, "Second target adds no time")
+
+
+func _test_support() -> void:
+	var fight: BattleEngine = _start("windbell_slimes")
+	_ui._resolve(fight.act(GameConstants.BattleAction.SKILL, 2, "skill_survey_eye"))
+	_ui._process(0.15)
+	_check.call(_cues == ["scan"] and _ui.cast._tags[2][0].text != "?" and _ui.cast._tags[3][0].text != "?", "Survey reveals all matching enemies without impact")
+	_ui._process(0.68)
+	_ui._resolve(fight.act(GameConstants.BattleAction.SKILL, -1, "skill_skillet_feast"))
+	_ui._process(0.16)
+	_check.call(_cues == ["scan", "heal"] and _ui.cast.motion._reactions.is_empty(), "Healing has no hit flash or recoil")
+
+
+func _test_footwork() -> void:
+	var times: Dictionary = {"raine": 0.13, "hilda": 0.22, "amu": 0.2, "noah": 0.18, "fina": 0.10, "kasim": 0.17}
+	var recoil: Dictionary = {}
+	for id: String in times:
+		var party: Array[String] = [id, "hilda" if id != "hilda" else "raine"]
+		var setup: Dictionary = DataManager.get_battle_setup("windmill_guardian", party)
+		setup.heroes[0].stats.spd = 50
+		var fight: BattleEngine = BattleEngine.new(setup, 5, true)
+		_ui.open(fight)
+		_ui.set_process(false)
+		var cast: BattleCast = _ui.cast
+		var actor: AnimatedSprite2D = cast._sprites[0]
+		var home: Vector2 = actor.position
+		var aim: Vector2 = cast._sprites[2].position
+		_ui._resolve(fight.act(GameConstants.BattleAction.ATTACK, 2))
+		_ui._process(0.09)
+		var travel: Vector2 = actor.position - home
+		match id:
+			"raine":
+				_check.call(travel.x > 0 and travel.x < 25 and actor.frame == 2, "Bow fires before the arrow arrives")
+			"hilda":
+				_check.call(travel.x < -15 and travel.y > 5 and actor.frame == 0, "Shield braces low before contact")
+			"fina":
+				_check.call(travel.x > 400, "Daggers reach melee range first")
+			"kasim":
+				_check.call(actor.position.y < cast._shadows[0].position.y - 84, "Sword follows a rising arc")
+			"noah":
+				_check.call(absf(travel.x) < 8 and travel.y < 0, "Star staff raises in place")
+			"amu":
+				_check.call(travel.y < -9 and travel.x > 0, "Leaf staff hops forward")
+		_ui._process(times[id] - 0.091)
+		_check.call(_ui._damage.is_empty(), id + " waits for contact")
+		_ui._process(0.041)
+		recoil[id] = cast._sprites[2].position.x - aim.x
+		_check.call(_ui._damage.size() == 1 and recoil[id] > 0, id + " impacts once")
+		_ui._process(0.779 - times[id])
+		_check.call(actor.position == home and _ui.menu == GameConstants.BattleMenu.RESOLVING, id + " returns within the original window")
+	_check.call(recoil.hilda > recoil.kasim and recoil.kasim > recoil.raine and recoil.raine > recoil.fina, "Knockback follows weapon weight")
+
+
+func _test_enemy_moves() -> void:
+	for id: String in DataManager.enemies:
+		var foe: Dictionary = DataManager.get_enemy(id)
+		for skill: String in foe.skills:
+			var setup: Dictionary = GameState.get_battle_setup("windmill_guardian")
+			setup.foes[0] = foe.duplicate(true)
+			setup.foes[0].skills = [skill]
+			setup.foes[0].spd = 50
+			var fight: BattleEngine = BattleEngine.new(setup, 7, true)
+			_ui.open(fight)
+			_ui.set_process(false)
+			var motion: BattleMotion = _ui.cast.motion
+			var warning: BattleWarning = motion._warning
+			var info: Dictionary = fight.skill_info(skill)
+			var count: int = 2 if info.target == GameConstants.TARGET_ALL_ALLIES else 1
+			_ui._process(0.25)
+			_check.call(warning.visible and warning.targets.size() == count and _ui._damage.is_empty(), skill + " warns once per target")
+			_ui._process(0.17)
+			_check.call(not warning.visible and _ui._damage.size() == count, skill + " all contacts by 415 ms")
+			for slot: int in _ui._damage:
+				_check.call(warning.targets.has(motion._feet[slot]) and motion._numbers["%d/damage" % slot].count == info.hits, skill + " warning matches actual victim and hits")
+			_ui._process(0.401)
+			_check.call(motion.get_child_count() == 0 and _ui.menu == GameConstants.BattleMenu.COMMAND, skill + " releases input without a delay")

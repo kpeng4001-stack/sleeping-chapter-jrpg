@@ -21,7 +21,7 @@
       "power": 0.0,
       "target": "single_enemy",
       "reveal_weakness": true,
-      "description": "看破一名敌人的未知弱点，并记录进见闻录。"
+      "description": "揭示一名敌人的全部弱点，同种敌人共享记录，战后保留。"
     },
     "skill_iron_bash": {
       "id": "skill_iron_bash",
@@ -45,6 +45,33 @@
       "heal_hp": 55,
       "target": "all_allies",
       "description": "现场翻炒一锅热乎乎的料理，为全队恢复体力。"
+    },
+    "skill_fork_arrow": {
+      "id": "skill_fork_arrow",
+      "name": "岔路飞矢",
+      "sp_cost": 6,
+      "element": "none",
+      "weapon_type": "bow",
+      "hits": 1,
+      "power": 0.8,
+      "target": "all_enemies",
+      "description": "全体弓伤，首个命中已知弱点且仍有盾的目标留下红记。",
+      "learn_level": 4,
+      "learn_cost": 3
+    },
+    "skill_pan_flip": {
+      "id": "skill_pan_flip",
+      "name": "颠勺",
+      "sp_cost": 5,
+      "element": "fire",
+      "weapon_type": "shield",
+      "hits": 1,
+      "power": 0.85,
+      "target": "single_enemy",
+      "description": "盾与火攻击单敌，出手后自身回复 8 HP。",
+      "learn_level": 4,
+      "learn_cost": 3,
+      "self_heal": 8
     },
     "skill_star_frost": {
       "id": "skill_star_frost",

@@ -18,6 +18,7 @@ var _yes: bool = false
 
 
 func _ready() -> void:
+	$Board/Settings.pressed.connect(func() -> void: EventBus.audio_menu_requested.emit())
 	for i: int in range(GameConstants.MANUAL_SLOTS + 1):
 		var card: Button = CARD_SCENE.instantiate() as Button
 		$Board/Cards.add_child(card)
@@ -40,8 +41,8 @@ func open(entries: Array[Dictionary], load_mode: bool, on_start: bool = false) -
 	$Board/Title.text = "继续旅程" if startup else "旅途存档"
 	$Board/Save.visible = not startup
 	$Board/Load.visible = not startup
-	$Board/Close.text = "新的旅程 [X]" if startup else "返回 [X]"
-	$Board/Help.text = "↑ ↓ 选择      Z 继续旅程      X 新的旅程" if startup else "↑ ↓ 选择      ← → 切换      Z 确认      X 返回"
+	$Board/Close.text = "新的旅程 [N]" if startup else "返回 [X]"
+	$Board/Help.text = "↑ ↓ 选择      Z 继续旅程      N 新的旅程" if startup else "↑ ↓ 选择      ← → 切换      Z 确认      X 返回"
 	_entries = entries
 	_render_cards()
 	_switch(load_mode)
@@ -51,6 +52,9 @@ func _render_cards() -> void:
 	for i: int in range(_cards.size()):
 		var card: Button = _cards[i]
 		var entry: Dictionary = _entries[i]
+		var stamp: TextureRect = card.get_node("Stamp")
+		stamp.visible = entry.status == GameConstants.SlotStatus.READY
+		stamp.modulate = Color("ecba79") if entry.get("recovered", false) else Color.WHITE
 		var auto: bool = i == GameConstants.AUTO_SLOT
 		(card.get_node("Slot") as Label).text = "自动存档" if auto else "存档 %02d" % i
 		(card.get_node("Kind") as Label).text = "切图 / 战后 / 剧情" if auto else "手动存档"
@@ -102,7 +106,8 @@ func _show_record(entry: Dictionary, room: Label, stats: Label, date: Label, fac
 			break
 	var region: String = area.get("region", GameConstants.DEFAULT_REGION_ID)
 	var progress: int = clampi(int(data.region_progress.get(region, 0)), 0, 100)
-	stats.text = "%s  Lv.%d     ·     %d G     ·     探索 %d%%" % [party[0].name, party[0].stats.level, data.gold, progress]
+	var growth: Dictionary = HeroGrowth.progress(party[0], DataManager.battle_rules.growth, int(data.get("party_exp", 0)), data.flags)
+	stats.text = "%s  Lv.%d     ·     %d G     ·     探索 %d%%" % [party[0].name, growth.stats.level, data.gold, progress]
 	var seconds: int = int(data.get("played_seconds", 0))
 	date.text = "%s    ·    游玩 %02d:%02d:%02d" % [data.get("saved_at", "旧版存档"), seconds / 3600, seconds / 60 % 60, seconds % 60]
 	if entry.get("recovered", false):
@@ -128,6 +133,7 @@ func _switch(load_mode: bool) -> void:
 func _select(slot: int) -> void:
 	if busy or _confirm.visible:
 		return
+	AtlasMotion.focus(_cards[selected], _cards[slot])
 	selected = slot
 	for i: int in range(_cards.size()):
 		_cards[i].theme_type_variation = &"SelectedButton" if i == slot else &""
@@ -240,6 +246,9 @@ func handle_input(event: InputEvent) -> void:
 	var right: bool = event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT)
 	var accept: bool = event.is_action_pressed(GameConstants.ACTION_INTERACT)
 	if event.is_action_pressed(GameConstants.ACTION_CANCEL):
+		if not startup or _confirm.visible:
+			_cancel()
+	elif startup and not _confirm.visible and event.is_action_pressed(GameConstants.ACTION_NEW_GAME):
 		_cancel()
 	elif _confirm.visible:
 		if left or right:

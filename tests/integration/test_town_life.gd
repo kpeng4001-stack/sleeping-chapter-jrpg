@@ -24,6 +24,10 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	await _check_yield()
 	await _check_visits()
 	await _check_rest()
+	await _check_plaza()
+	await _check_landscape()
+	await _check_homes()
+	await _check_households()
 	await _check_paths()
 	_main.queue_free()
 	await _tree.process_frame
@@ -99,17 +103,49 @@ func _check_movement() -> void:
 			_press(GameConstants.ACTION_INTERACT)
 
 
+func _check_plaza() -> void:
+	await _visit(GameConstants.TOWN_ROOM_ID, 600)
+	var well: Interactable = _world.entities_layer.get_node("Obj_town_well") as Interactable
+	_check.call(well.prop_sprite.texture.resource_path.ends_with("wishing_well.png"), "Town well loads the plaza artwork")
+	_check.call(_world.restore_player([592, 575], "up"), "Stand in front of the well")
+	await _frames()
+	_check.call(_world.player.get_current_target_summary().get("id") == "town_well", "The well remains reachable from the plaza")
+
+
+func _check_landscape() -> void:
+	var jar: Interactable = _world.entities_layer.get_node("Obj_pickle_jar_01") as Interactable
+	_check.call(jar.prop_sprite.texture.resource_path.ends_with("/seal_jar.png"), "Jar shows the seal before the handoff")
+	var source: TileSetAtlasSource = _world.wall_layer.tile_set.get_source(0) as TileSetAtlasSource
+	var river: Vector2i = _world.wall_layer.get_cell_atlas_coords(Vector2i(8, 20))
+	_check.call(source.get_tile_animation_frames_count(river) == 4, "Water ripples at the inn")
+	var pose: Transform2D = _world.player.global_transform
+	pose.origin = _world.map_root.to_global(Vector2(352, 592))
+	_check.call(not _world.player.test_move(pose, Vector2(0, 128)), "The bridge is open from the inn to the south bank")
+	pose.origin = _world.map_root.to_global(Vector2(260, 592))
+	_check.call(_world.player.test_move(pose, Vector2(0, 128)), "Players cannot cross water beside the bridge")
+	_check.call(_world.restore_player([388, 294], "up"), "Stand in front of the mailbox")
+	await _frames()
+	var box: Interactable = _world.entities_layer.get_node("Obj_town_mailbox") as Interactable
+	_check.call(box.prop_sprite.texture.resource_path.ends_with("/landscape/mailbox.png"), "The house uses the detailed mailbox")
+	_check.call(_world.player.get_current_target_summary().get("id") == "town_mailbox", "The mailbox remains reachable")
+
+
 func _check_hours() -> void:
 	await _visit(GameConstants.TOWN_ROOM_ID, 839)
 	var day: Color = _world.world_modulate.color
+	var sign: Label = _world._booths["npc_wade"].sign
+	_check.call(not sign.visible and sign.get_theme_stylebox("normal") is StyleBoxTexture, "Fish stall keeps its placard hidden during trade")
 	_check.call(GameState.shop_open("npc_wade") and _world.entities_layer.has_node("Npc_npc_wade"), "Fishmonger works before closing")
 	GameState._process(0.6)
 	await _frames()
 	_check.call(not GameState.shop_open("npc_wade") and not _world.entities_layer.has_node("Npc_npc_wade"), "Fishmonger closes at 14:00")
+	_check.call(sign.visible and DataManager.town.hours("npc_wade").left(5) in sign.text, "Placard shows next opening time without reloading")
 	_main.shop_menu.open("npc_wade")
 	_check.call(not _main.shop_menu.visible, "Closed shop cannot open")
 	_check.call(GameState.shop_quote("npc_wade", "smoked_trout", GameConstants.ShopAction.BUY).is_empty(), "Closed quote refused")
 	await _visit(GameConstants.TOWN_ROOM_ID, 1330)
+	for id: String in _world._booths:
+		_check.call(_world._booths[id].sign.visible != GameState.shop_open(id), "Placard matches night shift for " + id)
 	_check.call(_world.world_modulate.color.g < day.g and _world.entities_layer.has_node("Npc_npc_tarek"), "Night stall and sky")
 	_check.call(not _world.entities_layer.has_node("Npc_npc_kip") and _world.entities_layer.has_node("Npc_npc_roland"), "Apprentice rests during night patrol")
 	await _visit("room_red_anvil", 1200)
@@ -170,6 +206,43 @@ func _check_rest() -> void:
 	_check.call(GameState.world_minutes == 2040.0, "Sleep into next day")
 	GameState.from_save_dict(saved)
 	_check.call(GameState.day_minute() == 1320, "Saved time restored")
+
+
+func _check_homes() -> void:
+	await _visit(GameConstants.TOWN_ROOM_ID, 1330.0)
+	var count: int = 0
+	for prop: Dictionary in DataManager.get_room(GameConstants.TOWN_ROOM_ID).interactables:
+		if not prop.id.begins_with("home_"):
+			continue
+		count += 1
+		_check.call(_world.restore_player([prop.pos[0], prop.pos[1] + 32], "up"), "Stand on the doorstep of " + prop.id)
+		await _frames()
+		_check.call(_world.player.get_current_target_summary().get("id") == prop.id, "Inspect " + prop.id)
+	_check.call(count == 10, "Ten private homes in town")
+
+
+func _check_households() -> void:
+	var schedule: TownSchedule = DataManager.town
+	var next: Dictionary = schedule.visit("home_bird", 1400)
+	_check.call(next.tomorrow and next.next == 405 and next.hosts.is_empty(), "Next visit crosses midnight")
+	_check.call(schedule.address("npc_dolly") == "home_bird", "Find a child's home")
+	_check.call(schedule.visit("home_bird", 500).hosts.is_empty(), "Morning visiting hours end exactly")
+	_check.call(schedule.visit("home_bird", 480).hosts.size() == 2, "Mother and daughter together")
+	_check.call(schedule.hours("npc_iris") == "08:30–19:00" and schedule.hours("npc_wade") == "05:00–14:00", "Home hours do not extend trading")
+	await _visit("room_home_fisher", 1274)
+	_check.call(_world.entities_layer.has_node("Npc_npc_wade"), "Fisher is home")
+	_check.call(GameState.shop_quote("npc_wade", "smoked_trout", GameConstants.ShopAction.BUY).is_empty(), "Cannot trade at the dinner table")
+	GameState._process(0.65)
+	await _frames()
+	_check.call(not _world.entities_layer.has_node("Npc_npc_wade") and _world.entities_layer.has_node("Npc_npc_nella"), "One sibling turns in first")
+	await _visit("room_home_post", 1160)
+	var before: Dictionary = GameState.to_save_dict()
+	var first: Dictionary = GameState.resolve_default_interaction("keepsake_mail")
+	GameState.set_flag("flag_joe_letter_01_done")
+	GameState.from_save_dict(GameState.to_save_dict())
+	var second: Dictionary = GameState.resolve_default_interaction("keepsake_mail")
+	_check.call(first.stage_index == 0 and second.stage_index == 1 and first.entry.lines != second.entry.lines, "Letter cabinet remembers the errand after reload")
+	GameState.from_save_dict(before)
 
 
 func _check_paths() -> void:

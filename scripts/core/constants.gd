@@ -10,11 +10,26 @@ enum UIMode {
 	SAVE_MENU,
 	SHOP,
 	TOWN_GUIDE,
+	AUDIO,
 }
+
+const AUDIO_CHANNELS: Array[String] = ["music", "ambience", "effects", "dialogue"]
+const AUDIO_SETTINGS_PATH := "user://audio.cfg"
+const ACTION_AUDIO_MENU := "audio_menu"
 
 const BATTLE_SAVE_VERSION := 3
 const POSITION_SAVE_VERSION := 4
-const SAVE_SCHEMA_VERSION := 5
+const EQUIPMENT_SAVE_VERSION := 5
+const SAVE_SCHEMA_VERSION := 6
+const SLOT_ACCESSORY := "accessory"
+const SLOT_WEAPON := "weapon"
+const SLOT_RESONANCE := "resonance"
+const TRAIT_MARK := "red_mark"
+const TALENT_FAMILIAR := "familiar"
+const TALENT_CO_DRAW := "co_draw"
+const TALENT_INK := "ink"
+const TALENT_APRON := "apron"
+const TALENT_EXTRA := "extra"
 const PASSIVE_BREAK_PRIORITY := "break_priority"
 const PASSIVE_TOWN_CRAFT := "town_craft"
 enum ShopAction { BUY, SELL, REST }
@@ -25,6 +40,7 @@ const AUTO_SLOT := 0
 const MANUAL_SLOTS := 3
 const MAX_SAVE_BYTES := 4194304
 const ACTION_SAVE_MENU := "open_save_menu"
+const ACTION_NEW_GAME := "new_game"
 const ACTION_LOAD_MENU := "open_load_menu"
 
 enum SlotStatus { EMPTY, READY, DAMAGED, FUTURE, UNREADABLE }
@@ -45,10 +61,12 @@ const PIXEL_SCALE := 2
 const WORLD_VIEWPORT_WIDTH := 540
 const WORLD_VIEWPORT_HEIGHT := 480
 const DIALOGUE_CHARS_PER_SEC := 42.0
+const TEXT_SPEED_FACTORS: Array[float] = [0.5, 1.0, 2.0, 0.0]
+const NORMAL_TEXT_SPEED := 1
 const PLAYER_MOVE_SPEED := 104.0
 const PLAYER_RUN_SPEED := 162.0
 const PLAYER_ACCEL := 980.0
-const PLAYER_FRICTION := 1150.0
+const PLAYER_FRICTION := 1800.0
 const PLAYER_SENSOR_DISTANCE := 20.0
 const PLAYER_SENSOR_OFFSET_Y := -4.0
 const FOLLOWER_TRAIL_SPACING := 14
@@ -68,6 +86,7 @@ const ACTION_TOWN_GUIDE := "town_guide"
 const ACTION_OPEN_JOURNAL := "open_journal"
 const ACTION_OPEN_SKIT := "open_skit"
 
+const EFFECT_HANDOVER := "handover"
 const EFFECT_ADD_ITEM := "add_item"
 const EFFECT_ADD_GOLD := "add_gold"
 const EFFECT_UNLOCK_BOOK := "unlock_book"
@@ -113,6 +132,7 @@ const VALID_MOODS: Array[String] = [
 ]
 
 const VALID_EFFECT_TYPES: Array[String] = [
+	EFFECT_HANDOVER,
 	EFFECT_ADD_ITEM,
 	EFFECT_ADD_GOLD,
 	EFFECT_UNLOCK_BOOK,

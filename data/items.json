@@ -30,8 +30,8 @@
       "id": "wind_pickle",
       "name": "清风酸萝卜干",
       "category": "料理",
-      "description": "经青风之印镇压腌制的传奇小菜，恢复 60 点 HP 并提升速度 2 回合。",
-      "roast": "咬下去的瞬间，耳边仿佛响起了五百年前索尔帝国的庄严钟声。",
+      "description": "用青风之印压出来的爽口小菜，战斗中为一名伙伴恢复 60 点 HP。",
+      "roast": "咬下去的瞬间，耳边仿佛响起了五百年前索尔王朝的庄严钟声。",
       "price": 35,
       "initial_qty": 0,
       "battle_effect": {
@@ -44,7 +44,7 @@
       "name": "生锈的古铜币",
       "category": "关键物品",
       "description": "橘猫“面团”珍藏的旧帝国时期流通硬币，隐约刻着风车与星盘图案。",
-      "roast": "比现代金币值钱，但前提是别在面团面前拿它去换小鱼干。",
+      "roast": "比现在的铜币值钱，但前提是别在面团面前拿它去换小鱼干。",
       "price": 50,
       "initial_qty": 0,
       "battle_effect": null
@@ -99,11 +99,27 @@
         "type": "opening_survey"
       }
     },
+    "hawk_dividers": {
+      "id": "hawk_dividers",
+      "name": "鹰嘴分规",
+      "category": "饰品",
+      "description": "攻击 +2。两脚一张，正好量出剑尖够得着的距离。",
+      "roast": "父亲教我用它量山有多远。希尔达拿去量两块肉切得一不一样厚。",
+      "price": 0,
+      "initial_qty": 0,
+      "battle_effect": null,
+      "passive": {
+        "slot": "accessory",
+        "type": "town_craft",
+        "stat": "atk",
+        "value": 2
+      }
+    },
     "windmill_badge": {
       "id": "windmill_badge",
       "name": "旧风车铜徽",
       "category": "饰品",
-      "description": "速度 +4，首回合优先行动。与制图师护目镜共用饰品槽。",
+      "description": "速度 +4，首回合优先行动。占用一个饰品槽。",
       "roast": "守桥人要比风起得早。希尔达建议把它挂在闹钟上。",
       "price": 0,
       "initial_qty": 0,
@@ -114,11 +130,45 @@
         "spd": 4
       }
     },
+    "reed_bow": {
+      "id": "reed_bow",
+      "name": "芦羽短弓",
+      "category": "主武器",
+      "description": "莱恩专用 · 攻击 +2。弓梢缠着驿道边的芦苇叶。",
+      "roast": "放箭前先听风声。要是听见口哨，那是希尔达喊你吃饭。",
+      "price": 54,
+      "initial_qty": 0,
+      "battle_effect": null,
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "bow",
+        "stat": "atk",
+        "value": 2
+      }
+    },
+    "riveted_shield": {
+      "id": "riveted_shield",
+      "name": "铆铜锅盾",
+      "category": "主武器",
+      "description": "希尔达专用 · 防御 +3。厚铜边替锅底挡住了最重的那一击。",
+      "roast": "布兰在交货单上写着：若再拿它烙饼，请自备锅铲。",
+      "price": 52,
+      "initial_qty": 0,
+      "battle_effect": null,
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "shield",
+        "stat": "def",
+        "value": 3
+      }
+    },
     "iron_wrist": {
       "id": "iron_wrist",
       "name": "锻铁腕扣",
       "category": "饰品",
-      "description": "佩戴后攻击 +1。在行囊中指定一名伙伴，和其他饰品共用一个槽位。",
+      "description": "佩戴后攻击 +1。可装入任一饰品槽。",
       "roast": "上面留了道锤印。师傅说这是签名。",
       "price": 38,
       "initial_qty": 0,
@@ -134,7 +184,7 @@
       "id": "quilt_band",
       "name": "夹棉护带",
       "category": "饰品",
-      "description": "佩戴后防御 +1。在行囊中指定一名伙伴，和其他饰品共用一个槽位。",
+      "description": "佩戴后防御 +1。可装入任一饰品槽。",
       "roast": "希尔达摸了摸，说很适合隔热。",
       "price": 34,
       "initial_qty": 0,
@@ -150,7 +200,7 @@
       "id": "route_pin",
       "name": "黄铜路针",
       "category": "饰品",
-      "description": "佩戴后速度 +2。在行囊中指定一名伙伴，和其他饰品共用一个槽位。",
+      "description": "佩戴后速度 +2。可装入任一饰品槽。",
       "roast": "方向找对了，人自然走得快。",
       "price": 32,
       "initial_qty": 0,

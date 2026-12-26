@@ -1,7 +1,7 @@
 # 《风信纪行：苍环大陆》JSON 数据契约手册（Data Schema）
 
 > **定位**：AI 批量编写或修改 `data/*.json` 时的严格结构契约。  
-> **自动校验**：以下所有必需字段、枚举值与外键关系均由 [tools/validate_project.py](../tools/validate_project.py) 和 [tests/test_runner.gd](../tests/test_runner.gd) 自动检查。新增字段或新表时，须同步更新本文档与校验脚本。
+> **自动校验**：表注册、主要字段、枚举与外键由 [tools/validate_project.py](../tools/validate_project.py) 和 [tests/test_runner.gd](../tests/test_runner.gd) 自动检查。新增字段或新表时，须同步更新本文档与校验脚本。
 
 ---
 
@@ -18,7 +18,7 @@
 | 营火小剧场 | `skit_*` | `skit_shield_egg` |
 | NPC | `npc_*` | `npc_uncle_ba`, `npc_roland` |
 | 技能 | `skill_*`（敌方特技可不带前缀或统一补 `skill_`） | `skill_gale_shot`, `heavy_sweep` |
-| 角色 / 指令 / 道具 / 敌人 / 交互物 | 语义短名（全库唯一） | `raine`, `inspect`, `roast_skewer`, `windmill_golem`, `pickle_jar_01` |
+| 角色 / 指令 / 道具 / 敌人 / 交互物 | 语义短名（同表唯一，跨表用外键关联） | `raine`, `inspect`, `roast_skewer`, `windmill_golem`, `pickle_jar_01` |
 
 ### 1.2 通用子结构
 
@@ -32,63 +32,74 @@
 }
 ```
 - `text`（必填，非空字符串）。
+- 可选 `sfx` 引用 [音频表](../data/audio.json)中的短音效。`sfx_at` 选填一个在可见文本里仅出现一次的短语，显示首字时触发。省略则在展示本句时触发。`sfx_db` 取 −60～0 dB，默认 −3 dB。后两个字段均须搭配 `sfx`。跳字和即时显示仍只触发一次。
 - `speaker`（可选，默认 `"旁白"`）。
 - `portrait`（可选，传 `portraits/<key>.png` 的 `<key>` 或完整 `res://...` 路径；为空或缺失自动回退 `narrator`）。
 - `mood`（可选，默认 `"neutral"`），**合法枚举**（定义于 `GameConstants.VALID_MOODS`）：
   `neutral` | `happy` | `sweat` | `surprise` | `angry` | `embarrassed` | `sad` | `serious`
 
-  简短角色键优先查找 `assets/sprites/windbell/faces/{portrait}_{mood}.png`，缺图和显式资源路径沿用原立绘。
+  简短角色键优先查找 `assets/sprites/windbell/faces/{portrait}_{mood}.png`，表情缺图时查基础头像，未知简短键回退到旁白。显式 `res://` 路径直接加载，必须指向真实资源。
 
 #### B. 条件对象 `Condition`（用于 `interactables.json` 的 `default[].condition`）
-所有已填键采用 **AND** 逻辑，空对象 `{}` 恒为真：
+所有已填键采用 **AND** 逻辑，空对象 `{}` 恒为真。只允许下列键，次数均为非负整数。`equals` 必须搭配 `flag`。普通调查和地图指令的 `lines[].condition` 也可在对话开始时筛选台词，须保证至少有一行可播放。
 - `inspect_count_eq` (`int`)：该交互物当前调查次数等于指定值。
 - `inspect_count_gte` (`int`)：该交互物当前调查次数大于等于指定值。
 - `flag` (`string`) + `equals` (`bool`，默认 `true`)：判定 `GameState.has_flag(flag) == equals`。
-- `min_explored_objects` (`int`)：当前房间已调查物件数 >= 指定值。
+- `has_item` (`string`) 引用 `items.json` 中的物品 ID。背包至少持有 1 件时为真，只检查，不扣除。
+- `min_explored_objects` (`int`)：当前房间已调查物件数 >= 指定值。独立剧情和小剧场没有目标物件，避免在其中使用物件次数条件。
 
 #### C. 副作用指令 `ActionEffect`（定义于 `GameConstants.VALID_EFFECT_TYPES`）
 | `type` | 必填参数 | 可选参数 | 外键校验 |
 | :--- | :--- | :--- | :--- |
-| `add_item` | `id` (`string`) | `qty` (`int`, 默认 `1`) | `items.json` |
-| `add_gold` | `amount` (`int`) | — | — |
+| `add_item` | `id` (`string`) | `qty` (正整数, 默认 `1`) | `items.json` |
+| `handover` | `id`、`requires_flag`、`key`、`rewards` | — | 交付物品、前置开关、完成开关、奖励列表 |
+| `add_gold` | `amount` (正整数) | — | — |
 | `unlock_book` | `id` (`string`) | — | `books.json` |
 | `unlock_codex` | `id` (`string`) | — | `codex.json` |
 | `unlock_skit` | `id` (`string`) | — | `skits.json` |
-| `add_map_progress` | `amount` (`int`) | `region` (`string`, 默认 `"greenfield"`) | — |
+| `add_map_progress` | `amount` (正整数) | `region` (`string`, 默认 `"greenfield"`) | — |
 | `set_flag` | `key` (`string`) | `value` (`bool`, 默认 `true`) | — |
 | `toast` | `text` (`string`) | — | — |
 
+**一次性交付**　参考 [`npc_roland`](../data/interactables.json)。按已完成、持有且满足前置、普通回访的顺序匹配。选择归还的分支放一条 `handover`。`requires_flag` 与 `key` 是两个不同的[已登记开关](flag_registry.md)。结束时重新检查前者为真、后者未完成及背包有货，成功才扣 1 件、设置 `key` 并按顺序结算 `rewards`。奖励数组非空，仅允许 `add_item`、`add_gold`，不要把奖励平铺在交付动作之外。主段的见闻解锁独立于是否归还。
+
 ---
 
-## 2. 现有 16 张核心数据表契约（`data/*.json`）
+## 2. 现有 17 张核心数据表契约（`data/*.json`）
 
-> 所有文件顶层均为一个 JSON Object，包含唯一主键容器（如 `{"rooms": {...}}`）。下表按 `DataManager` 加载清单逐一列出。
+> 所有文件顶层均为一个 JSON Object，包含唯一主键容器（如 `{"rooms": {...}}`）。下表按 `DataManager` 加载清单逐一列出。静态检查对照实际文件、`DATA_PATHS`、`_load_section` 和校验清单。资产清单单独校验。按 ID 索引的记录必须与内部 `id` 一致，商店以交互物为键，音频、时刻表与战斗规则为配置对象。
 
 ### 2.1 `data/characters.json`（根键：`characters`）
 可入队主角配置（当前 6 位主角）。
-- **核心字段**：`id`, `name`, `english_name`, `age`, `title`, `region`, `region_name`, `role`, `weapon_type`, `element`, `path_action_id`（FK→`path_actions`）, `sprite_frames`（`res://*.tres`）, `hd_sprite`（可选，Route 1 `96×120` 高清大地图精灵 `res://*.png`）, `portrait`（`res://*.png`）, `initial_in_party` (`bool`), `stats` (`{level, max_hp, max_sp, atk, def, spd}`), `skills` (`string[]`, FK→`skills`), `bio`。
+
+`per_level` 包含 `max_hp / max_sp / atk / def / spd` 五个正数，按累计升级数计算。`trait` 当前支持 `red_mark`，配 `trait_text`。初始伙伴的 `study_skill` 引用相同武器的进修技。`talents` 按被动 ID 索引，每项含 `name`、仅一处 `%d` 占位的 `description` 和两阶正整数 `values`，文案中的百分号写作 `%%`。`study_paths` 每行从一个自带主动起步，后续节点依次依赖前一项。根可共享，非根每项恰好出现一次，覆盖进修技和所有被动。
+- **核心字段**：`id`, `name`, `english_name`, `age`, `title`, `region`, `region_name`, `role`, `weapon_type`, `element`, `path_action_id`（FK→`path_actions`）, `sprite_frames`（`res://*.tres`）, `portrait`（`res://*.png`）, `initial_in_party` (`bool`), `stats` (`{level, max_hp, max_sp, atk, def, spd}`), `skills` (`string[]`, FK→`skills`), `bio`。
 
 ### 2.2 `data/path_actions.json`（根键：`path_actions`）
-6 大地图指令元信息。
+六个指令键为 `inspect` 勘察、`treat` 请客、`research` 考据、`bargain` 议价、`soothe` 安抚、`duel` 切磋。序章可选前两项。顺手、采风和讲古是后续用途，尚无独立指令键。
 - **核心字段**：`id`, `name`, `actor_id`（FK→`characters`）, `description`, `fallback_lines` (`DialogueLine[]`，目标无专属反应时播放)。
 
 ### 2.3 `data/npcs.json`（根键：`npcs`）
 可放置于房间的具名 NPC 外观与绑定。
-- **核心字段**：`id`, `name`, `title`, `sprite_frames`（`res://*.tres`）, `hd_sprite`（可选，Route 1 高清精灵 `res://*.png`）, `portrait`（`res://*.png`）, `default_facing` (`up|down|left|right`), `interactable_id`（FK→`interactables`）。
+- **核心字段**：`id`, `name`, `title`, `sprite_frames`（`res://*.tres`）, `portrait`（`res://*.png`）, `default_facing` (`up|down|left|right`), `interactable_id`（FK→`interactables`）。
 
 ### 2.4 `data/rooms.json`（根键：`rooms`）
+
+可选 `hints` 是有序的 `{condition, text, pin?}` 数组。非末项用 `{"flag": "已登记开关"}`，末项用空对象兜底，首个满足条件的提示供 HUD 与手账共用。`pin` 必须引用本房 `guide.pins` 中的地标。
 房间地图网格、出生点、物件/NPC 布局与传送门。
 - **核心字段**：
   - 基础：`id`, `name`, `region`, `subtitle`, `tileset`（`res://*.tres`）, `tile_size` (`32`), `width_tiles`, `height_tiles`, `origin` (`[x, y]`)。
-  - Route 1 高清手绘场景模式（可选，存在 `backdrop_path` 时生效）：`backdrop_path`（`res://assets/maps/*.png`，`1080×810`）、`backdrop_scale`（默认 `1/3`）、`backdrop_offset` (`[x, y]`)、`collision_rects` (`[[x, y, w, h], ...]`，按逻辑坐标生成 `StaticBody2D` 墙体)；此时 `ground_grid` / `wall_grid` / `overhead_grid` 可留空 `[]`。
+  - 可选底图模式（现有房间使用瓦片层）。`backdrop_path` 非空时使用底图，`backdrop_scale` 默认 `1.0`、`backdrop_offset` (`[x, y]`)、`collision_rects` (`[[x, y, w, h], ...]`，按逻辑坐标生成 `StaticBody2D` 墙体)；此时 `ground_grid` / `wall_grid` / `overhead_grid` 可留空 `[]`。
   - 出生点：`player_spawn` (`[x, y]`), `spawn_points` (`{ "<spawn_key>": [x, y] }`)。
   - 瓦片层：`legend` (`{ "<char>": [atlas_x, atlas_y] | null }`), `ground_grid`, `wall_grid`, `overhead_grid`（每个非空 grid 必须严格满足 `height_tiles` 行 × `width_tiles` 字符）。
-  - `decorations[]`（可选纯视觉装饰层）：`sprite_path`（`res://`）、`pos` (`[x, y]`)、`layer`（`back` 底层 / `ysort` 随角色纵深排序 / `front` 顶层光束彩旗）、`flip_h`、`z_index`。
+  - `decorations[]`（可选，可带碰撞）：`sprite_path`（`res://`）、`pos` (`[x, y]`)、`layer`（`back` 底层 / `ysort` 随角色纵深排序 / `front` 顶层光束彩旗）、`flip_h`、`z_index`。`anchor_bottom` 以底边对齐，默认在 `ysort` 层开启，`anchor_pad` 默认 16 像素。`solid_rect` 为相对 `pos` 的 [左上角偏移 x, 偏移 y, 宽, 高]。`sway` 启用风摆，可调 `sway_speed`、`sway_strength`。`rotate_speed` 单位为弧度/秒。摊位的 `keeper` 与灯光引用同一摊主。
+  - 光照与云影用 `ambient_color`（RGB 三个 0～1 分量）、`cloud_shadows`（布尔值）、`lights[]`（`pos`、`color`、`energy`、`scale`，可选 `pulse`、`keeper`）。营业、日照与导览见第 2.15、2.16 节。
   - `ambience`（可选环境氛围）：`{ "particles": "dust_motes" | "wind_petals" }`。
-  - `interactables[]`：`id`（FK→`interactables`）, `pos` (`[x, y]`), `hotspot_only`（可选 `bool`，为 `true` 时隐藏物件贴图、直接附着于底图手绘地标并显示金色呼吸闪光提示）, `hd_sprite`（可选高清精灵 `res://*.png`）, `solid`, `collider_size`, `collider_offset`, `trigger_size`, `trigger_offset`, `indicator_offset`, `gentle_breathe`, `z_index`。
+  - `interactables[]`：`id`（FK→`interactables`）, `pos` (`[x, y]`), `hotspot_only`（可选 `bool`，为 `true` 时隐藏物件贴图、直接附着于底图手绘地标并显示金色呼吸闪光提示）, `sprite_path`（可选，覆盖默认贴图）, `solid`, `collider_size`, `collider_offset`, `trigger_size`, `trigger_offset`, `indicator_offset`, `gentle_breathe`, `anchor_bottom`（默认开启）, `z_index`。
   - `npcs[]`：`npc_id`（FK→`npcs`）, `pos`, `collider_size`, `collider_offset`, `trigger_size`, `trigger_offset`, `indicator_offset`。
+  - 可选 `guide` 当前只用于麦穗镇室外，地名、道路与水面字段见第 2.15 节。
   - `portals[]`：`id`, `label`, `pos`, `size`, `sprite_path`（可选 `res://`）, `target_room`（FK→`rooms`）, `target_spawn`（目标房间存在的出生点）。`show_label` 为可选布尔值，开启后显示路标。`requires_flag` 与 `blocked_dialogue` 成对出现，未达成时播放提示。
-  - `encounters[]`（可选）：`id` 引用战斗编队，`pos` 为明雷脚点，`size` 为接触区域的正宽高，`scale` 为正数。以首个敌人的精灵作标记，每处明雷使用独立编队 ID。
+  - `encounters[]`（可选）：`id` 引用战斗编队，`pos` 为明雷脚点，`size` 为接触区域的正宽高，`scale` 为正数。以首个敌人的精灵作标记，每处明雷使用独立编队 ID。可选 `requires_flag` 同时约束实体生成与战斗准入。
 - **强约束**：`interactables.json` 中定义的每一项都必须在 `rooms.json` 的 `interactables[]` 或 `npcs[]`（通过 `npc.interactable_id`）中被放置，禁止孤儿交互物。
 
 - 房间 `npcs[]` 可成对指定开关 `absent_after` 与 `return_after`。前者为真且后者为假时不生成该 NPC。
@@ -102,43 +113,51 @@
 
 ### 2.5 `data/interactables.json`（根键：`interactables`）
 场景物件与 NPC 的多阶段对话、选项分支与地图指令反应。
+以下是 `interactables` 容器里的一条记录，节选自[手艺街路牌](../data/interactables.json)，可用标准 JSON 解析。实际放置见 [rooms.json](../data/rooms.json) 的 `room_wheat_town.interactables`。
+
 ```json
 {
-  "pickle_jar_01": {
-    "id": "pickle_jar_01",
+  "town_south_sign": {
+    "id": "town_south_sign",
     "room": "room_wheat_town",
-    "display_name": "老巴叔的腌菜缸",
-    "sprite_path": "res://assets/sprites/props/pickle_jar.png",
+    "display_name": "手艺街路牌",
+    "sprite_path": "res://assets/third_party/cainos/props/cainos_signpost.png",
     "default": [
       {
-        "condition": { "inspect_count_eq": 0 },
-        "lines": [ /* DialogueLine[] */ ],
-        "choices": [
-          { "label": "选项文案", "lines": [ /* DialogueLine[] */ ], "actions": [ /* ActionEffect[] */ ] }
-        ],
-        "actions": [ /* ActionEffect[] */ ]
+        "condition": {},
+        "lines": [
+          {
+            "speaker": "旁白",
+            "portrait": "narrator",
+            "mood": "neutral",
+            "text": "西南是铁匠铺和裁缝铺，东南是地图店。路牌背面有人添了一行小字：问路免费，问路的地图要钱。"
+          }
+        ]
       }
     ],
-    "path_actions": {
-      "inspect": {
-        "actor": "raine",
-        "cost_item": "",
-        "lines": [ /* DialogueLine[] */ ],
-        "actions": [ /* ActionEffect[] */ ]
-      }
-    }
+    "path_actions": {}
   }
 }
 ```
+
+| 写在哪里 | 执行时机与容易出错的地方 |
+| --- | --- |
+| `default[]` | 调查前按数组顺序取首个匹配项。未匹配会用末项，末项应能安全重复。先写已完成分支，再写可领奖分支。可参考 `npc_mayor_barton`。 |
+| `default[].lines[]` | 开始时一次筛选。调查次数在对话结束后才加一。普通调查与【勘察】独立。排班里的 `remark` 会替换整个默认条目，不能借它触发任务奖励。 |
+| `default[].choice_detail` | 可选布尔。为真时要求物件有 `sprite_path`、至少两个选项。使用场景中的静态物件贴图作为选项旁的放大图，避免场景与题面不一致。无主段待执行动作且末选项无对白、无动作时，X 等效于选择该退出项。参考 `ruin_survey_plate`。 |
+| `default[].choices[]` | 每项含 `label`、分支 `lines` 和可选 `actions`。主段末行后选择，分支没有第二轮条件筛选或嵌套选项。参考 `npc_uncle_ba` 和 `npc_tov`。 |
+| `actions[]` | 结束时先登记普通调查或已看剧场，再按主段、所选分支的顺序执行动作。一次性奖励要能在重访时跳过。 |
+| `path_actions.<指令键>` | `actor` 沿用指令表中的角色，另填 `lines`、`actions` 和可选 `cost_item`。成功即扣 1 件并记 `物件ID::指令键`，对白结束才给奖励。缺物、已用或无反应均不扣物。至少保留一行无条件台词，避免扣物后没有对白可结算。 |
+
 - `room`（FK→`rooms`），`sprite_path`（NPC 可为空字符串，因外观走 `npcs.json` 的 `sprite_frames`）。
 - 可选 `wind_dial.initial` 为初始朝向，旋转次数沿用 `inspect_counts`，按四取余恢复朝向。风盘直接响应调查键，无需默认对白。
-- 可选 `sprite_variant: {flag, path, display_name?}` 在开关为真时替换贴图和可选名称，沿用原交互 ID、调查计数与见闻记录。
+- 可选 `sprite_variant: {flag, path, display_name?}` 在开关为真时替换贴图和可选名称，沿用原交互 ID、调查计数与见闻记录。若首段带选项且以同一开关未开启为条件，完成图标随开关切换，错选多次仍保留调查提示。
 - `path_actions.<action_id>` 的键必须存在于 `path_actions.json`；若填 `cost_item` 必须存在于 `items.json`。
 
 ### 2.6 `data/dialogues.json`（根键：`dialogues`）
 由剧情事件/进房触发的独立演出对话。
 - 可选 `lines[].condition` 按对话开始时的状态筛选，支持 `{"flag": "flag_talked_uncle_ba", "equals": false}`。遭遇剧情每段至少保留一行无条件台词。
-- 演出可配置标题 `title` 和 `staging`。镜头中心 `focus` 与脚底 `pos` 均为房间像素坐标 `[x,y]`。`actors[]` 指定角色或 NPC 的 `id`、`pos`、`facing`（四向）。可选 `props[]` 指定 `sprite_path`、`pos` 与正数 `scale`（默认 1）。
+- 演出可配置 `staging`，使用时需同时填写 `title`。镜头中心 `focus` 与脚底 `pos` 均为房间像素坐标 `[x,y]`。`actors[]` 指定角色或 NPC 的 `id`、`pos`、`facing`（四向）。可选 `props[]` 指定 `sprite_path`、`pos` 与正数 `scale`（默认 1）。
 - **核心字段**：`id`, `lines` (`DialogueLine[]`), `actions` (`ActionEffect[]`)。
 
 ### 2.7 `data/books.json`（根键：`books`）
@@ -157,16 +176,16 @@
 道具、料理、关键物与战利品。
 - **核心字段**：`id`, `name`, `category`, `description`, `roast`, `price` (`int`), `initial_qty` (`int`, 新游戏初始发放数量), `battle_effect`（可选对象，如 `{"type": "heal_hp", "value": 45}`）。
 
-- M3.1 的 `battle_effect` 取 null 或 `{type, value}`，类型为 `heal_hp` 或 `heal_sp`，数值为正整数。消耗 1 件，作用于一个存活队员。物品描述中的额外状态效果待实现。
+- M3.1 的 `battle_effect` 取 null 或 `{type, value}`，类型为 `heal_hp` 或 `heal_sp`，数值为正整数。消耗 1 件，作用于一个存活队员。描述按当前效果填写。清风酸萝卜干只恢复 60 HP。
 
-- 非消耗装备使用 `passive`。共鸣槽 `resonance` 对应 `break_priority`，`bp` 与 `limit` 分别为破盾回复量和每战上限。饰品槽 `accessory` 支持 `opening_survey`、要求正整数 `spd` 的 `swift_start`，以及 `town_craft`。后者用 `stat` 指定 `atk / def / spd`，用正整数 `value` 指定加成，每次组装战斗副本时应用一次。每人每槽限一件，每个物品 ID 只分配给一名队员。
+- 非消耗装备使用 `passive`。共鸣槽 `resonance` 对应 `break_priority`，`bp` 与 `limit` 分别为破盾回复量和每战上限。饰品槽 `accessory` 支持 `opening_survey`、要求正整数 `spd` 的 `swift_start`，以及 `town_craft`。后者用 `stat` 指定 `atk / def / spd`，用正整数 `value` 指定加成，每次组装战斗副本时应用一次。每人一把武器、两件饰品、一个共鸣印，每个物品 ID 只分配给一名队员。武器的 `slot` 与 `type` 均为 `weapon`，`weapon_type` 须与角色匹配，属性使用 `stat` 和 `value`。
 
 ### 2.11 `data/skills.json`（根键：`skills`）
-我方与敌方战斗技能。
+我方与敌方战斗技能。进修技指定正整数 `learn_level` 和 `learn_cost`。伤害技可带正整数 `self_heal`，命中后回复施术者。
 - **核心字段**：`id`, `name`, `sp_cost` (`int`), `element` (`wind|fire|ice|lightning|leaf|dark|none`), `weapon_type` (`bow|shield|staff|dagger|sword|axe|none`), `hits` (`int`), `power` (`float`, 技能总倍率), `target` (`single_enemy|all_enemies|single_ally|all_allies`), `description`。
 - **可选特化字段**：`heal_hp` (`int`), `reveal_weakness` (`bool`, 揭露敌人未知弱点)。
 
-- 目标阵营以玩家视角命名。`*_enemy` 指怪物，`*_ally` 指队伍。序章支持伤害、全队治疗和单敌侦查。伤害技能的段数与总倍率都必须大于零，回复和侦查均为 0 段、0 倍。敌方没有 SP 池，技能费用必须为 0。后续角色的偷窃、战歌和睡眠等附加机制尚未接入。
+- 目标阵营以玩家视角命名。`*_enemy` 指怪物，`*_ally` 指队伍。序章支持伤害、全队治疗和单敌侦查。伤害技能的段数与总倍率都必须大于零，回复和侦查均为 0 段、0 倍。敌方没有 SP 池，技能费用必须为 0。`skill_captain_shanty` 是 0 段、0 倍的支援占位，没有治疗或侦查字段。偷窃、战歌增益和睡眠尚未接入，描述文本不会自动生成效果。
 
 ### 2.12 `data/enemies.json`（根键：`enemies`）
 常规怪与 Boss 配置。
@@ -180,7 +199,11 @@
 
 可选 `story` 指定战前对白 ID `intro` 和非空的战后对白 ID 数组 `outro`，各 ID 互异。战前末尾须写入 `intro_flag`，最后一段战后对白须写入 `outro_flag`。已写 `clear_flag` 且缺 `outro_flag` 时从战后首段恢复，跳过战斗结算。
 
+**剧情台词 `bridge_survey`**　见 `dialogues.json → dlg_redraw_bridge.lines`。放在莱恩提问的那句，本句和紧随的结果句均无 `condition`，结果句不能再打开地图。`title`、`hint` 分别最多 16、32 字符。`sites` 是从左到右对应底图的三处桥址，`start`、`answer` 是两个不同的零基下标。每处提供 `label`（最多 7 字符）、`note`（最多 32 字符，按落笔结果显示），以及底图 `896×352` 内的整数坐标 `x`、`north`、`south`，分别是中心横坐标和两岸纵坐标。`120 ≤ x ≤ 776`，相邻横坐标相差超过 240，`12 ≤ north < south ≤ 340`。底图、命中框和两岸标记一起验收。只更新图上标记，不写入物品、桥体或存档。
+
 ### 2.14 `data/battle_rules.json`（根键 `battle_rules`）
+
+`growth` 的 `cap` 限制等级，`exp_factor / exp_power / exp_linear` 定义[经验公式](balance_and_formulas.md)。`unlock_flag` 触发 `unlock_exp` 和研习，`point_flags` 为不重复的任务开关。`rank_levels / rank_costs / rank_bonus` 依次表示各阶最低等级、主动累计升阶费用和加成率。三个数组均为两项，首值分别为 1、0、0。`passive_slots` 为正整数。加载分配时按技能树前置顺序复核。
 
 | 字段 | 契约 |
 | --- | --- |
@@ -197,7 +220,7 @@
 - `data/shops.json` 的 `shops` 以交互物 ID 为键。`name`、`caption` 是非空名称与提示，`rest` 是布尔值。`resale` 在 0 和 1 之间，回收价向下取整，至少 1 G。
 - 零售点的键同时是所在房间登记的 NPC ID。`goods` 为一至三件不重复的物品 ID，只允许有战斗效果的消耗品或 `town_craft` 饰品。买价取物品的正整数 `price`。仅允许卖回货架内物品。
 - 休整点的键是已置入对应房间的交互物，`host` 引用提供服务的 NPC，`goods` 为空数组。确认后免费恢复同行队员的 HP、SP。
-- `rooms.*.guide` 可选。`roads / water` 由图例字符组成，`pins` 按显示顺序将本房间传送门、交互物或 NPC ID 映射为地名，最多 15 处。坐标取实体的 `pos`。传送门的 `target_spawn` 必须存在于目标房间的 `spawn_points`。
+- `rooms.*.guide` 可选。`roads / water` 由图例字符组成，`pins` 按显示顺序将本房间传送门、交互物或 NPC ID 映射为地名，最多 15 处。坐标取实体的 `pos`。麦穗镇室外的 `home_*` 交互物另绘民宅图标，不占用地标编号。传送门的 `target_spawn` 必须存在于目标房间的 `spawn_points`。
 - `lights[].pulse` 可选，取值为 0 至小于 1 的能量衰减比例。省略或为 0 时保持常亮。
 
 ### 2.16 `data/town_life.json`（城镇作息）
@@ -206,53 +229,69 @@
 
 - `start_minute` 为开局时间。`minutes_per_second` 为探索时每秒推进的分钟数。`wake_times` 按客床界面顺序列出一至三个不重复的起床时刻，每项取下一次到达该时刻的时间。
 - `sky` 从 0 分钟起严格递增，每项包含 `at`、时段名 `label` 和六位 RGB 色值 `tint`。跨午夜插值。`indoors` 列出受室内日照影响的房间，`indoor_tint` 为混合比例，`night_light_gain` 为夜间路灯增益。
-- `residents` 以 NPC ID 为键，含正数 `speed`（逻辑像素每秒）和有序 `periods`。时段按左闭右开区间 `[start, end)` 解释，不允许重叠，空档表示休息。商人只能在原店连续排班。角色首次摆放、碰撞形状和剧情离场条件仍由房间决定。
+- `residents` 以 NPC ID 为键，含正数 `speed`（逻辑像素每秒）和有序 `periods`。时段按左闭右开区间 `[start, end)` 解释，不允许重叠，空档表示休息。商人工作时段在原店连续排班，家庭时段不计入营业时间。角色首次摆放、碰撞形状和剧情离场条件仍由房间决定。
 - 时段中 `room` 表示活动房间，`task` 用于导览和交互提示，室外 `area` 标明位置。临时访客可用 `remark` 提供当地短对白。每条路线至少两个 `stops`，每站为 `[x, y, 停留秒数, 朝向]`，朝向取 `up/down/left/right`，末站连回首站。
+- `households` 以镇上十户门口的交互物 ID 和驿站入口 ID 为键。`area` 是街段，`members` 将 NPC ID 映射到家中称谓。每位居民恰好登记一次。可拜访的四户用 `room` 指向独立室内，配对登记镇上的入口和回程出生点。
+- 可选的 `periods[].home` 为布尔值。家庭时段须给出非空 `remark`，位置为登记的室内或未开放住家的门前。至少一位成员在室内活动时可以拜访。家庭交谈不增加任务调查次数，时段结束不强制离屋。
+- 室内 `decorations[].window_view` 为可选布尔值，只用于背景层窗景，让窗外亮度随室外天色变化。
 - 室外摊位装饰和摊灯分别用 `keeper` 引用同一摊主。摊位、灯、营业时间和导览共用商店 ID。
 
 ---
 
-## 3. 存档 JSON 结构（`schema_version = 5`）
+### 2.17 `data/audio.json`（根键 `audio`）
 
-`GameState.capture_save()` 采集当前位置与朝向，调用 `to_save_dict()` 生成快照。`SaveSystem` 补入本地保存时间 `saved_at`，写入 `user://saves/auto.json`（槽 0）或 `slot_1.json` 至 `slot_3.json`（手动槽）。
+- `levels` 必填 `music/ambience/effects/dialogue` 四个 0～100 整数。`fade_seconds` 取 0.01～10 秒，`duck_db` 取 −60～0 dB，`step_distance` 取 1～1024 逻辑像素。
+- `victory_duck_db` 为胜利结算时配乐衰减量，范围 −60～0 dB。`typing_interval` 限制打字提示最短间隔，范围 0.05～0.5 秒。`clause_pause` 为标准速度下的标点停顿，范围 0～0.3 秒。`target_delay` 为交互目标停留时间，`bridge_delay` 为落桥音延迟，两者取 0.01～1 秒。
+- `tracks` 和 `ambience` 的值为 `{path, gain_db}`，分别指向 `bgm/` 和 `ambience/` 下启用循环的 Ogg Vorbis。增益范围 −80～0 dB。`sfx` 的值为 `sfx/` 下的单次 WAV 路径。均从 `res://assets/audio/` 起写。
+- `rooms` 将每个房间 ID 映射到 `zones`。每区含 `music`、`ambience`（允许空串）、非空 `steps` 音效键数组及布尔值 `indoor`。
+- `battle_default` 引用配乐。`encounters`、`story` 用真实战斗和独立对白 ID 覆盖配乐，`skills`、`weapons` 用技能 ID 和武器类型覆盖出招音。各表允许空对象。`DialogueLine.sfx` 可选，值必须是已登记音效键。
+- [播放规则及新增示例](audio.md) · [静态检查](../tools/validation/audio.py)。音量偏好独立保存在 `user://audio.cfg`，与下节存档无关。
+
+## 3. 存档 JSON 结构（`schema_version = 6`）
+
+`GameState.capture_save(position, facing)` 采集当前位置与朝向，调用 `to_save_dict()` 生成快照。`SaveSystem` 补入本地保存时间 `saved_at`，写入 `user://saves/auto.json`（槽 0）或 `slot_1.json` 至 `slot_3.json`（手动槽）。下例表示在阁楼普通调查书架一次，又用莱恩勘察一次的进度。
+
 ```json
 {
-  "schema_version": 5,
+  "schema_version": 6,
+  "training": {},
+  "secondary": [],
   "equipped": {},
   "saved_at": "2026-12-26 16:20:45",
-  "played_seconds": 3750,
-  "world_minutes": 673.5,
+  "played_seconds": 45,
+  "world_minutes": 620.0,
   "player_position": [288.0, 256.0],
   "player_facing": "down",
-  "party_exp": 28,
-  "vitals": {"raine": {"hp": 108, "sp": 33}, "hilda": {"hp": 185, "sp": 16}},
-  "known_weaknesses": {"wheat_slime": ["wind", "fire"]},
+  "party_exp": 0,
+  "vitals": {},
+  "known_weaknesses": {},
   "current_room_id": "room_raine_house",
   "party_ids": ["raine", "hilda"],
-  "inspect_counts": { "pickle_jar_01": 2 },
-  "path_action_used": { "pickle_jar_01::inspect": true },
+  "inspect_counts": { "raine_bookshelf": 1 },
+  "path_action_used": { "raine_bookshelf::inspect": true },
   "flags": { "flag_prologue_wakeup_done": true },
-  "inventory": { "roast_skewer": 2, "wind_pickle": 1 },
+  "inventory": { "roast_skewer": 3, "baked_small_fish": 2 },
   "gold": 50,
-  "region_progress": { "greenfield": 20 },
-  "unlocked_books": ["book_greenfield_guide"],
-  "unlocked_codex": ["codex_pickle_jar"],
-  "unlocked_skits": ["skit_shield_egg"],
+  "region_progress": { "greenfield": 15 },
+  "unlocked_books": ["book_greenfield_guide", "book_battle_memo"],
+  "unlocked_codex": [],
+  "unlocked_skits": [],
   "watched_skits": []
 }
 ```
 
-- M4 沿用 v5。双盘各自的调查次数、清草、取徽、落桥与送别开关分别保存在 `inspect_counts` 和 `flags`。
+- v6 延续 M4 解谜进度。双盘各自的调查次数、清草、取徽、落桥与送别开关分别保存在 `inspect_counts` 和 `flags`。
+- v6 新增 `secondary`（占用饰品Ⅱ的物品 ID 数组）和 `training`（队员 ID → `{ranks: {技能或被动 ID: 阶数}, worn: [已装被动 ID]}`）。两者旧档默认空。加载按持有量、槽位、级别与点数预算过滤，等级、剩余点数与装备属性不重复存档。
 - v5 新增 `equipped`，保存物品 ID → 队员 ID 的映射，卸下时移除该项。v4 及更早版本默认空映射，读档时过滤已删除的成员与未持有的装备。
-- v4 起 `player_position` 是房间内像素坐标 `[x, y]`，保留小数。旧档缺失位置、坐标越界或撞墙时，使用该房间的 `spawn_points.default`。房间已移除时回到初始房间出生点。`player_facing` 为 `up/down/left/right`，默认朝下。
+- v4 起 `player_position` 是房间内像素坐标 `[x, y]`，保留小数。v4 及以上磁盘档必须提供位置数组、`played_seconds` 整数以及 `saved_at` 和 `player_facing` 字符串。更早版本未记录位置，或位置数组为空、坐标越界或撞墙时，使用该房间的 `spawn_points.default`。房间已移除时回到初始房间出生点。`player_facing` 为 `up/down/left/right`，默认朝下。
 - `world_minutes` 保存游戏世界累计分钟，可包含小数。v5 兼容未带此项的旧档，缺失、非数字、非有限、负值或超出支持范围时采用开局时间。一天 1440 分钟，位置与营业状态按当前时段重建。
 - `played_seconds` 是非负整秒，存读档界面暂停计时。旧档从 0 开始，未记录日期时显示「旧版存档」。
 - v2 及更早快照恢复为满 HP/SP、0 队伍经验、空弱点记忆。自 v3 起保存战后资源，按当前配表过滤失效 ID、重复弱点并限制数值范围。未记录的成员默认满值。战斗中的行动队列和 BP 不保存。
-- 读取兼容旧版，下一次保存写为 v5。高版本与无法访问的文件禁止覆盖。单文件上限 4 MiB，忽略中断遗留的 `.tmp`。主文件缺失或损坏时优先读取同槽上一次有效的 `.bak`，不在读档时改写文件。
+- [SaveSystem](../scripts/systems/save_system.gd) 先验证磁盘文件结构，损坏文件不会交给 [GameState](../autoload/game_state.gd) 修补。恢复有效记录时过滤失效角色、道具、收藏、交互与战斗 ID。`flags` 保留布尔值，`region_progress` 保留区域键并将数值限制到 0～100。变更键名时要显式迁移。下一次保存写为 v6。高版本与无法访问的文件禁止覆盖。单文件上限 4 MiB，忽略中断遗留的 `.tmp`。主文件缺失或损坏时优先读取同槽上一次有效的 `.bak`，不在读档时改写文件。
 
 ---
 
 ## 4. 规划新增数据表（随系统推进再建）
 
 - `data/recipes.json`（料理系统）：食材配方 → 料理产出的映射。
-- `data/regions/*.json`（中后期扩容）：当全大陆对话与房间增长到多地域时，将 `rooms` / `interactables` / `dialogues` 按地域拆分子文件并由 `DataManager` 合并加载。
+- `data/regions/<地域 ID>/*.json`（M4 试做，M5 扩容）：当全大陆对话与房间增长到多地域时，将 `rooms` / `interactables` / `dialogues` 按地域拆分子文件并由 `DataManager` 合并加载。当前仍从顶层读取，不能直接把表移入子目录。先用绿野比对合并结果，保留既有 ID、传送门落点与开关键，重复 ID 报错，合并后再查跨区外键。

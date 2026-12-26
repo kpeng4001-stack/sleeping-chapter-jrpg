@@ -1,0 +1,206 @@
+{
+  "audio": {
+    "levels": {
+      "music": 55,
+      "ambience": 38,
+      "effects": 78,
+      "dialogue": 45
+    },
+    "fade_seconds": 0.7,
+    "duck_db": -5,
+    "victory_duck_db": -14,
+    "typing_interval": 0.15,
+    "clause_pause": 0.075,
+    "target_delay": 0.16,
+    "bridge_delay": 0.26,
+    "step_distance": 36,
+    "tracks": {
+      "battle": {
+        "path": "res://assets/audio/bgm/battle.ogg",
+        "gain_db": -6.5
+      },
+      "guardian": {
+        "path": "res://assets/audio/bgm/guardian.ogg",
+        "gain_db": -6.5
+      },
+      "road": {
+        "path": "res://assets/audio/bgm/road.ogg",
+        "gain_db": -5
+      },
+      "ruin": {
+        "path": "res://assets/audio/bgm/ruin.ogg",
+        "gain_db": -6.5
+      },
+      "seal": {
+        "path": "res://assets/audio/bgm/seal.ogg",
+        "gain_db": -4
+      },
+      "town": {
+        "path": "res://assets/audio/bgm/town.ogg",
+        "gain_db": -5
+      }
+    },
+    "ambience": {
+      "birds": {
+        "path": "res://assets/audio/ambience/birds.ogg",
+        "gain_db": -6
+      },
+      "water": {
+        "path": "res://assets/audio/ambience/water.ogg",
+        "gain_db": -6
+      },
+      "wind": {
+        "path": "res://assets/audio/ambience/wind.ogg",
+        "gain_db": -6
+      }
+    },
+    "sfx": {
+      "boost_up": "res://assets/audio/sfx/sfx_boost_up.wav",
+      "bow": "res://assets/audio/sfx/sfx_bow.wav",
+      "bridge": "res://assets/audio/sfx/sfx_bridge.wav",
+      "cancel": "res://assets/audio/sfx/sfx_cancel.wav",
+      "coin": "res://assets/audio/sfx/sfx_coin.wav",
+      "confirm": "res://assets/audio/sfx/sfx_confirm.wav",
+      "cursor": "res://assets/audio/sfx/sfx_cursor.wav",
+      "door": "res://assets/audio/sfx/sfx_door.wav",
+      "equip": "res://assets/audio/sfx/sfx_equip.wav",
+      "flame": "res://assets/audio/sfx/sfx_flame.wav",
+      "golem": "res://assets/audio/sfx/sfx_golem.wav",
+      "guard": "res://assets/audio/sfx/sfx_guard.wav",
+      "gust": "res://assets/audio/sfx/sfx_gust.wav",
+      "heal": "res://assets/audio/sfx/sfx_heal.wav",
+      "impact": "res://assets/audio/sfx/sfx_impact.wav",
+      "invalid": "res://assets/audio/sfx/sfx_invalid.wav",
+      "page_turn": "res://assets/audio/sfx/sfx_page_turn.wav",
+      "save": "res://assets/audio/sfx/sfx_save.wav",
+      "scan": "res://assets/audio/sfx/sfx_scan.wav",
+      "seal_resonance": "res://assets/audio/sfx/sfx_seal_resonance.wav",
+      "shield_break": "res://assets/audio/sfx/sfx_shield_break.wav",
+      "shield_hit": "res://assets/audio/sfx/sfx_shield_hit.wav",
+      "skillet_bash": "res://assets/audio/sfx/sfx_skillet_bash.wav",
+      "slime": "res://assets/audio/sfx/sfx_slime.wav",
+      "step_grass": "res://assets/audio/sfx/sfx_step_grass.wav",
+      "step_grass_b": "res://assets/audio/sfx/sfx_step_grass_b.wav",
+      "step_stone": "res://assets/audio/sfx/sfx_step_stone.wav",
+      "step_stone_b": "res://assets/audio/sfx/sfx_step_stone_b.wav",
+      "step_wood": "res://assets/audio/sfx/sfx_step_wood.wav",
+      "step_wood_b": "res://assets/audio/sfx/sfx_step_wood_b.wav",
+      "swing": "res://assets/audio/sfx/sfx_swing.wav",
+      "toast": "res://assets/audio/sfx/sfx_toast.wav",
+      "type_hilda": "res://assets/audio/sfx/sfx_type_hilda.wav",
+      "type_narrator": "res://assets/audio/sfx/sfx_type_narrator.wav",
+      "type_raine": "res://assets/audio/sfx/sfx_type_raine.wav",
+      "victory": "res://assets/audio/sfx/sfx_victory.wav",
+      "wind_dial": "res://assets/audio/sfx/sfx_wind_dial.wav"
+    },
+    "zones": {
+      "indoors": {
+        "music": "town",
+        "ambience": "",
+        "steps": [
+          "step_wood",
+          "step_wood_b"
+        ],
+        "indoor": true
+      },
+      "town": {
+        "music": "town",
+        "ambience": "birds",
+        "steps": [
+          "step_stone",
+          "step_stone_b"
+        ],
+        "indoor": false
+      },
+      "road": {
+        "music": "road",
+        "ambience": "wind",
+        "steps": [
+          "step_grass",
+          "step_grass_b"
+        ],
+        "indoor": false
+      },
+      "meadow": {
+        "music": "road",
+        "ambience": "water",
+        "steps": [
+          "step_grass",
+          "step_grass_b"
+        ],
+        "indoor": false
+      },
+      "ruin": {
+        "music": "ruin",
+        "ambience": "wind",
+        "steps": [
+          "step_stone",
+          "step_stone_b"
+        ],
+        "indoor": false
+      },
+      "gate": {
+        "music": "road",
+        "ambience": "wind",
+        "steps": [
+          "step_stone",
+          "step_stone_b"
+        ],
+        "indoor": false
+      }
+    },
+    "rooms": {
+      "room_raine_house": "indoors",
+      "room_wheat_town": "town",
+      "room_windbell_road": "road",
+      "room_bell_meadow": "meadow",
+      "room_old_windmill_ruin": "ruin",
+      "room_west_border_gate": "gate",
+      "room_red_anvil": "indoors",
+      "room_field_goods": "indoors",
+      "room_mint_leaf": "indoors",
+      "room_golden_loaf": "indoors",
+      "room_blue_stitch": "indoors",
+      "room_north_star": "indoors",
+      "room_windbell_inn": "indoors",
+      "room_raine_living": "indoors",
+      "room_inn_upstairs": "indoors",
+      "room_home_post": "indoors",
+      "room_home_fisher": "indoors",
+      "room_home_farm": "indoors",
+      "room_home_bird": "indoors"
+    },
+    "battle_default": "battle",
+    "encounters": {
+      "windmill_guardian": "guardian"
+    },
+    "story": {
+      "dlg_borrow_seal": "seal"
+    },
+    "weapons": {
+      "bow": "bow",
+      "shield": "impact",
+      "dagger": "swing",
+      "sword": "swing",
+      "staff": "impact"
+    },
+    "skills": {
+      "skill_gale_shot": "gust",
+      "skill_survey_eye": "scan",
+      "skill_iron_bash": "skillet_bash",
+      "skill_skillet_feast": "heal",
+      "skill_fork_arrow": "bow",
+      "skill_pan_flip": "flame",
+      "heavy_sweep": "golem",
+      "wind_gust": "gust",
+      "slime_bump": "slime",
+      "ram_dash": "impact",
+      "straw_fork": "swing",
+      "pollen_shower": "gust",
+      "honey_sting": "swing",
+      "mail_claw": "swing",
+      "bell_dive": "gust",
+      "bell_echo": "scan"
+    }
+  }
+}

@@ -61,6 +61,73 @@ class MarketContracts(unittest.TestCase):
                                 "inn_east_bed": "room_inn_upstairs"})
         self.assertEqual({k for k, s in self.shops.items() if s["rest"]}, set(beds) - {"raine_bed"})
 
+    def test_house_facades_and_interior_art(self):
+        assets = read("data/asset_manifest.json")["assets"]
+        props = self.data["interactables"]["interactables"]
+        town = self.rooms["room_wheat_town"]
+
+        def art(key):
+            return "res://" + assets["house_" + key]["path"]
+
+        for name, target in (("raine_home", "room_raine_living"), ("windbell_inn", "room_windbell_inn")):
+            door, = [p for p in town["portals"] if p["target_room"] == target]
+            facade, = [d for d in town["decorations"] if d["sprite_path"] == art(name)]
+            self.assertEqual(facade["pos"], door["pos"])
+            self.assertEqual(facade["layer"], "ysort")
+            self.assertIn("solid_rect", facade)
+            self.assertEqual(assets["house_" + name]["expected_size"], [240, 240])
+
+        floors = {"room_raine_house": "attic_floor", "room_raine_living": "living_floor",
+                  "room_windbell_inn": "lobby_floor", "room_inn_upstairs": "guestroom_floor"}
+        for rid, key in floors.items():
+            room = self.rooms[rid]
+            floor = room["decorations"][0]
+            size = [room["width_tiles"] * 32, room["height_tiles"] * 32]
+            self.assertEqual(assets["house_" + key]["expected_size"], size)
+            self.assertEqual(floor["sprite_path"], art(key))
+            self.assertEqual(floor["layer"], "back")
+            self.assertEqual(floor["pos"], [n // 2 for n in size])
+            self.assertNotIn("solid_rect", floor)
+            for obj in room["interactables"]:
+                self.assertTrue(props[obj["id"]]["sprite_path"].startswith("res://assets/sprites/market/houses/"),
+                                obj["id"])
+        for item, texture in (("inn_west_bed", "bed_west"), ("inn_east_bed", "bed_east"),
+                              ("inn_stove_01", "stove"), ("inn_display", "ledger")):
+            self.assertEqual(props[item]["sprite_path"], art(texture))
+
+    def test_shop_doors_floors_and_displays(self):
+        assets = read("data/asset_manifest.json")["assets"]
+        props = self.data["interactables"]["interactables"]
+        town = self.rooms["room_wheat_town"]
+
+        def art(key):
+            return "res://" + assets["guild_" + key]["path"]
+
+        for shop, room_id, exhibit in [
+            ("forge", "room_red_anvil", "furnace"), ("supply", "room_field_goods", "parcels"),
+            ("herbs", "room_mint_leaf", "apothecary"), ("bakery", "room_golden_loaf", "oven"),
+            ("tailor", "room_blue_stitch", "gown"), ("charts", "room_north_star", "atlas")
+        ]:
+            with self.subTest(shop=shop):
+                door, = [p for p in town["portals"] if p["target_room"] == room_id]
+                facade, = [d for d in town["decorations"] if d["sprite_path"] == art(shop)]
+                step, = [d for d in town["decorations"] if d["sprite_path"] == art(shop + "_step")]
+                self.assertEqual(facade["pos"], door["pos"])
+                self.assertEqual(facade["layer"], "ysort")
+                self.assertEqual(assets["guild_" + shop]["expected_size"], [240, 240])
+                self.assertEqual(step["pos"][0], door["pos"][0])
+                self.assertNotIn("solid_rect", step)
+                room = self.rooms[room_id]
+                floor = room["decorations"][0]
+                size = [room[axis + "_tiles"] * room["tile_size"] for axis in ("width", "height")]
+                self.assertEqual(assets["guild_" + shop + "_floor"]["expected_size"], size)
+                self.assertEqual(floor["sprite_path"], art(shop + "_floor"))
+                self.assertEqual(floor["pos"], [n // 2 for n in size])
+                self.assertEqual(floor["layer"], "back")
+                self.assertNotIn("solid_rect", floor)
+                fixture, = [p for p in room["interactables"] if p["id"] == shop + "_display"]
+                self.assertEqual(props[fixture["id"]]["sprite_path"], art(exhibit))
+
     def test_market_art_and_sellers(self):
         assets = read("data/asset_manifest.json")["assets"]
         layout = read("tools/art/market/layout.json")

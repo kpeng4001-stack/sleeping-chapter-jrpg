@@ -1,0 +1,129 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Material" path="res://assets/themes/atlas_inlay.tres" id="inlay"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/greenfield_atlas.png" id="art"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_settings.svg" id="wash"]
+
+[ext_resource type="Script" path="res://scripts/ui/audio_menu.gd" id="1_audio"]
+
+[node name="AudioMenu" type="ColorRect"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.108, 0.055, 0.024, 0.78)
+script = ExtResource("1_audio")
+
+[node name="Hills" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("art")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
+[node name="Wash" type="TextureRect" parent="."]
+material = ExtResource("inlay")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("wash")
+expand_mode = 1
+mouse_filter = 2
+
+[node name="Heading" type="Label" parent="."]
+offset_left = 49.0
+offset_top = 44.0
+offset_right = 377.0
+offset_bottom = 82.0
+theme_type_variation = &"PostHint"
+text = "风信纪行    /    旅人手账"
+
+[node name="Name" type="Label" parent="."]
+offset_left = 43.0
+offset_top = 75.0
+offset_right = 407.0
+offset_bottom = 151.0
+theme_type_variation = &"InkTitle"
+theme_override_font_sizes/font_size = 54
+text = "系统设置"
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+offset_left = 29.0
+offset_top = 173.0
+offset_right = 755.0
+offset_bottom = 845.0
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(714, 0)
+layout_mode = 2
+
+[node name="Column" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="Title" type="Label" parent="Center/Panel/Column"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "   音量调节"
+theme_override_font_sizes/font_size = 25
+
+[node name="Rows" type="VBoxContainer" parent="Center/Panel/Column"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Mode" type="Label" parent="Center/Panel/Column"]
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+text = "对白与行走"
+
+[node name="Options" type="HBoxContainer" parent="Center/Panel/Column"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Speed" type="Button" parent="Center/Panel/Column/Options"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+custom_minimum_size = Vector2(0, 48)
+
+[node name="Run" type="Button" parent="Center/Panel/Column/Options"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+
+[node name="Guide" type="Label" parent="Center/Panel/Column"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "按 Z 静音，再按一次恢复。"
+theme_override_font_sizes/font_size = 19
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Panel/Column"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Reset" type="Button" parent="Center/Panel/Column/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "恢复默认  Q"
+
+[node name="Close" type="Button" parent="Center/Panel/Column/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "保存并返回  X"
+
+[node name="Hint" type="Label" parent="."]
+offset_left = 77.0
+offset_top = 891.0
+offset_right = 1003.0
+offset_bottom = 953.0
+theme_type_variation = &"InkNote"
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+text = "↑ ↓  选择         ← →  调整         Z  切换         X / 右键  返回"

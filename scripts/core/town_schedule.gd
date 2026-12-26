@@ -12,6 +12,9 @@ var _plans: Dictionary
 var _placements: Dictionary = {}
 var _visitors: Dictionary = {}
 var _counters: Dictionary = {}
+var _families: Dictionary = {}
+var _address: Dictionary = {}
+var _by_room: Dictionary = {}
 
 
 func _init(config: Dictionary, rooms: Dictionary, shops: Dictionary) -> void:
@@ -23,6 +26,13 @@ func _init(config: Dictionary, rooms: Dictionary, shops: Dictionary) -> void:
 	_sky = config.sky
 	_indoors = config.indoors
 	_plans = config.residents
+	_families = config.households
+	for door: String in _families:
+		var family: Dictionary = _families[door]
+		for id: String in family.members:
+			_address[id] = door
+		if family.has("room"):
+			_by_room[family.room] = door
 	for rid: String in rooms:
 		for npc: Dictionary in rooms[rid].get("npcs", []):
 			var id: String = npc.npc_id
@@ -81,10 +91,41 @@ func period(id: String, minute: int) -> Dictionary:
 func hours(id: String) -> String:
 	if not _plans.has(id):
 		return ""
-	var shifts: Array = _plans[id].periods
+	var shifts: Array = []
+	for shift: Dictionary in _plans[id].periods:
+		if not shift.get("home", false):
+			shifts.append(shift)
+	if shifts.is_empty():
+		return ""
 	if shifts.front().start == 0 and shifts.back().end == GameConstants.DAY_MINUTES:
 		return "全天"
 	return "%s–%s" % [clock(int(shifts.front().start)), clock(int(shifts.back().end))]
+
+
+func households() -> Dictionary:
+	return _families.duplicate(true)
+
+
+func address(id: String) -> String:
+	return _address.get(id, "")
+
+
+func visit(door_or_room: String, minute: int) -> Dictionary:
+	var door: String = _by_room.get(door_or_room, door_or_room)
+	var family: Dictionary = _families.get(door, {})
+	if not family.has("room"):
+		return {}
+	var hosts: Array[String] = []
+	var wait_minutes: int = GameConstants.DAY_MINUTES
+	for id: String in family.members:
+		for shift: Dictionary in _plans[id].periods:
+			if shift.room != family.room:
+				continue
+			if shift.start <= minute and minute < shift.end:
+				hosts.append(id)
+			wait_minutes = mini(wait_minutes, posmod(int(shift.start) - minute, GameConstants.DAY_MINUTES))
+	var next_time: int = minute + wait_minutes
+	return {"hosts": hosts, "next": next_time % GameConstants.DAY_MINUTES, "tomorrow": next_time >= GameConstants.DAY_MINUTES}
 
 
 static func clock(minute: int) -> String:

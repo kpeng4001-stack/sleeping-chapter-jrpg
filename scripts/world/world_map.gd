@@ -24,6 +24,7 @@ const LIGHT_RADIAL_TEX_PATH: String = "res://assets/sprites/effects/light_radial
 @onready var player: Player = $MapRoot/Entities/Player
 @onready var follower: Follower = $MapRoot/Entities/Follower
 
+var _window_views: Array[Sprite2D] = []
 var _street_lamps: Array[Dictionary] = []
 var _booths: Dictionary = {}
 var _town_cast: Array[Dictionary] = []
@@ -111,7 +112,7 @@ func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_
 	_bridge = cfg.get("wind_puzzle", {}).get("bridge", {})
 	map_root.position = _arr_to_vec2(cfg.get("origin", [0, 0]), Vector2.ZERO)
 
-	for layer in [ground_layer, wall_layer, overhead_layer]:
+	for layer: TileMapLayer in [ground_layer, wall_layer, overhead_layer]:
 		layer.clear()
 
 	var backdrop_path: String = String(cfg.get("backdrop_path", ""))
@@ -127,7 +128,7 @@ func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_
 		backdrop_sprite.texture = null
 		var tileset_path: String = String(cfg.get("tileset", ""))
 		var tileset: TileSet = load(tileset_path) as TileSet if ResourceLoader.exists(tileset_path) else null
-		for layer in [ground_layer, wall_layer, overhead_layer]:
+		for layer: TileMapLayer in [ground_layer, wall_layer, overhead_layer]:
 			layer.tile_set = tileset
 		var legend: Dictionary = cfg.get("legend", {})
 		_paint_layer(ground_layer, cfg.get("ground_grid", []), legend)
@@ -183,6 +184,7 @@ func _clear_dynamic_nodes() -> void:
 	_rotating_props.clear()
 	_street_lamps.clear()
 	_booths.clear()
+	_window_views.clear()
 	_town_cast.clear()
 	_patrols.clear()
 	for child in entities_layer.get_children():
@@ -219,7 +221,7 @@ func _apply_atmosphere_and_lights(cfg: Dictionary, room_w_px: int, room_h_px: in
 	var lights: Variant = cfg.get("lights", [])
 	if typeof(lights) != TYPE_ARRAY or light_tex == null:
 		return
-	for raw in lights as Array:
+	for raw: Variant in lights as Array:
 		if typeof(raw) != TYPE_DICTIONARY:
 			continue
 		var ld: Dictionary = raw
@@ -245,7 +247,7 @@ func _apply_atmosphere_and_lights(cfg: Dictionary, room_w_px: int, room_h_px: in
 
 
 func _spawn_collision_rects(rects: Array) -> void:
-	for raw in rects:
+	for raw: Variant in rects:
 		if typeof(raw) != TYPE_ARRAY or (raw as Array).size() < 4:
 			continue
 		var arr: Array = raw
@@ -279,7 +281,7 @@ func _paint_layer(layer: TileMapLayer, grid: Array, legend: Dictionary) -> void:
 
 
 func _spawn_decorations(list: Array) -> void:
-	for raw in list:
+	for raw: Variant in list:
 		if typeof(raw) != TYPE_DICTIONARY:
 			continue
 		var cfg: Dictionary = raw
@@ -290,19 +292,15 @@ func _spawn_decorations(list: Array) -> void:
 		var spr := Sprite2D.new()
 		spr.texture = tex
 		if cfg.has("keeper"):
-			var sign: Label = Label.new()
+			var sign: Label = preload("res://scenes/world/stall_hours.tscn").instantiate() as Label
 			sign.text = "休市  " + DataManager.town.hours(cfg.keeper).left(5) + " 开"
-			sign.theme = preload("res://assets/themes/jrpg_theme.tres")
-			sign.theme_type_variation = &"ExitLabel"
-			sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			sign.position = Vector2(-65, -73)
-			sign.size = Vector2(130, 22)
-			sign.z_index = 2
 			spr.add_child(sign)
 			_booths[cfg.keeper] = {"sign": sign, "stall": spr}
 		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		var pos: Vector2 = _arr_to_vec2(cfg.get("pos", [0, 0]), Vector2.ZERO)
 		spr.position = pos
+		if cfg.get("window_view", false):
+			_window_views.append(spr)
 		spr.flip_h = bool(cfg.get("flip_h", false))
 		spr.z_index = int(cfg.get("z_index", 0))
 		var layer_name: String = String(cfg.get("layer", "back"))
@@ -364,7 +362,7 @@ func _apply_ambience(cfg: Dictionary) -> void:
 
 
 func _spawn_interactables(list: Array) -> void:
-	for raw in list:
+	for raw: Variant in list:
 		if typeof(raw) != TYPE_DICTIONARY:
 			continue
 		var cfg: Dictionary = raw
@@ -376,7 +374,7 @@ func _spawn_interactables(list: Array) -> void:
 
 
 func _spawn_npcs(list: Array) -> void:
-	for raw in list:
+	for raw: Variant in list:
 		if typeof(raw) != TYPE_DICTIONARY:
 			continue
 		var cfg: Dictionary = raw
@@ -403,6 +401,8 @@ func _update_town(minute: int, arriving: bool = false) -> void:
 		return
 	var tint: Color = DataManager.town.sky(minute).color
 	if _room_id != GameConstants.TOWN_ROOM_ID:
+		for window: Sprite2D in _window_views:
+			window.self_modulate = tint * tint
 		tint = Color.WHITE.lerp(tint, DataManager.town.indoor_tint)
 	else:
 		var gain: float = 1.0 + DataManager.town.night_light_gain * (1.0 - tint.g)
@@ -457,7 +457,7 @@ func _spawn_encounters(list: Array) -> void:
 
 
 func _spawn_portals(list: Array) -> void:
-	for raw in list:
+	for raw: Variant in list:
 		if typeof(raw) != TYPE_DICTIONARY:
 			continue
 		var cfg: Dictionary = raw

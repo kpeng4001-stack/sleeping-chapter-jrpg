@@ -1,8 +1,19 @@
-[gd_scene load_steps=1 format=3]
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_pin.svg" id="pin"]
 
 [node name="SaveCard" type="Button"]
 custom_minimum_size = Vector2(850, 133)
 focus_mode = 0
+
+[node name="Stamp" type="TextureRect" parent="."]
+offset_left = 595.0
+offset_top = 16.0
+offset_right = 631.0
+offset_bottom = 59.0
+mouse_filter = 2
+texture = ExtResource("pin")
+expand_mode = 1
 
 [node name="Slot" type="Label" parent="."]
 offset_left = 18.0

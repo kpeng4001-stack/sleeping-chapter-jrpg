@@ -24,6 +24,8 @@ var player_facing: String = GameConstants.DIRECTION_DOWN
 var party_exp: int = 0
 var vitals: Dictionary = {}
 var known_weaknesses: Dictionary = {}
+var secondary: Array[String] = []
+var training: Dictionary = {}
 var _active_battle: BattleEngine
 
 var _emitting_state_changed: bool = false
@@ -50,7 +52,8 @@ func day_minute() -> int:
 func shop_open(id: String) -> bool:
 	if not DataManager.shops.has(id):
 		return false
-	return DataManager.get_shop(id).rest or not DataManager.town.period(id, day_minute()).is_empty()
+	var shift: Dictionary = DataManager.town.period(id, day_minute())
+	return DataManager.get_shop(id).rest or (not shift.is_empty() and not shift.get("home", false))
 
 
 func wake_label(index: int) -> String:
@@ -80,6 +83,8 @@ func _reset_state() -> void:
 	flags.clear()
 	inventory.clear()
 	equipped.clear()
+	secondary.clear()
+	training.clear()
 	gold = GameConstants.DEFAULT_GOLD
 	region_progress = { GameConstants.DEFAULT_REGION_ID: 10 }
 	unlocked_books.clear()
@@ -87,8 +92,8 @@ func _reset_state() -> void:
 	unlocked_skits.clear()
 	watched_skits.clear()
 
-	for item_id in DataManager.items.keys():
-		var item_data: Dictionary = DataManager.items[item_id]
+	for item_id: String in DataManager.items.keys():
+		var item_data: Dictionary = DataManager.get_item(item_id)
 		var init_qty: int = int(item_data.get("initial_qty", 0))
 		if init_qty > 0:
 			inventory[String(item_id)] = init_qty
@@ -133,8 +138,32 @@ func has_flag(flag_name: String) -> bool:
 
 
 func set_flag(flag_name: String, value: bool = true) -> void:
-	flags[flag_name] = value
+	_write_flag(flag_name, value)
 	_emit_state_changed()
+
+
+func _write_flag(key: String, value: bool) -> void:
+	var rules: Dictionary = DataManager.battle_rules.growth
+	var granted: bool = value and not has_flag(key)
+	var before: Dictionary = _growth_snapshot() if granted and key == rules.unlock_flag else {}
+	flags[key] = value
+	if not before.is_empty():
+		_apply_levels(before)
+		EventBus.toast_requested.emit("研习开放  ·  +%d EXP  ·  按 B 分配技艺点" % int(rules.unlock_exp), GameConstants.TOAST_INFO)
+	if granted and key in rules.point_flags:
+		EventBus.toast_requested.emit("全员技艺点 +1  ·  %s" % ("按 B 研习" if has_flag(rules.unlock_flag) else "交印后可研习"), GameConstants.TOAST_INFO)
+
+
+func room_hint() -> String:
+	return room_guidance().text
+
+
+func room_guidance() -> Dictionary:
+	var room: Dictionary = DataManager.get_room(current_room_id)
+	for hint: Dictionary in room.get("hints", []):
+		if evaluate_condition(hint.condition, ""):
+			return hint
+	return {"text": room.get("subtitle", "")}
 
 
 func wind_direction(dial_id: String) -> int:
@@ -150,6 +179,7 @@ func turn_wind_dial(dial_id: String) -> bool:
 		return false
 	var puzzle: Dictionary = DataManager.get_room(current_room_id).wind_puzzle
 	inspect_counts[dial_id] = get_inspect_count(dial_id) + 1
+	EventBus.sfx_requested.emit("wind_dial", -6.0)
 	for rule: Dictionary in puzzle.rules:
 		var matches: bool = true
 		for key: String in rule.directions:
@@ -158,6 +188,8 @@ func turn_wind_dial(dial_id: String) -> bool:
 				break
 		if matches and not has_flag(rule.actions[0].key):
 			apply_actions_batch(rule.actions)
+			if rule.actions[0].key == puzzle.bridge.flag:
+				EventBus.sfx_requested.emit("bridge", -4.0)
 			return true
 	_emit_state_changed()
 	return true
@@ -187,7 +219,7 @@ func shop_quote(keeper: String, item_id: String, action: GameConstants.ShopActio
 		elif equipped.has(item_id):
 			reason = "正在佩戴，请先在行囊中卸下。"
 	elif item.has("passive") and get_item_count(item_id) > 0:
-		reason = "这件饰品已拥有。"
+		reason = "这件装备已拥有。"
 	elif gold < price:
 		reason = "还差 %d G。" % (price - gold)
 	return {"price": price, "reason": reason}
@@ -209,7 +241,7 @@ func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wa
 				advance += GameConstants.DAY_MINUTES
 			world_minutes = floorf(world_minutes) + advance
 			for actor: String in party_ids:
-				var stats: Dictionary = DataManager.get_character(actor).stats
+				var stats: Dictionary = progression(actor).stats
 				vitals[actor] = {"hp": int(stats.max_hp), "sp": int(stats.max_sp)}
 		GameConstants.ShopAction.BUY:
 			gold -= int(quote.price)
@@ -223,48 +255,91 @@ func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wa
 	_emit_state_changed()
 	if action == GameConstants.ShopAction.REST:
 		EventBus.town_minute_changed.emit(day_minute())
+	EventBus.sfx_requested.emit("heal" if action == GameConstants.ShopAction.REST else "coin", -6.0)
 	EventBus.shop_transaction_completed.emit()
 	return true
 
 
-func equip(item_id: String, owner: String) -> bool:
-	if ui_mode not in [GameConstants.UIMode.JOURNAL, GameConstants.UIMode.EXPLORE]:
+func progression(actor: String, additional_exp: int = 0) -> Dictionary:
+	var hero: Dictionary = DataManager.get_character(actor)
+	if hero.is_empty():
+		return {}
+	return HeroGrowth.progress(hero, DataManager.battle_rules.growth, party_exp + additional_exp, flags)
+
+
+func study_plan(actor: String) -> Dictionary:
+	if actor not in party_ids:
+		return {}
+	return HeroGrowth.plan(DataManager.get_character(actor), DataManager.skills, DataManager.battle_rules.growth, progression(actor), training.get(actor, {}))
+
+
+func set_study(actor: String, ranks: Dictionary, worn: Array) -> bool:
+	if actor not in party_ids or ui_mode not in [GameConstants.UIMode.JOURNAL, GameConstants.UIMode.EXPLORE]:
 		return false
-	if not _assign_equipment(item_id, owner):
+	var growth: Dictionary = progression(actor)
+	if not growth.unlocked:
 		return false
+	var build: Dictionary = HeroGrowth.plan(DataManager.get_character(actor), DataManager.skills, DataManager.battle_rules.growth, growth, {"ranks": ranks, "worn": worn})
+	if build.ranks != ranks or build.worn != worn:
+		return false
+	training[actor] = {"ranks": build.ranks, "worn": build.worn}
 	_emit_state_changed()
 	return true
 
 
-func _assign_equipment(item_id: String, owner: String, replace: bool = true) -> bool:
+func equip(item_id: String, owner: String, second: bool = false) -> bool:
+	if ui_mode not in [GameConstants.UIMode.JOURNAL, GameConstants.UIMode.EXPLORE]:
+		return false
+	if not _assign_equipment(item_id, owner, true, second):
+		return false
+	EventBus.sfx_requested.emit("equip", -6.0)
+	_emit_state_changed()
+	return true
+
+
+func _assign_equipment(item_id: String, owner: String, replace: bool = true, second: bool = false) -> bool:
 	var passive: Dictionary = DataManager.get_item(item_id).get("passive", {})
 	if passive.is_empty() or get_item_count(item_id) <= 0:
 		return false
 	if owner.is_empty():
 		equipped.erase(item_id)
+		secondary.erase(item_id)
 		return true
-	if owner not in party_ids:
+	if owner not in party_ids or (second and passive.slot != GameConstants.SLOT_ACCESSORY):
+		return false
+	if passive.slot == GameConstants.SLOT_WEAPON and passive.weapon_type != DataManager.get_character(owner).weapon_type:
 		return false
 	for other: String in equipped.keys():
-		if equipped[other] == owner and DataManager.get_item(other).passive.slot == passive.slot:
+		if equipped[other] == owner and (other in secondary) == second and DataManager.get_item(other).passive.slot == passive.slot:
 			if not replace:
 				return false
 			equipped.erase(other)
+			secondary.erase(other)
+	secondary.erase(item_id)
+	if second:
+		secondary.append(item_id)
 	equipped[item_id] = owner
 	return true
 
 
 func consume_item(item_id: String, qty: int = 1) -> bool:
+	if not _take_item(item_id, qty):
+		return false
+	_emit_state_changed()
+	return true
+
+
+func _take_item(item_id: String, qty: int) -> bool:
 	var current: int = get_item_count(item_id)
-	if current < qty:
+	if qty <= 0 or current < qty:
 		return false
 	var remaining: int = current - qty
 	if remaining <= 0:
 		inventory.erase(item_id)
 		equipped.erase(item_id)
+		secondary.erase(item_id)
 	else:
 		inventory[item_id] = remaining
-	_emit_state_changed()
 	return true
 
 
@@ -300,13 +375,14 @@ func mark_skit_watched(skit_id: String) -> void:
 
 func get_party_path_actions() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	for char_id in party_ids:
+	for char_id: String in party_ids:
 		var ch: Dictionary = DataManager.get_character(char_id)
 		var pa_id: String = String(ch.get("path_action_id", ""))
 		if pa_id == "":
 			continue
 		var pa: Dictionary = DataManager.get_path_action(pa_id)
 		if not pa.is_empty():
+			pa["portrait"] = ch.portrait
 			pa["actor_name"] = String(ch.get("name", char_id))
 			result.append(pa)
 	return result
@@ -318,11 +394,19 @@ func get_interactable_summary(interactable_id: String) -> Dictionary:
 	var total: int = maxi(entries.size(), 1)
 	var count: int = get_inspect_count(interactable_id)
 	var exhausted: bool = count >= total
+	if exhausted and not entries.is_empty():
+		var active: Dictionary = entries[_default_stage(entries, interactable_id)]
+		if active.get("condition", {}).has("has_item"):
+			exhausted = false
 	var display_name: String = data.get("display_name", interactable_id)
 	var shift: Dictionary = DataManager.town.period(interactable_id, day_minute())
 	if not shift.is_empty() and shift.room == current_room_id:
 		display_name += " · " + String(shift.task)
 	var variant: Dictionary = data.get("sprite_variant", {})
+	if not variant.is_empty() and not entries.is_empty() and entries[0].has("choices"):
+		var guard: Dictionary = entries[0].get("condition", {})
+		if guard.get("flag") == variant.flag and not guard.get("equals", true):
+			exhausted = has_flag(variant.flag)
 	if not variant.is_empty() and has_flag(variant.flag):
 		display_name = variant.get("display_name", display_name)
 	if data.has("wind_dial"):
@@ -358,10 +442,20 @@ func evaluate_condition(condition: Dictionary, interactable_id: String) -> bool:
 		var expected: bool = bool(condition.get("equals", true))
 		if has_flag(String(condition["flag"])) != expected:
 			return false
+	if condition.has("has_item") and get_item_count(condition.has_item) < 1:
+		return false
 	if condition.has("min_explored_objects"):
 		if get_explored_count_in_room(current_room_id) < int(condition["min_explored_objects"]):
 			return false
 	return true
+
+
+func _default_stage(entries: Array, interactable_id: String) -> int:
+	for i: int in range(entries.size()):
+		var candidate: Dictionary = entries[i]
+		if evaluate_condition(candidate.get("condition", {}), interactable_id):
+			return i
+	return maxi(0, entries.size() - 1)
 
 
 func resolve_default_interaction(interactable_id: String) -> Dictionary:
@@ -369,18 +463,19 @@ func resolve_default_interaction(interactable_id: String) -> Dictionary:
 	if data.is_empty():
 		return {}
 	var entries: Array = data.get("default", [])
-	var matched_entry: Dictionary = {}
-	var matched_idx: int = 0
-	for i in range(entries.size()):
-		var candidate: Dictionary = entries[i]
-		if evaluate_condition(candidate.get("condition", {}), interactable_id):
-			matched_entry = candidate
-			matched_idx = i
-			break
-	if matched_entry.is_empty() and not entries.is_empty():
-		matched_entry = entries[entries.size() - 1]
-		matched_idx = entries.size() - 1
+	var matched_idx: int = _default_stage(entries, interactable_id)
+	var matched_entry: Dictionary = {} if entries.is_empty() else entries[matched_idx]
 	var shift: Dictionary = DataManager.town.period(interactable_id, day_minute())
+	var visit: Dictionary = DataManager.town.visit(interactable_id, day_minute())
+	if not visit.is_empty():
+		matched_entry = matched_entry.duplicate(true)
+		var hint: String = "暂不接待。%s%s 再来敲门吧。" % ["明日 " if visit.tomorrow else "", TownSchedule.clock(visit.next)]
+		if not visit.hosts.is_empty():
+			var names: PackedStringArray = []
+			for host: String in visit.hosts:
+				names.append(String(DataManager.get_npc(host).name).split("·")[-1])
+			hint = "、".join(names) + "在家。朝门口往前走，就可以进屋拜访。"
+		matched_entry.lines.append({"speaker": "旁白", "portrait": "narrator", "mood": GameConstants.MOOD_NEUTRAL, "text": hint})
 	if shift.has("remark") and shift.room == current_room_id:
 		var npc: Dictionary = DataManager.get_npc(interactable_id)
 		matched_entry = {"lines": [{"speaker": npc.name, "portrait": interactable_id.trim_prefix("npc_"), "mood": GameConstants.MOOD_HAPPY, "text": shift.remark}]}
@@ -459,6 +554,9 @@ func resolve_path_action(interactable_id: String, action_id: String) -> Dictiona
 
 
 func record_default_inspection(interactable_id: String) -> void:
+	var shift: Dictionary = DataManager.town.period(interactable_id, day_minute())
+	if shift.get("home", false) and shift.room == current_room_id:
+		return
 	inspect_counts[interactable_id] = get_inspect_count(interactable_id) + 1
 	_emit_state_changed()
 
@@ -466,16 +564,32 @@ func record_default_inspection(interactable_id: String) -> void:
 func apply_actions_batch(actions: Array) -> void:
 	if actions.is_empty():
 		return
-	for raw in actions:
+	for raw: Variant in actions:
 		if typeof(raw) != TYPE_DICTIONARY:
 			continue
 		_apply_single_action(raw as Dictionary)
 	_emit_state_changed()
 
 
+func _handover(action: Dictionary) -> void:
+	var required: String = action.get("requires_flag", "")
+	var completed: String = action.get("key", "")
+	var item_id: String = action.get("id", "")
+	if completed.is_empty() or has_flag(completed) or not has_flag(required):
+		return
+	var rewards: Array = action.get("rewards", [])
+	if rewards.is_empty() or not _take_item(item_id, 1):
+		return
+	_write_flag(completed, true)
+	for reward: Dictionary in rewards:
+		_apply_single_action(reward)
+
+
 func _apply_single_action(action: Dictionary) -> void:
 	var eff_type: String = String(action.get("type", ""))
 	match eff_type:
+		GameConstants.EFFECT_HANDOVER:
+			_handover(action)
 		GameConstants.EFFECT_ADD_ITEM:
 			var item_id: String = String(action.get("id", ""))
 			var qty: int = int(action.get("qty", 1))
@@ -523,17 +637,18 @@ func _apply_single_action(action: Dictionary) -> void:
 		GameConstants.EFFECT_ADD_MAP_PROGRESS:
 			var region_id: String = String(action.get("region", GameConstants.DEFAULT_REGION_ID))
 			var delta_val: int = int(action.get("amount", 0))
-			if delta_val > 0:
-				var next_val: int = clampi(get_region_progress(region_id) + delta_val, 0, 100)
+			var current: int = get_region_progress(region_id)
+			if delta_val > 0 and current < 100:
+				var next_val: int = mini(current + delta_val, 100)
 				region_progress[region_id] = next_val
 				EventBus.toast_requested.emit(
-					"区域探索度 +%d%%（当前 %d%%）" % [delta_val, next_val],
+					"区域探索度 +%d%%（当前 %d%%）" % [next_val - current, next_val],
 					GameConstants.TOAST_INFO
 				)
 		GameConstants.EFFECT_SET_FLAG:
 			var key: String = String(action.get("key", ""))
 			if key != "":
-				flags[key] = bool(action.get("value", true))
+				_write_flag(key, bool(action.get("value", true)))
 		GameConstants.EFFECT_TOAST:
 			var msg: String = String(action.get("text", ""))
 			if msg != "":
@@ -570,6 +685,8 @@ func to_save_dict() -> Dictionary:
 		"flags": flags.duplicate(true),
 		"inventory": inventory.duplicate(true),
 		"equipped": equipped.duplicate(),
+		"secondary": secondary.duplicate(),
+		"training": training.duplicate(true),
 		"gold": gold,
 		"party_exp": party_exp,
 		"vitals": vitals.duplicate(true),
@@ -584,7 +701,7 @@ func to_save_dict() -> Dictionary:
 
 func from_save_dict(data: Dictionary) -> void:
 	_reset_state()
-	var room_id: String = String(data.get("current_room_id", GameConstants.DEFAULT_ROOM_ID))
+	var room_id: String = str(data.get("current_room_id", GameConstants.DEFAULT_ROOM_ID))
 	current_room_id = room_id if DataManager.rooms.has(room_id) else GameConstants.DEFAULT_ROOM_ID
 	gold = maxi(0, _read_stat(data.get("gold"), GameConstants.DEFAULT_GOLD))
 	played_seconds = maxf(0.0, _read_stat(data.get("played_seconds"), 0))
@@ -602,20 +719,16 @@ func from_save_dict(data: Dictionary) -> void:
 	var raw_party: Variant = data.get("party_ids", [])
 	if typeof(raw_party) == TYPE_ARRAY and not (raw_party as Array).is_empty():
 		party_ids.clear()
-		for cid in raw_party as Array:
-			var c_str: String = String(cid)
-			if DataManager.characters.has(c_str) and c_str not in party_ids:
-				party_ids.append(c_str)
+		for cid: Variant in raw_party as Array:
+			if cid is String and DataManager.characters.has(cid) and cid not in party_ids:
+				party_ids.append(cid)
 	if party_ids.is_empty():
 		party_ids = DataManager.get_initial_party_ids()
 
-	if _read_stat(data.get("schema_version"), 0) >= GameConstants.BATTLE_SAVE_VERSION:
-		_restore_battle_data(data)
-
 	if data.get("inspect_counts") is Dictionary:
-		for k in (data["inspect_counts"] as Dictionary).keys():
-			if DataManager.interactables.has(String(k)):
-				inspect_counts[String(k)] = maxi(0, _read_stat(data.inspect_counts[k], 0))
+		for k: String in (data["inspect_counts"] as Dictionary).keys():
+			if DataManager.interactables.has(k):
+				inspect_counts[k] = maxi(0, _read_stat(data.inspect_counts[k], 0))
 
 	if data.get("path_action_used") is Dictionary:
 		for key: String in data.path_action_used:
@@ -628,18 +741,27 @@ func from_save_dict(data: Dictionary) -> void:
 			if data.flags[flag] is bool:
 				flags[flag] = data.flags[flag]
 
+	var version: int = _read_stat(data.get("schema_version"), 0)
+	if version >= GameConstants.BATTLE_SAVE_VERSION:
+		_restore_battle_data(data)
+	if version >= GameConstants.SAVE_SCHEMA_VERSION and data.get("training") is Dictionary:
+		for actor: String in party_ids:
+			if data.training.get(actor) is Dictionary:
+				var build: Dictionary = HeroGrowth.plan(DataManager.get_character(actor), DataManager.skills, DataManager.battle_rules.growth, progression(actor), data.training[actor])
+				training[actor] = {"ranks": build.ranks, "worn": build.worn}
+
 	if data.get("inventory") is Dictionary:
 		inventory.clear()
-		for item_id in (data["inventory"] as Dictionary).keys():
-			var iid: String = String(item_id)
+		for item_id: String in (data["inventory"] as Dictionary).keys():
 			var qty: int = _read_stat(data.inventory[item_id], 0)
-			if DataManager.items.has(iid) and qty > 0:
-				inventory[iid] = qty
+			if DataManager.items.has(item_id) and qty > 0:
+				inventory[item_id] = qty
 
-	if data.get("equipped") is Dictionary:
+	var second: Array = data.secondary if version >= GameConstants.SAVE_SCHEMA_VERSION and data.get("secondary") is Array else []
+	if version >= GameConstants.EQUIPMENT_SAVE_VERSION and data.get("equipped") is Dictionary:
 		for item_id: String in data.equipped:
 			if data.equipped[item_id] is String:
-				_assign_equipment(item_id, data.equipped[item_id])
+				_assign_equipment(item_id, data.equipped[item_id], false, item_id in second)
 
 	if data.get("region_progress") is Dictionary:
 		for region: String in data.region_progress:
@@ -656,11 +778,22 @@ func _filter_valid_ids(raw_list: Variant, registry: Dictionary) -> Array[String]
 	var result: Array[String] = []
 	if typeof(raw_list) != TYPE_ARRAY:
 		return result
-	for entry in raw_list as Array:
-		var s: String = String(entry)
-		if registry.has(s) and s not in result:
-			result.append(s)
+	for entry: Variant in raw_list as Array:
+		if entry is String and registry.has(entry) and entry not in result:
+			result.append(entry)
 	return result
+
+
+func equipped_stats(actor: String) -> Dictionary:
+	if actor not in party_ids:
+		return {}
+	var stats: Dictionary = progression(actor).stats
+	for id: String in equipped:
+		if equipped[id] == actor:
+			var passive: Dictionary = DataManager.get_item(id).passive
+			if passive.has("stat"):
+				stats[passive.stat] = int(stats[passive.stat]) + int(passive.value)
+	return stats
 
 
 func get_battle_setup(encounter_id: String) -> Dictionary:
@@ -669,13 +802,24 @@ func get_battle_setup(encounter_id: String) -> Dictionary:
 		setup["inventory"] = inventory.duplicate(true)
 		setup["known_weaknesses"] = known_weaknesses.duplicate(true)
 		for hero: Dictionary in setup.heroes:
+			var growth: Dictionary = progression(hero.id)
+			var build: Dictionary = study_plan(hero.id)
+			hero.stats = equipped_stats(hero.id)
 			hero["passives"] = {}
+			hero["bonuses"] = {}
+			if not growth.unlocked:
+				hero.erase("trait")
+			for id: String in build.worn:
+				hero.bonuses[id] = int(hero.talents[id]["values"][build.ranks[id] - 1])
+			if build.ranks.has(hero.get("study_skill", "")):
+				hero.skills.append(hero.study_skill)
+			for id: String in hero.skills:
+				setup.skills[id] = HeroGrowth.upgraded(setup.skills[id], build.ranks.get(id, 1), setup.rules.growth)
 			for item_id: String in equipped:
 				if equipped[item_id] == hero.id:
 					var passive: Dictionary = DataManager.get_item(item_id).passive
-					hero.passives[passive.type] = passive
-					if passive.type == GameConstants.PASSIVE_TOWN_CRAFT:
-						hero.stats[passive.stat] = int(hero.stats[passive.stat]) + int(passive.value)
+					if not passive.has("stat"):
+						hero.passives[passive.type] = passive
 			if vitals.has(hero.id):
 				hero["vitals"] = vitals[hero.id].duplicate(true)
 	return setup
@@ -692,7 +836,7 @@ func _restore_battle_data(data: Dictionary) -> void:
 			var raw: Variant = data.vitals.get(hero_id)
 			if not raw is Dictionary:
 				continue
-			var stats: Dictionary = DataManager.get_character(hero_id).stats
+			var stats: Dictionary = progression(hero_id).stats
 			vitals[hero_id] = {
 				"hp": clampi(_read_stat(raw.get("hp"), int(stats.max_hp)), 1, int(stats.max_hp)),
 				"sp": clampi(_read_stat(raw.get("sp"), int(stats.max_sp)), 0, int(stats.max_sp)),
@@ -741,6 +885,27 @@ func defeat_fee() -> int:
 	return mini(gold, clampi(floori(gold * float(rule.gold_rate)), int(rule.min_fee), int(rule.max_fee)))
 
 
+func _growth_snapshot() -> Dictionary:
+	var prior: Dictionary = {}
+	for id: String in party_ids:
+		prior[id] = progression(id).stats
+	return prior
+
+
+func _apply_levels(prior: Dictionary) -> void:
+	var changes: PackedStringArray = []
+	for id: String in party_ids:
+		var stats: Dictionary = progression(id).stats
+		if stats.level <= prior[id].level:
+			continue
+		if vitals.has(id):
+			vitals[id].hp += int(stats.max_hp) - int(prior[id].max_hp)
+			vitals[id].sp += int(stats.max_sp) - int(prior[id].max_sp)
+		changes.append("%s Lv.%d" % [DataManager.get_character(id).name, stats.level])
+	if not changes.is_empty():
+		EventBus.toast_requested.emit("升级   " + "  ·  ".join(changes), GameConstants.TOAST_INFO)
+
+
 func finish_battle(battle: BattleEngine) -> bool:
 	if battle == null or battle != _active_battle or battle.outcome == GameConstants.BattleOutcome.ACTIVE:
 		return false
@@ -758,7 +923,9 @@ func finish_battle(battle: BattleEngine) -> bool:
 		var encounter: Dictionary = DataManager.get_encounter(report.encounter_id)
 		flags[encounter.clear_flag] = true
 		gold += int(report.rewards.gold)
+		var before: Dictionary = _growth_snapshot()
 		party_exp += int(report.rewards.exp)
+		_apply_levels(before)
 		for item_id: String in report.rewards.drops:
 			inventory[item_id] = get_item_count(item_id) + int(report.rewards.drops[item_id])
 		for foe_id: String in encounter.enemies:

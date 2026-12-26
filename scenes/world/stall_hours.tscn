@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Theme" path="res://assets/themes/jrpg_theme.tres" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/market/plaza/hours_board.png" id="2"]
+
+[sub_resource type="CanvasItemMaterial" id="Sign"]
+light_mode = 1
+
+[sub_resource type="StyleBoxTexture" id="Board"]
+texture = ExtResource("2")
+content_margin_top = 6.0
+
+[node name="StallHours" type="Label"]
+material = SubResource("Sign")
+z_index = 2
+offset_left = -51.0
+offset_top = -87.0
+offset_right = 51.0
+offset_bottom = -53.0
+mouse_filter = 2
+theme = ExtResource("1")
+theme_type_variation = &"ExitLabel"
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("Board")
+horizontal_alignment = 1
+vertical_alignment = 1

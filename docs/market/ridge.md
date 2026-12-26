@@ -1,0 +1,28 @@
+# 旧风车岭 · 古代风道遗迹
+
+[同机位滑动对照](ridge.html) · [改造前全图](proof/ridge/before.png) · [南庭入口](proof/ridge/entry.png) · [落桥后](proof/ridge/cross.png) · [北岸剧情站位](proof/ridge/scene.png)
+
+![旧风车岭两岸全图](proof/ridge/full.png)
+
+## 玩家路线
+
+从南阶进场。暖灯夹住驿道出口，石碑可从两侧绕行。两条嵌铜线从风盘通向桥头青火，断桥两端的阶梯相向。西侧[断柱与红色尖头](proof/ridge/marks.png)指向[刻线石板](proof/ridge/plate.png)。东侧干草露出铜扣，左盘转向东后可见[宝箱](proof/ridge/east.png)。两边都可以稍后回来。
+
+过河后，双鹰石栏让出中央通路。[北岸罗盘](proof/ridge/north.png)东侧是守卫，西侧在剧情中停放两车面粉。翼门内是封闭的铜门，回程沿原桥向南走。地图只在南端设一个出口。解谜方向与奖励见[序章地区说明](../regions/00_greenfield.md)。
+
+## 美术与实现
+
+- 沿用麦穗镇的 32 像素图块、草地和四帧水面。塔身与柱头以暖白石和铜绿为主，金色羽翼用于风道设施。塔轮转动，旗帜、芒草和水草随风摆动。两色桥灯只标明位置，能否通行以桥面出现为准。
+- [房间数据](../../data/rooms.json)控制两岸轮廓、遮挡、碰撞和灯光。地面画布为 832×704，河面镂空。桥面单独绘制，由存档开关控制。中央 4×3 格的过河碰撞、入口、两盘和守卫坐标不变。西侧石板画面上移 10 像素，触发区和碰撞保持原坐标。
+- [石构原画](source/ridge_masonry.png)和[机关原画](source/ridge_relics.png)由内置 ImageGen 生成。[提示词与参考图](prompts.json)及[裁切表](../../tools/art/market/ridge.json)对应 24 件精灵，另有[程序绘制的铺地、桥面和风帆](../../tools/art/market/plaza/ridge.py)。[运行时目录](../../assets/sprites/market/ridge/)只放成品与导入文件。
+- [静态测试](../../tools/tests/test_ridge.py)核对桥面覆盖、地面锚点、盘面尺寸与开关贴图。[实机测试](../../tests/integration/test_battle_flow.gd)用角色碰撞体从南阶扫过东西两支路、石碑两侧和鹰像旁的返程。两条[序章回放](../prologue_playtest.md)分别跳过和领取分规。
+
+改动原画或地面后，在项目根目录按需重建。日常游玩无需重建。
+
+```bash
+bake_root="$(mktemp -d)"
+printf 'config_version=5\n' > "$bake_root/project.godot"
+godot --headless --path "$bake_root" --script "$PWD/tools/art/market/guild.gd" -- "$PWD" ridge
+python3 -B tools/art/market/plaza/ridge.py
+./tools/check.sh
+```

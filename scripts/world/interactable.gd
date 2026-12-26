@@ -205,4 +205,6 @@ func interact() -> void:
 			"total_stages": int(resolved.get("total_stages", 1)),
 		},
 	}
+	if entry.get("choice_detail", false):
+		payload["choice_detail"] = prop_sprite.texture
 	EventBus.dialogue_requested.emit(payload)

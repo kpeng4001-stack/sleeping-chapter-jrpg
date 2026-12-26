@@ -1,5 +1,7 @@
 extends Node
 
+@onready var sound: SfxPlayer = $SfxPlayer
+@onready var audio_menu: AudioMenu = $UILayer/UIRoot/AudioMenu
 @onready var world_viewport_container: SubViewportContainer = $WorldViewportContainer
 @onready var world_viewport: SubViewport = $WorldViewportContainer/WorldViewport
 @onready var world_map: WorldMap = $WorldViewportContainer/WorldViewport/WorldMap
@@ -12,7 +14,9 @@ extends Node
 @onready var shop_menu: ShopMenu = $UILayer/UIRoot/ShopMenu
 @onready var save_menu: SaveMenu = $UILayer/UIRoot/SaveMenu
 
+var audio_path: String = GameConstants.AUDIO_SETTINGS_PATH
 var save_system: SaveSystem = SaveSystem.new()
+var _preferences: TravelPreferences = TravelPreferences.new()
 var _restoring: bool = false
 var _transitioning: bool = false
 
@@ -24,6 +28,12 @@ func _ready() -> void:
 	world_viewport.snap_2d_transforms_to_pixel = true
 	world_viewport.snap_2d_vertices_to_pixel = true
 
+	sound.configure(DataManager.audio.duplicate(true), GameState.current_room_id, audio_path)
+	_preferences.read(audio_path.get_base_dir().path_join("travel.cfg"))
+	_apply_preferences()
+	audio_menu.level_changed.connect(sound.set_level)
+	audio_menu.closed.connect(_on_audio_closed)
+	EventBus.audio_menu_requested.connect(_open_audio)
 	EventBus.shop_transaction_completed.connect(_autosave)
 	EventBus.save_menu_requested.connect(_open_saves)
 	EventBus.save_slot_requested.connect(_save_manual)
@@ -37,7 +47,13 @@ func _ready() -> void:
 	EventBus.room_loaded.connect(_on_room_loaded)
 	EventBus.skit_play_requested.connect(_play_skit)
 
+	for overlay: Control in [book_reader_ui, save_menu, shop_menu, town_guide, audio_menu]:
+		overlay.visibility_changed.connect(_refresh_hud)
 	call_deferred("_start_session")
+
+
+func _refresh_hud() -> void:
+	hud.visible = not (audio_menu.visible or book_reader_ui.visible or save_menu.visible or shop_menu.visible or town_guide.visible or battle_ui.visible)
 
 
 func _start_session() -> void:
@@ -47,6 +63,32 @@ func _start_session() -> void:
 			save_menu.open(entries, true, true)
 			return
 	_play_intro_if_needed()
+
+
+func _apply_preferences() -> void:
+	dialogue_box.text_speed = _preferences.text_speed
+	world_map.player.run_by_default = _preferences.running
+
+
+func _open_audio() -> void:
+	if _transitioning or GameState.ui_mode not in [GameConstants.UIMode.EXPLORE, GameConstants.UIMode.JOURNAL, GameConstants.UIMode.SAVE_MENU]:
+		return
+	if save_menu.visible and (save_menu.busy or save_menu.get_node("Confirm").visible):
+		return
+	GameState.set_ui_mode(GameConstants.UIMode.AUDIO)
+	audio_menu.open(sound.levels.duplicate(), DataManager.audio.levels.duplicate(), _preferences.text_speed, _preferences.running)
+
+
+func _on_audio_closed(changed: bool) -> void:
+	if save_menu.visible:
+		GameState.set_ui_mode(GameConstants.UIMode.SAVE_MENU)
+	else:
+		GameState.set_ui_mode(GameConstants.UIMode.JOURNAL if book_reader_ui.is_journal_open() else GameConstants.UIMode.EXPLORE)
+	if _preferences.update(audio_menu.text_speed, audio_menu.running) != OK:
+		EventBus.toast_requested.emit("操作设置未能保存，本次仍生效。", GameConstants.TOAST_INFO)
+	_apply_preferences()
+	if changed and sound.save_levels() != OK:
+		EventBus.toast_requested.emit("音量设置未能保存，本次仍生效。", GameConstants.TOAST_INFO)
 
 
 func _open_saves(loading: bool) -> void:
@@ -143,6 +185,10 @@ func _on_room_transition_requested(target_room: String, target_spawn: String) ->
 	if not GameState.can_player_move() or _transitioning or not DataManager.rooms.has(target_room):
 		return
 	_transitioning = true
+	var zones: Dictionary = DataManager.audio.zones
+	var rooms: Dictionary = DataManager.audio.rooms
+	if zones[rooms[target_room]].indoor != zones[rooms[GameState.current_room_id]].indoor:
+		EventBus.sfx_requested.emit("door", -8.0)
 	world_map.call_deferred("load_room", target_room, target_spawn)
 
 
@@ -162,7 +208,7 @@ func _on_story_finished(meta: Dictionary) -> void:
 	var room: Dictionary = DataManager.get_room(GameState.current_room_id)
 	if id.is_empty():
 		var keeper: String = meta.get("interactable_id", "")
-		if meta.get("type") == GameConstants.META_TYPE_INTERACTABLE and DataManager.shops.has(keeper):
+		if meta.get("type") == GameConstants.META_TYPE_INTERACTABLE and GameState.shop_open(keeper):
 			shop_menu.open(keeper)
 			return
 		var arrival: Dictionary = room.get("arrival", {})
@@ -187,6 +233,14 @@ func _on_story_finished(meta: Dictionary) -> void:
 		_autosave()
 
 
+func _has_next_scene(dialogue_id: String, story_encounter: String) -> bool:
+	if story_encounter.is_empty():
+		return false
+	var outro: Array = DataManager.get_encounter(story_encounter).get("story", {}).get("outro", [])
+	var index: int = outro.find(dialogue_id)
+	return index >= 0 and index + 1 < outro.size()
+
+
 func _play_dialogue_by_id(dialogue_id: String, story_encounter: String = "") -> void:
 	var dlg: Dictionary = DataManager.get_dialogue(dialogue_id)
 	if dlg.is_empty():
@@ -201,6 +255,7 @@ func _play_dialogue_by_id(dialogue_id: String, story_encounter: String = "") -> 
 			"dialogue_id": dialogue_id,
 			"title": dlg.get("title", "剧情事件"),
 			"story_encounter": story_encounter,
+			"has_next_scene": _has_next_scene(dialogue_id, story_encounter),
 		},
 	})
 
@@ -234,6 +289,7 @@ func _on_battle_requested(encounter_id: String) -> void:
 		return
 	hud.hide()
 	world_viewport_container.hide()
+	EventBus.battle_music_changed.emit(encounter_id)
 	battle_ui.open(battle)
 
 
@@ -245,18 +301,54 @@ func _on_battle_finished(battle: BattleEngine) -> void:
 		world_map.load_room(rule.room, rule.spawn)
 	else:
 		_autosave()
+	EventBus.battle_music_changed.emit("")
 	world_viewport_container.show()
 	hud.show()
 	if battle.outcome == GameConstants.BattleOutcome.VICTORY:
 		_resume_room_story()
 
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouse and dialogue_box.survey.selecting:
+		dialogue_box.handle_input(event)
+		get_viewport().set_input_as_handled()
+		return
+	if not event is InputEventMouseButton or not event.pressed:
+		return
+	if audio_menu.visible:
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			audio_menu.close()
+			get_viewport().set_input_as_handled()
+		return
+	if battle_ui.visible:
+		battle_ui.handle_pointer(event)
+	elif event.button_index == MOUSE_BUTTON_RIGHT and (shop_menu.visible or save_menu.visible or town_guide.visible or book_reader_ui.is_journal_open() or path_action_menu.is_menu_open()):
+		var cancel: InputEventAction = InputEventAction.new()
+		cancel.action = GameConstants.ACTION_CANCEL
+		cancel.pressed = true
+		_unhandled_input(cancel)
+	elif event.button_index == MOUSE_BUTTON_LEFT and dialogue_box.is_dialogue_active() and not dialogue_box.choices_panel.visible:
+		dialogue_box.click_text()
+		get_viewport().set_input_as_handled()
+	elif event.button_index == MOUSE_BUTTON_LEFT and town_guide.visible:
+		town_guide.click_at(event.position)
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if audio_menu.visible:
+		audio_menu.handle_input(event)
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed(GameConstants.ACTION_AUDIO_MENU):
+		_open_audio()
+		get_viewport().set_input_as_handled()
+		return
 	if town_guide.visible or (GameState.can_player_move() and event.is_action_pressed(GameConstants.ACTION_TOWN_GUIDE)):
 		if event.is_action_pressed(GameConstants.ACTION_TOWN_GUIDE) or event.is_action_pressed(GameConstants.ACTION_CANCEL):
 			town_guide.toggle(world_map.player.position)
 		elif event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT) or event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT):
-			town_guide.switch_page()
+			town_guide.switch_page(-1 if event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT) else 1)
 		get_viewport().set_input_as_handled()
 		return
 	if shop_menu.visible:
@@ -279,9 +371,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if book_reader_ui.is_journal_open():
-		if event.is_action_pressed(GameConstants.ACTION_OPEN_JOURNAL) or event.is_action_pressed(GameConstants.ACTION_CANCEL):
+		if event.is_action_pressed(GameConstants.ACTION_OPEN_JOURNAL):
 			book_reader_ui.close_journal()
-			get_viewport().set_input_as_handled()
+		else:
+			book_reader_ui.handle_input(event)
+		get_viewport().set_input_as_handled()
 		return
 
 	if dialogue_box.is_dialogue_active():
@@ -295,7 +389,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if event.is_action_pressed(GameConstants.ACTION_OPEN_JOURNAL):
-		book_reader_ui.open_journal(0)
+		book_reader_ui.open_journal()
 		get_viewport().set_input_as_handled()
 		return
 

@@ -23,6 +23,47 @@
         "def": 10,
         "spd": 16
       },
+      "per_level": {
+        "max_hp": 20,
+        "max_sp": 5,
+        "atk": 3,
+        "def": 1.6,
+        "spd": 2.4
+      },
+      "trait": "red_mark",
+      "trait_text": "红记  ·  鹰眼或招式命中已知弱点后，队友追击弱点多削 1 盾。",
+      "study_skill": "skill_fork_arrow",
+      "study_paths": [
+        ["skill_gale_shot", "skill_fork_arrow"],
+        ["skill_survey_eye", "familiar"],
+        ["skill_survey_eye", "co_draw", "ink"]
+      ],
+      "talents": {
+        "familiar": {
+          "name": "熟路",
+          "values": [
+            1,
+            2
+          ],
+          "description": "每战首次命中开战前已知的弱点，回复 %d SP。"
+        },
+        "co_draw": {
+          "name": "同绘",
+          "values": [
+            3,
+            5
+          ],
+          "description": "同伴消耗红记时，莱恩回复 %d%% HP，每轮一次。"
+        },
+        "ink": {
+          "name": "余墨",
+          "values": [
+            1,
+            2
+          ],
+          "description": "每战首次击倒带红记的敌人，为 SP 比例最低的队员回复 %d SP。"
+        }
+      },
       "skills": ["skill_gale_shot", "skill_survey_eye"],
       "bio": "怀揣父亲留下的半本《苍环手绘图》与旧罗盘，患有严重空白地图强迫症的年轻制图师。"
     },
@@ -48,6 +89,36 @@
         "atk": 16,
         "def": 18,
         "spd": 11
+      },
+      "per_level": {
+        "max_hp": 30,
+        "max_sp": 3.5,
+        "atk": 2.4,
+        "def": 2.8,
+        "spd": 1.4
+      },
+      "study_skill": "skill_pan_flip",
+      "study_paths": [
+        ["skill_iron_bash", "skill_pan_flip"],
+        ["skill_skillet_feast", "apron", "extra"]
+      ],
+      "talents": {
+        "apron": {
+          "name": "围裙口袋",
+          "values": [
+            4,
+            6
+          ],
+          "description": "每战首次使用料理，受益者额外回复 %d%% HP。"
+        },
+        "extra": {
+          "name": "多备一份",
+          "values": [
+            2,
+            4
+          ],
+          "description": "每轮首次用技能治疗同伴时，自己回复 %d%% HP。"
+        }
       },
       "skills": ["skill_iron_bash", "skill_skillet_feast"],
       "bio": "背着正面挡吐息、背面煎五花肉的秘银大盾，立志吃遍苍环六域的豪爽大姐头。"
@@ -75,6 +146,13 @@
         "def": 8,
         "spd": 13
       },
+      "per_level": {
+        "max_hp": 16,
+        "max_sp": 8.5,
+        "atk": 3.4,
+        "def": 1.3,
+        "spd": 1.8
+      },
       "skills": ["skill_star_frost", "skill_arc_spark"],
       "bio": "百年一遇的星象学天才，却拥有在没有岔路的直道上也能迷路的传奇体质。"
     },
@@ -100,6 +178,13 @@
         "atk": 21,
         "def": 11,
         "spd": 21
+      },
+      "per_level": {
+        "max_hp": 21,
+        "max_sp": 5.5,
+        "atk": 3.1,
+        "def": 1.7,
+        "spd": 3
       },
       "skills": ["skill_double_nick", "skill_pocket_check"],
       "bio": "嘴上全是市场价与加钱，背地里却总悄悄往穷孩子门缝塞干粮的半月堂继承人。"
@@ -127,6 +212,13 @@
         "def": 12,
         "spd": 15
       },
+      "per_level": {
+        "max_hp": 22,
+        "max_sp": 7.5,
+        "atk": 2.2,
+        "def": 1.9,
+        "spd": 2.1
+      },
       "skills": ["skill_herb_mist", "skill_lullaby_spore"],
       "bio": "外貌如十六岁傲娇少年，热衷于给队友和路边杂草起奇葩外号的古林药师传人。"
     },
@@ -152,6 +244,13 @@
         "atk": 25,
         "def": 16,
         "spd": 17
+      },
+      "per_level": {
+        "max_hp": 27,
+        "max_sp": 5.5,
+        "atk": 3.2,
+        "def": 2.3,
+        "spd": 2.2
       },
       "skills": ["skill_dune_cleave", "skill_captain_shanty"],
       "bio": "土生土长却极其怕热的传奇沙舟船长，曾亲眼目睹莱恩父亲出海的背影。"

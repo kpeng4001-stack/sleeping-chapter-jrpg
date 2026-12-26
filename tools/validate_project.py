@@ -9,23 +9,18 @@ import sys
 
 if __package__:
     from .art.image_size import image_size
+    from .check_integrity import project_files
+    from .validation import api, architecture, audio, contracts, growth
 else:
     from art.image_size import image_size
+    from check_integrity import project_files
+    from validation import api, architecture, audio, contracts, growth
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ERRORS: list[str] = []
 
 VALID_MOODS = {"neutral", "happy", "sweat", "surprise", "angry", "embarrassed", "sad", "serious"}
-VALID_ACTIONS = {
-    "add_item",
-    "add_gold",
-    "unlock_book",
-    "unlock_codex",
-    "unlock_skit",
-    "add_map_progress",
-    "set_flag",
-    "toast",
-}
+VALID_ACTIONS = set(contracts.ACTION_FIELDS)
 
 
 def _unique_fields(pairs: list[tuple[str, object]]) -> dict:
@@ -61,11 +56,6 @@ def check_gd_files() -> None:
                     ERRORS.append(f"[AntiAvalanche] {rel}:{idx} chained get_parent().get_parent() forbidden")
                 if re.search(r"(/home/|/Users/|[A-Za-z]:\\\\)", line):
                     ERRORS.append(f"[NoHardcode] {rel}:{idx} absolute host path forbidden")
-                if str(rel) != "autoload/game_state.gd":
-                    if re.search(r"GameState\.(inventory|equipped|flags|inspect_counts|path_action_used|region_progress|vitals|known_weaknesses)\s*\[[^\]]+\]\s*=", cleaned):
-                        ERRORS.append(f"[AntiAvalanche] {rel}:{idx} direct mutation of GameState dict forbidden")
-                    if re.search(r"GameState\.(unlocked_books|unlocked_codex|unlocked_skits|watched_skits|party_ids)\.(append|clear|erase)\b", cleaned):
-                        ERRORS.append(f"[AntiAvalanche] {rel}:{idx} direct mutation of GameState array forbidden")
             for banned in ("Image.create", "ImageTexture.create_from_image", "StyleBoxFlat.new", "SystemFont.new"):
                 if banned in text:
                     ERRORS.append(f"[NoHardcode] {rel} contains banned runtime builder '{banned}'")
@@ -200,6 +190,10 @@ def check_battle_data(data: dict) -> None:
                 integer_fields(passive, key, ("bp", "limit"), 1)
             elif passive.get("type") == "swift_start" and passive.get("slot") == "accessory":
                 integer_fields(passive, key, ("spd",), 1)
+            elif passive.get("type") == "weapon" and passive.get("slot") == "weapon":
+                integer_fields(passive, key, ("value",), 1)
+                if str(passive.get("weapon_type")) not in weapons - {"none"} or passive.get("stat") not in ("atk", "def", "spd"):
+                    fail(key, "weapon_type/stat")
             elif passive.get("type") == "town_craft" and passive.get("slot") == "accessory":
                 integer_fields(passive, key, ("value",), 1)
                 if passive.get("stat") not in ("atk", "def", "spd"):
@@ -226,7 +220,7 @@ def check_field_encounters(data: dict) -> None:
 
     def find_writers(obj: object) -> None:
         if isinstance(obj, dict):
-            if obj.get("type") == "set_flag" and obj.get("value", True) is True:
+            if obj.get("type") in ("set_flag", "handover") and obj.get("value", True) is True:
                 writers.add(str(obj.get("key", "")))
             for value in obj.values():
                 find_writers(value)
@@ -303,6 +297,51 @@ def check_field_encounters(data: dict) -> None:
         ERRORS.append(f"[Battle] Unplaced encounter {eid}")
 
 
+def check_choice_detail(key: str, obj: dict, entry: dict) -> None:
+    if "choice_detail" not in entry:
+        return
+    choices = entry.get("choices")
+    if type(entry["choice_detail"]) is not bool or (entry["choice_detail"] and (
+            not obj.get("sprite_path") or not isinstance(choices, list) or len(choices) < 2)):
+        ERRORS.append(f"[Story] {key}: choice_detail requires a boolean, a prop sprite and at least two choices")
+
+
+def check_bridge_survey(key: str, lines: list) -> None:
+    def text(value: object, limit: int) -> bool:
+        return isinstance(value, str) and bool(value.strip()) and len(value) <= limit
+
+    for i, line in enumerate(lines):
+        if "bridge_survey" not in line:
+            continue
+        field = f"[Story] {key}.lines[{i}].bridge_survey"
+        survey = line["bridge_survey"]
+        if not isinstance(survey, dict):
+            ERRORS.append(f"{field} must be an object")
+            continue
+        if ("condition" in line or i + 1 >= len(lines) or "condition" in lines[i + 1]
+                or "bridge_survey" in lines[i + 1]):
+            ERRORS.append(f"{field} needs unconditional prompt and follow-up pages")
+        if not text(survey.get("title"), 16) or not text(survey.get("hint"), 32):
+            ERRORS.append(f"{field} needs a short title and hint")
+        sites = survey.get("sites")
+        if not isinstance(sites, list) or len(sites) != 3:
+            ERRORS.append(f"{field}.sites must match the three crossings on the chart")
+            continue
+        if (any(type(survey.get(k)) is not int or not 0 <= survey[k] < len(sites)
+                for k in ("start", "answer")) or survey["start"] == survey["answer"]):
+            ERRORS.append(f"{field} requires distinct start and answer indices")
+        last_x = -240
+        for j, site in enumerate(sites):
+            if (not isinstance(site, dict) or not text(site.get("label"), 7)
+                    or not text(site.get("note"), 32)
+                    or any(type(site.get(k)) is not int for k in ("x", "north", "south"))
+                    or not 120 <= site["x"] <= 776 or site["x"] - last_x <= 240
+                    or not 12 <= site["north"] < site["south"] <= 340):
+                ERRORS.append(f"{field}.sites[{j}] invalid text or overlapping/off-chart bounds")
+                continue
+            last_x = site["x"]
+
+
 def check_staging(key: str, dialogue: dict, cast: dict) -> None:
     def point(value: object) -> bool:
         return (isinstance(value, list) and len(value) == 2
@@ -351,7 +390,7 @@ def check_story(data: dict) -> None:
             for i, child in enumerate(obj):
                 visit(child, f"{path}[{i}]")
         elif isinstance(obj, dict):
-            if obj.get("type") == "set_flag":
+            if obj.get("type") in ("set_flag", "handover"):
                 if type(obj.get("value", True)) is not bool:
                     ERRORS.append(f"[Story] Invalid flag value in {path}")
                 if obj.get("value", True) is True:
@@ -365,7 +404,10 @@ def check_story(data: dict) -> None:
             if ("absent_after" in obj) != ("return_after" in obj):
                 ERRORS.append(f"[Story] Incomplete NPC absence rule in {path}")
             for key, value in obj.items():
-                if key in ("flag", "requires_flag", "clear_flag", "intro_flag", "outro_flag",
+                if key == "point_flags" and isinstance(value, list):
+                    for flag in value:
+                        note(flag, readers, path)
+                if key in ("flag", "unlock_flag", "requires_flag", "clear_flag", "intro_flag", "outro_flag",
                            "absent_after", "return_after", "complete_flag", "legacy_flag"):
                     note(value, readers, path)
                 visit(value, f"{path}.{key}")
@@ -392,6 +434,7 @@ def check_story(data: dict) -> None:
     dialogues = data["dialogues"]["dialogues"]
     cast = {**data["characters"]["characters"], **data["npcs"]["npcs"]}
     for key, dialogue in dialogues.items():
+        check_bridge_survey(key, dialogue.get("lines", []))
         if "staging" in dialogue:
             check_staging(key, dialogue, cast)
     for eid, encounter in data["encounters"]["encounters"].items():
@@ -481,7 +524,7 @@ def check_shops(data: dict) -> None:
         for key in stock:
             item = items.get(key, {})
             if (type(item.get("price")) is not int or item["price"] * shop["resale"] < 1
-                    or not (item.get("battle_effect") or item.get("passive", {}).get("type") == "town_craft")):
+                    or not (item.get("battle_effect") or item.get("passive", {}).get("type") in ("town_craft", "weapon"))):
                 ERRORS.append(f"[Shop] Invalid merchandise: {owner}/{key}")
     for rid, room in rooms.items():
         for portal in room.get("portals", []):
@@ -499,6 +542,48 @@ def check_shops(data: dict) -> None:
                 or not all(isinstance(guide.get(k), str) and set(guide[k]) <= set(room["legend"])
                            for k in ("roads", "water"))):
             ERRORS.append(f"[Room] Invalid map guide: {rid}")
+
+
+def check_households(config, rooms, plans):
+    town = rooms["room_wheat_town"]
+    families = config.get("households")
+    doors = {p["id"]: p for p in town["interactables"] if p["id"].startswith("home_")}
+    expected = set(doors) | {"portal_to_windbell_inn"}
+    if not isinstance(families, dict) or set(families) != expected:
+        ERRORS.append("[Town] Household directory must cover each home and the inn")
+        return {}
+    address = {}
+    interiors = set()
+    for door, family in families.items():
+        if (not isinstance(family, dict) or not isinstance(family.get("members"), dict)
+                or not family["members"] or not isinstance(family.get("area"), str) or not family["area"].strip()):
+            ERRORS.append(f"[Town] Invalid household: {door}")
+            continue
+        for person, role in family["members"].items():
+            if person in address or person not in plans or not isinstance(role, str) or not role.strip():
+                ERRORS.append(f"[Town] Invalid household member: {person}")
+            address[person] = family.get("room", town["id"])
+        if "room" not in family:
+            continue
+        rid = family["room"]
+        if (door not in doors or not isinstance(rid, str) or rid not in config["indoors"]
+                or rid in interiors or not rid.startswith("room_home_")):
+            ERRORS.append(f"[Town] Invalid household interior: {door}")
+            continue
+        interiors.add(rid)
+        entrances = [p for p in town["portals"] if p["target_room"] == rid]
+        exits = rooms[rid]["portals"]
+        if (len(entrances) != 1 or len(exits) != 1 or exits[0]["target_room"] != town["id"]
+                or math.dist(entrances[0]["pos"], doors[door]["pos"]) > 16
+                or math.dist(town["spawn_points"].get(exits[0]["target_spawn"], [-100, -100]), doors[door]["pos"]) > 64):
+            ERRORS.append(f"[Town] Misplaced family door: {door}")
+    if set(address) != set(plans) or interiors != {rid for rid in rooms if rid.startswith("room_home_")}:
+        ERRORS.append("[Town] Missing household assignment")
+    for rid in config["indoors"]:
+        for item in rooms[rid]["decorations"]:
+            if "window_view" in item and (type(item["window_view"]) is not bool or item["layer"] != "back"):
+                ERRORS.append(f"[Town] Invalid window view: {rid}")
+    return address
 
 
 def check_town_life(data: dict) -> None:
@@ -537,6 +622,7 @@ def check_town_life(data: dict) -> None:
             or not positive(config.get("indoor_tint")) or config["indoor_tint"] > 1
             or not positive(config.get("night_light_gain"))):
         ERRORS.append("[Town] Invalid sky or lighting")
+    homes = check_households(config, rooms, plans)
     stalls = {id for id in shops if cast.get(id) == town["id"]}
     for part in ("lights", "decorations"):
         linked = [o["keeper"] for o in town[part] if "keeper" in o]
@@ -548,6 +634,8 @@ def check_town_life(data: dict) -> None:
             ERRORS.append(f"[Town] Invalid patrol: {id}")
             continue
         previous = None
+        last_work = None
+        at_home = False
         for shift in plan["periods"]:
             if (not isinstance(shift, dict) or not minute(shift.get("start"))
                     or type(shift.get("end")) is not int or not shift["start"] < shift["end"] <= 1440
@@ -558,8 +646,18 @@ def check_town_life(data: dict) -> None:
                     or "remark" in shift and not isinstance(shift["remark"], str)):
                 ERRORS.append(f"[Town] Invalid shift: {id}")
                 continue
-            if id in shops and (shift["room"] != cast[id] or previous is not None and previous != shift["start"]):
-                ERRORS.append(f"[Town] Shop hours or location inconsistent: {id}")
+            if type(shift.get("home", False)) is not bool:
+                ERRORS.append(f"[Town] Invalid home marker: {id}")
+            if shift.get("home"):
+                if shift["room"] != homes.get(id) or not shift.get("remark", "").strip():
+                    ERRORS.append(f"[Town] Wrong address or missing home dialogue: {id}")
+                at_home = True
+            elif shift["room"].startswith("room_home_"):
+                ERRORS.append(f"[Town] Unmarked home shift: {id}")
+            elif id in shops:
+                if shift["room"] != cast[id] or last_work is not None and last_work != shift["start"]:
+                    ERRORS.append(f"[Town] Shop hours or location inconsistent: {id}")
+                last_work = shift["end"]
             previous = shift["end"]
             room = rooms[shift["room"]]
             stops = shift.get("stops")
@@ -579,12 +677,17 @@ def check_town_life(data: dict) -> None:
                     t = min(1, max(0, t))
                     if math.hypot(a[0] + t * dx - xy[0], a[1] + t * dy - xy[1]) < 22:
                         ERRORS.append(f"[Town] Patrol crosses spawn: {id}/{key}")
+        if id in shops and last_work is None:
+            ERRORS.append(f"[Town] Missing shop shift: {id}")
+        if homes.get(id, town["id"]) != town["id"] and not at_home:
+            ERRORS.append(f"[Town] Missing home shift: {id}")
 
 
 def check_json_data() -> None:
     required_files = [
         "characters",
         "shops",
+        "audio",
         "town_life",
         "path_actions",
         "npcs",
@@ -600,6 +703,7 @@ def check_json_data() -> None:
         "battle_rules",
         "encounters",
     ]
+    ERRORS.extend(contracts.check_registry(ROOT, required_files))
     data: dict[str, dict] = {}
     for name in required_files:
         p = ROOT / "data" / f"{name}.json"
@@ -618,10 +722,22 @@ def check_json_data() -> None:
             ERRORS.append(f"[Data] Missing object {name}.{section}")
             return
     previous_errors = len(ERRORS)
+    for name, table in data.items():
+        if name in {"battle_rules", "town_life", "shops", "audio"}:
+            continue
+        section = "entries" if name == "codex" else name
+        for key, record in table[section].items():
+            if not isinstance(record, dict) or record.get("id") != key:
+                ERRORS.append(f"[Data] {name}.{key}: record id must match key")
+    if len(ERRORS) > previous_errors:
+        return
+    ERRORS.extend(contracts.check_interactions(data))
     check_battle_data(data)
     if len(ERRORS) > previous_errors:
         return
 
+    ERRORS.extend(audio.check(data, ROOT))
+    ERRORS.extend(growth.check(data))
     check_shops(data)
     check_town_life(data)
     check_field_encounters(data)
@@ -648,8 +764,8 @@ def check_json_data() -> None:
 
     def check_lines(lines: list, ctx: str) -> None:
         for i, line in enumerate(lines):
-            if not str(line.get("text", "")).strip():
-                ERRORS.append(f"[Data] Empty dialogue text at {ctx}[{i}]")
+            if not isinstance(line.get("text"), str) or not line["text"].strip():
+                ERRORS.append(f"[Data] Expected nonempty dialogue text at {ctx}[{i}]")
             mood = line.get("mood", "neutral")
             if mood not in VALID_MOODS:
                 ERRORS.append(f"[Data] Invalid mood '{mood}' at {ctx}[{i}]")
@@ -808,6 +924,7 @@ def check_json_data() -> None:
             else:
                 check_res_path(variant["path"], f"interactable:{oid}:variant")
         for idx, entry in enumerate(obj.get("default", [])):
+            check_choice_detail(oid, obj, entry)
             check_lines(entry.get("lines", []), f"interactable:{oid}:default[{idx}]")
             check_actions(entry.get("actions", []), f"interactable:{oid}:default[{idx}]")
             for c_i, ch in enumerate(entry.get("choices", [])):
@@ -988,6 +1105,8 @@ def check_asset_manifest() -> None:
 
 def main() -> None:
     check_gd_files()
+    ERRORS.extend(architecture.check_project(ROOT, project_files(ROOT)))
+    ERRORS.extend(api.check(ROOT))
     check_json_data()
     check_scenes_and_resources()
     check_asset_manifest()

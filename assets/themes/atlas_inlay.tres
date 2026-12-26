@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/atlas_inlay.gdshader" id="ink"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_leather.png" id="leather"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_paper.png" id="paper"]
+
+[resource]
+shader = ExtResource("ink")
+shader_parameter/paper = ExtResource("paper")
+shader_parameter/leather = ExtResource("leather")

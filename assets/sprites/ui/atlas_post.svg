@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="236" viewBox="0 0 1000 236">
+ <defs><linearGradient id="vellum" x1="0" y1="0" x2=".17" y2="1"><stop stop-color="#ffe9b8"/><stop offset=".56" stop-color="#fff0cf"/><stop offset="1" stop-color="#ebcc94"/></linearGradient></defs>
+ <path d="M4 10L988 3 998 17V221L978 235 8 234 2 222Z" fill="#33291e"/>
+ <path d="M2 7L986 3 996 12 998 214 967 232 44 228 34 231 7 229Z" fill="#9e6e42"/>
+ <path d="M3 3L342 5 437 2 667 6 697 3 994 4 996 101 991 107 996 108 996 205 968 228 21 225 5 227Z" fill="url(#vellum)" stroke="#704827" stroke-width="2"/>
+ <path d="M16 15H983V200L960 216H16Z" stroke="#bd945b" stroke-width="1" fill="none"/>
+ <path d="M22 27V207H183V27Z" fill="#d6b785" stroke="#a87d4b" stroke-dasharray="5 3"/>
+ <path d="M199 26V207M203 26V207M214 35H974M214 180H974" stroke="#ad8253" fill="none" opacity=".62"/>
+ <g fill="none" stroke="#7d582f" opacity=".12">
+  <path d="M214 82H975M214 120H975M214 158H975" stroke-dasharray="4 4"/>
+  <circle cx="894" cy="109" r="73" stroke-width="4"/><circle cx="894" cy="109" r="66" stroke-dasharray="3 4" stroke-width="4"/>
+  <path d="M894 12L905 96 990 109 905 121 894 211 882 121 794 109 882 97Z M848 61L894 99 943 61 902 109 943 158 894 119 848 158 884 109Z" stroke-width="2"/>
+  <path d="M236 222Q298 160 365 204T530 169 670 191T804 207" stroke-width="3" stroke-dasharray="8 6"/>
+ </g>
+ <path d="M965 227L966 199 996 205Z" fill="#ad7642"/><path d="M970 225L973 205 993 205Z" fill="#fff5d2"/>
+ <path fill="#ba4431" d="M38 3H60V32L49 24 38 32Z"/>
+</svg>

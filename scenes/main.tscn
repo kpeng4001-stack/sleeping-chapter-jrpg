@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/world/world_map.tscn" id="2_world"]
@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/shop_menu.tscn" id="11_shop"]
 
 [ext_resource type="Script" path="res://scripts/ui/town_guide.gd" id="12_map"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/audio_menu.tscn" id="13_audio"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
@@ -85,4 +87,7 @@ script = ExtResource("12_map")
 layout_mode = 1
 
 [node name="SaveMenu" parent="UILayer/UIRoot" instance=ExtResource("10_save")]
+layout_mode = 1
+
+[node name="AudioMenu" parent="UILayer/UIRoot" instance=ExtResource("13_audio")]
 layout_mode = 1

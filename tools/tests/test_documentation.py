@@ -15,6 +15,30 @@ from art import sync_manifest
 
 
 class DocumentationTests(unittest.TestCase):
+    def test_greenfield_room_directory(self):
+        rooms = json.loads((ROOT / "data/rooms.json").read_text(encoding="utf8"))["rooms"]
+        blueprint = (ROOT / "docs/regions/00_greenfield.md").read_text(encoding="utf8")
+        rows = re.findall(
+            r"^\| `(room_\w+)` \| ([^|]+) \| (\d+) × (\d+) \| [^|]+ \| (.+) \|$",
+            blueprint, re.MULTILINE,
+        )
+        self.assertCountEqual([row[0] for row in rows], [k for k, v in rooms.items() if v["region"] == "greenfield"])
+        for key, name, width, height, exits in rows:
+            with self.subTest(room=key):
+                room = rooms[key]
+                self.assertEqual((name, int(width), int(height)), (room["name"], room["width_tiles"], room["height_tiles"]))
+                self.assertCountEqual(re.findall(r"`(room_\w+:\w+)`", exits),
+                                      [f"{p['target_room']}:{p['target_spawn']}" for p in room["portals"]])
+
+    def test_implemented_collections(self):
+        story = (ROOT / "docs/story_bible.md").read_text(encoding="utf8")
+        books = json.loads((ROOT / "data/books.json").read_text(encoding="utf8"))["books"]
+        skits = json.loads((ROOT / "data/skits.json").read_text(encoding="utf8"))["skits"]
+        self.assertCountEqual(re.findall(r"★《([^》]+)》", story),
+                              [entry["title"] for entry in [*books.values(), *skits.values()]])
+        for book in books.values():
+            self.assertIn(f'★《{book["title"]}》 | {book["category"]} |', story)
+
     def test_local_links(self):
         for page in [ROOT / "README.md", *(ROOT / "docs").rglob("*.md")]:
             for ref in re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf8")):

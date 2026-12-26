@@ -20,13 +20,30 @@ func _run_suite(script: GDScript, arguments: Array) -> void:
 	print("SUITE FINISHED: " + script.resource_path)
 
 
+func _load_scripts(directory: String) -> void:
+	for file: String in DirAccess.get_files_at(directory):
+		if file.ends_with(".gd"):
+			var path: String = directory.path_join(file)
+			_assert_true(load(path) is GDScript, "Compile script " + path)
+	for child: String in DirAccess.get_directories_at(directory):
+		if not child.begins_with("."):
+			_load_scripts(directory.path_join(child))
+
+
 func _run_all_tests() -> void:
+	for directory: String in ["res://autoload", "res://scripts", "res://tests"]:
+		_load_scripts(directory)
 	_test_data_manager_registries()
+	await _run_suite(preload("res://tests/unit/test_contracts.gd"), [_assert_true])
+	await _run_suite(preload("res://tests/unit/test_growth.gd"), [_assert_true])
 	await _run_suite(preload("res://tests/unit/test_windbell_art.gd"), [_assert_true])
 	GameState.reset_new_game()
 	await _run_suite(preload("res://tests/unit/test_battle.gd"), [_assert_true])
 	await _run_suite(preload("res://tests/integration/test_chimes.gd"), [self, _assert_true])
 	await _run_suite(preload("res://tests/integration/test_market.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("market"))])
+	await _run_suite(preload("res://tests/integration/test_audio.gd"), [self, _assert_true, _save_root.path_join("audio")])
+	await _run_suite(preload("res://tests/integration/test_commands.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("commands"))])
+	await _run_suite(preload("res://tests/integration/test_battle_motion.gd"), [self, _assert_true])
 	await _run_suite(preload("res://tests/integration/test_town_life.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("town"))])
 	_test_game_state_progression_and_path_actions()
 	_test_save_load_roundtrip_and_sanitization()
@@ -49,13 +66,13 @@ func _run_all_tests() -> void:
 func _test_data_manager_registries() -> void:
 	_assert_true(DataManager.characters.size() == 6, "Expected 6 characters")
 	_assert_true(DataManager.path_actions.size() == 6, "Expected 6 path actions")
-	_assert_true(DataManager.rooms.size() == 15, "Expected 6 original rooms, 7 shops and 2 floors")
-	_assert_true(DataManager.interactables.size() == 58, "Expected 58 interactables")
+	_assert_true(DataManager.rooms.size() == 19, "Expected 15 original rooms and four family homes")
+	_assert_true(DataManager.interactables.size() == 78, "Expected 78 interactables including the survey plate and eight keepsakes")
 	_assert_true(DataManager.shops.size() == 13, "Expected 7 interior vendors, 4 stands and 2 beds")
 	_assert_true(DataManager.books.size() == 3, "Expected 3 books")
 	_assert_true(DataManager.skits.size() == 4, "Expected 4 skits")
 	_assert_true(DataManager.codex_entries.size() == 17, "Expected 17 codex entries")
-	_assert_true(DataManager.items.size() == 19, "Expected 9 original items and 10 trade goods")
+	_assert_true(DataManager.items.size() == 22, "Expected 10 adventure items and 12 trade goods")
 	_assert_true(DataManager.enemies.size() == 9, "Expected 9 enemies")
 	_assert_true(DataManager.npcs.size() == 24 and DataManager.encounters.size() == 6, "Expected 24 NPCs and 6 encounters")
 
@@ -143,6 +160,11 @@ func _test_main_scene_integration() -> void:
 	var pa_menu: PathActionMenu = main_node.get_node("UILayer/UIRoot/PathActionMenu") as PathActionMenu
 	var book_ui: BookReaderUI = main_node.get_node("UILayer/UIRoot/BookReaderUI") as BookReaderUI
 
+	var viewport: SubViewport = main_node.world_viewport
+	var container: SubViewportContainer = main_node.world_viewport_container
+	_assert_true(viewport.size == Vector2i(540, 480) and container.stretch_shrink == 2 and container.stretch, "Pixel viewport at 2x")
+	_assert_true(container.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and viewport.snap_2d_transforms_to_pixel and viewport.snap_2d_vertices_to_pixel, "Pixel sampling and snapping")
+	_assert_true(ProjectSettings.get_setting("display/window/size/viewport_width") == 1080 and ProjectSettings.get_setting("display/window/size/viewport_height") == 960, "HD viewport dimensions")
 	_assert_true(main_node.has_node("SfxPlayer"), "Main scene must include SfxPlayer")
 	_assert_true(dlg.is_dialogue_active(), "Intro wakeup dialogue should open on start")
 	_assert_true(_count_interactables(world_map) == 7, "Raine house should spawn 7 interactables")
@@ -153,8 +175,8 @@ func _test_main_scene_integration() -> void:
 
 	world_map.load_room(GameConstants.TOWN_ROOM_ID, "from_house")
 	await get_tree().process_frame
-	_assert_true(_count_interactables(world_map) == 19, "Wheat town should spawn 9 props and 10 NPCs")
-	_assert_true(world_map.ground_layer.get_used_cells().size() == 46 * 60, "Wheat town should be a large scrollable 2.5D map")
+	_assert_true(_count_interactables(world_map) == 29, "Wheat town should spawn 19 props and 10 NPCs at 10 AM")
+	_assert_true(world_map.ground_layer.get_used_cells().size() == 46 * 74, "Wheat town should be a large scrollable 2.5D map")
 	_assert_true(world_map.player.camera.limit_right >= 1400, "Camera2D must scroll across large Wheat Town")
 	_assert_true(world_map.collision_bodies.get_child_count() > 10, "Wheat town buildings and trees must spawn Y-sort base colliders")
 	_assert_true(world_map.lights_layer.get_child_count() >= 8, "Wheat town should spawn lamp & Wind Seal PointLight2D lights")

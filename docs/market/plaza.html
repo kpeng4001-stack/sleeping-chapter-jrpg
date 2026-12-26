@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>麦穗镇广场 · 实机前后对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#11201f;color:#fff2d0;font:15px/1.5 system-ui,sans-serif}
+main{width:min(96vw,1080px,calc(112.5vh - 195px));min-width:min(96vw,540px);margin:16px auto}
+header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,footer{justify-content:space-between}
+h1{font:700 24px serif;margin:0}
+small,footer{color:#b4c7b7;font-size:13px}
+nav{margin:14px 0}
+button{border:1px solid #52665d;background:#1b3330;color:inherit;font:inherit;cursor:pointer;padding:5px 11px;border-radius:4px}
+button[aria-pressed=true],button:hover{background:#ecbd75;color:#1d2927;border-color:#ecbd75}
+figure{position:relative;margin:0;aspect-ratio:9/8;overflow:hidden;--cut:50%;outline:1px solid #8c7759}
+img,input{position:absolute;inset:0;width:100%;height:100%;margin:0;image-rendering:pixelated}
+#old{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+i{position:absolute;left:var(--cut);top:0;height:100%;border-left:2px solid #fff8da;filter:drop-shadow(0 1px 3px #172125)}
+i:after{content:'‹  ›';white-space:pre;position:absolute;top:50%;transform:translate(-50%,-50%);background:#fff8da;color:#19342e;border-radius:50%;text-align:center;width:36px;font:bold 20px/36px serif}
+input{cursor:ew-resize;opacity:0;touch-action:pan-y}
+figure:focus-within{outline:2px solid #ffd787}
+footer{margin-top:9px}
+a{color:#f4d294}
+</style>
+<main>
+<header><h1>麦穗镇广场</h1><small>风信纪行 · Godot 4.8 实机截图</small></header>
+<nav aria-label="选择机位">
+<button value="market" aria-pressed="true">南街早市</button>
+<button value="well">石井广场</button>
+<button value="walk">风铃彩旗</button>
+<button value="sunset">黄昏 18:30</button>
+<button value="night">入夜 20:50</button>
+</nav>
+<figure>
+<img id="new" src="proof/plaza/market.png" alt="升级后">
+<img id="old" src="proof/plaza/before_market.png" alt="升级前">
+<i aria-hidden="true"></i>
+<input type="range" value="50" aria-label="升级前画面所占百分比">
+</figure>
+<footer><a href="proof/plaza/before_market.png">左 · 升级前原图</a><span>拖动分界线或按 ← →</span><a href="proof/plaza/market.png">右 · 升级后原图</a></footer>
+</main>
+<script>
+const frame = document.querySelector('figure')
+const slider = frame.querySelector('input')
+slider.oninput = () => frame.style.setProperty('--cut',slider.value + '%')
+const choices = document.querySelectorAll('button')
+const links = document.querySelectorAll('a')
+for (const choice of choices) {
+  choice.onclick = () => {
+    for (const item of choices) item.setAttribute('aria-pressed',String(item === choice))
+    for (const [index,id] of ['old','new'].entries()) {
+      const file = 'proof/plaza/' + (index === 0 ? 'before_' : '') + choice.value + '.png'
+      document.getElementById(id).src = links[index].href = file
+    }
+  }
+}
+</script>
+</html>

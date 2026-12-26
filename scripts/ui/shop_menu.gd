@@ -16,6 +16,9 @@ func _ready() -> void:
 	$Board/Trade.pressed.connect(_activate)
 	for node: Node in $Board/Rows.get_children():
 		var button: Button = node as Button
+		button.expand_icon = true
+		button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		button.add_theme_constant_override("icon_max_width", 39)
 		button.pressed.connect(_pick.bind(_rows.size()))
 		_rows.append(button)
 
@@ -50,7 +53,9 @@ func _set_action(mode: GameConstants.ShopAction) -> void:
 
 
 func _pick(index: int) -> void:
+	var previous: int = selected
 	selected = wrapi(index, 0, goods.size())
+	AtlasMotion.focus(_rows[previous], _rows[selected])
 	_pending = false
 	_refresh()
 
@@ -58,6 +63,7 @@ func _pick(index: int) -> void:
 func _refresh(message: String = "") -> void:
 	$Board/Gold.text = "%d G" % GameState.gold
 	var resting: bool = action == GameConstants.ShopAction.REST
+	$Board/Ledger/Columns.text = "起 床 时 辰" if resting else ("进 货 单" if action == GameConstants.ShopAction.SELL else "货 物 清 单")
 	var verb: String = "免费休整" if resting else ("买入" if action == GameConstants.ShopAction.BUY else "卖出")
 	for i: int in range(_rows.size()):
 		var button: Button = _rows[i]
@@ -66,16 +72,22 @@ func _refresh(message: String = "") -> void:
 			continue
 		var id: String = goods[i]
 		var quote: Dictionary = GameState.shop_quote(keeper, id, action)
-		button.theme_type_variation = &"SelectedButton" if i == selected else &""
-		button.text = GameState.wake_label(i) if resting else "%s　　×%d　　%d G" % [DataManager.get_item(id).name, GameState.get_item_count(id), quote.price]
+		button.icon = get_theme_icon(id, &"Gear") if has_theme_icon(id, &"Gear") else null
+		if button.icon:
+			button.theme_type_variation = &"IconChosen" if i == selected else &"IconOrder"
+		else:
+			button.theme_type_variation = &"OrderChosen" if i == selected else &"Order"
+		button.text = GameState.wake_label(i) if resting else "%s　　持有 %d　　%d G" % [DataManager.get_item(id).name, GameState.get_item_count(id), quote.price]
 	var item: Dictionary = DataManager.get_item(goods[selected])
 	var current: Dictionary = GameState.shop_quote(keeper, goods[selected], action)
 	$Board/Detail.text = "全体同行伙伴恢复全部 HP 与 SP。\n休整后自动保存进度。" if resting else item.description
 	$Board/Message.text = message if not message.is_empty() else current.reason
+	$Board/Message.theme_type_variation = &"WarningLabel" if not String(current.reason).is_empty() else &"AccentLabel"
+	$Board/Trade.theme_type_variation = &"BattleSelected" if _pending else &""
 	$Board/Trade.disabled = not String(current.reason).is_empty()
 	$Board/Trade.text = ("确认" if _pending else "") + verb + ("　[Z]" if resting else "　%d G　[Z]" % current.price)
 	$Board/Close.text = "取消 [X]" if _pending else "离开 [X]"
-	$Board/Help.text = "↑ ↓ 选择起床时间　　 Z 确认　　 X 取消或离开" if resting else "↑ ↓ 选货　　 ← → 买卖　　 × 为持有数　　 Z 确认　　 X 返回"
+	$Board/Help.text = "↑ ↓ 选择起床时间　　 Z 确认　　 X 取消或离开" if resting else "↑ ↓ 选货　　 ← → 买卖　　 Z 预览 / 确认　　 X 返回"
 
 
 func _activate() -> void:

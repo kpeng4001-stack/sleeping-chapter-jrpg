@@ -1,0 +1,281 @@
+{
+  "home_furniture": {
+    "rows": [
+      0,
+      409,
+      828,
+      1254
+    ],
+    "cols": [
+      [
+        0,
+        420,
+        833,
+        1254
+      ],
+      [
+        0,
+        420,
+        833,
+        1254
+      ],
+      [
+        0,
+        424,
+        816,
+        1254
+      ]
+    ],
+    "frames": [
+      {
+        "name": "bed_raine",
+        "size": [
+          57,
+          96
+        ]
+      },
+      {
+        "name": "compass",
+        "size": [
+          40,
+          57
+        ]
+      },
+      {
+        "name": "map",
+        "size": [
+          77,
+          53
+        ]
+      },
+      {
+        "name": "dormer",
+        "size": [
+          79,
+          61
+        ]
+      },
+      {
+        "name": "library",
+        "size": [
+          68,
+          78
+        ]
+      },
+      {
+        "name": "wardrobe",
+        "size": [
+          62,
+          81
+        ]
+      },
+      {
+        "name": "drafting",
+        "size": [
+          99,
+          77
+        ]
+      },
+      {
+        "name": "breakfast",
+        "size": [
+          69,
+          67
+        ]
+      },
+      {
+        "name": "tea",
+        "size": [
+          109,
+          80
+        ]
+      }
+    ]
+  },
+  "inn_furniture": {
+    "rows": [
+      0,
+      412,
+      830,
+      1254
+    ],
+    "cols": [
+      [
+        0,
+        418,
+        836,
+        1254
+      ],
+      [
+        0,
+        418,
+        836,
+        1254
+      ],
+      [
+        0,
+        418,
+        836,
+        1254
+      ]
+    ],
+    "frames": [
+      {
+        "name": "bed_west",
+        "size": [
+          62,
+          99
+        ]
+      },
+      {
+        "name": "bed_east",
+        "size": [
+          62,
+          99
+        ]
+      },
+      {
+        "name": "reading_light",
+        "size": [
+          36,
+          59
+        ]
+      },
+      {
+        "name": "stove",
+        "size": [
+          87,
+          102
+        ]
+      },
+      {
+        "name": "ledger",
+        "size": [
+          73,
+          88
+        ]
+      },
+      {
+        "name": "drapes",
+        "size": [
+          76,
+          76
+        ]
+      },
+      {
+        "name": "reception",
+        "size": [
+          130,
+          48
+        ]
+      },
+      {
+        "name": "supper",
+        "size": [
+          108,
+          82
+        ]
+      },
+      {
+        "name": "upstairs",
+        "size": [
+          84,
+          90
+        ]
+      }
+    ]
+  },
+  "house_details": {
+    "rows": [
+      0,
+      406,
+      822,
+      1254
+    ],
+    "cols": [
+      [
+        0,
+        415,
+        822,
+        1254
+      ],
+      [
+        0,
+        415,
+        822,
+        1254
+      ],
+      [
+        0,
+        415,
+        822,
+        1254
+      ]
+    ],
+    "frames": [
+      {
+        "name": "luggage",
+        "size": [
+          55,
+          55
+        ]
+      },
+      {
+        "name": "fern",
+        "size": [
+          55,
+          56
+        ]
+      },
+      {
+        "name": "kitchen",
+        "size": [
+          66,
+          48
+        ]
+      },
+      {
+        "name": "tapestry",
+        "size": [
+          43,
+          56
+        ]
+      },
+      {
+        "name": "chime",
+        "size": [
+          31,
+          55
+        ]
+      },
+      {
+        "name": "keys",
+        "size": [
+          54,
+          47
+        ]
+      },
+      {
+        "name": "keg",
+        "size": [
+          60,
+          61
+        ]
+      },
+      {
+        "name": "globe",
+        "size": [
+          51,
+          63
+        ]
+      },
+      {
+        "name": "chair",
+        "size": [
+          60,
+          56
+        ]
+      }
+    ]
+  }
+}

@@ -82,7 +82,18 @@ func _test_files() -> void:
 	damaged.equipped = {"green_wind_seal": 1}
 	_file("slot_3.json", JSON.stringify(damaged))
 	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject malformed gear ownership")
-	var legacy: Dictionary = snapshot.duplicate(true)
+	damaged = _store.read_slot(1).data
+	damaged.training = {"raine": {"ranks": {"ink": 1.5}, "worn": ["ink"]}}
+	_file("slot_3.json", JSON.stringify(damaged))
+	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "No fractional ranks on disk")
+	var legacy: Dictionary = _store.read_slot(1).data
+	legacy.erase("training")
+	legacy.erase("secondary")
+	_file("slot_3.json", JSON.stringify(legacy))
+	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Require v6 build fields")
+	legacy.schema_version = 5
+	_file("slot_3.json", JSON.stringify(legacy))
+	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.READY, "v5 needs no build fields")
 	legacy.erase("equipped")
 	_file("slot_3.json", JSON.stringify(legacy))
 	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Require equipment map in v5")
@@ -219,6 +230,16 @@ func _test_changed_slot() -> void:
 	_check.call(GameState.can_player_move(), "Resume after failed load")
 
 
+func _survey_click(point: Vector2) -> void:
+	var click: InputEventMouseButton = InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = point
+	click.pressed = true
+	_main.get_viewport().push_input(click, true)
+	click.pressed = false
+	_main.get_viewport().push_input(click, true)
+
+
 func _test_legacy_handoff() -> void:
 	var legacy: Dictionary = _store.read_slot(0).data
 	legacy.schema_version = 4
@@ -238,12 +259,26 @@ func _test_legacy_handoff() -> void:
 	_check.call(_main.dialogue_box.is_dialogue_active() and not _main.battle_ui.visible, "v4 victory save resumes handoff")
 	_check.call("桥搬到了下游" in _main.dialogue_box.text_label.text, "Old save gets intro recap")
 	var compass_line: bool = false
+	var drew_bridge: bool = false
 	for i: int in range(45):
 		if not _main.dialogue_box.is_dialogue_active():
 			break
+		var survey: BridgeSurvey = _main.dialogue_box.survey
+		if survey.selecting:
+			_survey_click(Vector2(500, 800))
+			_check.call(survey.selecting and survey.selected == 0, "Outside click cannot advance")
+			var hover: InputEventMouseMotion = InputEventMouseMotion.new()
+			hover.position = Vector2(824, 260)
+			_main.get_viewport().push_input(hover, true)
+			_check.call(survey.selecting and survey.selected == 2, "Hover previews without committing")
+			_survey_click(Vector2(540, 514))
+			_check.call(survey.selecting and survey.selected == 1, "Clicking the shoal label leaves the chart open")
+			_survey_click(Vector2(824, 260))
+			drew_bridge = survey.drawing
+			continue
 		compass_line = compass_line or "星纹" in _main.dialogue_box.text_label.text
 		_press(GameConstants.ACTION_INTERACT)
-	_check.call(compass_line and GameState.can_player_move(), "Optional compass line and restored control")
+	_check.call(drew_bridge and compass_line and GameState.can_player_move(), "Click to redraw, optional compass line and restored control")
 	_check.call(GameState.gold == legacy.gold and GameState.get_item_count("old_gear") == 1, "No battle loot on migration")
 	var gear: Dictionary = {"cartographer_goggles": "raine", "green_wind_seal": "raine"}
 	_check.call(GameState.equipped == gear and _store.read_slot(0).data.equipped == gear, "Default gear and automatic save")
@@ -265,9 +300,9 @@ func _test_legacy_handoff() -> void:
 	_check.call(_store.write_slot(1, GameState.to_save_dict()) == OK, "Save equipment")
 	GameState.from_save_dict(_store.read_slot(1).data)
 	var setup: Dictionary = GameState.get_battle_setup("meadow_flock")
-	_check.call(setup.heroes[0].passives.is_empty() and setup.heroes[1].passives.has(GameConstants.PASSIVE_BREAK_PRIORITY), "Equipped passives survive v5 load")
+	_check.call(setup.heroes[0].passives.is_empty() and setup.heroes[1].passives.has(GameConstants.PASSIVE_BREAK_PRIORITY), "Equipped passives survive v6 load")
 	_main.world_map.load_room("room_old_windmill_ruin")
 	await _frames()
 	_check.call(GameState.has_flag("flag_ruin_wind_puzzle_solved") and _main.world_map.wall_layer.get_cell_source_id(Vector2i(12, 10)) == -1, "Legacy victory opens the bridge")
 	_check.call(not _main.world_map.entities_layer.has_node("Enemy_windmill_guardian") and not _main.dialogue_box.is_dialogue_active(), "Legacy handoff never repeats at ruin")
-	print("Prologue: v4 handoff, dialogue branches, loadout and v5 recovery passed")
+	print("Prologue: v4 handoff, dialogue branches, loadout and v6 recovery passed")

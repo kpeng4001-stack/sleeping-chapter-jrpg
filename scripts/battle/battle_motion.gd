@@ -1,0 +1,239 @@
+class_name BattleMotion
+extends Node2D
+
+signal contact(hits: Array)
+
+const DURATION: float = 0.82
+
+var _sprites: Array[Node2D]
+var _shadows: Dictionary
+var _home: Array[Vector2] = []
+var _feet: Array[Vector2] = []
+var _opacity: Array[float] = []
+var _beats: Array[Array] = []
+var _ink: Array[BattleInk] = []
+var _numbers: Dictionary = {}
+var _reactions: Dictionary = {}
+var _actor: int
+var _path: BattleFootwork
+var _warning: BattleWarning
+var _next: int
+var _time: float
+var _boost: int
+var _enemy: bool
+
+
+func configure(sprites: Array[Node2D], shadows: Dictionary) -> void:
+	_sprites = sprites
+	_shadows = shadows
+	for slot: int in sprites.size():
+		_home.append(sprites[slot].position)
+		_feet.append(shadows[slot].position)
+		_opacity.append(shadows[slot].modulate.a)
+
+
+func begin(engine: BattleEngine, event: Dictionary) -> void:
+	reset()
+	_actor = event.actor
+	_boost = event.boost
+	var unit: Dictionary = engine.unit(_actor)
+	_enemy = unit.enemy
+	var skill: Dictionary = engine.skill_info(event.id)
+	var weapon: String = skill.get("weapon_type", "")
+	if event.action == GameConstants.BattleAction.ATTACK:
+		weapon = DataManager.get_character(unit.id).weapon_type
+	var element: String = skill.get("element", "")
+	_plan(event.effects)
+	BattlePoses.act(_sprites[_actor], unit, event)
+	var style: String = event.id if _enemy else weapon
+	if weapon == "staff" and DataManager.get_character(unit.id).element == "leaf":
+		style = "leaf"
+		element = "leaf"
+	var distance: Vector2 = _distance()
+	_path = BattleFootwork.new(_sprites[_actor], _shadows[_actor], style, distance, _beats.size(), _boost)
+	if _enemy and not distance.is_zero_approx():
+		_warning = BattleWarning.new()
+		_warning.prepare(_sprites[_actor], _path.first, element == "wind")
+		for effect: Dictionary in _beats[0]:
+			if effect.has("damage"):
+				_warning.targets.append(_feet[effect.target])
+		add_child(_warning)
+	for i: int in _beats.size():
+		for hit: Dictionary in _beats[i]:
+			var slot: int = hit.target
+			var stroke: BattleInk = BattleInk.new()
+			add_child(stroke)
+			_ink.append(stroke)
+			var guard: bool = engine.unit(slot).defending and hit.has("damage")
+			var origin: Vector2 = _home[_actor] + _path.reach
+			if i == 0 and weapon == "shield" and not _enemy:
+				stroke.rush_from = _home[_actor]
+			stroke.prepare(origin, _home[slot], hit, weapon, element, _boost, guard, i, _path.beat(i), _path.flight(i))
+	if event.action == GameConstants.BattleAction.DEFEND:
+		var ward: BattleInk = BattleInk.new()
+		add_child(ward)
+		_ink.append(ward)
+		ward.prepare(_home[_actor], _home[_actor], {}, "", "", 0, true, 0, _path.first)
+
+
+func _plan(effects: Array) -> void:
+	_beats.append([])
+	var counts: Dictionary = {}
+	for hit: Dictionary in effects:
+		if not hit.has("damage"):
+			continue
+		var index: int = counts.get(hit.target, 0)
+		if index == _beats.size():
+			_beats.append([])
+		_beats[index].append(hit)
+		counts[hit.target] = index + 1
+	for hit: Dictionary in effects:
+		if not hit.has("damage"):
+			_beats.back().append(hit)
+
+
+func _distance() -> Vector2:
+	var center: Vector2 = Vector2.ZERO
+	var count: int = 0
+	for hit: Dictionary in _beats[0]:
+		if hit.has("damage"):
+			center += _home[hit.target]
+			count += 1
+	return center / count - _home[_actor] if count > 0 else Vector2.ZERO
+
+
+func advance(delta: float) -> bool:
+	if _beats.is_empty():
+		return true
+	_time += delta
+	_path.sample(_time)
+	if _warning:
+		_warning.sample(_time)
+	while _next < _beats.size() and _time >= _path.beat(_next):
+		_strike(_beats[_next], _path.beat(_next))
+		_next += 1
+	for slot: int in _reactions:
+		_recoil(slot, _reactions[slot])
+	for stroke: BattleInk in _ink:
+		stroke.sample(_time)
+	for key: String in _numbers:
+		_float_number(_numbers[key])
+	if _time < DURATION:
+		return false
+	reset()
+	return true
+
+
+func _strike(hits: Array, at: float) -> void:
+	var broken: bool = false
+	var weak: bool = false
+	var damage: bool = false
+	var guarded: bool = false
+	for hit: Dictionary in hits:
+		var slot: int = hit.target
+		if hit.has("damage"):
+			damage = true
+			var sprite: Node2D = _sprites[slot]
+			var guard: bool = sprite is AnimatedSprite2D and sprite.animation == &"guard"
+			guarded = guarded or guard
+			weak = weak or hit.weak
+			broken = broken or hit["break"]
+			_reactions[slot] = {"at": at, "heavy": hit["break"] or hit.critical, "guard": guard, "defeated": hit.hp == 0}
+			if sprite is AnimatedSprite2D:
+				BattlePoses.hurt(sprite, guard)
+		_number(hit, at)
+	if broken:
+		EventBus.sfx_requested.emit("shield_break", -5.0)
+	elif weak:
+		EventBus.sfx_requested.emit("shield_hit", -7.0)
+	elif damage:
+		EventBus.sfx_requested.emit("guard" if guarded else "impact", -10.0 if _boost else -12.0)
+	contact.emit(hits)
+
+
+func _recoil(slot: int, reaction: Dictionary) -> void:
+	var sprite: Node2D = _sprites[slot]
+	var age: float = _time - reaction.at
+	var force: float = 4.0 if reaction.guard else (21.0 if reaction.heavy else 10.0 + _boost * 2)
+	if not reaction.guard:
+		force *= _path.weight
+	var release: float = 0.088 if reaction.heavy else 0.048 * _path.weight
+	var kick: float = smoothstep(0, 0.038, age) * (1.0 - smoothstep(release, release + 0.14, age))
+	var shift: Vector2 = Vector2((-force if _enemy else force) * kick, -force * 0.25 * kick)
+	sprite.position = _home[slot] + shift
+	_shadows[slot].position = _feet[slot] + Vector2(shift.x, 0)
+	var flash: Color = Color(2.05, 1.64, 1.24) if not reaction.guard else Color(1.35, 1.38, 1.16)
+	sprite.modulate = flash.lerp(Color.WHITE, smoothstep(0.024, 0.125, age))
+	if reaction.defeated:
+		var fade: float = 1 - smoothstep(0.12, 0.38, age)
+		sprite.modulate.a = fade
+		_shadows[slot].modulate.a = _opacity[slot] * fade
+
+
+func _number(hit: Dictionary, at: float) -> void:
+	var kind: String = GameConstants.HEAL_SP if hit.has(GameConstants.HEAL_SP) else GameConstants.HEAL_HP
+	if hit.has("damage"):
+		kind = "damage"
+	elif hit.has("revealed"):
+		kind = "revealed"
+	var key: String = "%d/%s" % [hit.target, kind]
+	var point: Vector2 = _home[hit.target]
+	var heal: bool = kind in [GameConstants.HEAL_SP, GameConstants.HEAL_HP]
+	if not _numbers.has(key):
+		var label: Label = Label.new()
+		label.theme = preload("res://assets/themes/jrpg_theme.tres")
+		label.theme_type_variation = &"BattleCallout"
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.size = Vector2(286, 60)
+		label.pivot_offset = label.size / 2
+		add_child(label)
+		if heal:
+			label.add_theme_color_override("font_color", Color("c8ff9c"))
+		if kind == GameConstants.HEAL_SP:
+			point.y += 40
+		point.y = maxf(149, point.y - 85)
+		_numbers[key] = {"label": label, "point": point, "total": 0, "count": 0}
+	var info: Dictionary = _numbers[key]
+	info.at = at
+	info.count += 1
+	info.total += int(hit.get(kind, 0)) if kind != "revealed" else 0
+	var text: String = "-%d" % info.total
+	if heal:
+		text = "+%d %s" % [info.total, "SP" if kind == GameConstants.HEAL_SP else "HP"]
+	elif kind == "revealed":
+		text = "侦查"
+	if hit.get("critical", false):
+		text = "暴击 " + text
+	if info.count > 1 and not heal:
+		text += "  · %d击" % info.count
+	info.label.text = text
+
+
+func _float_number(info: Dictionary) -> void:
+	var age: float = _time - info.at
+	var label: Label = info.label
+	label.scale = Vector2.ONE * (1.0 + 0.33 * (1 - smoothstep(0.012, 0.15, age)))
+	label.position = info.point - label.pivot_offset - Vector2(0, 35 * (1 - pow(1 - minf(1, age / 0.48), 2)))
+	label.modulate.a = 1 - smoothstep(0.31, 0.53, age)
+
+
+func reset() -> void:
+	if not _beats.is_empty():
+		for i: int in _sprites.size():
+			_sprites[i].position = _home[i]
+			_sprites[i].modulate = Color.WHITE
+			_shadows[i].position = _feet[i]
+			_shadows[i].modulate.a = _opacity[i]
+	for child: Node in get_children():
+		remove_child(child)
+		child.queue_free()
+	_warning = null
+	_path = null
+	_ink.clear()
+	_numbers.clear()
+	_beats.clear()
+	_reactions.clear()
+	_time = 0
+	_next = 0

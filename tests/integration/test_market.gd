@@ -24,12 +24,22 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	await _tree.process_frame
 	_press(GameConstants.ACTION_TOWN_GUIDE)
 	_check.call(_main.town_guide.visible and not GameState.can_player_move(), "Town guide pauses exploration")
+	_check.call(_main.town_guide.destination == "pickle_jar_01", "Town guide highlights the jar before departure")
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	var turn: AtlasMotion = _main.town_guide.get_node("AtlasMotion")
+	_check.call(_main.town_guide.roster and turn.cue == AtlasMotion.Cue.FOCUS and not turn.reverse, "Residents open before the page settles")
+	_press(GameConstants.ACTION_MOVE_LEFT)
+	_check.call(not _main.town_guide.roster and turn.reverse, "Immediate reversal reuses the same guide highlight")
 	_press(GameConstants.ACTION_CANCEL)
-	_check.call(not _main.town_guide.visible and GameState.can_player_move(), "Close town guide")
+	_check.call(not _main.town_guide.visible and GameState.can_player_move() and not turn.is_processing(), "Closing guide cancels the highlight")
 	await _check_routes()
+	await _test_homes()
 	await _test_floors()
 	await _test_trade()
 	await _test_counters()
+	await _test_letter_revisit()
+	await _test_kerchief()
+	await _test_party_pages()
 	_main.queue_free()
 	await _tree.process_frame
 	GameState.reset_new_game()
@@ -40,6 +50,108 @@ func _press(action: String) -> void:
 	event.action = action
 	event.pressed = true
 	_main.get_viewport().push_input(event, true)
+
+
+func _read_dialogue(node_name: String) -> String:
+	var obj: Interactable = _world.entities_layer.get_node(node_name) as Interactable
+	obj.interact()
+	return _finish_dialogue(node_name)
+
+
+func _finish_dialogue(node_name: String) -> String:
+	var dialogue: DialogueBox = _main.dialogue_box
+	var pages: PackedStringArray = []
+	for i: int in range(16):
+		if not dialogue.is_dialogue_active():
+			break
+		pages.append(dialogue.text_label.text)
+		_press(GameConstants.ACTION_INTERACT)
+		_press(GameConstants.ACTION_INTERACT)
+	_check.call(not pages.is_empty() and GameState.can_player_move(), "Read and close " + node_name)
+	return "\n".join(pages)
+
+
+func _test_kerchief() -> void:
+	_world.load_room(GameConstants.TOWN_ROOM_ID)
+	await _tree.process_frame
+	var gold: int = GameState.gold
+	var food: int = GameState.get_item_count("roast_skewer")
+	var before: Dictionary = GameState.to_save_dict()
+	_read_dialogue("Obj_town_haystack")
+	_check.call(GameState.get_item_count("roland_kerchief") == 0, "First look only reveals the cloth")
+	_read_dialogue("Obj_town_haystack")
+	var early: String = _read_dialogue("Npc_npc_roland")
+	_check.call(GameState.get_item_count("roland_kerchief") == 1 and GameState.gold == gold, "Keep cloth before the seal")
+	GameState.set_flag("flag_prologue_seal_obtained")
+	_choose_kerchief(false)
+	_check.call(GameState.get_item_count("roland_kerchief") == 1 and GameState.gold == gold and not GameState.has_flag("flag_returned_roland_kerchief"), "Deferred return stays open")
+	_choose_kerchief(true)
+	_check_payment(gold, food)
+	var saves: SaveSystem = _main.save_system
+	_check.call(saves.write_slot(1, GameState.to_save_dict()) == OK, "Save after handover")
+	GameState.from_save_dict(saves.read_slot(1).data)
+	_read_dialogue("Obj_town_haystack")
+	var revisit: String = _read_dialogue("Npc_npc_roland")
+	_check.call(revisit != early, "New Roland dialogue after reload")
+	_check_payment(gold, food)
+	GameState.from_save_dict(before)
+	GameState.set_flag("flag_prologue_seal_obtained")
+	GameState.set_flag("flag_prologue_completed")
+	var hint: String = _read_dialogue("Npc_npc_roland")
+	_check.call(hint != early and hint != revisit, "Distinct lead for players without the cloth after farewell")
+	GameState.from_save_dict(before)
+	GameState.set_flag("flag_prologue_seal_obtained")
+	GameState.set_flag("flag_prologue_completed")
+	_read_dialogue("Obj_town_haystack")
+	_read_dialogue("Obj_town_haystack")
+	_choose_kerchief(true)
+	_check_payment(gold, food)
+	_check.call(GameState.has_flag("flag_prologue_completed") and GameState.region_progress == before.region_progress, "Return after farewell does not affect progress")
+
+
+func _choose_kerchief(give: bool) -> void:
+	var roland: Interactable = _world.entities_layer.get_node("Npc_npc_roland") as Interactable
+	var choices: Array = GameState.resolve_default_interaction("npc_roland").entry.get("choices", [])
+	roland.interact()
+	for i: int in range(16):
+		if _main.dialogue_box.choices_panel.visible or not _main.dialogue_box.is_dialogue_active():
+			break
+		_press(GameConstants.ACTION_INTERACT)
+	_check.call(choices.size() == 2 and _main.dialogue_box.choices_panel.visible, "Return or keep the cloth")
+	if not give:
+		_press(GameConstants.ACTION_MOVE_DOWN)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(GameState.get_item_count("roland_kerchief") == 1 and not GameState.has_flag("flag_returned_roland_kerchief"), "No handover until final line")
+	var lines: String = _finish_dialogue("kerchief choice")
+	_check.call(choices.size() == 2 and lines.begins_with(choices[0 if give else 1].lines[0].text), "Read the selected branch")
+
+
+func _check_payment(gold: int, food: int) -> void:
+	_check.call(GameState.has_flag("flag_returned_roland_kerchief") and GameState.get_item_count("roland_kerchief") == 0, "Consume kerchief and complete quest")
+	_check.call(GameState.get_item_count("roast_skewer") == food + 2 and GameState.gold == gold + 40, "Pay two skewers and forty coins exactly once")
+	_check.call("codex_roland_cape" in GameState.unlocked_codex, "Roland codex can unlock on first handover")
+
+
+func _test_letter_revisit() -> void:
+	_world.load_room(GameConstants.TOWN_ROOM_ID)
+	await _tree.process_frame
+	var gold: int = GameState.gold
+	_read_dialogue("Obj_town_mailbox")
+	var previous_mail: String = _read_dialogue("Obj_town_mailbox")
+	_read_dialogue("Npc_npc_postman_joe")
+	_check.call(_read_dialogue("Obj_town_mailbox") != previous_mail, "Mailbox changes after accepting the letter")
+	_world.load_room("room_windbell_inn")
+	await _tree.process_frame
+	var before: String = _read_dialogue("Obj_inn_display")
+	_world.load_room(GameConstants.TOWN_ROOM_ID)
+	await _tree.process_frame
+	_read_dialogue("Npc_npc_mayor_barton")
+	_world.load_room("room_windbell_inn")
+	await _tree.process_frame
+	GameState.from_save_dict(GameState.to_save_dict())
+	var after: String = _read_dialogue("Obj_inn_display")
+	_check.call(after != before and _read_dialogue("Obj_inn_display") == after, "Delivery unlocks repeatable ledger pages after loading")
+	_check.call(GameState.gold == gold + 35, "Only the letter pays a reward")
 
 
 func _travel(point: Vector2, destination: String) -> void:
@@ -62,18 +174,88 @@ func _visit(pos: Array, id: String) -> void:
 	_check.call(_main.shop_menu.visible and _main.shop_menu.keeper == id, "Service after dialogue at " + id)
 
 
+func _read_fixture(id: String) -> String:
+	var fixture: Interactable = _world.entities_layer.get_node("Obj_" + id) as Interactable
+	_check.call(_world.restore_player([fixture.position.x, fixture.position.y + 32], "up"), "Approach " + id)
+	for i: int in range(4):
+		await _tree.physics_frame
+	_check.call(_world.player.get_current_target_summary().get("id") == id, "Target the correct fixture " + id)
+	_press(GameConstants.ACTION_INTERACT)
+	return _finish_dialogue(id)
+
+
+func _test_stove() -> void:
+	var before: Dictionary = GameState.to_save_dict()
+	var memory: String = await _read_fixture("inn_stove_01")
+	_check.call(memory.count("\n") > 0, "Read the stove memory")
+	var ledger: String = await _read_fixture("inn_display")
+	_check.call(ledger != memory, "Ledger remains separate from stove")
+	GameState.from_save_dict(GameState.to_save_dict())
+	var replay: String = await _read_fixture("inn_stove_01")
+	_check.call(memory == replay and GameState.get_inspect_count("inn_stove_01") == 2, "Stove is replayable after load")
+	_check.call(GameState.inventory == before.inventory and GameState.gold == before.gold and GameState.flags == before.flags and GameState.region_progress == before.region_progress, "No quest or reward attached to stove")
+
+
+func _test_homes() -> void:
+	var before: Dictionary = GameState.to_save_dict()
+	var town: Dictionary = DataManager.get_room(GameConstants.TOWN_ROOM_ID)
+	var clock: Dictionary = before.duplicate(true)
+	clock.world_minutes = 1250.0
+	GameState.from_save_dict(clock)
+	_world.load_room(GameConstants.TOWN_ROOM_ID)
+	await _tree.physics_frame
+	_press(GameConstants.ACTION_TOWN_GUIDE)
+	_press(GameConstants.ACTION_MOVE_LEFT)
+	_check.call(_main.town_guide._page == TownGuide.Page.HOMES, "Left from the map opens households")
+	_press(GameConstants.ACTION_CANCEL)
+	var visits: int = 0
+	for portal: Dictionary in town.portals:
+		var visit: Dictionary = DataManager.town.visit(portal.target_room, GameState.day_minute())
+		if visit.is_empty():
+			continue
+		visits += 1
+		await _travel(Vector2(portal.pos[0], portal.pos[1]), portal.target_room)
+		var room: Dictionary = DataManager.get_room(portal.target_room)
+		for host: String in visit.hosts:
+			_check.call(_world.entities_layer.has_node("Npc_" + host), "Host present: " + host)
+			var talk: String = _read_dialogue("Npc_" + host)
+			_check.call(talk == DataManager.town.period(host, GameState.day_minute()).remark, "Household line for " + host)
+			_check.call(not _main.shop_menu.visible and not GameState.shop_open(host), "No shop at home: " + host)
+		for item: Dictionary in room.interactables:
+			var text: String = await _read_fixture(item.id)
+			_check.call(text.count("\n") > 0, "Two pages of family history at " + item.id)
+		var exit_pos: Array = room.portals[0].pos
+		await _travel(Vector2(exit_pos[0], exit_pos[1]), GameConstants.TOWN_ROOM_ID)
+		var expected: Array = town.spawn_points[room.portals[0].target_spawn]
+		_check.call(_world.player.position == Vector2(expected[0], expected[1]), "Return to the right house")
+	_check.call(visits == 4 and GameState.flags == before.flags and GameState.gold == before.gold, "Visits are optional")
+	_check.call(GameState.get_inspect_count("npc_postman_joe") == 0, "Home chat preserves first delivery")
+	GameState.from_save_dict(before)
+	_world.load_room(GameConstants.TOWN_ROOM_ID)
+	_check.call("actions" in GameState.resolve_default_interaction("npc_postman_joe").entry, "Joe still offers the letter")
+	for portal: Dictionary in town.portals:
+		if portal.target_room == "room_home_post":
+			await _travel(Vector2(portal.pos[0], portal.pos[1]), GameConstants.TOWN_ROOM_ID)
+	_world.load_room(GameConstants.TOWN_ROOM_ID)
+	await _tree.physics_frame
+
+
 func _test_floors() -> void:
 	await _travel(Vector2(288, 256), "room_raine_living")
 	await _travel(Vector2(460, 166), "room_raine_house")
 	await _travel(Vector2(248, 396), "room_raine_living")
 	await _travel(Vector2(288, 428), GameConstants.TOWN_ROOM_ID)
 	await _travel(Vector2(248, 540), "room_windbell_inn")
+	await _test_stove()
 	await _travel(Vector2(460, 166), "room_inn_upstairs")
 	var gold: int = GameState.gold
-	for x: int in [142, 326]:
-		await _visit([x, 251], "inn_west_bed" if x == 142 else "inn_east_bed")
+	for id: String in ["inn_west_bed", "inn_east_bed"]:
+		var bed: Interactable = _world.entities_layer.get_node("Obj_" + id) as Interactable
+		var center: Array = [bed.position.x, bed.position.y - 42]
+		_check.call(not _world.restore_player(center, "up"), "Cannot walk into " + id)
+		await _visit([bed.position.x, bed.position.y + 39], id)
 		_press(GameConstants.ACTION_INTERACT)
-		if x == 142:
+		if id == "inn_west_bed":
 			_press(GameConstants.ACTION_CANCEL)
 			_check.call(GameState.vitals.raine.hp == 2, "Cancel before rest leaves HP unchanged")
 			_press(GameConstants.ACTION_INTERACT)
@@ -135,6 +317,10 @@ func _test_counters() -> void:
 				await _visit([npc.pos[0], npc.pos[1] + 49], keeper)
 				_press(GameConstants.ACTION_CANCEL)
 				_check.call(GameState.can_player_move(), "Leave " + keeper)
+		for item: Dictionary in DataManager.get_room(room).interactables:
+			if item.id.ends_with("_display") and item.id != "inn_display":
+				var description: String = await _read_fixture(item.id)
+				_check.call(not description.is_empty(), "Examine the shop display at " + keeper)
 
 
 func _check_routes() -> void:
@@ -155,9 +341,9 @@ func _check_routes() -> void:
 			var nearest: Vector2i = p.snapped(Vector2i(8, 8))
 			_check.call(reached.has(nearest), "Walk from spawn to " + portal.id)
 		for prop: Dictionary in room.interactables:
-			if prop.id.ends_with("_display") or prop.id in ["inn_west_bed", "inn_east_bed", "home_kettle"]:
+			if id == "room_raine_house" or prop.id.begins_with("home_") or prop.id.begins_with("keepsake_") or prop.id.ends_with("_display") or prop.id in ["inn_west_bed", "inn_east_bed", "home_kettle", "inn_stove_01"]:
 				var access: Vector2i = Vector2i(prop.pos[0], prop.pos[1] + 32).snapped(Vector2i(8, 8))
-				_check.call(reached.has(access), "Reach interior fixture: " + prop.id)
+				_check.call(reached.has(access), "Reach interaction: " + prop.id)
 		for npc: Dictionary in room.npcs:
 			if DataManager.shops.has(npc.npc_id):
 				var point: Vector2i = Vector2i(npc.pos[0], npc.pos[1] + 47).snapped(Vector2i(8, 8))
@@ -181,3 +367,123 @@ func _reachable(room: Dictionary) -> Dictionary:
 			if area.has_point(next) and not reached.has(next) and not _world.player.test_move(pose, Vector2(step)):
 				stack.append(next)
 	return reached
+
+
+func _test_paging(book: BookReaderUI) -> void:
+	_press(GameConstants.ACTION_PATH_ACTION)
+	var panel: AtlasMotion = book._tabs.get_node("AtlasMotion")
+	_check.call(book._active_tab == 0 and panel.cue == AtlasMotion.Cue.BOOKMARK, "Tab immediately opens the shelf")
+	var first: String = book._selected_book_id
+	await _tree.process_frame
+	await _tree.process_frame
+	var spread: Rect2 = book._leaf._left.get_global_rect()
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	var paper: BookLeaf = book._leaf
+	_check.call(book._selected_book_id != first and not panel.is_processing() and paper.is_processing() and not paper.reverse, "Switch books mid-fold")
+	await _tree.process_frame
+	await _tree.process_frame
+	_check.call(paper._left.get_global_rect() == spread, "Long title keeps the spine in place")
+	for page: PanelContainer in paper._copies:
+		_check.call(page.size == spread.size, "Turning sheet has room for footnotes")
+	_press(GameConstants.ACTION_MOVE_UP)
+	_check.call(book._selected_book_id == first and paper.reverse and paper._paper.gui_disable_input, "Reversing uses an input-free copy")
+	await _tree.create_timer(0.32).timeout
+	_check.call(not paper.is_processing() and book._selected_book_id == first, "Real pages remain after turning")
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	for step: int in 12:
+		_press(GameConstants.ACTION_PATH_ACTION)
+		_check.call(book._active_tab == (step + 1) % 6, "Every tab applies in the same frame")
+	_check.call(not paper.is_processing() and panel.is_processing(), "Tab change stops page turning and moves bookmark")
+	await _tree.create_timer(0.28).timeout
+	_check.call(not panel.is_processing() and panel.cue == AtlasMotion.Cue.REST, "Bookmark stops processing instead of looping")
+	_press(GameConstants.ACTION_CANCEL)
+	_check.call(book.atlas.visible, "Return before opening equipment")
+
+
+func _test_party_pages() -> void:
+	var snapshot: Dictionary = GameState.to_save_dict()
+	snapshot.party_exp = 45
+	snapshot.unlocked_books.assign(DataManager.books.keys())
+	snapshot.inventory = {"reed_bow": 1, "iron_wrist": 1}
+	GameState.from_save_dict(snapshot)
+	var book: BookReaderUI = _main.book_reader_ui
+	_press(GameConstants.ACTION_OPEN_JOURNAL)
+	_check.call(book.atlas.is_visible_in_tree(), "Journal opens on illustrated index")
+	await _test_paging(book)
+	_press(GameConstants.ACTION_INTERACT)
+	await _tree.process_frame
+	_check.call(book.party_panel.is_visible_in_tree(), "Open equipment tab")
+	var rows: VBoxContainer = book.party_panel._rows
+	var first: Button = rows.get_child(0)
+	var second: Button = rows.get_child(1)
+	var rect: Rect2 = second.get_global_rect()
+	var hover: InputEventMouseMotion = InputEventMouseMotion.new()
+	hover.position = rect.get_center()
+	hover.relative = Vector2.DOWN
+	_main.get_viewport().push_input(hover, true)
+	_check.call(book.party_panel._cursor == 1 and second.get_global_rect() == rect, "Hover during page turn keeps the original hit area")
+	_press(GameConstants.ACTION_MOVE_UP)
+	_check.call(first == rows.get_child(0) and book.party_panel._cursor == 0, "Keyboard takes over without rebuilding equipment slots")
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(book.party_panel._ids == ["reed_bow"] and GameState.equipped.is_empty(), "Weapon slot filters compatible candidates and previews before equip")
+	_press(GameConstants.ACTION_CANCEL)
+	_check.call(book.party_panel._picking == -1 and not book.atlas.visible, "Cancel returns to slots")
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(GameState.equipped.get("reed_bow") == "raine" and "iron_wrist" in GameState.secondary, "Choose weapon and second accessory slot")
+	_check.call((book.party_panel._rows.get_child(2) as Button).icon == book.get_theme_icon("iron_wrist", &"Gear"), "Second slot shows equipped item icon")
+	_check.call(AtlasMotion.on(rows.get_child(2)).cue == AtlasMotion.Cue.EQUIP, "Feedback belongs to the newly equipped row")
+	_press(GameConstants.ACTION_BOOST_DEC)
+	_check.call(not GameState.equipped.has("iron_wrist") and AtlasMotion.on(rows.get_child(2)).cue == AtlasMotion.Cue.REMOVE, "Q replaces equip feedback immediately")
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_PATH_ACTION)
+	await _tree.process_frame
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_INTERACT)
+	var accent: AtlasMotion = book.party_panel._tree.get_node("AtlasMotion")
+	_check.call(GameState.study_plan("raine").ranks.get("skill_fork_arrow") == 1 and accent.cue == AtlasMotion.Cue.LEARN and accent._path.size() == 4, "Learn by keyboard with prerequisite trace")
+	_press(GameConstants.ACTION_BOOST_DEC)
+	_check.call(accent.cue == AtlasMotion.Cue.REFUND and not GameState.study_plan("raine").ranks.has("skill_fork_arrow"), "Refund interrupts the same medal")
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(GameState.study_plan("raine").worn == ["familiar"], "Automatically equip first passive")
+	_press(GameConstants.ACTION_OPEN_SKIT)
+	_check.call(GameState.study_plan("raine").worn.is_empty(), "H toggles learned passive in journal")
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(not GameState.study_plan("raine").ranks.has("ink") and accent.cue == AtlasMotion.Cue.POINT, "Locked leaf never shows success")
+	_press(GameConstants.ACTION_MOVE_LEFT)
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(GameState.study_plan("raine").ranks.has("ink"), "Learn the branch in order")
+	_press(GameConstants.ACTION_MOVE_LEFT)
+	_press(GameConstants.ACTION_BOOST_DEC)
+	_check.call(GameState.study_plan("raine").ranks.has("co_draw"), "Cannot orphan a learned skill")
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_BOOST_DEC)
+	_press(GameConstants.ACTION_MOVE_LEFT)
+	_press(GameConstants.ACTION_BOOST_DEC)
+	_press(GameConstants.ACTION_BOOST_INC)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(GameState.study_plan("hilda").ranks.get("skill_iron_bash") == 2, "Switch actor before upgrade")
+	var reset: Button = book.party_panel.get_node("Build/Column/Actions/Reset")
+	reset.pressed.emit()
+	_check.call(not GameState.study_plan("hilda").ranks.is_empty(), "Reset asks for confirmation")
+	reset.pressed.emit()
+	_check.call(GameState.study_plan("hilda").ranks.is_empty() and GameState.study_plan("raine").ranks == {"familiar": 1}, "Reset only this actor")
+	_press(GameConstants.ACTION_CANCEL)
+	_check.call(book.atlas.is_visible_in_tree() and not accent.is_processing(), "Return to index cancels skill effects")
+	_press(GameConstants.ACTION_CANCEL)
+	await _tree.process_frame
+	_check.call(GameState.can_player_move(), "Leave build pages")
+	_check.call(_main.save_system.write_slot(2, GameState.to_save_dict()) == OK, "Write v6 loadout")
+	var restored: Dictionary = _main.save_system.read_slot(2).get("data", {})
+	GameState.from_save_dict(restored)
+	_check.call(GameState.study_plan("raine").ranks == {"familiar": 1} and GameState.secondary == ["iron_wrist"] and GameState.equipped.get("reed_bow") == "raine", "Read back study and gear")

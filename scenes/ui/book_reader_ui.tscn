@@ -1,6 +1,14 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=7 format=3]
 
+[ext_resource type="Material" path="res://assets/themes/atlas_locket.tres" id="locket"]
+[ext_resource type="Script" path="res://scripts/ui/book_leaf.gd" id="leaf"]
 [ext_resource type="Script" path="res://scripts/ui/book_reader_ui.gd" id="1_book"]
+
+[ext_resource type="Script" path="res://scripts/ui/party_panel.gd" id="2_party"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/atlas_index.tscn" id="3_atlas"]
+
+[ext_resource type="Script" path="res://scripts/ui/study_tree.gd" id="branches"]
 
 [node name="BookReaderUI" type="Control"]
 layout_mode = 3
@@ -18,7 +26,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.0313726, 0.0431373, 0.0823529, 0.75)
+color = Color(0.108, 0.055, 0.024, 0.75)
 
 [node name="CenterContainer" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -29,7 +37,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="ModalPanel" type="PanelContainer" parent="CenterContainer"]
-custom_minimum_size = Vector2(980, 780)
+custom_minimum_size = Vector2(1012, 870)
 layout_mode = 2
 
 [node name="MainVBox" type="VBoxContainer" parent="CenterContainer/ModalPanel"]
@@ -37,13 +45,24 @@ layout_mode = 2
 theme_override_constants/separation = 14
 
 [node name="HeaderHBox" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox"]
+theme_override_constants/separation = 10
 layout_mode = 2
 
 [node name="TitleLabel" type="Label" parent="CenterContainer/ModalPanel/MainVBox/HeaderHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"TitleLabel"
-text = "✦ 苍环旅人手账"
+text = "    苍环手绘图"
+
+[node name="Guide" type="Label" parent="CenterContainer/ModalPanel/MainVBox/HeaderHBox"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+custom_minimum_size = Vector2(280, 0)
+
+[node name="AudioButton" type="Button" parent="CenterContainer/ModalPanel/MainVBox/HeaderHBox"]
+layout_mode = 2
+focus_mode = 0
+text = "设置 [F6]"
 
 [node name="SaveButton" type="Button" parent="CenterContainer/ModalPanel/MainVBox/HeaderHBox"]
 layout_mode = 2
@@ -53,7 +72,7 @@ text = "存读档 [F5]"
 [node name="CloseButton" type="Button" parent="CenterContainer/ModalPanel/MainVBox/HeaderHBox"]
 layout_mode = 2
 focus_mode = 0
-text = "关闭 [Esc / B]"
+text = "目录 [X]"
 
 [node name="TabHBox" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox"]
 layout_mode = 2
@@ -83,17 +102,30 @@ size_flags_horizontal = 3
 focus_mode = 0
 text = "营火剧场"
 
+[node name="TabGear" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "装备"
+
+[node name="TabStudy" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "研习"
+
 [node name="BodyHBox" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 14
 
 [node name="ListPanel" type="PanelContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox"]
-custom_minimum_size = Vector2(260, 0)
+custom_minimum_size = Vector2(330, 0)
 layout_mode = 2
 theme_type_variation = &"SubPanel"
 
 [node name="ListScroll" type="ScrollContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/ListPanel"]
+horizontal_scroll_mode = 0
 layout_mode = 2
 
 [node name="ListVBox" type="VBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/ListPanel/ListScroll"]
@@ -118,11 +150,14 @@ theme_override_constants/separation = 10
 [node name="BookTitle" type="Label" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread"]
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 3
 text = "《藏书》"
 
 [node name="BookMeta" type="Label" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread"]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
+custom_minimum_size = Vector2(0, 54)
 text = "作者 / 出版社"
 autowrap_mode = 3
 
@@ -170,6 +205,9 @@ bbcode_enabled = true
 layout_mode = 2
 theme_type_variation = &"BookFootnoteText"
 autowrap_mode = 3
+
+[node name="Leaf" type="Node2D" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox"]
+script = ExtResource("leaf")
 
 [node name="PageBar" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread"]
 layout_mode = 2
@@ -221,3 +259,135 @@ visible = false
 layout_mode = 2
 focus_mode = 0
 text = "▶ 播放"
+
+[node name="Party" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox"]
+layout_mode = 2
+visible = false
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+script = ExtResource("2_party")
+
+[node name="Profile" type="PanelContainer" parent="CenterContainer/ModalPanel/MainVBox/Party"]
+layout_mode = 2
+theme_type_variation = &"Folio"
+custom_minimum_size = Vector2(322, 0)
+
+[node name="Column" type="VBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Build" type="PanelContainer" parent="CenterContainer/ModalPanel/MainVBox/Party"]
+layout_mode = 2
+theme_type_variation = &"SubPanel"
+size_flags_horizontal = 3
+
+[node name="Column" type="VBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/Party/Build"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Members" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column"]
+layout_mode = 2
+
+
+[node name="Portrait" type="TextureRect" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column"]
+material = ExtResource("locket")
+layout_mode = 2
+custom_minimum_size = Vector2(0, 184)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Level" type="Label" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column"]
+layout_mode = 2
+theme_type_variation = &"InkTitle"
+horizontal_alignment = 1
+
+[node name="Meter" type="ProgressBar" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 10)
+theme_type_variation = &"SpiritBar"
+show_percentage = false
+
+[node name="Info" type="Label" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column"]
+layout_mode = 2
+theme_type_variation = &"InkNote"
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+
+[node name="Sep" type="Control" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column"]
+custom_minimum_size = Vector2(0, 9)
+layout_mode = 2
+
+
+[node name="Gear" type="Label" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column"]
+layout_mode = 2
+theme_type_variation = &"InkNote"
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+
+[node name="Title" type="Label" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column"]
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+
+[node name="Trait" type="Label" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 2
+
+[node name="Tree" type="Control" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+custom_minimum_size = Vector2(0, 264)
+texture_filter = 2
+script = ExtResource("branches")
+
+[node name="Scroll" type="ScrollContainer" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Sep" type="HSeparator" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column"]
+layout_mode = 2
+
+
+[node name="Text" type="Label" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 92)
+autowrap_mode = 2
+vertical_alignment = 1
+
+[node name="Actions" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Accept" type="Button" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column/Actions"]
+layout_mode = 2
+focus_mode = 0
+size_flags_horizontal = 3
+
+[node name="Other" type="Button" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column/Actions"]
+layout_mode = 2
+focus_mode = 0
+size_flags_horizontal = 3
+
+[node name="Wear" type="Button" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column/Actions"]
+layout_mode = 2
+focus_mode = 0
+size_flags_horizontal = 3
+
+[node name="Reset" type="Button" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column/Actions"]
+layout_mode = 2
+focus_mode = 0
+size_flags_horizontal = 3
+
+[node name="Help" type="Label" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Tab 换页    ← → 换人    ↑ ↓ 选择    Z 确定    Q 次操作    H 被动"
+
+[node name="Atlas" parent="." instance=ExtResource("3_atlas")]
+visible = false

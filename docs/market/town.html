@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>麦穗镇 · 街景与建筑实机对照</title>
+<style>
+*{box-sizing:border-box}
+body{background:#132825;color:#fff5d2;margin:0;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1700px;margin:auto;padding:16px 24px}
+header,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+h1{margin:0;font:700 25px serif}
+small,footer{font-size:14px;color:#bfd4c8}
+nav{margin:14px 0}
+button{background:#203d36;border:1px solid #55756b;border-radius:5px;padding:6px 11px;cursor:pointer;color:inherit;font:inherit}
+button[aria-pressed=true],button:hover{color:#102625;background:#eec683;border-color:#eec683}
+section{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+a{position:relative;display:block;overflow:hidden;aspect-ratio:9/8;background:#1d3834}
+img{display:block;width:100%;height:100%;image-rendering:pixelated}
+.zoom img{transform-origin:50% 50%;transform:scale(6) translate(-18.52%,5.63%)}
+strong{position:absolute;left:12px;top:12px;background:#142727ed;color:#fff6d6;padding:5px 15px;border:1px solid #d5ad70;border-radius:3px;font-weight:500}
+footer{margin-top:10px}
+@media(max-width:660px){section{grid-template-columns:1fr}main{padding:10px}button{font-size:14px}h1{font-size:20px}}
+</style>
+<main>
+<header><h1>麦穗镇 · 街景与建筑对照</h1><small>Godot 4.8 　同机位实拍　1080 × 960</small></header>
+<nav aria-label="查看街景">
+<small>街景</small>
+<button value="home" data-close aria-pressed="true">邮箱特写</button>
+<button value="home">家门口</button>
+<button value="mail">北街</button>
+<button value="bridge">驿站河岸</button>
+<button value="north">告示板</button>
+<button value="east">东门麦田</button>
+<button value="windmill">风车</button>
+<button value="pan">取印后</button>
+<button value="south">手艺街</button>
+<button value="night">夜景</button>
+</nav>
+<nav aria-label="查看建筑内外" id="houses">
+<small>建筑</small>
+<button value="home">莱恩家</button>
+<button value="living">客厅</button>
+<button value="attic">阁楼</button>
+<button value="night_home">住宅夜景</button>
+<button value="inn">风铃驿站</button>
+<button value="lobby">大堂</button>
+<button value="guestroom">客房</button>
+<button value="night_inn">驿站夜景</button>
+</nav>
+<nav aria-label="查看家具重排" id="layout">
+<small>摆放</small>
+<button value="living">客厅阅读区</button>
+<button value="attic">阁楼书桌</button>
+<button value="lobby">大堂通道</button>
+<button value="guestroom">客房床位</button>
+</nav>
+<section class="zoom">
+<a href="proof/town/before_home.png"><img src="proof/town/before_home.png" alt="麦穗镇原貌"><strong>升级前</strong></a>
+<a href="proof/town/home.png"><img src="proof/town/home.png" alt="新版麦穗镇"><strong>升级后</strong></a>
+</section>
+<footer><span>点击画面查看完整原图</span><span id="note">同一区域等比例放大</span></footer>
+</main>
+<script>
+const buttons = document.querySelectorAll('button')
+const pair = document.querySelector('section')
+for (const button of buttons) {
+  button.onclick = () => {
+    for (const other of buttons) other.setAttribute('aria-pressed',String(button === other))
+    const detail = button.hasAttribute('data-close')
+    pair.classList.toggle('zoom', detail)
+    document.getElementById('note').textContent = detail ? '同一区域等比例放大' : button.value.startsWith('night') ? '入夜 20:50' : '上午 10:00'
+    const layout = button.closest('#layout')
+    const folder = layout || button.closest('#houses') ? 'houses' : 'town'
+    const titles = layout ? ['重排前', '重排后'] : ['升级前', '升级后']
+    for (const [i, link] of document.querySelectorAll('a').entries()) {
+      const prefix = layout ? 'first_' : 'before_'
+      const src = 'proof/' + folder + '/' + (i === 0 ? prefix : '') + button.value + '.png'
+      link.querySelector('strong').textContent = titles[i]
+      link.querySelector('img').alt = button.textContent + titles[i]
+      link.href = link.querySelector('img').src = src
+    }
+  }
+}
+if (location.hash === '#interiors') document.querySelector('#houses button').click()
+if (location.hash === '#furniture') document.querySelector('#layout button').click()
+</script>
+</html>
