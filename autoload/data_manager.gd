@@ -18,7 +18,7 @@ const DATA_PATHS: Dictionary = {
 }
 
 const REGION_DIRS: Dictionary = {
-	"greenfield": "res://data",
+	"greenfield": "res://data/regions/greenfield",
 }
 
 var audio: Dictionary = {}

@@ -50,4 +50,4 @@
 
 **有声试玩**　[已测数据](audio.md#序章有声回放记录) · [录制主混音](audio.md#录制完整主混音)。按[试听路线](audio.md)检查木板、石路、草地的脚步差异，进出商店时音乐应连续。确认风盘、破盾和交印有各自提示，战败回镇后能听见鸟鸣。用 F6 单独关闭打字声，重启验证，最后恢复默认。
 
-实机再看中文是否缺字或溢出、导览能否找到移动中的目标、战斗弱点是否易读、切图和菜单是否有按键穿透。反馈时记下房间、游戏时间、任务进度、复现操作与预期差异即可。剧情顺序以[分场稿](regions/00_greenfield_story.md)定位，实际台词到 [dialogues.json](../data/dialogues.json) 和 [interactables.json](../data/interactables.json) 核对。
+实机再看中文是否缺字或溢出、导览能否找到移动中的目标、战斗弱点是否易读、切图和菜单是否有按键穿透。反馈时记下房间、游戏时间、任务进度、复现操作与预期差异即可。剧情顺序以[分场稿](regions/00_greenfield_story.md)定位，实际台词到 [dialogues.json](../data/regions/greenfield/dialogues.json) 和 [interactables.json](../data/regions/greenfield/interactables.json) 核对。

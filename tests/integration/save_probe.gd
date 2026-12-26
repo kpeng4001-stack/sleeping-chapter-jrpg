@@ -30,6 +30,8 @@ func _ready() -> void:
 	ok = ok and not world.entities_layer.has_node("Enemy_windbell_slimes")
 	ok = ok and GameState.get_item_count("roast_skewer") == 2 and GameState.played_seconds >= 3750
 	ok = ok and GameState.unlocked_books == ["book_greenfield_guide"] and GameState.get_region_progress("greenfield") == 39
+	ok = ok and GameState.inspect_counts == {"pickle_jar_01": 2, "road_stone_pillar": 1}
+	ok = ok and GameState.path_action_used == {"pickle_jar_01::inspect": true}
 	if ok:
 		print("CROSS-PROCESS LOAD PASSED")
 	main.queue_free()

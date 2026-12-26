@@ -1,6 +1,7 @@
 # 《风信纪行：苍环大陆》JSON 数据契约手册（Data Schema）
 
-> **定位**：AI 批量编写或修改 `data/*.json` 时的严格结构契约。  
+> **适用范围**　编写或修改 `data/` 下的 JSON 文件时，请遵循本页的数据契约。
+>
 > **自动校验**：表注册、主要字段、枚举与外键由 [tools/validate_project.py](../tools/validate_project.py) 和 [tests/test_runner.gd](../tests/test_runner.gd) 自动检查。新增字段或新表时，须同步更新本文档、[字段清单](../tools/validation/schema.py)与[反例测试](../tools/tests/test_schema.py)。每个数据文件只允许一个登记的根键。配置表顶层、记录顶层、对白、调查分支与房间放置对象遇到未知字段均报错。
 
 ---
@@ -61,15 +62,15 @@
 | `set_flag` | `key` (`string`) | `value` (`bool`, 默认 `true`) | — |
 | `toast` | `text` (`string`) | — | — |
 
-**一次性交付**　参考 [`npc_roland`](../data/interactables.json)。按已完成、持有且满足前置、普通回访的顺序匹配。选择归还的分支放一条 `handover`。`requires_flag` 与 `key` 是两个不同的[已登记开关](flag_registry.md)。结束时重新检查前者为真、后者未完成及背包有货，成功才扣 1 件、设置 `key` 并按顺序结算 `rewards`。奖励数组非空，仅允许 `add_item`、`add_gold`，不要把奖励平铺在交付动作之外。主段的见闻解锁独立于是否归还。
+**一次性交付**　参考 [`npc_roland`](../data/regions/greenfield/interactables.json)。按已完成、持有且满足前置、普通回访的顺序匹配。选择归还的分支放一条 `handover`。`requires_flag` 与 `key` 是两个不同的[已登记开关](flag_registry.md)。结束时重新检查前者为真、后者未完成及背包有货，成功才扣 1 件、设置 `key` 并按顺序结算 `rewards`。奖励数组非空，仅允许 `add_item`、`add_gold`，不要把奖励平铺在交付动作之外。主段的见闻解锁独立于是否归还。
 
 ---
 
-## 2. 现有 17 张核心数据表契约（`data/*.json`）
+## 2. 现有 17 张核心数据表契约
 
 > 所有文件顶层均为一个 JSON Object，包含唯一主键容器（如 `{"rooms": {...}}`）。下表按 `DataManager` 加载清单逐一列出。静态检查对照实际文件、全局与地域加载登记和校验清单。Python 校验、制图脚本和回归用例通过 [tables.py](../tools/validation/tables.py) 按表名读取数据，解析时拒绝重复键。资产清单单独校验。按 ID 索引的记录必须与内部 `id` 一致，商店以交互物为键，音频、时刻表与战斗规则为配置对象。
 
-**地域分片**　14 张全局表由 `DATA_PATHS` 登记。绿野暂由 `REGION_DIRS` 指向顶层 `data/`。新增地域在 `data/regions/<地域 ID>/` 放齐 `rooms.json`、`interactables.json` 和 `dialogues.json`，再按地域 ID 升序登记目录。地域 ID 以小写字母开头，只用小写字母、数字和下划线。每片必须含唯一同名根对象，暂无记录时写空对象。房间的 `region` 必须匹配地域 ID。每张表内的 ID 跨地域唯一，禁止覆盖。表内保留原记录顺序。
+**地域分片**　14 张全局表由 `DATA_PATHS` 登记。`REGION_DIRS` 中的绿野对应 [greenfield 目录](../data/regions/greenfield/)。新增地域在 `data/regions/<地域 ID>/` 放齐 `rooms.json`、`interactables.json` 和 `dialogues.json`，再按地域 ID 升序在 `DataManager.REGION_DIRS` 登记目录。地域 ID 以小写字母开头，只用小写字母、数字和下划线。每片必须含唯一同名根对象，暂无记录时写空对象。房间的 `region` 必须匹配地域 ID。每张表内的 ID 跨地域唯一，禁止覆盖。表内保留原记录顺序。
 
 Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复键和跨片重名。所有分片合并后再校验传送门、落点、人物、对白与剧情开关，允许引用后加载的地域。存档继续使用房间和交互 ID、开关键及地域 ID，不保存文件路径。
 
@@ -87,7 +88,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 可放置于房间的具名 NPC 外观与绑定。
 - **核心字段**：`id`, `name`, `title`, `sprite_frames`（`res://*.tres`）, `portrait`（`res://*.png`）, `default_facing` (`up|down|left|right`), `interactable_id`（FK→`interactables`）。
 
-### 2.4 `data/rooms.json`（根键：`rooms`）
+### 2.4 `data/regions/greenfield/rooms.json`（根键：`rooms`）
 
 可选 `hints` 是有序的 `{condition, text, pin?}` 数组。非末项用 `{"flag": "已登记开关"}`，末项用空对象兜底，首个满足条件的提示供 HUD 与手账共用。`pin` 必须引用本房 `guide.pins` 中的地标。
 房间地图网格、出生点、物件/NPC 布局与传送门。
@@ -115,9 +116,9 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 - `resume_encounters[]` 引用已迁走的剧情编队，只能补演已胜利的战后对白。`encounter_stage_offset` 对镜头和整组角色、道具施加房间像素平移。战斗准入只读实际的 `encounters[]`。
 - `arrival` 指定 `requires_flag`、`dialogue` 和 `complete_flag`。进入或读回房间时，满足前置且未完成才播放。对白结束写入完成开关并保存。
 
-### 2.5 `data/interactables.json`（根键：`interactables`）
+### 2.5 `data/regions/greenfield/interactables.json`（根键：`interactables`）
 场景物件与 NPC 的多阶段对话、选项分支与地图指令反应。
-以下是 `interactables` 容器里的一条记录，节选自[手艺街路牌](../data/interactables.json)，可用标准 JSON 解析。实际放置见 [rooms.json](../data/rooms.json) 的 `room_wheat_town.interactables`。
+以下是 `interactables` 容器里的一条记录，节选自[手艺街路牌](../data/regions/greenfield/interactables.json)，可用标准 JSON 解析。实际放置见 [rooms.json](../data/regions/greenfield/rooms.json) 的 `room_wheat_town.interactables`。
 
 ```json
 {
@@ -158,7 +159,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 - 可选 `sprite_variant: {flag, path, display_name?}` 在开关为真时替换贴图和可选名称，沿用原交互 ID、调查计数与见闻记录。若首段带选项且以同一开关未开启为条件，完成图标随开关切换，错选多次仍保留调查提示。
 - `path_actions.<action_id>` 的键必须存在于 `path_actions.json`；若填 `cost_item` 必须存在于 `items.json`。
 
-### 2.6 `data/dialogues.json`（根键：`dialogues`）
+### 2.6 `data/regions/greenfield/dialogues.json`（根键：`dialogues`）
 由剧情事件/进房触发的独立演出对话。
 - 可选 `lines[].condition` 按对话开始时的状态筛选，支持 `{"flag": "flag_talked_uncle_ba", "equals": false}`。遭遇剧情每段至少保留一行无条件台词。
 - 演出可配置 `staging`，使用时需同时填写 `title`。镜头中心 `focus` 与脚底 `pos` 均为房间像素坐标 `[x,y]`。`actors[]` 指定角色或 NPC 的 `id`、`pos`、`facing`（四向）。可选 `props[]` 指定 `sprite_path`、`pos` 与正数 `scale`（默认 1）。

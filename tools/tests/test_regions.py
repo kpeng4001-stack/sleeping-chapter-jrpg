@@ -18,8 +18,9 @@ class RegionalTables(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
-        self.home = self.root / "data"
+        self.home = self.root / "data/regions/greenfield"
         self.away = self.root / "data/regions/ridge"
+        self.home.mkdir(parents=True)
         self.away.mkdir(parents=True)
         for directory in (self.home, self.away):
             for name in tables.REGIONAL:
@@ -75,11 +76,21 @@ class RegionalTables(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "ridge/rooms.json"):
             tables.load_table(self.root, "rooms")
 
+    def test_region_directory_contract(self):
+        with tempfile.TemporaryDirectory() as empty:
+            with self.assertRaisesRegex(ValueError, "No regional tables"):
+                tables.load_table(Path(empty), "rooms")
+        (self.away.parent / "Bad-ID").mkdir()
+        with self.assertRaisesRegex(ValueError, "Invalid region ID.*Bad-ID"):
+            tables.load_table(self.root, "rooms")
+
     def test_registry_requires_loader_and_rejects_unknown_files(self):
         (self.root / "autoload").mkdir()
         (self.root / "autoload/data_manager.gd").write_bytes((ROOT / "autoload/data_manager.gd").read_bytes())
         (self.away / "ignored.json").write_text("{}")
+        (self.root / "data/rooms.json").write_text("{}")
         errors = contracts.check_registry(self.root, tables.TABLES)
+        self.assertIn("data/rooms.json: not registered", str(errors))
         self.assertIn("ignored.json", str(errors))
         self.assertIn("REGION_DIRS", str(errors))
         self.assertIn("ridge", str(errors))

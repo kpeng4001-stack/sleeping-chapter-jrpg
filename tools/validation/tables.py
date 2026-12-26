@@ -14,12 +14,14 @@ REGIONAL = ("rooms", "interactables", "dialogues")
 
 
 def region_dirs(root: Path) -> dict[str, str]:
-    regions = {"greenfield": "data"}
+    regions = {}
     for folder in sorted((root / "data/regions").glob("*")):
         if folder.is_dir():
-            if not re.fullmatch(r"[a-z][a-z0-9_]*", folder.name) or folder.name in regions:
-                raise ValueError(f"Invalid or duplicate region: {folder}")
+            if not re.fullmatch(r"[a-z][a-z0-9_]*", folder.name):
+                raise ValueError(f"Invalid region ID: {folder}")
             regions[folder.name] = folder.relative_to(root).as_posix()
+    if not regions:
+        raise ValueError("No regional tables under data/regions")
     return regions
 
 

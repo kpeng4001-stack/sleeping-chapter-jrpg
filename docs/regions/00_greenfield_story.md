@@ -2,7 +2,7 @@
 
 [故事总纲](../story_bible.md) · [绿野地图与物件](00_greenfield.md) · [开关登记](../flag_registry.md) · [下一章](01_copper.md)
 
-**演出范围**　M4 主线按七场组织。前夜修灶通过一楼铁灶对白回看，镜头特写属于演出建议，实际播放文字以[事件表](../../data/dialogues.json)和[交互表](../../data/interactables.json)为准。玩家只走主路，也能弄明白谁带走了圆盘、为什么该往西北走。
+**演出范围**　M4 主线按七场组织。前夜修灶通过一楼铁灶对白回看，镜头特写属于演出建议，实际播放文字以[事件表](../../data/regions/greenfield/dialogues.json)和[交互表](../../data/regions/greenfield/interactables.json)为准。玩家只走主路，也能弄明白谁带走了圆盘、为什么该往西北走。
 
 | 场次 | 当前入口 | 发生条件 |
 | --- | --- | --- |

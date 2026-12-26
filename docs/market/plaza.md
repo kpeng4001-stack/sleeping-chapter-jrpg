@@ -24,7 +24,7 @@ Godot 4.8 主场景截图，角色面向南，坐标以地图逻辑像素计。�
 
 ## 素材维护
 
-广场的 22 张透明像素图位于 `assets/sprites/market/plaza/`，尺寸见[素材清单](../../data/asset_manifest.json)。布置与灯光见[房间数据](../../data/rooms.json)中的 `room_wheat_town`，石井图片由[交互物数据](../../data/interactables.json)中的 `town_well` 绑定。
+广场的 22 张透明像素图位于 `assets/sprites/market/plaza/`，尺寸见[素材清单](../../data/asset_manifest.json)。布置与灯光见[房间数据](../../data/regions/greenfield/rooms.json)中的 `room_wheat_town`，石井图片由[交互物数据](../../data/regions/greenfield/interactables.json)中的 `town_well` 绑定。
 
 仅修改广场图案时需要 Pillow。在项目根目录运行 `python3 -B tools/art/market/plaza/bake.py` 可从[绘制脚本](../../tools/art/market/plaza/bake.py)重建这一组 PNG。游戏直接读取资源，日常启动和测试无需重绘。
 

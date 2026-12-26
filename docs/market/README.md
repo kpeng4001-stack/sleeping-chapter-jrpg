@@ -52,4 +52,4 @@ godot --headless --import --quit
 ./tools/check.sh
 ```
 
-地图与货架分别由 [rooms.json](../../data/rooms.json) 和 [shops.json](../../data/shops.json) 驱动。[运行测试](../../tests/integration/test_market.gd)按 8 像素间隔使用玩家碰撞体查路，并实际触发传送、对话与交易。[静态回归](../../tools/tests/test_market.py)覆盖错配房间、错误货品、室内床位、导览、原稿与资源登记。
+地图与货架分别由 [rooms.json](../../data/regions/greenfield/rooms.json) 和 [shops.json](../../data/shops.json) 驱动。[运行测试](../../tests/integration/test_market.gd)按 8 像素间隔使用玩家碰撞体查路，并实际触发传送、对话与交易。[静态回归](../../tools/tests/test_market.py)覆盖错配房间、错误货品、室内床位、导览、原稿与资源登记。

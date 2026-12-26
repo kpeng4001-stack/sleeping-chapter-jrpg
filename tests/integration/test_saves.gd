@@ -110,6 +110,8 @@ func _prepare_state() -> void:
 	var snapshot: Dictionary = GameState.to_save_dict()
 	snapshot.flags = {"flag_prologue_wakeup_done": true, "flag_wheat_town_intro_done": true, "flag_road_slimes_defeated": true}
 	snapshot.current_room_id = "room_windbell_road"
+	snapshot.inspect_counts = {"pickle_jar_01": 2, "road_stone_pillar": 1}
+	snapshot.path_action_used = {"pickle_jar_01::inspect": true}
 	snapshot.vitals = {"raine": {"hp": 107, "sp": 33}}
 	snapshot.known_weaknesses = {"wheat_slime": ["wind"]}
 	snapshot.inventory = {"roast_skewer": 2}

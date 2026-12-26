@@ -16,7 +16,7 @@
 ## 搭建与回归
 
 - 六栋建筑的 240×240 门面使用脚底排序。石阶与门垫放在背景层，正对传送点，不占用通行空间。调整门面时一起检查窗光、门灯、街边货物和门口出生点。
-- 店内保留原有 18×15 格地图、出口与巡游路线。每间店的第一项背饰承载墙裙、地面、分区和接触阴影。移动家具后要重建地板，再检查地毯边界、灯位和隔断开口。展示物贴图由 [interactables.json](../../data/interactables.json) 指定，交互距离和实体范围在 [rooms.json](../../data/rooms.json) 中配置。
+- 店内保留原有 18×15 格地图、出口与巡游路线。每间店的第一项背饰承载墙裙、地面、分区和接触阴影。移动家具后要重建地板，再检查地毯边界、灯位和隔断开口。展示物贴图由 [interactables.json](../../data/regions/greenfield/interactables.json) 指定，交互距离和实体范围在 [rooms.json](../../data/regions/greenfield/rooms.json) 中配置。
 - [素材测试](../../tools/tests/test_market.py)核对门面与传送点、地板尺寸和调查对象。[商街测试](../../tests/integration/test_market.gd)从出生点检查可达性，实际从柜台前交易、从展品前按调查并关闭对白。[居民测试](../../tests/integration/test_town_life.gd)检查各时段巡游路径。
 - 四张透明原稿由内置 ImageGen 生成，见 [原稿目录](source/) 和 [提示词与参考图](prompts.json) 中的 `guild_` 条目。按 [图集分格](../../tools/art/market/guild.json) 生成六栋门面和 36 件陈设。六块地板与六组门阶由 [铺地脚本](../../tools/art/market/plaza/guild.py) 绘制。[成品目录](../../assets/sprites/market/guild/) 共 54 张贴图，通用窗、椅、隔断与楼梯复用 [住宅与驿站](houses.md) 的木作。
 

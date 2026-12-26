@@ -29,7 +29,7 @@ def check_registry(root: Path, tables: list[str] | tuple[str, ...]) -> list[str]
         errors.append(f"[Tables] {path}: not registered for loading or validation")
     source = (root / "autoload/data_manager.gd").read_text(encoding="utf8")
     paths = Counter(re.findall(r'"(\w+)"\s*:\s*"res://(data/[^"]+\.json)"', source))
-    folders = re.findall(r'"(\w+)"\s*:\s*"res://(data(?:/regions/\w+)?)"', source)
+    folders = re.findall(r'"(\w+)"\s*:\s*"res://(data/regions/\w+)"', source)
     if folders != list(directories.items()):
         errors.append(f"[Tables] REGION_DIRS {folders} must match {list(directories.items())}")
     bindings = Counter(re.findall(r"^\s*(\w+) = regional\.(\w+)$", source, re.M))

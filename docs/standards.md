@@ -1,6 +1,6 @@
 # 《风信纪行：苍环大陆》工程开发规范
 
-本项目采用 **Godot 4.8 + GDScript + `data/*.json` 数据驱动架构**。以下规范作为长期开发与提交门禁（`./tools/check.sh`）的执行标准。
+本项目采用 **Godot 4.8 和 GDScript**，由 `data/` 下的 JSON 配置驱动。以下规范作为长期开发与提交门禁（`./tools/check.sh`）的执行标准。
 
 ---
 
@@ -36,7 +36,7 @@
 先由 Python 做静态校验与工具回归，再用 `godot --headless` 加载 `tests/test_runner.tscn`，运行完整 `SceneTree + Autoload` 测试。禁止仅用 `--script` 跑依赖 Autoload 的场景测试。
 
 1. **单元测试**：覆盖 `DataManager` 加载与防御性拷贝、`GameState` 多阶段推进与尾句循环、`condition` 条件判定、地图指令幂等与消耗、`apply_actions_batch` 批量副作用、存档 `to_save_dict()` ↔ `from_save_dict()` 往返一致性及脏数据容错。
-2. **数据契约**　Python 校验器遍历 `data/interactables.json`、`data/rooms.json`、`data/dialogues.json` 中每一个房间、物体、阶段、分支选项和副作用指令，验证无空文本、无未处理指令、无断链引用。
+2. **数据契约**　Python 校验器合并[地域分片](data_schema.md#2-现有-17-张核心数据表契约)后，遍历每一个房间、物体、阶段、分支选项和副作用指令，验证无空文本、无未处理指令、无断链引用。
 3. **集成冒烟测试**：实例化真实主场景 `scenes/main.tscn`，验证房间物体生成数量、开场对话激活、切图加载、地图指令菜单及手账目录和六页内容。`tests/integration/test_battle_flow.gd` 覆盖实际传送门、碰撞进战、键盘菜单、补绘桥址的错误落点、提示与成功反馈、战后恢复、重复结算保护、全灭回城及战后自动保存。
 4. **战斗模拟**：`tests/unit/test_battle.gd` 使用正式配表和隔离快照，覆盖固定伤害、种子重放、双史莱姆和风车傀儡各 64 个种子、资源边界、破盾时序、胜负与撤退。验收值见 `balance_and_formulas.md` 第四节。
 5. **持久化回归**：`tests/integration/test_saves.gd` 使用独立的 `user://tests_<进程号>_<时间戳>/` 并在结束后清理。各主场景在入树前注入测试目录。覆盖四槽隔离、覆盖与取消、旧版兼容、坏档回退、版本保护、读写失败、落点碰撞。另起 Godot 进程加载 `save_probe.tscn`，从启动菜单验证完整旅程恢复。静态检查同步核对存档示例和各房间默认出生点。
@@ -84,7 +84,7 @@
 
 ## 4. 硬编码治理（Hardcoding Prevention）
 
-- **内容层归 JSON**：所有剧情文本、多阶段吐槽、书籍正文、图鉴、道具/敌人数值、房间物体布局与碰撞配置统一放 `data/*.json`（包括 `data/rooms.json`），严禁写死在 `.gd` 中。
+- **内容层归 JSON**：所有剧情文本、多阶段吐槽、书籍正文、图鉴、道具/敌人数值、房间物体布局与碰撞配置统一放在 `data/` 下的 JSON 文件中（包括 `data/regions/greenfield/rooms.json`），严禁写死在 `.gd` 中。
 - **枚举与常量统一收口**：`UIMode`、`BattleAction` 等枚举与 `EFFECT_*`、`TOAST_*`、`MOOD_*`、`ACTION_*`、`COLLISION_LAYER_*` 常量、存档版本号统一定义在 `scripts/core/constants.gd`（`GameConstants`），禁止在业务脚本里散落魔法字符串或裸位掩码。
 - **视觉主题集中管理**：颜色、字体与边框圆角样式统一收口到 `assets/themes/jrpg_theme.tres`（禁止在 `.gd` 中调用 `StyleBoxFlat.new()` / `SystemFont.new()` 运行时拼装样式）。
 - **路径规则**：禁止绝对路径；只读资源一律 `res://`，运行期存档/配置一律 `user://`。

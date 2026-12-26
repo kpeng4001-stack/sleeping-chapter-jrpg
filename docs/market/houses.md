@@ -26,7 +26,7 @@
 
 - 两栋外观各用 240×240 画布。门与原传送点水平居中，沿用脚底排序和底座碰撞。夜间按门和每扇窗的位置配置局部光。
 - 地图结构、通行和碰撞仍由原房间配置与 TileMapLayer 控制。每层的第一项背饰承载墙裙、地板、地毯和接触阴影。[木作脚本](../../tools/art/market/plaza/joinery.py) 从房间配置读取家具位置和碰撞宽度。移动家具后重新生成地板，阴影会跟随家具。改变分区还需检查地毯、灯位和门口的对齐。
-- 可调查家具通过 [interactables.json](../../data/interactables.json) 指定贴图。摆位、指示标偏移、楼梯、隔断和灯位见 [rooms.json](../../data/rooms.json)。楼梯木牌仅给两处上楼文字衬底，文字沿用传送点配置。
+- 可调查家具通过 [interactables.json](../../data/regions/greenfield/interactables.json) 指定贴图。摆位、指示标偏移、楼梯、隔断和灯位见 [rooms.json](../../data/regions/greenfield/rooms.json)。楼梯木牌仅给两处上楼文字衬底，文字沿用传送点配置。
 - 五张透明原画由内置 ImageGen 生成，保存在 [source](source/)。按 [图集分格与尺寸](../../tools/art/market/houses.json) 的顺序从左到右逐行裁切。外观两张，家具和细节三组各九张。另有九张程序绘制的墙地、隔断、楼梯和木牌。游戏只读取 [38 张成品](../../assets/sprites/market/houses/)。
 
 ## 重建

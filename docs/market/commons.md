@@ -21,7 +21,7 @@
 
 ## 素材与重制
 
-使用内置 ImageGen 生成两张透明图集。保留[建筑原图](source/commons_homes.png)、[院落原图](source/commons_yards.png)和[提示词及参考图路径](prompts.json)。建筑包括十栋住宅、凉亭和温室，院落有十二件物品。另有一张程序绘制的门阶。游戏只加载 [25 张成品](../../assets/sprites/market/commons/)，位置、碰撞、灯光和门口调查区域见 `data/rooms.json`。
+使用内置 ImageGen 生成两张透明图集。保留[建筑原图](source/commons_homes.png)、[院落原图](source/commons_yards.png)和[提示词及参考图路径](prompts.json)。建筑包括十栋住宅、凉亭和温室，院落有十二件物品。另有一张程序绘制的门阶。游戏只加载 [25 张成品](../../assets/sprites/market/commons/)，位置、碰撞、灯光和门口调查区域见 `data/regions/greenfield/rooms.json`。
 
 在项目根目录运行下列命令。独立的临时 Godot 工程只用于裁切图集，测试由项目门禁运行。
 
