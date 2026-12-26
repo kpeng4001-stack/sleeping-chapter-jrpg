@@ -51,6 +51,19 @@ class GrowthContracts(unittest.TestCase):
         for field in ("study_skill", "per_level", "talents.ink", "hints"):
             self.assertIn(field, messages)
 
+    def test_equipment_pairs(self):
+        rules = self.data["battle_rules"]["battle_rules"]
+        bow = rules["gear_pairs"]["reed_bow"]
+        for bad in [None, [], {"iron_wrist": bow}, {"reed_bow": {}}, {"missing": bow},
+                    {"reed_bow": bow, "riveted_shield": bow},
+                    *({"reed_bow": {**bow, **change}} for change in [
+                        {"accessory": []}, {"accessory": "reed_bow"}, {"accessory": "missing"},
+                        {"stat": "max_hp"}, {"value": True}, {"value": -1}, {"extra": 1}])]:
+            with self.subTest(bad=bad), patch.object(validator, "ERRORS", []) as errors:
+                rules["gear_pairs"] = bad
+                validator.check_battle_data(self.data)
+                self.assertIn("gear_pairs", str(errors))
+
     def test_weapon_and_reward_references(self):
         self.data["items"]["items"]["reed_bow"]["passive"]["weapon_type"] = "none"
         self.data["battle_rules"]["battle_rules"]["growth"]["point_flags"].append("flag_unknown_reward")

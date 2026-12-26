@@ -172,7 +172,28 @@ def check_battle_data(data: dict) -> None:
             if not number(drop.get("chance")) or not 0 <= drop["chance"] <= 1:
                 fail(key, "drop chance")
 
-    for key, item in data["items"]["items"].items():
+    items = data["items"]["items"]
+    pairs = rules.get("gear_pairs")
+    if not isinstance(pairs, dict):
+        fail("battle_rules", "gear_pairs")
+    else:
+        used = set()
+        for weapon, bonus in pairs.items():
+            if not isinstance(bonus, dict) or set(bonus) != {"accessory", "stat", "value"}:
+                fail(weapon, "gear_pairs fields")
+                continue
+            accessory = bonus["accessory"]
+            primary = items.get(weapon, {}).get("passive")
+            partner = items.get(accessory, {}).get("passive") if isinstance(accessory, str) else None
+            if (not isinstance(primary, dict) or primary.get("slot") != "weapon"
+                    or not isinstance(partner, dict) or partner.get("slot") != "accessory"
+                    or accessory in used or bonus["stat"] not in ("atk", "def", "spd")
+                    or type(bonus["value"]) is not int or bonus["value"] <= 0):
+                fail(weapon, "gear_pairs combination or bonus")
+                continue
+            used.add(accessory)
+
+    for key, item in items.items():
         if "passive" in item:
             passive = item["passive"]
             if (not isinstance(passive, dict) or item.get("battle_effect") is not None

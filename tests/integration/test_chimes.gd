@@ -61,7 +61,8 @@ func _win(battle: BattleEngine, fight: String) -> void:
 func _test_repeatable_fights() -> void:
 	GameState.reset_new_game()
 	var expected_exp: int = 0
-	var expected_gold: int = GameState.gold
+	var initial_gold: int = GameState.gold
+	var expected_gold: int = initial_gold
 	for area: String in ["room_windbell_road", ROOM]:
 		GameState.set_current_room(area)
 		for marker: Dictionary in DataManager.get_room(area).encounters:
@@ -87,6 +88,30 @@ func _test_repeatable_fights() -> void:
 				GameState.from_save_dict(save)
 	_check.call(GameState.party_exp == 212 and GameState.progression("raine").stats.level == 4, "Level up before the guardian with two circuits")
 	_check.call(not GameState.encounter_ready("unknown"), "Unknown encounters stay unavailable")
+	_check.call(GameState.gold == initial_gold + 220, "Two rounds pay for both outfits")
+	_test_guardian_gear(initial_gold)
+
+
+func _test_guardian_gear(initial_gold: int) -> void:
+	for keeper: String in ["npc_brann", "npc_iris"]:
+		GameState.set_current_room(DataManager.get_interactable(keeper).room)
+		GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+		for id: String in DataManager.get_shop(keeper).goods:
+			_check.call(GameState.trade(keeper, id, GameConstants.ShopAction.BUY), "Buy with field rewards " + id)
+		GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
+	_check.call(GameState.gold == initial_gold + 42, "Paired outfits cost 178 G")
+	_check.call(GameState.equip("reed_bow", "raine") and GameState.equip("quilt_band", "raine"), "Protect the archer")
+	_check.call(GameState.equip("riveted_shield", "hilda") and GameState.equip("iron_wrist", "hilda"), "Boost the shield bearer")
+	GameState.set_current_room(DataManager.get_interactable("inn_west_bed").room)
+	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+	_check.call(GameState.trade("inn_west_bed", "", GameConstants.ShopAction.REST, 0), "Recover before fighting the guardian")
+	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
+	var setup: Dictionary = GameState.get_battle_setup("windmill_guardian")
+	var archer: Dictionary = setup.heroes[0].stats
+	var guard: Dictionary = setup.heroes[1].stats
+	_check.call(archer.atk == 23 and archer.def == 13 and guard.atk == 21 and guard.def == 23, "Level and both outfits apply before the seal")
+	for battle_seed: int in range(16):
+		_win(BattleEngine.new(setup, battle_seed), "guardian after field training")
 
 
 func _play_branch(branch: int) -> void:

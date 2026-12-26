@@ -10,6 +10,7 @@ func run(check: Callable) -> void:
 	_test_study()
 	_test_gear()
 	_test_persistence()
+	_test_outfits()
 	_test_quest_growth()
 	GameState.reset_new_game()
 
@@ -101,6 +102,47 @@ func _test_persistence() -> void:
 	GameState.from_save_dict(save)
 	_check.call(GameState.equipped == save.equipped and GameState.secondary.is_empty() and GameState.training.is_empty(), "Preserve old equipment in v5")
 	_check.call(GameState.progression("raine").stats.level == 4 and GameState.study_plan("hilda").left == 5, "Reconstruct earned credit from legacy flags")
+
+
+func _test_outfits() -> void:
+	GameState.reset_new_game()
+	var save: Dictionary = GameState.to_save_dict()
+	for id: String in ["reed_bow", "riveted_shield", "windmill_badge"]:
+		save.inventory[id] = 1
+	save.equipped.reed_bow = "raine"
+	save.equipped.riveted_shield = "hilda"
+	save.equipped.windmill_badge = "raine"
+	GameState.from_save_dict(save)
+	var battle: BattleEngine = BattleEngine.new(GameState.get_battle_setup("windmill_guardian"), 2, true)
+	_check.call(GameState.equipped_stats("raine").spd == battle._units[0].stats.spd, "Equipped speed matches actual badge speed")
+	var original: Dictionary = GameState.to_save_dict()
+	var defense: Dictionary = GameState.equipment_preview("raine", "quilt_band", true)
+	var offense: Dictionary = GameState.equipment_preview("hilda", "iron_wrist")
+	_check.call(defense.pair == "reed_bow" and defense.before.def == 10 and defense.after.def == 12 and defense.after.spd == 20, "Preview both band bonuses alongside badge")
+	_check.call(offense.pair == "riveted_shield" and offense.before.atk == 16 and offense.after.atk == 19, "Preview wrist and paired shield")
+	_check.call(GameState.equipment_preview("raine", "riveted_shield").is_empty() and GameState.equipment_preview("raine", "reed_bow", true).is_empty(), "Preview follows weapon and slot rules")
+	_check.call(GameState.equipment_preview("unknown", "iron_wrist").is_empty() and GameState.equipment_preview("raine", "missing").is_empty(), "Reject unknown preview input")
+	_check.call(not GameState.equip("iron_wrist", "hilda") and original == GameState.to_save_dict(), "Preview unowned goods without granting them")
+	save.inventory.iron_wrist = 1
+	save.inventory.quilt_band = 1
+	GameState.from_save_dict(save)
+	_check.call(GameState.equip("quilt_band", "raine", true) and GameState.equip("iron_wrist", "hilda"), "Activate both pairs")
+	GameState.from_save_dict(JSON.parse_string(JSON.stringify(GameState.to_save_dict())))
+	battle = BattleEngine.new(GameState.get_battle_setup("windmill_guardian"), 2, true)
+	_check.call(battle._units[0].stats == defense.after and battle._units[1].stats == offense.after, "Reloaded combatants match shop forecasts")
+	var move: Dictionary = GameState.equipment_preview("raine", "quilt_band")
+	_check.call(move.replaced == "windmill_badge" and move.after.def == 12 and move.after.spd == 16, "Move between slots never stacks a pair")
+	_check.call(GameState.equip("quilt_band", "raine") and GameState.equipped_stats("raine") == move.after, "Actual slot move matches forecast")
+	var transfer: Dictionary = GameState.equipment_preview("raine", "iron_wrist")
+	_check.call(transfer.lost_pair == "reed_bow" and transfer.after.def == 10 and transfer.after.atk == 21, "Replacing an accessory breaks the pair")
+	_check.call(GameState.equip("iron_wrist", "raine") and GameState.equipped_stats("raine") == transfer.after and GameState.equipped_stats("hilda").atk == 16, "Transfer removes both old pair bonuses")
+	_check.call(GameState.equip("quilt_band", "raine", true) and GameState.equip("reed_bow", "") and GameState.equipped_stats("raine").def == 11, "Removing a weapon keeps only the accessory")
+	save.schema_version = 5
+	save.erase("secondary")
+	save.equipped.quilt_band = "raine"
+	save.equipped.erase("windmill_badge")
+	GameState.from_save_dict(save)
+	_check.call(GameState.equipped_stats("raine").def == 12, "Legacy pair works without a separate bonus record")
 
 
 func _test_quest_growth() -> void:

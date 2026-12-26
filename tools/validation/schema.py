@@ -34,7 +34,7 @@ CONFIGS = {
              "step_distance tracks ambience sfx zones rooms battle_default encounters story weapons skills",
     "battle_rules": "attack_factor defense_factor weakness_multiplier break_multiplier defend_multiplier variance "
                     "critical_chance critical_multiplier tie_jitter bp_initial bp_cap bp_recovery damage_boost "
-                    "heal_boost escape_base escape_speed_factor escape_min escape_max growth defeat",
+                    "heal_boost escape_base escape_speed_factor escape_min escape_max gear_pairs growth defeat",
     "town_life": "start_minute minutes_per_second wake_times sky indoors residents indoor_tint night_light_gain households",
 }
 PLACEMENTS = {

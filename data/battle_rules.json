@@ -28,6 +28,10 @@
     "escape_speed_factor": 0.02,
     "escape_min": 0.35,
     "escape_max": 0.95,
+    "gear_pairs": {
+      "reed_bow": {"accessory": "quilt_band", "stat": "def", "value": 1},
+      "riveted_shield": {"accessory": "iron_wrist", "stat": "atk", "value": 2}
+    },
     "growth": {
       "cap": 50,
       "exp_factor": 20,

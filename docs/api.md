@@ -68,6 +68,8 @@ func day_minute() -> int
 func defeat_fee() -> int
 func encounter_ready(encounter_id: String) -> bool
 func equip(item_id: String, owner: String, second: bool = false) -> bool
+func equipment_preview(actor: String, item_id: String, second: bool = false) -> Dictionary
+func equipped_item(actor: String, slot: String, second: bool = false) -> String
 func equipped_stats(actor: String) -> Dictionary
 func evaluate_condition(condition: Dictionary, interactable_id: String) -> bool
 func finish_battle(battle: BattleEngine) -> bool

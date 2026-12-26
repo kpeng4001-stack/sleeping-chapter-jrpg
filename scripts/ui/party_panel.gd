@@ -3,6 +3,7 @@ extends HBoxContainer
 
 const SIGILS: Texture2D = preload("res://assets/sprites/ui/atlas_gear.svg")
 const SLOTS: Array[String] = [GameConstants.SLOT_WEAPON, GameConstants.SLOT_ACCESSORY, GameConstants.SLOT_ACCESSORY, GameConstants.SLOT_RESONANCE]
+const STATS := {"atk": "攻", "def": "防", "spd": "速"}
 const LABELS: Array[String] = ["主武器", "饰品 Ⅰ", "饰品 Ⅱ", "共鸣印"]
 
 @onready var _tree: StudyTree = $Build/Column/Tree
@@ -100,7 +101,7 @@ func _select(index: int) -> void:
 	if _picking < 0:
 		_describe_slot(actor)
 	else:
-		_describe_pick(actor, _equipped_id(actor, _picking))
+		_describe_pick(actor)
 
 
 func _hover_row(event: InputEvent, index: int) -> void:
@@ -176,18 +177,15 @@ func render(study: bool) -> void:
 
 
 func _slot(actor: String, slot: String, second: bool = false) -> String:
-	for id: String in GameState.equipped:
-		if GameState.equipped[id] == actor and (id in GameState.secondary) == second and DataManager.get_item(id).passive.slot == slot:
-			return DataManager.get_item(id).name
+	var id: String = GameState.equipped_item(actor, slot, second)
+	if id:
+		return DataManager.get_item(id).name
 	return "随身武器" if slot == GameConstants.SLOT_WEAPON else "空"
 
 
 func _show_profile(hero: Dictionary, growth: Dictionary, build: Dictionary) -> void:
 	var stats: Dictionary = GameState.equipped_stats(hero.id)
 	var vitals: Dictionary = GameState.vitals.get(hero.id, {})
-	for item: String in GameState.equipped:
-		if GameState.equipped[item] == hero.id:
-			stats.spd += int(DataManager.get_item(item).passive.get("spd", 0))
 	_profile.get_node("Portrait").texture = load(hero.portrait)
 	var progress: String = "%d / %d" % [growth.current, growth.need] if growth.need else "已满级"
 	_profile.get_node("Level").text = "Lv.%d    EXP  %s" % [stats.level, progress]
@@ -204,9 +202,17 @@ func _show_profile(hero: Dictionary, growth: Dictionary, build: Dictionary) -> v
 
 
 func _equipped_id(actor: String, index: int) -> String:
-	for id: String in GameState.equipped:
-		if GameState.equipped[id] == actor and (id in GameState.secondary) == (index == 2) and DataManager.get_item(id).passive.slot == SLOTS[index]:
-			return id
+	return GameState.equipped_item(actor, SLOTS[index], index == 2)
+
+
+static func pair_hint(id: String, active: String = "") -> String:
+	for weapon: String in DataManager.battle_rules.gear_pairs:
+		var bonus: Dictionary = DataManager.battle_rules.gear_pairs[weapon]
+		if id != weapon and id != bonus.accessory:
+			continue
+		var other: String = bonus.accessory if id == weapon else weapon
+		var prefix: String = "已搭配" if active == weapon else "搭配"
+		return "%s%s，额外%s +%d" % [prefix, DataManager.get_item(other).name, STATS[bonus.stat], bonus.value]
 	return ""
 
 
@@ -240,7 +246,14 @@ func _describe_slot(actor: String) -> void:
 	_accept.text = "更换" if current else "选择装备"
 	_other.visible = not current.is_empty()
 	_other.text = "卸下  Q"
-	_column.get_node("Text").text = DataManager.get_item(current).description if current else "尚未换装。选择此栏，查看行囊和同伴身上适用的装备。"
+	var text: Label = _column.get_node("Text")
+	if not current:
+		text.text = "尚未换装。选择此栏，查看行囊和同伴身上适用的装备。"
+		return
+	text.text = DataManager.get_item(current).description
+	var hint: String = pair_hint(current, GameState.equipment_preview(actor, current, _cursor == 2).pair)
+	if hint:
+		text.text += "\n" + hint
 
 
 func _show_candidates(hero: Dictionary) -> void:
@@ -265,31 +278,24 @@ func _show_candidates(hero: Dictionary) -> void:
 	if _ids.is_empty():
 		_column.get_node("Text").text = "暂无可替换的装备。可以去麦穗镇逛逛，或在旅途中寻找宝箱。"
 		return
-	_describe_pick(hero.id, current)
+	_describe_pick(hero.id)
 
 
-func _describe_pick(actor: String, current: String) -> void:
+func _describe_pick(actor: String) -> void:
 	var pick: String = _ids[_cursor]
 	_accept.text = "移至此栏" if GameState.equipped.has(pick) else "装备"
-	_column.get_node("Text").text = DataManager.get_item(pick).description + "\n" + _compare(actor, current, pick)
-
-
-func _compare(actor: String, current: String, pick: String) -> String:
-	var before: Dictionary = GameState.equipped_stats(actor)
-	var after: Dictionary = before.duplicate()
-	for id: String in GameState.equipped:
-		if GameState.equipped[id] == actor:
-			before.spd += int(DataManager.get_item(id).passive.get("spd", 0))
-	after.spd = before.spd
-	for id: String in [current, pick]:
-		if id.is_empty() or (id == pick and GameState.equipped.get(id) == actor):
-			continue
-		var passive: Dictionary = DataManager.get_item(id).passive
-		var signum: int = -1 if id == current else 1
-		if passive.has("stat"):
-			after[passive.stat] += signum * int(passive.value)
-		after.spd += signum * int(passive.get("spd", 0))
-	return "攻  %d → %d     防  %d → %d     速  %d → %d" % [before.atk, after.atk, before.def, after.def, before.spd, after.spd]
+	var preview: Dictionary = GameState.equipment_preview(actor, pick, _picking == 2)
+	var text: Label = _column.get_node("Text")
+	text.text = DataManager.get_item(pick).description
+	var hint: String = pair_hint(pick, preview.pair)
+	if preview.lost_pair:
+		hint = "解除与%s的搭配" % DataManager.get_item(preview.lost_pair).name
+	if hint:
+		text.text += "\n" + hint
+	var changes: Array[String] = []
+	for stat: String in STATS:
+		changes.append("%s  %d → %d" % [STATS[stat], preview.before[stat], preview.after[stat]])
+	text.text += "\n" + "     ".join(changes)
 
 
 func _gear_action(delta: int) -> void:

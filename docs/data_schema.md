@@ -184,6 +184,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 - M3.1 的 `battle_effect` 取 null 或 `{type, value}`，类型为 `heal_hp` 或 `heal_sp`，数值为正整数。消耗 1 件，作用于一个存活队员。描述按当前效果填写。清风酸萝卜干只恢复 60 HP。
 
 - 非消耗装备使用 `passive`。共鸣槽 `resonance` 对应 `break_priority`，`bp` 与 `limit` 分别为破盾回复量和每战上限。饰品槽 `accessory` 支持 `opening_survey`、要求正整数 `spd` 的 `swift_start`，以及 `town_craft`。后者用 `stat` 指定 `atk / def / spd`，用正整数 `value` 指定加成，每次组装战斗副本时应用一次。每人一把武器、两件饰品、一个共鸣印，每个物品 ID 只分配给一名队员。武器的 `slot` 与 `type` 均为 `weapon`，`weapon_type` 须与角色匹配，属性使用 `stat` 和 `value`。
+- `battle_rules.gear_pairs` 以主武器 ID 为键，值含饰品 ID `accessory`、属性 `stat`（`atk / def / spd`）与正整数 `value`。饰品只能登记一次。同一角色同时装备两件时额外加算一次，任一饰品槽都可以。读档从装备重算，无需保存搭配状态。
 
 ### 2.11 `data/skills.json`（根键：`skills`）
 我方与敌方战斗技能。进修技指定正整数 `learn_level` 和 `learn_cost`。伤害技可带正整数 `self_heal`，命中后回复施术者。

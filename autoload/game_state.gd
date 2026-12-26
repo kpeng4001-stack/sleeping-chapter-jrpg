@@ -310,16 +310,14 @@ func _assign_equipment(item_id: String, owner: String, replace: bool = true, sec
 		equipped.erase(item_id)
 		secondary.erase(item_id)
 		return true
-	if owner not in party_ids or (second and passive.slot != GameConstants.SLOT_ACCESSORY):
+	if not _fits(owner, passive, second):
 		return false
-	if passive.slot == GameConstants.SLOT_WEAPON and passive.weapon_type != DataManager.get_character(owner).weapon_type:
-		return false
-	for other: String in equipped.keys():
-		if equipped[other] == owner and (other in secondary) == second and DataManager.get_item(other).passive.slot == passive.slot:
-			if not replace:
-				return false
-			equipped.erase(other)
-			secondary.erase(other)
+	var other: String = equipped_item(owner, passive.slot, second)
+	if other:
+		if not replace:
+			return false
+		equipped.erase(other)
+		secondary.erase(other)
 	secondary.erase(item_id)
 	if second:
 		secondary.append(item_id)
@@ -792,16 +790,63 @@ func _filter_valid_ids(raw_list: Variant, registry: Dictionary) -> Array[String]
 	return result
 
 
-func equipped_stats(actor: String) -> Dictionary:
-	if actor not in party_ids:
-		return {}
-	var stats: Dictionary = progression(actor).stats
+func _fits(actor: String, passive: Dictionary, second: bool) -> bool:
+	if actor not in party_ids or passive.is_empty() or (second and passive.slot != GameConstants.SLOT_ACCESSORY):
+		return false
+	return passive.slot != GameConstants.SLOT_WEAPON or passive.weapon_type == DataManager.get_character(actor).weapon_type
+
+
+func equipped_item(actor: String, slot: String, second: bool = false) -> String:
+	for id: String in equipped:
+		if equipped[id] == actor and (id in secondary) == second and DataManager.items[id].passive.slot == slot:
+			return id
+	return ""
+
+
+func _worn(actor: String) -> Array[String]:
+	var ids: Array[String] = []
 	for id: String in equipped:
 		if equipped[id] == actor:
-			var passive: Dictionary = DataManager.get_item(id).passive
-			if passive.has("stat"):
-				stats[passive.stat] = int(stats[passive.stat]) + int(passive.value)
-	return stats
+			ids.append(id)
+	return ids
+
+
+func _outfit(actor: String, ids: Array[String], battle: bool = false) -> Dictionary:
+	var stats: Dictionary = progression(actor).stats
+	var passives: Dictionary = {}
+	var pair: String = ""
+	for id: String in ids:
+		var passive: Dictionary = DataManager.get_item(id).passive
+		if passive.has("stat"):
+			stats[passive.stat] += int(passive.value)
+		else:
+			passives[passive.type] = passive
+			if not battle and passive.type == GameConstants.PASSIVE_SWIFT_START:
+				stats.spd += int(passive.spd)
+		var bonus: Dictionary = DataManager.battle_rules.gear_pairs.get(id, {})
+		if not bonus.is_empty() and bonus.accessory in ids:
+			stats[bonus.stat] += int(bonus.value)
+			pair = id
+	return {"stats": stats, "passives": passives, "pair": pair}
+
+
+func equipped_stats(actor: String) -> Dictionary:
+	return _outfit(actor, _worn(actor)).stats if actor in party_ids else {}
+
+
+func equipment_preview(actor: String, item_id: String, second: bool = false) -> Dictionary:
+	var passive: Dictionary = DataManager.get_item(item_id).get("passive", {})
+	if not _fits(actor, passive, second):
+		return {}
+	var ids: Array[String] = _worn(actor)
+	var before: Dictionary = _outfit(actor, ids)
+	var replaced: String = equipped_item(actor, passive.slot, second)
+	ids.erase(replaced)
+	if item_id not in ids:
+		ids.append(item_id)
+	var after: Dictionary = _outfit(actor, ids)
+	return {"before": before.stats, "after": after.stats, "replaced": replaced,
+		"pair": after.pair, "lost_pair": before.pair if before.pair != after.pair else ""}
 
 
 func get_battle_setup(encounter_id: String) -> Dictionary:
@@ -812,8 +857,9 @@ func get_battle_setup(encounter_id: String) -> Dictionary:
 		for hero: Dictionary in setup.heroes:
 			var growth: Dictionary = progression(hero.id)
 			var build: Dictionary = study_plan(hero.id)
-			hero.stats = equipped_stats(hero.id)
-			hero["passives"] = {}
+			var outfit: Dictionary = _outfit(hero.id, _worn(hero.id), true)
+			hero.stats = outfit.stats
+			hero["passives"] = outfit.passives
 			hero["bonuses"] = {}
 			if not growth.unlocked:
 				hero.erase("trait")
@@ -823,11 +869,6 @@ func get_battle_setup(encounter_id: String) -> Dictionary:
 				hero.skills.append(hero.study_skill)
 			for id: String in hero.skills:
 				setup.skills[id] = HeroGrowth.upgraded(setup.skills[id], build.ranks.get(id, 1), setup.rules.growth)
-			for item_id: String in equipped:
-				if equipped[item_id] == hero.id:
-					var passive: Dictionary = DataManager.get_item(item_id).passive
-					if not passive.has("stat"):
-						hero.passives[passive.type] = passive
 			if vitals.has(hero.id):
 				hero["vitals"] = vitals[hero.id].duplicate(true)
 	return setup

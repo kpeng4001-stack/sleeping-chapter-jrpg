@@ -212,7 +212,7 @@ Main (scripts/main.gd)
 
 ### 成长、装备与手账
 
-`HeroGrowth` 只做成长、前置和费用计算。`GameState.progression / study_plan` 读取结果，`set_study / equip` 校验分配和槽位后统一通知。`equipped_stats` 计算固定属性，开场被动交战斗副本处理，避免重复应用。`training` 与 `secondary` 随 v6 保存。交印经验、送别和交信点数从剧情事实推导。
+`HeroGrowth` 只做成长、前置和费用计算。`GameState.progression / study_plan` 读取结果，`set_study / equip` 校验分配和槽位后统一通知。`equipped_item` 查询指定栏位。`equipment_preview` 允许试穿未购买的商品，返回目标角色换装前后的属性、被替换的物品以及搭配变化，不兼容时返回空字典。商店、手账与开战共用同一套装备计算。`equipped_stats` 和试穿结果含铜徽速度，开战时速度和先手由 BattleUnit 一起应用一次。`training` 与 `secondary` 随 v6 保存。交印经验、送别和交信点数从剧情事实推导。
 
 `AtlasIndex` 管目录，`PartyPanel` 管角色、装备部位与候选物，`StudyTree` 绘制 `study_paths` 并处理焦点。`Main` 用 `TravelPreferences` 加载 `user://travel.cfg` 中的默认移动和文字速度。声音通道另存，均独立于旅程槽位。计时回放与冒烟测试分开，见[回放说明](prologue_playtest.md)。
 

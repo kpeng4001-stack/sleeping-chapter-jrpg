@@ -34,7 +34,6 @@ func open(id: String) -> void:
 	$Board/Title.text = shop.name
 	$Board/Portrait.texture = DataManager.load_texture(npc.portrait)
 	$Board/Keeper.text = npc.name
-	$Board/Caption.text = shop.caption
 	$Board/Buy.visible = not shop.rest
 	$Board/Sell.visible = not shop.rest
 	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
@@ -81,6 +80,9 @@ func _refresh(message: String = "") -> void:
 	var item: Dictionary = DataManager.get_item(goods[selected])
 	var current: Dictionary = GameState.shop_quote(keeper, goods[selected], action)
 	$Board/Detail.text = "全体同行伙伴恢复全部 HP 与 SP。\n休整后自动保存进度。" if resting else item.description
+	$Board/Caption.text = DataManager.get_shop(keeper).caption
+	if action == GameConstants.ShopAction.BUY and item.has("passive"):
+		_preview_gear(item)
 	$Board/Message.text = message if not message.is_empty() else current.reason
 	$Board/Message.theme_type_variation = &"WarningLabel" if not String(current.reason).is_empty() else &"AccentLabel"
 	$Board/Trade.theme_type_variation = &"BattleSelected" if _pending else &""
@@ -88,6 +90,29 @@ func _refresh(message: String = "") -> void:
 	$Board/Trade.text = ("确认" if _pending else "") + verb + ("　[Z]" if resting else "　%d G　[Z]" % current.price)
 	$Board/Close.text = "取消 [X]" if _pending else "离开 [X]"
 	$Board/Help.text = "↑ ↓ 选择起床时间　　 Z 确认　　 X 取消或离开" if resting else "↑ ↓ 选货　　 ← → 买卖　　 Z 预览 / 确认　　 X 返回"
+
+
+func _preview_gear(item: Dictionary) -> void:
+	var hint: String = PartyPanel.pair_hint(item.id)
+	if hint:
+		$Board/Caption.text = hint + "。\n离店后按 B 换装。"
+	if GameState.equipped.has(item.id):
+		$Board/Detail.text += "\n%s正在使用" % DataManager.get_character(GameState.equipped[item.id]).name
+		return
+	var accessory: bool = item.passive.slot == GameConstants.SLOT_ACCESSORY
+	for actor: String in GameState.party_ids:
+		var second: bool = accessory and not GameState.equipped_item(actor, item.passive.slot).is_empty() \
+			and GameState.equipped_item(actor, item.passive.slot, true).is_empty()
+		var preview: Dictionary = GameState.equipment_preview(actor, item.id, second)
+		if preview.is_empty():
+			continue
+		var changes: Array[String] = []
+		for stat: String in PartyPanel.STATS:
+			if preview.before[stat] != preview.after[stat]:
+				changes.append("%s %d→%d" % [PartyPanel.STATS[stat], preview.before[stat], preview.after[stat]])
+		var slot: String = ("Ⅱ" if second else "Ⅰ") if accessory else ""
+		var result: String = "  ".join(changes) if changes else "攻防速不变"
+		$Board/Detail.text += "\n%s试穿%s　%s" % [DataManager.get_character(actor).name, slot, result]
 
 
 func _activate() -> void:

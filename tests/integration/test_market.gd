@@ -270,6 +270,19 @@ func _test_trade() -> void:
 	var gold: int = GameState.gold
 	_check.call(not GameState.trade("npc_brann", "iron_wrist", GameConstants.ShopAction.BUY), "No transaction outside shop")
 	await _visit([216, 271], "npc_brann")
+	var detail: Label = _main.shop_menu.get_node("Board/Detail")
+	var caption: Label = _main.shop_menu.get_node("Board/Caption")
+	var message: Label = _main.shop_menu.get_node("Board/Message")
+	var before: Dictionary = GameState.to_save_dict()
+	await _tree.process_frame
+	_check.call("莱恩试穿Ⅰ　攻 18→19" in detail.text and "希尔达试穿Ⅰ　攻 16→17" in detail.text and "铆铜锅盾" in caption.text, "Shop previews both wearers and the matching weapon")
+	for i: int in range(3):
+		_check.call(detail.get_rect().end.y <= message.position.y, "Equipment preview fits above the trade prompt")
+		_press(GameConstants.ACTION_MOVE_DOWN)
+		await _tree.process_frame
+		if i == 0:
+			_check.call("莱恩试穿" in detail.text and "希尔达试穿" not in detail.text and "夹棉护带" in caption.text, "Only show eligible weapon users")
+	_check.call(GameState.to_save_dict() == before, "Browsing gear neither spends gold nor equips items")
 	_check.call(not GameState.trade("npc_brann", "wheat_roll", GameConstants.ShopAction.BUY), "Reject foreign merchandise")
 	_press(GameConstants.ACTION_INTERACT)
 	_check.call(GameState.gold == gold, "First press previews cost")
@@ -284,6 +297,7 @@ func _test_trade() -> void:
 		_check.call(GameState.get_battle_setup("windbell_slimes").heroes[0].stats.atk == base + 1, "Apply one craft bonus per battle")
 	_check.call(DataManager.get_character("raine").stats.atk == base, "Unchanged character template")
 	await _visit([216, 271], "npc_brann")
+	_check.call("莱恩正在使用" in detail.text, "Shop shows equipped owner")
 	_check.call(not GameState.trade("npc_brann", "iron_wrist", GameConstants.ShopAction.SELL), "Reject sale while equipped")
 	_press(GameConstants.ACTION_CANCEL)
 	_check.call(GameState.equip("iron_wrist", ""), "Unequip before selling")
@@ -420,6 +434,8 @@ func _test_party_pages() -> void:
 	_press(GameConstants.ACTION_MOVE_UP)
 	_check.call(first == rows.get_child(0) and book.party_panel._cursor == 0, "Keyboard takes over without rebuilding equipment slots")
 	_press(GameConstants.ACTION_INTERACT)
+	var gear_text: Label = book.party_panel.get_node("Build/Column/Text")
+	_check.call("搭配夹棉护带" in gear_text.text and "攻  21 → 23" in gear_text.text, "Journal previews paired gear and actual post-level attack")
 	_check.call(book.party_panel._ids == ["reed_bow"] and GameState.equipped.is_empty(), "Weapon slot filters compatible candidates and previews before equip")
 	_press(GameConstants.ACTION_CANCEL)
 	_check.call(book.party_panel._picking == -1 and not book.atlas.visible, "Cancel returns to slots")
