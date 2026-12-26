@@ -5,119 +5,305 @@
       "name": "麦穗镇 · 莱恩的阁楼小屋",
       "region": "greenfield",
       "subtitle": "风车绿野 · 堆满地图与罗盘的清晨阁楼",
-      "backdrop_path": "res://assets/maps/room_raine_house.png",
-      "backdrop_scale": 0.33333334,
-      "backdrop_offset": [0, 0],
-      "tileset": "res://assets/tilesets/greenfield_tileset.tres",
-      "tile_size": 16,
-      "width_tiles": 22,
-      "height_tiles": 17,
-      "origin": [0, 30],
-      "player_spawn": [180, 162],
+      "tileset": "res://assets/tilesets/greenfield_25d_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 14,
+      "origin": [
+        0,
+        0
+      ],
+      "player_spawn": [
+        288,
+        256
+      ],
       "spawn_points": {
-        "default": [180, 162],
-        "from_town": [160, 206]
+        "default": [
+          288,
+          256
+        ],
+        "from_town": [
+          232,
+          348
+        ]
       },
       "ambience": {
         "particles": "dust_motes"
       },
-      "legend": {},
-      "ground_grid": [],
-      "wall_grid": [],
-      "overhead_grid": [],
-      "collision_rects": [
-        [0, 0, 360, 108],
-        [0, 108, 46, 162],
-        [314, 108, 46, 162],
-        [46, 206, 88, 64],
-        [184, 202, 130, 68],
-        [130, 246, 60, 24]
+      "legend": {
+        ".": null,
+        "w": [
+          2,
+          1
+        ],
+        "a": [
+          3,
+          1
+        ],
+        "s": [
+          4,
+          1
+        ],
+        "T": [
+          0,
+          3
+        ],
+        "B": [
+          1,
+          3
+        ],
+        "X": [
+          2,
+          3
+        ],
+        "R": [
+          3,
+          3
+        ]
+      },
+      "ground_grid": [
+        "XXXXXXXXXXXXXXXXXX",
+        "XTTTTTTTTTTTTTTTTX",
+        "XBBBBBBBBBBBBBBBBX",
+        "XwwwwwsssssswwwwwX",
+        "XwawwwsssssswwwawX",
+        "XwwwwwsssssswwwwwX",
+        "XwawwwwwwwwwwwwawX",
+        "XwwwwwwwwwwwwwwwwX",
+        "XawawawwwwwwwwwawX",
+        "XwwwwwawwwwwwwwwwX",
+        "XawawawwwwwwwwwawX",
+        "XwwwwwwwwwwwwwwwwX",
+        "XXXXXwwwwwwwwXXXXX",
+        "XXXXXXXXXXXXXXXXXX"
       ],
-      "decorations": [],
+      "wall_grid": [
+        "XXXXXXXXXXXXXXXXXX",
+        "XTTTTTTTTTTTTTTTTX",
+        "XBBBBBBBBBBBBBBBBX",
+        "X................X",
+        "X................X",
+        "X................X",
+        "X................X",
+        "X................X",
+        "X................X",
+        "X................X",
+        "X................X",
+        "X........RRR.....X",
+        "XXXXX........XXXXX",
+        "XXXXXXXXXXXXXXXXXX"
+      ],
+      "overhead_grid": [],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/world25d/int_rug_25d.png",
+          "pos": [
+            288,
+            250
+          ],
+          "layer": "back",
+          "anchor_bottom": false
+        }
+      ],
       "interactables": [
         {
           "id": "raine_bed",
-          "pos": [82, 134],
-          "hotspot_only": true,
+          "pos": [
+            84,
+            178
+          ],
           "solid": true,
-          "collider_size": [52, 68],
-          "collider_offset": [0, 4],
-          "trigger_size": [68, 82],
-          "trigger_offset": [2, 4],
-          "indicator_offset": [0, -28]
+          "collider_size": [
+            52,
+            70
+          ],
+          "collider_offset": [
+            0,
+            -28
+          ],
+          "trigger_size": [
+            74,
+            88
+          ],
+          "trigger_offset": [
+            4,
+            -26
+          ],
+          "indicator_offset": [
+            0,
+            -82
+          ]
         },
         {
           "id": "raine_compass",
-          "pos": [124, 110],
-          "hotspot_only": true,
+          "pos": [
+            152,
+            146
+          ],
           "solid": true,
-          "collider_size": [26, 24],
-          "collider_offset": [0, 2],
-          "trigger_size": [38, 34],
-          "trigger_offset": [0, 6],
-          "indicator_offset": [0, -18]
+          "collider_size": [
+            34,
+            24
+          ],
+          "collider_offset": [
+            0,
+            -10
+          ],
+          "trigger_size": [
+            52,
+            42
+          ],
+          "trigger_offset": [
+            0,
+            -6
+          ],
+          "indicator_offset": [
+            0,
+            -48
+          ]
         },
         {
           "id": "raine_map_poster",
-          "pos": [132, 86],
-          "hotspot_only": true,
+          "pos": [
+            210,
+            86
+          ],
           "solid": false,
-          "trigger_size": [36, 44],
-          "trigger_offset": [6, 24],
-          "indicator_offset": [0, -16],
+          "anchor_bottom": false,
+          "trigger_size": [
+            54,
+            48
+          ],
+          "trigger_offset": [
+            0,
+            28
+          ],
+          "indicator_offset": [
+            0,
+            -30
+          ],
           "z_index": -1
         },
         {
           "id": "raine_window",
-          "pos": [180, 96],
-          "hotspot_only": true,
+          "pos": [
+            288,
+            80
+          ],
           "solid": false,
-          "trigger_size": [48, 36],
-          "trigger_offset": [0, 18],
-          "indicator_offset": [0, -24],
+          "anchor_bottom": false,
+          "trigger_size": [
+            82,
+            52
+          ],
+          "trigger_offset": [
+            0,
+            32
+          ],
+          "indicator_offset": [
+            0,
+            -40
+          ],
           "z_index": -1
         },
         {
           "id": "raine_bookshelf",
-          "pos": [236, 110],
-          "hotspot_only": true,
+          "pos": [
+            384,
+            144
+          ],
           "solid": true,
-          "collider_size": [38, 22],
-          "collider_offset": [0, 2],
-          "trigger_size": [46, 36],
-          "trigger_offset": [0, 8],
-          "indicator_offset": [0, -28]
+          "collider_size": [
+            54,
+            26
+          ],
+          "collider_offset": [
+            0,
+            -10
+          ],
+          "trigger_size": [
+            68,
+            46
+          ],
+          "trigger_offset": [
+            0,
+            -2
+          ],
+          "indicator_offset": [
+            0,
+            -78
+          ]
         },
         {
           "id": "raine_wardrobe",
-          "pos": [276, 112],
-          "hotspot_only": true,
+          "pos": [
+            460,
+            144
+          ],
           "solid": true,
-          "collider_size": [36, 22],
-          "collider_offset": [0, 2],
-          "trigger_size": [44, 36],
-          "trigger_offset": [0, 8],
-          "indicator_offset": [0, -28]
+          "collider_size": [
+            48,
+            26
+          ],
+          "collider_offset": [
+            0,
+            -10
+          ],
+          "trigger_size": [
+            62,
+            46
+          ],
+          "trigger_offset": [
+            0,
+            -2
+          ],
+          "indicator_offset": [
+            0,
+            -78
+          ]
         },
         {
           "id": "raine_desk",
-          "pos": [288, 162],
-          "hotspot_only": true,
+          "pos": [
+            488,
+            272
+          ],
           "solid": true,
-          "collider_size": [40, 62],
-          "collider_offset": [2, 4],
-          "trigger_size": [56, 72],
-          "trigger_offset": [-4, 4],
-          "indicator_offset": [-2, -26]
+          "collider_size": [
+            64,
+            60
+          ],
+          "collider_offset": [
+            2,
+            -26
+          ],
+          "trigger_size": [
+            84,
+            78
+          ],
+          "trigger_offset": [
+            -4,
+            -24
+          ],
+          "indicator_offset": [
+            0,
+            -76
+          ]
         }
       ],
       "npcs": [],
       "portals": [
         {
           "id": "portal_to_wheat_town",
-          "pos": [160, 234],
-          "size": [38, 20],
-          "sprite_path": "",
+          "pos": [
+            256,
+            396
+          ],
+          "size": [
+            76,
+            34
+          ],
+          "sprite_path": "res://assets/sprites/world25d/int_stairs_down_25d.png",
           "target_room": "room_wheat_town",
           "target_spawn": "from_house",
           "label": "下楼前往麦穗镇广场"
@@ -128,169 +314,952 @@
       "id": "room_wheat_town",
       "name": "风车绿野 · 麦穗镇广场",
       "region": "greenfield",
-      "subtitle": "老巴叔院子与风铃驿站前 · 青风之印坠落现场",
-      "backdrop_path": "res://assets/maps/room_wheat_town.png",
-      "backdrop_scale": 0.33333334,
-      "backdrop_offset": [0, 0],
-      "tileset": "res://assets/tilesets/greenfield_tileset.tres",
-      "tile_size": 16,
-      "width_tiles": 22,
-      "height_tiles": 17,
-      "origin": [0, 30],
-      "player_spawn": [128, 128],
+      "subtitle": "星盘广场、风铃旅店与风车坡 · 自由探索 2.5D 小镇",
+      "tileset": "res://assets/tilesets/greenfield_25d_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 46,
+      "height_tiles": 34,
+      "origin": [
+        0,
+        0
+      ],
+      "player_spawn": [
+        288,
+        286
+      ],
       "spawn_points": {
-        "default": [128, 128],
-        "from_house": [128, 128]
+        "default": [
+          288,
+          286
+        ],
+        "from_house": [
+          288,
+          286
+        ]
       },
       "ambience": {
         "particles": "wind_petals"
       },
-      "legend": {},
-      "ground_grid": [],
-      "wall_grid": [],
-      "overhead_grid": [],
-      "collision_rects": [
-        [0, 0, 42, 122],
-        [38, 0, 108, 96],
-        [42, 96, 62, 14],
-        [124, 88, 22, 16],
-        [146, 0, 70, 90],
-        [214, 0, 76, 104],
-        [290, 0, 70, 140],
-        [0, 106, 68, 16],
-        [0, 122, 12, 148],
-        [0, 148, 72, 122],
-        [72, 232, 62, 38],
-        [130, 264, 120, 10],
-        [246, 232, 114, 38],
-        [346, 138, 14, 132],
-        [224, 174, 48, 24],
-        [114, 192, 28, 14]
+      "legend": {
+        ".": null,
+        "g": [
+          0,
+          0
+        ],
+        "f": [
+          1,
+          0
+        ],
+        "d": [
+          2,
+          0
+        ],
+        "r": [
+          3,
+          0
+        ],
+        "c": [
+          4,
+          0
+        ],
+        "p": [
+          5,
+          0
+        ],
+        "a": [
+          6,
+          0
+        ],
+        "h": [
+          7,
+          0
+        ],
+        "b": [
+          0,
+          1
+        ],
+        "s": [
+          1,
+          1
+        ],
+        "m": [
+          7,
+          1
+        ],
+        "W": [
+          0,
+          2
+        ],
+        "B": [
+          1,
+          2
+        ],
+        "C": [
+          2,
+          2
+        ],
+        "K": [
+          3,
+          2
+        ],
+        "F": [
+          4,
+          2
+        ],
+        "H": [
+          5,
+          2
+        ],
+        "Q": [
+          6,
+          2
+        ],
+        "V": [
+          7,
+          2
+        ],
+        "P": [
+          7,
+          3
+        ]
+      },
+      "ground_grid": [
+        "fgggdggggggggggggggfgggdggggggggggggggfgggdggg",
+        "fggddggggggggggggggggggggggggggggggggffggddggg",
+        "fghhhhhhhhhhhhhggggggggggggggghhhhhhhhhhhhhhgg",
+        "fghhhhhhhhhhhhhggggggggggggggghhhhhhhhhhhhhhgg",
+        "fghhhhhhhhhhhhhfgggfgggggggggghhhhhhhhhhhhhhgg",
+        "fghhhhhhhhhhhhhggggggggggggggghhhhhhhhhhhhhhgg",
+        "fghhhhhhhhhhhhhggggggggggggggghhhhhhhhhhhhhhgg",
+        "fghhhhhhhhhhhhcccccccccccccggghhhhhhhhhhhhhhgg",
+        "fghhhhhhcchhhhcccccccccccccggghhhhhhhhhhhhhhgg",
+        "fghhhhhhcchhhhcccccccrrrcccggfhhccccchhhhhhhgg",
+        "fgdgdgggssggggcccccccrrrcccggghhccccccccchhhgg",
+        "fgdgdgggssggggcccccccrrrcccfgfhhccccccccchhhgg",
+        "fgggggggrrrrrrccpaaaaaaaaaaaapdggssgggdggggggf",
+        "fggdggggrrrrrrccappppppppppppadggssggddggggggg",
+        "fgdgggggggggggggapppppppppppparrrrrggggggggggf",
+        "fgdgggggggggggggapppppppppppparrrrrfgdgggggggg",
+        "fgggdrrrrrrrrrrrappppppppppppaggggggggfgggdggg",
+        "fggddrrrrrrrrrrrappppppppppppagggggggffggddggg",
+        "fgdgdgggggrrggggapppppppppppprrrrrrrrrrggggggg",
+        "fgdgdgggggbbggggapppppppppppprrrrrrrrrrdgdgggg",
+        "fgggggggggbbgggfappppppppppppagggggrrrrgggdggg",
+        "fggdggggggrrggggpaaaaaaaaaaaapgggggrrrrggddggg",
+        "fgdgggggggrrgggggggggrrrrggggggggggrrrrggggggg",
+        "fgdgggggggrrgggggggfgrrrrdgggggggggrrrrggdgggg",
+        "fgggdgggggrrrrrrrrrrrrrrrggggggggggrrrrggggggg",
+        "fggddggggggrrrrrrrrrrrrrrggggggggggrrrrggggggg",
+        "fgdgdggggggggggggggggrrrrggggggfgggggggggggggg",
+        "fgdgdggggggggggggggfgrrrrggggggggggfgfgdgggggg",
+        "fggggggggggfgggggggggrrrrggggfggggggggdggggggf",
+        "fggdgggggggggggggggggrrrrggggggggggggddggggggg",
+        "fgdggggggggggggggggggrrrrggggfgdgggggggggggggf",
+        "fgdggggggggggggggggfgrrrrggggggggggfgdgggggggg",
+        "fgggdggggggggggggggfgrrrrgggggggggggggggggggfg",
+        "fggddggggggggggggggggggggggggggggggggggggggffg"
       ],
-      "decorations": [],
-      "interactables": [
+      "wall_grid": [
+        "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+        "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+        "HH..........................................HH",
+        "HH..........................................HH",
+        "HH..........................................HH",
+        "HH..........................................HH",
+        "HH..........................................HH",
+        "HH..........................................HH",
+        "HH..........................................HH",
+        "HH..........................................HH",
+        "HHCCCCCC..CCCCC.............................HH",
+        "HHKKKKKK..KKKKK.............................HH",
+        "HH..............P............PCCC..CCCCCCCCCHH",
+        "HH............................KKK..KKKKKKKKKHH",
+        "HH..........................................HH",
+        "HH..........................................HH",
+        "HH.............................FFFFF........HH",
+        "HH.......................................QQQHH",
+        "HH.......................................QQQHH",
+        "HHBBBBBBBB..BBB..........................QQQHH",
+        "HHWWWWWWWW..WWW..........................QQQHH",
+        "HH...........WW.P............P...........QQQHH",
+        "HH.......................................QQQHH",
+        "HH.......................................QQQHH",
+        "HH.......................................QQQHH",
+        "HH.............................FFFF......QQQHH",
+        "HH..............................QQQQQQQQQQQ.HH",
+        "HH..............................QQQQQQQQQQQ.HH",
+        "HH..............................QQQQQQQQQQQ.HH",
+        "HH.............FFFFF......FFFFF.QQQQQQQQQQQ.HH",
+        "HH..............................QQQQQQQQQQQ.HH",
+        "HH..........................................HH",
+        "HH..........................................HH",
+        "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH"
+      ],
+      "overhead_grid": [],
+      "decorations": [
         {
-          "id": "pickle_jar_01",
-          "pos": [264, 108],
-          "hotspot_only": true,
-          "solid": true,
-          "collider_size": [18, 18],
-          "collider_offset": [0, 2],
-          "trigger_size": [32, 30],
-          "trigger_offset": [0, 4],
-          "indicator_offset": [0, -22]
+          "sprite_path": "res://assets/sprites/world25d/prop_plaza_compass_25d.png",
+          "pos": [
+            736,
+            544
+          ],
+          "layer": "back",
+          "anchor_bottom": false
         },
         {
-          "id": "cat_dough",
-          "pos": [94, 204],
-          "hd_sprite": "res://assets/sprites/props/cat_dough_hd.png",
+          "sprite_path": "res://assets/sprites/world25d/bldg_raine_cottage.png",
+          "pos": [
+            288,
+            256
+          ],
+          "layer": "ysort",
+          "anchor_pad": 20,
+          "solid_rect": [
+            -76,
+            -84,
+            152,
+            68
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/bldg_uncle_ba_shed.png",
+          "pos": [
+            1088,
+            288
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "solid_rect": [
+            -64,
+            -76,
+            128,
+            62
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/bldg_windbell_inn.png",
+          "pos": [
+            248,
+            540
+          ],
+          "layer": "ysort",
+          "anchor_pad": 20,
+          "solid_rect": [
+            -94,
+            -84,
+            188,
+            72
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/prop_windmill_sails.png",
+          "pos": [
+            1308,
+            210
+          ],
+          "layer": "front",
+          "anchor_bottom": false,
+          "rotate_speed": 0.45
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/prop_bunting_25d.png",
+          "pos": [
+            640,
+            210
+          ],
+          "layer": "front",
+          "anchor_bottom": false
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/prop_bunting_25d.png",
+          "pos": [
+            800,
+            210
+          ],
+          "layer": "front",
+          "anchor_bottom": false
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/prop_lamp_post_25d.png",
+          "pos": [
+            560,
+            424
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "solid_rect": [
+            -6,
+            -10,
+            12,
+            10
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/prop_lamp_post_25d.png",
+          "pos": [
+            912,
+            424
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "solid_rect": [
+            -6,
+            -10,
+            12,
+            10
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/prop_lamp_post_25d.png",
+          "pos": [
+            560,
+            676
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "solid_rect": [
+            -6,
+            -10,
+            12,
+            10
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/prop_lamp_post_25d.png",
+          "pos": [
+            912,
+            676
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "solid_rect": [
+            -6,
+            -10,
+            12,
+            10
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/prop_lamp_post_25d.png",
+          "pos": [
+            652,
+            836
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "solid_rect": [
+            -6,
+            -10,
+            12,
+            10
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/prop_lamp_post_25d.png",
+          "pos": [
+            820,
+            836
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "solid_rect": [
+            -6,
+            -10,
+            12,
+            10
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/prop_bench_25d.png",
+          "pos": [
+            848,
+            636
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "solid_rect": [
+            -26,
+            -14,
+            52,
+            14
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/prop_bench_25d.png",
+          "pos": [
+            384,
+            520
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "solid_rect": [
+            -26,
+            -14,
+            52,
+            14
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/prop_signpost_25d.png",
+          "pos": [
+            644,
+            924
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "solid_rect": [
+            -8,
+            -10,
+            16,
+            10
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/tree_oak_25d.png",
+          "pos": [
+            118,
+            224
+          ],
+          "layer": "ysort",
+          "anchor_pad": 16,
+          "solid_rect": [
+            -12,
+            -16,
+            24,
+            16
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/tree_oak_25d.png",
+          "pos": [
+            118,
+            304
+          ],
+          "layer": "ysort",
+          "anchor_pad": 16,
+          "solid_rect": [
+            -12,
+            -16,
+            24,
+            16
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/tree_pine_25d.png",
+          "pos": [
+            424,
+            156
+          ],
+          "layer": "ysort",
+          "anchor_pad": 16,
+          "solid_rect": [
+            -12,
+            -16,
+            24,
+            16
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/tree_oak_25d.png",
+          "pos": [
+            528,
+            152
+          ],
+          "layer": "ysort",
+          "anchor_pad": 16,
+          "solid_rect": [
+            -12,
+            -16,
+            24,
+            16
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/tree_pine_25d.png",
+          "pos": [
+            896,
+            152
+          ],
+          "layer": "ysort",
+          "anchor_pad": 16,
+          "solid_rect": [
+            -12,
+            -16,
+            24,
+            16
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/tree_oak_25d.png",
+          "pos": [
+            976,
+            176
+          ],
+          "layer": "ysort",
+          "anchor_pad": 16,
+          "solid_rect": [
+            -12,
+            -16,
+            24,
+            16
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/tree_pine_25d.png",
+          "pos": [
+            1368,
+            172
+          ],
+          "layer": "ysort",
+          "anchor_pad": 16,
+          "solid_rect": [
+            -12,
+            -16,
+            24,
+            16
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/tree_oak_25d.png",
+          "pos": [
+            116,
+            468
+          ],
+          "layer": "ysort",
+          "anchor_pad": 16,
+          "solid_rect": [
+            -12,
+            -16,
+            24,
+            16
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/tree_oak_25d.png",
+          "pos": [
+            120,
+            772
+          ],
+          "layer": "ysort",
+          "anchor_pad": 16,
+          "solid_rect": [
+            -12,
+            -16,
+            24,
+            16
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/tree_oak_25d.png",
+          "pos": [
+            204,
+            868
+          ],
+          "layer": "ysort",
+          "anchor_pad": 16,
+          "solid_rect": [
+            -12,
+            -16,
+            24,
+            16
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/tree_pine_25d.png",
+          "pos": [
+            464,
+            896
+          ],
+          "layer": "ysort",
+          "anchor_pad": 16,
+          "solid_rect": [
+            -12,
+            -16,
+            24,
+            16
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/tree_oak_25d.png",
+          "pos": [
+            552,
+            964
+          ],
+          "layer": "ysort",
+          "anchor_pad": 16,
+          "solid_rect": [
+            -12,
+            -16,
+            24,
+            16
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/tree_oak_25d.png",
+          "pos": [
+            944,
+            948
+          ],
+          "layer": "ysort",
+          "anchor_pad": 16,
+          "solid_rect": [
+            -12,
+            -16,
+            24,
+            16
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/tree_pine_25d.png",
+          "pos": [
+            1060,
+            496
+          ],
+          "layer": "ysort",
+          "anchor_pad": 16,
+          "solid_rect": [
+            -12,
+            -16,
+            24,
+            16
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/world25d/tree_oak_25d.png",
+          "pos": [
+            1356,
+            528
+          ],
+          "layer": "ysort",
+          "anchor_pad": 16,
+          "solid_rect": [
+            -12,
+            -16,
+            24,
+            16
+          ]
+        }
+      ],
+      "interactables": [
+        {
+          "id": "town_mailbox",
+          "pos": [
+            388,
+            272
+          ],
           "solid": true,
-          "collider_size": [14, 10],
-          "collider_offset": [0, 2],
-          "trigger_size": [26, 22],
-          "trigger_offset": [0, 1],
-          "indicator_offset": [0, -16],
-          "gentle_breathe": true
+          "collider_size": [
+            20,
+            16
+          ],
+          "collider_offset": [
+            0,
+            -6
+          ],
+          "trigger_size": [
+            42,
+            38
+          ],
+          "trigger_offset": [
+            0,
+            -4
+          ],
+          "indicator_offset": [
+            0,
+            -46
+          ]
         },
         {
           "id": "notice_board_01",
-          "pos": [180, 92],
-          "hotspot_only": true,
+          "pos": [
+            736,
+            260
+          ],
           "solid": true,
-          "collider_size": [36, 18],
-          "collider_offset": [0, 4],
-          "trigger_size": [46, 30],
-          "trigger_offset": [0, 8],
-          "indicator_offset": [0, -24]
+          "collider_size": [
+            60,
+            22
+          ],
+          "collider_offset": [
+            0,
+            -10
+          ],
+          "trigger_size": [
+            78,
+            46
+          ],
+          "trigger_offset": [
+            0,
+            2
+          ],
+          "indicator_offset": [
+            0,
+            -60
+          ]
+        },
+        {
+          "id": "pickle_jar_01",
+          "pos": [
+            1174,
+            294
+          ],
+          "solid": true,
+          "collider_size": [
+            28,
+            22
+          ],
+          "collider_offset": [
+            0,
+            -8
+          ],
+          "trigger_size": [
+            52,
+            46
+          ],
+          "trigger_offset": [
+            0,
+            -4
+          ],
+          "indicator_offset": [
+            0,
+            -52
+          ]
         },
         {
           "id": "town_windmill",
-          "pos": [318, 142],
-          "hotspot_only": true,
+          "pos": [
+            1308,
+            344
+          ],
           "solid": true,
-          "collider_size": [44, 30],
-          "collider_offset": [4, 2],
-          "trigger_size": [56, 44],
-          "trigger_offset": [-4, 6],
-          "indicator_offset": [-4, -36]
-        },
-        {
-          "id": "town_haystack",
-          "pos": [314, 200],
-          "hotspot_only": true,
-          "solid": true,
-          "collider_size": [52, 38],
-          "collider_offset": [0, 2],
-          "trigger_size": [66, 52],
-          "trigger_offset": [-4, 2],
-          "indicator_offset": [0, -28]
+          "collider_size": [
+            84,
+            52
+          ],
+          "collider_offset": [
+            0,
+            -24
+          ],
+          "trigger_size": [
+            108,
+            76
+          ],
+          "trigger_offset": [
+            0,
+            -10
+          ],
+          "indicator_offset": [
+            0,
+            -110
+          ]
         },
         {
           "id": "town_well",
-          "pos": [116, 166],
-          "hotspot_only": true,
+          "pos": [
+            592,
+            544
+          ],
           "solid": true,
-          "collider_size": [36, 30],
-          "collider_offset": [0, 2],
-          "trigger_size": [48, 42],
-          "trigger_offset": [0, 2],
-          "indicator_offset": [0, -34]
+          "collider_size": [
+            44,
+            30
+          ],
+          "collider_offset": [
+            0,
+            -12
+          ],
+          "trigger_size": [
+            66,
+            52
+          ],
+          "trigger_offset": [
+            0,
+            -8
+          ],
+          "indicator_offset": [
+            0,
+            -72
+          ]
         },
         {
-          "id": "town_mailbox",
-          "pos": [148, 100],
-          "hotspot_only": true,
+          "id": "cat_dough",
+          "pos": [
+            324,
+            748
+          ],
           "solid": true,
-          "collider_size": [14, 14],
-          "collider_offset": [0, 2],
-          "trigger_size": [26, 26],
-          "trigger_offset": [0, 4],
-          "indicator_offset": [0, -18]
+          "collider_size": [
+            32,
+            20
+          ],
+          "collider_offset": [
+            0,
+            -6
+          ],
+          "trigger_size": [
+            56,
+            44
+          ],
+          "trigger_offset": [
+            0,
+            -4
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ],
+          "gentle_breathe": true
+        },
+        {
+          "id": "town_haystack",
+          "pos": [
+            1232,
+            728
+          ],
+          "solid": true,
+          "collider_size": [
+            62,
+            38
+          ],
+          "collider_offset": [
+            0,
+            -16
+          ],
+          "trigger_size": [
+            86,
+            62
+          ],
+          "trigger_offset": [
+            -4,
+            -10
+          ],
+          "indicator_offset": [
+            0,
+            -64
+          ]
         }
       ],
       "npcs": [
         {
           "npc_id": "npc_uncle_ba",
-          "pos": [238, 118],
-          "collider_size": [14, 10],
-          "collider_offset": [0, 5],
-          "trigger_size": [28, 26],
-          "trigger_offset": [0, 2],
-          "indicator_offset": [0, -26]
+          "pos": [
+            1088,
+            336
+          ],
+          "collider_size": [
+            18,
+            12
+          ],
+          "collider_offset": [
+            0,
+            -4
+          ],
+          "trigger_size": [
+            44,
+            40
+          ],
+          "trigger_offset": [
+            0,
+            -6
+          ],
+          "indicator_offset": [
+            0,
+            -52
+          ]
         },
         {
           "npc_id": "npc_roland",
-          "pos": [276, 198],
-          "collider_size": [14, 10],
-          "collider_offset": [0, 5],
-          "trigger_size": [28, 26],
-          "trigger_offset": [0, 2],
-          "indicator_offset": [0, -26]
+          "pos": [
+            1136,
+            744
+          ],
+          "collider_size": [
+            18,
+            12
+          ],
+          "collider_offset": [
+            0,
+            -4
+          ],
+          "trigger_size": [
+            44,
+            40
+          ],
+          "trigger_offset": [
+            0,
+            -6
+          ],
+          "indicator_offset": [
+            0,
+            -52
+          ]
         },
         {
           "npc_id": "npc_postman_joe",
-          "pos": [178, 122],
-          "collider_size": [14, 10],
-          "collider_offset": [0, 5],
-          "trigger_size": [28, 26],
-          "trigger_offset": [0, 2],
-          "indicator_offset": [0, -26]
+          "pos": [
+            652,
+            294
+          ],
+          "collider_size": [
+            18,
+            12
+          ],
+          "collider_offset": [
+            0,
+            -4
+          ],
+          "trigger_size": [
+            44,
+            40
+          ],
+          "trigger_offset": [
+            0,
+            -6
+          ],
+          "indicator_offset": [
+            0,
+            -52
+          ]
         },
         {
           "npc_id": "npc_mayor_barton",
-          "pos": [188, 194],
-          "collider_size": [14, 10],
-          "collider_offset": [0, 5],
-          "trigger_size": [28, 26],
-          "trigger_offset": [0, 2],
-          "indicator_offset": [0, -26]
+          "pos": [
+            736,
+            636
+          ],
+          "collider_size": [
+            18,
+            12
+          ],
+          "collider_offset": [
+            0,
+            -4
+          ],
+          "trigger_size": [
+            44,
+            40
+          ],
+          "trigger_offset": [
+            0,
+            -6
+          ],
+          "indicator_offset": [
+            0,
+            -52
+          ]
         }
       ],
       "portals": [
         {
           "id": "portal_to_raine_house",
-          "pos": [114, 100],
-          "size": [22, 14],
+          "pos": [
+            288,
+            256
+          ],
+          "size": [
+            44,
+            22
+          ],
           "sprite_path": "",
           "target_room": "room_raine_house",
           "target_spawn": "from_town",

@@ -1,24 +1,21 @@
 class_name Player
 extends CharacterBody2D
 
-const HD_BASE_Y: float = -10.0
-
 @onready var anim_sprite: AnimatedSprite2D = $AnimatedSprite2D
-@onready var hd_sprite: Sprite2D = $HdSprite
 @onready var interact_sensor: Area2D = $InteractSensor
+@onready var camera: Camera2D = $Camera2D
+@onready var foot_dust: CPUParticles2D = $FootDust
 
 var facing_dir: String = GameConstants.DIRECTION_DOWN
 var facing_vector: Vector2 = Vector2.DOWN
-var position_trail: Array[Vector2] = []
-var direction_trail: Array[String] = []
+var path_points: Array[Vector2] = []
+var is_sprinting: bool = false
 var _current_target: Interactable = null
-var _use_hd: bool = false
-var _walk_phase: float = 0.0
+var _last_sample_pos: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
 	anim_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	hd_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	configure_character(GameState.get_leader_id())
 	_update_sensor_position()
 	EventBus.state_changed.connect(_on_game_state_changed)
@@ -26,37 +23,50 @@ func _ready() -> void:
 
 func configure_character(char_id: String) -> void:
 	var ch: Dictionary = DataManager.get_character(char_id)
-	var hd_path: String = String(ch.get("hd_sprite", ""))
-	if hd_path != "" and ResourceLoader.exists(hd_path):
-		_use_hd = true
-		hd_sprite.texture = DataManager.load_texture(hd_path)
-		hd_sprite.visible = true
-		anim_sprite.visible = false
+	var frames_path: String = String(ch.get("sprite_frames", ""))
+	if frames_path != "":
+		anim_sprite.sprite_frames = DataManager.load_sprite_frames(frames_path)
+	_play_anim(false, false)
+
+
+func configure_camera_limits(room_w_px: int, room_h_px: int) -> void:
+	var vw: int = GameConstants.WORLD_VIEWPORT_WIDTH
+	var vh: int = GameConstants.WORLD_VIEWPORT_HEIGHT
+	if room_w_px <= vw:
+		var pad_x: int = (vw - room_w_px) / 2
+		camera.limit_left = -pad_x
+		camera.limit_right = room_w_px + pad_x
 	else:
-		_use_hd = false
-		hd_sprite.visible = false
-		anim_sprite.visible = true
-		var frames_path: String = String(ch.get("sprite_frames", ""))
-		if frames_path != "":
-			anim_sprite.sprite_frames = DataManager.load_sprite_frames(frames_path)
-	_play_anim(false, 0.0)
+		camera.limit_left = 0
+		camera.limit_right = room_w_px
+	if room_h_px <= vh:
+		var pad_y: int = (vh - room_h_px) / 2
+		camera.limit_top = -pad_y
+		camera.limit_bottom = room_h_px + pad_y
+	else:
+		camera.limit_top = 0
+		camera.limit_bottom = room_h_px
+	camera.reset_smoothing()
 
 
 func reset_trail(spawn_pos: Vector2) -> void:
 	position = spawn_pos
-	position_trail.clear()
-	direction_trail.clear()
-	for _i in range(GameConstants.FOLLOWER_TRAIL_SPACING + 4):
-		position_trail.append(spawn_pos)
-		direction_trail.append(facing_dir)
+	velocity = Vector2.ZERO
+	_last_sample_pos = spawn_pos
+	path_points.clear()
+	path_points.append(spawn_pos)
 	_current_target = null
+	foot_dust.emitting = false
+	camera.reset_smoothing()
 	EventBus.interaction_target_changed.emit({})
 
 
 func _physics_process(delta: float) -> void:
 	if not GameState.can_player_move():
 		velocity = Vector2.ZERO
-		_play_anim(false, delta)
+		is_sprinting = false
+		foot_dust.emitting = false
+		_play_anim(false, false)
 		return
 
 	var input_vec: Vector2 = Input.get_vector(
@@ -65,31 +75,42 @@ func _physics_process(delta: float) -> void:
 		GameConstants.ACTION_MOVE_UP,
 		GameConstants.ACTION_MOVE_DOWN
 	)
-	var is_moving: bool = input_vec.length_squared() > 0.01
-	if is_moving:
-		velocity = input_vec.normalized() * GameConstants.PLAYER_MOVE_SPEED
-		_update_facing(input_vec)
-		_play_anim(true, delta)
-	else:
-		velocity = Vector2.ZERO
-		_play_anim(false, delta)
+	var has_input: bool = input_vec.length_squared() > 0.01
+	is_sprinting = has_input and Input.is_action_pressed(GameConstants.ACTION_SPRINT)
+	var max_speed: float = GameConstants.PLAYER_RUN_SPEED if is_sprinting else GameConstants.PLAYER_MOVE_SPEED
 
-	var prev_pos: Vector2 = position
+	if has_input:
+		var desired: Vector2 = input_vec.normalized() * max_speed
+		velocity = velocity.move_toward(desired, GameConstants.PLAYER_ACCEL * delta)
+		_update_facing(input_vec)
+	else:
+		velocity = velocity.move_toward(Vector2.ZERO, GameConstants.PLAYER_FRICTION * delta)
+
 	move_and_slide()
-	if position.distance_squared_to(prev_pos) > 0.16:
-		position_trail.push_front(position)
-		direction_trail.push_front(facing_dir)
-		var max_len: int = GameConstants.FOLLOWER_TRAIL_SPACING * 4
-		if position_trail.size() > max_len:
-			position_trail.pop_back()
-			direction_trail.pop_back()
+
+	var moving: bool = velocity.length_squared() > 36.0
+	foot_dust.emitting = moving and is_sprinting
+	_play_anim(moving, is_sprinting)
+
+	var moved_dist: float = position.distance_to(_last_sample_pos)
+	if moved_dist >= GameConstants.FOLLOWER_STEP_DIST:
+		path_points.push_front(position)
+		_last_sample_pos = position
+		if path_points.size() > 80:
+			path_points.pop_back()
 
 	_update_sensor_position()
 	_refresh_interact_target()
 
 
 func _update_facing(input_vec: Vector2) -> void:
-	if absf(input_vec.x) > absf(input_vec.y):
+	if absf(input_vec.x) > absf(input_vec.y) + 0.08:
+		facing_dir = GameConstants.DIRECTION_RIGHT if input_vec.x > 0.0 else GameConstants.DIRECTION_LEFT
+		facing_vector = Vector2.RIGHT if input_vec.x > 0.0 else Vector2.LEFT
+	elif absf(input_vec.y) > absf(input_vec.x) + 0.08:
+		facing_dir = GameConstants.DIRECTION_DOWN if input_vec.y > 0.0 else GameConstants.DIRECTION_UP
+		facing_vector = Vector2.DOWN if input_vec.y > 0.0 else Vector2.UP
+	elif absf(input_vec.x) >= absf(input_vec.y):
 		facing_dir = GameConstants.DIRECTION_RIGHT if input_vec.x > 0.0 else GameConstants.DIRECTION_LEFT
 		facing_vector = Vector2.RIGHT if input_vec.x > 0.0 else Vector2.LEFT
 	else:
@@ -97,24 +118,15 @@ func _update_facing(input_vec: Vector2) -> void:
 		facing_vector = Vector2.DOWN if input_vec.y > 0.0 else Vector2.UP
 
 
-func _play_anim(moving: bool, delta: float) -> void:
-	if _use_hd:
-		if facing_dir == GameConstants.DIRECTION_LEFT:
-			hd_sprite.flip_h = true
-		elif facing_dir == GameConstants.DIRECTION_RIGHT:
-			hd_sprite.flip_h = false
-		if moving:
-			_walk_phase += delta * 12.0
-			hd_sprite.position.y = HD_BASE_Y - absf(sin(_walk_phase)) * 2.4
-			hd_sprite.rotation = sin(_walk_phase) * 0.05
-		else:
-			_walk_phase += delta * 2.8
-			hd_sprite.position.y = lerpf(hd_sprite.position.y, HD_BASE_Y + sin(_walk_phase) * 0.35, 0.2)
-			hd_sprite.rotation = lerpf(hd_sprite.rotation, 0.0, 0.25)
-		return
+func _play_anim(moving: bool, running: bool) -> void:
 	if anim_sprite.sprite_frames == null:
 		return
-	var anim_name: String = ("%s_%s" % ["walk" if moving else "idle", facing_dir])
+	var prefix: String = "idle"
+	if moving:
+		prefix = "run" if running else "walk"
+	var anim_name: String = "%s_%s" % [prefix, facing_dir]
+	if not anim_sprite.sprite_frames.has_animation(anim_name):
+		anim_name = "%s_%s" % ["walk" if moving else "idle", facing_dir]
 	if anim_sprite.sprite_frames.has_animation(anim_name) and anim_sprite.animation != anim_name:
 		anim_sprite.play(anim_name)
 
@@ -165,6 +177,7 @@ func try_interact() -> bool:
 	if not GameState.can_player_move():
 		return false
 	if _current_target != null and is_instance_valid(_current_target):
+		_current_target.face_towards(global_position)
 		_current_target.interact()
 		return true
 	return false

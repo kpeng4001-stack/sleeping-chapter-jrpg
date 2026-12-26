@@ -191,6 +191,7 @@ func _ensure_input_actions() -> void:
 		GameConstants.ACTION_MOVE_DOWN: [KEY_S, KEY_DOWN],
 		GameConstants.ACTION_MOVE_LEFT: [KEY_A, KEY_LEFT],
 		GameConstants.ACTION_MOVE_RIGHT: [KEY_D, KEY_RIGHT],
+		GameConstants.ACTION_SPRINT: [KEY_SHIFT],
 		GameConstants.ACTION_INTERACT: [KEY_Z, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E],
 		GameConstants.ACTION_CANCEL: [KEY_X, KEY_ESCAPE, KEY_BACKSPACE],
 		GameConstants.ACTION_PATH_ACTION: [KEY_TAB, KEY_C],

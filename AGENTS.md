@@ -18,7 +18,7 @@ Godot 4.8 + GDScript 完整版像素风环大陆 JRPG。仅约束骨架与硬红
 ## 架构与不可变底线
 - **单向数据流**：`scripts/core/constants.gd`（常量/枚举唯一收口）→ `DataManager`（只读，消费前 `.duplicate(true)`）→ `GameState`（唯一状态写口）→ `World / Battle / UI`（跨层仅经 `EventBus`）。
 - **零硬编码**：剧情/数值/配置归 `data/*.json`，美术/字体/音频归 `assets/`，地图归 `TileMapLayer`/`.tscn`。
-- **双层渲染**：像素视口 `360×320`（`NEAREST` + `snap_2d`，3× 缩放），UI 位于 `1080×960` 高清层。
+- **双层渲染**：传统 2.5D 像素逻辑视口 `540×480`（`NEAREST` + `snap_2d`，`2×` 整数缩放，`32×32` 图块 + `32×48` 四向 6 帧角色 + `Camera2D` 大卷轴），UI 位于 `1080×960` 高清层。
 - **高频避坑**：`.gd` **严格零注释** + 完整静态类型；勿用 `godot --headless --script` 跑依赖 Autoload 的测试；`*.uid`/`*.import` 须纳入 Git。
 
 ## 验证与演进闭环

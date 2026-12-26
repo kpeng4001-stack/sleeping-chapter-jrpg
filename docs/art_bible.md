@@ -190,11 +190,10 @@ assets/
 | `tools/art/sfx_synth.py` | 合成零版权风险的 16-bit 复古 `.wav` 音效集 | `python3 tools/art/sfx_synth.py` |
 | `tools/art/sync_manifest.py` | 扫描 `assets/` 增量同步清册，保留已有 `tier` / `protected` 标记 | `python3 tools/art/sync_manifest.py` |
 
-### 8.3 序章当前资产完成度快照（Route 1 精绘底图 + 高清精灵管线）
-- **视觉基调与分域差异化原则**：全作统一采用 **当代精品独立像素/精绘 JRPG 工艺基线**（2.2 头身大地图角色比例、深暖棕 `#2A1F2D` 描边、3/4 俯视手绘大场景、开放渐隐丝带 UI + **思源宋体 Noto Serif CJK SC**），而**每张地图/每个地域拥有独立光影与色板个性**（如莱恩阁楼的暖木清晨光影 vs 麦穗镇广场的明亮田园金午后，后续六域严格按第 2.2 节七域色板展开）。
-- **UI 现代星夜鎏金皮肤（`4×` 超采样）与丝带 HUD**：已彻底告别圆角卡片风，切换为开放式渐隐丝带 HUD（`ui_hud_ribbon_left.png`、`ui_hud_ribbon_right.png`、`ui_hud_bottom_strip.png`）+ 切角古金面板/按钮（`assets/themes/jrpg_theme.tres`）。
-- **序章高精场景底图（`1080×810`，`protected: true`）**：`assets/maps/room_raine_house.png` 与 `assets/maps/room_wheat_town.png`（锚点 `tools/art/anchors/scene_anchor_attic.jpg`、`scene_anchor_wheat_town.jpg`），配合 `rooms.json` 的 `collision_rects[]` 与 `hotspot_only: true` 金色呼吸闪光热区，消除僵硬格栅感与物件贴片违和感。
-- **序章大地图高清角色精灵（`96×120`，`protected: true`）**：`raine_hd`、`hilda_hd`、`uncle_ba_hd`、`roland_hd`、`postman_joe_hd`、`mayor_barton_hd`（6 位，锚点 `tools/art/anchors/sprite_anchor_duo.jpg`）+ 精绘橘猫 `cat_dough_hd.png`（`64×48`）。
-- **序章对话立绘（`360×360`）**：`raine`、`hilda`、`uncle_ba`、`roland`、`narrator` 均为 `protected: true` 终稿（锚点 `tools/art/anchors/portrait_anchor_raine.jpg`）；`postman_joe`、`mayor_barton` 已从高清精灵母图裁切并合成暮光星尘背景（标记 `tier: "procedural", protected: false`，待生图容量恢复后可一键升级为独立半身像）。
-- **风车绿野全套 5 种怪物精灵（`protected: true`）**：常规怪 `enemy_wheat_slime.png`、`enemy_grumpy_scarecrow.png`、`enemy_lost_ram.png`、`enemy_dandelion_sprite.png`（`240×240` 透明去背）+ 序章 Boss `boss_windmill_golem.png`（`320×320` 透明去背），已全部接入 `data/enemies.json` 与 `data/codex.json`。
-- **序章复古音效（`assets/audio/sfx/` + `SfxPlayer`）**：`11` 个核心 UI/打字/翻页/提示/破盾/蓄力 `.wav` 已实装并由 `scripts/systems/sfx_player.gd` 实时触发播放。
+### 8.3 序章当前资产完成度快照（传统像素 2.5D 大卷轴 + 32×48 四向 6 帧管线）
+- **视觉基调与分域差异化原则**：全作采用 **传统 2D 3/4 俯视像素 2.5D 大卷轴工艺**（`540×480` 逻辑像素 `2×` 整数缩放至 `1080×960`，零 Mixels，`32×32` 高精图块 + 断崖高台阶梯 + Y-Sort 立体建筑屋檐遮挡 + 旋转风车叶片 + 平滑 `Camera2D` 跟随），搭配开放渐隐丝带 UI + **思源宋体 Noto Serif CJK SC**；每域按第 2.2 节七域色板呈现独立风貌。
+- **32×48 四向 6 帧大地图角色精灵（`256×192`，8 列 × 4 行）**：`raine`、`hilda`、`uncle_ba`、`roland`、`postman_joe`、`mayor_barton` 全员完成上下左右四向（正面/完整背面装备/3/4 侧身剪影）× `2` 帧呼吸待机 + `6` 帧迈步摆臂行走/冲刺动画（`*_32x48_frames.tres`），配合加减速物理、`Shift` 冲刺烟尘、NPC 对话自动转向与队友距离采样平滑跟随。
+- **32×32 像素 2.5D 世界与多格建筑地标（`assets/tilesets/greenfield_25d_tiles.png` + `assets/sprites/world25d/`）**：莱恩阁楼小屋（`18×14` 格 = `576×448`）与大卷轴麦穗镇（`46×34` 格 = `1472×1088`，约 6.2 屏可漫游空间，含 NW 莱恩高台庭院、NE 风车高台与旋转风车、中央星盘广场、SW 风铃旅店与溪流木桥、SE 麦田草垛区与南出镇驿道）。
+- **序章对话立绘（`360×360`）**：`raine`、`hilda`、`uncle_ba`、`roland`、`narrator` 均为 `protected: true` 终稿（锚点 `tools/art/anchors/portrait_anchor_raine.jpg`）；`postman_joe`、`mayor_barton` 已完成暮光云雾与轮廓光精修（标记 `protected: false` 以便后续替换独立原画）。
+- **风车绿野全套 5 种怪物精灵（`protected: true`）**：常规怪 `enemy_wheat_slime.png`、`enemy_grumpy_scarecrow.png`、`enemy_lost_ram.png`、`enemy_dandelion_sprite.png`（`240×240`）+ 序章 Boss `boss_windmill_golem.png`（`320×320`）。
+- **序章复古音效（`assets/audio/sfx/` + `SfxPlayer`）**：`11` 个核心 UI/打字/翻页/提示/破盾/蓄力 `.wav` 实时触发播放。

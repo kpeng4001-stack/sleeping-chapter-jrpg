@@ -1,7 +1,7 @@
 # 《风信纪行：苍环大陆》技术架构与模块接口（Architecture）
 
 > **定位**：AI 与开发者阅读和扩展代码时的“单一技术事实来源（SSOT）”。  
-> **引擎与渲染**：Godot 4.8（`GL Compatibility`）｜主窗口 `1080×960`（`canvas_items` + `keep`）｜世界视口 `1080×960`（`stretch_shrink = 1`，`MapRoot` 统一 `3×` 缩放，所有逻辑坐标维持 `360×320` 空间，原生支持 Route 1 高清手绘场景底图与高清角色精灵，同时向下兼容 `16×16` `TileMapLayer`）｜UI 高清层 `CanvasLayer(layer=10)`。  
+> **引擎与渲染**：Godot 4.8（`GL Compatibility`）｜主窗口 `1080×960`（`canvas_items` + `keep`）｜传统 2.5D 像素逻辑视口 `540×480`（`SubViewportContainer.stretch_shrink = 2` + `NEAREST` + `snap_2d`，`32×32` 2.5D 图块 + `32×48` 四向 6 帧角色 + `Player/Camera2D` 平滑大卷轴）｜UI 高清层 `CanvasLayer(layer=10)`。  
 > **维护规则**：新增 Autoload、核心脚本、`EventBus` 信号、输入模态或系统生命周期时，必须同步更新本文档。
 
 ---
@@ -65,19 +65,19 @@ flowchart LR
 ```text
 Main (scripts/main.gd)
 ├── SfxPlayer (scripts/systems/sfx_player.gd, 6 路 AudioStreamPlayer 池)
-├── WorldViewportContainer (SubViewportContainer, stretch_shrink=1)
-│   └── WorldViewport (SubViewport, 1080×960)
+├── WorldViewportContainer (SubViewportContainer, NEAREST, stretch_shrink=2)
+│   └── WorldViewport (SubViewport, 540×480, snap_2d=true)
 │       └── WorldMap (scripts/world/world_map.gd)
-│           └── MapRoot (Node2D, scale=(3,3), 按房间 origin×3 偏移)
-│               ├── BackdropSprite (Sprite2D, z=-6, LINEAR, Route 1 高清手绘场景底图)
-│               ├── GroundLayer (TileMapLayer, 兼容瓦片模式)
-│               ├── WallLayer (TileMapLayer, 兼容瓦片模式)
-│               ├── CollisionBodies (Node2D, Route 1 collision_rects 动态 StaticBody2D)
-│               ├── DecorBack (Node2D, z=-3, 地毯/地砖/建筑立面装饰)
+│           └── MapRoot (Node2D, scale=(1,1))
+│               ├── BackdropSprite (Sprite2D, z=-6, 可选底图模式)
+│               ├── GroundLayer (TileMapLayer, 32×32 2.5D 地表/台阶/木桥/地板)
+│               ├── WallLayer (TileMapLayer, 32×32 2.5D 断崖/溪流/围栏/树林边)
+│               ├── CollisionBodies (Node2D, 建筑/树木 Y-Sort 底座碰撞)
+│               ├── DecorBack (Node2D, z=-3, 广场星盘地砖/地毯)
 │               ├── Portals (动态生成的 Portal_*)
-│               ├── Entities (y_sort_enabled, Player, Follower, 动态生成的 Obj_*/Npc_*/ysort 装饰)
+│               ├── Entities (y_sort_enabled, Player+Camera2D+FootDust, Follower, 2.5D 建筑/树木/Obj_*/Npc_*)
 │               ├── OverheadLayer (TileMapLayer, z=15)
-│               ├── DecorFront (Node2D, z=18, 晨光束/彩旗/屋梁)
+│               ├── DecorFront (Node2D, z=18, 旋转风车叶片/彩旗)
 │               └── AmbienceParticles (CPUParticles2D, z=22, 浮尘/微风花瓣)
 └── UILayer (CanvasLayer, layer=10)
     └── UIRoot (Control, 1080×960, theme=assets/themes/jrpg_theme.tres)

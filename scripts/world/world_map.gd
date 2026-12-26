@@ -18,10 +18,19 @@ const PORTAL_SCENE: PackedScene = preload("res://scenes/entities/portal.tscn")
 @onready var player: Player = $MapRoot/Entities/Player
 @onready var follower: Follower = $MapRoot/Entities/Follower
 
+var _rotating_props: Array[Dictionary] = []
+
 
 func _ready() -> void:
-	map_root.scale = Vector2(float(GameConstants.PIXEL_SCALE), float(GameConstants.PIXEL_SCALE))
+	map_root.scale = Vector2.ONE
 	load_room(GameState.current_room_id, GameConstants.DEFAULT_SPAWN_KEY)
+
+
+func _process(delta: float) -> void:
+	for entry in _rotating_props:
+		var node: Node2D = entry["node"] as Node2D
+		if is_instance_valid(node):
+			node.rotation += float(entry["speed"]) * delta
 
 
 func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_KEY) -> void:
@@ -31,8 +40,7 @@ func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_
 		return
 
 	_clear_dynamic_nodes()
-	var origin_logical: Vector2 = _arr_to_vec2(cfg.get("origin", [0, 0]), Vector2.ZERO)
-	map_root.position = origin_logical * float(GameConstants.PIXEL_SCALE)
+	map_root.position = _arr_to_vec2(cfg.get("origin", [0, 0]), Vector2.ZERO)
 
 	for layer in [ground_layer, wall_layer, overhead_layer]:
 		layer.clear()
@@ -42,10 +50,9 @@ func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_
 		var bd_tex: Texture2D = DataManager.load_texture(backdrop_path)
 		backdrop_sprite.texture = bd_tex
 		backdrop_sprite.visible = bd_tex != null
-		var bd_scale: float = float(cfg.get("backdrop_scale", 1.0 / float(GameConstants.PIXEL_SCALE)))
+		var bd_scale: float = float(cfg.get("backdrop_scale", 1.0))
 		backdrop_sprite.scale = Vector2(bd_scale, bd_scale)
 		backdrop_sprite.position = _arr_to_vec2(cfg.get("backdrop_offset", [0, 0]), Vector2.ZERO)
-		_spawn_collision_rects(cfg.get("collision_rects", []))
 	else:
 		backdrop_sprite.visible = false
 		backdrop_sprite.texture = null
@@ -58,17 +65,23 @@ func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_
 		_paint_layer(wall_layer, cfg.get("wall_grid", []), legend)
 		_paint_layer(overhead_layer, cfg.get("overhead_grid", []), legend)
 
+	_spawn_collision_rects(cfg.get("collision_rects", []))
 	_spawn_decorations(cfg.get("decorations", []))
 	_spawn_interactables(cfg.get("interactables", []))
 	_spawn_npcs(cfg.get("npcs", []))
 	_spawn_portals(cfg.get("portals", []))
 	_apply_ambience(cfg)
 
+	var tile_size: int = int(cfg.get("tile_size", 32))
+	var room_w_px: int = int(cfg.get("width_tiles", 18)) * tile_size
+	var room_h_px: int = int(cfg.get("height_tiles", 14)) * tile_size
+
 	var spawns: Dictionary = cfg.get("spawn_points", {})
-	var spawn_raw: Variant = spawns.get(spawn_key, cfg.get("player_spawn", [64, 64]))
-	var spawn_pos: Vector2 = _arr_to_vec2(spawn_raw, Vector2(64.0, 64.0))
+	var spawn_raw: Variant = spawns.get(spawn_key, cfg.get("player_spawn", [96, 96]))
+	var spawn_pos: Vector2 = _arr_to_vec2(spawn_raw, Vector2(96.0, 96.0))
 	player.configure_character(GameState.get_leader_id())
 	player.reset_trail(spawn_pos)
+	player.configure_camera_limits(room_w_px, room_h_px)
 	follower.configure_character(GameState.get_follower_id(), player, GameConstants.FOLLOWER_TRAIL_SPACING)
 
 	GameState.set_current_room(room_id)
@@ -76,6 +89,7 @@ func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_
 
 
 func _clear_dynamic_nodes() -> void:
+	_rotating_props.clear()
 	for child in entities_layer.get_children():
 		if child != player and child != follower:
 			child.queue_free()
@@ -94,20 +108,20 @@ func _spawn_collision_rects(rects: Array) -> void:
 		if typeof(raw) != TYPE_ARRAY or (raw as Array).size() < 4:
 			continue
 		var arr: Array = raw
-		var rx: float = float(arr[0])
-		var ry: float = float(arr[1])
-		var rw: float = float(arr[2])
-		var rh: float = float(arr[3])
-		var body := StaticBody2D.new()
-		body.collision_layer = GameConstants.COLLISION_LAYER_WORLD_SOLID
-		body.collision_mask = 0
-		body.position = Vector2(rx + rw * 0.5, ry + rh * 0.5)
-		var shape := CollisionShape2D.new()
-		var rect_shape := RectangleShape2D.new()
-		rect_shape.size = Vector2(rw, rh)
-		shape.shape = rect_shape
-		body.add_child(shape)
-		collision_bodies.add_child(body)
+		_add_static_rect(float(arr[0]), float(arr[1]), float(arr[2]), float(arr[3]))
+
+
+func _add_static_rect(rx: float, ry: float, rw: float, rh: float) -> void:
+	var body := StaticBody2D.new()
+	body.collision_layer = GameConstants.COLLISION_LAYER_WORLD_SOLID
+	body.collision_mask = 0
+	body.position = Vector2(rx + rw * 0.5, ry + rh * 0.5)
+	var shape := CollisionShape2D.new()
+	var rect_shape := RectangleShape2D.new()
+	rect_shape.size = Vector2(rw, rh)
+	shape.shape = rect_shape
+	body.add_child(shape)
+	collision_bodies.add_child(body)
 
 
 func _paint_layer(layer: TileMapLayer, grid: Array, legend: Dictionary) -> void:
@@ -131,13 +145,29 @@ func _spawn_decorations(list: Array) -> void:
 		var sprite_path: String = String(cfg.get("sprite_path", ""))
 		if sprite_path == "":
 			continue
+		var tex: Texture2D = DataManager.load_texture(sprite_path)
 		var spr := Sprite2D.new()
-		spr.texture = DataManager.load_texture(sprite_path)
+		spr.texture = tex
 		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		spr.position = _arr_to_vec2(cfg.get("pos", [0, 0]), Vector2.ZERO)
+		var pos: Vector2 = _arr_to_vec2(cfg.get("pos", [0, 0]), Vector2.ZERO)
+		spr.position = pos
 		spr.flip_h = bool(cfg.get("flip_h", false))
 		spr.z_index = int(cfg.get("z_index", 0))
 		var layer_name: String = String(cfg.get("layer", "back"))
+		var anchor_bottom: bool = bool(cfg.get("anchor_bottom", layer_name == "ysort"))
+		if tex != null and anchor_bottom:
+			var pad_b: float = float(cfg.get("anchor_pad", 16.0))
+			spr.offset = Vector2(0.0, -float(tex.get_height()) * 0.5 + pad_b)
+
+		var rot_speed: float = float(cfg.get("rotate_speed", 0.0))
+		if absf(rot_speed) > 0.001:
+			_rotating_props.append({ "node": spr, "speed": rot_speed })
+
+		var solid_rect: Variant = cfg.get("solid_rect", null)
+		if typeof(solid_rect) == TYPE_ARRAY and (solid_rect as Array).size() >= 4:
+			var sr: Array = solid_rect
+			_add_static_rect(pos.x + float(sr[0]), pos.y + float(sr[1]), float(sr[2]), float(sr[3]))
+
 		if layer_name == "front":
 			decor_front_layer.add_child(spr)
 		elif layer_name == "ysort":
@@ -156,20 +186,20 @@ func _apply_ambience(cfg: Dictionary) -> void:
 	if mode == "":
 		ambience_particles.emitting = false
 		return
-	var w_px: float = float(int(cfg.get("width_tiles", 18)) * int(cfg.get("tile_size", 16)))
-	var h_px: float = float(int(cfg.get("height_tiles", 13)) * int(cfg.get("tile_size", 16)))
+	var w_px: float = float(int(cfg.get("width_tiles", 18)) * int(cfg.get("tile_size", 32)))
+	var h_px: float = float(int(cfg.get("height_tiles", 14)) * int(cfg.get("tile_size", 32)))
 	ambience_particles.position = Vector2(w_px * 0.5, h_px * 0.5)
-	ambience_particles.emission_rect_extents = Vector2(w_px * 0.45, h_px * 0.45)
+	ambience_particles.emission_rect_extents = Vector2(w_px * 0.48, h_px * 0.48)
 	if mode == "wind_petals":
-		ambience_particles.amount = 24
-		ambience_particles.initial_velocity_min = 8.0
-		ambience_particles.initial_velocity_max = 16.0
-		ambience_particles.color = Color(1.0, 0.96, 0.80, 0.68)
+		ambience_particles.amount = 48
+		ambience_particles.initial_velocity_min = 10.0
+		ambience_particles.initial_velocity_max = 22.0
+		ambience_particles.color = Color(1.0, 0.96, 0.80, 0.72)
 	else:
-		ambience_particles.amount = 16
-		ambience_particles.initial_velocity_min = 2.0
-		ambience_particles.initial_velocity_max = 6.0
-		ambience_particles.color = Color(1.0, 0.94, 0.72, 0.48)
+		ambience_particles.amount = 22
+		ambience_particles.initial_velocity_min = 3.0
+		ambience_particles.initial_velocity_max = 8.0
+		ambience_particles.color = Color(1.0, 0.94, 0.72, 0.52)
 	ambience_particles.emitting = true
 
 

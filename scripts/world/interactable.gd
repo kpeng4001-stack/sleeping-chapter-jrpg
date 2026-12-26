@@ -1,19 +1,16 @@
 class_name Interactable
 extends Node2D
 
-const HD_BASE_Y: float = -10.0
-
 @export var interactable_id: String = ""
 @export var solid: bool = true
-@export var collider_size: Vector2 = Vector2(16, 14)
-@export var collider_offset: Vector2 = Vector2(0, 2)
-@export var trigger_size: Vector2 = Vector2(22, 20)
-@export var trigger_offset: Vector2 = Vector2(0, 2)
-@export var indicator_offset: Vector2 = Vector2(0, -14)
+@export var collider_size: Vector2 = Vector2(24, 18)
+@export var collider_offset: Vector2 = Vector2(0, -2)
+@export var trigger_size: Vector2 = Vector2(36, 32)
+@export var trigger_offset: Vector2 = Vector2(0, -2)
+@export var indicator_offset: Vector2 = Vector2(0, -44)
 @export var gentle_breathe: bool = false
 
 @onready var prop_sprite: Sprite2D = $Sprite2D
-@onready var hd_sprite: Sprite2D = $HdSprite
 @onready var anim_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var sparkle_hint: Sprite2D = $SparkleHint
 @onready var solid_shape: CollisionShape2D = $SolidBody/CollisionShape2D
@@ -23,8 +20,9 @@ const HD_BASE_Y: float = -10.0
 var _targeted: bool = false
 var _time: float = 0.0
 var _sprite_frames_path: String = ""
-var _hd_sprite_path: String = ""
+var _override_sprite_path: String = ""
 var _hotspot_only: bool = false
+var _anchor_bottom: bool = true
 var _default_facing: String = GameConstants.DIRECTION_DOWN
 
 
@@ -46,9 +44,10 @@ func setup_from_room_config(cfg: Dictionary, npc_data: Dictionary = {}) -> void:
 	indicator_offset = _arr_to_vec2(cfg.get("indicator_offset", []), indicator_offset)
 	gentle_breathe = bool(cfg.get("gentle_breathe", false))
 	_hotspot_only = bool(cfg.get("hotspot_only", false))
+	_anchor_bottom = bool(cfg.get("anchor_bottom", true))
+	_override_sprite_path = String(cfg.get("sprite_path", ""))
 	z_index = int(cfg.get("z_index", 0))
 	_sprite_frames_path = String(npc_data.get("sprite_frames", ""))
-	_hd_sprite_path = String(npc_data.get("hd_sprite", cfg.get("hd_sprite", "")))
 	_default_facing = String(npc_data.get("default_facing", GameConstants.DIRECTION_DOWN))
 	if is_node_ready():
 		_apply_visual_and_physics()
@@ -64,15 +63,9 @@ func _arr_to_vec2(raw: Variant, fallback: Vector2) -> Vector2:
 
 func _apply_visual_and_physics() -> void:
 	prop_sprite.visible = false
-	hd_sprite.visible = false
 	anim_sprite.visible = false
 
-	if _hd_sprite_path != "" and ResourceLoader.exists(_hd_sprite_path):
-		hd_sprite.visible = true
-		hd_sprite.texture = DataManager.load_texture(_hd_sprite_path)
-		hd_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		hd_sprite.position = Vector2(0.0, HD_BASE_Y)
-	elif _sprite_frames_path != "":
+	if _sprite_frames_path != "":
 		anim_sprite.visible = true
 		anim_sprite.sprite_frames = DataManager.load_sprite_frames(_sprite_frames_path)
 		anim_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -82,12 +75,17 @@ func _apply_visual_and_physics() -> void:
 	elif not _hotspot_only:
 		prop_sprite.visible = true
 		var data: Dictionary = DataManager.get_interactable(interactable_id)
-		var sprite_path: String = String(data.get("sprite_path", ""))
-		prop_sprite.texture = DataManager.load_texture(sprite_path)
+		var sprite_path: String = _override_sprite_path if _override_sprite_path != "" else String(data.get("sprite_path", ""))
+		var tex: Texture2D = DataManager.load_texture(sprite_path)
+		prop_sprite.texture = tex
 		prop_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if tex != null and _anchor_bottom:
+			prop_sprite.offset = Vector2(0.0, -float(tex.get_height()) * 0.5 + 8.0)
+		else:
+			prop_sprite.offset = Vector2.ZERO
 
 	sparkle_hint.texture = DataManager.load_texture(GameConstants.INDICATOR_NEW_PATH)
-	sparkle_hint.position = indicator_offset * 0.4
+	sparkle_hint.position = indicator_offset * 0.6
 
 	var s_rect := RectangleShape2D.new()
 	s_rect.size = collider_size
@@ -104,15 +102,27 @@ func _apply_visual_and_physics() -> void:
 	indicator.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
+func face_towards(world_pos: Vector2) -> void:
+	if not anim_sprite.visible or anim_sprite.sprite_frames == null:
+		return
+	var diff: Vector2 = world_pos - global_position
+	var dir: String = GameConstants.DIRECTION_DOWN
+	if absf(diff.x) > absf(diff.y):
+		dir = GameConstants.DIRECTION_RIGHT if diff.x > 0.0 else GameConstants.DIRECTION_LEFT
+	else:
+		dir = GameConstants.DIRECTION_DOWN if diff.y > 0.0 else GameConstants.DIRECTION_UP
+	var anim_name: String = "idle_%s" % dir
+	if anim_sprite.sprite_frames.has_animation(anim_name):
+		anim_sprite.play(anim_name)
+
+
 func _process(delta: float) -> void:
 	_time += delta
 	if _targeted:
-		indicator.position = indicator_offset + Vector2(0.0, sin(_time * 6.0) * 1.6)
+		indicator.position = indicator_offset + Vector2(0.0, sin(_time * 6.0) * 2.2)
 	if gentle_breathe and prop_sprite.visible:
 		var breath: float = 1.0 + sin(_time * 2.6) * 0.03
 		prop_sprite.scale = Vector2(1.0, breath)
-	if hd_sprite.visible:
-		hd_sprite.position.y = HD_BASE_Y + sin(_time * 2.4) * 0.35
 	if sparkle_hint.visible:
 		sparkle_hint.modulate.a = 0.42 + 0.35 * sin(_time * 3.8)
 

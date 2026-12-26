@@ -1,80 +1,77 @@
 class_name Follower
 extends Node2D
 
-const HD_BASE_Y: float = -10.0
-
 @onready var anim_sprite: AnimatedSprite2D = $AnimatedSprite2D
-@onready var hd_sprite: Sprite2D = $HdSprite
 
 var leader: Player = null
-var trail_index: int = GameConstants.FOLLOWER_TRAIL_SPACING
+var follow_distance: float = GameConstants.FOLLOWER_FOLLOW_DIST
 var _last_dir: String = GameConstants.DIRECTION_DOWN
-var _use_hd: bool = false
-var _walk_phase: float = 0.0
 
 
 func _ready() -> void:
 	anim_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	hd_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
 
-func configure_character(char_id: String, target_leader: Player, spacing: int = GameConstants.FOLLOWER_TRAIL_SPACING) -> void:
+func configure_character(char_id: String, target_leader: Player, _spacing: int = GameConstants.FOLLOWER_TRAIL_SPACING) -> void:
 	leader = target_leader
-	trail_index = spacing
 	if char_id == "":
 		visible = false
 		return
 	visible = true
 	var ch: Dictionary = DataManager.get_character(char_id)
-	var hd_path: String = String(ch.get("hd_sprite", ""))
-	if hd_path != "" and ResourceLoader.exists(hd_path):
-		_use_hd = true
-		hd_sprite.texture = DataManager.load_texture(hd_path)
-		hd_sprite.visible = true
-		anim_sprite.visible = false
-	else:
-		_use_hd = false
-		hd_sprite.visible = false
-		anim_sprite.visible = true
-		var frames_path: String = String(ch.get("sprite_frames", ""))
-		if frames_path != "":
-			anim_sprite.sprite_frames = DataManager.load_sprite_frames(frames_path)
+	var frames_path: String = String(ch.get("sprite_frames", ""))
+	if frames_path != "":
+		anim_sprite.sprite_frames = DataManager.load_sprite_frames(frames_path)
 	if leader != null:
-		position = leader.position
-	_play_anim(false, _last_dir, 0.0)
+		position = leader.position + Vector2(-24.0, 2.0)
+		_last_dir = leader.facing_dir
+	_play_anim(false, false, _last_dir)
 
 
 func _physics_process(delta: float) -> void:
 	if not visible or leader == null or not is_instance_valid(leader):
 		return
-	if leader.position_trail.size() <= trail_index:
-		_play_anim(false, _last_dir, delta)
-		return
-	var target_pos: Vector2 = leader.position_trail[trail_index]
-	var target_dir: String = leader.direction_trail[trail_index]
-	var moved: bool = position.distance_squared_to(target_pos) > 0.25
-	position = target_pos
-	_last_dir = target_dir
-	_play_anim(moved and leader.velocity.length_squared() > 0.1, target_dir, delta)
+	var target_pos: Vector2 = _sample_target_pos()
+	var diff: Vector2 = target_pos - position
+	var dist: float = diff.length()
+	if dist > 2.2:
+		var step: float = minf(dist, maxf(GameConstants.PLAYER_RUN_SPEED, dist * 9.0) * delta)
+		position += diff.normalized() * step
+		_last_dir = _dir_from_vec(diff)
+		_play_anim(true, leader.is_sprinting, _last_dir)
+	else:
+		_play_anim(false, false, _last_dir)
 
 
-func _play_anim(moving: bool, dir_name: String, delta: float) -> void:
-	if _use_hd:
-		if dir_name == GameConstants.DIRECTION_LEFT:
-			hd_sprite.flip_h = true
-		elif dir_name == GameConstants.DIRECTION_RIGHT:
-			hd_sprite.flip_h = false
-		if moving:
-			_walk_phase += delta * 12.0
-			hd_sprite.position.y = HD_BASE_Y - absf(sin(_walk_phase)) * 2.4
-			hd_sprite.rotation = sin(_walk_phase) * 0.05
-		else:
-			_walk_phase += delta * 2.6
-			hd_sprite.position.y = lerpf(hd_sprite.position.y, HD_BASE_Y + sin(_walk_phase) * 0.35, 0.2)
-			hd_sprite.rotation = lerpf(hd_sprite.rotation, 0.0, 0.25)
-		return
+func _sample_target_pos() -> Vector2:
+	var pts: Array[Vector2] = leader.path_points
+	if pts.size() < 2:
+		return position
+	var acc: float = 0.0
+	for i in range(pts.size() - 1):
+		var seg_len: float = pts[i].distance_to(pts[i + 1])
+		if acc + seg_len >= follow_distance:
+			var remain: float = follow_distance - acc
+			var t: float = clampf(remain / maxf(seg_len, 0.001), 0.0, 1.0)
+			return pts[i].lerp(pts[i + 1], t)
+		acc += seg_len
+	return pts[pts.size() - 1]
+
+
+func _dir_from_vec(vec: Vector2) -> String:
+	if absf(vec.x) > absf(vec.y):
+		return GameConstants.DIRECTION_RIGHT if vec.x > 0.0 else GameConstants.DIRECTION_LEFT
+	return GameConstants.DIRECTION_DOWN if vec.y > 0.0 else GameConstants.DIRECTION_UP
+
+
+func _play_anim(moving: bool, running: bool, dir_name: String) -> void:
 	if anim_sprite.sprite_frames == null:
 		return
-	var anim_name: String = "%s_%s" % ["walk" if moving else "idle", dir_name]
+	var prefix: String = "idle"
+	if moving:
+		prefix = "run" if running else "walk"
+	var anim_name: String = "%s_%s" % [prefix, dir_name]
+	if not anim_sprite.sprite_frames.has_animation(anim_name):
+		anim_name = "%s_%s" % ["walk" if moving else "idle", dir_name]
 	if anim_sprite.sprite_frames.has_animation(anim_name) and anim_sprite.animation != anim_name:
 		anim_sprite.play(anim_name)
