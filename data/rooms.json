@@ -392,7 +392,7 @@
       "name": "风车绿野 · 麦穗镇广场",
       "region": "greenfield",
       "subtitle": "星盘广场、风铃旅店与风车坡 · 自由探索 2.5D 小镇",
-      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tileset": "res://assets/third_party/cainos/tilesets/greenfield_cainos_tileset.tres",
       "tile_size": 32,
       "width_tiles": 46,
       "height_tiles": 34,
@@ -401,73 +401,73 @@
         0
       ],
       "ambient_color": [
-        0.97,
-        0.95,
-        0.9
+        0.98,
+        0.96,
+        0.91
       ],
       "cloud_shadows": true,
       "lights": [
         {
           "pos": [
             556,
-            360
+            384
           ],
           "color": [
             1.0,
-            0.86,
-            0.54
+            0.87,
+            0.56
           ],
-          "energy": 0.62,
+          "energy": 0.65,
           "scale": 1.5
         },
         {
           "pos": [
             916,
-            360
+            384
           ],
           "color": [
             1.0,
-            0.86,
-            0.54
+            0.87,
+            0.56
           ],
-          "energy": 0.62,
+          "energy": 0.65,
           "scale": 1.5
         },
         {
           "pos": [
             556,
-            620
+            652
           ],
           "color": [
             1.0,
-            0.86,
-            0.54
+            0.87,
+            0.56
           ],
-          "energy": 0.62,
+          "energy": 0.65,
           "scale": 1.5
         },
         {
           "pos": [
             916,
-            620
+            652
           ],
           "color": [
             1.0,
-            0.86,
-            0.54
+            0.87,
+            0.56
           ],
-          "energy": 0.62,
+          "energy": 0.65,
           "scale": 1.5
         },
         {
           "pos": [
-            652,
-            784
+            644,
+            808
           ],
           "color": [
             1.0,
-            0.86,
-            0.54
+            0.87,
+            0.56
           ],
           "energy": 0.6,
           "scale": 1.4
@@ -475,12 +475,12 @@
         {
           "pos": [
             828,
-            784
+            808
           ],
           "color": [
             1.0,
-            0.86,
-            0.54
+            0.87,
+            0.56
           ],
           "energy": 0.6,
           "scale": 1.4
@@ -521,7 +521,7 @@
             0.96,
             0.92
           ],
-          "energy": 0.85,
+          "energy": 0.88,
           "scale": 1.6
         },
         {
@@ -536,6 +536,19 @@
           ],
           "energy": 0.55,
           "scale": 1.4
+        },
+        {
+          "pos": [
+            984,
+            316
+          ],
+          "color": [
+            0.38,
+            0.94,
+            0.96
+          ],
+          "energy": 0.62,
+          "scale": 1.3
         }
       ],
       "player_spawn": [
@@ -561,8 +574,16 @@
           0,
           0
         ],
-        "i": [
+        "h": [
           1,
+          0
+        ],
+        "i": [
+          2,
+          0
+        ],
+        "j": [
+          3,
           0
         ],
         "f": [
@@ -573,182 +594,210 @@
           5,
           0
         ],
-        "d": [
+        "w": [
           6,
+          0
+        ],
+        "y": [
+          7,
+          0
+        ],
+        "d": [
+          8,
           0
         ],
         "D": [
-          7,
-          0
-        ],
-        "^": [
           9,
           0
         ],
-        "v": [
+        "o": [
           10,
           0
         ],
-        "<": [
+        "O": [
           11,
           0
         ],
-        ">": [
-          12,
-          0
-        ],
-        "!": [
-          13,
-          0
-        ],
-        "@": [
-          14,
-          0
-        ],
-        "#": [
-          15,
-          0
-        ],
-        "$": [
+        "p": [
           0,
           1
         ],
-        "p": [
+        "!": [
+          1,
+          1
+        ],
+        "^": [
+          2,
+          1
+        ],
+        "@": [
+          3,
+          1
+        ],
+        "<": [
           4,
+          1
+        ],
+        ">": [
+          5,
+          1
+        ],
+        "#": [
+          6,
+          1
+        ],
+        "v": [
+          7,
+          1
+        ],
+        "$": [
+          8,
           1
         ],
         "q": [
-          5,
-          1
-        ],
-        "a": [
-          6,
-          1
-        ],
-        "S": [
-          8,
-          1
-        ],
-        "s": [
           9,
+          1
+        ],
+        "A": [
+          10,
+          1
+        ],
+        "B": [
+          11,
+          1
+        ],
+        "E": [
+          12,
+          1
+        ],
+        "M": [
+          13,
           1
         ],
         "b": [
-          15,
+          14,
           1
         ],
-        "0": [
+        "L": [
           0,
-          4
-        ],
-        "5": [
-          1,
-          4
-        ],
-        "6": [
-          2,
-          4
-        ],
-        "7": [
-          3,
-          4
-        ],
-        "8": [
-          4,
-          4
-        ],
-        "1": [
-          5,
-          4
-        ],
-        "2": [
-          6,
-          4
-        ],
-        "3": [
-          7,
-          4
-        ],
-        "4": [
-          8,
-          4
-        ],
-        "9": [
-          9,
           4
         ],
         "C": [
+          1,
+          4
+        ],
+        "R": [
+          2,
+          4
+        ],
+        "l": [
+          3,
+          4
+        ],
+        "K": [
+          4,
+          4
+        ],
+        "r": [
+          5,
+          4
+        ],
+        "U": [
+          6,
+          4
+        ],
+        "u": [
+          7,
+          4
+        ],
+        "0": [
           0,
           5
         ],
-        "K": [
+        "5": [
           1,
           5
         ],
-        "l": [
+        "6": [
           2,
           5
         ],
-        "c": [
+        "7": [
           3,
           5
         ],
-        "m": [
+        "8": [
           4,
           5
         ],
-        "k": [
+        "1": [
           5,
           5
         ],
-        "F": [
-          0,
-          6
+        "2": [
+          6,
+          5
         ],
-        "H": [
-          4,
-          6
+        "3": [
+          7,
+          5
+        ],
+        "4": [
+          8,
+          5
+        ],
+        "9": [
+          9,
+          5
         ],
         "Q": [
-          6,
-          6
+          10,
+          5
+        ],
+        "F": [
+          11,
+          5
+        ],
+        "H": [
+          12,
+          5
         ]
       },
       "ground_grid": [
-        "fgggigeigggiggiggfgggigeigggiggiggfgggigeigggi",
-        "giiggggggggiiggiiggggffggiieeggggggiiggggggggi",
-        "igigigggggggggeieigigiigiggggggegegggggigifgfg",
-        "giegegggggigiggggggigigigiggggfgfgieiegggggigi",
-        "iggfgeiggeiggigggiggigeiigeiggigggiggigegigeig",
-        "giigfggifggiggggggggggggggggiggiiggigffggffgeg",
-        "iggggggfgggfgiiggiigigggigggggeiggeigiiggiiggg",
-        "ggggigigigiggfgigfg!^^^^^^@gigggiggggigigigigg",
-        "iggiggf!^^@giggfgig<ddDddD>ggiggggiggigggggigg",
-        "egggggg#dD$ggiiggii<dDddDd>ggggg!^^^^^^^^@giig",
-        "gggegeggSSigigggfgi<DddDdd>igiig<ddDddDdd>gggg",
-        "ggfgfgiessgggggggig<ddDddD>fgfgi#dDvvvvvv$igig",
-        "gggigfg!dD^^^^^^aaaaaaaaaaaaaagfeSSgiggfgeiggi",
-        "gggiigg<DddDddDdapqpqpqpqpqpqaiggssggiigfggigg",
-        "ggggeig#vvvvvvvvaqpqpqpqpqpqpa^^^dD@iggggggfgi",
-        "ggiggggigiggfgieapqpqpqpqpqpqaDddDd>ggggigiggf",
-        "geig!^^^^^^^^^^^aqpqpqpqpqpqpavvvvv$igggiggigg",
-        "fggi<ddDddDddDddapqpqpqpqpqpqagigffggiieeggggg",
-        "gggf#vvvvDddDvvvaqpqpqpqpqpqpa^^^^^^^^^@gggege",
-        "igigiggfg<bb>iegapqpqpqpqpqpqaddDddDddD>ggfgfg",
-        "ggiggiggg<bb>ggiaqpqpqpqpqpqpavvvvvddDd>gggigf",
-        "iggggiigg<bb>ggfaaaaaaaaaaaaaagggii<Ddd>gggiig",
-        "gggifgigf<dD>gggigigg<dDd>ggeigiigi<ddD>ggggei",
-        "iegggiggg<Dd>giggiegg<Ddd>iggggigie<dDd>ggiggg",
-        "gfgggigeg<ddD^^^^^^^^DddD>ggfgggigg<Ddd>giggfg",
-        "iggggffgg<dDddDddDddDddDd>gggiiggii#vvv$gggggi",
-        "eigigiigg#vvvvvvvvvvvdDdd>igigigiggggggggiigig",
-        "gggigigifgieieggggggg<ddD>gigiegggggggiggfgigi",
-        "giggigeiggiggigeiggig<dDd>gggggiiggiggiggigggg",
-        "ggggggggiggigffgegggi<Ddd>iggggfegggiggggiiggg",
-        "giigigggggeigiiggggeg<ddD>iggggggggegggifgiggg",
-        "gfgiegggiggggigiggfgi<dDd>ggggigggfgiegggigggg",
-        "giggiggfgggigeigggigg#vvv$ggigeieigggiggiggfgg",
-        "giiggiiggggffggiieeggggggiiggggggggggiiggiiggg"
+        "gjwjghijhfyjghijieijghigjwijghihfyijghiiehijgh",
+        "hfjgfijghejgeijghwggwijhhyhgyijihiighijjhijghi",
+        "yjghijggijghigghijghihgiijghiigjijghgjhfijghhf",
+        "jggijghhgghijhhihgiijihjigjijjhfjgfijfhefgeije",
+        "ghigghiighihghgjghiighhfghgjghieghhfggjwghiegh",
+        "wijhhijjyijihijfhijjhijehijfhgjwhijehhjyhgjwhi",
+        "ihgigjhfiigjhfiegjhfiejwhfiejwfyiejwfyehjwfyej",
+        "jihjjfhejjhfjehwjfheDooOdDhwjyhijwhyjghijyhijg",
+        "ehijghgODdOjghfyyhijOooDOoijgjwjghijghfyghijie",
+        "hijghijdDDOghijghiegOdDoOOjghfjgDDOODoOdDDjghw",
+        "ijghhfieABghejwhijghOodOoDghyjghdODdDdoDddghij",
+        "fgeijehwEMhijghiwgyioOOdoohgjggiddDDdDDodDhihg",
+        "ghieghfOdOoDoDdOdDdDdDdDdDdDdDijgABjieijfyijwh",
+        "hgjwhijdOdDoDoddD!^^^^^^^^^^@dighEMghwgghiighi",
+        "jwfyejwDOodODdoDd<qpppqpppqp>DdOOodOijghijghij",
+        "jyhijghijggihgiiD<pppqpppqpp>dddoOddhgiijgfieg",
+        "ghijooDdOoDddOoDd<ppqpppqppp>DoDoDddjwijghihfy",
+        "iijgoOdDOODDOdDoD<pqpppqpppq>dwgwijhhyhgyijihi",
+        "ijghoDOooDOoOodOd<qpppqpppqp>DdODDoooDOoiigjij",
+        "jghijghijobboggiD<pppqpppqpp>dddDooOooOOjjhfjg",
+        "hfyjjwijiDbbdyijd#vvvvvvvvvv$DoDDdOoOoDdwhijgh",
+        "hejghyhghobbOiigDdDdDdDdDdDdDdjghijOoODDhifggi",
+        "ijghijghidoDOjghijghiDOoDjghijggijgdoDOoijghij",
+        "gghiigjihDooOgfijghijoOdDghijghhfgeDooOOegwiyg",
+        "ghihfyijgooDdOoDdOoDdOoDdyijghiighiDdOoDgjwjgh",
+        "yijihiighdDoddooOdDoddooOiighijjhgjoddoohfjgfi",
+        "iigjijghjodOOodOOodOOoddOjghgjhfjwfyijghyjghij",
+        "jjhfjgfijyhiyghijggijddDOgfijfhejyhiyghijggijg",
+        "whijghijghijghijghiggOooohhfggjwghijghijghiggh",
+        "hifggiwgiijgfijgwijhhdoOoijehhjyiijgfijgwijhhi",
+        "ijghijghijghijggihgigODdoejwfyehijghijggihgigj",
+        "egwiyghijghijghhjihjjddDDwhyjghijghijghhjihjjf",
+        "ggjwghijghfyghijgiejgoDddjwjghijghijieijghigjw",
+        "hhjyhiyghijgiijghjjgjijghfjgfijgeijghwggwijhhy"
       ],
       "wall_grid": [
         "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
@@ -761,10 +810,10 @@
         "HH..........................................HH",
         "HH..........................................HH",
         "HH..........................................HH",
-        "HHCCCCCC..CCCCc.............................HH",
-        "HHKKKKKK..KKKKk.............................HH",
-        "HH............................lCC..CCCCCCCCCHH",
-        "HH............................mKK..KKKKKKKKKHH",
+        "HHLCCUCC..CCUCR.............................HH",
+        "HHlKKuKK..KKuKr.............................HH",
+        "HH............................LCC..CCCUCCCCRHH",
+        "HH............................lKK..KKKuKKKKrHH",
         "HH..........................................HH",
         "HH..........................................HH",
         "HH.............................FFFFF........HH",
@@ -780,7 +829,7 @@
         "HH..............................QQQQQQQQQQQ.HH",
         "HH..............................QQQQQQQQQQQ.HH",
         "HH..............................QQQQQQQQQQQ.HH",
-        "HH.............FFFFF.......FFFF.QQQQQQQQQQQ.HH",
+        "HH.............FFFFF......FFFFF.QQQQQQQQQQQ.HH",
         "HH..............................QQQQQQQQQQQ.HH",
         "HH..........................................HH",
         "HH..........................................HH",
@@ -789,7 +838,7 @@
       "overhead_grid": [],
       "decorations": [
         {
-          "sprite_path": "res://assets/sprites/world25d/prop_plaza_compass_25d.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_altar.png",
           "pos": [
             736,
             544
@@ -798,7 +847,7 @@
           "anchor_bottom": false
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_bridge_h.png",
+          "sprite_path": "res://assets/third_party/cainos/props/town_bridge_h.png",
           "pos": [
             352,
             666
@@ -807,7 +856,7 @@
           "anchor_bottom": false
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_cottage_raine.png",
+          "sprite_path": "res://assets/third_party/cainos/props/town_cottage_raine.png",
           "pos": [
             288,
             256
@@ -822,7 +871,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_shed_uncle_ba.png",
+          "sprite_path": "res://assets/third_party/cainos/props/town_shed_uncle_ba.png",
           "pos": [
             1088,
             288
@@ -837,7 +886,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_inn_windbell.png",
+          "sprite_path": "res://assets/third_party/cainos/props/town_inn_windbell.png",
           "pos": [
             248,
             540
@@ -884,37 +933,37 @@
           "sway_strength": 1.2
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_lamp_lit.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_lantern.png",
           "pos": [
             556,
-            420
+            412
           ],
           "layer": "ysort",
           "anchor_pad": 8,
           "solid_rect": [
-            -6,
             -10,
-            12,
-            10
+            -14,
+            20,
+            14
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_lamp_lit.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_lantern.png",
           "pos": [
             916,
-            420
+            412
           ],
           "layer": "ysort",
           "anchor_pad": 8,
           "solid_rect": [
-            -6,
             -10,
-            12,
-            10
+            -14,
+            20,
+            14
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_lamp_lit.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_lantern.png",
           "pos": [
             556,
             680
@@ -922,14 +971,14 @@
           "layer": "ysort",
           "anchor_pad": 8,
           "solid_rect": [
-            -6,
             -10,
-            12,
-            10
+            -14,
+            20,
+            14
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_lamp_lit.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_lantern.png",
           "pos": [
             916,
             680
@@ -937,182 +986,179 @@
           "layer": "ysort",
           "anchor_pad": 8,
           "solid_rect": [
-            -6,
             -10,
-            12,
-            10
+            -14,
+            20,
+            14
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_lamp_lit.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_lantern.png",
           "pos": [
-            652,
-            844
+            644,
+            836
           ],
           "layer": "ysort",
           "anchor_pad": 8,
           "solid_rect": [
-            -6,
             -10,
-            12,
-            10
+            -14,
+            20,
+            14
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_lamp_lit.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_lantern.png",
           "pos": [
             828,
-            844
+            836
           ],
           "layer": "ysort",
           "anchor_pad": 8,
           "solid_rect": [
-            -6,
             -10,
-            12,
-            10
-          ]
-        },
-        {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_planter_flowers.png",
-          "pos": [
-            524,
-            396
-          ],
-          "layer": "ysort",
-          "anchor_pad": 8,
-          "solid_rect": [
-            -22,
             -14,
-            44,
+            20,
             14
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_planter_flowers.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_pillar.png",
           "pos": [
-            948,
-            396
-          ],
-          "layer": "ysort",
-          "anchor_pad": 8,
-          "solid_rect": [
-            -22,
-            -14,
-            44,
-            14
-          ]
-        },
-        {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_planter_flowers.png",
-          "pos": [
-            524,
-            696
-          ],
-          "layer": "ysort",
-          "anchor_pad": 8,
-          "solid_rect": [
-            -22,
-            -14,
-            44,
-            14
-          ]
-        },
-        {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_planter_flowers.png",
-          "pos": [
-            948,
-            696
-          ],
-          "layer": "ysort",
-          "anchor_pad": 8,
-          "solid_rect": [
-            -22,
-            -14,
-            44,
-            14
-          ]
-        },
-        {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_bush_pink.png",
-          "pos": [
-            448,
-            286
-          ],
-          "layer": "ysort",
-          "anchor_pad": 6,
-          "sway": true,
-          "sway_strength": 1.0
-        },
-        {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_bush_pink.png",
-          "pos": [
-            212,
-            748
-          ],
-          "layer": "ysort",
-          "anchor_pad": 6,
-          "sway": true,
-          "sway_strength": 1.0
-        },
-        {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_bush_green.png",
-          "pos": [
-            986,
-            488
-          ],
-          "layer": "ysort",
-          "anchor_pad": 10,
-          "sway": true,
-          "sway_strength": 1.0
-        },
-        {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_boulder.png",
-          "pos": [
-            156,
-            718
+            654,
+            412
           ],
           "layer": "ysort",
           "anchor_pad": 10,
           "solid_rect": [
-            -20,
-            -18,
-            40,
-            18
+            -12,
+            -16,
+            24,
+            16
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/prop_bench_25d.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_pillar.png",
+          "pos": [
+            818,
+            412
+          ],
+          "layer": "ysort",
+          "anchor_pad": 10,
+          "solid_rect": [
+            -12,
+            -16,
+            24,
+            16
+          ]
+        },
+        {
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_monolith_rune.png",
+          "pos": [
+            984,
+            344
+          ],
+          "layer": "ysort",
+          "anchor_pad": 10,
+          "solid_rect": [
+            -12,
+            -16,
+            24,
+            16
+          ]
+        },
+        {
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_pillar_ruin.png",
+          "pos": [
+            994,
+            492
+          ],
+          "layer": "ysort",
+          "anchor_pad": 10,
+          "solid_rect": [
+            -12,
+            -16,
+            24,
+            16
+          ]
+        },
+        {
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_bench.png",
           "pos": [
             848,
             636
           ],
           "layer": "ysort",
-          "anchor_pad": 8,
+          "anchor_pad": 10,
           "solid_rect": [
             -26,
-            -14,
+            -16,
             52,
-            14
+            16
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/prop_bench_25d.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_bench.png",
           "pos": [
-            392,
+            396,
             540
           ],
           "layer": "ysort",
-          "anchor_pad": 8,
+          "anchor_pad": 10,
           "solid_rect": [
             -26,
-            -14,
+            -16,
             52,
+            16
+          ]
+        },
+        {
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_crate.png",
+          "pos": [
+            182,
+            282
+          ],
+          "layer": "ysort",
+          "anchor_pad": 10,
+          "solid_rect": [
+            -14,
+            -16,
+            28,
+            16
+          ]
+        },
+        {
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_barrel.png",
+          "pos": [
+            1018,
+            288
+          ],
+          "layer": "ysort",
+          "anchor_pad": 10,
+          "solid_rect": [
+            -12,
+            -14,
+            24,
             14
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/prop_signpost_25d.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_barrel.png",
+          "pos": [
+            368,
+            560
+          ],
+          "layer": "ysort",
+          "anchor_pad": 10,
+          "solid_rect": [
+            -12,
+            -14,
+            24,
+            14
+          ]
+        },
+        {
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_signpost.png",
           "pos": [
             644,
             924
@@ -1127,842 +1173,960 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_blossom.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_boulder.png",
+          "pos": [
+            168,
+            728
+          ],
+          "layer": "ysort",
+          "anchor_pad": 10,
+          "solid_rect": [
+            -24,
+            -18,
+            48,
+            18
+          ]
+        },
+        {
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_boulder.png",
+          "pos": [
+            972,
+            746
+          ],
+          "layer": "ysort",
+          "anchor_pad": 10,
+          "solid_rect": [
+            -24,
+            -18,
+            48,
+            18
+          ]
+        },
+        {
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_2.png",
+          "pos": [
+            442,
+            286
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "sway": true,
+          "sway_strength": 1.0
+        },
+        {
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_1.png",
+          "pos": [
+            476,
+            304
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "sway": true,
+          "sway_strength": 1.0
+        },
+        {
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_3.png",
+          "pos": [
+            214,
+            756
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "sway": true,
+          "sway_strength": 1.0
+        },
+        {
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_1.png",
+          "pos": [
+            252,
+            774
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "sway": true,
+          "sway_strength": 1.0
+        },
+        {
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_4.png",
+          "pos": [
+            982,
+            548
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "sway": true,
+          "sway_strength": 1.0
+        },
+        {
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_2.png",
+          "pos": [
+            528,
+            488
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "sway": true,
+          "sway_strength": 1.0
+        },
+        {
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_3.png",
+          "pos": [
+            522,
+            622
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "sway": true,
+          "sway_strength": 1.0
+        },
+        {
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_2.png",
+          "pos": [
+            956,
+            616
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "sway": true,
+          "sway_strength": 1.0
+        },
+        {
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_4.png",
+          "pos": [
+            604,
+            886
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "sway": true,
+          "sway_strength": 1.0
+        },
+        {
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_2.png",
+          "pos": [
+            872,
+            876
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "sway": true,
+          "sway_strength": 1.0
+        },
+        {
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_3.png",
+          "pos": [
+            1020,
+            696
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "sway": true,
+          "sway_strength": 1.0
+        },
+        {
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_1.png",
+          "pos": [
+            1294,
+            412
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "sway": true,
+          "sway_strength": 1.0
+        },
+        {
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
           "pos": [
             118,
             224
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.6,
+          "sway_strength": 1.4,
           "solid_rect": [
-            -14,
-            -18,
-            28,
-            18
+            -12,
+            -16,
+            24,
+            16
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
           "pos": [
             118,
-            304
+            314
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.6,
+          "sway_strength": 1.4,
           "solid_rect": [
-            -14,
-            -18,
-            28,
-            18
+            -12,
+            -16,
+            24,
+            16
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
           "pos": [
-            436,
+            446,
             162
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.6,
+          "sway_strength": 1.4,
           "solid_rect": [
-            -14,
-            -18,
-            28,
-            18
+            -12,
+            -16,
+            24,
+            16
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak_tall.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
           "pos": [
-            540,
-            158
+            554,
+            168
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.6,
+          "sway_strength": 1.4,
           "solid_rect": [
-            -14,
-            -18,
-            28,
-            18
+            -12,
+            -16,
+            24,
+            16
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_blossom.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
           "pos": [
-            896,
-            158
+            886,
+            166
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.6,
+          "sway_strength": 1.4,
           "solid_rect": [
-            -14,
-            -18,
-            28,
-            18
+            -12,
+            -16,
+            24,
+            16
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
           "pos": [
-            982,
+            974,
+            188
+          ],
+          "layer": "ysort",
+          "anchor_pad": 22,
+          "sway": true,
+          "sway_strength": 1.4,
+          "solid_rect": [
+            -12,
+            -16,
+            24,
+            16
+          ]
+        },
+        {
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
+          "pos": [
+            1368,
             182
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.6,
+          "sway_strength": 1.4,
           "solid_rect": [
-            -14,
-            -18,
-            28,
-            18
+            -12,
+            -16,
+            24,
+            16
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
           "pos": [
-            1372,
-            174
+            116,
+            504
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.6,
+          "sway_strength": 1.4,
           "solid_rect": [
-            -14,
-            -18,
-            28,
-            18
+            -12,
+            -16,
+            24,
+            16
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
           "pos": [
-            114,
-            492
+            124,
+            824
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.6,
+          "sway_strength": 1.4,
           "solid_rect": [
-            -14,
-            -18,
-            28,
-            18
+            -12,
+            -16,
+            24,
+            16
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_blossom.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
           "pos": [
-            122,
-            816
+            232,
+            906
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.6,
+          "sway_strength": 1.4,
           "solid_rect": [
-            -14,
-            -18,
-            28,
-            18
+            -12,
+            -16,
+            24,
+            16
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak_tall.png",
-          "pos": [
-            218,
-            902
-          ],
-          "layer": "ysort",
-          "anchor_pad": 18,
-          "sway": true,
-          "sway_strength": 1.6,
-          "solid_rect": [
-            -14,
-            -18,
-            28,
-            18
-          ]
-        },
-        {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
           "pos": [
             476,
-            908
+            912
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.6,
+          "sway_strength": 1.4,
           "solid_rect": [
-            -14,
-            -18,
-            28,
-            18
+            -12,
+            -16,
+            24,
+            16
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
           "pos": [
             564,
-            964
+            968
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.6,
+          "sway_strength": 1.4,
           "solid_rect": [
-            -14,
-            -18,
-            28,
-            18
+            -12,
+            -16,
+            24,
+            16
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_blossom.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
           "pos": [
-            956,
+            948,
             948
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.6,
+          "sway_strength": 1.4,
           "solid_rect": [
-            -14,
-            -18,
-            28,
-            18
+            -12,
+            -16,
+            24,
+            16
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
           "pos": [
             1066,
             502
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.6,
+          "sway_strength": 1.4,
           "solid_rect": [
-            -14,
-            -18,
-            28,
-            18
+            -12,
+            -16,
+            24,
+            16
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak_tall.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
           "pos": [
-            1362,
-            528
+            1358,
+            534
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.6,
+          "sway_strength": 1.4,
           "solid_rect": [
-            -14,
-            -18,
-            28,
-            18
+            -12,
+            -16,
+            24,
+            16
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
           "pos": [
-            48,
-            68
+            44,
+            82
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
           "pos": [
-            48,
-            1082
+            44,
+            1084
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
           "pos": [
-            130,
-            68
+            132,
+            82
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak_tall.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
           "pos": [
-            130,
-            1082
+            132,
+            1084
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
           "pos": [
-            212,
-            68
+            220,
+            82
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
           "pos": [
-            212,
-            1082
+            220,
+            1084
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
           "pos": [
-            294,
-            68
+            308,
+            82
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak_tall.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
           "pos": [
-            294,
-            1082
+            308,
+            1084
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
           "pos": [
-            376,
-            68
+            396,
+            82
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
           "pos": [
-            376,
-            1082
+            396,
+            1084
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
           "pos": [
-            458,
-            68
+            484,
+            82
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak_tall.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
           "pos": [
-            458,
-            1082
+            484,
+            1084
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
           "pos": [
-            540,
-            68
+            572,
+            82
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
           "pos": [
-            540,
-            1082
+            572,
+            1084
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
           "pos": [
-            622,
-            68
+            660,
+            82
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
           "pos": [
-            704,
-            68
+            748,
+            82
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
           "pos": [
-            786,
-            68
+            836,
+            82
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
           "pos": [
-            868,
-            68
+            924,
+            82
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
           "pos": [
-            868,
-            1082
+            924,
+            1084
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
           "pos": [
-            950,
-            68
+            1012,
+            82
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak_tall.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
           "pos": [
-            950,
-            1082
+            1012,
+            1084
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
           "pos": [
-            1032,
-            68
+            1100,
+            82
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
           "pos": [
-            1032,
-            1082
+            1100,
+            1084
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
           "pos": [
-            1114,
-            68
+            1188,
+            82
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak_tall.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
           "pos": [
-            1114,
-            1082
+            1188,
+            1084
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
           "pos": [
-            1196,
-            68
+            1276,
+            82
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
           "pos": [
-            1196,
-            1082
+            1276,
+            1084
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
           "pos": [
-            1278,
-            68
+            1364,
+            82
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak_tall.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
           "pos": [
-            1278,
-            1082
+            1364,
+            1084
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
-          "pos": [
-            1360,
-            68
-          ],
-          "layer": "ysort",
-          "anchor_pad": 18,
-          "sway": true,
-          "sway_strength": 1.2
-        },
-        {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
-          "pos": [
-            1360,
-            1082
-          ],
-          "layer": "ysort",
-          "anchor_pad": 18,
-          "sway": true,
-          "sway_strength": 1.2
-        },
-        {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
           "pos": [
             38,
-            136
+            158
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
           "pos": [
             1434,
-            136
+            158
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
           "pos": [
             38,
-            222
+            250
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
           "pos": [
             1434,
-            222
+            250
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
           "pos": [
             38,
-            308
+            342
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
           "pos": [
             1434,
-            308
+            342
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
           "pos": [
             38,
-            394
+            434
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
           "pos": [
             1434,
-            394
+            434
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
           "pos": [
             38,
-            480
+            526
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
           "pos": [
             1434,
-            480
+            526
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
           "pos": [
             38,
-            566
+            618
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
           "pos": [
             1434,
-            566
+            618
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
           "pos": [
             38,
-            652
+            710
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
           "pos": [
             1434,
-            652
+            710
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
           "pos": [
             38,
-            738
+            802
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
           "pos": [
             1434,
-            738
+            802
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
           "pos": [
             38,
-            824
+            894
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
           "pos": [
             1434,
-            824
+            894
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
           "pos": [
             38,
-            910
+            986
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         },
         {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
           "pos": [
             1434,
-            910
+            986
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 22,
           "sway": true,
-          "sway_strength": 1.2
-        },
-        {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
-          "pos": [
-            38,
-            996
-          ],
-          "layer": "ysort",
-          "anchor_pad": 18,
-          "sway": true,
-          "sway_strength": 1.2
-        },
-        {
-          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
-          "pos": [
-            1434,
-            996
-          ],
-          "layer": "ysort",
-          "anchor_pad": 18,
-          "sway": true,
-          "sway_strength": 1.2
+          "sway_strength": 1.4
         }
       ],
       "interactables": [

@@ -1,6 +1,12 @@
-# Third-Party Open-Source Asset Credits & Licenses
+# Third-Party Open-Source & Free Asset Credits & Licenses
 
-## 1. LPC Revised Collection (`assets/third_party/lpc/`)
+## 1. Cainos — Pixel Art Top Down - Basic (`assets/third_party/cainos/`)
+- **Source**: https://cainos.itch.io/pixel-art-top-down-basic (v1.2.3)
+- **Author**: Cainos
+- **License**: Free for both free and commercial projects; modification allowed; credit appreciated; **no raw redistribution or reselling** (if publishing this repository publicly in the future, exclude `assets/third_party/cainos/` from public source redistribution).
+- **Included Assets**: 32×32 sunlit meadow grass, cracked mossy cobble roads, weathered stone plaza tiles, 2.5D beveled stone terrace walls & mossy stone stairs, painterly trees & shrubs with feathered cast shadows, ancient stone altar, well, rune monolith, lanterns, pillars, benches, crates, barrels, signposts, and boulders.
+
+## 2. LPC Revised Collection (`assets/third_party/lpc/`)
 - **Source**: https://github.com/ElizaWy/LPC (Liberated Pixel Cup Revised)
 - **License**: **OGA-BY 3.0** / **CC-BY 3.0** (Free for personal and commercial use with attribution)
 - **Contributing Artists**:

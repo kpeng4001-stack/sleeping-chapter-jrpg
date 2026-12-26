@@ -540,6 +540,248 @@
         208
       ]
     },
+    "other_cainos_altar": {
+      "path": "assets/third_party/cainos/props/cainos_altar.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        108,
+        92
+      ]
+    },
+    "other_cainos_archway": {
+      "path": "assets/third_party/cainos/props/cainos_archway.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        80,
+        76
+      ]
+    },
+    "other_cainos_barrel": {
+      "path": "assets/third_party/cainos/props/cainos_barrel.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        36,
+        48
+      ]
+    },
+    "other_cainos_bench": {
+      "path": "assets/third_party/cainos/props/cainos_bench.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        64,
+        52
+      ]
+    },
+    "other_cainos_boulder": {
+      "path": "assets/third_party/cainos/props/cainos_boulder.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        66,
+        58
+      ]
+    },
+    "other_cainos_bush_1": {
+      "path": "assets/third_party/cainos/props/cainos_bush_1.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        42,
+        36
+      ]
+    },
+    "other_cainos_bush_2": {
+      "path": "assets/third_party/cainos/props/cainos_bush_2.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        48,
+        44
+      ]
+    },
+    "other_cainos_bush_3": {
+      "path": "assets/third_party/cainos/props/cainos_bush_3.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        54,
+        52
+      ]
+    },
+    "other_cainos_bush_4": {
+      "path": "assets/third_party/cainos/props/cainos_bush_4.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        48,
+        44
+      ]
+    },
+    "other_cainos_crate": {
+      "path": "assets/third_party/cainos/props/cainos_crate.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        36,
+        64
+      ]
+    },
+    "other_cainos_lantern": {
+      "path": "assets/third_party/cainos/props/cainos_lantern.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        32,
+        58
+      ]
+    },
+    "other_cainos_monolith_rune": {
+      "path": "assets/third_party/cainos/props/cainos_monolith_rune.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        36,
+        82
+      ]
+    },
+    "other_cainos_pickle_jar_seal": {
+      "path": "assets/third_party/cainos/props/cainos_pickle_jar_seal.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        40,
+        52
+      ]
+    },
+    "other_cainos_pillar": {
+      "path": "assets/third_party/cainos/props/cainos_pillar.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        34,
+        82
+      ]
+    },
+    "other_cainos_pillar_ruin": {
+      "path": "assets/third_party/cainos/props/cainos_pillar_ruin.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        34,
+        64
+      ]
+    },
+    "other_cainos_signpost": {
+      "path": "assets/third_party/cainos/props/cainos_signpost.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        34,
+        52
+      ]
+    },
+    "other_cainos_statue": {
+      "path": "assets/third_party/cainos/props/cainos_statue.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        44,
+        90
+      ]
+    },
+    "other_cainos_tree_1": {
+      "path": "assets/third_party/cainos/props/cainos_tree_1.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        128,
+        160
+      ]
+    },
+    "other_cainos_tree_2": {
+      "path": "assets/third_party/cainos/props/cainos_tree_2.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        112,
+        160
+      ]
+    },
+    "other_cainos_tree_3": {
+      "path": "assets/third_party/cainos/props/cainos_tree_3.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        104,
+        144
+      ]
+    },
+    "other_cainos_well": {
+      "path": "assets/third_party/cainos/props/cainos_well.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        64,
+        64
+      ]
+    },
+    "other_greenfield_cainos_tiles": {
+      "path": "assets/third_party/cainos/tilesets/greenfield_cainos_tiles.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        512,
+        256
+      ]
+    },
     "other_greenfield_lpc_tiles": {
       "path": "assets/third_party/lpc/tilesets/greenfield_lpc_tiles.png",
       "category": "other",
@@ -1110,6 +1352,83 @@
       "expected_size": [
         1216,
         256
+      ]
+    },
+    "other_town_bridge_h": {
+      "path": "assets/third_party/cainos/props/town_bridge_h.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        96,
+        84
+      ]
+    },
+    "other_town_cottage_raine": {
+      "path": "assets/third_party/cainos/props/town_cottage_raine.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        160,
+        192
+      ]
+    },
+    "other_town_haystack": {
+      "path": "assets/third_party/cainos/props/town_haystack.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        64,
+        64
+      ]
+    },
+    "other_town_inn_windbell": {
+      "path": "assets/third_party/cainos/props/town_inn_windbell.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        192,
+        192
+      ]
+    },
+    "other_town_notice_board": {
+      "path": "assets/third_party/cainos/props/town_notice_board.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        64,
+        64
+      ]
+    },
+    "other_town_shed_uncle_ba": {
+      "path": "assets/third_party/cainos/props/town_shed_uncle_ba.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        128,
+        192
+      ]
+    },
+    "other_town_windmill_tower": {
+      "path": "assets/third_party/cainos/props/town_windmill_tower.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        128,
+        208
       ]
     },
     "other_tree_oak_25d": {

@@ -190,9 +190,8 @@ assets/
 | `tools/art/sfx_synth.py` | 合成零版权风险的 16-bit 复古 `.wav` 音效集 | `python3 tools/art/sfx_synth.py` |
 | `tools/art/sync_manifest.py` | 扫描 `assets/` 增量同步清册，保留已有 `tier` / `protected` 标记 | `python3 tools/art/sync_manifest.py` |
 
-### 8.3 序章当前资产完成度快照（ElizaWy LPC Revised 开源画师底座 + Godot 4 2D 光影氛围管线）
-- **视觉基调与开源画师底座**：全面接入开源 **ElizaWy LPC Revised（OGA-BY 3.0 / CC-BY 3.0，归档于 `assets/third_party/lpc/` 并附完整署名 `THIRD_PARTY_LICENSES.md`）**，彻底替代几何程序化绘图；`540×480` 逻辑视口 `2×` 整数 `NEAREST` 缩放至 `1080×960`（零 Mixels），叠加开放渐隐丝带 UI + **思源宋体 Noto Serif CJK SC**。
-- **Godot 4 2D 实时光影与动态氛围层**：[world_map.gd](file:///home/pengkai/Data/game1/scripts/world/world_map.gd) 接入 `CanvasModulate` 时段氛围染色、多路 `PointLight2D`（路灯暖光、旅店/小屋窗光、青风之印青光、阁楼晨光）、[cloud_shadows.gdshader](file:///home/pengkai/Data/game1/assets/shaders/cloud_shadows.gdshader) 户外飘动云影与 [wind_sway.gdshader](file:///home/pengkai/Data/game1/assets/shaders/wind_sway.gdshader) 像素对齐树冠/灌木/彩旗风摆。
-- **64×64 LPC Revised 四向 8 帧行走 + 独立 8 帧冲刺角色**：`raine`、`hilda`、`uncle_ba`、`roland`、`postman_joe`、`mayor_barton` 全部由 ElizaWy 手绘分层合成（`3` 帧待机 + `8` 帧行走 + `8` 帧独立奔跑姿态 × 四方向，[import_lpc_chars.py](file:///home/pengkai/Data/game1/tools/art/import_lpc_chars.py)）。
-- **32×32 像素 2.5D 有机过渡大地图**：采用 9 宫格有机草土路边、圆角水岸/睡莲池塘、2.5D 层岩断崖与木阶梯、拱形木桥、手绘樱花/橡树/松树与红瓦/蓝瓦砖屋，铺出 `18×14` 阁楼小屋与 `46×34`（约 6.2 屏）大卷轴麦穗镇。
+### 8.3 序章当前资产完成度快照（Cainos 32×32 高精 2.5D 场景 + 立绘对齐 8 帧角色 + Godot 4 实时光影）
+- **核心场景底座（Cainos `Pixel Art Top Down - Basic v1.2.3`，免费可商用，已登记于 [THIRD_PARTY_LICENSES.md](file:///home/pengkai/Data/game1/THIRD_PARTY_LICENSES.md)）**：全面替换麦穗镇草地、风化苔藓石砖道、2.5D 斜角石墙高台与地下室窗、青苔石阶、羽化投影手绘大树/灌木、古老星盘石台、古石井、发光符文石碑、石灯柱、石长椅、木桶木箱与路牌；建筑/风车/木桥已统一调色并换装 Cainos 拱形橡木门。
+- **Godot 4 2D 实时光影与动态氛围层**：[world_map.gd](file:///home/pengkai/Data/game1/scripts/world/world_map.gd) 接入 `CanvasModulate` 暖阳染色、多路 `PointLight2D`（石灯暖光、旅店/小屋窗光、青风之印与古石碑青光、阁楼晨光）、[cloud_shadows.gdshader](file:///home/pengkai/Data/game1/assets/shaders/cloud_shadows.gdshader) 户外飘动云影与 [wind_sway.gdshader](file:///home/pengkai/Data/game1/assets/shaders/wind_sway.gdshader) 树冠/灌木/彩旗风摆。
+- **64×64 立绘还原四向 8 帧行走 + 独立 8 帧冲刺角色**：`raine`、`hilda`、`uncle_ba`、`roland`、`postman_joe`、`mayor_barton` 基于 ElizaWy LPC Revised（OGA-BY 3.0）并结合 `HeadPlacement.json` 逐帧锚定立绘标志装备（莱恩护目镜/绿披风/地图卷筒、希尔达高马尾/辣椒白围裙/铜护肩/背后大银盾、老巴叔绿平顶帽/围裙、罗兰麦穗/银金铠甲/白披风、邮差蓝大檐帽/蜡封邮包、镇长金丝眼镜/怀表链/卷轴）。
 - **序章对话立绘（`360×360`）与风车绿野 5 种怪物**：《星之海》风格高精立绘与 4 常规怪 + Boss `boss_windmill_golem.png` 全部保持 `protected: true` 锁稿状态；`11` 个复古音效由 `SfxPlayer` 实时驱动。

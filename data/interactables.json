@@ -481,7 +481,7 @@
       "id": "pickle_jar_01",
       "room": "room_wheat_town",
       "display_name": "老巴叔的腌菜缸",
-      "sprite_path": "res://assets/sprites/world25d/prop_pickle_jar_25d.png",
+      "sprite_path": "res://assets/third_party/cainos/props/cainos_pickle_jar_seal.png",
       "default": [
         {
           "condition": {
@@ -693,7 +693,7 @@
       "id": "notice_board_01",
       "room": "room_wheat_town",
       "display_name": "风铃驿站告示牌",
-      "sprite_path": "res://assets/third_party/lpc/props/lpc_notice_board.png",
+      "sprite_path": "res://assets/third_party/cainos/props/town_notice_board.png",
       "default": [
         {
           "condition": {
@@ -964,7 +964,7 @@
       "id": "town_windmill",
       "room": "room_wheat_town",
       "display_name": "麦穗镇旧风车",
-      "sprite_path": "res://assets/third_party/lpc/props/lpc_windmill_tower.png",
+      "sprite_path": "res://assets/third_party/cainos/props/town_windmill_tower.png",
       "default": [
         {
           "condition": {
@@ -1018,7 +1018,7 @@
       "id": "town_haystack",
       "room": "room_wheat_town",
       "display_name": "压出人形坑的干草堆",
-      "sprite_path": "res://assets/third_party/lpc/props/lpc_haystack.png",
+      "sprite_path": "res://assets/third_party/cainos/props/town_haystack.png",
       "default": [
         {
           "condition": {
@@ -1092,7 +1092,7 @@
       "id": "town_well",
       "room": "room_wheat_town",
       "display_name": "广场古石井",
-      "sprite_path": "res://assets/third_party/lpc/props/lpc_fountain.png",
+      "sprite_path": "res://assets/third_party/cainos/props/cainos_well.png",
       "default": [
         {
           "condition": {
