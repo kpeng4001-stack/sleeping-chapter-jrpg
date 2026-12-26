@@ -37,6 +37,8 @@
 
 [原画提示词](prompts.json)记录参考图、透明背景和人物顺序。基础[裁切表](../../tools/art/market/layout.json)从八张居民图集和两张场景原稿导出 16 张地图图集、16 张中性头像、16 张开心表情、四个摊棚和一座腌菜棚。每名居民另有一份四向 SpriteFrames。早期建筑与室内图集仍是原画参考，六张仅供提示词使用的旧图保存在[参考目录](source/reference/)，不导入游戏。
 
+旧柜台、餐桌、楼梯和三件橡木隔断的 [SVG 原稿](archive/) 仅供存档。现行室内陈设从 PNG 图集裁切，隔断由[木作脚本](../../tools/art/market/plaza/joinery.py)绘制。
+
 六间商铺的[门面与工位](guild.md)、[住宅和驿站](houses.md)、[街区](commons.md)、[四户室内](family.md)、[广场](plaza.md)及[街景](town.md)各有重建步骤。尺寸与路径见[资产清单](../../data/asset_manifest.json)。
 
 仅在原画或排布调整后，从项目根目录执行以下构建。引擎使用独立临时项目读取原稿，正式资源写回当前项目。日常验证只需最后一条命令。
