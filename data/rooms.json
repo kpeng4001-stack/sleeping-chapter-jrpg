@@ -5,13 +5,60 @@
       "name": "麦穗镇 · 莱恩的阁楼小屋",
       "region": "greenfield",
       "subtitle": "风车绿野 · 堆满地图与罗盘的清晨阁楼",
-      "tileset": "res://assets/tilesets/greenfield_25d_tileset.tres",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
       "tile_size": 32,
       "width_tiles": 18,
       "height_tiles": 14,
       "origin": [
         0,
         0
+      ],
+      "ambient_color": [
+        0.89,
+        0.85,
+        0.79
+      ],
+      "cloud_shadows": false,
+      "lights": [
+        {
+          "pos": [
+            288,
+            128
+          ],
+          "color": [
+            1.0,
+            0.93,
+            0.72
+          ],
+          "energy": 0.68,
+          "scale": 2.6
+        },
+        {
+          "pos": [
+            152,
+            134
+          ],
+          "color": [
+            0.42,
+            0.95,
+            0.92
+          ],
+          "energy": 0.55,
+          "scale": 1.1
+        },
+        {
+          "pos": [
+            472,
+            240
+          ],
+          "color": [
+            1.0,
+            0.86,
+            0.58
+          ],
+          "energy": 0.45,
+          "scale": 1.4
+        }
       ],
       "player_spawn": [
         288,
@@ -33,32 +80,32 @@
       "legend": {
         ".": null,
         "w": [
-          2,
+          11,
           1
         ],
         "a": [
-          3,
+          12,
           1
         ],
         "s": [
-          4,
+          13,
           1
         ],
         "T": [
           0,
-          3
+          7
         ],
         "B": [
           1,
-          3
+          7
         ],
         "X": [
           2,
-          3
+          7
         ],
         "R": [
           3,
-          3
+          7
         ]
       },
       "ground_grid": [
@@ -89,20 +136,50 @@
         "X................X",
         "X................X",
         "X................X",
-        "X........RRR.....X",
+        "X.........RRR....X",
         "XXXXX........XXXXX",
         "XXXXXXXXXXXXXXXXXX"
       ],
       "overhead_grid": [],
       "decorations": [
         {
-          "sprite_path": "res://assets/sprites/world25d/int_rug_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_rug.png",
           "pos": [
             288,
-            250
+            248
           ],
           "layer": "back",
           "anchor_bottom": false
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_planter_flowers.png",
+          "pos": [
+            72,
+            344
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "solid_rect": [
+            -22,
+            -16,
+            44,
+            16
+          ]
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_barrel_cluster.png",
+          "pos": [
+            504,
+            348
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "solid_rect": [
+            -22,
+            -16,
+            44,
+            16
+          ]
         }
       ],
       "interactables": [
@@ -110,7 +187,7 @@
           "id": "raine_bed",
           "pos": [
             84,
-            178
+            186
           ],
           "solid": true,
           "collider_size": [
@@ -119,7 +196,7 @@
           ],
           "collider_offset": [
             0,
-            -28
+            -30
           ],
           "trigger_size": [
             74,
@@ -131,26 +208,26 @@
           ],
           "indicator_offset": [
             0,
-            -82
+            -86
           ]
         },
         {
           "id": "raine_compass",
           "pos": [
             152,
-            146
+            148
           ],
           "solid": true,
           "collider_size": [
-            34,
-            24
+            28,
+            22
           ],
           "collider_offset": [
             0,
             -10
           ],
           "trigger_size": [
-            52,
+            48,
             42
           ],
           "trigger_offset": [
@@ -159,14 +236,14 @@
           ],
           "indicator_offset": [
             0,
-            -48
+            -56
           ]
         },
         {
           "id": "raine_map_poster",
           "pos": [
             210,
-            86
+            82
           ],
           "solid": false,
           "anchor_bottom": false,
@@ -176,7 +253,7 @@
           ],
           "trigger_offset": [
             0,
-            28
+            30
           ],
           "indicator_offset": [
             0,
@@ -188,21 +265,21 @@
           "id": "raine_window",
           "pos": [
             288,
-            80
+            76
           ],
           "solid": false,
           "anchor_bottom": false,
           "trigger_size": [
             82,
-            52
+            54
           ],
           "trigger_offset": [
             0,
-            32
+            34
           ],
           "indicator_offset": [
             0,
-            -40
+            -38
           ],
           "z_index": -1
         },
@@ -210,7 +287,7 @@
           "id": "raine_bookshelf",
           "pos": [
             384,
-            144
+            148
           ],
           "solid": true,
           "collider_size": [
@@ -231,18 +308,18 @@
           ],
           "indicator_offset": [
             0,
-            -78
+            -86
           ]
         },
         {
           "id": "raine_wardrobe",
           "pos": [
             460,
-            144
+            148
           ],
           "solid": true,
           "collider_size": [
-            48,
+            54,
             26
           ],
           "collider_offset": [
@@ -250,7 +327,7 @@
             -10
           ],
           "trigger_size": [
-            62,
+            66,
             46
           ],
           "trigger_offset": [
@@ -259,35 +336,35 @@
           ],
           "indicator_offset": [
             0,
-            -78
+            -86
           ]
         },
         {
           "id": "raine_desk",
           "pos": [
-            488,
-            272
+            476,
+            266
           ],
           "solid": true,
           "collider_size": [
-            64,
-            60
+            82,
+            48
           ],
           "collider_offset": [
-            2,
-            -26
+            0,
+            -24
           ],
           "trigger_size": [
-            84,
-            78
+            98,
+            66
           ],
           "trigger_offset": [
             -4,
-            -24
+            -20
           ],
           "indicator_offset": [
             0,
-            -76
+            -72
           ]
         }
       ],
@@ -296,14 +373,14 @@
         {
           "id": "portal_to_wheat_town",
           "pos": [
-            256,
+            248,
             396
           ],
           "size": [
-            76,
+            64,
             34
           ],
-          "sprite_path": "res://assets/sprites/world25d/int_stairs_down_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_stairs_down.png",
           "target_room": "room_wheat_town",
           "target_spawn": "from_house",
           "label": "下楼前往麦穗镇广场"
@@ -315,13 +392,151 @@
       "name": "风车绿野 · 麦穗镇广场",
       "region": "greenfield",
       "subtitle": "星盘广场、风铃旅店与风车坡 · 自由探索 2.5D 小镇",
-      "tileset": "res://assets/tilesets/greenfield_25d_tileset.tres",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
       "tile_size": 32,
       "width_tiles": 46,
       "height_tiles": 34,
       "origin": [
         0,
         0
+      ],
+      "ambient_color": [
+        0.97,
+        0.95,
+        0.9
+      ],
+      "cloud_shadows": true,
+      "lights": [
+        {
+          "pos": [
+            556,
+            360
+          ],
+          "color": [
+            1.0,
+            0.86,
+            0.54
+          ],
+          "energy": 0.62,
+          "scale": 1.5
+        },
+        {
+          "pos": [
+            916,
+            360
+          ],
+          "color": [
+            1.0,
+            0.86,
+            0.54
+          ],
+          "energy": 0.62,
+          "scale": 1.5
+        },
+        {
+          "pos": [
+            556,
+            620
+          ],
+          "color": [
+            1.0,
+            0.86,
+            0.54
+          ],
+          "energy": 0.62,
+          "scale": 1.5
+        },
+        {
+          "pos": [
+            916,
+            620
+          ],
+          "color": [
+            1.0,
+            0.86,
+            0.54
+          ],
+          "energy": 0.62,
+          "scale": 1.5
+        },
+        {
+          "pos": [
+            652,
+            784
+          ],
+          "color": [
+            1.0,
+            0.86,
+            0.54
+          ],
+          "energy": 0.6,
+          "scale": 1.4
+        },
+        {
+          "pos": [
+            828,
+            784
+          ],
+          "color": [
+            1.0,
+            0.86,
+            0.54
+          ],
+          "energy": 0.6,
+          "scale": 1.4
+        },
+        {
+          "pos": [
+            248,
+            496
+          ],
+          "color": [
+            1.0,
+            0.84,
+            0.5
+          ],
+          "energy": 0.52,
+          "scale": 1.9
+        },
+        {
+          "pos": [
+            288,
+            214
+          ],
+          "color": [
+            1.0,
+            0.88,
+            0.56
+          ],
+          "energy": 0.48,
+          "scale": 1.7
+        },
+        {
+          "pos": [
+            1174,
+            274
+          ],
+          "color": [
+            0.36,
+            0.96,
+            0.92
+          ],
+          "energy": 0.85,
+          "scale": 1.6
+        },
+        {
+          "pos": [
+            1110,
+            174
+          ],
+          "color": [
+            0.36,
+            0.96,
+            0.92
+          ],
+          "energy": 0.55,
+          "scale": 1.4
+        }
       ],
       "player_spawn": [
         288,
@@ -346,118 +561,194 @@
           0,
           0
         ],
-        "f": [
+        "i": [
           1,
+          0
+        ],
+        "f": [
+          4,
+          0
+        ],
+        "e": [
+          5,
           0
         ],
         "d": [
-          2,
+          6,
           0
         ],
-        "r": [
-          3,
+        "D": [
+          7,
           0
         ],
-        "c": [
-          4,
+        "^": [
+          9,
           0
+        ],
+        "v": [
+          10,
+          0
+        ],
+        "<": [
+          11,
+          0
+        ],
+        ">": [
+          12,
+          0
+        ],
+        "!": [
+          13,
+          0
+        ],
+        "@": [
+          14,
+          0
+        ],
+        "#": [
+          15,
+          0
+        ],
+        "$": [
+          0,
+          1
         ],
         "p": [
+          4,
+          1
+        ],
+        "q": [
           5,
-          0
+          1
         ],
         "a": [
           6,
-          0
+          1
         ],
-        "h": [
-          7,
-          0
-        ],
-        "b": [
-          0,
+        "S": [
+          8,
           1
         ],
         "s": [
-          1,
+          9,
           1
         ],
-        "m": [
-          7,
+        "b": [
+          15,
           1
         ],
-        "W": [
+        "0": [
           0,
-          2
+          4
         ],
-        "B": [
+        "5": [
           1,
-          2
+          4
+        ],
+        "6": [
+          2,
+          4
+        ],
+        "7": [
+          3,
+          4
+        ],
+        "8": [
+          4,
+          4
+        ],
+        "1": [
+          5,
+          4
+        ],
+        "2": [
+          6,
+          4
+        ],
+        "3": [
+          7,
+          4
+        ],
+        "4": [
+          8,
+          4
+        ],
+        "9": [
+          9,
+          4
         ],
         "C": [
-          2,
-          2
+          0,
+          5
         ],
         "K": [
+          1,
+          5
+        ],
+        "l": [
+          2,
+          5
+        ],
+        "c": [
           3,
-          2
+          5
+        ],
+        "m": [
+          4,
+          5
+        ],
+        "k": [
+          5,
+          5
         ],
         "F": [
-          4,
-          2
+          0,
+          6
         ],
         "H": [
-          5,
-          2
+          4,
+          6
         ],
         "Q": [
           6,
-          2
-        ],
-        "V": [
-          7,
-          2
-        ],
-        "P": [
-          7,
-          3
+          6
         ]
       },
       "ground_grid": [
-        "fgggdggggggggggggggfgggdggggggggggggggfgggdggg",
-        "fggddggggggggggggggggggggggggggggggggffggddggg",
-        "fghhhhhhhhhhhhhggggggggggggggghhhhhhhhhhhhhhgg",
-        "fghhhhhhhhhhhhhggggggggggggggghhhhhhhhhhhhhhgg",
-        "fghhhhhhhhhhhhhfgggfgggggggggghhhhhhhhhhhhhhgg",
-        "fghhhhhhhhhhhhhggggggggggggggghhhhhhhhhhhhhhgg",
-        "fghhhhhhhhhhhhhggggggggggggggghhhhhhhhhhhhhhgg",
-        "fghhhhhhhhhhhhcccccccccccccggghhhhhhhhhhhhhhgg",
-        "fghhhhhhcchhhhcccccccccccccggghhhhhhhhhhhhhhgg",
-        "fghhhhhhcchhhhcccccccrrrcccggfhhccccchhhhhhhgg",
-        "fgdgdgggssggggcccccccrrrcccggghhccccccccchhhgg",
-        "fgdgdgggssggggcccccccrrrcccfgfhhccccccccchhhgg",
-        "fgggggggrrrrrrccpaaaaaaaaaaaapdggssgggdggggggf",
-        "fggdggggrrrrrrccappppppppppppadggssggddggggggg",
-        "fgdgggggggggggggapppppppppppparrrrrggggggggggf",
-        "fgdgggggggggggggapppppppppppparrrrrfgdgggggggg",
-        "fgggdrrrrrrrrrrrappppppppppppaggggggggfgggdggg",
-        "fggddrrrrrrrrrrrappppppppppppagggggggffggddggg",
-        "fgdgdgggggrrggggapppppppppppprrrrrrrrrrggggggg",
-        "fgdgdgggggbbggggapppppppppppprrrrrrrrrrdgdgggg",
-        "fgggggggggbbgggfappppppppppppagggggrrrrgggdggg",
-        "fggdggggggrrggggpaaaaaaaaaaaapgggggrrrrggddggg",
-        "fgdgggggggrrgggggggggrrrrggggggggggrrrrggggggg",
-        "fgdgggggggrrgggggggfgrrrrdgggggggggrrrrggdgggg",
-        "fgggdgggggrrrrrrrrrrrrrrrggggggggggrrrrggggggg",
-        "fggddggggggrrrrrrrrrrrrrrggggggggggrrrrggggggg",
-        "fgdgdggggggggggggggggrrrrggggggfgggggggggggggg",
-        "fgdgdggggggggggggggfgrrrrggggggggggfgfgdgggggg",
-        "fggggggggggfgggggggggrrrrggggfggggggggdggggggf",
-        "fggdgggggggggggggggggrrrrggggggggggggddggggggg",
-        "fgdggggggggggggggggggrrrrggggfgdgggggggggggggf",
-        "fgdggggggggggggggggfgrrrrggggggggggfgdgggggggg",
-        "fgggdggggggggggggggfgrrrrgggggggggggggggggggfg",
-        "fggddggggggggggggggggggggggggggggggggggggggffg"
+        "fgggigeigggiggiggfgggigeigggiggiggfgggigeigggi",
+        "giiggggggggiiggiiggggffggiieeggggggiiggggggggi",
+        "igigigggggggggeieigigiigiggggggegegggggigifgfg",
+        "giegegggggigiggggggigigigiggggfgfgieiegggggigi",
+        "iggfgeiggeiggigggiggigeiigeiggigggiggigegigeig",
+        "giigfggifggiggggggggggggggggiggiiggigffggffgeg",
+        "iggggggfgggfgiiggiigigggigggggeiggeigiiggiiggg",
+        "ggggigigigiggfgigfg!^^^^^^@gigggiggggigigigigg",
+        "iggiggf!^^@giggfgig<ddDddD>ggiggggiggigggggigg",
+        "egggggg#dD$ggiiggii<dDddDd>ggggg!^^^^^^^^@giig",
+        "gggegeggSSigigggfgi<DddDdd>igiig<ddDddDdd>gggg",
+        "ggfgfgiessgggggggig<ddDddD>fgfgi#dDvvvvvv$igig",
+        "gggigfg!dD^^^^^^aaaaaaaaaaaaaagfeSSgiggfgeiggi",
+        "gggiigg<DddDddDdapqpqpqpqpqpqaiggssggiigfggigg",
+        "ggggeig#vvvvvvvvaqpqpqpqpqpqpa^^^dD@iggggggfgi",
+        "ggiggggigiggfgieapqpqpqpqpqpqaDddDd>ggggigiggf",
+        "geig!^^^^^^^^^^^aqpqpqpqpqpqpavvvvv$igggiggigg",
+        "fggi<ddDddDddDddapqpqpqpqpqpqagigffggiieeggggg",
+        "gggf#vvvvDddDvvvaqpqpqpqpqpqpa^^^^^^^^^@gggege",
+        "igigiggfg<bb>iegapqpqpqpqpqpqaddDddDddD>ggfgfg",
+        "ggiggiggg<bb>ggiaqpqpqpqpqpqpavvvvvddDd>gggigf",
+        "iggggiigg<bb>ggfaaaaaaaaaaaaaagggii<Ddd>gggiig",
+        "gggifgigf<dD>gggigigg<dDd>ggeigiigi<ddD>ggggei",
+        "iegggiggg<Dd>giggiegg<Ddd>iggggigie<dDd>ggiggg",
+        "gfgggigeg<ddD^^^^^^^^DddD>ggfgggigg<Ddd>giggfg",
+        "iggggffgg<dDddDddDddDddDd>gggiiggii#vvv$gggggi",
+        "eigigiigg#vvvvvvvvvvvdDdd>igigigiggggggggiigig",
+        "gggigigifgieieggggggg<ddD>gigiegggggggiggfgigi",
+        "giggigeiggiggigeiggig<dDd>gggggiiggiggiggigggg",
+        "ggggggggiggigffgegggi<Ddd>iggggfegggiggggiiggg",
+        "giigigggggeigiiggggeg<ddD>iggggggggegggifgiggg",
+        "gfgiegggiggggigiggfgi<dDd>ggggigggfgiegggigggg",
+        "giggiggfgggigeigggigg#vvv$ggigeieigggiggiggfgg",
+        "giiggiiggggffggiieeggggggiiggggggggggiiggiiggg"
       ],
       "wall_grid": [
         "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
@@ -470,26 +761,26 @@
         "HH..........................................HH",
         "HH..........................................HH",
         "HH..........................................HH",
-        "HHCCCCCC..CCCCC.............................HH",
-        "HHKKKKKK..KKKKK.............................HH",
-        "HH..............P............PCCC..CCCCCCCCCHH",
-        "HH............................KKK..KKKKKKKKKHH",
+        "HHCCCCCC..CCCCc.............................HH",
+        "HHKKKKKK..KKKKk.............................HH",
+        "HH............................lCC..CCCCCCCCCHH",
+        "HH............................mKK..KKKKKKKKKHH",
         "HH..........................................HH",
         "HH..........................................HH",
         "HH.............................FFFFF........HH",
         "HH.......................................QQQHH",
         "HH.......................................QQQHH",
-        "HHBBBBBBBB..BBB..........................QQQHH",
-        "HHWWWWWWWW..WWW..........................QQQHH",
-        "HH...........WW.P............P...........QQQHH",
-        "HH.......................................QQQHH",
+        "HH55555555..552..........................QQQHH",
+        "HH00090000..0002.........................QQQHH",
+        "HH66666666..0098.........................QQQHH",
+        "HH..........3664.........................QQQHH",
         "HH.......................................QQQHH",
         "HH.......................................QQQHH",
         "HH.............................FFFF......QQQHH",
         "HH..............................QQQQQQQQQQQ.HH",
         "HH..............................QQQQQQQQQQQ.HH",
         "HH..............................QQQQQQQQQQQ.HH",
-        "HH.............FFFFF......FFFFF.QQQQQQQQQQQ.HH",
+        "HH.............FFFFF.......FFFF.QQQQQQQQQQQ.HH",
         "HH..............................QQQQQQQQQQQ.HH",
         "HH..........................................HH",
         "HH..........................................HH",
@@ -507,7 +798,16 @@
           "anchor_bottom": false
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/bldg_raine_cottage.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_bridge_h.png",
+          "pos": [
+            352,
+            666
+          ],
+          "layer": "back",
+          "anchor_bottom": false
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_cottage_raine.png",
           "pos": [
             288,
             256
@@ -522,22 +822,22 @@
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/bldg_uncle_ba_shed.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_shed_uncle_ba.png",
           "pos": [
             1088,
             288
           ],
           "layer": "ysort",
-          "anchor_pad": 18,
+          "anchor_pad": 20,
           "solid_rect": [
-            -64,
-            -76,
-            128,
-            62
+            -60,
+            -80,
+            120,
+            64
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/bldg_windbell_inn.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_inn_windbell.png",
           "pos": [
             248,
             540
@@ -545,10 +845,10 @@
           "layer": "ysort",
           "anchor_pad": 20,
           "solid_rect": [
-            -94,
+            -90,
             -84,
-            188,
-            72
+            180,
+            68
           ]
         },
         {
@@ -565,25 +865,29 @@
           "sprite_path": "res://assets/sprites/world25d/prop_bunting_25d.png",
           "pos": [
             640,
-            210
+            212
           ],
           "layer": "front",
-          "anchor_bottom": false
+          "anchor_bottom": false,
+          "sway": true,
+          "sway_strength": 1.2
         },
         {
           "sprite_path": "res://assets/sprites/world25d/prop_bunting_25d.png",
           "pos": [
             800,
-            210
+            212
           ],
           "layer": "front",
-          "anchor_bottom": false
+          "anchor_bottom": false,
+          "sway": true,
+          "sway_strength": 1.2
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/prop_lamp_post_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_lamp_lit.png",
           "pos": [
-            560,
-            424
+            556,
+            420
           ],
           "layer": "ysort",
           "anchor_pad": 8,
@@ -595,10 +899,10 @@
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/prop_lamp_post_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_lamp_lit.png",
           "pos": [
-            912,
-            424
+            916,
+            420
           ],
           "layer": "ysort",
           "anchor_pad": 8,
@@ -610,10 +914,10 @@
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/prop_lamp_post_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_lamp_lit.png",
           "pos": [
-            560,
-            676
+            556,
+            680
           ],
           "layer": "ysort",
           "anchor_pad": 8,
@@ -625,10 +929,10 @@
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/prop_lamp_post_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_lamp_lit.png",
           "pos": [
-            912,
-            676
+            916,
+            680
           ],
           "layer": "ysort",
           "anchor_pad": 8,
@@ -640,10 +944,10 @@
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/prop_lamp_post_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_lamp_lit.png",
           "pos": [
             652,
-            836
+            844
           ],
           "layer": "ysort",
           "anchor_pad": 8,
@@ -655,10 +959,10 @@
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/prop_lamp_post_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_lamp_lit.png",
           "pos": [
-            820,
-            836
+            828,
+            844
           ],
           "layer": "ysort",
           "anchor_pad": 8,
@@ -667,6 +971,114 @@
             -10,
             12,
             10
+          ]
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_planter_flowers.png",
+          "pos": [
+            524,
+            396
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "solid_rect": [
+            -22,
+            -14,
+            44,
+            14
+          ]
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_planter_flowers.png",
+          "pos": [
+            948,
+            396
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "solid_rect": [
+            -22,
+            -14,
+            44,
+            14
+          ]
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_planter_flowers.png",
+          "pos": [
+            524,
+            696
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "solid_rect": [
+            -22,
+            -14,
+            44,
+            14
+          ]
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_planter_flowers.png",
+          "pos": [
+            948,
+            696
+          ],
+          "layer": "ysort",
+          "anchor_pad": 8,
+          "solid_rect": [
+            -22,
+            -14,
+            44,
+            14
+          ]
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_bush_pink.png",
+          "pos": [
+            448,
+            286
+          ],
+          "layer": "ysort",
+          "anchor_pad": 6,
+          "sway": true,
+          "sway_strength": 1.0
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_bush_pink.png",
+          "pos": [
+            212,
+            748
+          ],
+          "layer": "ysort",
+          "anchor_pad": 6,
+          "sway": true,
+          "sway_strength": 1.0
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_bush_green.png",
+          "pos": [
+            986,
+            488
+          ],
+          "layer": "ysort",
+          "anchor_pad": 10,
+          "sway": true,
+          "sway_strength": 1.0
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_boulder.png",
+          "pos": [
+            156,
+            718
+          ],
+          "layer": "ysort",
+          "anchor_pad": 10,
+          "solid_rect": [
+            -20,
+            -18,
+            40,
+            18
           ]
         },
         {
@@ -687,8 +1099,8 @@
         {
           "sprite_path": "res://assets/sprites/world25d/prop_bench_25d.png",
           "pos": [
-            384,
-            520
+            392,
+            540
           ],
           "layer": "ysort",
           "anchor_pad": 8,
@@ -715,229 +1127,842 @@
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/tree_oak_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_blossom.png",
           "pos": [
             118,
             224
           ],
           "layer": "ysort",
-          "anchor_pad": 16,
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.6,
           "solid_rect": [
-            -12,
-            -16,
-            24,
-            16
+            -14,
+            -18,
+            28,
+            18
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/tree_oak_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
           "pos": [
             118,
             304
           ],
           "layer": "ysort",
-          "anchor_pad": 16,
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.6,
           "solid_rect": [
-            -12,
-            -16,
-            24,
-            16
+            -14,
+            -18,
+            28,
+            18
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/tree_pine_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
           "pos": [
-            424,
-            156
+            436,
+            162
           ],
           "layer": "ysort",
-          "anchor_pad": 16,
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.6,
           "solid_rect": [
-            -12,
-            -16,
-            24,
-            16
+            -14,
+            -18,
+            28,
+            18
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/tree_oak_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak_tall.png",
           "pos": [
-            528,
-            152
+            540,
+            158
           ],
           "layer": "ysort",
-          "anchor_pad": 16,
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.6,
           "solid_rect": [
-            -12,
-            -16,
-            24,
-            16
+            -14,
+            -18,
+            28,
+            18
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/tree_pine_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_blossom.png",
           "pos": [
             896,
-            152
+            158
           ],
           "layer": "ysort",
-          "anchor_pad": 16,
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.6,
           "solid_rect": [
-            -12,
-            -16,
-            24,
-            16
+            -14,
+            -18,
+            28,
+            18
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/tree_oak_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
           "pos": [
-            976,
-            176
+            982,
+            182
           ],
           "layer": "ysort",
-          "anchor_pad": 16,
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.6,
           "solid_rect": [
-            -12,
-            -16,
-            24,
-            16
+            -14,
+            -18,
+            28,
+            18
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/tree_pine_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
           "pos": [
-            1368,
-            172
+            1372,
+            174
           ],
           "layer": "ysort",
-          "anchor_pad": 16,
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.6,
           "solid_rect": [
-            -12,
-            -16,
-            24,
-            16
+            -14,
+            -18,
+            28,
+            18
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/tree_oak_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
           "pos": [
-            116,
-            468
+            114,
+            492
           ],
           "layer": "ysort",
-          "anchor_pad": 16,
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.6,
           "solid_rect": [
-            -12,
-            -16,
-            24,
-            16
+            -14,
+            -18,
+            28,
+            18
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/tree_oak_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_blossom.png",
           "pos": [
-            120,
-            772
+            122,
+            816
           ],
           "layer": "ysort",
-          "anchor_pad": 16,
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.6,
           "solid_rect": [
-            -12,
-            -16,
-            24,
-            16
+            -14,
+            -18,
+            28,
+            18
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/tree_oak_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak_tall.png",
           "pos": [
-            204,
-            868
+            218,
+            902
           ],
           "layer": "ysort",
-          "anchor_pad": 16,
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.6,
           "solid_rect": [
-            -12,
-            -16,
-            24,
-            16
+            -14,
+            -18,
+            28,
+            18
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/tree_pine_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
           "pos": [
-            464,
-            896
+            476,
+            908
           ],
           "layer": "ysort",
-          "anchor_pad": 16,
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.6,
           "solid_rect": [
-            -12,
-            -16,
-            24,
-            16
+            -14,
+            -18,
+            28,
+            18
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/tree_oak_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
           "pos": [
-            552,
+            564,
             964
           ],
           "layer": "ysort",
-          "anchor_pad": 16,
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.6,
           "solid_rect": [
-            -12,
-            -16,
-            24,
-            16
+            -14,
+            -18,
+            28,
+            18
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/tree_oak_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_blossom.png",
           "pos": [
-            944,
+            956,
             948
           ],
           "layer": "ysort",
-          "anchor_pad": 16,
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.6,
           "solid_rect": [
-            -12,
-            -16,
-            24,
-            16
+            -14,
+            -18,
+            28,
+            18
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/tree_pine_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
           "pos": [
-            1060,
-            496
+            1066,
+            502
           ],
           "layer": "ysort",
-          "anchor_pad": 16,
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.6,
           "solid_rect": [
-            -12,
-            -16,
-            24,
-            16
+            -14,
+            -18,
+            28,
+            18
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/world25d/tree_oak_25d.png",
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak_tall.png",
           "pos": [
-            1356,
+            1362,
             528
           ],
           "layer": "ysort",
-          "anchor_pad": 16,
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.6,
           "solid_rect": [
-            -12,
-            -16,
-            24,
-            16
+            -14,
+            -18,
+            28,
+            18
           ]
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "pos": [
+            48,
+            68
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            48,
+            1082
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            130,
+            68
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak_tall.png",
+          "pos": [
+            130,
+            1082
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            212,
+            68
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            212,
+            1082
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "pos": [
+            294,
+            68
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak_tall.png",
+          "pos": [
+            294,
+            1082
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            376,
+            68
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            376,
+            1082
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            458,
+            68
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak_tall.png",
+          "pos": [
+            458,
+            1082
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "pos": [
+            540,
+            68
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            540,
+            1082
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            622,
+            68
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            704,
+            68
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "pos": [
+            786,
+            68
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            868,
+            68
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            868,
+            1082
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            950,
+            68
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak_tall.png",
+          "pos": [
+            950,
+            1082
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "pos": [
+            1032,
+            68
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            1032,
+            1082
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            1114,
+            68
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak_tall.png",
+          "pos": [
+            1114,
+            1082
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            1196,
+            68
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            1196,
+            1082
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "pos": [
+            1278,
+            68
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak_tall.png",
+          "pos": [
+            1278,
+            1082
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            1360,
+            68
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            1360,
+            1082
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "pos": [
+            38,
+            136
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            1434,
+            136
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            38,
+            222
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "pos": [
+            1434,
+            222
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "pos": [
+            38,
+            308
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            1434,
+            308
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            38,
+            394
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "pos": [
+            1434,
+            394
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "pos": [
+            38,
+            480
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            1434,
+            480
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            38,
+            566
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "pos": [
+            1434,
+            566
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "pos": [
+            38,
+            652
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            1434,
+            652
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            38,
+            738
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "pos": [
+            1434,
+            738
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "pos": [
+            38,
+            824
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            1434,
+            824
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            38,
+            910
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "pos": [
+            1434,
+            910
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_pine.png",
+          "pos": [
+            38,
+            996
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
+        },
+        {
+          "sprite_path": "res://assets/third_party/lpc/props/lpc_tree_oak.png",
+          "pos": [
+            1434,
+            996
+          ],
+          "layer": "ysort",
+          "anchor_pad": 18,
+          "sway": true,
+          "sway_strength": 1.2
         }
       ],
       "interactables": [
@@ -977,7 +2002,7 @@
           ],
           "solid": true,
           "collider_size": [
-            60,
+            54,
             22
           ],
           "collider_offset": [
@@ -985,7 +2010,7 @@
             -10
           ],
           "trigger_size": [
-            78,
+            74,
             46
           ],
           "trigger_offset": [
@@ -994,7 +2019,7 @@
           ],
           "indicator_offset": [
             0,
-            -60
+            -62
           ]
         },
         {
@@ -1057,20 +2082,20 @@
           "id": "town_well",
           "pos": [
             592,
-            544
+            552
           ],
           "solid": true,
           "collider_size": [
-            44,
-            30
+            48,
+            34
           ],
           "collider_offset": [
             0,
-            -12
+            -14
           ],
           "trigger_size": [
-            66,
-            52
+            72,
+            58
           ],
           "trigger_offset": [
             0,
@@ -1078,14 +2103,14 @@
           ],
           "indicator_offset": [
             0,
-            -72
+            -86
           ]
         },
         {
           "id": "cat_dough",
           "pos": [
-            324,
-            748
+            316,
+            756
           ],
           "solid": true,
           "collider_size": [
@@ -1118,16 +2143,16 @@
           ],
           "solid": true,
           "collider_size": [
-            62,
-            38
+            52,
+            34
           ],
           "collider_offset": [
             0,
-            -16
+            -14
           ],
           "trigger_size": [
-            86,
-            62
+            78,
+            58
           ],
           "trigger_offset": [
             -4,
@@ -1135,7 +2160,7 @@
           ],
           "indicator_offset": [
             0,
-            -64
+            -62
           ]
         }
       ],
@@ -1164,13 +2189,13 @@
           ],
           "indicator_offset": [
             0,
-            -52
+            -56
           ]
         },
         {
           "npc_id": "npc_roland",
           "pos": [
-            1136,
+            1148,
             744
           ],
           "collider_size": [
@@ -1191,7 +2216,7 @@
           ],
           "indicator_offset": [
             0,
-            -52
+            -56
           ]
         },
         {
@@ -1218,7 +2243,7 @@
           ],
           "indicator_offset": [
             0,
-            -52
+            -56
           ]
         },
         {
@@ -1245,7 +2270,7 @@
           ],
           "indicator_offset": [
             0,
-            -52
+            -56
           ]
         }
       ],

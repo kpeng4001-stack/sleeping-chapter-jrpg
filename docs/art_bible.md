@@ -190,10 +190,9 @@ assets/
 | `tools/art/sfx_synth.py` | 合成零版权风险的 16-bit 复古 `.wav` 音效集 | `python3 tools/art/sfx_synth.py` |
 | `tools/art/sync_manifest.py` | 扫描 `assets/` 增量同步清册，保留已有 `tier` / `protected` 标记 | `python3 tools/art/sync_manifest.py` |
 
-### 8.3 序章当前资产完成度快照（传统像素 2.5D 大卷轴 + 32×48 四向 6 帧管线）
-- **视觉基调与分域差异化原则**：全作采用 **传统 2D 3/4 俯视像素 2.5D 大卷轴工艺**（`540×480` 逻辑像素 `2×` 整数缩放至 `1080×960`，零 Mixels，`32×32` 高精图块 + 断崖高台阶梯 + Y-Sort 立体建筑屋檐遮挡 + 旋转风车叶片 + 平滑 `Camera2D` 跟随），搭配开放渐隐丝带 UI + **思源宋体 Noto Serif CJK SC**；每域按第 2.2 节七域色板呈现独立风貌。
-- **32×48 四向 6 帧大地图角色精灵（`256×192`，8 列 × 4 行）**：`raine`、`hilda`、`uncle_ba`、`roland`、`postman_joe`、`mayor_barton` 全员完成上下左右四向（正面/完整背面装备/3/4 侧身剪影）× `2` 帧呼吸待机 + `6` 帧迈步摆臂行走/冲刺动画（`*_32x48_frames.tres`），配合加减速物理、`Shift` 冲刺烟尘、NPC 对话自动转向与队友距离采样平滑跟随。
-- **32×32 像素 2.5D 世界与多格建筑地标（`assets/tilesets/greenfield_25d_tiles.png` + `assets/sprites/world25d/`）**：莱恩阁楼小屋（`18×14` 格 = `576×448`）与大卷轴麦穗镇（`46×34` 格 = `1472×1088`，约 6.2 屏可漫游空间，含 NW 莱恩高台庭院、NE 风车高台与旋转风车、中央星盘广场、SW 风铃旅店与溪流木桥、SE 麦田草垛区与南出镇驿道）。
-- **序章对话立绘（`360×360`）**：`raine`、`hilda`、`uncle_ba`、`roland`、`narrator` 均为 `protected: true` 终稿（锚点 `tools/art/anchors/portrait_anchor_raine.jpg`）；`postman_joe`、`mayor_barton` 已完成暮光云雾与轮廓光精修（标记 `protected: false` 以便后续替换独立原画）。
-- **风车绿野全套 5 种怪物精灵（`protected: true`）**：常规怪 `enemy_wheat_slime.png`、`enemy_grumpy_scarecrow.png`、`enemy_lost_ram.png`、`enemy_dandelion_sprite.png`（`240×240`）+ 序章 Boss `boss_windmill_golem.png`（`320×320`）。
-- **序章复古音效（`assets/audio/sfx/` + `SfxPlayer`）**：`11` 个核心 UI/打字/翻页/提示/破盾/蓄力 `.wav` 实时触发播放。
+### 8.3 序章当前资产完成度快照（ElizaWy LPC Revised 开源画师底座 + Godot 4 2D 光影氛围管线）
+- **视觉基调与开源画师底座**：全面接入开源 **ElizaWy LPC Revised（OGA-BY 3.0 / CC-BY 3.0，归档于 `assets/third_party/lpc/` 并附完整署名 `THIRD_PARTY_LICENSES.md`）**，彻底替代几何程序化绘图；`540×480` 逻辑视口 `2×` 整数 `NEAREST` 缩放至 `1080×960`（零 Mixels），叠加开放渐隐丝带 UI + **思源宋体 Noto Serif CJK SC**。
+- **Godot 4 2D 实时光影与动态氛围层**：[world_map.gd](file:///home/pengkai/Data/game1/scripts/world/world_map.gd) 接入 `CanvasModulate` 时段氛围染色、多路 `PointLight2D`（路灯暖光、旅店/小屋窗光、青风之印青光、阁楼晨光）、[cloud_shadows.gdshader](file:///home/pengkai/Data/game1/assets/shaders/cloud_shadows.gdshader) 户外飘动云影与 [wind_sway.gdshader](file:///home/pengkai/Data/game1/assets/shaders/wind_sway.gdshader) 像素对齐树冠/灌木/彩旗风摆。
+- **64×64 LPC Revised 四向 8 帧行走 + 独立 8 帧冲刺角色**：`raine`、`hilda`、`uncle_ba`、`roland`、`postman_joe`、`mayor_barton` 全部由 ElizaWy 手绘分层合成（`3` 帧待机 + `8` 帧行走 + `8` 帧独立奔跑姿态 × 四方向，[import_lpc_chars.py](file:///home/pengkai/Data/game1/tools/art/import_lpc_chars.py)）。
+- **32×32 像素 2.5D 有机过渡大地图**：采用 9 宫格有机草土路边、圆角水岸/睡莲池塘、2.5D 层岩断崖与木阶梯、拱形木桥、手绘樱花/橡树/松树与红瓦/蓝瓦砖屋，铺出 `18×14` 阁楼小屋与 `46×34`（约 6.2 屏）大卷轴麦穗镇。
+- **序章对话立绘（`360×360`）与风车绿野 5 种怪物**：《星之海》风格高精立绘与 4 常规怪 + Boss `boss_windmill_golem.png` 全部保持 `protected: true` 锁稿状态；`11` 个复古音效由 `SfxPlayer` 实时驱动。

@@ -1,12 +1,19 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/world_map.gd" id="1_world"]
-[ext_resource type="TileSet" path="res://assets/tilesets/greenfield_25d_tileset.tres" id="2_tileset"]
+[ext_resource type="TileSet" path="res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres" id="2_tileset"]
 [ext_resource type="PackedScene" path="res://scenes/entities/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://scenes/entities/follower.tscn" id="4_follower"]
+[ext_resource type="Shader" path="res://assets/shaders/cloud_shadows.gdshader" id="5_cloud"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cloud"]
+shader = ExtResource("5_cloud")
 
 [node name="WorldMap" type="Node2D"]
 script = ExtResource("1_world")
+
+[node name="WorldModulate" type="CanvasModulate" parent="."]
+color = Color(0.96, 0.94, 0.89, 1)
 
 [node name="Backdrop" type="ColorRect" parent="."]
 z_index = -20
@@ -14,7 +21,7 @@ offset_left = -640.0
 offset_top = -640.0
 offset_right = 2400.0
 offset_bottom = 2000.0
-color = Color(0.0941176, 0.113725, 0.168627, 1)
+color = Color(0.0823529, 0.0980392, 0.145098, 1)
 
 [node name="MapRoot" type="Node2D" parent="."]
 
@@ -57,6 +64,16 @@ collision_enabled = false
 
 [node name="DecorFront" type="Node2D" parent="MapRoot"]
 z_index = 18
+
+[node name="CloudShadowOverlay" type="ColorRect" parent="MapRoot"]
+visible = false
+z_index = 20
+material = SubResource("ShaderMaterial_cloud")
+offset_right = 1472.0
+offset_bottom = 1088.0
+mouse_filter = 2
+
+[node name="LightsLayer" type="Node2D" parent="MapRoot"]
 
 [node name="AmbienceParticles" type="CPUParticles2D" parent="MapRoot"]
 z_index = 22

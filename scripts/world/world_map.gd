@@ -3,7 +3,10 @@ extends Node2D
 
 const INTERACTABLE_SCENE: PackedScene = preload("res://scenes/entities/interactable.tscn")
 const PORTAL_SCENE: PackedScene = preload("res://scenes/entities/portal.tscn")
+const WIND_SWAY_SHADER: Shader = preload("res://assets/shaders/wind_sway.gdshader")
+const LIGHT_RADIAL_TEX_PATH: String = "res://assets/sprites/effects/light_radial_soft.png"
 
+@onready var world_modulate: CanvasModulate = $WorldModulate
 @onready var map_root: Node2D = $MapRoot
 @onready var backdrop_sprite: Sprite2D = $MapRoot/BackdropSprite
 @onready var ground_layer: TileMapLayer = $MapRoot/GroundLayer
@@ -12,6 +15,8 @@ const PORTAL_SCENE: PackedScene = preload("res://scenes/entities/portal.tscn")
 @onready var decor_back_layer: Node2D = $MapRoot/DecorBack
 @onready var overhead_layer: TileMapLayer = $MapRoot/OverheadLayer
 @onready var decor_front_layer: Node2D = $MapRoot/DecorFront
+@onready var cloud_shadow_overlay: ColorRect = $MapRoot/CloudShadowOverlay
+@onready var lights_layer: Node2D = $MapRoot/LightsLayer
 @onready var entities_layer: Node2D = $MapRoot/Entities
 @onready var portals_layer: Node2D = $MapRoot/Portals
 @onready var ambience_particles: CPUParticles2D = $MapRoot/AmbienceParticles
@@ -65,16 +70,17 @@ func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_
 		_paint_layer(wall_layer, cfg.get("wall_grid", []), legend)
 		_paint_layer(overhead_layer, cfg.get("overhead_grid", []), legend)
 
+	var tile_size: int = int(cfg.get("tile_size", 32))
+	var room_w_px: int = int(cfg.get("width_tiles", 18)) * tile_size
+	var room_h_px: int = int(cfg.get("height_tiles", 14)) * tile_size
+
 	_spawn_collision_rects(cfg.get("collision_rects", []))
 	_spawn_decorations(cfg.get("decorations", []))
 	_spawn_interactables(cfg.get("interactables", []))
 	_spawn_npcs(cfg.get("npcs", []))
 	_spawn_portals(cfg.get("portals", []))
+	_apply_atmosphere_and_lights(cfg, room_w_px, room_h_px)
 	_apply_ambience(cfg)
-
-	var tile_size: int = int(cfg.get("tile_size", 32))
-	var room_w_px: int = int(cfg.get("width_tiles", 18)) * tile_size
-	var room_h_px: int = int(cfg.get("height_tiles", 14)) * tile_size
 
 	var spawns: Dictionary = cfg.get("spawn_points", {})
 	var spawn_raw: Variant = spawns.get(spawn_key, cfg.get("player_spawn", [96, 96]))
@@ -101,6 +107,41 @@ func _clear_dynamic_nodes() -> void:
 		child.queue_free()
 	for child in collision_bodies.get_children():
 		child.queue_free()
+	for child in lights_layer.get_children():
+		child.queue_free()
+
+
+func _apply_atmosphere_and_lights(cfg: Dictionary, room_w_px: int, room_h_px: int) -> void:
+	var amb_raw: Variant = cfg.get("ambient_color", [0.97, 0.95, 0.90])
+	if typeof(amb_raw) == TYPE_ARRAY and (amb_raw as Array).size() >= 3:
+		var a: Array = amb_raw
+		world_modulate.color = Color(float(a[0]), float(a[1]), float(a[2]), 1.0)
+	else:
+		world_modulate.color = Color(0.97, 0.95, 0.90, 1.0)
+
+	var use_clouds: bool = bool(cfg.get("cloud_shadows", false))
+	cloud_shadow_overlay.visible = use_clouds
+	cloud_shadow_overlay.position = Vector2.ZERO
+	cloud_shadow_overlay.size = Vector2(float(room_w_px), float(room_h_px))
+
+	var light_tex: Texture2D = DataManager.load_texture(LIGHT_RADIAL_TEX_PATH)
+	var lights: Variant = cfg.get("lights", [])
+	if typeof(lights) != TYPE_ARRAY or light_tex == null:
+		return
+	for raw in lights as Array:
+		if typeof(raw) != TYPE_DICTIONARY:
+			continue
+		var ld: Dictionary = raw
+		var pt := PointLight2D.new()
+		pt.texture = light_tex
+		pt.position = _arr_to_vec2(ld.get("pos", [0, 0]), Vector2.ZERO)
+		var col_raw: Variant = ld.get("color", [1.0, 0.88, 0.62])
+		if typeof(col_raw) == TYPE_ARRAY and (col_raw as Array).size() >= 3:
+			var c: Array = col_raw
+			pt.color = Color(float(c[0]), float(c[1]), float(c[2]), 1.0)
+		pt.energy = float(ld.get("energy", 0.7))
+		pt.texture_scale = float(ld.get("scale", 1.2))
+		lights_layer.add_child(pt)
 
 
 func _spawn_collision_rects(rects: Array) -> void:
@@ -159,6 +200,14 @@ func _spawn_decorations(list: Array) -> void:
 			var pad_b: float = float(cfg.get("anchor_pad", 16.0))
 			spr.offset = Vector2(0.0, -float(tex.get_height()) * 0.5 + pad_b)
 
+		if bool(cfg.get("sway", false)):
+			var smat := ShaderMaterial.new()
+			smat.shader = WIND_SWAY_SHADER
+			smat.set_shader_parameter("speed", float(cfg.get("sway_speed", 1.7)))
+			smat.set_shader_parameter("strength", float(cfg.get("sway_strength", 1.5)))
+			smat.set_shader_parameter("phase_offset", (pos.x + pos.y) * 0.015)
+			spr.material = smat
+
 		var rot_speed: float = float(cfg.get("rotate_speed", 0.0))
 		if absf(rot_speed) > 0.001:
 			_rotating_props.append({ "node": spr, "speed": rot_speed })
@@ -191,15 +240,15 @@ func _apply_ambience(cfg: Dictionary) -> void:
 	ambience_particles.position = Vector2(w_px * 0.5, h_px * 0.5)
 	ambience_particles.emission_rect_extents = Vector2(w_px * 0.48, h_px * 0.48)
 	if mode == "wind_petals":
-		ambience_particles.amount = 48
+		ambience_particles.amount = 52
 		ambience_particles.initial_velocity_min = 10.0
 		ambience_particles.initial_velocity_max = 22.0
 		ambience_particles.color = Color(1.0, 0.96, 0.80, 0.72)
 	else:
-		ambience_particles.amount = 22
+		ambience_particles.amount = 24
 		ambience_particles.initial_velocity_min = 3.0
 		ambience_particles.initial_velocity_max = 8.0
-		ambience_particles.color = Color(1.0, 0.94, 0.72, 0.52)
+		ambience_particles.color = Color(1.0, 0.94, 0.72, 0.55)
 	ambience_particles.emitting = true
 
 

@@ -127,8 +127,9 @@ func _test_main_scene_integration() -> void:
 	_assert_true(dlg.is_dialogue_active(), "Intro wakeup dialogue should open on start")
 	_assert_true(_count_interactables(world_map) == 7, "Raine house should spawn 7 interactables")
 	_assert_true(world_map.ground_layer.get_used_cells().size() > 100, "Raine house should populate 32x32 2.5D TileMapLayer")
-	_assert_true(world_map.player.anim_sprite.sprite_frames.has_animation("run_left"), "Player must load 32x48 4-dir 6-frame walk/run SpriteFrames")
-	_assert_true(world_map.player.anim_sprite.sprite_frames.get_frame_count("walk_down") == 6, "Walk cycle must have 6 smooth frames")
+	_assert_true(world_map.player.anim_sprite.sprite_frames.has_animation("run_left"), "Player must load LPC 4-dir walk/run SpriteFrames")
+	_assert_true(world_map.player.anim_sprite.sprite_frames.get_frame_count("walk_down") == 8, "LPC walk cycle must have 8 smooth frames")
+	_assert_true(world_map.lights_layer.get_child_count() > 0, "Raine house should spawn PointLight2D atmosphere lights")
 
 	world_map.load_room(GameConstants.TOWN_ROOM_ID, "from_house")
 	await get_tree().process_frame
@@ -136,6 +137,8 @@ func _test_main_scene_integration() -> void:
 	_assert_true(world_map.ground_layer.get_used_cells().size() > 1000, "Wheat town should be a large scrollable 2.5D map")
 	_assert_true(world_map.player.camera.limit_right >= 1400, "Camera2D must scroll across large Wheat Town")
 	_assert_true(world_map.collision_bodies.get_child_count() > 10, "Wheat town buildings and trees must spawn Y-sort base colliders")
+	_assert_true(world_map.lights_layer.get_child_count() >= 8, "Wheat town should spawn lamp & Wind Seal PointLight2D lights")
+	_assert_true(world_map.cloud_shadow_overlay.visible, "Outdoor Wheat town should enable drifting cloud shadows")
 
 	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
 	pa_menu.open_for_target(GameState.get_interactable_summary("pickle_jar_01"))

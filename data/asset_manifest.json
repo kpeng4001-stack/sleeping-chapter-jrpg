@@ -408,6 +408,17 @@
         20
       ]
     },
+    "effect_light_radial_soft": {
+      "path": "assets/sprites/effects/light_radial_soft.png",
+      "category": "effect",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        128,
+        128
+      ]
+    },
     "enemy_boss_windmill_golem": {
       "path": "assets/sprites/enemies/boss_windmill_golem.png",
       "category": "enemy",
@@ -529,6 +540,28 @@
         208
       ]
     },
+    "other_greenfield_lpc_tiles": {
+      "path": "assets/third_party/lpc/tilesets/greenfield_lpc_tiles.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        512,
+        256
+      ]
+    },
+    "other_hilda_lpc": {
+      "path": "assets/third_party/lpc/characters/hilda_lpc.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1216,
+        256
+      ]
+    },
     "other_int_attic_window_25d": {
       "path": "assets/sprites/world25d/int_attic_window_25d.png",
       "category": "other",
@@ -626,6 +659,314 @@
       "expected_size": [
         56,
         88
+      ]
+    },
+    "other_lpc_barrel_cluster": {
+      "path": "assets/third_party/lpc/props/lpc_barrel_cluster.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        64,
+        64
+      ]
+    },
+    "other_lpc_bed_green": {
+      "path": "assets/third_party/lpc/props/lpc_bed_green.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        64,
+        96
+      ]
+    },
+    "other_lpc_bookshelf": {
+      "path": "assets/third_party/lpc/props/lpc_bookshelf.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        64,
+        80
+      ]
+    },
+    "other_lpc_boulder": {
+      "path": "assets/third_party/lpc/props/lpc_boulder.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        64,
+        64
+      ]
+    },
+    "other_lpc_bridge_h": {
+      "path": "assets/third_party/lpc/props/lpc_bridge_h.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        96,
+        84
+      ]
+    },
+    "other_lpc_bush_green": {
+      "path": "assets/third_party/lpc/props/lpc_bush_green.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        64,
+        64
+      ]
+    },
+    "other_lpc_bush_pink": {
+      "path": "assets/third_party/lpc/props/lpc_bush_pink.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        64,
+        32
+      ]
+    },
+    "other_lpc_cottage_raine": {
+      "path": "assets/third_party/lpc/props/lpc_cottage_raine.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        160,
+        192
+      ]
+    },
+    "other_lpc_desk": {
+      "path": "assets/third_party/lpc/props/lpc_desk.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        96,
+        72
+      ]
+    },
+    "other_lpc_fountain": {
+      "path": "assets/third_party/lpc/props/lpc_fountain.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        64,
+        96
+      ]
+    },
+    "other_lpc_haystack": {
+      "path": "assets/third_party/lpc/props/lpc_haystack.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        64,
+        64
+      ]
+    },
+    "other_lpc_inn_windbell": {
+      "path": "assets/third_party/lpc/props/lpc_inn_windbell.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        192,
+        192
+      ]
+    },
+    "other_lpc_lamp_lit": {
+      "path": "assets/third_party/lpc/props/lpc_lamp_lit.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        32,
+        96
+      ]
+    },
+    "other_lpc_nightstand_compass": {
+      "path": "assets/third_party/lpc/props/lpc_nightstand_compass.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        32,
+        44
+      ]
+    },
+    "other_lpc_notice_board": {
+      "path": "assets/third_party/lpc/props/lpc_notice_board.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        64,
+        64
+      ]
+    },
+    "other_lpc_planter_flowers": {
+      "path": "assets/third_party/lpc/props/lpc_planter_flowers.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        64,
+        64
+      ]
+    },
+    "other_lpc_rug": {
+      "path": "assets/third_party/lpc/props/lpc_rug.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        160,
+        112
+      ]
+    },
+    "other_lpc_shed_uncle_ba": {
+      "path": "assets/third_party/lpc/props/lpc_shed_uncle_ba.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        128,
+        192
+      ]
+    },
+    "other_lpc_stairs_down": {
+      "path": "assets/third_party/lpc/props/lpc_stairs_down.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        64,
+        64
+      ]
+    },
+    "other_lpc_tree_blossom": {
+      "path": "assets/third_party/lpc/props/lpc_tree_blossom.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        96,
+        128
+      ]
+    },
+    "other_lpc_tree_oak": {
+      "path": "assets/third_party/lpc/props/lpc_tree_oak.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        96,
+        128
+      ]
+    },
+    "other_lpc_tree_oak_tall": {
+      "path": "assets/third_party/lpc/props/lpc_tree_oak_tall.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        96,
+        128
+      ]
+    },
+    "other_lpc_tree_pine": {
+      "path": "assets/third_party/lpc/props/lpc_tree_pine.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        96,
+        128
+      ]
+    },
+    "other_lpc_wardrobe": {
+      "path": "assets/third_party/lpc/props/lpc_wardrobe.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        64,
+        72
+      ]
+    },
+    "other_lpc_windmill_tower": {
+      "path": "assets/third_party/lpc/props/lpc_windmill_tower.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        128,
+        208
+      ]
+    },
+    "other_lpc_window_lit": {
+      "path": "assets/third_party/lpc/props/lpc_window_lit.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        64,
+        64
+      ]
+    },
+    "other_mayor_barton_lpc": {
+      "path": "assets/third_party/lpc/characters/mayor_barton_lpc.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1216,
+        256
+      ]
+    },
+    "other_postman_joe_lpc": {
+      "path": "assets/third_party/lpc/characters/postman_joe_lpc.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1216,
+        256
       ]
     },
     "other_prop_bench_25d": {
@@ -749,6 +1090,28 @@
         160
       ]
     },
+    "other_raine_lpc": {
+      "path": "assets/third_party/lpc/characters/raine_lpc.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1216,
+        256
+      ]
+    },
+    "other_roland_lpc": {
+      "path": "assets/third_party/lpc/characters/roland_lpc.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1216,
+        256
+      ]
+    },
     "other_tree_oak_25d": {
       "path": "assets/sprites/world25d/tree_oak_25d.png",
       "category": "other",
@@ -769,6 +1132,17 @@
       "expected_size": [
         80,
         112
+      ]
+    },
+    "other_uncle_ba_lpc": {
+      "path": "assets/third_party/lpc/characters/uncle_ba_lpc.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1216,
+        256
       ]
     },
     "portrait_hilda": {

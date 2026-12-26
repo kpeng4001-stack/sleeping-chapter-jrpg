@@ -4,7 +4,7 @@
       "id": "raine_bed",
       "room": "room_raine_house",
       "display_name": "莱恩的单人床",
-      "sprite_path": "res://assets/sprites/world25d/int_bed_25d.png",
+      "sprite_path": "res://assets/third_party/lpc/props/lpc_bed_green.png",
       "default": [
         {
           "condition": {
@@ -88,7 +88,7 @@
       "id": "raine_compass",
       "room": "room_raine_house",
       "display_name": "父亲留下的旧罗盘",
-      "sprite_path": "res://assets/sprites/world25d/int_compass_table_25d.png",
+      "sprite_path": "res://assets/third_party/lpc/props/lpc_nightstand_compass.png",
       "default": [
         {
           "condition": {
@@ -219,7 +219,7 @@
       "id": "raine_window",
       "room": "room_raine_house",
       "display_name": "朝向广场的阁楼木窗",
-      "sprite_path": "res://assets/sprites/world25d/int_attic_window_25d.png",
+      "sprite_path": "res://assets/third_party/lpc/props/lpc_window_lit.png",
       "default": [
         {
           "condition": {
@@ -285,7 +285,7 @@
       "id": "raine_bookshelf",
       "room": "room_raine_house",
       "display_name": "塞满游记的松木书架",
-      "sprite_path": "res://assets/sprites/world25d/int_bookshelf_25d.png",
+      "sprite_path": "res://assets/third_party/lpc/props/lpc_bookshelf.png",
       "default": [
         {
           "condition": {
@@ -380,7 +380,7 @@
       "id": "raine_wardrobe",
       "room": "room_raine_house",
       "display_name": "旅行斗篷衣柜",
-      "sprite_path": "res://assets/sprites/world25d/int_wardrobe_25d.png",
+      "sprite_path": "res://assets/third_party/lpc/props/lpc_wardrobe.png",
       "default": [
         {
           "condition": {
@@ -421,7 +421,7 @@
       "id": "raine_desk",
       "room": "room_raine_house",
       "display_name": "沾满墨水的制图桌",
-      "sprite_path": "res://assets/sprites/world25d/int_desk_25d.png",
+      "sprite_path": "res://assets/third_party/lpc/props/lpc_desk.png",
       "default": [
         {
           "condition": {
@@ -693,7 +693,7 @@
       "id": "notice_board_01",
       "room": "room_wheat_town",
       "display_name": "风铃驿站告示牌",
-      "sprite_path": "res://assets/sprites/world25d/prop_notice_board_25d.png",
+      "sprite_path": "res://assets/third_party/lpc/props/lpc_notice_board.png",
       "default": [
         {
           "condition": {
@@ -964,7 +964,7 @@
       "id": "town_windmill",
       "room": "room_wheat_town",
       "display_name": "麦穗镇旧风车",
-      "sprite_path": "res://assets/sprites/world25d/bldg_windmill_tower.png",
+      "sprite_path": "res://assets/third_party/lpc/props/lpc_windmill_tower.png",
       "default": [
         {
           "condition": {
@@ -1018,7 +1018,7 @@
       "id": "town_haystack",
       "room": "room_wheat_town",
       "display_name": "压出人形坑的干草堆",
-      "sprite_path": "res://assets/sprites/world25d/prop_haystack_25d.png",
+      "sprite_path": "res://assets/third_party/lpc/props/lpc_haystack.png",
       "default": [
         {
           "condition": {
@@ -1092,7 +1092,7 @@
       "id": "town_well",
       "room": "room_wheat_town",
       "display_name": "广场古石井",
-      "sprite_path": "res://assets/sprites/world25d/prop_well_25d.png",
+      "sprite_path": "res://assets/third_party/lpc/props/lpc_fountain.png",
       "default": [
         {
           "condition": {
