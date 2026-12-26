@@ -35,6 +35,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	await _test_homes()
 	await _test_floors()
 	await _test_trade()
+	await _test_forge()
 	await _test_counters()
 	await _test_letter_revisit()
 	await _test_kerchief()
@@ -309,6 +310,55 @@ func _test_trade() -> void:
 	_check.call(not GameState.trade("npc_brann", "iron_wrist", GameConstants.ShopAction.SELL), "Cannot sell missing stock")
 	_check.call(not GameState.trade("npc_brann", "iron_wrist", GameConstants.ShopAction.BUY), "Insufficient gold")
 	_press(GameConstants.ACTION_CANCEL)
+
+
+func _test_forge() -> void:
+	var before: Dictionary = GameState.to_save_dict()
+	var save: Dictionary = GameState.to_save_dict()
+	save.gold = 130
+	save.inventory = {"thorn_bow": 1, "reed_bow": 1, "riveted_shield": 1, "honey_shield": 1, "iron_sand": 12}
+	save.equipped = {"thorn_bow": "raine"}
+	save.grades = {"thorn_bow": 2}
+	GameState.from_save_dict(save)
+	var service: GameConstants.ShopAction = GameConstants.ShopAction.SERVICE
+	_check.call(not GameState.trade("npc_brann", "thorn_bow", service), "Requires an open counter")
+	await _visit([216, 271], "npc_brann")
+	_press(GameConstants.ACTION_MOVE_LEFT)
+	var menu: ShopMenu = _main.shop_menu
+	_check.call(menu.action == service and menu.goods.size() == 4, "Smith offers all owned weapons")
+	var detail: Label = menu.get_node("Board/Detail")
+	_check.call("攻 +5 → +6" in detail.text and "持有 12 / 需要 2" in detail.text, "Grade and forging cost preview")
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_CANCEL)
+	_check.call(GameState.gold == 130 and GameState.get_item_count("iron_sand") == 12, "Cancel forge before spending")
+	_press(GameConstants.ACTION_MOVE_UP)
+	_check.call(menu.selected == 3 and "蜂蜡圆盾" in menu._rows[0].text, "Fourth weapon reachable")
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_check.call(not GameState.trade("npc_brann", "iron_sand", service) and not GameState.trade("npc_iris", "thorn_bow", service), "No invalid smithing")
+	for level: int in range(1, 4):
+		_press(GameConstants.ACTION_INTERACT)
+		_press(GameConstants.ACTION_INTERACT)
+		var auto: Dictionary = _main.save_system.read_slot(0).data
+		_check.call(auto.enhancements.thorn_bow == level and GameState.equipped_stats("raine").atk == 23 + level, "Save and apply forge rank %d" % level)
+	_check.call(GameState.gold == 0 and not GameState.inventory.has("iron_sand"), "Spend exactly the scheduled costs")
+	_check.call(not GameState.trade("npc_brann", "thorn_bow", service) and menu.get_node("Board/Trade").disabled, "Enforce maximum enhancement")
+	_press(GameConstants.ACTION_CANCEL)
+	GameState.from_save_dict(_main.save_system.read_slot(0).data)
+	_check.call(GameState.get_battle_setup("windmill_guardian").heroes[0].stats.atk == 26, "Rare +3 weapon survives reload")
+	save.enhancements = {"reed_bow": 1, "iron_sand": 1, "thorn_bow": 5}
+	save.inventory.iron_sand = 1
+	GameState.from_save_dict(save)
+	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+	_check.call(GameState.to_save_dict().enhancements == {"reed_bow": 1}, "Ignore invalid saved enhancements")
+	_check.call(not GameState.trade("npc_brann", "reed_bow", service) and GameState.gold == 130, "No gold loss without materials")
+	_check.call(GameState.trade("npc_brann", "reed_bow", GameConstants.ShopAction.SELL) and GameState.trade("npc_brann", "reed_bow", GameConstants.ShopAction.BUY), "Sell and replace a weapon")
+	_check.call(GameState.item_info("reed_bow").enhancement == 0, "Repurchase clears old rank")
+	save.gold = 0
+	save.inventory.iron_sand = 4
+	GameState.from_save_dict(save)
+	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+	_check.call(not GameState.trade("npc_brann", "reed_bow", service) and GameState.get_item_count("iron_sand") == 4, "No material loss without gold")
+	GameState.from_save_dict(before)
 
 
 func _test_counters() -> void:

@@ -51,6 +51,13 @@ class GrowthContracts(unittest.TestCase):
         for field in ("study_skill", "per_level", "talents.ink", "hints"):
             self.assertIn(field, messages)
 
+    def test_forge_costs(self):
+        rules = self.data["battle_rules"]["battle_rules"]
+        for costs in [None, [], [{}], [{"price": False, "material": 1}], [{"price": 9, "material": -1}]]:
+            with patch.dict(rules, forge=costs), patch.object(validator, "ERRORS", []) as errors:
+                validator.check_battle_data(self.data)
+                self.assertIn("forge", str(errors))
+
     def test_field_loot(self):
         loot = self.data["battle_rules"]["battle_rules"]["field_loot"]
         for change in [{"material": "missing"}, {"chance": True}, {"salvage": -1},

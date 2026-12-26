@@ -179,7 +179,7 @@ func render(study: bool) -> void:
 func _slot(actor: String, slot: String, second: bool = false) -> String:
 	var id: String = GameState.equipped_item(actor, slot, second)
 	if id:
-		return DataManager.get_item(id).name
+		return GameState.item_info(id).name
 	return "随身武器" if slot == GameConstants.SLOT_WEAPON else "空"
 
 
@@ -214,7 +214,8 @@ static func gear_description(id: String) -> String:
 	var item: Dictionary = GameState.item_info(id)
 	var prefix: String = ""
 	if item.has("quality"):
-		prefix = "%s  %s +%d　" % [item.quality, STATS[item.passive.stat], item.passive.value]
+		var level: String = " +%d" % item.enhancement if item.enhancement else ""
+		prefix = "%s%s   %s +%d　" % [item.quality, level, STATS[item.passive.stat], item.passive.value]
 	return prefix + item.description
 
 

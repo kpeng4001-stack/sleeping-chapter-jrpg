@@ -6,12 +6,14 @@ var goods: Array[String] = []
 var selected: int
 var action: GameConstants.ShopAction
 var _rows: Array[Button] = []
+var _offset: int = 0
 var _pending: bool = false
 
 
 func _ready() -> void:
-	$Board/Buy.pressed.connect(_set_action.bind(GameConstants.ShopAction.BUY))
-	$Board/Sell.pressed.connect(_set_action.bind(GameConstants.ShopAction.SELL))
+	$Board/Tabs/Buy.pressed.connect(_set_action.bind(GameConstants.ShopAction.BUY))
+	$Board/Tabs/Sell.pressed.connect(_set_action.bind(GameConstants.ShopAction.SELL))
+	$Board/Tabs/Service.pressed.connect(_set_action.bind(GameConstants.ShopAction.SERVICE))
 	$Board/Close.pressed.connect(_cancel)
 	$Board/Trade.pressed.connect(_activate)
 	for node: Node in $Board/Rows.get_children():
@@ -19,7 +21,7 @@ func _ready() -> void:
 		button.expand_icon = true
 		button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		button.add_theme_constant_override("icon_max_width", 39)
-		button.pressed.connect(_pick.bind(_rows.size()))
+		button.pressed.connect(_row_pressed.bind(_rows.size()))
 		_rows.append(button)
 
 
@@ -28,33 +30,42 @@ func open(id: String) -> void:
 	if not GameState.can_player_move() or not GameState.shop_open(id) or DataManager.get_interactable(id).get("room") != GameState.current_room_id:
 		return
 	keeper = id
-	goods.assign(shop.goods)
 	selected = 0
 	var npc: Dictionary = DataManager.get_npc(shop.get("host", id))
 	$Board/Title.text = shop.name
 	$Board/Portrait.texture = DataManager.load_texture(npc.portrait)
 	$Board/Keeper.text = npc.name
-	$Board/Buy.visible = not shop.rest
-	$Board/Sell.visible = not shop.rest
+	$Board/Tabs.visible = not shop.rest
+	$Board/Tabs/Service.visible = shop.get("forge", false)
 	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
 	show()
-	if shop.rest:
-		for wake: int in DataManager.town.wake_times:
-			goods.append("")
 	_set_action(GameConstants.ShopAction.REST if shop.rest else GameConstants.ShopAction.BUY)
 
 
 func _set_action(mode: GameConstants.ShopAction) -> void:
+	var entries: Array[String] = GameState.shop_entries(keeper, mode)
+	if entries.is_empty():
+		return
+	if mode == GameConstants.ShopAction.SERVICE or action == GameConstants.ShopAction.SERVICE:
+		selected = 0
+		_offset = 0
 	action = mode
-	$Board/Buy.theme_type_variation = &"SelectedButton" if action == GameConstants.ShopAction.BUY else &""
-	$Board/Sell.theme_type_variation = &"SelectedButton" if action == GameConstants.ShopAction.SELL else &""
+	goods = entries
+	$Board/Tabs/Service.theme_type_variation = &"SelectedButton" if action == GameConstants.ShopAction.SERVICE else &""
+	$Board/Tabs/Buy.theme_type_variation = &"SelectedButton" if action == GameConstants.ShopAction.BUY else &""
+	$Board/Tabs/Sell.theme_type_variation = &"SelectedButton" if action == GameConstants.ShopAction.SELL else &""
 	_pick(selected)
 
 
+func _row_pressed(row: int) -> void:
+	_pick(_offset + row)
+
+
 func _pick(index: int) -> void:
-	var previous: int = selected
+	var previous: int = clampi(selected - _offset, 0, _rows.size() - 1)
 	selected = wrapi(index, 0, goods.size())
-	AtlasMotion.focus(_rows[previous], _rows[selected])
+	_offset = selected - selected % _rows.size()
+	AtlasMotion.focus(_rows[previous], _rows[selected - _offset])
 	_pending = false
 	_refresh()
 
@@ -64,8 +75,15 @@ func _refresh(message: String = "") -> void:
 	var resting: bool = action == GameConstants.ShopAction.REST
 	$Board/Ledger/Columns.text = "起 床 时 辰" if resting else ("进 货 单" if action == GameConstants.ShopAction.SELL else "货 物 清 单")
 	var verb: String = "免费休整" if resting else ("买入" if action == GameConstants.ShopAction.BUY else "卖出")
-	for i: int in range(_rows.size()):
-		var button: Button = _rows[i]
+	var service: bool = action == GameConstants.ShopAction.SERVICE
+	if service:
+		verb = $Board/Tabs/Service.text
+		$Board/Ledger/Columns.text = verb
+	if goods.size() > _rows.size():
+		$Board/Ledger/Columns.text += "    %d / %d" % [selected + 1, goods.size()]
+	for row: int in range(_rows.size()):
+		var i: int = row + _offset
+		var button: Button = _rows[row]
 		button.visible = i < goods.size()
 		if not button.visible:
 			continue
@@ -76,20 +94,42 @@ func _refresh(message: String = "") -> void:
 			button.theme_type_variation = &"IconChosen" if i == selected else &"IconOrder"
 		else:
 			button.theme_type_variation = &"OrderChosen" if i == selected else &"Order"
-		button.text = GameState.wake_label(i) if resting else "%s　　持有 %d　　%d G" % [DataManager.get_item(id).name, GameState.get_item_count(id), quote.price]
+		if resting:
+			button.text = GameState.wake_label(i)
+		elif service:
+			button.text = "%s　　%s" % [PartyPanel.gear_label(id), "已满级" if quote.level == quote.max else "%d G" % quote.price]
+		else:
+			button.text = "%s　　持有 %d　　%d G" % [GameState.item_info(id).name, GameState.get_item_count(id), quote.price]
 	var item: Dictionary = DataManager.get_item(goods[selected])
 	var current: Dictionary = GameState.shop_quote(keeper, goods[selected], action)
 	$Board/Detail.text = "全体同行伙伴恢复全部 HP 与 SP。\n休整后自动保存进度。" if resting else item.description
 	$Board/Caption.text = DataManager.get_shop(keeper).caption
-	if action == GameConstants.ShopAction.BUY and item.has("passive"):
-		_preview_gear(item)
+	if service:
+		_show_service(GameState.item_info(item.id), current)
+	elif item.has("passive"):
+		$Board/Detail.text = PartyPanel.gear_description(item.id)
+		if action == GameConstants.ShopAction.BUY:
+			_preview_gear(item)
 	$Board/Message.text = message if not message.is_empty() else current.reason
 	$Board/Message.theme_type_variation = &"WarningLabel" if not String(current.reason).is_empty() else &"AccentLabel"
 	$Board/Trade.theme_type_variation = &"BattleSelected" if _pending else &""
 	$Board/Trade.disabled = not String(current.reason).is_empty()
 	$Board/Trade.text = ("确认" if _pending else "") + verb + ("　[Z]" if resting else "　%d G　[Z]" % current.price)
 	$Board/Close.text = "取消 [X]" if _pending else "离开 [X]"
-	$Board/Help.text = "↑ ↓ 选择起床时间　　 Z 确认　　 X 取消或离开" if resting else "↑ ↓ 选货　　 ← → 买卖　　 Z 预览 / 确认　　 X 返回"
+	$Board/Help.text = "↑ ↓ 选择起床时间　　 Z 确认　　 X 取消或离开" if resting else "↑ ↓ 选货　　 ← → 切换服务　　 Z 预览 / 确认　　 X 返回"
+
+
+func _show_service(item: Dictionary, quote: Dictionary) -> void:
+	$Board/Caption.text = "游荡怪会掉落铁砂。\n强化必定成功，换装和品质提升都保留强化等级。"
+	var value: int = item.passive.value
+	var level: int = quote.level
+	var stat: String = PartyPanel.STATS[item.passive.stat]
+	if level == quote.max:
+		$Board/Detail.text = "%s　强化 +%d　%s +%d" % [item.name, level, stat, value]
+		return
+	$Board/Detail.text = "强化 +%d → +%d　　 %s +%d → +%d" % [level, level + 1, stat, value, value + 1]
+	for id: String in quote.costs:
+		$Board/Detail.text += "\n%s　持有 %d / 需要 %d" % [DataManager.get_item(id).name, GameState.get_item_count(id), quote.costs[id]]
 
 
 func _preview_gear(item: Dictionary) -> void:
@@ -122,7 +162,14 @@ func _activate() -> void:
 	var name_text: String = DataManager.get_item(id).get("name", "")
 	if not _pending:
 		_pending = true
-		_refresh("休息到%s？" % GameState.wake_label(selected) if id.is_empty() else "确定%s一件「%s」？" % ["买入" if action == GameConstants.ShopAction.BUY else "卖出", name_text])
+		if action == GameConstants.ShopAction.SERVICE:
+			_refresh("确定%s「%s」？" % [$Board/Tabs/Service.text, name_text])
+		elif id.is_empty():
+			_refresh("休息到%s？" % GameState.wake_label(selected))
+		elif action == GameConstants.ShopAction.SELL and GameState.item_info(id).get("enhancement", 0) > 0:
+			_refresh("卖出会失去强化等级。确定卖出？")
+		else:
+			_refresh("确定%s一件「%s」？" % ["买入" if action == GameConstants.ShopAction.BUY else "卖出", name_text])
 		return
 	_pending = false
 	if not GameState.trade(keeper, id, action, selected):
@@ -134,6 +181,9 @@ func _activate() -> void:
 		return
 	var host: String = DataManager.get_shop(keeper).get("host", keeper)
 	$Board/Portrait.texture = DataManager.get_portrait_texture(host.trim_prefix("npc_"), GameConstants.MOOD_HAPPY)
+	if action == GameConstants.ShopAction.SERVICE:
+		_refresh("强化成功　%s" % GameState.item_info(id).name)
+		return
 	_refresh("已%s「%s」，现有 %d 件。" % ["买入" if action == GameConstants.ShopAction.BUY else "卖出", name_text, GameState.get_item_count(id)])
 
 
@@ -155,7 +205,10 @@ func handle_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(GameConstants.ACTION_MOVE_DOWN):
 		_pick(selected + 1)
 	elif action != GameConstants.ShopAction.REST:
+		var tabs: Array[GameConstants.ShopAction] = [GameConstants.ShopAction.BUY, GameConstants.ShopAction.SELL]
+		if $Board/Tabs/Service.visible:
+			tabs.append(GameConstants.ShopAction.SERVICE)
 		if event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT):
-			_set_action(GameConstants.ShopAction.BUY)
+			_set_action(tabs[posmod(tabs.find(action) - 1, tabs.size())])
 		elif event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT):
-			_set_action(GameConstants.ShopAction.SELL)
+			_set_action(tabs[(tabs.find(action) + 1) % tabs.size()])

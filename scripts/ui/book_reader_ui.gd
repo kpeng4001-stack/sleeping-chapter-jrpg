@@ -383,7 +383,7 @@ func _show_item_detail(item_id: String) -> void:
 	_selected_item_id = item_id
 	var item: Dictionary = DataManager.get_item(item_id)
 	var qty: int = GameState.get_item_count(item_id)
-	detail_title.text = "%s（持有 %d）" % [String(item.get("name", item_id)), qty]
+	detail_title.text = "%s（持有 %d）" % [GameState.item_info(item_id).name, qty]
 	detail_meta.text = "分类：%s  ·  参考价：%d G" % [
 		String(item.get("category", "物品")),
 		int(item.get("price", 0)),

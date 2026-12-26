@@ -85,23 +85,33 @@ vertical_alignment = 1
 autowrap_mode = 3
 horizontal_alignment = 1
 
-[node name="Buy" type="Button" parent="Board"]
+[node name="Tabs" type="HBoxContainer" parent="Board"]
 offset_left = 379
 offset_top = 116
-offset_right = 612
+offset_right = 861
 offset_bottom = 174
+theme_override_constants/separation = 10
+
+[node name="Buy" type="Button" parent="Board/Tabs"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 24
 focus_mode = 0
 text = "买入"
 
-[node name="Sell" type="Button" parent="Board"]
-offset_left = 628
-offset_top = 116
-offset_right = 861
-offset_bottom = 174
+[node name="Sell" type="Button" parent="Board/Tabs"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 24
 focus_mode = 0
 text = "卖出"
+
+[node name="Service" type="Button" parent="Board/Tabs"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+focus_mode = 0
+text = "强化"
 
 [node name="Ledger" type="Panel" parent="Board"]
 material = ExtResource("inlay")

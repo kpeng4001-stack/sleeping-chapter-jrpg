@@ -2,6 +2,7 @@
   "shops": {
     "npc_brann": {
       "name": "红砧铁匠铺",
+      "forge": true,
       "goods": [
         "iron_wrist",
         "reed_bow",

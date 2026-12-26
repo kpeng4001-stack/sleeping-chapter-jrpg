@@ -24,7 +24,7 @@ RECORDS = {
               "tileset legend ambience ambient_color arrival cloud_shadows collision_rects decorations "
               "encounter_stage_offset encounters guide hints lights resume_encounters wind_puzzle "
               "backdrop_path backdrop_scale backdrop_offset"),
-    "shops": ("name caption goods resale rest", "host"),
+    "shops": ("name caption goods resale rest", "host forge"),
     "skills": ("id name description element hits power sp_cost target weapon_type",
                "heal_hp learn_cost learn_level reveal_weakness self_heal"),
     "skits": ("id title participants lines", ""),
@@ -34,7 +34,7 @@ CONFIGS = {
              "step_distance tracks ambience sfx zones rooms battle_default encounters story weapons skills",
     "battle_rules": "attack_factor defense_factor weakness_multiplier break_multiplier defend_multiplier variance "
                     "critical_chance critical_multiplier tie_jitter bp_initial bp_cap bp_recovery damage_boost "
-                    "heal_boost escape_base escape_speed_factor escape_min escape_max field_loot gear_pairs growth defeat",
+                    "heal_boost escape_base escape_speed_factor escape_min escape_max forge field_loot gear_pairs growth defeat",
     "town_life": "start_minute minutes_per_second wake_times sky indoors residents indoor_tint night_light_gain households",
 }
 PLACEMENTS = {

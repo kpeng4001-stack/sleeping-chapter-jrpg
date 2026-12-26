@@ -223,12 +223,14 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 | `bp_initial`, `bp_cap`, `bp_recovery` | 正整数，上限至少为 3 且能容纳初始值和单次恢复量 |
 | `damage_boost`, `heal_boost` | 从 1 开始严格递增的四档数组，下标对应消耗 0～3 BP |
 | `escape_min`, `escape_base`, `escape_max`, `escape_speed_factor` | 前三项在 0～1 内依次非递减，最后一项为每点平均速度差的正系数 |
+| `forge` | 非空数组，每级的 `material`（消耗的野外材料数量）和 `price`（工费）均为正整数。每级提升 1 点武器属性 |
 | `defeat` | `room` 和 `spawn` 必须指向有效复活点，整数 `min_fee ≤ max_fee` 均非负，`gold_rate` 在 0～1 范围内 |
 
 ### 2.15 `data/shops.json`（商店、休整与导览）
 
 - `data/shops.json` 的 `shops` 以交互物 ID 为键。`name`、`caption` 是非空名称与提示，`rest` 是布尔值。`resale` 在 0 和 1 之间，回收价向下取整，至少 1 G。
 - 零售点的键同时是所在房间登记的 NPC ID。`goods` 为一至三件不重复的物品 ID，只允许有战斗效果的消耗品、`town_craft` 饰品或 `weapon` 主武器。买价取物品的正整数 `price`，乘以 `resale` 后至少为 1 G。仅允许卖回货架内物品。
+- 铁匠铺填 `forge: true`，货架至少有一件主武器。可强化已持有的全部武器，包含野外专属掉落。
 - 休整点的键是已置入对应房间的交互物，`host` 引用提供服务的 NPC，`goods` 为空数组。确认后免费恢复同行队员的 HP、SP。
 - `rooms.*.guide` 可选。`roads / water` 由图例字符组成，`pins` 按显示顺序将本房间传送门、交互物或 NPC ID 映射为地名，最多 15 处。坐标取实体的 `pos`。麦穗镇室外的 `home_*` 交互物另绘民宅图标，不占用地标编号。传送门的 `target_spawn` 必须存在于目标房间的 `spawn_points`。
 - `lights[].pulse` 可选，取值为 0 至小于 1 的能量衰减比例。省略或为 0 时保持常亮。
@@ -273,6 +275,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
   "player_position": [288.0, 256.0],
   "player_facing": "down",
   "party_exp": 0,
+  "enhancements": {},
   "grades": {},
   "respawn_at": {},
   "vitals": {},
@@ -296,6 +299,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 - v6 新增 `secondary`（占用饰品Ⅱ的物品 ID 数组）和 `training`（队员 ID → `{ranks: {技能或被动 ID: 阶数}, worn: [已装被动 ID]}`）。两者旧档默认空。加载按持有量、槽位、级别与点数预算过滤，等级、剩余点数与装备属性不重复存档。
 - v5 新增 `equipped`，保存物品 ID → 队员 ID 的映射，卸下时移除该项。v4 及更早版本默认空映射，读档时过滤已删除的成员与未持有的装备。
 - v4 起 `player_position` 是房间内像素坐标 `[x, y]`，保留小数。v4 及以上磁盘档必须提供位置数组、`played_seconds` 整数以及 `saved_at` 和 `player_facing` 字符串。更早版本未记录位置，或位置数组为空、坐标越界或撞墙时，使用该房间的 `spawn_points.default`。房间已移除时回到初始房间出生点。`player_facing` 为 `up/down/left/right`，默认朝下。
+- `enhancements` 按持有武器 ID 保存正整数强化等级。旧档省略时为零，忽略非武器和越界值。
 - `grades` 按物品 ID 记录高于普通的品质下标。旧档省略时按普通计算，忽略越界值、未持有和非属性装备。
 - `respawn_at` 可省略，按游荡编队 ID 保存再次出现的世界分钟数。旧档缺省全部可出现。读档过滤未知、固定、过期的记录，剩余时间不超过该编队的刷新间隔。
 - `world_minutes` 保存游戏世界累计分钟，可包含小数。v5 兼容未带此项的旧档，缺失、非数字、非有限、负值或超出支持范围时采用开局时间。一天 1440 分钟，位置与营业状态按当前时段重建。

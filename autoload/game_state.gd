@@ -26,6 +26,7 @@ var vitals: Dictionary = {}
 var known_weaknesses: Dictionary = {}
 var secondary: Array[String] = []
 var training: Dictionary = {}
+var _enhancements: Dictionary = {}
 var _grades: Dictionary = {}
 var _respawn_at: Dictionary = {}
 var _active_battle: BattleEngine
@@ -77,6 +78,7 @@ func _reset_state() -> void:
 	ui_mode = GameConstants.UIMode.EXPLORE
 	party_ids = DataManager.get_initial_party_ids()
 	party_exp = 0
+	_enhancements.clear()
 	_grades.clear()
 	_respawn_at.clear()
 	vitals.clear()
@@ -206,6 +208,51 @@ func get_item_count(item_id: String) -> int:
 	return int(inventory.get(item_id, 0))
 
 
+func _is_weapon(id: String) -> bool:
+	return DataManager.get_item(id).get("passive", {}).get("slot") == GameConstants.SLOT_WEAPON
+
+
+func shop_entries(keeper: String, action: GameConstants.ShopAction) -> Array[String]:
+	var shop: Dictionary = DataManager.get_shop(keeper)
+	var ids: Array[String] = []
+	if shop.is_empty():
+		return ids
+	if action == GameConstants.ShopAction.REST and shop.rest:
+		for wake: int in DataManager.town.wake_times:
+			ids.append("")
+	elif action == GameConstants.ShopAction.SERVICE and shop.get("forge", false):
+		for id: String in inventory:
+			if _is_weapon(id):
+				ids.append(id)
+		if ids.is_empty():
+			for id: String in shop.goods:
+				if _is_weapon(id):
+					ids.append(id)
+	elif action in [GameConstants.ShopAction.BUY, GameConstants.ShopAction.SELL]:
+		ids.assign(shop.goods)
+	return ids
+
+
+func _forge_quote(id: String) -> Dictionary:
+	if not _is_weapon(id):
+		return {}
+	var level: int = _enhancements.get(id, 0)
+	var steps: Array = DataManager.battle_rules.forge
+	var material: String = DataManager.battle_rules.field_loot.material
+	var cost: Dictionary = steps[level] if level < steps.size() else {"material": 0, "price": 0}
+	var reason: String = ""
+	if not inventory.has(id):
+		reason = "先买入武器，或去野外寻找。"
+	elif level >= steps.size():
+		reason = "已强化至最高等级。"
+	elif get_item_count(material) < cost.material:
+		reason = "还差 %d 份%s。" % [cost.material - get_item_count(material), DataManager.get_item(material).name]
+	elif gold < cost.price:
+		reason = "还差 %d G。" % (cost.price - gold)
+	return {"reason": reason, "price": int(cost.price), "costs": {material: int(cost.material)},
+		"level": level, "max": steps.size()}
+
+
 func shop_quote(keeper: String, item_id: String, action: GameConstants.ShopAction) -> Dictionary:
 	var shop: Dictionary = DataManager.get_shop(keeper)
 	if not shop_open(keeper) or DataManager.get_interactable(keeper).get("room") != current_room_id:
@@ -214,6 +261,8 @@ func shop_quote(keeper: String, item_id: String, action: GameConstants.ShopActio
 		if shop.get("rest", false) and item_id.is_empty():
 			return {"price": 0, "reason": ""}
 		return {}
+	if action == GameConstants.ShopAction.SERVICE:
+		return _forge_quote(item_id) if shop.get("forge", false) else {}
 	if item_id not in shop.goods or action not in [GameConstants.ShopAction.BUY, GameConstants.ShopAction.SELL]:
 		return {}
 	var item: Dictionary = DataManager.get_item(item_id)
@@ -250,6 +299,11 @@ func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wa
 			for actor: String in party_ids:
 				var stats: Dictionary = progression(actor).stats
 				vitals[actor] = {"hp": int(stats.max_hp), "sp": int(stats.max_sp)}
+		GameConstants.ShopAction.SERVICE:
+			for material: String in quote.costs:
+				_take_item(material, quote.costs[material])
+			gold -= int(quote.price)
+			_enhancements[item_id] = quote.level + 1
 		GameConstants.ShopAction.BUY:
 			gold -= int(quote.price)
 			inventory[item_id] = get_item_count(item_id) + 1
@@ -341,6 +395,7 @@ func _take_item(item_id: String, qty: int) -> bool:
 		equipped.erase(item_id)
 		secondary.erase(item_id)
 		_grades.erase(item_id)
+		_enhancements.erase(item_id)
 	else:
 		inventory[item_id] = remaining
 	return true
@@ -688,6 +743,7 @@ func to_save_dict() -> Dictionary:
 		"training": training.duplicate(true),
 		"gold": gold,
 		"party_exp": party_exp,
+		"enhancements": _enhancements.duplicate(),
 		"grades": _grades.duplicate(),
 		"respawn_at": _respawn_at.duplicate(),
 		"vitals": vitals.duplicate(true),
@@ -764,6 +820,11 @@ func from_save_dict(data: Dictionary) -> void:
 			if DataManager.items.has(item_id) and qty > 0:
 				inventory[item_id] = qty
 
+	if data.get("enhancements") is Dictionary:
+		for id: String in data.enhancements:
+			var level: int = _read_stat(data.enhancements[id], 0)
+			if inventory.has(id) and level > 0 and level <= DataManager.battle_rules.forge.size() and _is_weapon(id):
+				_enhancements[id] = level
 	if data.get("grades") is Dictionary:
 		for id: String in data.grades:
 			var tier: int = _read_stat(data.grades[id], 0)
@@ -802,7 +863,11 @@ func item_info(id: String) -> Dictionary:
 	if not item.get("passive", {}).has("stat"):
 		return item
 	var grade: Dictionary = DataManager.battle_rules.field_loot.grades[_grades.get(id, 0)]
-	item.passive.value = int(item.passive.value) + int(grade.bonus)
+	var level: int = _enhancements.get(id, 0)
+	item["enhancement"] = level
+	if level > 0:
+		item.name += " +%d" % level
+	item.passive.value = int(item.passive.value) + int(grade.bonus) + level
 	item["quality"] = grade.name
 	return item
 

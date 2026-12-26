@@ -36,6 +36,12 @@ class MarketContracts(unittest.TestCase):
         forge.update(goods=["iron_wrist"], resale=1)
         self.rejected("Invalid service")
 
+    def test_forge_requires_weapons_and_vendor(self):
+        self.shops["npc_iris"]["forge"] = True
+        self.rejected("Forge needs a weapon")
+        self.shops["inn_west_bed"]["forge"] = True
+        self.rejected("Invalid forge")
+
     def test_keeper_and_host(self):
         self.data["interactables"]["interactables"]["npc_brann"]["room"] = "room_mint_leaf"
         self.rejected("Invalid keeper")

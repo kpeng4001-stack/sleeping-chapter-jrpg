@@ -28,6 +28,11 @@
     "escape_speed_factor": 0.02,
     "escape_min": 0.35,
     "escape_max": 0.95,
+    "forge": [
+      {"material": 2, "price": 20},
+      {"material": 4, "price": 40},
+      {"material": 6, "price": 70}
+    ],
     "field_loot": {
       "material": "iron_sand",
       "salvage": 2,

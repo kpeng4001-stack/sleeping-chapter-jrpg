@@ -87,15 +87,17 @@ func _test_field_loot() -> void:
 		if tier == 0:
 			_check.call(GameState.equip("thorn_bow", "raine"), "Wear the ordinary bow")
 		var save: Dictionary = GameState.to_save_dict()
+		if tier == 0:
+			save.enhancements = {"thorn_bow": 1}
 		save.world_minutes = save.respawn_at[setup.id]
 		GameState.from_save_dict(JSON.parse_string(JSON.stringify(save)))
 		if best >= 0:
-			_check.call(GameState.equipped_stats("raine").atk == GameState.progression("raine").stats.atk + 3 + best and GameState.equipped.thorn_bow == "raine", "Keep highest quality and equipped owner through reload")
+			_check.call(GameState.equipped_stats("raine").atk == GameState.progression("raine").stats.atk + 4 + best and GameState.equipped.thorn_bow == "raine", "Keep highest quality and equipped owner through reload")
 	_check.call(GameState.item_info("thorn_bow").quality == "稀有" and DataManager.get_item("thorn_bow").passive.value == 3, "Grade only affects the owned copy")
 	var corrupt: Dictionary = GameState.to_save_dict()
 	corrupt.grades = {"thorn_bow": 99, "iron_sand": 2, "missing": 1}
 	GameState.from_save_dict(corrupt)
-	_check.call(GameState.to_save_dict().grades.is_empty() and GameState.equipped_stats("raine").atk == 24, "Discard invalid or orphan grades")
+	_check.call(GameState.to_save_dict().grades.is_empty() and GameState.equipped_stats("raine").atk == 25, "Discard invalid or orphan grades")
 
 
 func _test_repeatable_fights() -> void:

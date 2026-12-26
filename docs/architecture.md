@@ -253,7 +253,7 @@ Main (scripts/main.gd)
 8. **地图指令菜单（`UIMode.PATH_ACTION`）**：透传给 `PathActionMenu.handle_input(event)`。
 9. **大地图探索（`UIMode.EXPLORE`）**：依次响应 `open_journal`、`open_skit`、`path_action`、`interact`；移动由 `Player._physics_process` 在 `can_player_move()` 为真时轮询 `Input.get_vector`。
 
-`DataManager.get_shop` 返回深拷贝。`GameState.shop_quote` 核对房间、货架、铜币、持有与装备状态。`GameState.trade` 在确认时重新报价，更新背包、铜币或生命与技能值，发出 `EventBus.shop_transaction_completed`。Main 复用原有自动存档流程，存档格式保持不变。
+`DataManager.get_shop` 返回深拷贝。`GameState.shop_entries` 生成交易、强化或休整列表。`GameState.shop_quote` 核对房间、货架、铜币、持有与装备状态。`GameState.trade` 在确认时重新报价，更新背包、铜币、武器强化等级或生命与技能值，发出 `EventBus.shop_transaction_completed`。Main 复用原有自动存档流程，存档格式保持不变。
 
 ### 4.1.1 城镇时钟与移动
 

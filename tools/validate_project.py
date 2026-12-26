@@ -173,6 +173,11 @@ def check_battle_data(data: dict) -> None:
                 fail(key, "drop chance")
 
     items = data["items"]["items"]
+    forge = rules.get("forge")
+    if (not isinstance(forge, list) or not forge
+            or any(not isinstance(row, dict) or set(row) != {"price", "material"}
+                   or any(type(v) is not int or v <= 0 for v in row.values()) for row in forge)):
+        fail("battle_rules", "forge")
     loot = rules.get("field_loot")
     if not isinstance(loot, dict) or set(loot) != {"material", "salvage", "chance", "grades"}:
         fail("battle_rules", "field_loot fields")
@@ -589,11 +594,15 @@ def check_shops(data: dict) -> None:
                 or type(shop.get("resale")) not in (float, int) or not 0 < shop["resale"] < 1):
             ERRORS.append(f"[Shop] Invalid service: {owner}")
             continue
+        if "forge" in shop and (shop["forge"] is not True or shop["rest"]):
+            ERRORS.append(f"[Shop] Invalid forge: {owner}")
         stock = shop.get("goods")
         if (not isinstance(stock, list) or not all(isinstance(k, str) for k in stock)
                 or len(stock) > 3 or len(set(stock)) != len(stock) or shop["rest"] != (len(stock) == 0)):
             ERRORS.append(f"[Shop] Invalid stock: {owner}")
             continue
+        if shop.get("forge") and not any(items.get(k, {}).get("passive", {}).get("slot") == "weapon" for k in stock):
+            ERRORS.append(f"[Shop] Forge needs a weapon: {owner}")
         for key in stock:
             item = items.get(key, {})
             if (type(item.get("price")) is not int or item["price"] * shop["resale"] < 1
