@@ -283,14 +283,16 @@ DataManager 读取时刻表并创建 `TownSchedule`，从房间和商店数据�
 
 WorldMap 切图时依据剧情离场条件组装候选居民，每分钟按班次调整在场名单和光照。`TownPatrol` 在物理帧驱动交互物、实体和感应区同步移动，读档及到岗时避让玩家。暂停菜单不消耗路线时间，读档依据当前班次重新定位，未保存临时避让造成的延迟。
 
-### 4.2 物理碰撞层（`project.godot` & `GameConstants`）
+### 4.2 物理碰撞层
 
-| Layer 位 | 常量名 | 掩码值 | 用途 |
+[工程设置](../project.godot)定义层名。静态节点的碰撞层和掩码见[实体场景](../scenes/entities/)。动态创建的墙体使用 `GameConstants.COLLISION_LAYER_WORLD_SOLID`。
+
+| 层 | 工程层名 | 掩码值 | 用途 |
 | :---: | :--- | :---: | :--- |
-| Layer 1 | `COLLISION_LAYER_WORLD_SOLID` | `1` | 墙体瓦片与实心可交互物 `SolidBody` |
-| Layer 2 | `COLLISION_LAYER_INTERACTABLE` | `2` | `Interactable/InteractArea`（由 `Player/InteractSensor` 探测） |
-| Layer 3 | `COLLISION_LAYER_PLAYER` | `4` | `Player` 物理体 |
-| Layer 4 | `COLLISION_LAYER_PORTAL` | `8` | `MapPortal` 切图区域 |
+| 1 | `world_solid` | `1` | 墙体瓦片、动态墙体和实心交互物 `SolidBody`，阻挡玩家移动 |
+| 2 | `interactable` | `2` | `Interactable/InteractArea`，由 `Player/InteractSensor` 探测 |
+| 3 | `player` | `4` | 玩家物理体，供传送门和明雷检测 |
+| 4 | `portal` | `8` | `MapPortal` 切图区域 |
 
 - **目标择优规则**：`Player._refresh_interact_target()` 对 `InteractSensor` 重叠区域按 `distance + (SOLID_TARGET_PRIORITY_BIAS if solid else 0)` 排序，优先锁定身前实体物件，避免地面非实心交互物抢占焦点。
 
