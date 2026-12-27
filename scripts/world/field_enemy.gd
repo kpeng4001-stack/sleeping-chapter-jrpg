@@ -10,6 +10,7 @@ var _speed: float
 var _retreating: bool = false
 var _stride: float = 0.0
 var _members: Array[Sprite2D] = []
+var _faces_left: Array[bool] = []
 var _anchors: Array[float] = []
 
 
@@ -45,6 +46,7 @@ func _add_member(id: String, field_scale: float, paired: bool) -> void:
 		sprite.position += Vector2(-offset, -10) if _members.is_empty() else Vector2(offset, 1)
 	add_child(sprite)
 	_members.append(sprite)
+	_faces_left.append(foe.get("faces_left", false))
 	_anchors.append(sprite.position.y)
 
 
@@ -76,7 +78,7 @@ func advance(delta: float, player: Vector2) -> void:
 	_stride += previous.distance_to(position)
 	for i: int in _members.size():
 		if absf(target.x - previous.x) > 0.1:
-			_members[i].flip_h = target.x < previous.x
+			_members[i].flip_h = (target.x < previous.x) != _faces_left[i]
 		_members[i].position.y = _anchors[i] - roundf(absf(sin(_stride * PI / 22.0 + i * PI / 2.0)) * 4.0)
 	if position == target:
 		_next = (_next + 1) % _route.size()

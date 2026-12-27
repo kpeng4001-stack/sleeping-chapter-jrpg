@@ -54,6 +54,9 @@ func _ready() -> void:
 	await _photo("explore")
 	await _press(GameConstants.ACTION_OPEN_JOURNAL, 48)
 	await _photo("atlas")
+	if "--bestiary" in OS.get_cmdline_user_args():
+		await _bestiary()
+		return
 	await _press(GameConstants.ACTION_MOVE_UP, 12)
 	await _press(GameConstants.ACTION_MOVE_UP, 16)
 	await _press(GameConstants.ACTION_INTERACT, 32)
@@ -113,6 +116,55 @@ func _ready() -> void:
 	await _press(GameConstants.ACTION_INTERACT)
 	await _press(GameConstants.ACTION_BOOST_INC)
 	await _press(GameConstants.ACTION_INTERACT, 70)
+	_main.queue_free()
+	await _frames(6)
+	GameState.reset_new_game()
+	get_tree().quit()
+
+
+func _bestiary() -> void:
+	for i: int in 3:
+		await _press(GameConstants.ACTION_MOVE_UP, 9)
+	await _press(GameConstants.ACTION_INTERACT, 15)
+	await _photo("tracks")
+	await _press(GameConstants.ACTION_CANCEL)
+	await _press(GameConstants.ACTION_OPEN_JOURNAL)
+	var save: Dictionary = GameState.to_save_dict()
+	save.bestiary = {"wheat_slime": 4, "grumpy_scarecrow": 2, "honey_guard": 2, "lost_ram": 1, "bell_magpie": 3, "windmill_golem": 1, "boiler_crab": 2, "slag_slime": 2, "steam_colossus": 1}
+	save.known_weaknesses = {"wheat_slime": ["fire"], "boiler_crab": ["wind", "shield"], "bell_magpie": ["bow"], "windmill_golem": ["fire", "bow"]}
+	GameState.from_save_dict(save)
+	await _press(GameConstants.ACTION_OPEN_JOURNAL)
+	await _press(GameConstants.ACTION_INTERACT)
+	var book: Bestiary = _main.book_reader_ui.bestiary
+	for i: int in DataManager.enemies.size():
+		if book._selected in ["boiler_crab", "bell_magpie", "windmill_golem", "slag_slime", "steam_colossus"]:
+			await _photo("bestiary_" + book._selected)
+		if book._selected == "boiler_crab":
+			await _press(GameConstants.ACTION_INTERACT, 6)
+			await _photo("charge")
+		await _press(GameConstants.ACTION_MOVE_DOWN, 8)
+	await _press(GameConstants.ACTION_MOVE_RIGHT, 10)
+	await _photo("known")
+	await _press(GameConstants.ACTION_OPEN_JOURNAL)
+	save.current_room_id = "room_ember_hall"
+	save.region_progress["red_canyon"] = 100
+	for flag: String in ["flag_ch1_valve", "flag_ch1_track", "flag_ch1_brace", "flag_ch1_giant", "flag_ch1_seal_obtained", "flag_ch1_completed"]:
+		save.flags[flag] = true
+	GameState.from_save_dict(save)
+	_main.world_map.load_room(save.current_room_id)
+	await _frames(36)
+	await _photo("patrols")
+	var patrol: String = "canyon_rail" if "--rail" in OS.get_cmdline_user_args() else "canyon_kiln"
+	var fight: BattleEngine = GameState.begin_battle(patrol, 17)
+	if fight == null:
+		push_error("Missing foundry patrol")
+		get_tree().quit(1)
+		return
+	_main.hud.hide()
+	_main.world_viewport_container.hide()
+	_main.battle_ui.open(fight)
+	await _frames(92)
+	await _photo(patrol)
 	_main.queue_free()
 	await _frames(6)
 	GameState.reset_new_game()

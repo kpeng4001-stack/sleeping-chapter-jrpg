@@ -32,6 +32,7 @@ var _crafts: Array[String] = []
 var _reforged: Dictionary = {}
 var _weapon_trials: Dictionary = {}
 var _tempered: Array[String] = []
+var _bestiary: Dictionary = {}
 var _respawn_at: Dictionary = {}
 var _board: CommissionBoard
 var _commission_source: String = ""
@@ -93,6 +94,7 @@ func _reset_state() -> void:
 	_weapon_trials.clear()
 	_crafts.clear()
 	_reforged.clear()
+	_bestiary.clear()
 	_respawn_at.clear()
 	_board = CommissionBoard.new(DataManager.journey.commissions)
 	_commission_source = ""
@@ -1302,6 +1304,7 @@ func to_save_dict() -> Dictionary:
 		"crafts": _crafts.duplicate(),
 		"weapon_trials": _weapon_trials.duplicate(),
 		"tempered": _tempered.duplicate(),
+		"bestiary": _bestiary.duplicate(),
 		"respawn_at": _respawn_at.duplicate(),
 		"tracked_quest": _tracked_quest,
 		"commissions": _board.snapshot(commission_day()),
@@ -1417,6 +1420,7 @@ func from_save_dict(data: Dictionary) -> void:
 	unlocked_codex = _filter_valid_ids(data.get("unlocked_codex", []), DataManager.codex_entries)
 	unlocked_skits = _filter_valid_ids(data.get("unlocked_skits", []), DataManager.skits)
 	watched_skits = _filter_valid_ids(data.get("watched_skits", []), DataManager.skits)
+	_restore_bestiary(data)
 	_camp_event("restore")
 	_emit_state_changed()
 
@@ -1616,6 +1620,32 @@ func _restore_battle_data(data: Dictionary) -> void:
 			known_weaknesses[key] = known
 
 
+func bestiary_entry(id: String) -> Dictionary:
+	var foe: Dictionary = DataManager.enemies.get(id, {})
+	if foe.is_empty():
+		return {}
+	var tags: Array = known_weaknesses.get(id, [])
+	var known: bool = _bestiary.has(id) or not tags.is_empty() or foe.get("codex_id", "") in unlocked_codex
+	return {"known": known, "defeated": _bestiary.get(id, 0), "weaknesses": tags.duplicate()}
+
+
+func _restore_bestiary(data: Dictionary) -> void:
+	if data.has("bestiary"):
+		if not data.bestiary is Dictionary:
+			return
+		for id: Variant in data.bestiary:
+			if not id is String or not DataManager.enemies.has(id):
+				continue
+			var count: Variant = data.bestiary[id]
+			if (count is int or count is float) and is_finite(count) and count >= 0 and count <= GameConstants.MAX_DEFEATED and count == floor(count):
+				_bestiary[id] = int(count)
+		return
+	for encounter: Dictionary in DataManager.encounters.values():
+		if _respawn_at.has(encounter.id) or (encounter.has("clear_flag") and has_flag(encounter.clear_flag)):
+			for id: String in encounter.enemies:
+				_bestiary[id] = _bestiary.get(id, 0) + 1
+
+
 func current_encounter(encounter_id: String) -> Dictionary:
 	var room: Dictionary = DataManager.get_room(current_room_id)
 	for spawn: Dictionary in room.get("encounters", []):
@@ -1687,7 +1717,10 @@ func finish_battle(battle: BattleEngine) -> bool:
 			inventory[item_id] = int(report.inventory[item_id])
 	known_weaknesses = report.known_weaknesses.duplicate(true)
 	for unit: Dictionary in report.units:
-		if not unit.enemy:
+		if unit.enemy:
+			var defeated: int = _bestiary.get(unit.id, 0)
+			_bestiary[unit.id] = mini(GameConstants.MAX_DEFEATED, defeated + int(battle.outcome == GameConstants.BattleOutcome.VICTORY))
+		else:
 			vitals[unit.id] = {"hp": maxi(1, int(unit.hp)), "sp": int(unit.sp)}
 	if battle.outcome == GameConstants.BattleOutcome.VICTORY:
 		for unit: Dictionary in report.units:

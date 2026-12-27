@@ -117,6 +117,9 @@ def reviews(changed: set[str], *, guide_length: int = 0) -> list[str]:
     hints = []
     if "AGENTS.md" in changed and guide_length > 500:
         hints.append(f"AGENTS.md has {guide_length} characters. Keep core rules here and link to docs/standards.md.")
+    if any(p.startswith(("scripts/ui/bestiary.", "scenes/ui/bestiary.", "data/enemies.json", "data/encounters.json"))
+           for p in changed):
+        hints.append("Review bestiary.png, tracks.png and foes.png against the active roster and poses.")
     if "data/skits.json" in changed or "scripts/ui/book_reader_ui.gd" in changed:
         hints.append("Check report.png for current journal tabs and collection totals.")
     if any(p.startswith(("scripts/ui/shop_menu.", "scenes/ui/shop_menu.", "data/shops.json")) for p in changed):

@@ -100,6 +100,7 @@ class QualityLintTests(unittest.TestCase):
         self.assertEqual(api.signatures("static var total: int = 0"), ["static var total: int"])
 
     def test_media_review_routes(self):
-        for name, proof in (("data/skits.json", "report.png"), ("scripts/ui/shop_menu.gd", "smith.png"),
+        for name, proof in (("data/enemies.json", "bestiary.png"), ("scripts/ui/bestiary.gd", "tracks.png"),
+                            ("data/skits.json", "report.png"), ("scripts/ui/shop_menu.gd", "smith.png"),
                             ("scripts/battle/battle_ui.gd", "roster.mp4")):
             self.assertIn(proof, str(cleanup.reviews({name})))

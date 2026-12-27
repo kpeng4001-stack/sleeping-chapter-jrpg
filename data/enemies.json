@@ -26,6 +26,9 @@
       ],
       "sprite_path": "res://assets/sprites/enemies/key_owl.png",
       "codex_id": "codex_key_owl",
+      "family": "机巧",
+      "trail_name": "石板钟声",
+      "trace": "石板西边，每到整点都有两声轻响。褪色的值班簿上落了一根铜羽毛。",
       "codex_note": "守着旧风车岭西边的刻线石板。每到整点，它会啄两下铜钉，提醒守桥人换班。值班簿早已空白，发条还在走。"
     },
     "wheat_squirrel": {
@@ -54,6 +57,9 @@
       ],
       "sprite_path": "res://assets/sprites/enemies/wheat_squirrel.png",
       "codex_id": "codex_wheat_squirrel",
+      "family": "走兽",
+      "trail_name": "空了的麦穗",
+      "trace": "沿着东风盘边的麦壳走。干草堆上露出一截蓬松的尾巴，风一吹就不见了。",
       "codex_note": "把东风盘旁的干草堆当成粮仓，叼着麦穗来回巡逻。一阵东风就够它忙活一下午。"
     },
     "wheat_slime": {
@@ -72,6 +78,9 @@
       "skills": ["slime_bump"],
       "sprite_path": "res://assets/sprites/enemies/enemy_wheat_slime.png",
       "codex_id": "codex_wheat_slime",
+      "family": "软泥",
+      "trail_name": "露水圆印",
+      "trace": "晨露里有两串圆印，麦秆一根也没折。顺着驿道草丛找找。",
       "codex_note": "喜欢在清晨排成一排晒太阳的草坪原住民，弹性极佳。"
     },
     "grumpy_scarecrow": {
@@ -90,6 +99,9 @@
       "skills": ["straw_fork"],
       "sprite_path": "res://assets/sprites/chimes/grumpy_scarecrow.png",
       "codex_id": "codex_grumpy_scarecrow",
+      "family": "草木",
+      "trail_name": "遗落的草叉",
+      "trace": "田埂上少了一根木桩。听见草叉刮石头的声音，就别再往前走了。",
       "codex_note": "因为连续三年没收到镇长发的草帽补贴，被青风魔力吹醒后见人就挥草叉。"
     },
     "lost_ram": {
@@ -108,6 +120,9 @@
       "skills": ["ram_dash"],
       "sprite_path": "res://assets/sprites/chimes/lost_ram.png",
       "codex_id": "codex_lost_ram",
+      "family": "走兽",
+      "trail_name": "栅栏上的毛",
+      "trace": "断栅栏上挂着一撮卷毛。牧人说围巾被扯走的那天，山坡上起了雾。",
       "codex_note": "曾创下把白风骑士团长顶飞三米远的辉煌战绩，脾气比双角还硬。"
     },
     "dandelion_sprite": {
@@ -126,6 +141,9 @@
       "skills": ["pollen_shower"],
       "sprite_path": "res://assets/sprites/chimes/dandelion_sprite.png",
       "codex_id": "codex_dandelion_sprite",
+      "family": "花灵",
+      "trail_name": "逆风的绒毛",
+      "trace": "风停了，果园那团绒毛还在逆风飞。有人忍不住打了个喷嚏。",
       "codex_note": "乘着青风乱流飘进麦穗镇的小精灵，一受惊就会让人连打十个喷嚏。"
     },
     "windmill_golem": {
@@ -144,6 +162,9 @@
       "skills": ["heavy_sweep", "wind_gust"],
       "sprite_path": "res://assets/sprites/enemies/boss_windmill_golem.png",
       "codex_id": "codex_windmill_golem",
+      "family": "守卫",
+      "trail_name": "石板上的锈",
+      "trace": "旧风车岭的桥面上，每隔三块石板，就有一个生锈的大脚印。",
       "codex_note": "掌心的桥磨得发亮。它每次给人指路，都先拿指尖沿着桥面走一遍。"
     },
     "steam_colossus": {
@@ -162,6 +183,9 @@
       "skills": ["heavy_sweep"],
       "sprite_path": "res://assets/sprites/enemies/boss_steam_colossus.png",
       "codex_id": "",
+      "family": "守卫",
+      "trail_name": "深井铲煤声",
+      "trace": "红烟堡的矿工都上了井，炉底还有人一铲一铲地添煤。",
       "codex_note": "赤铜峡谷矿井深处测温管错接废管、持续添煤的蒸汽机械。"
     },
     "honey_guard": {
@@ -191,6 +215,9 @@
       ],
       "sprite_path": "res://assets/sprites/chimes/honey_guard.png",
       "codex_id": "codex_honey_guard",
+      "family": "虫群",
+      "trail_name": "成对的针孔",
+      "trace": "蜂房外的草叶被扎出两排小孔。靠近果园时，记得把靴带系紧。",
       "codex_note": "花篮里装的都是花粉。受惊时会用一对蜂针，专挑离蜂箱最近的靴带下手。"
     },
     "bell_magpie": {
@@ -221,6 +248,9 @@
       ],
       "sprite_path": "res://assets/sprites/chimes/bell_magpie.png",
       "codex_id": "codex_bell_magpie",
+      "family": "飞羽",
+      "trail_name": "树梢铃声",
+      "trace": "听见铃声却找不到羊？抬头看看枝头，或留意矿轨南端的亮铜片。",
       "codex_note": "筑巢时爱收集会响的亮物。每次俯冲后都会歇一歇，把刚偷来的铃摇给同伴听。"
     },
     "mail_mole": {
@@ -250,7 +280,156 @@
       ],
       "sprite_path": "res://assets/sprites/chimes/mail_mole.png",
       "codex_id": "codex_mail_mole",
+      "family": "走兽",
+      "trail_name": "土堆上的蜡",
+      "trace": "地下邮道旁鼓起一排新土，每堆土上都粘着一点红蜡。",
       "codex_note": "沿地下旧邮道收信的鼹鼠，认准红蜡就往包里装，至今仍在找收件人。"
+    },
+    "boiler_crab": {
+      "id": "boiler_crab",
+      "faces_left": true,
+      "name": "漏气蒸汽蟹",
+      "level": 5,
+      "max_hp": 164,
+      "atk": 21,
+      "def": 13,
+      "spd": 12,
+      "max_shield": 3,
+      "weaknesses": [
+        "shield",
+        "wind"
+      ],
+      "exp_reward": 30,
+      "gold_reward": 35,
+      "drops": [
+        {
+          "id": "iron_sand",
+          "chance": 1.0
+        },
+        {
+          "id": "mint_leaf",
+          "chance": 0.35
+        }
+      ],
+      "skills": [
+        "valve_snap"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/boiler_crab.png",
+      "codex_id": "",
+      "family": "甲壳",
+      "trail_name": "漏气的铜阀",
+      "trace": "和米娅吃过夜饭，去锻炉西侧听听。两声脆响后，准有一声漏气。",
+      "codex_note": "左钳拧紧，右钳拧松。看炉工跟了它一夜，才知道漏气的是壳上那只小阀。"
+    },
+    "geode": {
+      "id": "geode",
+      "faces_left": true,
+      "name": "矿洞滚石怪",
+      "level": 5,
+      "max_hp": 208,
+      "atk": 22,
+      "def": 15,
+      "spd": 7,
+      "max_shield": 4,
+      "weaknesses": [
+        "fire",
+        "shield",
+        "axe"
+      ],
+      "exp_reward": 30,
+      "gold_reward": 35,
+      "drops": [
+        {
+          "id": "iron_sand",
+          "chance": 1.0
+        },
+        {
+          "id": "charcoal",
+          "chance": 0.35
+        }
+      ],
+      "skills": [
+        "crystal_roll"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/geode.png",
+      "codex_id": "",
+      "family": "岩灵",
+      "trail_name": "会跑的蓝晶",
+      "trace": "夜饭后回到北边矿轨。矿车经过时，后面那块蓝石头也会跟着跑。",
+      "codex_note": "蓝晶一夜只长一条细棱。老矿工数过，最外面那颗已经记下六百多个夜班。"
+    },
+    "slag_slime": {
+      "id": "slag_slime",
+      "faces_left": true,
+      "name": "火花熔渣史莱姆",
+      "level": 4,
+      "max_hp": 122,
+      "atk": 18,
+      "def": 7,
+      "spd": 14,
+      "max_shield": 2,
+      "weaknesses": [
+        "wind",
+        "bow",
+        "ice"
+      ],
+      "exp_reward": 24,
+      "gold_reward": 28,
+      "drops": [
+        {
+          "id": "charcoal",
+          "chance": 1.0
+        },
+        {
+          "id": "slime_gel",
+          "chance": 0.35
+        }
+      ],
+      "skills": [
+        "slag_splash"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/slag_slime.png",
+      "codex_id": "",
+      "family": "软泥",
+      "trail_name": "跳动的余火",
+      "trace": "夜饭后摸摸西炉边的地砖。拧阀声停了，还有一小团余火在跳。",
+      "codex_note": "它爱躲在废渣堆里孵炭球。夜班的人把饭盒搁在它头顶，换班时正好热透。"
+    },
+    "ore_cart": {
+      "id": "ore_cart",
+      "faces_left": true,
+      "name": "失控采矿小车",
+      "level": 5,
+      "max_hp": 145,
+      "atk": 20,
+      "def": 9,
+      "spd": 19,
+      "max_shield": 3,
+      "weaknesses": [
+        "bow",
+        "shield"
+      ],
+      "exp_reward": 30,
+      "gold_reward": 35,
+      "drops": [
+        {
+          "id": "iron_sand",
+          "chance": 1.0
+        },
+        {
+          "id": "tough_fiber",
+          "chance": 0.35
+        }
+      ],
+      "skills": [
+        "rail_rush"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/ore_cart.png",
+      "codex_id": "",
+      "family": "机巧",
+      "trail_name": "矿轨黄灯",
+      "trace": "夜饭后去北边的矿轨。灯明明熄了，远处还有两点黄光越靠越近。",
+      "codex_note": "每天准时往封了十年的三号井送矿。有人把空车推回去，隔天它还多拉来一车。"
     }
   }
 }

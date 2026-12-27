@@ -264,7 +264,17 @@
       "finn/happy"
     ]
   },
+  "copper": {
+    "rows": [0, 302, 609, 930, 1254],
+    "cols": [
+      [0, 308, 607, 944, 1254],
+      [0, 300, 627, 919, 1254],
+      [0, 306, 602, 940, 1254],
+      [0, 305, 611, 932, 1254]
+    ]
+  },
   "foes": {
+    "copper": ["boiler_crab", "geode", "slag_slime", "ore_cart"],
     "ridge": ["key_owl", "wheat_squirrel"],
     "guardians": [
       "wheat_slime",
@@ -283,6 +293,10 @@
     ]
   },
   "monsters": {
+    "boiler_crab": {"path": "enemies/boiler_crab", "size_px": 240},
+    "geode": {"path": "enemies/geode", "size_px": 240},
+    "slag_slime": {"path": "enemies/slag_slime", "size_px": 240},
+    "ore_cart": {"path": "enemies/ore_cart", "size_px": 240},
     "key_owl": {"path": "enemies/key_owl", "size_px": 240},
     "wheat_squirrel": {"path": "enemies/wheat_squirrel", "size_px": 240},
     "wheat_slime": {

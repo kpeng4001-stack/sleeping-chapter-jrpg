@@ -15,6 +15,8 @@ enum UIMode {
 }
 
 const QUEST_TAB := 7
+const BESTIARY_PAGE := 8
+const MAX_DEFEATED := 2147483647
 const MAIN_QUEST := "main"
 
 enum Register { FRONT, TOWN, KITCHEN, ADDRESS, BAND, RAINE, HILDA, SIGNED, TITLE, READ }

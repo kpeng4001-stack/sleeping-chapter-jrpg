@@ -34,6 +34,7 @@ extends Control
 @onready var gear_btn: Button = $CenterContainer/ModalPanel/MainVBox/TabHBox/TabGear
 @onready var study_btn: Button = $CenterContainer/ModalPanel/MainVBox/TabHBox/TabStudy
 
+@onready var bestiary: Bestiary = $Bestiary
 @onready var atlas: AtlasIndex = $Atlas
 
 @onready var tasks_btn: Button = $CenterContainer/ModalPanel/MainVBox/TabHBox/TabTasks
@@ -53,6 +54,7 @@ func _ready() -> void:
 	visible = false
 	$CenterContainer/ModalPanel/MainVBox/HeaderHBox/AudioButton.pressed.connect(func() -> void: EventBus.audio_menu_requested.emit())
 	$CenterContainer/ModalPanel/MainVBox/HeaderHBox/SaveButton.pressed.connect(func() -> void: EventBus.save_menu_requested.emit(false))
+	bestiary.closed.connect(_switch_tab.bind(-1))
 	atlas.page_chosen.connect(_switch_tab)
 	atlas.closed.connect(close_journal)
 	close_btn.pressed.connect(_switch_tab.bind(-1))
@@ -127,13 +129,13 @@ func _switch_tab(tab_idx: int) -> void:
 	tab_items_btn.theme_type_variation = &"SelectedButton" if tab_idx == 2 else &""
 	tab_skits_btn.theme_type_variation = &"SelectedButton" if tab_idx == 3 else &""
 	_render_current_tab()
-	if previous != tab_idx and tab_idx >= 0:
-		AtlasMotion.on(_tabs).bookmark(previous, tab_idx)
+	if previous != tab_idx and tab_idx >= 0 and not bestiary.visible:
+		AtlasMotion.on(_tabs).bookmark(-1 if previous == GameConstants.BESTIARY_PAGE else previous, tab_idx)
 
 
 func handle_input(event: InputEvent) -> void:
 	if event.is_action_pressed(GameConstants.ACTION_CANCEL):
-		if party_panel.visible and not atlas.visible and party_panel.back():
+		if party_panel.is_visible_in_tree() and party_panel.back():
 			return
 		if atlas.visible:
 			close_journal()
@@ -142,8 +144,12 @@ func handle_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(GameConstants.ACTION_PATH_ACTION):
 		var reverse: bool = event is InputEventKey and event.shift_pressed
 		var step: int = -1 if reverse else 1
-		var start: int = 0 if reverse and atlas.visible else _active_tab
+		var start: int = _active_tab
+		if atlas.visible or bestiary.visible:
+			start = 0 if reverse else -1
 		_switch_tab(posmod(start + step, _tabs.get_child_count()))
+	elif bestiary.visible:
+		bestiary.handle_input(event)
 	elif atlas.visible:
 		atlas.handle_input(event)
 	elif _active_tab in [4, 5]:
@@ -197,7 +203,11 @@ func _render_current_tab() -> void:
 	$CenterContainer/ModalPanel/MainVBox/HeaderHBox/Wallet/Gold.text = "%d G" % GameState.gold
 	_clear_list()
 	atlas.visible = _active_tab == -1
-	$CenterContainer.visible = not atlas.visible
+	bestiary.visible = _active_tab == GameConstants.BESTIARY_PAGE
+	$CenterContainer.visible = not atlas.visible and not bestiary.visible
+	if bestiary.visible:
+		bestiary.refresh()
+		return
 	if atlas.visible:
 		atlas.refresh()
 		return
