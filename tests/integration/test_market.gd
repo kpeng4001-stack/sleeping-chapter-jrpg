@@ -38,6 +38,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	await _test_trade()
 	await _test_forge()
 	await _test_transfers()
+	await _test_reforge()
 	await _test_counters()
 	await _test_services()
 	await _test_alchemy()
@@ -908,6 +909,71 @@ func _test_transfers() -> void:
 	menu.open("npc_brann")
 	_check.call(GameState.transfer_forge("npc_brann", GameState.forge_pairs("npc_brann")[0]), "Transfer onto unenhanced weapon")
 	_check.call(GameState.to_save_dict().enhancements == {"gale_bow": 2}, "No zero-level entry is saved")
+	_press(GameConstants.ACTION_CANCEL)
+	GameState.from_save_dict(original)
+	_world.load_room(original.current_room_id)
+	await _tree.process_frame
+
+
+func _test_reforge() -> void:
+	var original: Dictionary = GameState.to_save_dict()
+	var save: Dictionary = original.duplicate(true)
+	save.current_room_id = "room_red_anvil"
+	save.world_minutes = 630
+	save.gold = 220
+	save.flags.erase("flag_prologue_seal_obtained")
+	save.inventory = {"reed_bow": 1, "honey_shield": 1, "iron_wrist": 1, "iron_sand": 4, "charcoal": 2}
+	save.equipped = {"reed_bow": "raine", "honey_shield": "hilda"}
+	save.enhancements = {"reed_bow": 3, "honey_shield": 3}
+	save.grades = {"reed_bow": 2}
+	save.tempered = ["reed_bow"]
+	GameState.from_save_dict(save)
+	var action: GameConstants.ShopAction = GameConstants.ShopAction.REFORGE
+	_check.call(GameState.shop_entries("npc_brann", action).is_empty(), "Reforge hidden in prologue")
+	_world.load_room("room_west_border_gate")
+	await _travel(Vector2(384, 220), "room_west_border_gate")
+	_check.call("过路簿" in _finish_dialogue("canyon gate"), "Unsigned gate refuses passage")
+	save.flags.flag_prologue_seal_obtained = true
+	save.flags.flag_prologue_completed = true
+	save.weapon_trials = {"honey_shield": 2}
+	GameState.from_save_dict(save)
+	_check.call(GameState.shop_quote("npc_brann", "reed_bow", action).is_empty(), "Signature alone grants no craft")
+	GameState.record_default_inspection("copper_bellows")
+	_check.call(GameState.get_inspect_count("copper_bellows") == 0, "Cannot learn bellows remotely")
+	_world.load_room("room_west_border_gate")
+	await _travel(Vector2(384, 220), "room_copper_forge")
+	_check.call(GameState.shop_entries("copper_anvil", action).is_empty(), "Read bellows instructions first")
+	var tasks: Dictionary = GameState.quest_log()
+	_check.call("weapon_reed_bow" not in tasks and "风箱" in tasks.forge_red_canyon.goal, "Only reachable objectives at workshop")
+	await _read_fixture("copper_bellows")
+	_check.call("旧武器" in GameState.quest_log().forge_red_canyon.goal, "First heat asks for an old weapon")
+	await _visit([288, 257], "copper_anvil")
+	var menu: ShopMenu = _main.shop_menu
+	_check.call(menu.get_node("Board/Tabs/Reforge").visible, "Unlock reforge only at copper workshop")
+	_press(GameConstants.ACTION_MOVE_LEFT)
+	_check.call(menu.action == action and menu.goods == ["reed_bow", "honey_shield"], "Reforge owned weapons only")
+	_check.call("攻击 +7 → +12" in menu.get_node("Board/Detail").text and "免费" in menu.get_node("Board/Trade").text, "First reforge preview includes quality and enhancement")
+	var before: Dictionary = GameState.to_save_dict()
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_CANCEL)
+	_check.call(GameState.to_save_dict() == before, "Cancel preserves free use")
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_INTERACT)
+	var auto: Dictionary = _main.save_system.read_slot(0).data
+	_check.call(auto.reforged == {"reed_bow": "red_canyon"} and auto.crafts == ["red_canyon"] and auto.gold == 220, "First reforge saved at no cost")
+	_check.call(not GameState.trade("copper_anvil", "reed_bow", action) and not GameState.trade("copper_anvil", "iron_wrist", action), "Reject repeated reforge and accessory")
+	_press(GameConstants.ACTION_CANCEL)
+	GameState.from_save_dict(auto)
+	_check.call(GameState.quest_log().forge_red_canyon.done and GameState.item_info("reed_bow").temper == "pursuit" and GameState.item_info("reed_bow").passive.value == 12, "Quality, temper and enhancement survive")
+	_check.call(GameState.get_battle_setup("windmill_guardian").heroes[0].stats.atk == GameState.progression("raine").stats.atk + 12, "Battle and quote use identical stat")
+	await _travel(Vector2(288, 428), "room_west_border_gate")
+	_world.load_room("room_red_anvil")
+	await _tree.process_frame
+	menu.open("npc_brann")
+	var quote: Dictionary = GameState.shop_quote("npc_brann", "honey_shield", action)
+	_check.call(quote.price == 40 and quote.costs == {"iron_sand": 2, "charcoal": 1}, "Remote forge uses known recipe")
+	_check.call(GameState.trade("npc_brann", "honey_shield", action) and GameState.gold == 180 and GameState.get_item_count("iron_sand") == 2 and GameState.get_item_count("charcoal") == 1, "Deduct exactly one recipe")
+	_check.call(GameState.get_battle_setup("windmill_guardian").heroes[1].affixes.has("hive"), "Keep awakened shield on wearer")
 	_press(GameConstants.ACTION_CANCEL)
 	GameState.from_save_dict(original)
 	_world.load_room(original.current_room_id)

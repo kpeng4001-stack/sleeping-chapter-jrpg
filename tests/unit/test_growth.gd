@@ -20,6 +20,8 @@ func run(check: Callable) -> void:
 	_test_specializations()
 	_test_awakening_route()
 	_test_awakened_weapons()
+	_test_reforge_limits()
+	_test_reforge_curve()
 	GameState.reset_new_game()
 
 
@@ -550,4 +552,145 @@ func _trial_setup() -> Dictionary:
 	setup.foes[0].max_hp = 2000
 	setup.foes[0].spd = 1
 	setup.rules.bp_initial = 3
+	return setup
+
+
+func _test_reforge_limits() -> void:
+	_trained_party()
+	var save: Dictionary = GameState.to_save_dict()
+	save.current_room_id = "room_red_anvil"
+	save.world_minutes = 630
+	save.flags.flag_prologue_completed = true
+	save.inventory = {"reed_bow": 1, "gale_bow": 1, "iron_sand": 6, "charcoal": 3, "vent_shield": 1}
+	save.equipped = {"reed_bow": "raine", "vent_shield": "hilda"}
+	save.enhancements = {"reed_bow": 3, "vent_shield": 3}
+	save.weapon_trials = {"vent_shield": 2}
+	save.gold = 320
+	save.crafts = ["red_canyon", "white_sand", "white_sand", "unknown"]
+	save.reforged = {"reed_bow": "red_canyon", "iron_sand": "white_sand", "gale_bow": "coral_port", "vent_shield": "red_canyon"}
+	var action: GameConstants.ShopAction = GameConstants.ShopAction.REFORGE
+	for shortage: String in ["gold", "charcoal", "iron_sand"]:
+		var limited: Dictionary = save.duplicate(true)
+		if shortage == "gold":
+			limited.gold -= 1
+		else:
+			limited.inventory[shortage] -= 1
+		GameState.from_save_dict(limited)
+		GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+		var prior: Dictionary = GameState.to_save_dict()
+		_check.call(not GameState.trade("npc_brann", "reed_bow", action) and prior == GameState.to_save_dict(), "Atomic reforge shortage " + shortage)
+	GameState.from_save_dict(JSON.parse_string(JSON.stringify(save)))
+	var clean: Dictionary = GameState.to_save_dict()
+	_check.call(clean.crafts == ["red_canyon", "white_sand"] and clean.reforged == {"reed_bow": "red_canyon"} and clean.weapon_trials.is_empty(), "Filter invalid crafts, original stage and trial records")
+	_check.call(not GameState.trade("npc_brann", "reed_bow", action), "Require shop mode")
+	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+	_check.call(not GameState.trade("copper_anvil", "reed_bow", action) and not GameState.trade("npc_brann", "thorn_bow", action), "Reject remote or missing weapon")
+	_check.call(GameState.trade("npc_brann", "reed_bow", action) and GameState.gold == 0 and GameState.get_item_count("iron_sand") == 0 and GameState.get_item_count("charcoal") == 0, "Pay only for target stage")
+	_check.call(GameState.item_info("reed_bow").passive.value == 36 and GameState.transfer_forge("npc_brann", GameState.forge_pairs("npc_brann")[0]), "Direct copper to sun")
+	_check.call(GameState.item_info("reed_bow").passive.value == 33 and GameState.item_info("gale_bow").passive.value == 7, "Transfer cannot move reforge")
+	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
+	GameState.equip("gale_bow", "raine")
+	var battle_data: Dictionary = _trial_setup()
+	battle_data.foes[0].weaknesses = ["fire"]
+	var fight: BattleEngine = BattleEngine.new(battle_data, 7, true)
+	fight.act(GameConstants.BattleAction.SKILL, 2, "skill_survey_eye")
+	var before: int = fight.unit(1).sp
+	fight.act(GameConstants.BattleAction.SKILL, 2, "skill_iron_bash")
+	_check.call(fight.unit(1).sp == before - 5 and not fight.unit(2).marked, "Gale bow refunds the ally consuming a red mark")
+	save.crafts = []
+	save.reforged = {}
+	save.inventory.gale_bow = 1
+	save.current_room_id = "room_copper_forge"
+	save.inspect_counts = {"copper_bellows": 1}
+	GameState.from_save_dict(save)
+	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+	_check.call(GameState.trade("copper_anvil", "gale_bow", action), "Reforge crafted weapon")
+	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
+	GameState.set_current_room(DataManager.get_interactable("npc_orio").room)
+	var recipe: Dictionary = GameState.shop_quote("npc_orio", "gale_bow_4", GameConstants.ShopAction.ALCHEMY)
+	_check.call(recipe.value == 8, "Alchemy preview preserves craft")
+
+
+func _test_reforge_curve() -> void:
+	var rules: Array = DataManager.battle_rules.reforge
+	var levels: Array[int] = [4, 8, 14, 20, 27, 35]
+	_check.call(rules.size() + 1 == levels.size(), "One step after each region beyond the prologue")
+	for index: int in levels.size():
+		var level: int = levels[index]
+		var stage: Dictionary = {} if index == 0 else rules[index - 1]
+		var region: String = stage.get("region", "greenfield")
+		var old: Dictionary = _sample_loadout(_curve_setup(index, level, stage, false), level)
+		var fresh: Dictionary = _sample_loadout(_curve_setup(index, level, stage, true), level)
+		var potential: Dictionary = old
+		if index >= 2:
+			potential = _sample_loadout(_curve_setup(index, level, stage, false, true), level)
+		print("Reforge %s Lv.%d old/new opening %.2f/%.2f four %.2f/%.2f EX %.2f sting %.2f/%.2f" % [region, level, old.first, fresh.first, old.total, fresh.total, potential.total, old.taken, fresh.taken])
+		_check.call(old.total >= fresh.total * 0.90 and old.total <= fresh.total * 1.10, "Unawakened bow stays within 10 percent in " + region)
+		if index > 0:
+			_check.call(fresh.first > old.first * 1.10 and fresh.taken < old.taken * 0.90, "Native gear wins opening and multi-hit defense in " + region)
+		if index >= 2:
+			_check.call(potential.total > fresh.total and potential.total < fresh.total * 1.30, "Mark synergy rewards old bow in " + region)
+
+
+func _sample_loadout(source: Dictionary, level: int) -> Dictionary:
+	var first: int = 0
+	var total: int = 0
+	var taken: int = 0
+	var guard: Dictionary = source.duplicate(true)
+	guard.heroes.remove_at(0)
+	guard.foes[0].spd = 999
+	guard.foes[0].atk = 15 + 3 * level
+	source.heroes.remove_at(1)
+	for rng_seed: int in 64:
+		var battle: BattleEngine = BattleEngine.new(source, rng_seed)
+		for turn: int in 4:
+			var skill: String = "skill_survey_eye" if turn == 1 else "skill_gale_shot"
+			var move: Dictionary = battle.act(GameConstants.BattleAction.SKILL, 1, skill)
+			_check.call(not move.is_empty(), "Valid four-turn cycle")
+			if turn == 0:
+				first += battle.unit(1).max_hp - battle.unit(1).hp
+			if battle.current_actor() == 1:
+				battle.enemy_step()
+		total += battle.unit(1).max_hp - battle.unit(1).hp
+		var defense: BattleEngine = BattleEngine.new(guard, rng_seed)
+		defense.enemy_step()
+		taken += defense.unit(0).max_hp - defense.unit(0).hp
+	return {"first": first / 64.0, "total": total / 64.0, "taken": taken / 64.0}
+
+
+func _curve_setup(index: int, level: int, stage: Dictionary, fresh: bool, awakened: bool = false) -> Dictionary:
+	_trained_party()
+	var save: Dictionary = GameState.to_save_dict()
+	save.flags.flag_prologue_completed = true
+	var progress: Dictionary = GameState.progression("raine")
+	while progress.stats.level < level:
+		save.party_exp += progress.need - progress.current
+		progress = GameState.progression("raine", save.party_exp - GameState.party_exp)
+	var bow: String = "reed_bow"
+	var shield: String = "riveted_shield"
+	if fresh:
+		bow = "gale_bow" if index == 0 else "cable_bow"
+		shield = "honey_shield" if index == 0 else "vent_shield"
+	else:
+		if index:
+			save.crafts = [stage.region]
+			save.reforged = {bow: stage.region, shield: stage.region}
+		if awakened:
+			save.weapon_trials = {bow: 2, shield: 2}
+	save.inventory = {bow: 1, shield: 1}
+	save.equipped = {bow: "raine", shield: "hilda"}
+	save.enhancements = {bow: 3, shield: 3}
+	GameState.from_save_dict(save)
+	var setup: Dictionary = _trial_setup()
+	if fresh and index > 1:
+		setup.heroes[0].stats.atk += int(stage.bow) + 1 - int(DataManager.get_item(bow).passive.value)
+		setup.heroes[1].stats.def += int(stage.shield) + 1 - int(DataManager.get_item(shield).passive.value)
+	if not fresh and index > 0:
+		_check.call(GameState.item_info(bow).passive.value == int(stage.bow) + 3 and GameState.item_info(shield).passive.value == int(stage.shield) + 3, "Enhancement stacks once at " + stage.region)
+	_check.call(setup.heroes[0].stats.level == level and setup.heroes[1].stats.level == level, "Use region level")
+	setup.foes[0].max_hp = 10000
+	setup.foes[0].max_shield = 8
+	setup.foes[0].def = 5 + 2 * level
+	setup.foes[0].atk = 1
+	setup.foes[0].weaknesses = ["bow"]
 	return setup

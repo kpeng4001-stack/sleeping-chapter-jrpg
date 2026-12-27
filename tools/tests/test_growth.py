@@ -141,3 +141,15 @@ class GrowthContracts(unittest.TestCase):
                               (1, {"feat": "skyline"}), (1, {"encounter": "windmill_guardian"})):
             with patch.dict(shield["steps"][step], changes):
                 self.assertIn("awakening", str(validator.growth.check(self.data)))
+
+    def test_reforge_contract(self):
+        rules = self.data["battle_rules"]["battle_rules"]
+        stage = rules["reforge"][0]
+        for change in ({"region": "greenfield"}, {"region": "coral_port"}, {"bow": 0}, {"shield": 99},
+                       {"price": False}, {"costs": {}}, {"costs": {"reed_bow": 1}}, {"costs": {"iron_sand": 0}}):
+            with self.subTest(change=change), patch.dict(stage, change):
+                self.assertIn("reforge", str(validator.growth.check(self.data)))
+        with patch.dict(self.data["shops"]["shops"]["copper_anvil"], lesson="herbs_display"):
+            self.assertIn("reforge", str(validator.growth.check(self.data)))
+        with patch.dict(self.data["items"]["items"]["cable_bow"], native="white_sand"):
+            self.assertIn("reforge", str(validator.growth.check(self.data)))

@@ -1,0 +1,429 @@
+{
+  "rooms": {
+    "room_copper_forge": {
+      "id": "room_copper_forge",
+      "name": "赤铜峡谷 · 山口工坊",
+      "region": "red_canyon",
+      "subtitle": "左侧风箱点火  ·  中央铁砧重铸  ·  南返关口",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        0.8,
+        0.6,
+        0.5
+      ],
+      "cloud_shadows": false,
+      "lights": [
+        {
+          "pos": [
+            31,
+            165
+          ],
+          "color": [
+            1,
+            0.77,
+            0.44
+          ],
+          "energy": 0.25,
+          "scale": 1.18
+        },
+        {
+          "pos": [
+            31,
+            303
+          ],
+          "color": [
+            1,
+            0.77,
+            0.44
+          ],
+          "energy": 0.25,
+          "scale": 1.18
+        },
+        {
+          "pos": [
+            545,
+            165
+          ],
+          "color": [
+            1,
+            0.77,
+            0.44
+          ],
+          "energy": 0.25,
+          "scale": 1.18
+        },
+        {
+          "pos": [
+            545,
+            303
+          ],
+          "color": [
+            1,
+            0.77,
+            0.44
+          ],
+          "energy": 0.25,
+          "scale": 1.18
+        },
+        {
+          "pos": [
+            288,
+            120
+          ],
+          "color": [
+            1,
+            0.52,
+            0.2
+          ],
+          "energy": 1.28,
+          "scale": 1.3
+        },
+        {
+          "pos": [
+            465,
+            344
+          ],
+          "color": [
+            1,
+            0.8,
+            0.45
+          ],
+          "energy": 0.8,
+          "scale": 0.85
+        }
+      ],
+      "player_spawn": [
+        288,
+        356
+      ],
+      "spawn_points": {
+        "default": [
+          288,
+          356
+        ],
+        "from_gate": [
+          288,
+          356
+        ]
+      },
+      "ambience": {
+        "particles": "dust_motes"
+      },
+      "legend": {
+        ".": null,
+        "w": [
+          11,
+          1
+        ],
+        "a": [
+          12,
+          1
+        ],
+        "s": [
+          13,
+          1
+        ],
+        "T": [
+          0,
+          7
+        ],
+        "B": [
+          1,
+          7
+        ],
+        "X": [
+          2,
+          7
+        ],
+        "R": [
+          3,
+          7
+        ],
+        "k": [
+          6,
+          1
+        ]
+      },
+      "ground_grid": [
+        "XXXXXXXXXXXXXXXXXX",
+        "XTTTTTTTTTTTTTTTTX",
+        "XBBBBBBBBBBBBBBBBX",
+        "XkkkkkkkkkkkkkkkkX",
+        "XkkkkkkkkkkkkkkkkX",
+        "XkkkkkkkkkkkkkkkkX",
+        "XkkkkkkkkkkkkkkkkX",
+        "XkkkkkkkkkkkkkkkkX",
+        "XkkkkkkkkkkkkkkkkX",
+        "XkkkkkkkkkkkkkkkkX",
+        "XkkkkkkkkkkkkkkkkX",
+        "XkkkkkkkkkkkkkkkkX",
+        "XkkkkkkkkkkkkkkkkX",
+        "XXXXXXXwwwwXXXXXXX",
+        "XXXXXXXXXXXXXXXXXX"
+      ],
+      "wall_grid": [
+        "XXXXXXXXXXXXXXXXXX",
+        "XTTTTTTTTTTTTTTTTX",
+        "XBBBBBBBBBBBBBBBBX",
+        "X................X",
+        "X................X",
+        "X................X",
+        "X................X",
+        "X................X",
+        "X................X",
+        "X................X",
+        "X................X",
+        "X................X",
+        "X................X",
+        "XXXXXXX....XXXXXXX",
+        "XXXXXXXXXXXXXXXXXX"
+      ],
+      "overhead_grid": [],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/market/guild/forge_floor.png",
+          "pos": [
+            288,
+            240
+          ],
+          "layer": "back"
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/houses/dormer.png",
+          "pos": [
+            125,
+            65
+          ],
+          "layer": "back"
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/houses/tapestry.png",
+          "pos": [
+            218,
+            61
+          ],
+          "layer": "back"
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/houses/tapestry.png",
+          "pos": [
+            358,
+            61
+          ],
+          "layer": "back"
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/houses/dormer.png",
+          "pos": [
+            451,
+            65
+          ],
+          "layer": "back"
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/guild/arms.png",
+          "pos": [
+            105,
+            177
+          ],
+          "layer": "ysort",
+          "anchor_pad": 5,
+          "solid_rect": [
+            -44,
+            -66,
+            88,
+            66
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/guild/armor.png",
+          "pos": [
+            466,
+            176
+          ],
+          "layer": "ysort",
+          "anchor_pad": 5,
+          "solid_rect": [
+            -24,
+            -67,
+            48,
+            67
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/guild/fuel.png",
+          "pos": [
+            84,
+            374
+          ],
+          "layer": "ysort",
+          "anchor_pad": 5,
+          "solid_rect": [
+            -33,
+            -32,
+            66,
+            32
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/guild/fuel.png",
+          "pos": [
+            155,
+            375
+          ],
+          "layer": "ysort",
+          "anchor_pad": 5,
+          "solid_rect": [
+            -33,
+            -32,
+            66,
+            32
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/guild/quench.png",
+          "pos": [
+            458,
+            278
+          ],
+          "layer": "ysort",
+          "anchor_pad": 5,
+          "solid_rect": [
+            -27,
+            -34,
+            55,
+            34
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/guild/tools.png",
+          "pos": [
+            446,
+            374
+          ],
+          "layer": "ysort",
+          "anchor_pad": 5,
+          "solid_rect": [
+            -46,
+            -41,
+            92,
+            41
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/houses/reading_light.png",
+          "pos": [
+            512,
+            378
+          ],
+          "layer": "ysort",
+          "anchor_pad": 5,
+          "solid_rect": [
+            -16,
+            -22,
+            32,
+            22
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/guild/furnace.png",
+          "pos": [
+            288,
+            161
+          ],
+          "layer": "ysort",
+          "solid_rect": [
+            -49,
+            -63,
+            98,
+            63
+          ]
+        }
+      ],
+      "interactables": [
+        {
+          "id": "copper_bellows",
+          "pos": [
+            133,
+            268
+          ],
+          "solid": true,
+          "collider_size": [
+            52,
+            34
+          ],
+          "collider_offset": [
+            0,
+            -17
+          ],
+          "trigger_size": [
+            74,
+            64
+          ],
+          "trigger_offset": [
+            0,
+            7
+          ],
+          "indicator_offset": [
+            0,
+            -56
+          ]
+        },
+        {
+          "id": "copper_anvil",
+          "pos": [
+            288,
+            225
+          ],
+          "solid": true,
+          "collider_size": [
+            46,
+            30
+          ],
+          "collider_offset": [
+            0,
+            -15
+          ],
+          "trigger_size": [
+            68,
+            64
+          ],
+          "trigger_offset": [
+            0,
+            7
+          ],
+          "indicator_offset": [
+            0,
+            -52
+          ]
+        }
+      ],
+      "npcs": [],
+      "portals": [
+        {
+          "id": "forge_to_gate",
+          "pos": [
+            288,
+            428
+          ],
+          "size": [
+            96,
+            32
+          ],
+          "target_room": "room_west_border_gate",
+          "target_spawn": "from_canyon",
+          "label": "西境关口",
+          "show_label": false,
+          "sprite_path": "res://assets/sprites/market/houses/downstairs.png"
+        }
+      ]
+    }
+  }
+}

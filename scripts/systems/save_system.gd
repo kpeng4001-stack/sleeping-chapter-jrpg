@@ -99,6 +99,18 @@ func _valid_snapshot(data: Dictionary) -> bool:
 					return false
 			elif not _whole(value):
 				return false
+	if data.has("crafts"):
+		if not data.crafts is Array:
+			return false
+		for region: Variant in data.crafts:
+			if not region is String:
+				return false
+	if data.has("reforged"):
+		if not data.reforged is Dictionary:
+			return false
+		for region: Variant in data.reforged.values():
+			if not region is String:
+				return false
 	if data.has("tempered"):
 		if not data.tempered is Array:
 			return false

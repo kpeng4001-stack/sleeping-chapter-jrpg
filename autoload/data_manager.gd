@@ -20,6 +20,7 @@ const DATA_PATHS: Dictionary = {
 
 const REGION_DIRS: Dictionary = {
 	"greenfield": "res://data/regions/greenfield",
+	"red_canyon": "res://data/regions/red_canyon",
 }
 
 var journey: Dictionary = {}

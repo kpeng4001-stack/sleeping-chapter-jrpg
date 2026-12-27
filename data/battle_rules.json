@@ -33,6 +33,13 @@
       {"material": 4, "price": 40},
       {"material": 6, "price": 70}
     ],
+    "reforge": [
+      {"region": "red_canyon", "name": "赤铜", "bow": 7, "shield": 8, "price": 40, "costs": {"iron_sand": 2, "charcoal": 1}},
+      {"region": "frost_mirror", "name": "霜银", "bow": 12, "shield": 13, "price": 75, "costs": {"iron_sand": 3, "charcoal": 1}},
+      {"region": "coral_port", "name": "潮晶", "bow": 18, "shield": 19, "price": 125, "costs": {"iron_sand": 4, "charcoal": 2}},
+      {"region": "emerald_forest", "name": "灵木", "bow": 25, "shield": 26, "price": 200, "costs": {"iron_sand": 5, "charcoal": 2}},
+      {"region": "white_sand", "name": "日辉", "bow": 33, "shield": 34, "price": 320, "costs": {"iron_sand": 6, "charcoal": 3}}
+    ],
     "field_loot": {
       "material": "iron_sand",
       "salvage": 2,

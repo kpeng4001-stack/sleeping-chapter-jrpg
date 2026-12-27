@@ -28,6 +28,8 @@ var secondary: Array[String] = []
 var training: Dictionary = {}
 var _enhancements: Dictionary = {}
 var _grades: Dictionary = {}
+var _crafts: Array[String] = []
+var _reforged: Dictionary = {}
 var _weapon_trials: Dictionary = {}
 var _tempered: Array[String] = []
 var _respawn_at: Dictionary = {}
@@ -60,6 +62,8 @@ func day_minute() -> int:
 func shop_open(id: String) -> bool:
 	if not DataManager.shops.has(id):
 		return false
+	if DataManager.shops[id].has("lesson"):
+		return has_flag(GameConstants.SIGNED_PASS)
 	var shift: Dictionary = DataManager.town.period(id, day_minute())
 	return DataManager.get_shop(id).rest or (not shift.is_empty() and not shift.get("home", false))
 
@@ -87,6 +91,8 @@ func _reset_state() -> void:
 	_grades.clear()
 	_tempered.clear()
 	_weapon_trials.clear()
+	_crafts.clear()
+	_reforged.clear()
 	_respawn_at.clear()
 	_board = CommissionBoard.new(DataManager.journey.commissions)
 	_commission_source = ""
@@ -296,18 +302,46 @@ func quest_log(board: bool = false) -> Dictionary:
 			}
 		if has_flag(GameConstants.SIGNED_PASS):
 			var region: String = DataManager.rooms[current_room_id].region
+			_add_forge_tasks(logbook, region)
+			var has_battles: bool = false
+			for room: Dictionary in DataManager.rooms.values():
+				if room.region == region and not room.get("encounters", []).is_empty():
+					has_battles = true
+					break
 			for id: String in DataManager.items:
 				var item: Dictionary = DataManager.items[id]
 				if not item.has("awakening"):
 					continue
 				var count: int = _weapon_trials.get(id, 0)
 				var forged: bool = _enhancements.get(id, 0) == 3
-				if count or (forged and item.awakening.steps[0].region == region):
+				if count or (forged and item.awakening.steps[0].region == region and (has_battles or item.awakening.steps[0].has("object"))):
 					logbook["weapon_" + id] = QuestLog.weapon_entry(item, count, forged and equipped.has(id))
 	logbook.merge(_board.entries(commission_day(), inventory, board))
 	for id: String in logbook:
 		logbook[id].tracked = id == _tracked_quest and not logbook[id].done
 	return logbook
+
+
+func _add_forge_tasks(logbook: Dictionary, region: String) -> void:
+	for keeper: String in DataManager.shops:
+		var shop: Dictionary = DataManager.shops[keeper]
+		if not shop.has("lesson"):
+			continue
+		var home: String = DataManager.rooms[DataManager.interactables[keeper].room].region
+		var done: bool = home in _crafts
+		var ready: bool = get_inspect_count(shop.lesson) > 0
+		if home != region and not done and not ready:
+			continue
+		var craft: String = Reforge.stage(DataManager.battle_rules.reforge, home).name
+		var goal: String = "到%s查看%s" % [shop.name, DataManager.interactables[shop.lesson].display_name]
+		if ready:
+			goal = "在%s用旧武器完成首次重铸" % shop.name
+		logbook["forge_" + home] = {
+			"title": craft + "第一炉", "kind": "工艺", "done": done,
+			"goal": "已学会%s重铸" % craft if done else goal, "note": shop.caption,
+			"progress": "%d / 2 步" % [2 if done else int(ready)],
+			"reward": "首炉免费，之后在各地铁匠铺都能使用%s工艺。" % craft,
+		}
 
 
 func tracked_goal() -> String:
@@ -385,6 +419,11 @@ func shop_entries(keeper: String, action: GameConstants.ShopAction) -> Array[Str
 	if action == GameConstants.ShopAction.REST and shop.rest:
 		for wake: int in DataManager.town.wake_times:
 			ids.append("")
+	elif action == GameConstants.ShopAction.REFORGE:
+		if not _reforge_target(keeper).is_empty():
+			for id: String in inventory:
+				if _is_weapon(id):
+					ids.append(id)
 	elif action == GameConstants.ShopAction.SERVICE and shop.get("forge", false):
 		for id: String in inventory:
 			if _is_weapon(id):
@@ -446,6 +485,29 @@ func _set_forge_rank(id: String, level: int, alternate: bool) -> void:
 	_tempered.erase(id)
 	if level == 3 and alternate:
 		_tempered.append(id)
+
+
+func _reforge_target(keeper: String) -> Dictionary:
+	var shop: Dictionary = DataManager.shops.get(keeper, {})
+	if not shop.get("forge", false) or not shop_open(keeper) or not has_flag(GameConstants.SIGNED_PASS):
+		return {}
+	if DataManager.interactables[keeper].room != current_room_id:
+		return {}
+	var local: String = ""
+	if shop.has("lesson") and get_inspect_count(shop.lesson) > 0:
+		local = DataManager.rooms[current_room_id].region
+	return Reforge.target(DataManager.battle_rules.reforge, _crafts, local)
+
+
+func _reforge_quote(keeper: String, id: String) -> Dictionary:
+	var row: Dictionary = _reforge_target(keeper)
+	if row.is_empty() or not inventory.has(id) or not _is_weapon(id):
+		return {}
+	var offer: Dictionary = Reforge.quote(item_info(id), row, row.region not in _crafts)
+	var quote: Dictionary = _offer_quote(offer)
+	if quote.after <= quote.before:
+		quote.reason = "当前工艺无法再提升这件武器。"
+	return quote
 
 
 func _forge_quote(id: String) -> Dictionary:
@@ -521,7 +583,7 @@ func _alchemy_quote(recipe: Dictionary) -> Dictionary:
 		var grade: Dictionary = grades[recipe.tier]
 		var prior: int = _grades.get(id, 0) if inventory.has(id) else -1
 		quote.name = "%s·%s" % [grade.name, item.name]
-		quote["value"] = int(DataManager.get_item(id).passive.value) + int(grade.bonus) + int(item.enhancement)
+		quote["value"] = int(item.base_value) + int(grade.bonus) + int(item.enhancement)
 		if prior >= recipe.tier:
 			quote.reason = "已有同等或更高品质。"
 		elif prior + 1 < recipe.tier:
@@ -537,6 +599,8 @@ func shop_quote(keeper: String, item_id: String, action: GameConstants.ShopActio
 		if shop.get("rest", false) and item_id.is_empty():
 			return {"price": 0, "reason": ""}
 		return {}
+	if action == GameConstants.ShopAction.REFORGE:
+		return _reforge_quote(keeper, item_id)
 	if action == GameConstants.ShopAction.ALCHEMY:
 		return _alchemy_quote(shop.get("alchemy", {}).get(item_id, {}))
 	if action == GameConstants.ShopAction.SERVICE:
@@ -562,7 +626,7 @@ func shop_quote(keeper: String, item_id: String, action: GameConstants.ShopActio
 
 
 func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wake_index: int = 0) -> bool:
-	if ui_mode != GameConstants.UIMode.SHOP:
+	if ui_mode != GameConstants.UIMode.SHOP or _active_battle != null or _emitting_state_changed:
 		return false
 	var quote: Dictionary = shop_quote(keeper, item_id, action)
 	if quote.is_empty() or not String(quote.reason).is_empty():
@@ -580,11 +644,15 @@ func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wa
 			for actor: String in party_ids:
 				var stats: Dictionary = progression(actor).stats
 				vitals[actor] = {"hp": int(stats.max_hp), "sp": int(stats.max_sp)}
-		GameConstants.ShopAction.SERVICE, GameConstants.ShopAction.ALCHEMY:
+		GameConstants.ShopAction.SERVICE, GameConstants.ShopAction.ALCHEMY, GameConstants.ShopAction.REFORGE:
 			for material: String in quote.costs:
 				_take_item(material, quote.costs[material])
 			gold -= int(quote.price)
-			if quote.has("product"):
+			if action == GameConstants.ShopAction.REFORGE:
+				if quote.free:
+					_crafts.append(quote.region)
+				_reforged[item_id] = quote.region
+			elif quote.has("product"):
 				var id: String = quote.product
 				if action == GameConstants.ShopAction.ALCHEMY:
 					_board.record(CommissionBoard.CRAFT, id)
@@ -1041,7 +1109,7 @@ func _inspection_weapon(source: String) -> String:
 	if not has_flag(GameConstants.SIGNED_PASS) or _active_battle != null or DataManager.interactables.get(source, {}).get("room") != current_room_id:
 		return ""
 	for id: String in equipped:
-		if _enhancements.get(id, 0) != 3:
+		if _enhancements.get(id, 0) != 3 or not DataManager.items[id].has("awakening"):
 			continue
 		var steps: Array = DataManager.items[id].awakening.steps
 		var count: int = _weapon_trials.get(id, 0)
@@ -1064,6 +1132,9 @@ func _advance_weapon(id: String, feats: Array, source: String) -> void:
 
 
 func record_default_inspection(interactable_id: String) -> void:
+	for shop: Dictionary in DataManager.shops.values():
+		if shop.get("lesson") == interactable_id and (DataManager.interactables[interactable_id].room != current_room_id or not has_flag(GameConstants.SIGNED_PASS) or _active_battle != null):
+			return
 	if DataManager.get_interactable(interactable_id).has("quest") and _quest_here(interactable_id):
 		return
 	var shift: Dictionary = DataManager.town.period(interactable_id, day_minute())
@@ -1200,6 +1271,8 @@ func to_save_dict() -> Dictionary:
 		"party_exp": party_exp,
 		"enhancements": _enhancements.duplicate(),
 		"grades": _grades.duplicate(),
+		"reforged": _reforged.duplicate(),
+		"crafts": _crafts.duplicate(),
 		"weapon_trials": _weapon_trials.duplicate(),
 		"tempered": _tempered.duplicate(),
 		"respawn_at": _respawn_at.duplicate(),
@@ -1282,10 +1355,12 @@ func from_save_dict(data: Dictionary) -> void:
 			if DataManager.items.has(item_id) and qty > 0:
 				inventory[item_id] = qty
 
+	if has_flag(GameConstants.SIGNED_PASS):
+		_restore_reforge(data)
 	if has_flag(GameConstants.SIGNED_PASS) and data.get("weapon_trials") is Dictionary:
 		for id: String in data.weapon_trials:
 			var count: int = _read_stat(data.weapon_trials[id], 0)
-			if count > 0 and count == data.weapon_trials[id] and _is_weapon(id) and count <= DataManager.items[id].awakening.steps.size():
+			if count > 0 and count == data.weapon_trials[id] and DataManager.items.get(id, {}).has("awakening") and count <= DataManager.items[id].awakening.steps.size():
 				_weapon_trials[id] = count
 	if data.get("enhancements") is Dictionary:
 		for id: String in data.enhancements:
@@ -1329,6 +1404,21 @@ func _filter_valid_ids(raw_list: Variant, registry: Dictionary) -> Array[String]
 	return result
 
 
+func _restore_reforge(data: Dictionary) -> void:
+	var stages: Array = DataManager.battle_rules.reforge
+	if data.get("crafts") is Array:
+		for row: Dictionary in stages:
+			if row.region in data.crafts:
+				_crafts.append(row.region)
+	if data.get("reforged") is Dictionary:
+		for id: String in data.reforged:
+			var region: Variant = data.reforged[id]
+			if region is String and region in _crafts and _is_weapon(id):
+				var item: Dictionary = DataManager.items[id]
+				if Reforge.base(item, Reforge.stage(stages, region)) > item.passive.value:
+					_reforged[id] = region
+
+
 func item_info(id: String) -> Dictionary:
 	var item: Dictionary = DataManager.get_item(id)
 	if not item.get("passive", {}).has("stat"):
@@ -1338,6 +1428,12 @@ func item_info(id: String) -> Dictionary:
 	item["enhancement"] = level
 	if level > 0:
 		item.name += " +%d" % level
+	if item.passive.slot == GameConstants.SLOT_WEAPON:
+		var region: String = _reforged.get(id, item.get("native", ""))
+		var row: Dictionary = Reforge.stage(DataManager.battle_rules.reforge, region)
+		item["craft"] = row.get("name", "")
+		item["base_value"] = Reforge.base(item, row)
+		item.passive.value = item.base_value
 	item.passive.value = int(item.passive.value) + int(grade.bonus) + level
 	item["quality"] = grade.name
 	item["tier"] = _grades.get(id, 0)
@@ -1397,7 +1493,7 @@ func _outfit(actor: String, ids: Array[String], battle: bool = false) -> Diction
 			affixes[item.affix.type] = item.affix.value
 		if item.has("temper"):
 			affixes[item.temper] = 1
-			if item.weapon_ex:
+			if item.get("weapon_ex", false):
 				affixes[item.awakening.effect] = 1
 			if stats.level >= 20:
 				affixes["masterwork"] = 1
@@ -1447,7 +1543,7 @@ func get_battle_setup(encounter_id: String) -> Dictionary:
 			hero["passives"] = outfit.passives
 			hero["affixes"] = outfit.affixes
 			var weapon: String = equipped_item(hero.id, GameConstants.SLOT_WEAPON)
-			if _enhancements.get(weapon, 0) == 3:
+			if _enhancements.get(weapon, 0) == 3 and DataManager.items[weapon].has("awakening"):
 				hero["trial_weapon"] = weapon
 			hero["bonuses"] = {}
 			if not growth.unlocked:

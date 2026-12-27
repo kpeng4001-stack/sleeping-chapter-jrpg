@@ -29,6 +29,16 @@ class RegionalTables(unittest.TestCase):
     def test_cross_region_links_and_spawns(self):
         data = tables.load_tables(ROOT)
         gate = "room_west_border_gate"
+        for region, path in tables.region_dirs(ROOT).items():
+            if region == "greenfield":
+                continue
+            folder = self.home.parent / region
+            folder.mkdir()
+            for name in tables.REGIONAL:
+                shard = (ROOT / path / f"{name}.json").read_bytes()
+                (folder / f"{name}.json").write_bytes(shard)
+                for key in json.loads(shard)[name]:
+                    data[name][name].pop(key)
         room = data["rooms"]["rooms"].pop(gate)
         room["region"] = "ridge"
         dialogue = room["arrival"]["dialogue"]

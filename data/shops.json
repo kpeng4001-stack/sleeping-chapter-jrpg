@@ -1,5 +1,16 @@
 {
   "shops": {
+    "copper_anvil": {
+      "name": "山口工坊",
+      "host": "npc_brann",
+      "forge": true,
+      "lesson": "copper_bellows",
+      "goods": ["cable_bow", "vent_shield", "iron_sand"],
+      "shelves": [["charcoal", "reed_bow", "riveted_shield"]],
+      "caption": "布兰的旧工坊。先拉左边的风箱，再到砧前试锤。",
+      "rest": false,
+      "resale": 0.5
+    },
     "npc_brann": {
       "name": "红砧铁匠铺",
       "forge": true,

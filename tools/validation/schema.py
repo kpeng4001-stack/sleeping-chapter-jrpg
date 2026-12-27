@@ -16,7 +16,7 @@ RECORDS = {
     "enemies": ("id name level max_hp atk def spd max_shield weaknesses exp_reward gold_reward drops skills",
                 "sprite_path codex_id codex_note"),
     "interactables": ("id default display_name room path_actions", "sprite_path sprite_variant wind_dial quest"),
-    "items": ("id name category description roast price initial_qty", "battle_effect passive material catalyst_rate source affix awakening"),
+    "items": ("id name category description roast price initial_qty", "battle_effect passive material catalyst_rate source affix awakening native"),
     "npcs": ("id name title sprite_frames portrait default_facing interactable_id", ""),
     "path_actions": ("id name actor_id description fallback_lines", ""),
     "rooms": ("id name region subtitle tile_size width_tiles height_tiles origin player_spawn spawn_points "
@@ -24,7 +24,7 @@ RECORDS = {
               "tileset legend ambience ambient_color arrival cloud_shadows collision_rects decorations "
               "encounter_stage_offset encounters guide hints lights resume_encounters wind_puzzle "
               "backdrop_path backdrop_scale backdrop_offset"),
-    "shops": ("name caption goods resale rest", "host forge shelves service alchemy"),
+    "shops": ("name caption goods resale rest", "host forge lesson shelves service alchemy"),
     "skills": ("id name description element hits power sp_cost target weapon_type",
                "heal_hp learn_cost learn_level reveal_weakness self_heal technique unlock_flag line"),
     "skits": ("id title participants lines", "unlock"),
@@ -35,7 +35,7 @@ CONFIGS = {
              "step_distance tracks ambience sfx zones rooms battle_default encounters story weapons skills",
     "battle_rules": "attack_factor defense_factor weakness_multiplier break_multiplier defend_multiplier variance "
                     "critical_chance critical_multiplier tie_jitter bp_initial bp_cap bp_recovery damage_boost "
-                    "heal_boost escape_base escape_speed_factor escape_min escape_max forge field_loot gear_pairs growth defeat",
+                    "heal_boost escape_base escape_speed_factor escape_min escape_max forge reforge field_loot gear_pairs growth defeat",
     "town_life": "start_minute minutes_per_second wake_times sky indoors residents indoor_tint night_light_gain households",
 }
 PLACEMENTS = {
