@@ -67,6 +67,12 @@
 
 [敌人对照图](foes.png)每行从左到右为待机、蓄势、攻击和破防。麦田史莱姆、风车傀儡和蒸汽巨像取自[守卫图集](source/guardians.png)，牧场六种来自[田野](source/flock.png)和[信使](source/couriers.png)。发条鸮和麦穗松鼠取自[旧风车岭](source/ridge.png)。原画均朝右，地图向左移动时水平翻转。普通敌人单格 240×240，两台大型机械单格 320×320。过热蒸汽巨像为后续地域预备，不在序章出场。
 
+[地图动作实录](gaits.mp4)取自麦穗镇、响铃牧场、风铃驿道和旧风车岭。镜头裁去界面并隐藏玩家与跟随者，保留原速。居民交替落脚，地图怪物用[分层烘焙工具](../../tools/art/windbell/creature_walk.gd)从各自的待机图生成 16 格循环。
+
+- 稻草人摆叉迈步，角羊对角换蹄，鼹鼠背着邮袋小跑，喜鹊踏步展翅，风车傀儡慢抬脚、摆动铁拳和叶片。巡逻时支撑脚向后移动的量与行进距离对应，守点时切到第二行，落脚不后滑。
+- 史莱姆压扁后弹起，松鼠跃起甩尾，发条鸮拍翅短跳、头顶钥匙转动。起落时放慢水平位移，腾空后追上巡逻位置。
+- 护蜜蜂快速振翅，蒲公英风灵的绒球与身体错开摆动。两者按时间循环，影子留在地面。
+
 ## 取材
 
 - 场景沿用项目原有的 Cainos 地形和建筑。其许可限制原始素材再分发，见[项目署名](../../THIRD_PARTY_LICENSES.md)。
@@ -84,12 +90,13 @@
 
 ## 离线重建
 
-在项目根目录执行以下命令。空项目只运行图集工具，游戏自测仍从正式项目通过场景启动。以下命令重建风铃与牧场这两批角色、怪物、场景物件和对照图，商街另按[商街重建](../market/README.md)操作。导出后核对清册。仅更新六位伙伴时，可给首条 Godot 命令和紧接着的 Python 命令追加 `--heroes-only`，跳过清册同步。实机截图需另行在游戏中采集。重新生成原画后，先核对 `tools/art/windbell/layout.json` 的裁切边界、姿势高度和武器留白。诺亚第一排的第三、四格之间使用 `seams` 分段划界，保留披风与冰晶特效。莱恩补充动作第二排的第二、三格也使用分段划界，避免裁掉风箭尖端。
+在项目根目录执行以下命令。空项目只运行图集工具，游戏自测仍从正式项目通过场景启动。以下命令重建风铃与牧场这两批角色、怪物、场景物件和对照图，商街另按[商街重建](../market/README.md)操作。导出后核对清册。仅更新六位伙伴时，可给 `bake.gd` 与 `frames.py` 命令追加 `--heroes-only`，跳过怪物烘焙和清册同步。实机截图需另行在游戏中采集。重新生成原画后，先核对 `tools/art/windbell/layout.json` 的裁切边界、姿势高度和武器留白。诺亚第一排的第三、四格之间使用 `seams` 分段划界，保留披风与冰晶特效。莱恩补充动作第二排的第二、三格也使用分段划界，避免裁掉风箭尖端。
 
 ```bash
 scratch="$(mktemp -d)"
 printf 'config_version=5\n' > "$scratch/project.godot"
 godot --headless --path "$scratch" --script "$PWD/tools/art/windbell/bake.gd" -- "$PWD" "$PWD/docs/windbell/lpc"
+godot --headless --path "$scratch" --script "$PWD/tools/art/windbell/creature_walk.gd" -- "$PWD"
 python3 -B tools/art/windbell/frames.py
 python3 -B tools/art/windbell/skill_art.py --check
 python3 -B tools/art/chimes/frames.py

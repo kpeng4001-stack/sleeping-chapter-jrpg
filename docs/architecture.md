@@ -26,7 +26,7 @@ game1/
 │   ├── core/hero_growth.gd        # 等级、技艺点和研习前置条件
 │   ├── core/town_schedule.gd      # 营业时间与居民行程查询
 │   ├── main.gd                    # 根节点编排：渲染初始化、开场/进镇演出、统一输入模态仲裁
-│   ├── world/                     # 像素世界层（WorldMap, Player, Follower, Interactable, MapPortal, TownPatrol, FieldEnemy, MapGeometry）
+│   ├── world/                     # 像素世界层（WorldMap, Player, Follower, Interactable, MapPortal, TownPatrol, FieldEnemy, FieldGait, MapGeometry）
 │   ├── ui/                        # 1080×960 高清 UI 层（HudOverlay, DialogueBox / BridgeSurvey, PathActionMenu, BookReaderUI, TownGuide, ShopMenu, SaveMenu, AudioMenu）
 │   ├── battle/                    # BattleUI / BattleCast / BattlePoses / BattleMotion / BattleFootwork / BattleWarning / BattleInk / CommandFeedback 表现
 │   │   └── logic/                 # BattleEngine / BattleUnit 纯战斗规则
@@ -224,6 +224,7 @@ Main (scripts/main.gd)
 ### 3.5 场景与结算（M3.2）
 
 - `WorldMap` 从房间配置生成 `FieldEnemy`。玩家碰到明雷后，Main 调用 `GameState.begin_battle(id, seed)` 检查探索状态、当前房间和通关标志。成功时锁定唯一战斗实例，隐藏探索视口和 HUD，打开 BattleUI。原地图与玩家坐标保留。
+- 每个编队成员由一个 `FieldGait` 显示。游荡时 `FieldEnemy` 把本次实际位移传给各成员，固定编队和撤退等待中的成员在原地做动作。明雷脚点、接触区和阴影独立于姿势偏移。离开自由探索时停止更新。
 - 游荡编队由 WorldMap 在探索时推进 FieldEnemy 沿闭合路线移动。GameState.encounter_ready 检查固定编队的胜利开关或游荡编队的再次出现时间。开战仍核对当前房间和前置条件，战胜游荡怪时只写刷新时间、经验、铜币、掉落和战斗记忆，不写任务开关。离开原位 64 像素后才能在该处刷新，撤退后拉开同样的距离才恢复巡游。
 - 游荡怪胜利时 BattleEngine 从快照中的持有量、品质和编队掉落表决定新物品与拆解数量。GameState 确认胜利后提交一次。`item_info` 在物品副本上计算品质加成，手账和实战共用，原始物品表保持只读。
 - `BattleUI` 负责菜单、输入、回合队列、资源显示以及结算确认。`BattleCast` 负责战斗单位、鼠标选取、弱点高亮、动作与飘字。行动播放期间锁定指令，轮到敌方时自动执行。战斗引擎仍可独立模拟。

@@ -8,9 +8,7 @@ var _route: PackedVector2Array = []
 var _next: int = 1
 var _speed: float
 var _retreating: bool = false
-var _stride: float = 0.0
-var _members: Array[Sprite2D] = []
-var _anchors: Array[float] = []
+var _members: Array[FieldGait] = []
 
 
 func setup(cfg: Dictionary, encounter: Dictionary) -> void:
@@ -24,36 +22,40 @@ func setup(cfg: Dictionary, encounter: Dictionary) -> void:
 	body_entered.connect(_on_enter)
 	EventBus.state_changed.connect(_on_state_changed)
 	if cfg.has("patrol"):
+		set_physics_process(false)
 		_speed = cfg.patrol.speed
 		_route.append(position)
 		for point: Array in cfg.patrol.points:
 			_route.append(MapGeometry.vector(point))
 		hide()
-	else:
-		_idle()
 
 
 func _add_member(id: String, field_scale: float, paired: bool) -> void:
-	var foe: Dictionary = DataManager.get_enemy(id)
-	var sprite := Sprite2D.new()
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite.texture = DataManager.load_texture(foe.sprite_path)
-	sprite.scale = Vector2.ONE * field_scale * (0.72 if paired else 1.0)
-	sprite.position.y = -sprite.texture.get_height() * sprite.scale.y * 0.42
+	var sprite := FieldGait.new()
+	var feet := Vector2.ZERO
 	if paired:
-		var offset: float = hitbox.shape.size.x * 0.31
-		sprite.position += Vector2(-offset, -10) if _members.is_empty() else Vector2(offset, 1)
+		var spread: float = hitbox.shape.size.x * 0.31
+		feet = Vector2(-spread, -10) if _members.is_empty() else Vector2(spread, 1)
+		field_scale *= 0.72
+	sprite.setup(DataManager.get_enemy(id), field_scale, feet, 0.375 * _members.size())
 	add_child(sprite)
 	_members.append(sprite)
-	_anchors.append(sprite.position.y)
 
 
-func _idle() -> void:
-	for i: int in _members.size():
-		var bob: Tween = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-		var duration: float = 0.75 + 0.12 * i
-		bob.tween_property(_members[i], "position:y", _anchors[i] - 4.0, duration)
-		bob.tween_property(_members[i], "position:y", _anchors[i], duration)
+func _draw() -> void:
+	for member: FieldGait in _members:
+		draw_set_transform(member.ground, 0.0, Vector2(1.0, 0.26))
+		draw_circle(Vector2.ZERO, hitbox.shape.size.x * (0.3 if _members.size() == 2 else 0.43), Color("1d1b2e59"))
+
+
+func _physics_process(delta: float) -> void:
+	if visible and GameState.can_player_move():
+		_animate(delta, Vector2.ZERO)
+
+
+func _animate(delta: float, movement: Vector2) -> void:
+	for sprite: FieldGait in _members:
+		sprite.advance(delta, movement)
 
 
 func advance(delta: float, player: Vector2) -> void:
@@ -68,16 +70,13 @@ func advance(delta: float, player: Vector2) -> void:
 		show()
 	if _retreating:
 		if position.distance_to(player) < GameConstants.ROAM_CLEARANCE:
+			_animate(delta, Vector2.ZERO)
 			return
 		_retreating = false
 	var target: Vector2 = _route[_next]
 	var previous: Vector2 = position
 	position = position.move_toward(target, delta * _speed)
-	_stride += previous.distance_to(position)
-	for i: int in _members.size():
-		if absf(target.x - previous.x) > 0.1:
-			_members[i].flip_h = target.x < previous.x
-		_members[i].position.y = _anchors[i] - roundf(absf(sin(_stride * PI / 22.0 + i * PI / 2.0)) * 4.0)
+	_animate(delta, position - previous)
 	if position == target:
 		_next = (_next + 1) % _route.size()
 

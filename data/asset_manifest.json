@@ -5744,6 +5744,116 @@
         240
       ],
       "protected": true
+    },
+    "gait_key_owl": {
+      "path": "assets/sprites/gaits/key_owl.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        128
+      ],
+      "protected": true
+    },
+    "gait_wheat_squirrel": {
+      "path": "assets/sprites/gaits/wheat_squirrel.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        128
+      ],
+      "protected": true
+    },
+    "gait_wheat_slime": {
+      "path": "assets/sprites/gaits/wheat_slime.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        128
+      ],
+      "protected": true
+    },
+    "gait_grumpy_scarecrow": {
+      "path": "assets/sprites/gaits/grumpy_scarecrow.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        256
+      ],
+      "protected": true
+    },
+    "gait_lost_ram": {
+      "path": "assets/sprites/gaits/lost_ram.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        256
+      ],
+      "protected": true
+    },
+    "gait_dandelion_sprite": {
+      "path": "assets/sprites/gaits/dandelion_sprite.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        128
+      ],
+      "protected": true
+    },
+    "gait_windmill_golem": {
+      "path": "assets/sprites/gaits/windmill_golem.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        3072,
+        384
+      ],
+      "protected": true
+    },
+    "gait_honey_guard": {
+      "path": "assets/sprites/gaits/honey_guard.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        128
+      ],
+      "protected": true
+    },
+    "gait_bell_magpie": {
+      "path": "assets/sprites/gaits/bell_magpie.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        256
+      ],
+      "protected": true
+    },
+    "gait_mail_mole": {
+      "path": "assets/sprites/gaits/mail_mole.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        256
+      ],
+      "protected": true
     }
   }
 }

@@ -2,6 +2,7 @@
   "enemies": {
     "key_owl": {
       "id": "key_owl",
+      "field_walk": {"sheet": "res://assets/sprites/gaits/key_owl.png", "gait": "hop", "period_ms": 960, "stride": 80},
       "name": "发条鸮",
       "level": 3,
       "max_hp": 122,
@@ -30,6 +31,7 @@
     },
     "wheat_squirrel": {
       "id": "wheat_squirrel",
+      "field_walk": {"sheet": "res://assets/sprites/gaits/wheat_squirrel.png", "gait": "hop", "period_ms": 680, "stride": 96},
       "name": "麦穗松鼠",
       "level": 2,
       "max_hp": 90,
@@ -58,6 +60,7 @@
     },
     "wheat_slime": {
       "id": "wheat_slime",
+      "field_walk": {"sheet": "res://assets/sprites/gaits/wheat_slime.png", "gait": "hop", "period_ms": 1020, "stride": 100},
       "name": "麦田史莱姆",
       "level": 1,
       "max_hp": 68,
@@ -76,6 +79,7 @@
     },
     "grumpy_scarecrow": {
       "id": "grumpy_scarecrow",
+      "field_walk": {"sheet": "res://assets/sprites/gaits/grumpy_scarecrow.png", "gait": "step", "period_ms": 1320, "stride": 104},
       "name": "暴躁稻草人",
       "level": 2,
       "max_hp": 95,
@@ -94,6 +98,7 @@
     },
     "lost_ram": {
       "id": "lost_ram",
+      "field_walk": {"sheet": "res://assets/sprites/gaits/lost_ram.png", "gait": "step", "period_ms": 960, "stride": 56},
       "name": "迷路角羊",
       "level": 2,
       "max_hp": 112,
@@ -112,6 +117,7 @@
     },
     "dandelion_sprite": {
       "id": "dandelion_sprite",
+      "field_walk": {"sheet": "res://assets/sprites/gaits/dandelion_sprite.png", "gait": "fly", "period_ms": 1580, "stride": 0},
       "name": "蒲公英风灵",
       "level": 3,
       "max_hp": 84,
@@ -130,6 +136,7 @@
     },
     "windmill_golem": {
       "id": "windmill_golem",
+      "field_walk": {"sheet": "res://assets/sprites/gaits/windmill_golem.png", "gait": "step", "period_ms": 2300, "stride": 40},
       "name": "锈蚀风车傀儡",
       "level": 4,
       "max_hp": 320,
@@ -166,6 +173,7 @@
     },
     "honey_guard": {
       "id": "honey_guard",
+      "field_walk": {"sheet": "res://assets/sprites/gaits/honey_guard.png", "gait": "fly", "period_ms": 180, "stride": 0},
       "name": "六角护蜜蜂",
       "level": 2,
       "max_hp": 78,
@@ -195,6 +203,7 @@
     },
     "bell_magpie": {
       "id": "bell_magpie",
+      "field_walk": {"sheet": "res://assets/sprites/gaits/bell_magpie.png", "gait": "step", "period_ms": 1050, "stride": 72},
       "name": "衔铃喜鹊",
       "level": 3,
       "max_hp": 152,
@@ -225,6 +234,7 @@
     },
     "mail_mole": {
       "id": "mail_mole",
+      "field_walk": {"sheet": "res://assets/sprites/gaits/mail_mole.png", "gait": "step", "period_ms": 690, "stride": 60},
       "name": "邮袋鼹",
       "level": 2,
       "max_hp": 86,

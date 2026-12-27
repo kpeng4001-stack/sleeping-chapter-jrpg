@@ -131,6 +131,14 @@ def build(heroes_only=False):
         "path": "assets/sprites/enemies/boss_steam_colossus.png", "category": "enemy",
         "region": regions["steam_colossus"], "tier": "ai_processed", "expected_size": [320, 320], "protected": True
     }
+    for key, foe in json.loads((ROOT / "data/enemies.json").read_text())["enemies"].items():
+        if "field_walk" in foe:
+            path = foe["field_walk"]["sheet"].removeprefix("res://")
+            size = struct.unpack(">II", (ROOT / path).read_bytes()[16:24])
+            contents["assets"]["gait_" + key] = {
+                "path": path, "category": "enemy", "region": "greenfield", "tier": "ai_processed",
+                "expected_size": list(size), "protected": True
+            }
     for image in sorted(ASSETS.rglob("*.png")):
         section = image.parent.name
         key = "windbell_" + section + "_" + image.stem

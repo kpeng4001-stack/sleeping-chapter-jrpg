@@ -42,6 +42,20 @@ class SchemaTests(unittest.TestCase):
                 npc["pace_x"] = value
                 self.assert_rejected("pace_x")
 
+    def test_greenfield_foes_need_an_animation(self):
+        foe = self.data["enemies"]["enemies"]["lost_ram"]
+        foe.pop("field_walk", None)
+        self.assert_rejected("lost_ram.field_walk")
+
+    def test_field_walk_sheet_and_motion(self):
+        foes = self.data["enemies"]["enemies"]
+        for key, value in (("sheet", foes["mail_mole"]["field_walk"]["sheet"]),
+                           ("gait", "slide"), ("stride", 0), ("period_ms", True), ("period_ms", -1)):
+            with self.subTest(key=key), patch.dict(foes["lost_ram"]["field_walk"], {key: value}):
+                self.assert_rejected("lost_ram.field_walk." + key)
+        foes["honey_guard"]["field_walk"]["stride"] = 1
+        self.assert_rejected("honey_guard.field_walk.stride")
+
     def test_all_table_shapes(self):
         self.assertEqual(self.data.keys(), schema.CONFIGS.keys() | schema.RECORDS.keys())
         self.assertEqual(schema.check(self.data, ROOT), [])
