@@ -38,7 +38,6 @@ const TALENT_INK := "ink"
 const TALENT_APRON := "apron"
 const TALENT_EXTRA := "extra"
 const PASSIVE_BREAK_PRIORITY := "break_priority"
-const PASSIVE_TOWN_CRAFT := "town_craft"
 enum ShopAction { BUY, SELL, REST, SERVICE, ALCHEMY, TRANSFER }
 const PASSIVE_SWIFT_START := "swift_start"
 const PASSIVE_OPENING_SURVEY := "opening_survey"
@@ -155,9 +154,6 @@ const VALID_EFFECT_TYPES: Array[String] = [
 ]
 
 const COLLISION_LAYER_WORLD_SOLID := 1
-const COLLISION_LAYER_INTERACTABLE := 2
-const COLLISION_LAYER_PLAYER := 4
-const COLLISION_LAYER_PORTAL := 8
 
 const DIRECTION_UP := "up"
 const DIRECTION_DOWN := "down"
