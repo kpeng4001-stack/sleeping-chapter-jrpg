@@ -97,7 +97,7 @@ func _ready() -> void:
 	])
 	await _frames(40)
 	await _photo("award")
-	await _frames(190)
+	await _frames(352)
 	var fight: BattleEngine = GameState.begin_battle("windbell_slimes", 3)
 	if fight == null or GameState.secondary.is_empty() or not GameState.study_plan("raine").ranks.has("skill_fork_arrow"):
 		push_error("Journal demonstration failed")

@@ -64,6 +64,23 @@ func claim(id: String, day: int, inventory: Dictionary, take: Callable) -> int:
 	return int(job.gold)
 
 
+func inspection_job(target: String) -> String:
+	for id: String in _active:
+		var job: Dictionary = _rules.jobs[id]
+		if job.kind == INSPECT and job.target == target and _active[id] < job.qty:
+			return id
+	return ""
+
+
+func followups(issuer: String, day: int) -> Array[String]:
+	var messages: Array[String] = []
+	for id: String in _claimed:
+		var job: Dictionary = _rules.jobs[id]
+		if _claimed[id] == day and job.issuer == issuer:
+			messages.append(job.after)
+	return messages
+
+
 func entries(day: int, inventory: Dictionary, board: bool) -> Dictionary:
 	var result: Dictionary = {}
 	var ids: Array[String] = []
@@ -89,6 +106,7 @@ func entries(day: int, inventory: Dictionary, board: bool) -> Dictionary:
 			"title": job.title, "kind": "连续委托" if id in _rules.chain else "日常委托",
 			"goal": goal, "note": job.note, "done": done, "offered": offered, "ready": ready,
 			"progress": "%d / %d" % [count, job.qty], "reward": "%d G" % job.gold, "reward_icons": ["gold"],
+			"issuer": job.issuer, "reply": job.reply if done else "",
 			"delivery": job.kind == DELIVERY
 		}
 	return result

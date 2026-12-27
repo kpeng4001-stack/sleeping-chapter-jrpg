@@ -258,11 +258,19 @@ func _show_task(id: String, task: Dictionary) -> void:
 			status += " · 追踪中"
 	detail_meta.text = "%s    ·    %s    ·    %s" % [task.kind, status, task.progress]
 	detail_body.clear()
-	detail_body.append_text("[b]%s[/b]\n%s\n\n%s" % ["记录" if task.done else "下一步", task.goal, task.note])
+	if task.has("issuer"):
+		var issuer: String = DataManager.get_npc(task.issuer).name
+		detail_body.append_text("[b]委托人　%s[/b]\n%s" % [issuer, task.note])
+		if task.done:
+			detail_body.append_text("\n\n[b]交差后的回信[/b]\n" + task.reply)
+		else:
+			detail_body.append_text("\n\n[b]下一步[/b]\n" + task.goal)
+	else:
+		detail_body.append_text("[b]%s[/b]\n%s\n\n%s" % ["记录" if task.done else "下一步", task.goal, task.note])
 	if not task.reward.is_empty():
 		_show_rewards(task)
 	if task.has("offered") and not task.done:
-		detail_body.add_text("\n\n每日换新，接取后不限时。告示牌、驿站账簿和街上的乔都可办理。")
+		detail_body.append_text("\n\n接取后不限时。告示牌按 Z，驿站账簿或街上的乔按 Tab。")
 	detail_body.scroll_to_line(0)
 	action_btn.visible = not task.done
 	action_btn.text = "取消追踪" if task.tracked else "追踪任务"

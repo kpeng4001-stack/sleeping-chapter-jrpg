@@ -52,6 +52,24 @@ class SchemaTests(unittest.TestCase):
         jobs["forge_fire"]["gold"] = 0
         self.assert_rejected("each job", "contacts", "daily_bread", "daily_grass", "daily_salve", "daily_well", "forge_fire")
 
+    def test_commission_stories(self):
+        jobs = self.data["journey"]["journey"]["commissions"]["jobs"]
+        jobs["daily_well"]["scene"] = []
+        jobs["daily_mill"]["issuer"] = "town_well"
+        jobs["daily_apple"]["reply"] = " "
+        jobs["daily_wax"]["after"] = 123
+        jobs["daily_grass"]["scene"] = []
+        jobs["forge_fire"]["scene"][0]["actions"] = []
+        self.assert_rejected("daily_well", "daily_mill", "daily_apple", "daily_wax", "daily_grass", "forge_fire")
+
+    def test_camp_story_triggers(self):
+        skits = self.data["skits"]["skits"]
+        skits["skit_cat"]["unlock"] = {"inspect": "missing"}
+        skits["skit_watch"]["unlock"] = {"trade": "free"}
+        skits["skit_cape"]["unlock"] = {"flag": "flag_x", "trade": "rest"}
+        skits["skit_lamp"]["lines"] = []
+        self.assert_rejected("skit_cat", "skit_watch", "skit_cape", "skit_lamp")
+
     def test_quest_stages(self):
         quests = self.data["journey"]["journey"]["quests"]
         quests["kerchief"]["steps"][0]["has_item"] = "missing"

@@ -824,6 +824,11 @@ func _test_party_pages() -> void:
 
 
 func _test_personal_quests() -> void:
+	var learned: Array[String] = []
+	var collect: Callable = func(message: String, _accent: String) -> void:
+		if "习得 EX" in message:
+			learned.append(message)
+	EventBus.toast_requested.connect(collect)
 	GameState.set_flag("flag_prologue_seal_obtained")
 	for phase: int in 2:
 		if phase == 1:
@@ -849,6 +854,11 @@ func _test_personal_quests() -> void:
 				_finish_dialogue(goal.object)
 				_check.call(GameState.has_flag(goal.complete_flag) and GameState.get_inspect_count(goal.object) == before, "Keep regular inspection on " + goal.object)
 			_check.call(GameState.study_plan(actor).available.size() == phase + 1, "Unlock one EX per story stage")
+			var skill: String = DataManager.get_character(actor).ex_skills[phase]
+			_check.call(DataManager.get_skill(skill).name in str(learned), "Announce learned technique outside dialogue")
+			GameState.set_flag(DataManager.get_skill(skill).unlock_flag)
+	EventBus.toast_requested.disconnect(collect)
+	_check.call(learned.size() == 4, "Announce each EX only once")
 
 
 func _test_transfers() -> void:
