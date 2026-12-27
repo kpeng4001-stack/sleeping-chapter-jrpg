@@ -36,7 +36,7 @@ func _ready() -> void:
 		get_tree().auto_accept_quit = false
 		get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 		get_window().min_size = Vector2i(980, 680)
-		get_window().title = "风信旅团  ·  地图编辑器"
+		get_window().title = "%s · 地图编辑器" % ProjectSettings.get_setting("application/config/name")
 	GameState.set_ui_mode(GameConstants.UIMode.SAVE_MENU)
 	_build_ui()
 	world = preload("res://scenes/world/world_map.tscn").instantiate()
@@ -136,7 +136,7 @@ func _build_ui() -> void:
 	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
 	layout.add_theme_constant_override("separation", 12)
 	var top: HBoxContainer = _row(layout)
-	var title: Label = _label(top, "风信旅团   /   地图编辑器    ", ACCENT)
+	var title: Label = _label(top, "地图编辑器", ACCENT)
 	title.add_theme_font_size_override("font_size", 19)
 	top.add_child(toolbar)
 	_expand(toolbar)
@@ -153,6 +153,7 @@ func _build_ui() -> void:
 	_shortcut(redo, KEY_Y)
 	_shortcut(save, KEY_S)
 	_action(top, "▶  走图预览", _toggle_preview, preview)
+	preview.tooltip_text = "方向键移动，Shift 奔跑。可穿过出口，不触发战斗或存档。"
 	preview.add_theme_color_override("font_color", ACCENT)
 	var body: HBoxContainer = _row(layout)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -160,8 +161,10 @@ func _build_ui() -> void:
 	sidebar.custom_minimum_size.x = 268
 	sidebar.add_theme_constant_override("separation", 10)
 	body.add_child(sidebar)
-	_label(sidebar, "编辑图层", ACCENT)
-	sidebar.add_child(tools)
+	var layers: HBoxContainer = _row(sidebar)
+	layers.add_child(tools)
+	_expand(tools)
+	_action(layers, "帮助", _show_help)
 	var overlays: HBoxContainer = _row(sidebar)
 	_expand(_toggle(overlays, "网格", _overlay.bind("grid")))
 	_expand(_toggle(overlays, "碰撞", _overlay.bind("collisions")))
@@ -174,7 +177,6 @@ func _build_ui() -> void:
 	scroll.add_child(inspector)
 	_expand(inspector)
 	inspector.add_theme_constant_override("separation", 9)
-	_label(sidebar, "滚轮缩放    中键拖动画布")
 	var stage := SubViewportContainer.new()
 	_expand(stage)
 	stage.stretch = true
@@ -197,6 +199,17 @@ func _build_ui() -> void:
 	coordinates.add_theme_color_override("font_color", MUTED)
 	add_child(notice)
 	add_child(_choice)
+
+
+func _show_help() -> void:
+	var guide: String = "拖动圆点移动，或从列表选中后点击空白处放置。"
+	if canvas.group in Canvas.LAYERS:
+		guide = "左键绘制，右键擦除。按住 Alt 单击取样。"
+	elif canvas.group == "collision_rects":
+		guide = "拖动画框，拖中心点移动。按住 Shift 可叠放。\n红色区域也包括墙体、装饰和实体，这里只能修改手绘框。"
+	elif canvas.group in ["npcs", "interactables", "encounters"]:
+		guide += "\n新增内容需先在数据表登记。"
+	_report(Canvas.GROUPS[canvas.group], guide + "\n\n滚轮缩放，按住中键拖动画布。")
 
 
 func _overlay(on: bool, key: String) -> void:
@@ -263,6 +276,7 @@ func _isolate(on: bool) -> void:
 
 
 func _inspect() -> void:
+	status.text = ""
 	_show_layers()
 	for child: Node in inspector.get_children():
 		inspector.remove_child(child)
@@ -279,12 +293,9 @@ func _choose_brush(symbol: String) -> void:
 
 
 func _palette() -> void:
-	status.text = "左键绘制    右键擦除    Alt + 左键取样    ·    每笔可单独撤销"
 	var room: Dictionary = canvas.room
 	var atlas := world.ground_layer.tile_set.get_source(0) as TileSetAtlasSource
-	var current: Variant = room.legend[canvas.brush]
 	_toggle(inspector, "仅查看当前图层", _isolate).set_pressed_no_signal(_solo)
-	_label(inspector, "画笔   %s     %s" % [canvas.brush, "橡皮" if current == null else "图集  (%d, %d)" % current], ACCENT)
 	var palette := GridContainer.new()
 	palette.columns = 5
 	inspector.add_child(palette)
@@ -294,11 +305,11 @@ func _palette() -> void:
 		button.custom_minimum_size = Vector2(46, 46)
 		button.toggle_mode = true
 		button.button_pressed = key == canvas.brush
-		button.tooltip_text = "%s    %s" % [key, str(tile)]
 		if tile == null:
 			button.text = "×"
 			button.tooltip_text = "擦除"
 		else:
+			button.tooltip_text = "图块 %s   (%d, %d)" % [key, tile[0], tile[1]]
 			var texture := AtlasTexture.new()
 			texture.atlas = atlas.texture
 			texture.region = atlas.get_tile_texture_region(Vector2i(tile[0], tile[1]))
@@ -347,12 +358,9 @@ func _objects() -> void:
 	var group: String = canvas.group
 	for i: int in range(canvas.entries().size()):
 		names.append(_object_name(i))
-	_label(inspector, "%s    /    %d" % [Canvas.GROUPS[group], names.size()], ACCENT)
-	status.text = "拖动圆点调整位置，或从列表选择后点击空白处放置"
-	if group == "collision_rects":
-		status.text = "拖动画框    拖动中心点移动    Shift + 拖动可重叠画框"
 	if canvas.index >= 0:
-		_options(names, canvas.index, _select)
+		var menu: OptionButton = _options(names, canvas.index, _select)
+		menu.tooltip_text = "%d / %d" % [canvas.index + 1, names.size()]
 		var point: Vector2 = canvas.point(canvas.index)
 		var pos: HBoxContainer = _row(inspector)
 		for axis: int in range(2):
@@ -365,21 +373,21 @@ func _objects() -> void:
 			pos.add_child(number)
 		var item: Variant = canvas.entries()[canvas.index]
 		if item is Dictionary:
-			_note(item.get("npc_id", item.get("id", item.get("sprite_path", ""))))
+			menu.tooltip_text += "    " + item.get("npc_id", item.get("id", item.get("sprite_path", "")))
 		if group == "portals":
 			_destinations(item)
 		if group == "npcs" and DataManager.town.speed(item.npc_id) > 0:
-			_note("圆点为房间登记位置。实际活动位置由居民作息表控制。")
+			menu.tooltip_text += "\n圆点是登记位置，实际活动由作息表控制。"
 		if group == "encounters" and item.has("patrol"):
-			_note("圆点是巡逻起点，后续途经点沿用原配置。")
+			menu.tooltip_text += "\n移动巡逻起点不会改变后续途经点。"
 		if group != "spawn_points" or names[canvas.index] != GameConstants.DEFAULT_SPAWN_KEY:
 			_action(inspector, "移除所选", _remove)
 	if group in ["spawn_points", "portals"]:
 		_action(inspector, "新增" + Canvas.GROUPS[group], _add_link)
 	elif group in ["npcs", "interactables", "encounters"]:
 		_available()
-	elif group == "collision_rects":
-		_note("红色区域包含墙体、装饰、实体和手绘碰撞。此处只编辑手绘矩形。")
+	elif names.is_empty() and group == "decorations":
+		_note("暂无装饰")
 
 
 func _coordinate(value: float, axis: int) -> void:
@@ -393,7 +401,7 @@ func _coordinate(value: float, axis: int) -> void:
 
 
 func _destinations(item: Dictionary) -> void:
-	_label(inspector, "目标房间和出生点", ACCENT)
+	_label(inspector, "目的地", ACCENT)
 	var names: Array = []
 	for id: String in DataManager.rooms:
 		names.append(DataManager.rooms[id].name)
@@ -474,7 +482,8 @@ func _available() -> void:
 		if not canvas.entries().any(func(e: Dictionary) -> bool: return e[field] == id):
 			ids.append(id)
 	if ids.is_empty():
-		_note("已放置全部登记项。新增内容需先登记对应数据。")
+		if canvas.entries().is_empty():
+			_note("暂无" + Canvas.GROUPS[group])
 		return
 	var menu: OptionButton = _options(ids, 0, Callable())
 	_action(inspector, "放置登记项", func() -> void: _place(field, ids[menu.selected]))
@@ -525,7 +534,7 @@ func _travel(id: String, key: String) -> void:
 	world.build_layout(layout, key)
 	world.player.show()
 	world.follower.show()
-	status.text = "%s    /    %s    ·    方向键移动，Shift 奔跑，可通过出口。预览不触发战斗或存档。" % [layout.name, key]
+	status.text = "%s  ·  %s" % [layout.name, key]
 
 
 func _process(_delta: float) -> void:
@@ -576,12 +585,14 @@ func _perform(mode: String) -> void:
 		return
 	var error: String = physics_error()
 	if not error.is_empty():
-		_report("地图检查失败", error)
+		status.text = "地图检查失败"
+		_report(status.text, error)
 		return
 	var dest: String = "user://%s_%d_rooms.json" % [current.region, Time.get_ticks_usec()]
 	var result: Dictionary = files.process(current, mode, dest)
 	if not result.ok:
-		_report("地图检查失败", result.message)
+		status.text = "地图检查失败"
+		_report(status.text, result.message)
 		return
 	status.text = result.message
 	if mode == "save":
