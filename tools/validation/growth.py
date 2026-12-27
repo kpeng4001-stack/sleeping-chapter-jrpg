@@ -5,7 +5,7 @@ import re
 
 
 def check(data: dict) -> list[str]:
-    errors = _weapon_trials(data)
+    errors = _weapon_trials(data) + _reforge(data)
     rules = data["battle_rules"]["battle_rules"].get("growth")
     if not isinstance(rules, dict):
         return ["[Growth] Missing growth rules"]
@@ -164,6 +164,10 @@ def _weapon_trials(data: dict) -> list[str]:
             if "awakening" in item:
                 errors.append(f"[Growth] {key} awakening needs a weapon")
             continue
+        if "native" in item:
+            if "awakening" in item:
+                errors.append(f"[Growth] {key} workshop weapon cannot inherit awakening")
+            continue
         trial = item.get("awakening")
         fields = {"title", "name", "effect", "description", "note"}
         if (not isinstance(trial, dict) or set(trial) != fields | {"steps"}
@@ -204,4 +208,54 @@ def _weapon_trials(data: dict) -> list[str]:
                         spawn["id"] == step["encounter"] for room in rooms.values()
                         if room.get("region") == region for spawn in room.get("encounters", [])):
                     errors.append(f"[Growth] {key} invalid awakening encounter")
+    return errors
+
+
+def _reforge(data: dict) -> list[str]:
+    stages = data["battle_rules"]["battle_rules"].get("reforge")
+    order = ["red_canyon", "frost_mirror", "coral_port", "emerald_forest", "white_sand"]
+    if not isinstance(stages, list) or len(stages) != len(order):
+        return ["[Growth] Invalid reforge stages"]
+    errors = []
+    items = data["items"]["items"]
+    rooms = data["rooms"]["rooms"]
+    props = data["interactables"]["interactables"]
+    shops = data["shops"]["shops"]
+    previous = {"bow": 4, "shield": 5, "price": 0}
+    for region, row in zip(order, stages):
+        if (not isinstance(row, dict) or set(row) != {"region", "name", "bow", "shield", "price", "costs"}
+                or row["region"] != region or not isinstance(row["name"], str) or not row["name"].strip()
+                or any(type(row[k]) is not int or row[k] <= previous[k] for k in ("bow", "shield", "price"))
+                or row["shield"] != row["bow"] + 1
+                or not isinstance(row["costs"], dict) or not 1 <= len(row["costs"]) <= 2
+                or any(not items.get(k, {}).get("material") or type(qty) is not int or qty <= 0
+                       for k, qty in row["costs"].items())):
+            errors.append(f"[Growth] Invalid reforge stage {region}")
+            continue
+        previous = row
+    if errors:
+        return errors
+    for key, item in items.items():
+        if "native" not in item:
+            continue
+        region = item["native"]
+        passive = item.get("passive", {})
+        kind = passive.get("weapon_type") if isinstance(passive, dict) else None
+        if (region not in order or kind not in ("bow", "shield") or passive.get("slot") != "weapon"
+                or passive.get("value") != stages[order.index(region)][kind] + 1
+                or not isinstance(item.get("affix"), dict)
+                or item["affix"].get("type") != ("opening" if kind == "bow" else "vent")
+                or not any(key in shop.get("goods", []) and rooms.get(props.get(owner, {}).get("room"), {}).get("region") == region
+                           for owner, shop in shops.items() if isinstance(shop, dict) and "lesson" in shop)):
+            errors.append(f"[Growth] Invalid native reforge weapon {key}")
+    for key, shop in shops.items():
+        if not isinstance(shop, dict) or "lesson" not in shop:
+            continue
+        room = props.get(key, {}).get("room")
+        region = rooms.get(room, {}).get("region")
+        lesson = shop["lesson"]
+        if (not shop.get("forge") or region not in order or not isinstance(lesson, str) or key == lesson
+                or props.get(lesson, {}).get("room") != room
+                or not any(obj.get("id") == lesson for obj in rooms[room]["interactables"])):
+            errors.append(f"[Growth] Invalid reforge lesson {key}")
     return errors

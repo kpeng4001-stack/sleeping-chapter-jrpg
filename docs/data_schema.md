@@ -88,7 +88,7 @@
 
 **主线进度**　`journey.route` 按总纲顺序列八个稳定 ID，`milestones` 仅配置依序开放的部分。每项含 `title`、起始目标 `start` 和必经的 `steps`。每步以唯一已登记的 `flag` 生效，提供新目标 `goal` 和 `papers` 列表。每件纸页含唯一 `id`、`title`、笔记 `note`、页边回音 `waiting`。每项末步至少一件。把下一项接到表尾即可继续。可选条件不能写入必经步骤。纸页不占行囊，不可卖，不可消耗，无独立存档副本。旧档以已亮的最远步骤推导缺失的前序记录，回访不重复登记。
 
-**地域分片**　15 张全局表由 `DATA_PATHS` 登记。`REGION_DIRS` 中的绿野对应 [greenfield 目录](../data/regions/greenfield/)。新增地域在 `data/regions/<地域 ID>/` 放齐 `rooms.json`、`interactables.json` 和 `dialogues.json`，再按地域 ID 升序在 `DataManager.REGION_DIRS` 登记目录。地域 ID 以小写字母开头，只用小写字母、数字和下划线。每片必须含唯一同名根对象，暂无记录时写空对象。房间的 `region` 必须匹配地域 ID。每张表内的 ID 跨地域唯一，禁止覆盖。表内保留原记录顺序。
+**地域分片**　15 张全局表由 `DATA_PATHS` 登记。`REGION_DIRS` 中的绿野对应 [greenfield 目录](../data/regions/greenfield/)，赤铜峡谷对应 [red_canyon 目录](../data/regions/red_canyon/)。新增地域在 `data/regions/<地域 ID>/` 放齐 `rooms.json`、`interactables.json` 和 `dialogues.json`，再按地域 ID 升序在 `DataManager.REGION_DIRS` 登记目录。地域 ID 以小写字母开头，只用小写字母、数字和下划线。每片必须含唯一同名根对象，暂无记录时写空对象。房间的 `region` 必须匹配地域 ID。每张表内的 ID 跨地域唯一，禁止覆盖。表内保留原记录顺序。
 
 Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复键和跨片重名。所有分片合并后再校验传送门、落点、人物、对白与剧情开关，允许引用后加载的地域。存档继续使用房间和交互 ID、开关键及地域 ID，不保存文件路径。
 
@@ -203,6 +203,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 
 - 非消耗装备使用 `passive`。共鸣槽 `resonance` 对应 `break_priority`，`bp` 与 `limit` 分别为破盾回复量和每战上限。饰品槽 `accessory` 支持 `opening_survey`、要求正整数 `spd` 的 `swift_start`，以及 `town_craft`。后者用 `stat` 指定 `atk / def / spd`，用正整数 `value` 指定加成，每次组装战斗副本时应用一次。每人一把武器、两件饰品、一个共鸣印，每个物品 ID 只分配给一名队员。武器的 `slot` 与 `type` 均为 `weapon`，`weapon_type` 须与角色匹配，属性使用 `stat` 和 `value`。
 - 武器专有 **awakening** 包含任务标题 title、特效名 name、效果标识 effect、说明 description、手记 note 和两步 steps。每步指定角色表已有的地域 region、战斗行为 feat 和目标 goal。调查另指定 object，代挡指定可重生 encounter。校验武器类型、行为顺序、交互和遭遇所在地域以及每个地域至多一个结尾。
+- 工坊量产武器以 native 指定首发地域，使用当地工艺同类基础值加一和专有词条。原有武器仍要求完整的 awakening。工坊由 shops 的 forge、host 及 lesson 配置，lesson 指向同房间独立的引火交互物，host 提供工坊主人肖像。
 - 武器和部分饰品的 `affix` 含 `type`、`values`、`text`。武器取两档递增正整数，强化到 +2 使用第二档，饰品仅一档。说明含一个整数占位符。+3 的额外分支取自 `GameConstants.TEMPER_PATHS`。
 - `battle_rules.gear_pairs` 以主武器 ID 为键，值含饰品 ID `accessory`、属性 `stat`（`atk / def / spd`）与正整数 `value`。饰品只能登记一次。同一角色同时装备两件时额外加算一次，任一饰品槽都可以。读档从装备重算，无需保存搭配状态。
 
@@ -224,6 +225,8 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 每项含与键相同的 `id`、非空敌人 ID 数组 `enemies`、布尔值 `can_escape`。固定编队另填已登记的独立胜利开关 `clear_flag`。按数组顺序生成，允许同种敌人重复出现。`windbell_slimes` 包含两只麦田史莱姆，可撤退。`windmill_guardian` 包含一只风车傀儡，不可撤退。
 
 游荡编队可用 `gear_drop` 指定一件武器或固定属性饰品。每场胜利按 `battle_rules.field_loot` 单独结算一次。材料 `material` 指向带材料标记且不含装备或战斗效果的物品，重复拆解额外给正整数 `salvage` 份。装备概率 `chance` 在 0 与 1 之间。品质数组 `grades` 含唯一名称、总和为 100 的正整数权重和从 0 严格递增的整数属性加成。
+
+**battle_rules.reforge** 按赤铜至白沙排序，每行包含地域 region、工艺 name、弓与盾基础值 bow 和 shield、价格 price、正整数材料用量 costs。按最高已掌握或现场可学的工艺报价，并忽略低于当前基础值的工艺。详见[数值表](reforge.md)。
 
 游荡编队改填正整数 `respawn_minutes`，单位为游戏内分钟，必须可撤退，禁止 `story` 和 `clear_flag`。房间里的对应明雷须配置 `patrol`，含每秒 1～100 逻辑像素的整数 `speed` 和非空坐标列表 `points`。从 `pos` 依次走到各点后返回起点。静态校验检查边界、重复点和出生点间距，实机测试用玩家碰撞体沿每段扫过。
 
@@ -304,6 +307,8 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
   "party_exp": 0,
   "enhancements": {},
   "tempered": [],
+  "crafts": [],
+  "reforged": {},
   "weapon_trials": {},
   "grades": {},
   "respawn_at": {},
@@ -331,6 +336,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 - v5 新增 `equipped`，保存物品 ID → 队员 ID 的映射，卸下时移除该项。v4 及更早版本默认空映射，读档时过滤已删除的成员与未持有的装备。
 - v4 起 `player_position` 是房间内像素坐标 `[x, y]`，保留小数。v4 及以上磁盘档必须提供位置数组、`played_seconds` 整数以及 `saved_at` 和 `player_facing` 字符串。更早版本未记录位置，或位置数组为空、坐标越界或撞墙时，使用该房间的 `spawn_points.default`。房间已移除时回到初始房间出生点。`player_facing` 为 `up/down/left/right`，默认朝下。
 - **weapon_trials** 按武器 ID 记录已完成步数，1 为第一步，2 为已觉醒。旧档默认空，读档忽略未知武器和未署名的进度。失去武器、转移强化或切换锻法均保留记录，恢复 +3 并装备后生效。
+- **crafts** 为已成功完成首炉的地域 ID 列表，**reforged** 以武器 ID 映射已完成的重铸地域。均为 v6 可选字段，缺省为空。仅保留已署名、已学会且能提高原始基础值的记录。奖励不随出售重置。
 - `tempered` 记录已选第二种锻法的 +3 武器 ID 列表，旧档默认空。读档丢弃已失去、未满强化或重复的武器。售出后清除。
 - `enhancements` 按持有武器 ID 保存正整数强化等级。旧档省略时为零，忽略非武器和越界值。
 - `grades` 按物品 ID 记录高于普通的品质下标。旧档省略时按普通计算，忽略越界值、未持有和非属性装备。

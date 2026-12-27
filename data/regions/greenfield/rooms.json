@@ -9907,7 +9907,7 @@
     "room_west_border_gate": {
       "id": "room_west_border_gate",
       "name": "风车绿野 · 西境关口",
-      "subtitle": "东侧翻过路簿  ·  南返风铃驿道",
+      "subtitle": "署名后北上赤铜峡谷  ·  南返风铃驿道",
       "region": "greenfield",
       "tileset": "res://assets/third_party/cainos/tilesets/greenfield_cainos_tileset.tres",
       "tile_size": 32,
@@ -9932,6 +9932,7 @@
           384,
           402
         ],
+        "from_canyon": [384, 294],
         "from_road": [
           384,
           402
@@ -10672,6 +10673,17 @@
       ],
       "npcs": [],
       "portals": [
+        {
+          "id": "gate_to_canyon",
+          "pos": [384, 218],
+          "size": [108, 24],
+          "target_room": "room_copper_forge",
+          "target_spawn": "from_gate",
+          "label": "▲ 赤铜峡谷",
+          "show_label": true,
+          "requires_flag": "flag_prologue_completed",
+          "blocked_dialogue": "dlg_canyon_closed"
+        },
         {
           "id": "gate_to_road",
           "pos": [

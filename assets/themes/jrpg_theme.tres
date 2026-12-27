@@ -1,5 +1,6 @@
-[gd_resource type="Theme" load_steps=152 format=3]
+[gd_resource type="Theme" load_steps=155 format=3]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_copper.svg" id="copper"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/mastery.svg" id="mastery"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_rewards.png" id="bindery_rewards"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/greenfield_meadow.png" id="meadow"]
@@ -483,6 +484,16 @@ atlas = ExtResource("medals")
 region = Rect2(288, 192, 96, 96)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="cable_bow"]
+atlas = ExtResource("copper")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="vent_shield"]
+atlas = ExtResource("copper")
+region = Rect2(96, 0, 96, 96)
+filter_clip = true
+
 [sub_resource type="AtlasTexture" id="gear_reed_bow"]
 atlas = ExtResource("gear")
 region = Rect2(0, 0, 96, 96)
@@ -789,6 +800,8 @@ VScrollBar/styles/scroll = SubResource("scroll_track")
 VScrollBar/styles/grabber = SubResource("scroll_key")
 VScrollBar/styles/grabber_highlight = SubResource("scroll_key")
 VScrollBar/styles/grabber_pressed = SubResource("scroll_key")
+Item/icons/cable_bow = SubResource("cable_bow")
+Item/icons/vent_shield = SubResource("vent_shield")
 Item/icons/reed_bow = SubResource("gear_reed_bow")
 Item/icons/riveted_shield = SubResource("gear_riveted_shield")
 Item/icons/cartographer_goggles = SubResource("gear_cartographer_goggles")

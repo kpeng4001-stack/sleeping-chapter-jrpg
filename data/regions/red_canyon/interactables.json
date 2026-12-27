@@ -1,0 +1,70 @@
+{
+  "interactables": {
+    "copper_bellows": {
+      "id": "copper_bellows",
+      "room": "room_copper_forge",
+      "display_name": "引火风箱",
+      "sprite_path": "res://assets/sprites/market/guild/bellows.png",
+      "default": [
+        {
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "照着把手上的刻痕，长拉两下，短推一下。炉底的赤铜亮了，够把一件旧武器重新打过。去中央的铁砧试试吧。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "火候正好。拿上旧武器，到中央铁砧试锤。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "copper_anvil": {
+      "id": "copper_anvil",
+      "room": "room_copper_forge",
+      "display_name": "赤铜铁砧",
+      "sprite_path": "res://assets/sprites/market/guild/anvil.png",
+      "default": [
+        {
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "布兰留了张字条。『左手边是风箱。头一炉炭算我的，打过一次，回镇上我也能接着做。架上的新货照价投币。』"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "砧边的投币盒上刻着半枚麦穗，是布兰的记号。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    }
+  }
+}

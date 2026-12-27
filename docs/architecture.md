@@ -219,6 +219,8 @@ Main (scripts/main.gd)
 
 武器觉醒沿用战斗快照。GameState 将 +3 武器 ID 和已激活的词条交给 BattleUnit，后者仅记录佩戴者本场的行为。GameState 在胜利或普通调查完成时通过 QuestLog.trial_matches 校验地域、来源和当前步骤，按物品 ID 写入武器进度。任务展示和战斗预览只读。详见[武器 EX](weapon_ex.md)。
 
+重铸由纯规则 Reforge 选取工艺、计算基础值和预览。GameState 校验签名、工坊所在房间、引火记录、已学工艺和材料，在 trade 内复算并一次结算，沿用交易自动存档。item_info 统一提供重铸后基础值，装备预览、炼金升品和战斗使用同一结果。
+
 ### 3.5 场景与结算（M3.2）
 
 - `WorldMap` 从房间配置生成 `FieldEnemy`。玩家碰到明雷后，Main 调用 `GameState.begin_battle(id, seed)` 检查探索状态、当前房间和通关标志。成功时锁定唯一战斗实例，隐藏探索视口和 HUD，打开 BattleUI。原地图与玩家坐标保留。

@@ -131,6 +131,30 @@
         "spd": 4
       }
     },
+    "cable_bow": {
+      "id": "cable_bow",
+      "name": "矿索弓",
+      "native": "red_canyon",
+      "category": "主武器",
+      "description": "升降台的余索绞成弓弦，头一箭来得最急。",
+      "roast": "莱恩拉弓时，旁边等升降台的人都站直了。",
+      "price": 115,
+      "initial_qty": 0,
+      "affix": {"type": "opening", "values": [12, 20], "text": "首轮攻击伤害 +%d%%"},
+      "passive": {"slot": "weapon", "type": "weapon", "weapon_type": "bow", "stat": "atk", "value": 8}
+    },
+    "vent_shield": {
+      "id": "vent_shield",
+      "name": "泄压盾",
+      "native": "red_canyon",
+      "category": "主武器",
+      "description": "第一下顶开气阀，后续的冲力顺着盾沿卸走。",
+      "roast": "打完一场，盾边刚好能蒸熟两个蛋。",
+      "price": 110,
+      "initial_qty": 0,
+      "affix": {"type": "vent", "values": [20, 35], "text": "受连击时第二段起减伤 %d%%"},
+      "passive": {"slot": "weapon", "type": "weapon", "weapon_type": "shield", "stat": "def", "value": 9}
+    },
     "reed_bow": {
       "id": "reed_bow",
       "awakening": {
@@ -638,7 +662,7 @@
           }
         ]
       },
-      "affix": {"type": "volley", "values": [10, 20], "text": "连击末段伤害 +%d%%"},
+      "affix": {"type": "chime", "values": [1, 2], "text": "同伴消耗红记时回复自身 %d SP"},
       "name": "鸣风弓",
       "category": "主武器",
       "description": "莱恩专用。拉满弓弦，能听见两声风铃。",

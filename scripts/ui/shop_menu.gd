@@ -8,6 +8,7 @@ var action: GameConstants.ShopAction
 var _rows: Array[Button] = []
 var _offset: int = 0
 var _pending: bool = false
+var _preview: Dictionary = {}
 var _pairs: Array[Dictionary] = []
 
 
@@ -16,6 +17,7 @@ func _ready() -> void:
 	$Board/Tabs/Buy.pressed.connect(_set_action.bind(GameConstants.ShopAction.BUY))
 	$Board/Tabs/Sell.pressed.connect(_set_action.bind(GameConstants.ShopAction.SELL))
 	$Board/Tabs/Alchemy.pressed.connect(_set_action.bind(GameConstants.ShopAction.ALCHEMY))
+	$Board/Tabs/Reforge.pressed.connect(_set_action.bind(GameConstants.ShopAction.REFORGE))
 	$Board/Tabs/Transfer.pressed.connect(_set_action.bind(GameConstants.ShopAction.TRANSFER))
 	$Board/Tabs/Service.pressed.connect(_set_action.bind(GameConstants.ShopAction.SERVICE))
 	$Board/Close.pressed.connect(_cancel)
@@ -41,6 +43,7 @@ func open(id: String) -> void:
 	$Board/Keeper.text = npc.name
 	$Board/Tabs.visible = not shop.rest
 	$Board/Tabs/Alchemy.visible = shop.has("alchemy")
+	$Board/Tabs/Reforge.visible = not GameState.shop_entries(keeper, GameConstants.ShopAction.REFORGE).is_empty()
 	$Board/Tabs/Transfer.visible = shop.get("forge", false)
 	$Board/Tabs/Service.visible = shop.get("forge", false) or shop.has("service")
 	$Board/Tabs/Service.text = shop.service.name if shop.has("service") else "强化"
@@ -59,11 +62,12 @@ func _set_action(mode: GameConstants.ShopAction) -> void:
 			entries.append("")
 	if entries.is_empty():
 		return
-	if mode in [GameConstants.ShopAction.SERVICE, GameConstants.ShopAction.ALCHEMY, GameConstants.ShopAction.TRANSFER] or action in [GameConstants.ShopAction.SERVICE, GameConstants.ShopAction.ALCHEMY, GameConstants.ShopAction.TRANSFER]:
+	if mode not in [GameConstants.ShopAction.BUY, GameConstants.ShopAction.SELL] or action not in [GameConstants.ShopAction.BUY, GameConstants.ShopAction.SELL]:
 		selected = 0
 		_offset = 0
 	action = mode
 	goods = entries
+	$Board/Tabs/Reforge.theme_type_variation = &"SelectedButton" if action == GameConstants.ShopAction.REFORGE else &""
 	$Board/Tabs/Transfer.theme_type_variation = &"SelectedButton" if action == GameConstants.ShopAction.TRANSFER else &""
 	$Board/Tabs/Alchemy.theme_type_variation = &"SelectedButton" if action == GameConstants.ShopAction.ALCHEMY else &""
 	$Board/Tabs/Service.theme_type_variation = &"SelectedButton" if action == GameConstants.ShopAction.SERVICE else &""
@@ -82,6 +86,7 @@ func _pick(index: int) -> void:
 	_offset = selected - selected % _rows.size()
 	AtlasMotion.focus(_rows[previous], _rows[selected - _offset])
 	_pending = false
+	_preview = {}
 	_refresh()
 
 
@@ -94,7 +99,11 @@ func _refresh(message: String = "") -> void:
 	$Board/Ledger/Columns.text = "起 床 时 辰" if resting else ("进 货 单" if action == GameConstants.ShopAction.SELL else "货 物 清 单")
 	var verb: String = "免费休整" if resting else ("买入" if action == GameConstants.ShopAction.BUY else "卖出")
 	var service: bool = action == GameConstants.ShopAction.SERVICE
-	if service:
+	var reforge: bool = action == GameConstants.ShopAction.REFORGE
+	if reforge:
+		verb = "重铸"
+		$Board/Ledger/Columns.text = "武 器 重 铸"
+	elif service:
 		verb = $Board/Tabs/Service.text
 		$Board/Ledger/Columns.text = verb
 	elif action == GameConstants.ShopAction.ALCHEMY:
@@ -121,6 +130,9 @@ func _refresh(message: String = "") -> void:
 			button.theme_type_variation = &"OrderChosen" if i == selected else &"Order"
 		if resting:
 			button.text = GameState.wake_label(i)
+		elif reforge:
+			var outcome: String = quote.craft if quote.after > quote.before else "无需重铸"
+			button.text = "%s　　%s" % [PartyPanel.gear_label(id), outcome]
 		elif quote.has("product"):
 			button.text = "Lv.%d　%s　%d G" % [quote.required_level, quote.name, quote.price]
 		elif quote.has("name"):
@@ -134,6 +146,8 @@ func _refresh(message: String = "") -> void:
 	$Board/Caption.text = DataManager.get_shop(keeper).caption
 	if resting:
 		$Board/Detail.text = "全体同行伙伴恢复全部 HP 与 SP。\n休整后自动保存进度。"
+	elif reforge:
+		_show_reforge(current)
 	elif current.has("product"):
 		_show_recipe(current)
 	elif current.has("name"):
@@ -142,7 +156,7 @@ func _refresh(message: String = "") -> void:
 		_show_forge(GameState.item_info(item.id), current)
 	else:
 		$Board/Detail.text = item.description
-	if item.has("passive") and not service:
+	if item.has("passive") and not service and not reforge:
 		$Board/Detail.text = PartyPanel.gear_description(item.id)
 		if action == GameConstants.ShopAction.BUY:
 			_preview_gear(item)
@@ -151,8 +165,27 @@ func _refresh(message: String = "") -> void:
 	$Board/Trade.theme_type_variation = &"BattleSelected" if _pending else &""
 	$Board/Trade.disabled = not String(current.reason).is_empty()
 	$Board/Trade.text = ("确认" if _pending else "") + verb + ("　[Z]" if resting else "　%d G　[Z]" % current.price)
+	if reforge:
+		var cost: String = "免费" if current.free else "%d G" % current.price
+		$Board/Trade.text = "无需重铸" if current.before == current.after else ("确认重铸" if _pending else verb) + "　" + cost + "　[Z]"
 	$Board/Close.text = "取消 [X]" if _pending else "离开 [X]"
 	$Board/Help.text = "↑ ↓ 选择起床时间　　 Z 确认　　 X 取消或离开" if resting else "↑ ↓ 选货　　 ← → 切换服务　　 Z 预览 / 确认　　 X 返回"
+
+
+func _show_reforge(quote: Dictionary) -> void:
+	var costs: PackedStringArray = []
+	for id: String in quote.costs:
+		costs.append("%s %d/%d" % [DataManager.get_item(id).name, GameState.get_item_count(id), quote.costs[id]])
+	var item: Dictionary = GameState.item_info(goods[selected])
+	var origin: String = item.craft if item.craft else "原制"
+	if quote.before == quote.after:
+		$Board/Caption.text = item.description
+		$Board/Detail.text = "%s · %s　　%s +%d" % [origin, item.name, PartyPanel.STATS[quote.stat], quote.before]
+		return
+	var materials: String = "首炉免费，工坊备料" if quote.free else "　".join(costs)
+	$Board/Caption.text = "保留品质和强化等级。\n锻法与觉醒也会保留。"
+	$Board/Detail.text = "%s → %s　　%s +%d → +%d\n%s" % [
+		origin, quote.craft, "攻击" if quote.stat == "atk" else "防御", quote.before, quote.after, materials]
 
 
 func _show_transfer(message: String) -> void:
@@ -322,7 +355,10 @@ func _activate() -> void:
 	var name_text: String = quote.get("name", DataManager.get_item(id).get("name", ""))
 	if not _pending:
 		_pending = true
-		if action == GameConstants.ShopAction.ALCHEMY:
+		if action == GameConstants.ShopAction.REFORGE:
+			_preview = quote
+			_refresh("将「%s」重铸为%s工艺？" % [name_text, quote.craft])
+		elif action == GameConstants.ShopAction.ALCHEMY:
 			_refresh("确定炼成「%s」？" % quote.name)
 		elif action == GameConstants.ShopAction.SERVICE:
 			_refresh("确定%s「%s」？" % [$Board/Tabs/Service.text, name_text])
@@ -334,6 +370,10 @@ func _activate() -> void:
 			_refresh("确定%s一件「%s」？" % ["买入" if action == GameConstants.ShopAction.BUY else "卖出", name_text])
 		return
 	_pending = false
+	if action == GameConstants.ShopAction.REFORGE and (_preview != quote or quote.is_empty()):
+		_set_action(GameConstants.ShopAction.BUY)
+		_refresh("工艺或材料已变化，请重新选择。")
+		return
 	if not GameState.trade(keeper, id, action, selected):
 		_refresh()
 		return
@@ -346,6 +386,11 @@ func _activate() -> void:
 	if action == GameConstants.ShopAction.ALCHEMY:
 		_refresh("炼成「%s」　持有 %d" % [quote.name, GameState.get_item_count(quote.product)])
 		return
+	if action == GameConstants.ShopAction.REFORGE:
+		_refresh("重铸完成　%s · %s" % [quote.craft, name_text])
+		return
+	if action in [GameConstants.ShopAction.BUY, GameConstants.ShopAction.SELL]:
+		$Board/Tabs/Reforge.visible = not GameState.shop_entries(keeper, GameConstants.ShopAction.REFORGE).is_empty()
 	if action == GameConstants.ShopAction.SERVICE:
 		if quote.has("reveal"):
 			_refresh("新弱点　%s · %s" % [DataManager.get_enemy(quote.survey).name, GameConstants.BATTLE_TAGS[quote.reveal]])
@@ -386,6 +431,8 @@ func handle_input(event: InputEvent) -> void:
 			tabs.append(GameConstants.ShopAction.TRANSFER)
 		if $Board/Tabs/Service.visible:
 			tabs.append(GameConstants.ShopAction.SERVICE)
+		if $Board/Tabs/Reforge.visible:
+			tabs.append(GameConstants.ShopAction.REFORGE)
 		if event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT):
 			_set_action(tabs[posmod(tabs.find(action) - 1, tabs.size())])
 		elif event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT):

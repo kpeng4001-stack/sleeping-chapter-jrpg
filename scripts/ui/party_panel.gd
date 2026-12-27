@@ -236,6 +236,8 @@ static func gear_description(id: String) -> String:
 	if item.has("quality"):
 		var level: String = " +%d" % item.enhancement if item.enhancement else ""
 		prefix = "%s%s   %s +%d　" % [item.quality, level, STATS[item.passive.stat], item.passive.value]
+	if item.get("craft", ""):
+		prefix = item.craft + " · " + prefix
 	return prefix + item.description
 
 

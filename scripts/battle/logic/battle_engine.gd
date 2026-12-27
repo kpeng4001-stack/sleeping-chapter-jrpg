@@ -526,6 +526,7 @@ func _after_strike(actor: BattleUnit, victim: BattleUnit, hit: Dictionary, effec
 			_recover(lowest, GameConstants.HEAL_SP, amount, effects)
 	var rivet: bool = _rivet_ready(actor)
 	if actor != owner and (hit.weak or rivet):
+		_recover(actor, GameConstants.HEAL_SP, owner.affix("chime"), effects)
 		if not hit.weak:
 			actor.triggers["rivet"] = round_number
 		if victim.shield > 0:
@@ -586,7 +587,7 @@ func _strike(actor: BattleUnit, victim: BattleUnit, skill: Dictionary, boost: in
 	var variance: float = float(_rules.variance)
 	var roll: float = 1.0 if _fixed else _rng.randf_range(1.0 - variance, 1.0 + variance)
 	var rank: int = skill.get("rank", 1)
-	var bonus: float = 0.0
+	var bonus: float = actor.affix("opening") / 100.0 if round_number == 1 else 0.0
 	if "bow" in tags:
 		bonus += float(actor.bonus(GameConstants.TALENT_DRAW, round_number)) / 100.0
 	if kind == "ambush" and victim.slot in _order:
@@ -614,6 +615,8 @@ func _strike(actor: BattleUnit, victim: BattleUnit, skill: Dictionary, boost: in
 		var scale: float = 1.0 + minf(extra, 0.45)
 		if not basic and _hit_index == divisor:
 			scale = 0.35
+		if _hit_index > 0 and victim.affix("vent"):
+			scale *= 1.0 - victim.affix("vent") / 100.0
 		var amount: int = maxi(1, floori(damage * multiplier * scale / divisor))
 		var hit: Dictionary = _hit(victim, amount, weak, critical)
 		if _hit_index == 0:
