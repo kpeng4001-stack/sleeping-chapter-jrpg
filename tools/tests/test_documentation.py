@@ -1,5 +1,6 @@
 """Check local documentation links and the asset inventory without changing the workspace."""
 
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -14,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from validation import tables
 from art import sync_manifest
+from art.image_size import image_size
 from validation import api, architecture
 
 
@@ -173,6 +175,23 @@ class DocumentationTests(unittest.TestCase):
         for page in market.glob("*.md"):
             for anchor in re.findall(r"\(gallery\.html#([^)]+)\)", page.read_text(encoding="utf8")):
                 self.assertIn(anchor, sections, page.name)
+
+    def test_field_photos_are_distinct_and_full_size(self):
+        proof = ROOT / "docs/market/proof"
+        overviews = {proof / "commons/town.png": "room_wheat_town",
+                     proof / "ridge/full.png": "room_old_windmill_ruin"}
+        rooms = tables.load_table(ROOT, "rooms")["rooms"]
+        seen = {}
+        for photo in [*proof.rglob("*.png"), ROOT / "docs/chimes/meadow.png"]:
+            with self.subTest(photo=photo.relative_to(ROOT)):
+                size = (1080, 960)
+                if photo in overviews:
+                    room = rooms[overviews[photo]]
+                    size = (room["width_tiles"] * room["tile_size"], room["height_tiles"] * room["tile_size"])
+                self.assertEqual(image_size(photo), size)
+                digest = hashlib.sha256(photo.read_bytes()).digest()
+                self.assertNotIn(digest, seen, f"Duplicate of {seen.get(digest)}")
+                seen[digest] = photo
 
     def test_manifest_round_trip(self):
         original = sync_manifest.MANIFEST_PATH.read_bytes()
