@@ -584,7 +584,7 @@ func _test_alchemy() -> void:
 	save = _main.save_system.read_slot(0).data
 	GameState.from_save_dict(save)
 	var setup: Dictionary = GameState.get_battle_setup("windmill_guardian")
-	_check.call(GameState.get_item_count("old_gear") == 1 and setup.heroes[0].stats.atk == 31 and setup.heroes[1].stats.def == 30, "Keep catalyst, owner, grade and enhancement through reload")
+	_check.call(GameState.get_item_count("old_gear") == 1 and setup.heroes[0].stats.atk == 32 and setup.heroes[1].stats.def == 30, "Keep catalyst, owner, grade and enhancement through reload")
 	_check.call(GameState.item_info("gale_bow").enhancement == 1 and GameState.item_info("amber_shield").quality == "稀有", "Alchemy keeps forging and quality")
 	setup.heroes[0].vitals = {"hp": 1, "sp": 0}
 	for potion: String in ["gel_salve", "wind_draught", "amber_elixir"]:

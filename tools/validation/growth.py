@@ -4,6 +4,22 @@ import math
 import re
 
 
+def _valid_milestones(rows: object, cap: int) -> bool:
+    if not isinstance(rows, list) or not rows:
+        return False
+    previous = 1
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != {"name", "stat", "level", "value"}:
+            return False
+        if (type(row["level"]) is not int or not previous < row["level"] <= cap
+                or not isinstance(row["name"], str) or not 1 <= len(row["name"].strip()) <= 6
+                or row["stat"] not in ("max_hp", "max_sp", "atk", "def", "spd")
+                or type(row["value"]) is not int or not 1 <= row["value"] <= 999):
+            return False
+        previous = row["level"]
+    return True
+
+
 def check(data: dict) -> list[str]:
     errors = _weapon_trials(data) + _reforge(data)
     rules = data["battle_rules"]["battle_rules"].get("growth")
@@ -38,6 +54,8 @@ def check(data: dict) -> list[str]:
             errors.append(f"[Growth] Invalid {field}")
     if errors:
         return errors
+    if not _valid_milestones(rules.get("milestones"), rules["cap"]):
+        errors.append("[Growth] Invalid milestones")
     if rules["cap"] > 1000 or rules["rank_levels"][-1] > rules["cap"]:
         errors.append("[Growth] Invalid level bounds")
 

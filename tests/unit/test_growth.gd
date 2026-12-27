@@ -6,6 +6,7 @@ var _check: Callable
 func run(check: Callable) -> void:
 	_check = check
 	GameState.reset_new_game()
+	_test_milestones()
 	_test_levels()
 	_test_study()
 	_test_gear()
@@ -48,6 +49,29 @@ func _test_levels() -> void:
 	_check.call(growth.exp == 167 and growth.stats.level == 4 and growth.points == 5, "Main route, letter and farewell only count once")
 	_check.call(GameState.vitals.raine == {"hp": 80, "sp": 17} and GameState.vitals.hilda == {"hp": 170, "sp": 17}, "Level grants only the max HP/SP difference")
 	_check.call(GameState.progression("raine", 28).current == 28 and GameState.progression("raine", 162).current == 162, "Tutorial and all-clear carry into Lv.4")
+
+
+func _test_milestones() -> void:
+	var rookie: Dictionary = GameState.progression("raine")
+	_check.call(rookie.next_milestone.level == 5 and rookie.milestone_exp == 423, "First bonus shows remaining EXP across levels")
+	var before: Dictionary = GameState.progression("raine", 422)
+	_check.call(before.milestone_exp == 1 and before.stats.atk == 21 and before.next_gains.atk == 4, "Forecast includes the first milestone once")
+	var save: Dictionary = GameState.to_save_dict()
+	save.party_exp = 423
+	GameState.from_save_dict(save)
+	var trained: Dictionary = GameState.progression("raine")
+	_check.call(trained.stats.atk == 25 and trained.bonuses == {"atk": 1} and trained.next_milestone.level == 8, "Battle EXP crosses threshold")
+	_check.call(GameState.get_battle_setup("road_grass").heroes[0].stats.atk == 25, "Bonus included in combat")
+	GameState.from_save_dict(GameState.to_save_dict())
+	_check.call(GameState.progression("raine") == trained, "No duplicate bonus after reload")
+	var prior: Dictionary = trained
+	while prior.need:
+		var after: Dictionary = GameState.progression("raine", prior.exp - GameState.party_exp + prior.need - prior.current)
+		for stat: String in prior.next_gains:
+			_check.call(after.stats[stat] == prior.stats[stat] + prior.next_gains[stat], "Growth forecast at Lv.%d for %s" % [after.stats.level, stat])
+		prior = after
+	_check.call(prior.next_milestone.is_empty() and prior.milestone_exp == 0 and prior.bonuses.atk == 11, "Cap includes all attack milestones")
+	GameState.reset_new_game()
 
 
 func _test_study() -> void:
