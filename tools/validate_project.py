@@ -1389,9 +1389,12 @@ def main() -> None:
     ERRORS.extend(architecture.check_project(ROOT, files))
     ERRORS.extend(quality.check_project(ROOT, files))
     ERRORS.extend(api.check(ROOT))
+    before_data = len(ERRORS)
     data = check_json_data()
-    if data is not None and not ERRORS:
-        ERRORS.extend(cleanup.check(ROOT, files, data, VALID_MOODS))
+    if len(ERRORS) > before_data:
+        data = None
+        print("[Review] Runtime reachability requires valid data. Fix data errors and rerun lint.")
+    ERRORS.extend(cleanup.check(ROOT, files, data, VALID_MOODS))
     cleanup.review_changes(ROOT)
     check_scenes_and_resources()
     check_asset_manifest()

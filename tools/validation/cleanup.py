@@ -100,10 +100,12 @@ def documents(root, files):
     return unreachable(targets | {"README.md"}, {"README.md"}, links)
 
 
-def check(root: Path, files: set[str], data: dict, moods: set[str]) -> list[str]:
+def check(root: Path, files: set[str], data: dict | None, moods: set[str]) -> list[str]:
     docs = {p.relative_to(root).as_posix() for p in (root / "docs").rglob("*") if p.is_file()}
-    errors = [f"[Cleanup] {name}: no game, editor or art entry point. Check dynamic loads or remove."
-              for name in runtime(root, files, data, moods)]
+    errors = []
+    if data is not None:
+        errors.extend(f"[Cleanup] {name}: no game, editor or art entry point. Check dynamic loads or remove."
+                      for name in runtime(root, files, data, moods))
     errors.extend(f"[Cleanup] {name}: unreachable from README.md. Link or remove."
                   for name in documents(root, docs))
     errors.extend(f"[Cleanup] {name}: remove obsolete backup."
