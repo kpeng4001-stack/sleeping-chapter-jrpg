@@ -12,7 +12,7 @@ RECORDS = {
                    "study_paths study_skill talents trait trait_text quest_title ex_quest advanced ex_skills"),
     "codex": ("id title category description roast_note subtitle", ""),
     "dialogues": ("id lines actions", "staging title"),
-    "encounters": ("id can_escape enemies", "clear_flag story respawn_minutes gear_drop"),
+    "encounters": ("id can_escape enemies", "clear_flag story respawn_minutes gear_drop lure"),
     "enemies": ("id name level max_hp atk def spd max_shield weaknesses exp_reward gold_reward drops skills "
                 "sprite_path family trail_name trace codex_note", "codex_id faces_left field_walk"),
     "interactables": ("id default display_name room path_actions", "sprite_path sprite_variant wind_dial quest"),

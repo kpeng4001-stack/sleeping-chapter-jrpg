@@ -111,7 +111,7 @@ func _valid_snapshot(data: Dictionary) -> bool:
 	if data.has("reforged"):
 		if not data.reforged is Dictionary or not _string_list(data.reforged.values()):
 			return false
-	for key: String in ["grades", "enhancements", "weapon_trials", "bestiary"]:
+	for key: String in ["grades", "enhancements", "weapon_trials", "bestiary", "lure_counts"]:
 		if data.has(key):
 			if not data[key] is Dictionary:
 				return false

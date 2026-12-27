@@ -81,6 +81,10 @@ func _test_files() -> void:
 		_file("slot_3.json", JSON.stringify(damaged))
 		_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject invalid monster records")
 	damaged.erase("bestiary")
+	damaged.lure_counts = {"cellar_star": -1}
+	_file("slot_3.json", JSON.stringify(damaged))
+	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject invalid rare encounter progress")
+	damaged.erase("lure_counts")
 	_file("slot_3.json", JSON.stringify(damaged))
 	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.READY, "Accept v6 before patrols")
 	damaged.vitals = {"raine": {"hp": "unknown", "sp": 1}}

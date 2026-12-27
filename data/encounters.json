@@ -1,5 +1,61 @@
 {
   "encounters": {
+    "meadow_tusks": {
+      "id": "meadow_tusks",
+      "gear_drop": "wheat_pendant",
+      "enemies": [
+        "wheat_boar"
+      ],
+      "can_escape": true,
+      "respawn_minutes": 24
+    },
+    "cellar_grain": {
+      "id": "cellar_grain",
+      "gear_drop": "fluff_knot",
+      "enemies": [
+        "wheat_boar",
+        "wheat_squirrel"
+      ],
+      "can_escape": true,
+      "respawn_minutes": 16
+    },
+    "cellar_watch": {
+      "id": "cellar_watch",
+      "gear_drop": "honey_shield",
+      "enemies": [
+        "key_owl",
+        "wheat_boar"
+      ],
+      "can_escape": true,
+      "respawn_minutes": 16
+    },
+    "cellar_lion": {
+      "id": "cellar_lion",
+      "gear_drop": "thorn_bow",
+      "enemies": [
+        "clock_lion"
+      ],
+      "can_escape": true,
+      "respawn_minutes": 18
+    },
+    "cellar_star": {
+      "id": "cellar_star",
+      "gear_drop": "route_pin",
+      "enemies": [
+        "star_hare"
+      ],
+      "can_escape": true,
+      "respawn_minutes": 1,
+      "lure": {
+        "sources": [
+          "cellar_grain",
+          "cellar_watch",
+          "cellar_lion"
+        ],
+        "wins": 3,
+        "hint": "北厅传来了星铃兔的铃声"
+      }
+    },
     "ridge_watch": {
       "id": "ridge_watch",
       "gear_drop": "fluff_knot",

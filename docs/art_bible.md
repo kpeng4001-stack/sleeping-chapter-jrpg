@@ -9,12 +9,12 @@
 ## 一、全局视觉铁律与 Godot 4 导入标准
 
 ### 1.1 五条不可打破的像素铁律
-1. **统一像素密度**　地图按逻辑像素绘制，`Camera2D` 负责跟随。世界视口由 `SubViewportContainer` 以 **`2×` 整数缩放** 显示。地图明雷按房间 `encounters[].scale` 缩放。序章十种敌人均有独立的[地图动作](windbell/README.md)，其他敌人缺少图集时使用待机图。战斗背景在像素视口，角色、敌人和文字位于高清层。
+1. **统一像素密度**　地图按逻辑像素绘制，`Camera2D` 负责跟随。世界视口由 `SubViewportContainer` 以 **`2×` 整数缩放** 显示。地图明雷按房间 `encounters[].scale` 缩放。序章十三种敌人均有独立的[地图动作](windbell/README.md)，其他敌人缺少图集时使用待机图。战斗背景在像素视口，角色、敌人和文字位于高清层。
 2. **统一光源方向**：全场固定 **左上方 45° 受光**，阴影统一落在**右下方**（脚底椭圆投影使用统一半透明深靛蓝 `#1D1B2E` 透明度 `35%`，不用纯黑 `#000000`）。
 3. **统一有色描边（Colored Outlines）**：
    * 角色、重要可交互物件、怪物：使用**深暖棕 `#2A1F2D`** 或同色系深色做外描边，让玩家一眼区分“能互动的东西”和“纯背景”。
    * 地面、墙壁、远景：使用低对比度无描边或柔和内描边，绝不抢角色视觉焦点。
-4. **高清 UI 分层**：对话框、双页书籍、暂停菜单、血条与中文文字放在 `1080×960` 高清 `CanvasLayer`，使用独立的高清罗盘、铜线、朱砂笔触和测绘纸。`greenfield_atlas.png` 为水彩手账背景，驿道使用默认战场 `greenfield_field.png`。牧场和旧风车岭分别使用 `greenfield_meadow.png` 和 `greenfield_ruin.png`。主题 `Battlefield` 按房间 ID 登记专属战场，战斗界面按明雷放置记录选图。`atlas_*.svg` 记录在资源清单，文字和状态由控件叠加。见[实机图与交互规范](ui_ux_spec.md)。
+4. **高清 UI 分层**：对话框、双页书籍、暂停菜单、血条与中文文字放在 `1080×960` 高清 `CanvasLayer`，使用独立的高清罗盘、铜线、朱砂笔触和测绘纸。`greenfield_atlas.png` 为水彩手账背景，驿道使用默认战场 `greenfield_field.png`。回风地窖使用 [greenfield_cellar.png](../assets/sprites/ui/greenfield_cellar.png)，铜制星盘与蓝火对应北厅。牧场和旧风车岭分别使用 `greenfield_meadow.png` 和 `greenfield_ruin.png`。主题 `Battlefield` 按房间 ID 登记专属战场，战斗界面按明雷放置记录选图。`atlas_*.svg` 记录在资源清单，文字和状态由控件叠加。见[实机图与交互规范](ui_ux_spec.md)。
 5. **Godot 4 导入默认设置**：
    * 世界视口及像素节点使用 `NEAREST`，对话立绘使用 `LINEAR`。过滤方式由视口和节点设置。
    * 像素 PNG 关闭 `Mipmaps`，压缩选择 `Lossless`（无损），防止像素发糊或偏色。
@@ -240,4 +240,4 @@ assets/
 - **西境关口**　`assets/sprites/props/` 中的 `wind_pennant.svg`、`west_overlook.svg` 分别绘制关旗与峡谷远景。
 - **Godot 4 2D 实时光影与动态氛围层**：[world_map.gd](../scripts/world/world_map.gd) 接入 `CanvasModulate` 暖阳染色、多路 `PointLight2D`（石灯暖光、旅店/小屋窗光、青风之印与古石碑青光、阁楼晨光）、[cloud_shadows.gdshader](../assets/shaders/cloud_shadows.gdshader) 户外飘动云影与 [wind_sway.gdshader](../assets/shaders/wind_sway.gdshader) 树冠/灌木/彩旗风摆。
 - 序章两位主角以[双人设定稿](windbell/source/duo_model.png)为准。对话统一采用透明底 Q 版像素半身图。头部占画面过半，深色阶梯轮廓、平涂色块，保留发色、服装、职业配饰与年龄差。原图朝右，己方显示在左侧，其他人镜像显示在右侧。两人的默认头像均与中性表情同源，地图和战斗分别绘制，见[角色图集与实机截图](windbell/README.md)。六位伙伴均已绑定独立资源。
-- 十五种敌人均有独立的待机、蓄势、攻击与破防图，见[敌人对照图](windbell/foes.png)。普通敌人单格 240×240，风车傀儡和蒸汽巨像单格 320×320。
+- 十八种敌人均有独立的待机、蓄势、攻击与破防图，见[敌人对照图](windbell/foes.png)。普通敌人单格 240×240，风车傀儡和蒸汽巨像单格 320×320。

@@ -34,6 +34,7 @@ var _weapon_trials: Dictionary = {}
 var _tempered: Array[String] = []
 var _bestiary: Dictionary = {}
 var _respawn_at: Dictionary = {}
+var _lure_counts: Dictionary = {}
 var _board: CommissionBoard
 var _commission_source: String = ""
 var _tracked_quest: String = ""
@@ -96,6 +97,7 @@ func _reset_state() -> void:
 	_reforged.clear()
 	_bestiary.clear()
 	_respawn_at.clear()
+	_lure_counts.clear()
 	_board = CommissionBoard.new(DataManager.journey.commissions)
 	_commission_source = ""
 	_tracked_quest = ""
@@ -367,6 +369,11 @@ func track_quest(id: String) -> bool:
 
 
 func room_hint() -> String:
+	var room: Dictionary = DataManager.get_room(current_room_id)
+	for marker: Dictionary in room.get("encounters", []):
+		var lure: Dictionary = DataManager.encounters[marker.id].get("lure", {})
+		if not lure.is_empty():
+			return _lure_hint(marker.id, lure)
 	return room_guidance().text
 
 
@@ -1306,6 +1313,7 @@ func to_save_dict() -> Dictionary:
 		"tempered": _tempered.duplicate(),
 		"bestiary": _bestiary.duplicate(),
 		"respawn_at": _respawn_at.duplicate(),
+		"lure_counts": _lure_counts.duplicate(),
 		"tracked_quest": _tracked_quest,
 		"commissions": _board.snapshot(commission_day()),
 		"vitals": vitals.duplicate(true),
@@ -1330,6 +1338,12 @@ func from_save_dict(data: Dictionary) -> void:
 	_board.restore(data.get("commissions"), commission_day())
 	if data.get("tracked_quest") is String:
 		_tracked_quest = data.tracked_quest
+	if data.get("lure_counts") is Dictionary:
+		for id: String in data.lure_counts:
+			var lure: Dictionary = DataManager.get_encounter(id).get("lure", {})
+			var count: Variant = data.lure_counts[id]
+			if not lure.is_empty() and (count is int or count is float) and is_finite(count) and count > 0:
+				_lure_counts[id] = int(minf(count, lure.wins))
 	if data.get("respawn_at") is Dictionary:
 		for id: String in data.respawn_at:
 			var deadline: Variant = data.respawn_at[id]
@@ -1658,6 +1672,8 @@ func current_encounter(encounter_id: String) -> Dictionary:
 
 func encounter_ready(encounter_id: String) -> bool:
 	var entry: Dictionary = DataManager.encounters.get(encounter_id, {})
+	if entry.has("lure") and _lure_counts.get(encounter_id, 0) < entry.lure.wins:
+		return false
 	if entry.has("respawn_minutes"):
 		return world_minutes >= float(_respawn_at.get(encounter_id, 0.0))
 	return entry.has("clear_flag") and not has_flag(entry.clear_flag)
@@ -1706,6 +1722,27 @@ func _apply_levels(prior: Dictionary) -> void:
 		EventBus.toast_requested.emit("升级   " + "  ·  ".join(changes), GameConstants.TOAST_LEVEL)
 
 
+func _record_lures(victory: String) -> void:
+	_lure_counts.erase(victory)
+	for id: String in DataManager.encounters:
+		var lure: Dictionary = DataManager.encounters[id].get("lure", {})
+		if lure.is_empty() or victory not in lure.sources:
+			continue
+		var count: int = _lure_counts.get(id, 0)
+		if count >= lure.wins:
+			continue
+		_lure_counts[id] = count + 1
+		EventBus.toast_requested.emit(_lure_hint(id, lure), GameConstants.TOAST_INFO)
+
+
+func _lure_hint(id: String, lure: Dictionary) -> String:
+	var count: int = _lure_counts.get(id, 0)
+	if count >= lure.wins:
+		return lure.hint
+	var foe: String = DataManager.encounters[id].enemies[0]
+	return "%s的踪迹  %d / %d" % [DataManager.get_enemy(foe).name, count, lure.wins]
+
+
 func finish_battle(battle: BattleEngine) -> bool:
 	if battle == null or battle != _active_battle or battle.outcome == GameConstants.BattleOutcome.ACTIVE:
 		return false
@@ -1729,6 +1766,7 @@ func finish_battle(battle: BattleEngine) -> bool:
 		_board.record(CommissionBoard.HUNT, report.encounter_id)
 		var encounter: Dictionary = DataManager.get_encounter(report.encounter_id)
 		if encounter.has("respawn_minutes"):
+			_record_lures(report.encounter_id)
 			_respawn_at[report.encounter_id] = world_minutes + float(encounter.respawn_minutes)
 		else:
 			flags[encounter.clear_flag] = true

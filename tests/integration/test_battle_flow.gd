@@ -345,6 +345,9 @@ func _test_wind_puzzle() -> void:
 	mural.interact()
 	_check.call("锁定" in _main.dialogue_box.text_label.text, "Bridge status takes priority over old clues")
 	_dismiss_dialogue()
+	await _portal(Vector2(416, 151), "room_old_windmill_ruin")
+	_check.call(_main.dialogue_box.is_dialogue_active(), "Bronze door needs the seal")
+	_dismiss_dialogue()
 	await _portal(Vector2(416, 653), "room_windbell_road")
 	await _portal(Vector2(816, 190), "room_old_windmill_ruin")
 	_check.call(not _bridge_blocked(416) and GameState.has_flag("flag_ruin_badge_taken"), "Open bridge and chest persist after turning again and returning")
@@ -523,6 +526,16 @@ func _test_guardian_retry() -> void:
 	_check.call(saved.flags.has("flag_prologue_seal_obtained") and saved.equipped.size() == 2 and saved.gold == before + 80, "Seal and gear commit after handoff")
 	_check.call(GameState.progression("raine").exp == int(saved.party_exp) + 122 and GameState.progression("hilda").stats.level == 4, "Real handoff applies level and story EXP")
 	_check.call("南返驿道" in _main.hud.room_sub_label.text and "Lv.4" in _main.hud.party_label.text, "HUD points back after handoff")
+	await _portal(Vector2(416, 151), "room_wind_cellar")
+	_check.call(not _world.entities_layer.get_node("Enemy_cellar_star").visible, "No hare before three wins")
+	for side: int in [-1, 1]:
+		var x: int = 544 + 224 * side
+		var wing: int = 544 + 400 * side
+		_check.call(_ridge_path([Vector2(544, 687), Vector2(544, 727), Vector2(x, 727), Vector2(x, 156), Vector2(544, 156)]), "Continuous route to the north hall")
+		_check.call(_ridge_path([Vector2(x, 344), Vector2(wing, 344), Vector2(wing, 202)]), "Both side patrols reachable")
+		_check.call(_ridge_path([Vector2(x, 534), Vector2(544, 534), Vector2(544, 402)]), "Reach the lion")
+	await _portal(Vector2(544, 750), "room_old_windmill_ruin")
+	_check.call(_world.player.position == Vector2(416, 208) and GameState.can_player_move(), "Return to the safe side of the door")
 	_world.load_room(GameConstants.TOWN_ROOM_ID)
 	await _tree.process_frame
 	_check.call(_world.entities_layer.has_node("Npc_npc_roland"), "Roland returns to the square")
