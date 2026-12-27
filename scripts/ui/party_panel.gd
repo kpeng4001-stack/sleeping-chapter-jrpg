@@ -123,8 +123,8 @@ func _button(parent: Control, label: String, selected: bool, action: Callable, g
 		button.add_theme_constant_override("icon_max_width", 60)
 		button.add_theme_constant_override("h_separation", 42)
 		button.add_theme_font_size_override("font_size", 21)
-		if gear and has_theme_icon(gear, &"Gear"):
-			button.icon = get_theme_icon(gear, &"Gear")
+		if gear and has_theme_icon(gear, &"Item"):
+			button.icon = get_theme_icon(gear, &"Item")
 		elif _picking < 0 or gear:
 			var icon: AtlasTexture = AtlasTexture.new()
 			icon.atlas = SIGILS

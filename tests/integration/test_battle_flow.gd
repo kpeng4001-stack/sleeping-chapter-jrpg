@@ -174,6 +174,11 @@ func _test_victory() -> void:
 		await _wait_for_input()
 	_check.call(_ui.menu == GameConstants.BattleMenu.RESULT and original.outcome == GameConstants.BattleOutcome.VICTORY, "Victory summary after four commands")
 	var details: Label = _ui.get_node("Finish/Panel/Details")
+	var loot: HBoxContainer = _ui.get_node("Finish/Panel/Loot")
+	var drops: Array = original.result().rewards.drops.keys()
+	_check.call(loot.visible and loot.get_child_count() == drops.size() and "slime_gel" in drops, "Victory shows each drop once")
+	for i: int in drops.size():
+		_check.call(loot.get_child(i).texture == _ui.get_theme_icon(drops[i], &"Item"), "Victory item order")
 	_check.call("28 / 167" in details.text and "SP 33/45" in details.text and "SP 16/30" in details.text, "Preview earned progress and each survivor")
 	_check.call(GameState.gold == before and GameState.party_exp == 0, "Payout waits for confirmation")
 	_press(GameConstants.ACTION_INTERACT)

@@ -5459,6 +5459,28 @@
         288,
         288
       ]
+    },
+    "ui_bindery_feast": {
+      "path": "assets/sprites/ui/bindery_feast.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        384,
+        384
+      ]
+    },
+    "ui_bindery_supplies": {
+      "path": "assets/sprites/ui/bindery_supplies.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        384,
+        288
+      ]
     }
   }
 }

@@ -111,6 +111,10 @@ func _test_meals() -> void:
 	_press(GameConstants.ACTION_MOVE_DOWN)
 	_press(GameConstants.ACTION_INTERACT)
 	_check.call(_ui.menu == GameConstants.BattleMenu.ITEM and _ui.get_node("Commands/Next").visible, "Full inventory pages")
+	for i: int in _ui._options.size():
+		_ui._select(i)
+		_check.call(_ui._buttons[i % _ui._buttons.size()].icon == _ui.get_theme_icon(_ui._options[i].id, &"Item"), "Food or potion icon " + _ui._options[i].id)
+	_ui._select(0)
 	_ui.get_node("Commands/Next").pressed.emit()
 	var row: int = _ui._buttons.size()
 	_check.call(_ui._index == row and String(_ui._options[row].text) in _ui._buttons[0].text, "Second page button represents visible food")

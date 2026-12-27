@@ -380,8 +380,8 @@ func _render_items_tab() -> void:
 			continue
 		var caption: String = "%s  ×%d" % [PartyPanel.gear_label(iid), qty]
 		var btn: Button = _add_entry(iid, caption, _show_item_detail.bind(iid))
-		if has_theme_icon(iid, &"Gear"):
-			btn.icon = get_theme_icon(iid, &"Gear")
+		if has_theme_icon(iid, &"Item"):
+			btn.icon = get_theme_icon(iid, &"Item")
 			btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 			btn.expand_icon = true
 			btn.add_theme_constant_override("icon_max_width", 30)

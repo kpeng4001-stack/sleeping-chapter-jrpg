@@ -530,8 +530,7 @@ func _test_alchemy() -> void:
 				_press(GameConstants.ACTION_MOVE_DOWN)
 			quote = GameState.shop_quote("npc_orio", key, brew)
 		await _tree.process_frame
-		if DataManager.get_item(quote.product).has("passive"):
-			_check.call(menu._rows[i % menu._rows.size()].icon == menu.get_theme_icon(quote.product, &"Gear"), "Recipe shows crafted weapon " + key)
+		_check.call(menu._rows[i % menu._rows.size()].icon == menu.get_theme_icon(quote.product, &"Item"), "Recipe shows product " + key)
 		var detail: Label = menu.get_node("Board/Detail")
 		_check.call(detail.get_rect().end.y <= menu.get_node("Board/Message").position.y and "材料" in detail.text, "Recipe fits above confirmation " + key)
 		prior = GameState.to_save_dict()
@@ -685,7 +684,7 @@ func _test_party_pages() -> void:
 	_press(GameConstants.ACTION_INTERACT)
 	_press(GameConstants.ACTION_INTERACT)
 	_check.call(GameState.equipped.get("reed_bow") == "raine" and "iron_wrist" in GameState.secondary, "Choose weapon and second accessory slot")
-	_check.call((book.party_panel._rows.get_child(2) as Button).icon == book.get_theme_icon("iron_wrist", &"Gear"), "Second slot shows equipped item icon")
+	_check.call((book.party_panel._rows.get_child(2) as Button).icon == book.get_theme_icon("iron_wrist", &"Item"), "Second slot shows equipped item icon")
 	_check.call(AtlasMotion.on(rows.get_child(2)).cue == AtlasMotion.Cue.EQUIP, "Feedback belongs to the newly equipped row")
 	_press(GameConstants.ACTION_BOOST_DEC)
 	_check.call(not GameState.equipped.has("iron_wrist") and AtlasMotion.on(rows.get_child(2)).cue == AtlasMotion.Cue.REMOVE, "Q replaces equip feedback immediately")

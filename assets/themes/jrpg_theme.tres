@@ -1,5 +1,7 @@
-[gd_resource type="Theme" load_steps=84 format=3]
+[gd_resource type="Theme" load_steps=114 format=3]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_supplies.png" id="bindery_supplies"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_feast.png" id="bindery_feast"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_kit.png" id="bindery_kit"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_gear.png" id="gear"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_dial.svg" id="dial"]
@@ -477,6 +479,146 @@ atlas = ExtResource("bindery_kit")
 region = Rect2(192, 192, 96, 96)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="item_roast_skewer"]
+atlas = ExtResource("bindery_feast")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_baked_small_fish"]
+atlas = ExtResource("bindery_feast")
+region = Rect2(96, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_wind_pickle"]
+atlas = ExtResource("bindery_feast")
+region = Rect2(192, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_wheat_roll"]
+atlas = ExtResource("bindery_feast")
+region = Rect2(288, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_berry_tart"]
+atlas = ExtResource("bindery_feast")
+region = Rect2(0, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_herb_broth"]
+atlas = ExtResource("bindery_feast")
+region = Rect2(96, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_sage_tea"]
+atlas = ExtResource("bindery_feast")
+region = Rect2(192, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_smoked_trout"]
+atlas = ExtResource("bindery_feast")
+region = Rect2(288, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_orchard_apple"]
+atlas = ExtResource("bindery_feast")
+region = Rect2(0, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_daisy_dew"]
+atlas = ExtResource("bindery_feast")
+region = Rect2(96, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_mint_tonic"]
+atlas = ExtResource("bindery_feast")
+region = Rect2(192, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_apple_loaf"]
+atlas = ExtResource("bindery_feast")
+region = Rect2(288, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_apple_juice"]
+atlas = ExtResource("bindery_feast")
+region = Rect2(0, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_coal_platter"]
+atlas = ExtResource("bindery_feast")
+region = Rect2(96, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_gel_salve"]
+atlas = ExtResource("bindery_feast")
+region = Rect2(192, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_wind_draught"]
+atlas = ExtResource("bindery_feast")
+region = Rect2(288, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_amber_elixir"]
+atlas = ExtResource("bindery_supplies")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_old_gear"]
+atlas = ExtResource("bindery_supplies")
+region = Rect2(96, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_iron_sand"]
+atlas = ExtResource("bindery_supplies")
+region = Rect2(192, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_linen"]
+atlas = ExtResource("bindery_supplies")
+region = Rect2(288, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_charcoal"]
+atlas = ExtResource("bindery_supplies")
+region = Rect2(0, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_mint_leaf"]
+atlas = ExtResource("bindery_supplies")
+region = Rect2(96, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_slime_gel"]
+atlas = ExtResource("bindery_supplies")
+region = Rect2(192, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_tough_fiber"]
+atlas = ExtResource("bindery_supplies")
+region = Rect2(288, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_wind_dust"]
+atlas = ExtResource("bindery_supplies")
+region = Rect2(0, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_honey_wax"]
+atlas = ExtResource("bindery_supplies")
+region = Rect2(96, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_old_copper_coin"]
+atlas = ExtResource("bindery_supplies")
+region = Rect2(192, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="item_roland_kerchief"]
+atlas = ExtResource("bindery_supplies")
+region = Rect2(288, 192, 96, 96)
+filter_clip = true
+
 [sub_resource type="StyleBoxFlat" id="scroll_track"]
 bg_color = Color(0.14, 0.05, 0.03, 0.8)
 content_margin_left = 5.0
@@ -498,23 +640,51 @@ VScrollBar/styles/scroll = SubResource("scroll_track")
 VScrollBar/styles/grabber = SubResource("scroll_key")
 VScrollBar/styles/grabber_highlight = SubResource("scroll_key")
 VScrollBar/styles/grabber_pressed = SubResource("scroll_key")
-Gear/icons/reed_bow = SubResource("gear_reed_bow")
-Gear/icons/riveted_shield = SubResource("gear_riveted_shield")
-Gear/icons/cartographer_goggles = SubResource("gear_cartographer_goggles")
-Gear/icons/windmill_badge = SubResource("gear_windmill_badge")
-Gear/icons/green_wind_seal = SubResource("gear_green_wind_seal")
-Gear/icons/iron_wrist = SubResource("gear_iron_wrist")
-Gear/icons/quilt_band = SubResource("gear_quilt_band")
-Gear/icons/route_pin = SubResource("gear_route_pin")
-Gear/icons/thorn_bow = SubResource("gear_thorn_bow")
-Gear/icons/gale_bow = SubResource("gear_gale_bow")
-Gear/icons/honey_shield = SubResource("gear_honey_shield")
-Gear/icons/amber_shield = SubResource("gear_amber_shield")
-Gear/icons/hawk_dividers = SubResource("gear_hawk_dividers")
-Gear/icons/wheat_pendant = SubResource("gear_wheat_pendant")
-Gear/icons/fluff_knot = SubResource("gear_fluff_knot")
-Gear/icons/linen_cape = SubResource("gear_linen_cape")
-Gear/icons/flower_crown = SubResource("gear_flower_crown")
+Item/icons/reed_bow = SubResource("gear_reed_bow")
+Item/icons/riveted_shield = SubResource("gear_riveted_shield")
+Item/icons/cartographer_goggles = SubResource("gear_cartographer_goggles")
+Item/icons/windmill_badge = SubResource("gear_windmill_badge")
+Item/icons/green_wind_seal = SubResource("gear_green_wind_seal")
+Item/icons/iron_wrist = SubResource("gear_iron_wrist")
+Item/icons/quilt_band = SubResource("gear_quilt_band")
+Item/icons/route_pin = SubResource("gear_route_pin")
+Item/icons/thorn_bow = SubResource("gear_thorn_bow")
+Item/icons/gale_bow = SubResource("gear_gale_bow")
+Item/icons/honey_shield = SubResource("gear_honey_shield")
+Item/icons/amber_shield = SubResource("gear_amber_shield")
+Item/icons/hawk_dividers = SubResource("gear_hawk_dividers")
+Item/icons/wheat_pendant = SubResource("gear_wheat_pendant")
+Item/icons/fluff_knot = SubResource("gear_fluff_knot")
+Item/icons/linen_cape = SubResource("gear_linen_cape")
+Item/icons/flower_crown = SubResource("gear_flower_crown")
+Item/icons/roast_skewer = SubResource("item_roast_skewer")
+Item/icons/baked_small_fish = SubResource("item_baked_small_fish")
+Item/icons/wind_pickle = SubResource("item_wind_pickle")
+Item/icons/wheat_roll = SubResource("item_wheat_roll")
+Item/icons/berry_tart = SubResource("item_berry_tart")
+Item/icons/herb_broth = SubResource("item_herb_broth")
+Item/icons/sage_tea = SubResource("item_sage_tea")
+Item/icons/smoked_trout = SubResource("item_smoked_trout")
+Item/icons/orchard_apple = SubResource("item_orchard_apple")
+Item/icons/daisy_dew = SubResource("item_daisy_dew")
+Item/icons/mint_tonic = SubResource("item_mint_tonic")
+Item/icons/apple_loaf = SubResource("item_apple_loaf")
+Item/icons/apple_juice = SubResource("item_apple_juice")
+Item/icons/coal_platter = SubResource("item_coal_platter")
+Item/icons/gel_salve = SubResource("item_gel_salve")
+Item/icons/wind_draught = SubResource("item_wind_draught")
+Item/icons/amber_elixir = SubResource("item_amber_elixir")
+Item/icons/old_gear = SubResource("item_old_gear")
+Item/icons/iron_sand = SubResource("item_iron_sand")
+Item/icons/linen = SubResource("item_linen")
+Item/icons/charcoal = SubResource("item_charcoal")
+Item/icons/mint_leaf = SubResource("item_mint_leaf")
+Item/icons/slime_gel = SubResource("item_slime_gel")
+Item/icons/tough_fiber = SubResource("item_tough_fiber")
+Item/icons/wind_dust = SubResource("item_wind_dust")
+Item/icons/honey_wax = SubResource("item_honey_wax")
+Item/icons/old_copper_coin = SubResource("item_old_copper_coin")
+Item/icons/roland_kerchief = SubResource("item_roland_kerchief")
 Technique/icons/skill_gale_shot = SubResource("medal_skill_gale_shot")
 Technique/icons/skill_survey_eye = SubResource("medal_skill_survey_eye")
 Technique/icons/skill_fork_arrow = SubResource("medal_skill_fork_arrow")

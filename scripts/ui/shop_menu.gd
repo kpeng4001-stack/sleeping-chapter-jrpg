@@ -97,7 +97,7 @@ func _refresh(message: String = "") -> void:
 		var id: String = goods[i]
 		var quote: Dictionary = GameState.shop_quote(keeper, id, action)
 		var product: String = quote.get("product", id)
-		button.icon = get_theme_icon(product, &"Gear") if has_theme_icon(product, &"Gear") else null
+		button.icon = get_theme_icon(product, &"Item") if has_theme_icon(product, &"Item") else null
 		if button.icon:
 			button.theme_type_variation = &"IconChosen" if i == selected else &"IconOrder"
 		else:

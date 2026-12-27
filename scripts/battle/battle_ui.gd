@@ -202,8 +202,9 @@ func _select(i: int, entering: bool = false) -> void:
 		var row: int = _offset + j
 		button.visible = row < _options.size()
 		if button.visible:
-			var medal: StringName = _options[row].get("id", "")
-			button.icon = get_theme_icon(medal, &"Technique") if menu == GameConstants.BattleMenu.SKILL and has_theme_icon(medal, &"Technique") else null
+			var id: StringName = _options[row].get("id", "")
+			var group: StringName = &"Technique" if menu == GameConstants.BattleMenu.SKILL else &"Item"
+			button.icon = get_theme_icon(id, group) if not id.is_empty() and has_theme_icon(id, group) else null
 			button.disabled = _options[row].get("locked", false)
 			button.text = String(_options[row].text) + ("  ·  不可用" if button.disabled and menu == GameConstants.BattleMenu.COMMAND else "")
 			if button.icon:
@@ -464,12 +465,36 @@ func _victory_line(member: Dictionary, reward: int) -> String:
 		member.sp + after.max_sp - before.max_sp, after.max_sp]
 
 
+func _show_loot(rewards: Dictionary) -> void:
+	var row: HBoxContainer = $Finish/Panel/Loot
+	for child: Node in row.get_children():
+		row.remove_child(child)
+		child.queue_free()
+	var ids: Array = rewards.get("drops", {}).keys()
+	var gear: String = rewards.get("gear", {}).get("id", "")
+	if gear and gear not in ids:
+		ids.append(gear)
+	for id: String in ids:
+		if not has_theme_icon(id, &"Item"):
+			continue
+		var icon: TextureRect = TextureRect.new()
+		icon.texture = get_theme_icon(id, &"Item")
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.custom_minimum_size = Vector2(40, 40)
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		icon.tooltip_text = DataManager.get_item(id).name
+		row.add_child(icon)
+	row.visible = row.get_child_count() > 0
+	$Finish/Panel/Details.offset_top = 132 if row.visible else 94
+
+
 func _finish() -> void:
 	menu = GameConstants.BattleMenu.RESULT
 	feedback.reset()
 	cast.refresh(-1, [], 0)
 	$Finish.show()
 	var report: Dictionary = battle.result()
+	_show_loot(report.rewards if battle.outcome == GameConstants.BattleOutcome.VICTORY else {})
 	var details: String
 	match battle.outcome:
 		GameConstants.BattleOutcome.VICTORY:

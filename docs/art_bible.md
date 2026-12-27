@@ -162,7 +162,8 @@ assets/
 2. **手账装帧与图标**　项目图标与旁白共用[金色罗盘](../assets/sprites/portraits/narrator.png)。当前界面由 `jrpg_theme.tres` 统一分配材质。面板、按钮与 HUD 使用的主题项见[界面规范](ui_ux_spec.md)。
    * `bindery_leather.png` 保留皮面压纹、缝线、麦穗包角与宝石。`bindery_paper.png` 用于暖纸人物卡和导览底页。主面板整幅铺放，切勿把边角拉进文字区。
    * `assets/themes/atlas_inlay.tres` 给矢量底板叠加纸纤维和皮纹，`atlas_locket.tres` 为头像加圆形金属边。两者分别对应 `assets/shaders/` 下的同名着色器。正文和按键由 Godot 绘制，避免把文字烘焙进底图。
-   * `bindery_medals.png` 按 4×3 排列 11 枚招式、天赋徽章和一枚锁，`bindery_gear.png` 按 4×2 排列八件装备。两图导入均设置 `process/size_limit=384`、`mipmaps/generate=false`，导入后每格 96×96。用 `AtlasTexture` 按数据 ID 登记在主题的 `Technique` 和 `Gear` 下。[补充装备图集](../assets/sprites/ui/bindery_kit.png)按 3×3 排列其余九件装备，每格 96×96。两张装备图集合计覆盖 6 件主武器、10 件饰品和 1 枚风信印。
+   * `bindery_medals.png` 按 4×3 排列 11 枚招式、天赋徽章和一枚锁，`bindery_gear.png` 按 4×2 排列八件装备。两图导入均设置 `process/size_limit=384`、`mipmaps/generate=false`，导入后每格 96×96。用 `AtlasTexture` 按数据 ID 登记在主题的 `Technique` 和 `Item` 下。[补充装备图集](../assets/sprites/ui/bindery_kit.png)按 3×3 排列其余九件装备，每格 96×96。两张装备图集合计覆盖 6 件主武器、10 件饰品和 1 枚风信印。
+   * [餐食图集](../assets/sprites/ui/bindery_feast.png)为 4×4，含 14 种料理、麦胶软膏和青风灵露。[物资图集](../assets/sprites/ui/bindery_supplies.png)为 4×3，含琥珀灵药、九种材料和两件关键物品。每格 96×96。四张物品图集共用主题 `Item`，按 `items.json` 的 ID 查图，新增物品须同步登记。
    * 研习与战斗共用招式图。新招式还没有徽章时，研习节点先用招式首字。空装备槽使用 `atlas_gear.svg` 的部位图。实机示例见[界面规范](ui_ux_spec.md)。
 3. **规划图标集（`16×16` 像素，统一装进一张图集 `ui_icons_16x16.png`）**：
    * **6 种武器弱点图标**：弓、盾、杖、匕、剑、斧。药杵归杖，弯刀归剑。

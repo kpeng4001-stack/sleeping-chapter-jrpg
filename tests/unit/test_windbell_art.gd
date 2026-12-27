@@ -49,7 +49,7 @@ func _check_new_art(check: Callable) -> void:
 
 func _check_bindery(check: Callable) -> void:
 	var theme: Theme = preload("res://assets/themes/jrpg_theme.tres")
-	for group: StringName in [&"Technique", &"Gear"]:
+	for group: StringName in [&"Technique", &"Item"]:
 		var regions: Dictionary = {}
 		for id: String in theme.get_icon_list(group):
 			var cell: AtlasTexture = theme.get_icon(id, group) as AtlasTexture
@@ -61,11 +61,11 @@ func _check_bindery(check: Callable) -> void:
 			check.call(not regions.has(location), "Distinct icon for " + id)
 			regions[location] = true
 			check.call(cell.get_image().get_used_rect().has_area(), "Visible icon for " + id)
-			if group == &"Gear":
-				check.call(DataManager.items.get(id, {}).has("passive"), "Gear icon matches item " + id)
+			if group == &"Item":
+				var gear: bool = cell.atlas == preload("res://assets/sprites/ui/bindery_gear.png") or cell.atlas == preload("res://assets/sprites/ui/bindery_kit.png")
+				check.call(DataManager.items.has(id) and gear == DataManager.get_item(id).has("passive"), "Item matches equipment or inventory sheet " + id)
 	for id: String in DataManager.items:
-		if DataManager.get_item(id).has("passive"):
-			check.call(theme.has_icon(id, &"Gear"), "Equipment illustration for " + id)
+		check.call(theme.has_icon(id, &"Item"), "Inventory illustration for " + id)
 	for actor: String in ["raine", "hilda"]:
 		for id: String in HeroGrowth.courses(DataManager.get_character(actor), DataManager.skills):
 			check.call(theme.has_icon(id, &"Technique"), "Study medal for " + id)
