@@ -44,8 +44,10 @@ game1/
 │   ├── sprites/                   # windbell/, market/, chimes/, portraits/, props/, enemies/, effects/, ui/
 │   ├── fonts/                     # 中文字体预留目录
 │   └── audio/                     # bgm/, ambience/, sfx/
+├── map_editor/                    # 独立地图编辑场景、画布与文件接口
 ├── tests/                         # test_runner.tscn + test_runner.gd（完整 SceneTree + Autoload 自动化测试）
 └── tools/
+    ├── map_file.py                # 地图草稿校验、局部写回和地域副本导出
     ├── check.sh                   # 一键门禁（静态校验 + Godot Import + 自动化测试）
     ├── validate_project.py        # 零注释、零硬编码、JSON Schema/外键、场景路径静态检查
     ├── validation/                # 层间依赖、API 索引和数据契约
@@ -72,6 +74,8 @@ game1/
 | `scripts/systems/` | core、EventBus | 存档读写、音效等基础服务 |
 | `scripts/world/`、`scripts/ui/`、`scripts/battle/` 表现层 | core、三个单例，战斗表现还可引用战斗逻辑 | 三层彼此通过 EventBus 通信。场景分别在 `scenes/world/` 与 `scenes/entities/`、`scenes/ui/`、`scenes/battle/` |
 | `scripts/main.gd`、`scenes/main.tscn` | 全部运行期模块 | 组装模块，编排场景、全局输入与存档 |
+| [地图编辑器](map_editor.md) `map_editor/` | core、三个单例、world、editor_io | 独立场景用 `WorldMap.build_layout` 绘制可写副本，正式 `load_room` 仍负责取表、切换当前房间和发送加载通知。游戏模块禁止反向引用编辑器 |
+| `map_editor/editor_io.gd` | DataManager | 独立的文件接口，负责版本摘要、临时草稿、调用 Python 校验与保存、成功后刷新配置 |
 | `tests/unit/`、`tests/integration/` | 全部模块 | 规则测试与真实场景测试，运行时代码不得反向引用 |
 
 **接口调用约定**

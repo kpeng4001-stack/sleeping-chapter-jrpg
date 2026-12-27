@@ -143,8 +143,14 @@ func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_
 		push_error("[WorldMap] Room config not found: %s" % room_id)
 		return
 
+	build_layout(cfg, spawn_key)
+	GameState.set_current_room(room_id)
+	EventBus.room_loaded.emit(room_id)
+
+
+func build_layout(cfg: Dictionary, spawn_key: String) -> void:
 	_clear_dynamic_nodes()
-	_room_id = room_id
+	_room_id = cfg.id
 	_bridge = cfg.get("wind_puzzle", {}).get("bridge", {})
 	map_root.position = MapGeometry.vector(cfg.get("origin"))
 
@@ -193,9 +199,6 @@ func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_
 	player.reset_trail(spawn_pos)
 	player.configure_camera_limits(room_w_px, room_h_px)
 	follower.configure_character(GameState.get_follower_id(), player, GameConstants.FOLLOWER_TRAIL_SPACING)
-
-	GameState.set_current_room(room_id)
-	EventBus.room_loaded.emit(room_id)
 
 
 func _update_bridge() -> void:

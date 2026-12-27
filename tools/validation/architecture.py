@@ -28,6 +28,8 @@ ALLOWED = {
     "battle": {"core", "combat", "DataManager", "GameState", "EventBus"},
 }
 ALLOWED["main"] = set(ALLOWED)
+ALLOWED["editor_io"] = {"DataManager"}
+ALLOWED["editor"] = {"core", "DataManager", "GameState", "EventBus", "world", "editor_io"}
 ALLOWED["tests"] = set(ALLOWED)
 
 ROOTS = {
@@ -37,7 +39,8 @@ ROOTS = {
     "tests/unit/": "tests", "tests/integration/": "tests",
 }
 ENTRY_POINTS = {path: name for name, path in AUTOLOADS.items()}
-ENTRY_POINTS.update({"scripts/main.gd": "main", "scenes/main.tscn": "main",
+ENTRY_POINTS.update({"map_editor/editor_io.gd": "editor_io",
+                     "scripts/main.gd": "main", "scenes/main.tscn": "main",
                      "tests/test_runner.gd": "tests", "tests/test_runner.tscn": "tests"})
 
 STRING = re.compile(r"""(?s)"{3}.*?"{3}|'''.*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'""")
@@ -108,6 +111,8 @@ def check_alias_writes(path: str, code: str) -> list[str]:
 def layer(path: str) -> str | None:
     if path in ENTRY_POINTS:
         return ENTRY_POINTS[path]
+    if path.startswith("map_editor/") and path.endswith((".gd", ".tscn")):
+        return "editor"
     if not path.startswith("tests/") and path.startswith("scenes/") != path.endswith(".tscn"):
         return None
     return next((value for prefix, value in ROOTS.items() if path.startswith(prefix)), None)
@@ -169,8 +174,8 @@ def check_sources(files: dict[str, str]) -> list[str]:
                 errors.append(f"[API] {path}:{number}: private autoload member, see docs/api.md")
             if source != "main" and INPUT_HANDLER.search(line):
                 errors.append(f"[Input] {path}:{number}: route global input through scripts/main.gd")
-            if source not in {"DataManager", "systems"} and re.search(r"\b(FileAccess|DirAccess)\b", line):
-                errors.append(f"[IO] {path}:{number}: file access belongs in DataManager or systems")
+            if source not in {"DataManager", "systems", "editor_io"} and re.search(r"\b(FileAccess|DirAccess)\b", line):
+                errors.append(f"[IO] {path}:{number}: file access belongs in DataManager, systems or editor_io")
             if source in {"core", "combat"} and PURE_FORBIDDEN.search(line):
                 errors.append(f"[Pure] {path}:{number}: keep rules independent of scenes, time and global random state")
     return errors

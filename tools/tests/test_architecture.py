@@ -31,6 +31,14 @@ EventBus.state_changed.emit()
 '''), [])
         self.assertEqual(self.check_source("scripts/battle/logic/move.gd", "return rng.randf()"), [])
 
+    def test_map_editor_is_isolated(self):
+        self.assertEqual(self.check_source("map_editor/editor.gd", "var actor: Player"), [])
+        self.assertEqual(self.check_source("map_editor/editor_io.gd", "FileAccess.get_sha256(path)"), [])
+        self.assertIn("[Dependency]", str(self.check_source("map_editor/editor_io.gd", "var actor: Player")))
+        self.assertIn("[IO]", str(self.check_source("map_editor/canvas.gd", "FileAccess.open(path, 1)")))
+        self.assertIn("[Dependency]", str(self.check_source("scripts/main.gd", 'load("res://map_editor/editor.tscn")')))
+        self.assertIn("[Dependency]", str(self.check_source("map_editor/editor.gd", "var panel: NoticePanel")))
+
     def test_reject_cross_layer_types_and_scenes(self):
         for path, code in (
             ("scripts/ui/example.gd", "var actor: Player"),

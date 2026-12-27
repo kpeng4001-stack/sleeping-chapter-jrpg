@@ -23,6 +23,7 @@
 | 要查的内容 | 入口 |
 | --- | --- |
 | 当前进度和下一阶段 | [路线图](docs/roadmap.md) · [玩法](docs/gdd.md) · [操作与界面](docs/ui_ux_spec.md) |
+| 可视化铺图 | [地图编辑器](docs/map_editor.md) · [麦穗镇实机图](docs/ui/proof/map_editor.png) |
 | 序章地图、店铺与居民 | [房间与传送门](docs/regions/00_greenfield.md) · [商街与集市](docs/market/README.md) · [作息](docs/market/life.md) · [响铃牧场](docs/chimes/README.md) |
 | 故事与任务 | [世界观和角色](docs/story_bible.md) · [序章分场](docs/regions/00_greenfield_story.md) · [剧情开关](docs/flag_registry.md) |
 | 战斗和成长 | [伙伴定位](docs/party_combat.md) · [技能分册索引](docs/skill_growth.md#三全员招式与被动索引) · [公式与数值](docs/balance_and_formulas.md) |
@@ -35,6 +36,8 @@
 序章可操作莱恩和希尔达。[角色数据](data/characters.json)已有 6 人配置，技能设计覆盖 17 人。分册文件名使用角色英文标识，例如 [raine.md](docs/skills/raine.md) 和 [postman_joe.md](docs/skills/postman_joe.md)。第 17 位伙伴[弥夜](docs/skills/miye.md)指挥黑猫小白攻击，招募和战斗逻辑待接入。
 
 ## 开发与验证
+
+在仓库根目录运行 `godot --path . res://map_editor/editor.tscn` 打开[地图编辑器](docs/map_editor.md)，默认加载麦穗镇，可直接导出地域副本核对原始字节。
 
 先看[目录与依赖边界](docs/architecture.md#21-分层依赖规则)，再按[变更流程](docs/standards.md#31-运行与排错)选择测试。日常可用 `python3 -B tools/validate_project.py` 快速检查脚本、API、配表和场景。类型检查和实机逻辑测试由完整门禁执行。
 

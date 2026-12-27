@@ -56,6 +56,7 @@ func _run_all_tests() -> void:
 	_test_save_load_roundtrip_and_sanitization()
 	await _test_main_scene_integration()
 	await _run_suite(preload("res://tests/integration/test_world_spawns.gd"), [self, _assert_true])
+	await _run_suite(preload("res://tests/integration/test_map_editor.gd"), [self, _assert_true])
 	await _run_suite(preload("res://tests/integration/test_battle_flow.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("battles"))])
 	await _run_suite(preload("res://tests/integration/test_saves.gd"), [self, _assert_true, _save_root.path_join("saves")])
 	_clean_test_saves(_save_root)

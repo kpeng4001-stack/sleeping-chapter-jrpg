@@ -29,7 +29,7 @@ def strip_strings(line: str) -> str:
 
 
 def check_gd_files() -> None:
-    gd_dirs = [ROOT / "autoload", ROOT / "scripts", ROOT / "tests"]
+    gd_dirs = [ROOT / "autoload", ROOT / "scripts", ROOT / "tests", ROOT / "map_editor"]
     for d in gd_dirs:
         if not d.exists():
             continue
