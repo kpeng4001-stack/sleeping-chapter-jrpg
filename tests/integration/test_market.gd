@@ -645,8 +645,28 @@ func _test_paging(book: BookReaderUI) -> void:
 	_check.call(book.atlas.visible, "Return before opening equipment")
 
 
+func _check_inventory_rows(book: BookReaderUI) -> void:
+	book.open_journal(2)
+	await _tree.process_frame
+	await _tree.process_frame
+	_check.call(book.list_vbox.get_child_count() == DataManager.items.size(), "Every item is listed")
+	for row: Button in book.list_vbox.get_children():
+		var id: String = row.get_meta("id")
+		var font: Font = row.get_theme_font("font")
+		var width: float = font.get_string_size(row.text, HORIZONTAL_ALIGNMENT_LEFT, -1, row.get_theme_font_size("font_size")).x
+		width += row.get_theme_stylebox("normal").get_minimum_size().x
+		width += row.get_theme_constant("icon_max_width") + row.get_theme_constant("h_separation")
+		_check.call(row.icon == book.get_theme_icon(id, &"Item") and width <= row.size.x, "Icon, name and quantity fit " + id)
+	book.close_journal()
+
+
 func _test_party_pages() -> void:
 	var snapshot: Dictionary = GameState.to_save_dict()
+	var full_bag: Dictionary = snapshot.duplicate(true)
+	for id: String in DataManager.items:
+		full_bag.inventory[id] = 1
+	GameState.from_save_dict(full_bag)
+	await _check_inventory_rows(_main.book_reader_ui)
 	snapshot.party_exp = 45
 	snapshot.unlocked_books.assign(DataManager.books.keys())
 	snapshot.inventory = {"reed_bow": 1, "iron_wrist": 1}
