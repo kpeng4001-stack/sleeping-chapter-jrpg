@@ -8,7 +8,7 @@ CHANNELS = {"music", "ambience", "effects", "dialogue"}
 BUILTIN_CUES = set("""
     cursor confirm cancel page_turn toast type_raine type_hilda type_narrator
     shield_hit shield_break boost_up coin heal equip bridge wind_dial door
-    guard impact swing step_grass victory save invalid
+    guard impact swing step_grass victory save invalid forge alchemy quill
 """.split())
 
 

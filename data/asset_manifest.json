@@ -1186,6 +1186,13 @@
         66
       ]
     },
+    "sfx_sfx_alchemy": {
+      "path": "assets/audio/sfx/sfx_alchemy.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false
+    },
     "sfx_sfx_boost_up": {
       "path": "assets/audio/sfx/sfx_boost_up.wav",
       "category": "sfx",
@@ -1256,6 +1263,13 @@
       "tier": "final",
       "protected": true
     },
+    "sfx_sfx_forge": {
+      "path": "assets/audio/sfx/sfx_forge.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false
+    },
     "sfx_sfx_golem": {
       "path": "assets/audio/sfx/sfx_golem.wav",
       "category": "sfx",
@@ -1300,6 +1314,13 @@
     },
     "sfx_sfx_page_turn": {
       "path": "assets/audio/sfx/sfx_page_turn.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false
+    },
+    "sfx_sfx_quill": {
+      "path": "assets/audio/sfx/sfx_quill.wav",
       "category": "sfx",
       "region": "common",
       "tier": "procedural",

@@ -86,7 +86,13 @@ func confirm() -> void:
 		queue_redraw()
 		EventBus.sfx_requested.emit("invalid", -12.0)
 		return
-	EventBus.sfx_requested.emit("page_turn" if page in [Page.FRONT, Page.READ] else "scan", -10.0)
+	match page:
+		Page.TOWN, Page.KITCHEN, Page.BAND, Page.RAINE, Page.HILDA:
+			EventBus.sfx_requested.emit("quill", -7.0)
+		Page.TITLE:
+			EventBus.sfx_requested.emit("scan", -10.0)
+		_:
+			EventBus.sfx_requested.emit("page_turn", -10.0)
 	if page in [Page.ADDRESS, Page.SIGNED, Page.TITLE, Page.READ]:
 		dismiss()
 		turned.emit()

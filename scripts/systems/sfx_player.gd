@@ -21,7 +21,7 @@ var _target_wait: float = 0.0
 var _bridge_wait: float = 0.0
 var _bridge_db: float = 0.0
 var _notification_frame: int = -1
-var _boost_frame: int = -1
+var _cue_frames: Dictionary[String, int] = {}
 var _victory_voice: AudioStreamPlayer
 var _in_dialogue: bool = false
 
@@ -33,6 +33,7 @@ func _ready() -> void:
 		var voice: AudioStreamPlayer = AudioStreamPlayer.new()
 		add_child(voice)
 		_players.append(voice)
+		voice.finished.connect(_on_voice_finished.bind(voice))
 	EventBus.sfx_requested.connect(_on_sfx_requested)
 	EventBus.dialogue_started.connect(_on_dialogue_started)
 	EventBus.dialogue_requested.connect(_on_dialogue_requested)
@@ -69,6 +70,9 @@ func set_level(channel: String, value: int) -> void:
 	elif channel == "ambience":
 		ambience.level = levels[channel] / 100.0
 	else:
+		if channel == "effects" and levels[channel] == 0 and _victory_voice != null:
+			_victory_voice.stop()
+			_on_voice_finished(_victory_voice)
 		for voice: AudioStreamPlayer in _players:
 			if voice.get_meta("channel", "") == channel:
 				voice.volume_linear = levels[channel] / 100.0 * float(voice.get_meta("gain"))
@@ -137,9 +141,14 @@ func _on_battle_music_changed(encounter_id: String) -> void:
 		if _victory_voice.playing and _victory_voice.stream == _stream_cache.get("victory"):
 			var fade: Tween = create_tween()
 			fade.tween_method(_fade_victory.bind(_victory_voice), _victory_voice.volume_linear, 0.0, 0.15)
+		_on_voice_finished(_victory_voice)
+	_refresh_layers()
+
+
+func _on_voice_finished(voice: AudioStreamPlayer) -> void:
+	if voice == _victory_voice:
 		_victory_voice = null
 		music.duck = db_to_linear(_config.duck_db) if _in_dialogue else 1.0
-	_refresh_layers()
 
 
 func _fade_victory(level: float, voice: AudioStreamPlayer) -> void:
@@ -159,6 +168,7 @@ func _on_footstep() -> void:
 
 func _on_save_completed(slot: int) -> void:
 	if slot != GameConstants.AUTO_SLOT:
+		_notification_frame = Engine.get_process_frames()
 		play_sfx("save", -6.0)
 
 
@@ -220,10 +230,11 @@ func _on_sfx_requested(key: String, volume_db: float) -> void:
 			return
 		"wind_dial":
 			_notification_frame = Engine.get_process_frames()
-		"boost_up":
-			if _boost_frame == Engine.get_process_frames():
+		"boost_up", "page_turn", "cursor", "scan", "quill":
+			var frame: int = Engine.get_process_frames()
+			if _cue_frames.get(key, -1) == frame:
 				return
-			_boost_frame = Engine.get_process_frames()
+			_cue_frames[key] = frame
 	play_sfx(key, volume_db)
 
 
@@ -247,6 +258,8 @@ func play_sfx(sfx_key: String, volume_db: float = -4.0) -> void:
 		if offset == _players.size() - 1 and channel == "dialogue":
 			return
 	var voice: AudioStreamPlayer = _players[chosen]
+	if voice == _victory_voice:
+		_on_voice_finished(voice)
 	_next_idx = (chosen + 1) % _players.size()
 	voice.stream = _stream_cache[sfx_key]
 	voice.set_meta("channel", channel)

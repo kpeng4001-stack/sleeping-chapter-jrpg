@@ -40,6 +40,11 @@ class AudioContracts(unittest.TestCase):
         self.cfg.update(typing_interval=0, clause_pause=-1, target_delay=True, bridge_delay=3, victory_duck_db=1)
         self.assert_fields("typing_interval", "clause_pause", "target_delay", "bridge_delay", "victory_duck_db")
 
+    def test_missing_workshop_and_writing_cues(self):
+        for key in ("forge", "alchemy", "quill"):
+            self.cfg["sfx"].pop(key)
+        self.assert_fields("sfx.forge", "sfx.alchemy", "sfx.quill")
+
     def test_assets_cannot_escape_audio_tree(self):
         self.cfg["sfx"]["coin"] = "res://assets/audio/sfx/../sfx/sfx_coin.wav"
         self.cfg["ambience"]["birds"]["path"] = "res://assets/audio/ambience/missing.ogg"

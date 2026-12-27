@@ -631,10 +631,12 @@ func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wa
 	var quote: Dictionary = shop_quote(keeper, item_id, action)
 	if quote.is_empty() or not String(quote.reason).is_empty():
 		return false
+	var cue: String = "coin"
 	match action:
 		GameConstants.ShopAction.REST:
 			if wake_index < 0 or wake_index >= DataManager.town.wake_times.size():
 				return false
+			cue = "heal"
 			var target: int = DataManager.town.wake_times[wake_index]
 			var advance: int = target - day_minute()
 			if advance <= 0:
@@ -649,12 +651,14 @@ func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wa
 				_take_item(material, quote.costs[material])
 			gold -= int(quote.price)
 			if action == GameConstants.ShopAction.REFORGE:
+				cue = "forge"
 				if quote.free:
 					_crafts.append(quote.region)
 				_reforged[item_id] = quote.region
 			elif quote.has("product"):
 				var id: String = quote.product
 				if action == GameConstants.ShopAction.ALCHEMY:
+					cue = "alchemy"
 					_board.record(CommissionBoard.CRAFT, id)
 				if quote.has("tier"):
 					inventory[id] = 1
@@ -663,6 +667,7 @@ func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wa
 				else:
 					inventory[id] = get_item_count(id) + 1
 			elif quote.has("level"):
+				cue = "forge"
 				_enhancements[item_id] = quote.level + 1
 			elif quote.has("reveal"):
 				known_weaknesses.get_or_add(quote.survey, []).append(quote.reveal)
@@ -682,7 +687,7 @@ func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wa
 	_emit_state_changed()
 	if action == GameConstants.ShopAction.REST:
 		EventBus.town_minute_changed.emit(day_minute())
-	EventBus.sfx_requested.emit("heal" if action == GameConstants.ShopAction.REST else "coin", -6.0)
+	EventBus.sfx_requested.emit(cue, -6.0)
 	EventBus.shop_transaction_completed.emit()
 	return true
 

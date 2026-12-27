@@ -79,9 +79,67 @@ def _concat(*tracks: list[float]) -> list[float]:
     return out
 
 
+def _delay(seconds: float, samples: list[float]) -> list[float]:
+    return [0.0] * int(seconds * SAMPLE_RATE) + samples
+
+
+def _ring(duration: float, modes: list[tuple[float, float, float]]) -> list[float]:
+    samples = []
+    for i in range(int(duration * SAMPLE_RATE)):
+        t = i / SAMPLE_RATE
+        envelope = min(1.0, t / 0.0015, (duration - t) / 0.025)
+        samples.append(envelope * sum(
+            gain * math.exp(-t / decay) * math.sin(math.tau * freq * t)
+            for freq, gain, decay in modes
+        ))
+    return samples
+
+
+def _forge() -> list[float]:
+    strike = _mix(
+        _tone(0.024, 0, 0, "noise", 0.37, 0.001, 0.023),
+        _tone(0.069, 235, 88, "sine", 0.30, 0.002, 0.067),
+        _ring(0.48, [(712, 0.23, 0.095), (1619, 0.17, 0.065), (2917, 0.09, 0.035), (1124, 0.14, 0.132)]),
+    )
+    rebound = _ring(0.24, [(712, 0.09, 0.047), (1619, 0.06, 0.036), (1124, 0.07, 0.071)])
+    return _mix([s * 0.80 for s in strike], _delay(0.092, rebound))
+
+
+def _alchemy() -> list[float]:
+    return _mix(
+        _tone(0.089, 295, 756, "sine", 0.23, 0.006, 0.078),
+        _delay(0.032, _tone(0.26, 0, 0, "noise", 0.018, 0.09, 0.17)),
+        _delay(0.072, _tone(0.074, 491, 1090, "sine", 0.21, 0.005, 0.067)),
+        _delay(0.188, _tone(0.061, 631, 1804, "sine", 0.18, 0.003, 0.056)),
+        _delay(0.216, _ring(0.33, [(1330, 0.18, 0.078), (3241, 0.055, 0.038), (1372, 0.07, 0.059)])),
+    )
+
+
+def _quill() -> list[float]:
+    rng = random.Random(731)
+    samples = []
+    low = high = 0.0
+    for i in range(int(0.29 * SAMPLE_RATE)):
+        t = i / SAMPLE_RATE
+        friction = rng.uniform(-1.0, 1.0)
+        low += 0.15 * (friction - low)
+        high += 0.62 * (friction - high)
+        pressure = 0.0
+        for start, length, weight in ((0.0, 0.074, 0.8), (0.084, 0.045, 0.6), (0.144, 0.146, 1.0)):
+            u = (t - start) / length
+            if 0.0 < u < 1.0:
+                pressure = weight * math.sin(math.pi * u) ** 0.65
+        grain = 1.0 + 0.28 * math.sin(math.tau * (98 * t + 110 * t * t))
+        samples.append(0.32 * (high - low) * pressure * grain)
+    return samples
+
+
 def build_all_sfx() -> list[str]:
     SFX_DIR.mkdir(parents=True, exist_ok=True)
     generated: dict[str, list[float]] = {
+        "sfx_alchemy.wav": _alchemy(),
+        "sfx_forge.wav": _forge(),
+        "sfx_quill.wav": _quill(),
         "sfx_cursor.wav": _tone(0.055, 620, 740, "triangle", 0.30, 0.004, 0.03),
         "sfx_confirm.wav": _concat(
             _tone(0.055, 523.25, 523.25, "triangle", 0.38, 0.004, 0.02),
