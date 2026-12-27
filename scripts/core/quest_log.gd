@@ -27,7 +27,8 @@ static func entries(story: Dictionary, quests: Dictionary, flags: Dictionary, in
 			continue
 		result[key] = {
 			"title": quest.title, "kind": "支线", "goal": "已办妥 · " + steps.back().goal if done else goal,
-			"done": done, "progress": "%d / %d 步" % [count, steps.size()], "note": quest.note, "reward": quest.reward
+			"done": done, "progress": "%d / %d 步" % [count, steps.size()], "note": quest.note,
+			"reward": quest.reward, "reward_icons": quest.reward_icons.duplicate()
 		}
 	return result
 
@@ -47,5 +48,5 @@ static func weapon_entry(item: Dictionary, count: int, ready: bool) -> Dictionar
 	return {
 		"title": trial.title, "kind": item.name + " · 觉醒", "goal": goal, "done": done,
 		"progress": "%d / %d 步" % [count, trial.steps.size()], "note": trial.note,
-		"reward": "EX · %s　%s" % [trial.name, trial.description],
+		"reward": "EX · %s　%s" % [trial.name, trial.description], "reward_icons": [item.id],
 	}

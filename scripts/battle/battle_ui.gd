@@ -599,6 +599,18 @@ func _show_loot(rewards: Dictionary) -> void:
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		icon.tooltip_text = DataManager.get_item(id).name
 		row.add_child(icon)
+		icon.pivot_offset = Vector2(20, 20)
+		var reveal: Tween = icon.create_tween()
+		reveal.tween_property(icon, "scale", Vector2.ONE, 0.2).from(Vector2.ONE * 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if id == gear:
+			var frame := TextureRect.new()
+			frame.name = "Quality"
+			frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			frame.texture = get_theme_icon("tier_%d" % rewards.gear.tier, &"Quality")
+			icon.add_child(frame)
+			frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			icon.tooltip_text = "%s·%s" % [DataManager.battle_rules.field_loot.grades[rewards.gear.tier].name, icon.tooltip_text]
 	row.visible = row.get_child_count() > 0
 	$Finish/Panel/Rewards.visible = not rewards.is_empty()
 	$Finish/Panel/Details.offset_top = 94

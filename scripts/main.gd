@@ -142,6 +142,7 @@ func _load_slot(slot: int) -> void:
 		save_menu.show_error("无法读取这个存档，当前进度已保留。")
 		return
 	_restoring = true
+	hud.clear_notifications()
 	GameState.from_save_dict(entry.data)
 	GameState.set_ui_mode(GameConstants.UIMode.SAVE_MENU)
 	world_map.load_room(GameState.current_room_id)

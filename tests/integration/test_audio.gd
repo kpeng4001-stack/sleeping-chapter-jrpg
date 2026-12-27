@@ -131,7 +131,8 @@ func _check_rooms(sound: SfxPlayer) -> void:
 func _check_feedback(sound: SfxPlayer) -> void:
 	var index: int = sound._next_idx
 	for i: int in range(4):
-		EventBus.toast_requested.emit("reward", GameConstants.TOAST_ITEM)
+		EventBus.item_received.emit("slime_gel", 1)
+	EventBus.toast_requested.emit("reward", GameConstants.TOAST_EXP)
 	_check.call(sound._next_idx == (index + 1) % sound._players.size(), "One chime for a batch of rewards")
 	index = sound._next_idx
 	EventBus.sfx_requested.emit("boost_up", -5.0)

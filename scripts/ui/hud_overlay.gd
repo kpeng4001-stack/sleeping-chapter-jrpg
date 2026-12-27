@@ -15,8 +15,10 @@ var _room_title: String
 var _room_subtitle: String
 var _current_target: Dictionary = {}
 var _save_tween: Tween
-var _pending: PackedStringArray = []
-var _loot: PackedStringArray = []
+var _pending: Array[Dictionary] = []
+var _loot: Dictionary = {}
+var _cards: Array[Array] = []
+var _toast_tween: Tween
 
 
 func _ready() -> void:
@@ -38,6 +40,8 @@ func _ready() -> void:
 	EventBus.path_action_menu_requested.connect(func(_t: Dictionary) -> void: _refresh_prompt_visibility())
 	EventBus.path_action_menu_closed.connect(_refresh_prompt_visibility)
 	EventBus.toast_requested.connect(show_toast)
+	EventBus.item_received.connect(_receive_item)
+	visibility_changed.connect(_toast_visibility)
 
 	_refresh_all()
 
@@ -136,36 +140,101 @@ func _refresh_prompt_visibility() -> void:
 	prompt_panel.visible = (not _current_target.is_empty()) and GameState.can_player_move()
 
 
+func _receive_item(id: String, quantity: int) -> void:
+	if _pending.is_empty() and _loot.is_empty():
+		_flush_toast.call_deferred()
+	_loot[id] = _loot.get(id, 0) + quantity
+
+
 func show_toast(message: String, accent_type: String = GameConstants.TOAST_INFO) -> void:
 	if _pending.is_empty() and _loot.is_empty():
 		_flush_toast.call_deferred()
-	if accent_type == GameConstants.TOAST_ITEM:
-		_loot.append(message.trim_prefix("获得物品："))
-	else:
-		_pending.append(message)
+	var icon: Texture2D = get_theme_icon(accent_type, &"Reward") if has_theme_icon(accent_type, &"Reward") else null
+	_pending.append({"text": message, "icon": icon})
 
 
 func _flush_toast() -> void:
-	if not _loot.is_empty():
-		_pending.append("收入行囊    " + "    ".join(_loot))
-		_loot.clear()
-	var panel: PanelContainer = PanelContainer.new()
-	panel.theme_type_variation = &"ToastPanel"
-	var lbl: Label = Label.new()
-	lbl.theme_type_variation = &"AccentLabel"
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.text = "\n".join(_pending)
-	var duration: float = 2.4 + 0.5 * (_pending.size() - 1)
+	for id: String in _loot:
+		var icon: Texture2D = get_theme_icon(id, &"Item") if has_theme_icon(id, &"Item") else null
+		var caption: String = "收入行囊    %s  ×%d" % [DataManager.get_item(id).get("name", id), _loot[id]]
+		_pending.append({"text": caption, "icon": icon})
+	_loot.clear()
+	for start: int in range(0, _pending.size(), 3):
+		_cards.append(_pending.slice(start, start + 3))
 	_pending.clear()
-	panel.add_child(lbl)
-	toast_vbox.add_child(panel)
+	_toast_visibility()
 
-	panel.modulate.a = 0.0
-	var tw: Tween = create_tween()
-	tw.tween_property(panel, "modulate:a", 1.0, 0.18)
-	tw.tween_interval(duration)
-	tw.tween_property(panel, "modulate:a", 0.0, 0.35)
-	tw.tween_callback(panel.queue_free)
+
+func _toast_visibility() -> void:
+	if not is_visible_in_tree():
+		if _toast_tween and _toast_tween.is_valid():
+			_toast_tween.pause()
+	elif _toast_tween and _toast_tween.is_valid():
+		_toast_tween.play()
+	elif not _cards.is_empty():
+		_show_card(_cards.pop_front())
+
+
+func _show_card(entries: Array) -> void:
+	var panel := PanelContainer.new()
+	panel.theme_type_variation = &"ToastPanel"
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	panel.custom_minimum_size.x = 464
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var stack := VBoxContainer.new()
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(stack)
+	toast_vbox.add_child(panel)
+	var motion: Tween = panel.create_tween()
+	_toast_tween = motion
+	motion.set_parallel()
+	motion.tween_property(panel, "modulate:a", 1.0, 0.16).from(0.0)
+	for entry: Dictionary in entries:
+		var row := HBoxContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 9)
+		stack.add_child(row)
+		if entry.icon:
+			var icon := TextureRect.new()
+			icon.texture = entry.icon
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			icon.custom_minimum_size = Vector2(38, 38)
+			row.add_child(icon)
+			icon.pivot_offset = Vector2(19, 19)
+			motion.tween_property(icon, "scale", Vector2.ONE, 0.24).from(Vector2.ONE * 0.65).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		var label := Label.new()
+		label.theme_type_variation = &"AccentLabel"
+		label.text = entry.text
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		row.add_child(label)
+		if label.get_minimum_size().x > 415:
+			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			label.custom_minimum_size.x = 415
+	motion.chain().tween_interval(2.2 + 0.5 * (entries.size() - 1))
+	motion.chain().tween_property(panel, "modulate:a", 0.0, 0.26)
+	motion.chain().tween_callback(panel.queue_free)
+	motion.finished.connect(_card_finished)
+
+
+func _card_finished() -> void:
+	_toast_tween = null
+	_toast_visibility.call_deferred()
+
+
+func clear_notifications() -> void:
+	_pending.clear()
+	_loot.clear()
+	_cards.clear()
+	if _toast_tween:
+		_toast_tween.kill()
+		_toast_tween = null
+	for child: Node in toast_vbox.get_children():
+		toast_vbox.remove_child(child)
+		child.queue_free()
 
 
 func show_autosave() -> void:

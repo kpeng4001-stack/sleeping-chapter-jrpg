@@ -119,6 +119,8 @@ func _refresh(message: String = "") -> void:
 			button.theme_type_variation = &"IconChosen" if i == selected else &"IconOrder"
 		else:
 			button.theme_type_variation = &"OrderChosen" if i == selected else &"Order"
+		var tier: int = quote.get("tier", 0 if action == GameConstants.ShopAction.BUY else -1)
+		PartyPanel.frame_item(button, product, tier)
 		if resting:
 			button.text = GameState.wake_label(i)
 		elif quote.has("product"):
@@ -168,6 +170,7 @@ func _show_transfer(message: String) -> void:
 		var pair: Dictionary = _pairs[index]
 		button.icon = get_theme_icon(pair.left, &"Item")
 		button.theme_type_variation = &"IconChosen" if index == selected else &"IconOrder"
+		PartyPanel.frame_item(button, pair.left)
 		button.text = "%s +%d  ↔  %s +%d" % [DataManager.get_item(pair.left).name, pair.a, DataManager.get_item(pair.right).name, pair.b]
 	$Board/Caption.text = "锻法随强化免费对调。\n品质、佩戴者、觉醒不变。\nEX 仅在 +3 生效。"
 	$Board/Detail.text = "需要两把强化等级不同的弓或两面强化等级不同的盾。"

@@ -547,7 +547,13 @@ func _test_alchemy() -> void:
 				_press(GameConstants.ACTION_MOVE_DOWN)
 			quote = GameState.shop_quote("npc_orio", key, brew)
 		await _tree.process_frame
-		_check.call(menu._rows[i % menu._rows.size()].icon == menu.get_theme_icon(quote.product, &"Item"), "Recipe shows product " + key)
+		var product: Button = menu._rows[i % menu._rows.size()]
+		_check.call(product.icon == menu.get_theme_icon(quote.product, &"Item"), "Recipe shows product " + key)
+		var frame: TextureRect = product.get_node_or_null("Quality")
+		if quote.has("tier"):
+			_check.call(frame != null and frame.visible and frame.texture == menu.get_theme_icon("tier_%d" % quote.tier, &"Quality"), "Crafting previews the result tier " + key)
+		else:
+			_check.call(frame == null or not frame.visible, "Potions have no equipment grade")
 		var detail: Label = menu.get_node("Board/Detail")
 		_check.call(detail.get_rect().end.y <= menu.get_node("Board/Message").position.y and "材料" in detail.text, "Recipe fits above confirmation " + key)
 		prior = GameState.to_save_dict()
@@ -693,6 +699,11 @@ func _check_inventory_rows(book: BookReaderUI) -> void:
 	_check.call(book.list_vbox.get_child_count() == DataManager.items.size(), "Every item is listed")
 	for row: Button in book.list_vbox.get_children():
 		var id: String = row.get_meta("id")
+		var item: Dictionary = GameState.item_info(id)
+		var frame: TextureRect = row.get_node_or_null("Quality")
+		_check.call((frame != null) == item.has("quality"), "Only graded equipment has a frame " + id)
+		if frame:
+			_check.call(frame.texture == book.get_theme_icon("tier_%d" % item.tier, &"Quality") and row.get_global_rect().encloses(frame.get_global_rect()), "Frame fits " + id)
 		var font: Font = row.get_theme_font("font")
 		var width: float = font.get_string_size(row.text, HORIZONTAL_ALIGNMENT_LEFT, -1, row.get_theme_font_size("font_size")).x
 		width += row.get_theme_stylebox("normal").get_minimum_size().x
@@ -793,10 +804,13 @@ func _test_party_pages() -> void:
 	_check.call(GameState.study_plan("hilda").ranks.is_empty() and GameState.study_plan("raine").ranks == {"familiar": 1}, "Reset only this actor")
 	_press(GameConstants.ACTION_TOWN_GUIDE)
 	_press(GameConstants.ACTION_INTERACT)
+	var tree: StudyTree = book.party_panel._tree
+	_check.call(not tree._blocked("skill_cover") and tree._blocked("skill_share") and tree._blocked("skill_soup"), "Learned, level-gated and quest-gated medals differ")
 	_check.call("skill_cover" in GameState.study_plan("hilda").active, "Learn cover on advanced page")
 	_press(GameConstants.ACTION_OPEN_SKIT)
 	_check.call("skill_cover" not in GameState.study_plan("hilda").active, "Unequip without refund")
 	_press(GameConstants.ACTION_TOWN_GUIDE)
+	_check.call(tree._blocked("ex_banquet") and tree._blocked("rescue"), "Unavailable EX and high-level passive show a lock")
 	_check.call(book.party_panel._accept.disabled and "大铁灶" in book.party_panel._column.get_node("Trait").text, "Locked EX shows a destination")
 	_press(GameConstants.ACTION_CANCEL)
 	_check.call(book.atlas.is_visible_in_tree() and not accent.is_processing(), "Return to index cancels skill effects")
@@ -869,6 +883,8 @@ func _test_transfers() -> void:
 	_press(GameConstants.ACTION_MOVE_RIGHT)
 	_press(GameConstants.ACTION_MOVE_RIGHT)
 	_check.call(menu.action == GameConstants.ShopAction.TRANSFER and "→" in menu.get_node("Board/Detail").text, "Transfer tab previews both changes")
+	var frame: TextureRect = menu._rows[0].get_node_or_null("Quality")
+	_check.call(frame != null and frame.visible and frame.texture == menu.get_theme_icon("tier_0", &"Quality") and menu._rows[0].icon == menu.get_theme_icon(pair.left, &"Item"), "Transfer reuses the first weapon's own quality")
 	var before: Dictionary = GameState.to_save_dict()
 	for id: String in ["reed_bow", "honey_shield", "iron_wrist", "thorn_bow"]:
 		var forged: Dictionary = pair.duplicate()

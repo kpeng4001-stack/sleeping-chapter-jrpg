@@ -135,7 +135,7 @@ func _button(parent: Control, label: String, selected: bool, action: Callable, g
 		button.expand_icon = true
 		button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.add_theme_constant_override("icon_max_width", 60)
+		button.add_theme_constant_override("icon_max_width", 60 if _picking < 0 else 50)
 		button.add_theme_constant_override("h_separation", 42)
 		button.add_theme_font_size_override("font_size", 21)
 		if gear and has_theme_icon(gear, &"Item"):
@@ -150,6 +150,8 @@ func _button(parent: Control, label: String, selected: bool, action: Callable, g
 		button.theme_type_variation = &"OrderChosen" if selected else &"Order"
 	button.pressed.connect(action)
 	parent.add_child(button)
+	if gear:
+		frame_item(button, gear)
 	if selected and parent == _rows:
 		_scroll_to.call_deferred()
 
@@ -223,6 +225,32 @@ func _show_profile(hero: Dictionary, growth: Dictionary, build: Dictionary) -> v
 
 func _equipped_id(actor: String, index: int) -> String:
 	return GameState.equipped_item(actor, SLOTS[index], index == 2)
+
+
+static func frame_item(button: Button, id: String, tier: int = -1) -> void:
+	var frame: TextureRect = button.get_node_or_null("Quality")
+	var item: Dictionary = GameState.item_info(id) if id and button.icon else {}
+	var key: String = "tier_%d" % (tier if tier >= 0 else item.get("tier", -1))
+	if not item.has("tier") or not button.has_theme_icon(key, &"Quality"):
+		if frame:
+			frame.hide()
+		return
+	if not frame:
+		frame = TextureRect.new()
+		frame.name = "Quality"
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		frame.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		button.add_child(frame)
+		frame.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+		var width: float = button.get_theme_constant("icon_max_width")
+		var left: float = button.get_theme_stylebox("normal").get_margin(SIDE_LEFT)
+		frame.offset_left = left - 2
+		frame.offset_right = left + width + 2
+		frame.offset_top = -width * 0.5 - 2
+		frame.offset_bottom = width * 0.5 + 2
+	frame.texture = button.get_theme_icon(key, &"Quality")
+	frame.show()
 
 
 static func gear_label(id: String) -> String:
@@ -390,7 +418,7 @@ func _show_study(hero: Dictionary, growth: Dictionary, build: Dictionary) -> voi
 	_cursor = clampi(_cursor, 0, _ids.size() - 1)
 	var tab: String = ["基础", "进阶", "EX 与被动"][_page]
 	_column.get_node("Title").text = "%s  %d/3    余 %d 点    主动 %d/3    被动 %d/2" % [tab, _page + 1, build.left, build.active.size(), build.worn.size()]
-	_tree.present(hero, build, _ids[_cursor], growth.unlocked, _ids if _page else [])
+	_tree.present(hero, build, _ids[_cursor], growth, _ids if _page else [])
 	var id: String = _ids[_cursor]
 	var skill: Dictionary = DataManager.get_skill(id)
 	var trait_label: Label = _column.get_node("Trait")
