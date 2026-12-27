@@ -232,12 +232,29 @@ class Schema:
             where = path + ".jobs." + key
             if key == "main" or key in (journey["quests"] or {}) or not re.fullmatch("[a-z][a-z0-9_]*", key):
                 self.fail(where, "invalid or duplicate quest ID")
-            if not self.fields(job, where, "title note goal kind target qty gold"):
+            if not self.fields(job, where, "title note goal kind target qty gold issuer reply after", "scene replace_flavor"):
                 continue
             if (not isinstance(job["kind"], str) or not isinstance(job["target"], str)
                     or job["target"] not in targets.get(job["kind"], ())):
                 self.fail(where, "invalid commission target")
-            for field, limit in (("title", 12), ("note", 120), ("goal", 26)):
+            issuer = job["issuer"]
+            if (not isinstance(issuer, str) or issuer not in tables["npcs"] or issuer not in tables["interactables"]
+                    or tables["npcs"][issuer]["interactable_id"] != issuer):
+                self.fail(where, "invalid commission issuer")
+            if job["kind"] == "inspect":
+                scene = job.get("scene")
+                if not isinstance(scene, list) or not 1 <= len(scene) <= 5:
+                    self.fail(where, "expected inspection scene")
+                else:
+                    self.lines(job, where, "scene")
+                    for line, loc in self.children(job, where, "scene", ("speaker portrait mood text",)):
+                        if not isinstance(line["text"], str) or not 18 <= len(line["text"].strip()) <= 55:
+                            self.fail(loc, "invalid investigation text")
+                if type(job.get("replace_flavor", False)) is not bool:
+                    self.fail(where, "invalid replace_flavor")
+            elif "scene" in job or "replace_flavor" in job:
+                self.fail(where, "only inspection jobs can have a scene")
+            for field, limit in (("title", 12), ("note", 120), ("goal", 26), ("reply", 80), ("after", 55)):
                 if not isinstance(job[field], str) or not 0 < len(job[field].strip()) <= limit:
                     self.fail(where, "invalid " + field)
             for field in ("qty", "gold"):

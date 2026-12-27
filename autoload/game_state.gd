@@ -818,6 +818,9 @@ func get_interactable_summary(interactable_id: String) -> Dictionary:
 	if data.has("quest") and _quest_here(interactable_id):
 		exhausted = false
 		display_name += " · EX"
+	elif not shift.get("home", false) and not _board.inspection_job(interactable_id).is_empty():
+		exhausted = false
+		display_name += " · 委托"
 	var pa_dict: Dictionary = data.get("path_actions", {})
 	var available_actions: Array[String] = []
 	if is_commission_contact(interactable_id):
@@ -888,6 +891,8 @@ func resolve_default_interaction(interactable_id: String) -> Dictionary:
 	if shift.has("remark") and shift.room == current_room_id:
 		var npc: Dictionary = DataManager.get_npc(interactable_id)
 		matched_entry = {"lines": [{"speaker": npc.name, "portrait": interactable_id.trim_prefix("npc_"), "mood": GameConstants.MOOD_HAPPY, "text": shift.remark}]}
+	if not (shift.get("home", false) and shift.room == current_room_id):
+		matched_entry = _commission_dialogue(interactable_id, matched_entry)
 	return {
 		"id": interactable_id,
 		"display_name": get_interactable_summary(interactable_id).display_name,
@@ -895,6 +900,24 @@ func resolve_default_interaction(interactable_id: String) -> Dictionary:
 		"stage_index": matched_idx,
 		"total_stages": maxi(entries.size(), 1),
 	}
+
+
+func _commission_dialogue(target: String, entry: Dictionary) -> Dictionary:
+	var id: String = _board.inspection_job(target)
+	var messages: Array[String] = _board.followups(target, commission_day())
+	if (id.is_empty() and messages.is_empty()) or entry.has("choices"):
+		return entry
+	var result: Dictionary = entry.duplicate(true)
+	if not id.is_empty():
+		var job: Dictionary = DataManager.journey.commissions.jobs[id]
+		if job.get("replace_flavor", false) and not entry.has("actions"):
+			result.lines.clear()
+		result.lines.append_array(job.scene)
+	if not messages.is_empty():
+		var npc: Dictionary = DataManager.get_npc(target)
+		for message: String in messages:
+			result.lines.append({"speaker": npc.name, "portrait": target.trim_prefix("npc_"), "mood": GameConstants.MOOD_HAPPY, "text": message})
+	return result
 
 
 func resolve_path_action(interactable_id: String, action_id: String) -> Dictionary:

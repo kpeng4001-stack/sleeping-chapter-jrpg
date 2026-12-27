@@ -1177,6 +1177,10 @@ def check_loaded_data(data: dict) -> None:
             if not str(page.get("body", "")).strip():
                 ERRORS.append(f"[Data] Book '{bid}' page {p_i} has empty body")
 
+    for jid, job in data["journey"]["journey"]["commissions"]["jobs"].items():
+        if "scene" in job:
+            check_lines(job["scene"], f"commission:{jid}")
+
     for sid, skit in skits.items():
         for pid in skit.get("participants", []):
             if pid not in characters:
