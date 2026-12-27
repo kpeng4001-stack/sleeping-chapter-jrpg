@@ -94,7 +94,7 @@ func _refresh_party_bar() -> void:
 	var hp: int = int(stats.get("max_hp", 100))
 	var sp: int = int(stats.get("max_sp", 30))
 	var current: Dictionary = GameState.vitals.get(GameState.get_leader_id(), {})
-	party_label.text = "%s  Lv.%d      HP  %d/%d      SP  %d/%d         Shift 走 / 跑     Z 调查     Tab 指令" % [
+	party_label.text = "%s  Lv.%d      HP  %d/%d      SP  %d/%d" % [
 		leader_name, lv, current.get("hp", hp), hp, current.get("sp", sp), sp
 	]
 

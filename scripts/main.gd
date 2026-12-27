@@ -269,7 +269,7 @@ func _play_dialogue_by_id(dialogue_id: String, story_encounter: String = "") -> 
 		"meta": {
 			"type": GameConstants.META_TYPE_DIALOGUE,
 			"dialogue_id": dialogue_id,
-			"title": dlg.get("title", "剧情事件"),
+			"title": dlg.get("title", ""),
 			"story_encounter": story_encounter,
 			"has_next_scene": _has_next_scene(dialogue_id, story_encounter),
 		},

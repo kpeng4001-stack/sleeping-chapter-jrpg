@@ -23,6 +23,22 @@ class DocumentationTests(unittest.TestCase):
         atlas = (ROOT / "scenes/ui/atlas_index.tscn").read_text()
         self.assertIn(name + "/旅人手账", "".join(atlas.split()))
 
+    def test_public_name_and_legacy_directory(self):
+        name = re.search(r'^config/name="(.+)"', (ROOT / "project.godot").read_text(), re.M)[1]
+        journey = tables.load_table(ROOT, "journey")["journey"]
+        self.assertEqual(journey["register"]["band"], name)
+        self.assertEqual((ROOT / "README.md").read_text().splitlines()[0], "# " + name)
+        constants = ROOT / "scripts/core/constants.gd"
+        legacy = re.search(r'^const LEGACY_PROJECT_NAME := "(.+)"', constants.read_text(), re.M)[1].split("：")[0]
+        for folder in ("scripts", "scenes", "data", "assets", "docs", "map_editor", "autoload", "tools/art"):
+            for path in (ROOT / folder).rglob("*"):
+                if path.suffix not in {".tscn", ".gd", ".svg", ".json", ".md", ".html", ".tres", ".py"}:
+                    continue
+                text = path.read_text()
+                if path == constants:
+                    text = re.sub(r"^const LEGACY_PROJECT_NAME := .*", "", text, flags=re.M)
+                self.assertNotIn(legacy, "".join(text.split()), str(path.relative_to(ROOT)))
+
     def test_greenfield_room_directory(self):
         rooms = tables.load_table(ROOT, "rooms")["rooms"]
         blueprint = (ROOT / "docs/regions/00_greenfield.md").read_text(encoding="utf8")

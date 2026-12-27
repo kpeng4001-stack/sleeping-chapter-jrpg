@@ -34,19 +34,11 @@ texture = ExtResource("wash")
 expand_mode = 1
 mouse_filter = 2
 
-[node name="Heading" type="Label" parent="."]
-offset_left = 49.0
-offset_top = 44.0
-offset_right = 377.0
-offset_bottom = 82.0
-theme_type_variation = &"PostHint"
-text = "风信旅团    /    旅人手账"
-
 [node name="Name" type="Label" parent="."]
 offset_left = 43.0
-offset_top = 75.0
+offset_top = 50.0
 offset_right = 407.0
-offset_bottom = 151.0
+offset_bottom = 141.0
 theme_type_variation = &"InkTitle"
 theme_override_font_sizes/font_size = 54
 text = "系统设置"
@@ -69,7 +61,7 @@ theme_override_constants/separation = 22
 [node name="Title" type="Label" parent="Center/Panel/Column"]
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
-text = "   音量调节"
+text = "音量"
 theme_override_font_sizes/font_size = 25
 
 [node name="Rows" type="VBoxContainer" parent="Center/Panel/Column"]
@@ -96,12 +88,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 
-[node name="Guide" type="Label" parent="Center/Panel/Column"]
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-text = "按 Z 静音，再按一次恢复。"
-theme_override_font_sizes/font_size = 19
-
 [node name="Buttons" type="HBoxContainer" parent="Center/Panel/Column"]
 layout_mode = 2
 theme_override_constants/separation = 14
@@ -126,4 +112,3 @@ offset_bottom = 953.0
 theme_type_variation = &"InkNote"
 theme_override_font_sizes/font_size = 19
 horizontal_alignment = 1
-text = "↑ ↓  选择         ← →  调整         Z  切换         X / 右键  返回"

@@ -71,7 +71,6 @@ size_flags_horizontal = 3
 [node name="StageBadge" type="Label" parent="BoxPanel/ContentHBox/TextVBox/HeaderRow"]
 layout_mode = 2
 theme_type_variation = &"InkNote"
-text = "✦ 剧情事件"
 
 [node name="DialogueText" type="RichTextLabel" parent="BoxPanel/ContentHBox/TextVBox"]
 layout_mode = 2
@@ -100,24 +99,15 @@ anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 206.0
 offset_top = -294.0
-offset_right = 590.0
+offset_right = 466.0
 offset_bottom = -236.0
 grow_vertical = 0
 theme_type_variation = &"SpeakerPanel"
 
-[node name="SpeakerHBox" type="HBoxContainer" parent="SpeakerPanel"]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="SpeakerLabel" type="Label" parent="SpeakerPanel/SpeakerHBox"]
+[node name="SpeakerLabel" type="Label" parent="SpeakerPanel"]
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
-text = "莱恩"
-
-[node name="MoodLabel" type="Label" parent="SpeakerPanel/SpeakerHBox"]
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-text = ""
+horizontal_alignment = 1
 
 [node name="ChoiceDetail" type="PanelContainer" parent="."]
 visible = false

@@ -164,7 +164,7 @@ func render(study: bool) -> void:
 	var growth: Dictionary = GameState.progression(actor)
 	var build: Dictionary = GameState.study_plan(actor)
 	_show_profile(hero, growth, build)
-	_column.get_node("Help").text = "方向键 选节点   Z 研习   Q 退点   H 装卸   E 换人" if study else "↑ ↓ 选择    ← → 换人    Z 确认    X 返回"
+	_column.get_node("Help").text = "Z 研习    Q 退点    H 装卸    E 换人" if study else "← → 换人    Z 确认"
 	_wear.visible = false
 	_reset.visible = study and not build.ranks.is_empty()
 	_reset.text = "重置"
@@ -246,7 +246,7 @@ func _show_gear(hero: Dictionary, growth: Dictionary) -> void:
 	if _picking >= 0:
 		_show_candidates(hero)
 		return
-	_column.get_node("Title").text = "随身装备    /    选择要更换的部位"
+	_column.get_node("Title").text = "随身装备"
 	_ids = LABELS.duplicate()
 	_cursor = clampi(_cursor, 0, SLOTS.size() - 1)
 	for i: int in SLOTS.size():
@@ -262,7 +262,7 @@ func _describe_slot(actor: String) -> void:
 	_other.text = "卸下  Q"
 	var text: Label = _column.get_node("Text")
 	if not current:
-		text.text = "尚未换装。选择此栏，查看行囊和同伴身上适用的装备。"
+		text.text = ""
 		return
 	text.text = gear_description(current)
 	var hint: String = pair_hint(current, GameState.equipment_preview(actor, current, _cursor == 2).pair)

@@ -65,11 +65,14 @@ func _check_cues(sound: SfxPlayer) -> void:
 
 func _check_menu(sound: SfxPlayer, path: String) -> void:
 	_press(GameConstants.ACTION_AUDIO_MENU)
+	_check.call(not _main.audio_menu.has_node("Heading") and not _main.audio_menu.has_node("Center/Panel/Column/Guide"), "Settings use a single contextual footer")
+	_check.call("静音" in _main.audio_menu.get_node("Hint").text, "Volume hints describe the selected control")
 	_check.call(_main.audio_menu.visible and not GameState.can_player_move(), "F6 opens a modal panel")
 	_press(GameConstants.ACTION_SAVE_MENU)
 	_check.call(not _main.save_menu.visible, "Audio panel consumes save shortcut")
 	_press(GameConstants.ACTION_INTERACT)
 	_check.call(sound.music.level == 0.0, "Mute music")
+	_check.call("恢复" in _main.audio_menu.get_node("Hint").text, "Muted control offers restore")
 	_press(GameConstants.ACTION_INTERACT)
 	_press(GameConstants.ACTION_MOVE_DOWN)
 	_press(GameConstants.ACTION_MOVE_LEFT)
@@ -174,10 +177,12 @@ func _check_reading(sound: SfxPlayer) -> void:
 	var listen: Callable = func(key: String, _db: float) -> void:
 		cues.append(key)
 	EventBus.sfx_requested.connect(listen)
-	var line: Dictionary = {"text": "罗盘，轻轻一响。", "sfx": "seal_resonance", "sfx_at": "轻轻", "sfx_db": -9.0}
+	var line: Dictionary = {"speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "罗盘，轻轻一响。", "sfx": "seal_resonance", "sfx_at": "轻轻", "sfx_db": -9.0}
 	var payload: Dictionary = {"lines": [line], "meta": {"type": GameConstants.META_TYPE_DIALOGUE}}
 	var index: int = sound._next_idx
 	EventBus.dialogue_requested.emit(payload)
+	_check.call(box.speaker_label.text == "希尔达" and box.portrait_rect.texture == DataManager.get_portrait_texture("hilda", "happy"), "Portrait still conveys mood")
+	_check.call(not box.has_node("SpeakerPanel/SpeakerHBox/MoodLabel") and box.stage_badge.text.is_empty(), "No mood caption or invented scene title")
 	_check.call(sound._next_idx == index, "Scripted scene starts without menu confirmation")
 	box._process(3.1 / GameConstants.DIALOGUE_CHARS_PER_SEC)
 	box._process(float(DataManager.audio.clause_pause) * 0.5)

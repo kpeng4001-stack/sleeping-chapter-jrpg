@@ -54,11 +54,6 @@ size_flags_horizontal = 3
 theme_type_variation = &"TitleLabel"
 text = "    苍环手绘图"
 
-[node name="Guide" type="Label" parent="CenterContainer/ModalPanel/MainVBox/HeaderHBox"]
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-custom_minimum_size = Vector2(280, 0)
-
 [node name="AudioButton" type="Button" parent="CenterContainer/ModalPanel/MainVBox/HeaderHBox"]
 layout_mode = 2
 focus_mode = 0

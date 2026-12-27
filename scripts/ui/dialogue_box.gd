@@ -4,20 +4,8 @@ extends Control
 var register: Passbook = Passbook.new()
 var text_speed: int = GameConstants.NORMAL_TEXT_SPEED
 
-const MOOD_LABELS: Dictionary = {
-	GameConstants.MOOD_NEUTRAL: "",
-	GameConstants.MOOD_HAPPY: "♪ 心情不错",
-	GameConstants.MOOD_SWEAT: "… 略微心虚",
-	GameConstants.MOOD_SURPRISE: "！ 发现新线索",
-	GameConstants.MOOD_ANGRY: "💢 吐槽爆发",
-	GameConstants.MOOD_EMBARRASSED: "/// 强行挽尊",
-	GameConstants.MOOD_SAD: "有些难过",
-	GameConstants.MOOD_SERIOUS: "神情认真",
-}
-
 @onready var survey: BridgeSurvey = $BridgeSurvey
-@onready var speaker_label: Label = $SpeakerPanel/SpeakerHBox/SpeakerLabel
-@onready var mood_label: Label = $SpeakerPanel/SpeakerHBox/MoodLabel
+@onready var speaker_label: Label = $SpeakerPanel/SpeakerLabel
 @onready var portrait_rect: TextureRect = $BoxPanel/ContentHBox/PortraitPanel/PortraitTexture
 @onready var stage_badge: Label = $BoxPanel/ContentHBox/TextVBox/HeaderRow/StageBadge
 @onready var text_label: RichTextLabel = $BoxPanel/ContentHBox/TextVBox/DialogueText
@@ -119,7 +107,8 @@ func _update_stage_badge() -> void:
 	elif meta_type == GameConstants.META_TYPE_SKIT:
 		stage_badge.text = "✦ 营火小剧场 · 《%s》" % String(_meta.get("title", ""))
 	else:
-		stage_badge.text = "✦ " + String(_meta.get("title", "剧情事件"))
+		stage_badge.text = String(_meta.get("title", ""))
+	$BoxPanel/ContentHBox/TextVBox/HeaderRow.visible = not stage_badge.text.is_empty()
 
 
 func _show_current_line() -> void:
@@ -132,9 +121,6 @@ func _show_current_line() -> void:
 	var portrait_key: String = String(line.get("portrait", ""))
 
 	speaker_label.text = speaker
-	var mood_tag: String = String(MOOD_LABELS.get(mood, ""))
-	mood_label.text = mood_tag
-	mood_label.visible = mood_tag != ""
 	portrait_rect.texture = DataManager.get_portrait_texture(portrait_key, mood)
 
 	text_label.text = String(line.get("text", ""))

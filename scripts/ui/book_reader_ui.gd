@@ -188,8 +188,6 @@ func _render_current_tab() -> void:
 	gear_btn.theme_type_variation = &"SelectedButton" if _active_tab == 4 else &""
 	study_btn.theme_type_variation = &"SelectedButton" if _active_tab == 5 else &""
 	$CenterContainer/ModalPanel/MainVBox/BodyHBox.visible = _active_tab not in [4, 5]
-	$CenterContainer/ModalPanel/MainVBox/HeaderHBox/Guide.text = "Tab 换页    ↑↓ 选择    " + ("← → 翻书" if _active_tab == 0 else "Z 确认")
-	$CenterContainer/ModalPanel/MainVBox/HeaderHBox/Guide.visible = _active_tab not in [4, 5]
 	party_panel.visible = _active_tab in [4, 5]
 	if party_panel.visible:
 		party_panel.render(_active_tab == 5)

@@ -24,6 +24,7 @@ var _values: Array[Label] = []
 
 
 func _ready() -> void:
+	_run.tooltip_text = "按住 Shift 临时切换走跑"
 	_speed.pressed.connect(_change_option.bind(GameConstants.AUDIO_CHANNELS.size(), 1))
 	_run.pressed.connect(_change_option.bind(GameConstants.AUDIO_CHANNELS.size() + 1, 1))
 	$Center/Panel/Column/Buttons/Close.pressed.connect(close)
@@ -33,6 +34,7 @@ func _ready() -> void:
 		$Center/Panel/Column/Rows.add_child(row)
 		var label: Button = Button.new()
 		label.focus_mode = Control.FOCUS_NONE
+		label.tooltip_text = "静音或恢复"
 		label.pressed.connect(_mute.bind(_labels.size()))
 		label.custom_minimum_size.x = 178
 		row.add_child(label)
@@ -84,12 +86,10 @@ func _select(index: int) -> void:
 	_run.text = "默认移动      " + ("奔跑" if running else "步行")
 	_speed.theme_type_variation = &"OrderChosen" if _selected == _sliders.size() else &""
 	_run.theme_type_variation = &"OrderChosen" if _selected == _sliders.size() + 1 else &""
-	var hint: String = "按 Z 或点击声道名静音，再按一次恢复。"
-	if _selected == _sliders.size():
-		hint = "即时模式直接显示整页对白，按确认键继续。"
-	elif _selected > _sliders.size():
-		hint = "按住 Shift 可临时切换步行与奔跑。"
-	$Center/Panel/Column/Guide.text = hint
+	var action: String = "切换"
+	if _selected < _sliders.size():
+		action = "静音" if _sliders[_selected].value else "恢复"
+	$Hint.text = "↑ ↓ 选择        ← → 调整        Z %s" % action
 
 
 func _mute(index: int) -> void:

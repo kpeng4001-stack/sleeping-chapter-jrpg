@@ -184,6 +184,8 @@ func _test_main_scene_integration() -> void:
 		get_viewport().push_input(event, true)
 	_assert_true(not main_node.prelude.visible and not main_node.save_menu.visible and not book_ui.visible, "Skip stays modal")
 	_assert_true(dlg.is_dialogue_active(), "Intro wakeup dialogue should open on start")
+	_assert_true(dlg.stage_badge.text.is_empty(), "Wakeup has no generic event tag")
+	_assert_true("HP" in main_node.hud.party_label.text and "Tab" not in main_node.hud.party_label.text, "Exploration strip is reserved for vitals")
 	_assert_true(_count_interactables(world_map) == 7, "Raine house should spawn 7 interactables")
 	var desk: Interactable = world_map.entities_layer.get_node("Obj_raine_desk")
 	_assert_true(desk.prop_sprite.draw.is_connected(desk._draw_oilpaper), "Desk retains the paper extension after skipping")
