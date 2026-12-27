@@ -517,6 +517,32 @@ offset_bottom = 960.0
 visible = false
 color = Color(0.108, 0.055, 0.024, 0.71)
 
+[node name="Rare" type="PanelContainer" parent="Finish"]
+visible = false
+material = ExtResource("inlay")
+offset_left = 280.0
+offset_top = 125.0
+offset_right = 800.0
+offset_bottom = 213.0
+mouse_filter = 2
+theme_type_variation = &"ToastPanel"
+
+[node name="Row" type="HBoxContainer" parent="Finish/Rare"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Finish/Rare/Row"]
+texture_filter = 2
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Finish/Rare/Row"]
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+
 [node name="Panel" type="Panel" parent="Finish"]
 offset_left = 225.0
 offset_top = 239.0

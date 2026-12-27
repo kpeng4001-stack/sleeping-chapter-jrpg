@@ -187,7 +187,22 @@ func _test_victory() -> void:
 	preview.gear = {"id": "reed_bow", "tier": 2}
 	_ui._show_loot(preview)
 	_check.call(loot.get_child(-1).get_node("Quality").texture == _ui.get_theme_icon("tier_2", &"Quality"), "Loot displays its incoming quality before payout")
+	var ribbon: PanelContainer = _ui.get_node("Finish/Rare")
+	var title: Label = ribbon.get_node("Row/Title")
+	_check.call(ribbon.visible and DataManager.get_item("reed_bow").name in title.text and "新装备" in title.text, "Rare find uses the actual item")
+	_ui._process(0.8)
+	_check.call(ribbon.visible and _ui.menu == GameConstants.BattleMenu.RESULT and _ui._shine == 1.0, "Glints stop without closing or advancing results")
+	preview.gear.owned = true
+	_ui._show_loot(preview)
+	_check.call(not ribbon.visible, "Salvaged duplicate skips the celebration")
+	preview.gear.upgrade = true
+	_ui._show_loot(preview)
+	_check.call(ribbon.visible and "品质提升" in title.text and _ui._shine == 0.0, "Rare upgrade restarts the reveal")
+	preview.gear.tier = 1
+	_ui._show_loot(preview)
+	_check.call(not ribbon.visible, "Ordinary upgrade retains its quality frame only")
 	_ui._show_loot(original.result().rewards)
+	_check.call(not ribbon.visible, "No stale ribbon without a gear reward")
 	_check.call(GameState.gold == before and GameState.party_exp == 0, "Payout waits for confirmation")
 	_press(GameConstants.ACTION_INTERACT)
 	await _tree.process_frame
