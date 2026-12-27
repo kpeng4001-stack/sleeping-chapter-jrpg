@@ -1,5 +1,7 @@
-[gd_resource type="Theme" load_steps=125 format=3]
+[gd_resource type="Theme" load_steps=127 format=3]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/greenfield_meadow.png" id="meadow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/greenfield_ruin.png" id="ruin"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_marks.svg" id="atlas_marks"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_supplies.png" id="bindery_supplies"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_feast.png" id="bindery_feast"]
@@ -736,6 +738,8 @@ Item/icons/wind_dust = SubResource("item_wind_dust")
 Item/icons/honey_wax = SubResource("item_honey_wax")
 Item/icons/old_copper_coin = SubResource("item_old_copper_coin")
 Item/icons/roland_kerchief = SubResource("item_roland_kerchief")
+Battlefield/icons/room_bell_meadow = ExtResource("meadow")
+Battlefield/icons/room_old_windmill_ruin = ExtResource("ruin")
 Combat/icons/bow = SubResource("combat_bow")
 Combat/icons/shield = SubResource("combat_shield")
 Combat/icons/axe = SubResource("combat_axe")

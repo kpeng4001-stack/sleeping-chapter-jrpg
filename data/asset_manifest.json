@@ -5492,6 +5492,28 @@
         240,
         96
       ]
+    },
+    "ui_greenfield_meadow": {
+      "path": "assets/sprites/ui/greenfield_meadow.png",
+      "category": "ui",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        1672,
+        941
+      ]
+    },
+    "ui_greenfield_ruin": {
+      "path": "assets/sprites/ui/greenfield_ruin.png",
+      "category": "ui",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        1672,
+        941
+      ]
     }
   }
 }

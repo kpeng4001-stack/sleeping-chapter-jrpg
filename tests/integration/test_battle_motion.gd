@@ -13,6 +13,7 @@ func run(parent: Node, check: Callable) -> void:
 	_ui.theme = preload("res://assets/themes/jrpg_theme.tres")
 	parent.add_child(_ui)
 	EventBus.sfx_requested.connect(_listen)
+	_test_fields()
 	_test_double_shot()
 	_test_charged_attack()
 	_test_sweep()
@@ -49,6 +50,19 @@ func _start(id: String, bp: int = 1) -> BattleEngine:
 	_ui.set_process(false)
 	_cues.clear()
 	return fight
+
+
+func _test_fields() -> void:
+	var fields: Dictionary = {
+		"room_bell_meadow": preload("res://assets/sprites/ui/greenfield_meadow.png"),
+		"room_old_windmill_ruin": preload("res://assets/sprites/ui/greenfield_ruin.png"),
+		"room_windbell_road": preload("res://assets/sprites/ui/greenfield_field.png"),
+	}
+	for room: String in fields:
+		for marker: Dictionary in DataManager.get_room(room).encounters:
+			_start(marker.id)
+			_check.call(_ui._field.texture == fields[room], "Battlefield for " + marker.id)
+	_check.call(_ui._battlefield("missing") == fields.room_windbell_road, "Unknown encounter uses the default stage")
 
 
 func _test_double_shot() -> void:

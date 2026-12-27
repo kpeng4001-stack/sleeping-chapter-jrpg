@@ -14,7 +14,7 @@
 3. **统一有色描边（Colored Outlines）**：
    * 角色、重要可交互物件、怪物：使用**深暖棕 `#2A1F2D`** 或同色系深色做外描边，让玩家一眼区分“能互动的东西”和“纯背景”。
    * 地面、墙壁、远景：使用低对比度无描边或柔和内描边，绝不抢角色视觉焦点。
-4. **高清 UI 分层**：对话框、双页书籍、暂停菜单、血条与中文文字放在 `1080×960` 高清 `CanvasLayer`，使用独立的高清罗盘、铜线、朱砂笔触和测绘纸。`greenfield_atlas.png` 为水彩手账背景，`greenfield_field.png` 供像素战场使用。`atlas_*.svg` 记录在资源清单，文字和状态由控件叠加。见[实机图与交互规范](ui_ux_spec.md)。
+4. **高清 UI 分层**：对话框、双页书籍、暂停菜单、血条与中文文字放在 `1080×960` 高清 `CanvasLayer`，使用独立的高清罗盘、铜线、朱砂笔触和测绘纸。`greenfield_atlas.png` 为水彩手账背景，驿道使用默认战场 `greenfield_field.png`。牧场和旧风车岭分别使用 `greenfield_meadow.png` 和 `greenfield_ruin.png`。主题 `Battlefield` 按房间 ID 登记专属战场，战斗界面按明雷放置记录选图。`atlas_*.svg` 记录在资源清单，文字和状态由控件叠加。见[实机图与交互规范](ui_ux_spec.md)。
 5. **Godot 4 导入默认设置**：
    * 世界视口及像素节点使用 `NEAREST`，对话立绘使用 `LINEAR`。过滤方式由视口和节点设置。
    * 像素 PNG 关闭 `Mipmaps`，压缩选择 `Lossless`（无损），防止像素发糊或偏色。

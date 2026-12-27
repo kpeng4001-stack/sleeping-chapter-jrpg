@@ -1,6 +1,6 @@
 # 响铃牧场 · 第七声铃
 
-[伙伴、居民与怪物对照](style.png) · [四向角色的正面、侧面与背面](cast.png) · [牧场南侧](meadow.png) · [对话界面](../ui/proof/dialogue.png) · [战斗界面](../ui/proof/battle.png)
+[伙伴、居民与怪物对照](style.png) · [四向角色的正面、侧面与背面](cast.png) · [牧场南侧](meadow.png) · [对话界面](../ui/proof/dialogue.png) · [牧场战斗](../ui/proof/meadow.png)
 
 ## 游玩路线
 

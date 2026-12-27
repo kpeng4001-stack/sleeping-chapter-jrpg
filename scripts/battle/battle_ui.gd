@@ -1,6 +1,8 @@
 class_name BattleUI
 extends Control
 
+@onready var _field: TextureRect = $Field/View/Greenfield
+@onready var _default_field: Texture2D = _field.texture
 @onready var feedback: CommandFeedback = $Feedback
 @onready var cast: BattleCast = $Actors
 @onready var log_text: Label = $Log/Text
@@ -61,9 +63,21 @@ func handle_pointer(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+func _battlefield(encounter_id: String) -> Texture2D:
+	for room: Dictionary in DataManager.rooms.values():
+		if not has_theme_icon(room.id, &"Battlefield"):
+			continue
+		for marker: Dictionary in room.get("encounters", []):
+			if marker.id == encounter_id:
+				return get_theme_icon(room.id, &"Battlefield")
+	return _default_field
+
+
 func open(engine: BattleEngine) -> void:
 	battle = engine
-	_break_note = DataManager.get_encounter(battle.result().encounter_id).get("story", {}).get("first_break", "")
+	var encounter_id: String = battle.result().encounter_id
+	_field.texture = _battlefield(encounter_id)
+	_break_note = DataManager.get_encounter(encounter_id).get("story", {}).get("first_break", "")
 	feedback.reset()
 	$Finish.hide()
 	show()
