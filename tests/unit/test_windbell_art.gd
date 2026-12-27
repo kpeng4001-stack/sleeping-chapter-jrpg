@@ -57,10 +57,15 @@ func _check_bindery(check: Callable) -> void:
 			if cell == null or cell.atlas == null:
 				continue
 			check.call(cell.region.size == Vector2(96, 96) and Rect2(Vector2.ZERO, cell.atlas.get_size()).encloses(cell.region), "Icon cell bounds " + id)
-			check.call(not regions.has(cell.region), "Distinct icon for " + id)
-			regions[cell.region] = true
+			var location: String = "%s:%s" % [cell.atlas.resource_path, cell.region]
+			check.call(not regions.has(location), "Distinct icon for " + id)
+			regions[location] = true
+			check.call(cell.get_image().get_used_rect().has_area(), "Visible icon for " + id)
 			if group == &"Gear":
 				check.call(DataManager.items.get(id, {}).has("passive"), "Gear icon matches item " + id)
+	for id: String in DataManager.items:
+		if DataManager.get_item(id).has("passive"):
+			check.call(theme.has_icon(id, &"Gear"), "Equipment illustration for " + id)
 	for actor: String in ["raine", "hilda"]:
 		for id: String in HeroGrowth.courses(DataManager.get_character(actor), DataManager.skills):
 			check.call(theme.has_icon(id, &"Technique"), "Study medal for " + id)

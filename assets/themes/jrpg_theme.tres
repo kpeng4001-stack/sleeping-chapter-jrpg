@@ -1,5 +1,6 @@
-[gd_resource type="Theme" load_steps=74 format=3]
+[gd_resource type="Theme" load_steps=84 format=3]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_kit.png" id="bindery_kit"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_gear.png" id="gear"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_dial.svg" id="dial"]
 
@@ -431,6 +432,51 @@ atlas = ExtResource("gear")
 region = Rect2(288, 96, 96, 96)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="gear_thorn_bow"]
+atlas = ExtResource("bindery_kit")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gear_gale_bow"]
+atlas = ExtResource("bindery_kit")
+region = Rect2(96, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gear_honey_shield"]
+atlas = ExtResource("bindery_kit")
+region = Rect2(192, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gear_amber_shield"]
+atlas = ExtResource("bindery_kit")
+region = Rect2(0, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gear_hawk_dividers"]
+atlas = ExtResource("bindery_kit")
+region = Rect2(96, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gear_wheat_pendant"]
+atlas = ExtResource("bindery_kit")
+region = Rect2(192, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gear_fluff_knot"]
+atlas = ExtResource("bindery_kit")
+region = Rect2(0, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gear_linen_cape"]
+atlas = ExtResource("bindery_kit")
+region = Rect2(96, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gear_flower_crown"]
+atlas = ExtResource("bindery_kit")
+region = Rect2(192, 192, 96, 96)
+filter_clip = true
+
 [sub_resource type="StyleBoxFlat" id="scroll_track"]
 bg_color = Color(0.14, 0.05, 0.03, 0.8)
 content_margin_left = 5.0
@@ -460,6 +506,15 @@ Gear/icons/green_wind_seal = SubResource("gear_green_wind_seal")
 Gear/icons/iron_wrist = SubResource("gear_iron_wrist")
 Gear/icons/quilt_band = SubResource("gear_quilt_band")
 Gear/icons/route_pin = SubResource("gear_route_pin")
+Gear/icons/thorn_bow = SubResource("gear_thorn_bow")
+Gear/icons/gale_bow = SubResource("gear_gale_bow")
+Gear/icons/honey_shield = SubResource("gear_honey_shield")
+Gear/icons/amber_shield = SubResource("gear_amber_shield")
+Gear/icons/hawk_dividers = SubResource("gear_hawk_dividers")
+Gear/icons/wheat_pendant = SubResource("gear_wheat_pendant")
+Gear/icons/fluff_knot = SubResource("gear_fluff_knot")
+Gear/icons/linen_cape = SubResource("gear_linen_cape")
+Gear/icons/flower_crown = SubResource("gear_flower_crown")
 Technique/icons/skill_gale_shot = SubResource("medal_skill_gale_shot")
 Technique/icons/skill_survey_eye = SubResource("medal_skill_survey_eye")
 Technique/icons/skill_fork_arrow = SubResource("medal_skill_fork_arrow")

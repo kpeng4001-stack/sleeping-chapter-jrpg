@@ -5448,6 +5448,17 @@
         75,
         64
       ]
+    },
+    "ui_bindery_kit": {
+      "path": "assets/sprites/ui/bindery_kit.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        288,
+        288
+      ]
     }
   }
 }

@@ -530,6 +530,8 @@ func _test_alchemy() -> void:
 				_press(GameConstants.ACTION_MOVE_DOWN)
 			quote = GameState.shop_quote("npc_orio", key, brew)
 		await _tree.process_frame
+		if DataManager.get_item(quote.product).has("passive"):
+			_check.call(menu._rows[i % menu._rows.size()].icon == menu.get_theme_icon(quote.product, &"Gear"), "Recipe shows crafted weapon " + key)
 		var detail: Label = menu.get_node("Board/Detail")
 		_check.call(detail.get_rect().end.y <= menu.get_node("Board/Message").position.y and "材料" in detail.text, "Recipe fits above confirmation " + key)
 		prior = GameState.to_save_dict()

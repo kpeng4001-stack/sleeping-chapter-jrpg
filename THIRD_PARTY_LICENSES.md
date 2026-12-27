@@ -84,4 +84,4 @@ Short effects were trimmed, faded, level adjusted and converted to mono 22.05 kH
 
 ## Greenfield interface art
 
-The journal landscape `greenfield_atlas.png`, combat field `greenfield_field.png`, journal covers and pages (`bindery_leather.png` and `bindery_paper.png`), and icon sheets (`bindery_medals.png` and `bindery_gear.png`) were generated for this project with OpenAI image generation. The `atlas_*.svg` decorations were authored for the project. No third-party UI artwork or code was imported from the gameplay references.
+The journal landscape `greenfield_atlas.png`, combat field `greenfield_field.png`, journal covers and pages (`bindery_leather.png` and `bindery_paper.png`), and icon sheets (`bindery_medals.png`, `bindery_gear.png` and `bindery_kit.png`) were generated for this project with OpenAI image generation. The `atlas_*.svg` decorations were authored for the project. No third-party UI artwork or code was imported from the gameplay references.
