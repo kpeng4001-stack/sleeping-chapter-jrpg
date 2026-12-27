@@ -710,6 +710,18 @@ func _check_inventory_rows(book: BookReaderUI) -> void:
 		width += row.get_theme_stylebox("normal").get_minimum_size().x
 		width += row.get_theme_constant("icon_max_width") + row.get_theme_constant("h_separation")
 		_check.call(row.icon == book.get_theme_icon(id, &"Item") and width <= row.size.x, "Icon, name and quantity fit " + id)
+		book._show_item_detail(id)
+		var detail: String = book.detail_body.get_parsed_text()
+		_check.call(item.description in detail and item.roast in detail, "Item keeps its effect and flavor " + id)
+		if item.has("quality"):
+			_check.call(item.quality in detail and (PartyPanel.STATS[item.passive.stat] + " +%d" % item.passive.value) in detail, "Inspect the actual quality bonus " + id)
+		if item.has("awakening"):
+			_check.call(item.trial_hint in detail and detail.find("EX · ") < detail.find(item.roast), "Awakening comes before flavor " + id)
+	book._show_item_detail("reed_bow")
+	book._show_item_detail("reed_bow")
+	_check.call(book.detail_body.get_parsed_text().count("搭配夹棉护带") == 1, "One pair hint on repeated inspection")
+	book._show_item_detail("roast_skewer")
+	_check.call("EX ·" not in book.detail_body.get_parsed_text() and "搭配夹棉护带" not in book.detail_body.get_parsed_text(), "Food clears weapon details")
 	book.close_journal()
 
 
