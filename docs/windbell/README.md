@@ -65,7 +65,7 @@
 
 老巴叔、罗兰、巴顿、乔依次有 4、8、4、3 种表情。莉娜、托夫、米拉、芬恩各有平静和开心两种。严肃的路况警告和支线结尾的笑话使用对应表情。原画见[老巴叔与罗兰](source/town_faces.png)、[巴顿、乔与罗兰](source/town_more.png)、[牧场四人](source/pasture_faces.png)。地图分别使用[麦穗镇站姿](source/npcs.png)和[牧场站姿](source/pasture_map.png)。罗盘保留八芒星与青色宝石，橘猫面团系着同色铃铛项圈。
 
-[敌人对照图](foes.png)每行从左到右为待机、蓄势、攻击和破防。麦田史莱姆、风车傀儡和蒸汽巨像取自[守卫图集](source/guardians.png)，其余六种来自[田野](source/flock.png)和[信使](source/couriers.png)。普通敌人单格 240×240，两台大型机械单格 320×320。过热蒸汽巨像为后续地域预备，不在序章出场。
+[敌人对照图](foes.png)每行从左到右为待机、蓄势、攻击和破防。麦田史莱姆、风车傀儡和蒸汽巨像取自[守卫图集](source/guardians.png)，草地与牧场六种来自[田野](source/flock.png)和[信使](source/couriers.png)。普通敌人单格 240×240，两台大型机械单格 320×320。过热蒸汽巨像镇守锻炉大厅。末四行来自[锻炉图集](source/copper.png)，依次为漏气蒸汽蟹、矿洞滚石怪、火花熔渣史莱姆和失控采矿小车。仅重建敌人图用 `godot --headless --script tools/art/windbell/bake.gd -- "$PWD" . --foes`。
 
 ## 取材
 

@@ -39,9 +39,9 @@ func _init() -> void:
 		var path: String = "windbell/field/" if i < 4 else "chimes/"
 		put(sprite(path + name).get_region(Rect2i(0, 0, 64, 64)), x + 179, y + 74, 128, true)
 	assert(board.save_png(folder + "/docs/windbell/cast.png") == OK)
-	board = Image.create_empty(736, 1324, false, Image.FORMAT_RGBA8)
-	board.fill(Color("151a28"))
 	var enemies: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder + "/data/enemies.json")).enemies
+	board = Image.create_empty(736, 145 * enemies.size() + 15, false, Image.FORMAT_RGBA8)
+	board.fill(Color("151a28"))
 	var index: int = 0
 	for id: String in enemies:
 		var idle: Image = sprite(String(enemies[id].sprite_path).trim_prefix("res://assets/sprites/").trim_suffix(".png"))

@@ -195,6 +195,136 @@
       "sprite_path": "res://assets/sprites/chimes/mail_mole.png",
       "codex_id": "codex_mail_mole",
       "codex_note": "沿地下旧邮道收信的鼹鼠，认准红蜡就往包里装，至今仍在找收件人。"
+    },
+    "boiler_crab": {
+      "id": "boiler_crab",
+      "name": "漏气蒸汽蟹",
+      "level": 5,
+      "max_hp": 164,
+      "atk": 21,
+      "def": 13,
+      "spd": 12,
+      "max_shield": 3,
+      "weaknesses": [
+        "shield",
+        "wind"
+      ],
+      "exp_reward": 30,
+      "gold_reward": 35,
+      "drops": [
+        {
+          "id": "iron_sand",
+          "chance": 1.0
+        },
+        {
+          "id": "mint_leaf",
+          "chance": 0.35
+        }
+      ],
+      "skills": [
+        "valve_snap"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/boiler_crab.png",
+      "codex_id": "",
+      "codex_note": "左钳拧紧，右钳拧松。看炉工跟了它一夜，才知道漏气的是壳上那只小阀。"
+    },
+    "geode": {
+      "id": "geode",
+      "name": "矿洞滚石怪",
+      "level": 5,
+      "max_hp": 208,
+      "atk": 22,
+      "def": 15,
+      "spd": 7,
+      "max_shield": 4,
+      "weaknesses": [
+        "fire",
+        "shield",
+        "axe"
+      ],
+      "exp_reward": 30,
+      "gold_reward": 35,
+      "drops": [
+        {
+          "id": "iron_sand",
+          "chance": 1.0
+        },
+        {
+          "id": "charcoal",
+          "chance": 0.35
+        }
+      ],
+      "skills": [
+        "crystal_roll"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/geode.png",
+      "codex_id": "",
+      "codex_note": "蓝晶一夜只长一条细棱。老矿工数过，最外面那颗已经记下六百多个夜班。"
+    },
+    "slag_slime": {
+      "id": "slag_slime",
+      "name": "火花熔渣史莱姆",
+      "level": 4,
+      "max_hp": 122,
+      "atk": 18,
+      "def": 7,
+      "spd": 14,
+      "max_shield": 2,
+      "weaknesses": [
+        "wind",
+        "bow",
+        "ice"
+      ],
+      "exp_reward": 24,
+      "gold_reward": 28,
+      "drops": [
+        {
+          "id": "charcoal",
+          "chance": 1.0
+        },
+        {
+          "id": "slime_gel",
+          "chance": 0.35
+        }
+      ],
+      "skills": [
+        "slag_splash"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/slag_slime.png",
+      "codex_id": "",
+      "codex_note": "它爱躲在废渣堆里孵炭球。夜班的人把饭盒搁在它头顶，换班时正好热透。"
+    },
+    "ore_cart": {
+      "id": "ore_cart",
+      "name": "失控采矿小车",
+      "level": 5,
+      "max_hp": 145,
+      "atk": 20,
+      "def": 9,
+      "spd": 19,
+      "max_shield": 3,
+      "weaknesses": [
+        "bow",
+        "shield"
+      ],
+      "exp_reward": 30,
+      "gold_reward": 35,
+      "drops": [
+        {
+          "id": "iron_sand",
+          "chance": 1.0
+        },
+        {
+          "id": "tough_fiber",
+          "chance": 0.35
+        }
+      ],
+      "skills": [
+        "rail_rush"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/ore_cart.png",
+      "codex_id": "",
+      "codex_note": "每天准时往封了十年的三号井送矿。有人把空车推回去，隔天它还多拉来一车。"
     }
   }
 }
