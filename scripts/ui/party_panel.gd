@@ -338,9 +338,9 @@ func _show_candidates(hero: Dictionary) -> void:
 			continue
 		if passive.slot == GameConstants.SLOT_WEAPON and passive.weapon_type != hero.weapon_type:
 			continue
-		var owner: String = GameState.equipped.get(id, "")
-		var status: String = "行囊" if owner.is_empty() else DataManager.get_character(owner).name
-		if owner and passive.slot == GameConstants.SLOT_ACCESSORY:
+		var wearer_id: String = GameState.equipped.get(id, "")
+		var status: String = "行囊" if wearer_id.is_empty() else DataManager.get_character(wearer_id).name
+		if wearer_id and passive.slot == GameConstants.SLOT_ACCESSORY:
 			status += " Ⅱ" if id in GameState.secondary else " Ⅰ"
 		_button(_rows, "%s     ·     %s" % [gear_label(id), status], _ids.size() == _cursor, _select.bind(_ids.size()), id)
 		_ids.append(id)

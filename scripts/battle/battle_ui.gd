@@ -1,6 +1,29 @@
 class_name BattleUI
 extends Control
 
+class PartyRow:
+	var portrait: TextureRect
+	var name: Label
+	var hp: Label
+	var sp: Label
+	var bp: Label
+	var health: ProgressBar
+	var spirit: ProgressBar
+	var pips: Label
+	var controls: Array[Control]
+
+	func _init(panel: Panel, index: int) -> void:
+		portrait = panel.get_node("Portrait%d" % index)
+		name = panel.get_node("Name%d" % index)
+		hp = panel.get_node("HP%d" % index)
+		sp = panel.get_node("SP%d" % index)
+		bp = panel.get_node("BP%d" % index)
+		health = panel.get_node("Health%d" % index)
+		spirit = panel.get_node("Spirit%d" % index)
+		pips = panel.get_node("Pips%d" % index)
+		controls = [portrait, name, hp, sp, bp, health, spirit, pips]
+
+
 @onready var _field: TextureRect = $Field/View/Greenfield
 @onready var _default_field: Texture2D = _field.texture
 @onready var feedback: CommandFeedback = $Feedback
@@ -14,6 +37,7 @@ extends Control
 
 var battle: BattleEngine
 var menu: GameConstants.BattleMenu
+var _party_rows: Array[PartyRow] = []
 var _buttons: Array[Button] = []
 var _options: Array[Dictionary] = []
 var _index: int = 0
@@ -31,6 +55,8 @@ var _ex_time: float = 0.0
 
 
 func _ready() -> void:
+	for i: int in 2:
+		_party_rows.append(PartyRow.new(status, i))
 	$Finish/Panel/Rewards/Currency/Coin.texture = get_theme_icon(&"gold", &"Reward")
 	$Finish/Panel/Rewards/Experience/Book.texture = get_theme_icon(&"exp", &"Reward")
 	cast.impact.connect(_on_impact)
@@ -145,27 +171,28 @@ func _update_status() -> void:
 
 
 func _update_party() -> void:
-	for i: int in range(2):
+	for i: int in _party_rows.size():
+		var row: PartyRow = _party_rows[i]
 		var present: bool = i < GameState.party_ids.size()
-		for prefix: String in ["Portrait", "Name", "HP", "SP", "BP", "Health", "Spirit", "Pips"]:
-			(status.get_node(prefix + str(i)) as Control).visible = present
+		for control: Control in row.controls:
+			control.visible = present
 		if not present:
 			continue
 		var unit: Dictionary = cast.displayed_unit(i)
 		var hero: Dictionary = DataManager.get_character(unit.id)
-		(status.get_node("Portrait%d" % i) as TextureRect).texture = DataManager.load_texture(hero.portrait)
-		(status.get_node("Name%d" % i) as Label).text = String(hero.name) + (" 火%d" % unit.heat if unit.heat else "")
+		row.portrait.texture = DataManager.load_texture(hero.portrait)
+		row.name.text = String(hero.name) + (" 火%d" % unit.heat if unit.heat else "")
 		var health: String = "HP  %d / %d" % [unit.hp, unit.max_hp]
 		if unit.barrier:
 			health = "%d/%d  盾%d" % [unit.hp, unit.max_hp, unit.barrier]
-		(status.get_node("HP%d" % i) as Label).text = health
-		(status.get_node("SP%d" % i) as Label).text = "SP  %d / %d" % [unit.sp, unit.max_sp]
-		(status.get_node("HP%d" % i) as Label).theme_type_variation = &"WarningLabel" if unit.hp * 4 <= unit.max_hp else &""
-		(status.get_node("SP%d" % i) as Label).theme_type_variation = &"WarningLabel" if unit.sp * 4 <= unit.max_sp else &""
-		(status.get_node("BP%d" % i) as Label).text = "BP   %d" % unit.bp
-		(status.get_node("Pips%d" % i) as Label).text = "◆".repeat(unit.bp) + "◇".repeat(int(DataManager.battle_rules.bp_cap) - unit.bp)
-		(status.get_node("Health%d" % i) as ProgressBar).value = 100.0 * float(unit.hp) / unit.max_hp
-		(status.get_node("Spirit%d" % i) as ProgressBar).value = 100.0 * float(unit.sp) / maxf(1.0, unit.max_sp)
+		row.hp.text = health
+		row.sp.text = "SP  %d / %d" % [unit.sp, unit.max_sp]
+		row.hp.theme_type_variation = &"WarningLabel" if unit.hp * 4 <= unit.max_hp else &""
+		row.sp.theme_type_variation = &"WarningLabel" if unit.sp * 4 <= unit.max_sp else &""
+		row.bp.text = "BP   %d" % unit.bp
+		row.pips.text = "◆".repeat(unit.bp) + "◇".repeat(int(DataManager.battle_rules.bp_cap) - unit.bp)
+		row.health.value = 100.0 * float(unit.hp) / unit.max_hp
+		row.spirit.value = 100.0 * float(unit.sp) / maxf(1.0, unit.max_sp)
 
 
 func _build_menu(next: GameConstants.BattleMenu, selection: int = 0) -> void:
@@ -184,7 +211,7 @@ func _build_menu(next: GameConstants.BattleMenu, selection: int = 0) -> void:
 				var text: String = GameConstants.COMMAND_NAMES[command]
 				if command == GameConstants.BattleAction.ATTACK:
 					text += "  ·  " + String(GameConstants.BATTLE_TAGS[hero.weapon_type])
-				var locked: bool = command == GameConstants.BattleAction.ESCAPE and battle.escape_chance() == 0.0
+				var locked: bool = command == GameConstants.BattleAction.ESCAPE and is_zero_approx(battle.escape_chance())
 				_options.append({"text": text, "command": command, "locked": locked})
 		GameConstants.BattleMenu.SKILL:
 			$Commands/Title.text = "选择技能"

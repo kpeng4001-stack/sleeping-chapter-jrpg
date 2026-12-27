@@ -125,13 +125,13 @@ func _check_landscape() -> void:
 func _check_hours() -> void:
 	await _visit(GameConstants.TOWN_ROOM_ID, 839)
 	var day: Color = _world.world_modulate.color
-	var sign: Label = _world._booths["npc_wade"].sign
-	_check.call(not sign.visible and sign.get_theme_stylebox("normal") is StyleBoxTexture, "Fish stall keeps its placard hidden during trade")
+	var placard: Label = _world._booths["npc_wade"].sign
+	_check.call(not placard.visible and placard.get_theme_stylebox("normal") is StyleBoxTexture, "Fish stall keeps its placard hidden during trade")
 	_check.call(GameState.shop_open("npc_wade") and _world.entities_layer.has_node("Npc_npc_wade"), "Fishmonger works before closing")
 	GameState._process(0.6)
 	await _frames()
 	_check.call(not GameState.shop_open("npc_wade") and not _world.entities_layer.has_node("Npc_npc_wade"), "Fishmonger closes at 14:00")
-	_check.call(sign.visible and DataManager.town.hours("npc_wade").left(5) in sign.text, "Placard shows next opening time without reloading")
+	_check.call(placard.visible and DataManager.town.hours("npc_wade").left(5) in placard.text, "Placard shows next opening time without reloading")
 	_main.shop_menu.open("npc_wade")
 	_check.call(not _main.shop_menu.visible, "Closed shop cannot open")
 	_check.call(GameState.shop_quote("npc_wade", "smoked_trout", GameConstants.ShopAction.BUY).is_empty(), "Closed quote refused")

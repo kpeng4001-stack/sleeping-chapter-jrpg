@@ -333,10 +333,10 @@ func _spawn_decorations(list: Array) -> void:
 		var spr := Sprite2D.new()
 		spr.texture = tex
 		if cfg.has("keeper"):
-			var sign: Label = preload("res://scenes/world/stall_hours.tscn").instantiate() as Label
-			sign.text = "休市  " + DataManager.town.hours(cfg.keeper).left(5) + " 开"
-			spr.add_child(sign)
-			_booths[cfg.keeper] = {"sign": sign, "stall": spr}
+			var hours_label: Label = preload("res://scenes/world/stall_hours.tscn").instantiate() as Label
+			hours_label.text = "休市  " + DataManager.town.hours(cfg.keeper).left(5) + " 开"
+			spr.add_child(hours_label)
+			_booths[cfg.keeper] = {"sign": hours_label, "stall": spr}
 		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		var pos: Vector2 = MapGeometry.vector(cfg.get("pos"))
 		spr.position = pos

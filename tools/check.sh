@@ -76,6 +76,12 @@ end_stage
 
 start_stage "[4/6] Godot import and compile"
 run_godot "$logs/import.log" --import --quit
+shopt -s globstar nullglob
+for script in tools/art/**/*.gd; do
+  echo "Checking $script"
+  run_godot "$logs/${script//\//_}.log" --check-only --script "$script"
+done
+shopt -u globstar nullglob
 end_stage
 
 start_stage "[5/6] Godot runtime tests"

@@ -10,6 +10,10 @@ MODULES = {
     "DataManager": "autoload/data_manager.gd",
     "GameState": "autoload/game_state.gd",
     "EventBus": "autoload/event_bus.gd",
+    "CommissionBoard": "scripts/core/commission_board.gd",
+    "HeroGrowth": "scripts/core/hero_growth.gd",
+    "QuestLog": "scripts/core/quest_log.gd",
+    "RegionTables": "scripts/core/region_tables.gd",
     "TownSchedule": "scripts/core/town_schedule.gd",
     "BattleEngine": "scripts/battle/logic/battle_engine.gd",
     "SaveSystem": "scripts/systems/save_system.gd",
@@ -33,7 +37,7 @@ def signatures(code: str) -> list[str]:
             raise ValueError(f"duplicate public declaration: {name}")
         names.add(name)
         if kind == "var":
-            if not re.match(r"^var \w+:\s*[A-Za-z_]", line):
+            if not re.match(r"^(?:static )?var \w+:\s*[A-Za-z_]", line):
                 raise ValueError(f"expected a typed public field: {line}")
             result.append(line.split("=", 1)[0].rstrip())
             continue

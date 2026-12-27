@@ -79,15 +79,21 @@ func _whole(value: Variant) -> bool:
 	return (value is int or value is float) and is_finite(value) and value >= 0 and value == floor(value)
 
 
+func _string_list(value: Variant) -> bool:
+	if not value is Array:
+		return false
+	for entry: Variant in value:
+		if not entry is String:
+			return false
+	return true
+
+
 func _valid_snapshot(data: Dictionary) -> bool:
 	if not data.get("current_room_id") is String or not _whole(data.get("gold")):
 		return false
 	for key: String in ["party_ids", "unlocked_books", "unlocked_codex", "unlocked_skits", "watched_skits"]:
-		if not data.get(key) is Array:
+		if not _string_list(data.get(key)):
 			return false
-		for id: Variant in data[key]:
-			if not id is String:
-				return false
 	if data.party_ids.is_empty():
 		return false
 	for key: String in ["inspect_counts", "inventory", "region_progress", "flags", "path_action_used"]:
@@ -99,12 +105,8 @@ func _valid_snapshot(data: Dictionary) -> bool:
 					return false
 			elif not _whole(value):
 				return false
-	if data.has("tempered"):
-		if not data.tempered is Array:
-			return false
-		for item: Variant in data.tempered:
-			if not item is String:
-				return false
+	if data.has("tempered") and not _string_list(data.tempered):
+		return false
 	for key: String in ["grades", "enhancements", "weapon_trials"]:
 		if data.has(key):
 			if not data[key] is Dictionary:
@@ -129,31 +131,22 @@ func _valid_snapshot(data: Dictionary) -> bool:
 			if not stats is Dictionary or not _whole(stats.get("hp")) or not _whole(stats.get("sp")):
 				return false
 		for tags: Variant in data.known_weaknesses.values():
-			if not tags is Array:
+			if not _string_list(tags):
 				return false
-			for tag: Variant in tags:
-				if not tag is String:
-					return false
 	if data.schema_version >= GameConstants.SAVE_SCHEMA_VERSION:
-		if not data.get("secondary") is Array or not data.get("training") is Dictionary:
+		if not _string_list(data.get("secondary")) or not data.get("training") is Dictionary:
 			return false
-		for item: Variant in data.secondary:
-			if not item is String:
-				return false
 		for build: Variant in data.training.values():
-			if not build is Dictionary or not build.get("ranks") is Dictionary or not build.get("worn") is Array:
+			if not build is Dictionary or not build.get("ranks") is Dictionary or not _string_list(build.get("worn")):
 				return false
 			for rank: Variant in build.ranks.values():
 				if not _whole(rank):
 					return false
 			if not build.get("ex", "") is String:
 				return false
-			for key: String in ["worn", "active", "alternate"]:
-				if not build.get(key, []) is Array:
+			for key: String in ["active", "alternate"]:
+				if not _string_list(build.get(key, [])):
 					return false
-				for id: Variant in build.get(key, []):
-					if not id is String:
-						return false
 	if data.schema_version >= GameConstants.EQUIPMENT_SAVE_VERSION:
 		if not data.get("equipped") is Dictionary:
 			return false

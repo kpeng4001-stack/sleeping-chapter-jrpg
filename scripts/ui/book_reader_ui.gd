@@ -491,14 +491,14 @@ func _render_items_tab() -> void:
 
 
 func _next_owner(item_id: String) -> String:
-	var owner: String = GameState.equipped.get(item_id, "")
+	var wearer_id: String = GameState.equipped.get(item_id, "")
 	var passive: Dictionary = DataManager.get_item(item_id).passive
 	if passive.slot == GameConstants.SLOT_WEAPON:
 		for actor: String in GameState.party_ids:
-			if owner.is_empty() and DataManager.get_character(actor).weapon_type == passive.weapon_type:
+			if wearer_id.is_empty() and DataManager.get_character(actor).weapon_type == passive.weapon_type:
 				return actor
 		return ""
-	var index: int = GameState.party_ids.find(owner) + 1
+	var index: int = GameState.party_ids.find(wearer_id) + 1
 	return GameState.party_ids[index] if index < GameState.party_ids.size() else ""
 
 
@@ -520,9 +520,9 @@ func _show_item_detail(item_id: String) -> void:
 		detail_body.text += "\n\n【EX · %s】\n%s\n%s" % [item.awakening.name, item.awakening.description, item.trial_hint]
 	action_btn.visible = item.has("passive")
 	if action_btn.visible:
-		var owner: String = GameState.equipped.get(item_id, "")
+		var wearer_id: String = GameState.equipped.get(item_id, "")
 		var next: String = _next_owner(item_id)
-		var wearer: String = DataManager.get_character(owner).get("name", "未装备")
+		var wearer: String = DataManager.get_character(wearer_id).get("name", "未装备")
 		detail_meta.text = "%s   ·   当前佩戴：%s" % [item.category, wearer]
 		action_btn.text = "卸下" if next.is_empty() else "装备给%s" % DataManager.get_character(next).name
 

@@ -93,7 +93,7 @@ func _arrow() -> void:
 	var alpha: float = 1 - smoothstep(0, 0.092, _age)
 	if _boost and t < 1:
 		_glow(_source + Vector2(46, -19), 42 + 14 * _boost, Color(GOLD, sin(PI * t) * 0.7))
-	if alpha <= 0 or t == 0:
+	if alpha <= 0 or is_zero_approx(t):
 		return
 	var side: float = -1.0 if _index % 2 == 0 else 1.0
 	var start: Vector2 = _source + Vector2(57, -14 + side * 7)

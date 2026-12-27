@@ -138,8 +138,8 @@ func _select(slot: int) -> void:
 	for i: int in range(_cards.size()):
 		_cards[i].theme_type_variation = &"SelectedButton" if i == slot else &""
 	var entry: Dictionary = _entries[selected]
-	var ready: bool = entry.status == GameConstants.SlotStatus.READY
-	_action.disabled = not ready if loading else slot == GameConstants.AUTO_SLOT or entry.status in [
+	var can_load: bool = entry.status == GameConstants.SlotStatus.READY
+	_action.disabled = not can_load if loading else slot == GameConstants.AUTO_SLOT or entry.status in [
 		GameConstants.SlotStatus.FUTURE, GameConstants.SlotStatus.UNREADABLE,
 	]
 	_action.text = "读取此存档" if loading else "保存到此槽"

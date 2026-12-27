@@ -675,27 +675,27 @@ func switch_temper(item_id: String) -> bool:
 	return true
 
 
-func equip(item_id: String, owner: String, second: bool = false) -> bool:
+func equip(item_id: String, wearer_id: String, second: bool = false) -> bool:
 	if ui_mode not in [GameConstants.UIMode.JOURNAL, GameConstants.UIMode.EXPLORE]:
 		return false
-	if not _assign_equipment(item_id, owner, true, second):
+	if not _assign_equipment(item_id, wearer_id, true, second):
 		return false
 	EventBus.sfx_requested.emit("equip", -6.0)
 	_emit_state_changed()
 	return true
 
 
-func _assign_equipment(item_id: String, owner: String, replace: bool = true, second: bool = false) -> bool:
+func _assign_equipment(item_id: String, wearer_id: String, replace: bool = true, second: bool = false) -> bool:
 	var passive: Dictionary = DataManager.get_item(item_id).get("passive", {})
 	if passive.is_empty() or get_item_count(item_id) <= 0:
 		return false
-	if owner.is_empty():
+	if wearer_id.is_empty():
 		equipped.erase(item_id)
 		secondary.erase(item_id)
 		return true
-	if not _fits(owner, passive, second):
+	if not _fits(wearer_id, passive, second):
 		return false
-	var other: String = equipped_item(owner, passive.slot, second)
+	var other: String = equipped_item(wearer_id, passive.slot, second)
 	if other:
 		if not replace:
 			return false
@@ -704,7 +704,7 @@ func _assign_equipment(item_id: String, owner: String, replace: bool = true, sec
 	secondary.erase(item_id)
 	if second:
 		secondary.append(item_id)
-	equipped[item_id] = owner
+	equipped[item_id] = wearer_id
 	return true
 
 

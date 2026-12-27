@@ -149,7 +149,7 @@ func _show_current_line() -> void:
 		survey.unfold(line.bridge_survey)
 		_finish_typing_current_line()
 		continue_label.text = "← → 移笔　Z 选址　X 提示　或直接点击桥址"
-	elif GameConstants.TEXT_SPEED_FACTORS[text_speed] == 0.0:
+	elif is_zero_approx(GameConstants.TEXT_SPEED_FACTORS[text_speed]):
 		_finish_typing_current_line()
 
 
