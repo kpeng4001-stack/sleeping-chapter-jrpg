@@ -1,5 +1,6 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/hero_status.tscn" id="status"]
 [ext_resource type="PackedScene" path="res://scenes/ui/bestiary.tscn" id="guide"]
 [ext_resource type="Material" path="res://assets/themes/atlas_locket.tres" id="locket"]
 [ext_resource type="Script" path="res://scripts/ui/book_leaf.gd" id="leaf"]
@@ -439,6 +440,9 @@ theme_type_variation = &"MutedLabel"
 text = "Tab 换页    ← → 换人    ↑ ↓ 选择    Z 确定    Q 次操作    H 被动"
 
 [node name="Atlas" parent="." instance=ExtResource("3_atlas")]
+visible = false
+
+[node name="HeroStatus" parent="." instance=ExtResource("status")]
 visible = false
 
 [node name="Bestiary" parent="." instance=ExtResource("guide")]

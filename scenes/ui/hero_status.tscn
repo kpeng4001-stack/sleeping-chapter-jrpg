@@ -1,0 +1,59 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hero_status.gd" id="status"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/field_journal.png" id="paper"]
+
+[node name="HeroStatus" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("status")
+
+[node name="Paper" type="TextureRect" parent="."]
+show_behind_parent = true
+offset_right = 1080.0
+offset_bottom = 960.0
+expand_mode = 1
+texture_filter = 2
+mouse_filter = 2
+texture = ExtResource("paper")
+
+[node name="Back" type="Button" parent="."]
+offset_left = 45.0
+offset_top = 852.0
+offset_right = 293.0
+offset_bottom = 915.0
+theme_type_variation = &"IndexEntry"
+theme_override_font_sizes/font_size = 22
+focus_mode = 0
+text = "目录  [X]"
+
+[node name="Prev" type="Button" parent="."]
+offset_left = 31.0
+offset_top = 402.0
+offset_right = 84.0
+offset_bottom = 455.0
+theme_type_variation = &"IndexEntry"
+theme_override_font_sizes/font_size = 22
+focus_mode = 0
+text = "◀"
+
+[node name="Next" type="Button" parent="."]
+offset_left = 250.0
+offset_top = 402.0
+offset_right = 303.0
+offset_bottom = 455.0
+theme_type_variation = &"IndexEntry"
+theme_override_font_sizes/font_size = 22
+focus_mode = 0
+text = "▶"
+
+[node name="Flip" type="Button" parent="."]
+offset_left = 385.0
+offset_top = 849.0
+offset_right = 993.0
+offset_bottom = 912.0
+theme_type_variation = &"IndexEntry"
+theme_override_font_sizes/font_size = 25
+focus_mode = 0
+text = "查看里程碑  [Z]"

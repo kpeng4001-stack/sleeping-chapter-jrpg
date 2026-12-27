@@ -130,7 +130,7 @@ class GrowthContracts(unittest.TestCase):
                                    (heroes["hilda"], "advanced", ["skill_survey_eye"]),
                                    (skills["skill_cover"], "target", "single_enemy"),
                                    (skills["ex_return"], "line", ""),
-                                   (skills["skill_delay"], "learn_level", 60)]:
+                                   (skills["skill_delay"], "learn_level", self.data["battle_rules"]["battle_rules"]["growth"]["cap"] + 1)]:
             with self.subTest(field=field), patch.dict(record, {field: bad}):
                 self.assertTrue(validator.growth.check(self.data))
 
