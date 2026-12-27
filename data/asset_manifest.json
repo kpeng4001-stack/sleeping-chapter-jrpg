@@ -5745,6 +5745,116 @@
       ],
       "protected": true
     },
+    "ui_kiln_moves": {
+      "path": "assets/sprites/ui/kiln_moves.svg",
+      "category": "ui",
+      "region": "red_canyon",
+      "tier": "final",
+      "expected_size": [
+        384,
+        96
+      ],
+      "protected": true
+    },
+    "enemy_boiler_crab": {
+      "path": "assets/sprites/enemies/boiler_crab.png",
+      "category": "enemy",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "enemy_geode": {
+      "path": "assets/sprites/enemies/geode.png",
+      "category": "enemy",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "enemy_slag_slime": {
+      "path": "assets/sprites/enemies/slag_slime.png",
+      "category": "enemy",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "enemy_ore_cart": {
+      "path": "assets/sprites/enemies/ore_cart.png",
+      "category": "enemy",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "windbell_battle_boiler_crab": {
+      "path": "assets/sprites/windbell/battle/boiler_crab.png",
+      "category": "battle",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
+    "windbell_battle_geode": {
+      "path": "assets/sprites/windbell/battle/geode.png",
+      "category": "battle",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
+    "windbell_battle_ore_cart": {
+      "path": "assets/sprites/windbell/battle/ore_cart.png",
+      "category": "battle",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
+    "windbell_battle_slag_slime": {
+      "path": "assets/sprites/windbell/battle/slag_slime.png",
+      "category": "battle",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
+    "ui_field_journal": {
+      "path": "assets/sprites/ui/field_journal.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "ai_processed",
+      "expected_size": [
+        1330,
+        1182
+      ],
+      "protected": true
+    },
     "gait_key_owl": {
       "path": "assets/sprites/gaits/key_owl.png",
       "category": "enemy",

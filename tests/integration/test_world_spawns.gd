@@ -96,7 +96,7 @@ func _check_formation(enemy: FieldEnemy, marker: Dictionary, check: Callable) ->
 		check.call(sprite.global_position not in positions, "Separate silhouettes " + marker.id)
 		positions.append(sprite.global_position)
 		if not is_equal_approx(start.x, enemy.position.x):
-			check.call(sprite.flip_h == (enemy.position.x < start.x), "Face direction of travel " + marker.id)
+			check.call((sprite.flip_h != foe.get("faces_left", false)) == (enemy.position.x < start.x), "Face direction of travel " + marker.id)
 	check.call(enemy.hitbox.shape.size == MapGeometry.vector(marker.size), "One unchanged contact area " + marker.id)
 
 

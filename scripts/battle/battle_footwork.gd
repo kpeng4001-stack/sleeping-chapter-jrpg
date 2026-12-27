@@ -106,6 +106,19 @@ func _enemy(distance: Vector2) -> void:
 			_pull = Vector2(20, -43)
 			_lift = 34
 			_reload = 58
+		"valve_snap":
+			_pull = Vector2(16, -8)
+			_reload = 38
+		"rail_rush":
+			_pull = Vector2(52, 0)
+			_reload = 25
+			weight = 1.25
+		"crystal_roll":
+			_lift = 19
+			weight = 1.7
+		"slag_splash":
+			_lift = 92
+			reach = distance.normalized() * 54
 		"clock_peck":
 			first = 0.28
 			_pull = Vector2(22, -34)

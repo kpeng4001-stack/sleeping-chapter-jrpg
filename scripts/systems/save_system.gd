@@ -111,12 +111,12 @@ func _valid_snapshot(data: Dictionary) -> bool:
 	if data.has("reforged"):
 		if not data.reforged is Dictionary or not _string_list(data.reforged.values()):
 			return false
-	for key: String in ["grades", "enhancements", "weapon_trials"]:
+	for key: String in ["grades", "enhancements", "weapon_trials", "bestiary"]:
 		if data.has(key):
 			if not data[key] is Dictionary:
 				return false
 			for level: Variant in data[key].values():
-				if not _whole(level) or (key == "weapon_trials" and (level < 1 or level > 2)):
+				if not _whole(level) or (key == "bestiary" and level > GameConstants.MAX_DEFEATED) or (key == "weapon_trials" and (level < 1 or level > 2)):
 					return false
 	if data.has("commissions") and not CommissionBoard.valid(data.commissions):
 		return false

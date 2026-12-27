@@ -48,6 +48,7 @@ func _run_all_tests() -> void:
 	await _run_suite(preload("res://tests/integration/test_chimes.gd"), [self, _assert_true])
 	await _run_suite(preload("res://tests/integration/test_prelude.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("memory"))])
 	await _run_suite(preload("res://tests/integration/test_market.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("market"))])
+	await _run_suite(preload("res://tests/integration/test_bestiary.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("bestiary"))])
 	await _run_suite(preload("res://tests/integration/test_quests.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("quests"))])
 	await _run_suite(preload("res://tests/integration/test_audio.gd"), [self, _assert_true, _save_root.path_join("audio")])
 	await _run_suite(preload("res://tests/integration/test_commands.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("commands"))])
@@ -82,11 +83,11 @@ func _test_data_manager_registries() -> void:
 	_assert_true(DataManager.books.size() == 3, "Expected 3 books")
 	_assert_true(DataManager.skits.size() == 19, "Expected 19 skits")
 	_assert_true(DataManager.codex_entries.size() == 19, "Expected 19 codex entries")
-	_assert_true(DataManager.skills.size() == 40, "Expected 28 party and 12 enemy skills")
+	_assert_true(DataManager.skills.size() == 44, "Expected 28 party and 16 enemy skills")
 	_assert_true(DataManager.dialogues.size() == 16, "Expected 16 dialogues")
 	_assert_true(DataManager.items.size() == 47, "Expected 45 existing items and two copper weapons")
-	_assert_true(DataManager.enemies.size() == 11, "Expected 11 enemies")
-	_assert_true(DataManager.npcs.size() == 25 and DataManager.encounters.size() == 14, "Expected 25 NPCs, seven fixed encounters and seven patrols")
+	_assert_true(DataManager.enemies.size() == 15, "Expected 15 enemies")
+	_assert_true(DataManager.npcs.size() == 25 and DataManager.encounters.size() == 16, "Expected 25 NPCs, seven fixed encounters and nine patrols")
 
 	var jar_copy: Dictionary = DataManager.get_interactable("pickle_jar_01")
 	jar_copy["display_name"] = "MUTATED"

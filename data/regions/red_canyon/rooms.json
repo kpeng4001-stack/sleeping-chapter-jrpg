@@ -1585,7 +1585,7 @@
           "condition": {
             "flag": "flag_ch1_completed"
           },
-          "text": "矿轨南端  ·  衔铃喜鹊叼走了铜片"
+          "text": "西炉有蟹  ·  北轨有矿车  ·  南边有喜鹊"
         },
         {
           "condition": {
@@ -1639,6 +1639,54 @@
               [
                 287,
                 406
+              ]
+            ]
+          }
+        },
+        {
+          "id": "canyon_kiln",
+          "pos": [
+            70,
+            325
+          ],
+          "size": [
+            42,
+            36
+          ],
+          "scale": 0.25,
+          "requires_flag": "flag_ch1_completed",
+          "patrol": {
+            "speed": 23,
+            "points": [
+              [
+                154,
+                316
+              ],
+              [
+                95,
+                310
+              ]
+            ]
+          }
+        },
+        {
+          "id": "canyon_rail",
+          "pos": [
+            205,
+            166
+          ],
+          "size": [
+            42,
+            36
+          ],
+          "scale": 0.25,
+          "requires_flag": "flag_ch1_completed",
+          "patrol": {
+            "speed": 43,
+            "points": [
+              [
+                368,
+                166
               ]
             ]
           }

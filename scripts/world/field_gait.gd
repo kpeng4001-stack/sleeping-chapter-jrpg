@@ -2,6 +2,7 @@ class_name FieldGait
 extends Sprite2D
 
 var ground: Vector2
+var _faces_left: bool
 var _anchor: Vector2
 var _gait: String
 var _period: float = 1.0
@@ -12,6 +13,7 @@ var _clock: float
 
 func setup(foe: Dictionary, field_scale: float, feet: Vector2, stagger: float) -> void:
 	ground = feet
+	_faces_left = foe.get("faces_left", false)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	texture = DataManager.load_texture(foe.sprite_path)
 	if texture == null:
@@ -41,7 +43,7 @@ func setup(foe: Dictionary, field_scale: float, feet: Vector2, stagger: float) -
 func advance(delta: float, travel: Vector2) -> void:
 	var moving: bool = not travel.is_zero_approx()
 	if absf(travel.x) > 0.001:
-		flip_h = travel.x < 0
+		flip_h = (travel.x < 0) != _faces_left
 	_clock = fposmod(_clock + delta, 4.0)
 	position = _anchor
 	if _gait.is_empty():

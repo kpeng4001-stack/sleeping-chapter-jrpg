@@ -99,7 +99,8 @@ func _fight(battle: BattleEngine) -> bool:
 
 
 func _rescue(saves: SaveSystem) -> void:
-	_check.call(not _world.entities_layer.has_node("Enemy_canyon_bells"), "Keep the rescue route clear")
+	for id: String in ["canyon_bells", "canyon_kiln", "canyon_rail"]:
+		_check.call(not _world.entities_layer.has_node("Enemy_" + id) and GameState.begin_battle(id, 0) == null, "Keep the rescue route clear of " + id)
 	var setup: Dictionary = GameState.get_battle_setup("ember_colossus")
 	_check.call(setup.heroes.size() == 2 and setup.heroes[0].stats.level == 4 and setup.foes[0].max_shield == 6, "Minimum route with two heroes and no optional fights")
 	for i: int in 64:
@@ -137,6 +138,29 @@ func _rescue(saves: SaveSystem) -> void:
 	_world.load_room("room_ember_hall")
 	await _tree.process_frame
 	_check.call(_world.entities_layer.has_node("Enemy_canyon_bells") and not _world.entities_layer.has_node("Enemy_ember_colossus"), "Revisits offer repeatable trials without replaying the boss")
+	var after_supper: Dictionary = GameState.to_save_dict()
+	var moves: Dictionary = {"canyon_kiln": ["valve_snap", "slag_splash"], "canyon_rail": ["rail_rush", "crystal_roll"]}
+	for id: String in moves:
+		_check.call(_world.entities_layer.has_node("Enemy_" + id), "Visible after supper " + id)
+		var field: FieldEnemy = _world.entities_layer.get_node("Enemy_" + id)
+		field.hide()
+		field.advance(0.1, Vector2(441, 258))
+		_check.call(field._members.size() == 2 and field._members[0].flip_h and field._members[1].flip_h, "Both foundry foes face east " + id)
+		field.advance(10.0, Vector2(441, 258))
+		field.advance(0.1, Vector2(441, 258))
+		_check.call(not field._members[0].flip_h and not field._members[1].flip_h, "Both turn west " + id)
+		var pair: BattleEngine = GameState.begin_battle(id, 17)
+		_check.call(pair != null and pair.enemy_intent(2) == moves[id][0] and pair.enemy_intent(3) == moves[id][1], "Distinct intent " + id)
+		if pair != null:
+			var cast: BattleCast = _main.battle_ui.cast
+			cast.setup(pair)
+			for slot: int in [2, 3]:
+				var foe: Sprite2D = cast._sprites[slot] as Sprite2D
+				_check.call(not foe.flip_h, "Left-facing foundry sprite must face the party: " + pair.unit(slot).id)
+			var sand: int = GameState.get_item_count("iron_sand")
+			_check.call(_fight(pair) and GameState.finish_battle(pair), "Win patrol " + id)
+			_check.call(not GameState.encounter_ready(id) and GameState.encounter_ready("canyon_bells") and GameState.get_item_count("iron_sand") > sand, "Independent cooldown and loot " + id)
+		GameState.from_save_dict(after_supper)
 	var patrol: BattleEngine = GameState.begin_battle("canyon_bells", 5)
 	_check.call(patrol != null and patrol.unit(2).shield > 0, "Patrol available after supper")
 	if patrol != null:

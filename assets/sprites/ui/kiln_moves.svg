@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="96" viewBox="0 0 384 96">
+ <defs>
+  <g id="rim" stroke="#321e25" stroke-width="4">
+   <circle cx="48" cy="48" r="45" fill="#cf8946"/>
+   <circle cx="48" cy="48" r="39" fill="#203642" stroke="#ffe493"/>
+   <path d="M19 63 A33 33 0 0 0 77 63" fill="none" stroke="#526464"/>
+  </g>
+ </defs>
+ <use href="#rim"/><use href="#rim" x="96"/><use href="#rim" x="192"/><use href="#rim" x="288"/>
+ <g stroke="#361f27" stroke-width="3.5" stroke-linejoin="round">
+  <path fill="#ff9841" d="M23 72L32 56Q14 28 56 18L43 38L55 43L69 29Q79 62 48 63L39 78Z"/>
+  <path fill="#fff1ac" d="M28 50Q24 32 46 26L36 39Z"/>
+  <path fill="#5acdd0" d="M110 52L123 31L142 36L158 17L174 43L164 68L136 78Z"/>
+  <path fill="#8178ad" d="M110 52L137 44L155 48L164 68L136 78Z"/>
+  <path fill="#d5ffed" d="M142 36L158 17L155 48L137 44Z"/>
+  <path fill="#f25a27" d="M242 79Q209 73 223 37L231 49Q245 32 235 13Q258 24 257 44L267 34Q279 69 242 79Z"/>
+  <path fill="#ffe783" d="M241 76Q226 68 243 46Q258 64 241 76Z"/>
+  <path fill="#df5537" d="M300 63L354 23L344 45L369 31L351 58L362 56L313 74Z"/>
+  <path fill="#ffdf87" d="M304 65L316 32L323 42L347 26L335 50L347 54Z"/>
+ </g>
+</svg>

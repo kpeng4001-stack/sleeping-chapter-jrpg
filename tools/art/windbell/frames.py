@@ -111,13 +111,15 @@ def build(heroes_only=False):
     characters = json.loads((ROOT / "data/characters.json").read_text())["characters"]
     regions = {key: value["region"] for key, value in characters.items()}
     layout = json.loads(Path(__file__).with_name("layout.json").read_text())
-    for key in layout["foes"]["ridge"]:
-        spec = layout["monsters"][key]
-        size = spec["size_px"]
-        contents["assets"]["enemy_" + key] = {
-            "path": f"assets/sprites/{spec['path']}.png", "category": "enemy",
-            "region": "greenfield", "tier": "ai_processed", "expected_size": [size, size], "protected": True
-        }
+    for page, region in (("ridge", "greenfield"), ("copper", "red_canyon")):
+        for key in layout["foes"][page]:
+            spec = layout["monsters"][key]
+            size = spec["size_px"]
+            regions[key] = region
+            contents["assets"]["enemy_" + key] = {
+                "path": f"assets/sprites/{spec['path']}.png", "category": "enemy",
+                "region": region, "tier": "ai_processed", "expected_size": [size, size], "protected": True
+            }
     regions["steam_colossus"] = "red_canyon"
     regions.update(RECRUITS | PETS | {"party_signals": "common", "hilda_cover": "red_canyon"})
     for hero in HEROES + tuple(RECRUITS):

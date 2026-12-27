@@ -141,6 +141,24 @@
       "enemies": ["bell_magpie", "bell_magpie"],
       "can_escape": true,
       "respawn_minutes": 36
+    },
+    "canyon_kiln": {
+      "id": "canyon_kiln",
+      "enemies": [
+        "boiler_crab",
+        "slag_slime"
+      ],
+      "can_escape": true,
+      "respawn_minutes": 32
+    },
+    "canyon_rail": {
+      "id": "canyon_rail",
+      "enemies": [
+        "ore_cart",
+        "geode"
+      ],
+      "can_escape": true,
+      "respawn_minutes": 40
     }
   }
 }

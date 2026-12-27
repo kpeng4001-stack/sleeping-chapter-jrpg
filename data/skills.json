@@ -498,6 +498,50 @@
       "power": 1.0,
       "target": "all_allies",
       "description": "铜铃声在草坡来回弹跳，波及全队。"
+    },
+    "valve_snap": {
+      "id": "valve_snap",
+      "name": "阀钳连扣",
+      "sp_cost": 0,
+      "element": "none",
+      "weapon_type": "shield",
+      "hits": 2,
+      "power": 1.12,
+      "target": "single_ally",
+      "description": "两只铜钳先后扣紧，夹击同一人。"
+    },
+    "crystal_roll": {
+      "id": "crystal_roll",
+      "name": "碎晶滚压",
+      "sp_cost": 0,
+      "element": "none",
+      "weapon_type": "axe",
+      "hits": 1,
+      "power": 1.32,
+      "target": "single_ally",
+      "description": "收起石拳，沿轨道向一人滚去。"
+    },
+    "slag_splash": {
+      "id": "slag_splash",
+      "name": "溅火花",
+      "sp_cost": 0,
+      "element": "fire",
+      "weapon_type": "none",
+      "hits": 1,
+      "power": 0.85,
+      "target": "all_allies",
+      "description": "跳进冷却槽，向全队溅出熔火。"
+    },
+    "rail_rush": {
+      "id": "rail_rush",
+      "name": "下坡急送",
+      "sp_cost": 0,
+      "element": "none",
+      "weapon_type": "none",
+      "hits": 3,
+      "power": 1.2,
+      "target": "single_ally",
+      "description": "车头和两对轮轴从同一人身边连撞三次。"
     }
   }
 }

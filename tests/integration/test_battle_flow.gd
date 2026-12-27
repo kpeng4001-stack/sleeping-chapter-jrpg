@@ -214,6 +214,7 @@ func _test_victory() -> void:
 	EventBus.battle_finished.emit(original)
 	_check.call(GameState.gold == before + 32 and GameState.party_exp == 28, "Settlement is idempotent")
 	_check.call(GameState.vitals.raine.sp == 33 and GameState.vitals.hilda.sp == 16, "Party SP persists")
+	_check.call(auto.bestiary.wheat_slime == 2 and GameState.bestiary_entry("wheat_slime").defeated == 2, "Duplicate species counted once per individual even if settlement repeats")
 	_check.call("codex_wheat_slime" in GameState.unlocked_codex, "Victory unlocks bestiary")
 	await _move_to(Vector2(46, 304))
 	_check.call(GameState.current_room_id == GameConstants.TOWN_ROOM_ID and _world.player.position == Vector2(1250, 624), "West exit returns to town")
@@ -233,6 +234,7 @@ func _test_save_and_escape() -> void:
 	_check.call(GameState.begin_battle("windbell_slimes", 42) == null, "Cannot replay cleared encounter")
 	snapshot.schema_version = 2
 	snapshot.current_room_id = "room_windbell_road"
+	snapshot.bestiary = {}
 	snapshot.flags.erase("flag_road_slimes_defeated")
 	GameState.from_save_dict(snapshot)
 	_check.call(GameState.vitals.is_empty() and GameState.known_weaknesses.is_empty() and GameState.party_exp == 0, "Legacy save defaults")
@@ -250,6 +252,7 @@ func _test_save_and_escape() -> void:
 	_check.call(_main.sound.music.current_id == "road", "Escape restores road music")
 	_check.call(GameState.gold == before and not GameState.has_flag("flag_road_slimes_defeated"), "Escape grants nothing and leaves enemy")
 	var auto: Dictionary = _main.save_system.read_slot(0).data
+	_check.call(auto.bestiary.wheat_slime == 0 and GameState.bestiary_entry("wheat_slime").known, "Escape records a sighting without a kill")
 	_check.call(auto.gold == before and not auto.flags.has("flag_road_slimes_defeated"), "Retreat autosave grants no reward or victory flag")
 	for id: String in GameState.party_ids:
 		var saved: Dictionary = auto.vitals.get(id, {})
@@ -425,6 +428,7 @@ func _test_defeat() -> void:
 	var auto: Dictionary = _main.save_system.read_slot(0).data
 	_check.call(auto.current_room_id == GameConstants.TOWN_ROOM_ID and auto.gold == before - 10 and auto.vitals.is_empty(), "Defeat saves after revival")
 	_check.call(GameState.vitals.is_empty() and GameState.gold == before - 10 and GameState.can_player_move(), "Revive party and charge tea")
+	_check.call(GameState.to_save_dict().bestiary.windmill_golem == 0, "Defeat records the guardian without a victory")
 	_check.call(not GameState.has_flag("flag_boss_windmill_defeated") and GameState.get_inspect_count("road_chest_01") == 2, "Defeat preserves chest and boss")
 
 

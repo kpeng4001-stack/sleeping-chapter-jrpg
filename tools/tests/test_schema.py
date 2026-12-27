@@ -56,6 +56,17 @@ class SchemaTests(unittest.TestCase):
         foes["honey_guard"]["field_walk"]["stride"] = 1
         self.assert_rejected("honey_guard.field_walk.stride")
 
+    def test_bestiary_requires_text_art_and_a_real_encounter(self):
+        foe = self.data["enemies"]["enemies"]["geode"]
+        original = foe.copy()
+        foe.update(faces_left="false", trace=" ", trail_name="", family=7, codex_note="", sprite_path="res://assets/missing.png")
+        self.assert_rejected("geode.faces_left", "geode.trace", "geode.trail_name", "geode.family", "geode.codex_note", "geode.sprite_path")
+        foe.update(original)
+        self.data["encounters"]["encounters"]["canyon_rail"]["enemies"].remove("geode")
+        with patch.object(validator, "ERRORS", []) as errors:
+            validator.check_battle_data(self.data)
+            self.assertIn("geode.unreachable bestiary entry", str(errors))
+
     def test_all_table_shapes(self):
         self.assertEqual(self.data.keys(), schema.CONFIGS.keys() | schema.RECORDS.keys())
         self.assertEqual(schema.check(self.data, ROOT), [])

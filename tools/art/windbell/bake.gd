@@ -18,8 +18,9 @@ func _init() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var heroes_only: bool = args.size() == 3 and args[2] == "--heroes-only"
 	var recruits_only: bool = args.size() == 3 and args[2] == "--recruits"
-	if args.size() != 2 and not heroes_only and not recruits_only:
-		printerr("Expected output project path and LPC Revised path [--heroes-only|--recruits]")
+	var foes_only: bool = args.size() == 3 and args[2] == "--foes"
+	if args.size() != 2 and not heroes_only and not recruits_only and not foes_only:
+		printerr("Expected output project path and LPC Revised path [--heroes-only|--recruits|--foes]")
 		quit(2)
 		return
 	root_dir = args[0] + "/"
@@ -27,6 +28,10 @@ func _init() -> void:
 	layout = JSON.parse_string(FileAccess.get_file_as_string(root_dir + "tools/art/windbell/layout.json"))
 	for folder: String in ["portraits", "props", "enemies", "chimes", "windbell/faces", "windbell/battle", "windbell/road", "windbell/field"]:
 		DirAccess.make_dir_recursive_absolute(root_dir + OUT + folder)
+	if foes_only:
+		monsters()
+		quit()
+		return
 	if not heroes_only:
 		recruits()
 		if recruits_only:
