@@ -40,11 +40,13 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_press(GameConstants.ACTION_CANCEL)
 	_check.call(GameState.can_player_move(), "Leave tasks via index")
 	_test_board(saves)
+	_test_camp()
 	_main.queue_free()
 	await _tree.process_frame
 	_test_progress(saves)
 	_test_rotation()
 	_test_craft_and_hunt()
+	_test_story_followups()
 	GameState.reset_new_game()
 
 
@@ -94,6 +96,7 @@ func _test_board(saves: SaveSystem) -> void:
 	_read_object("notice_board_01")
 	_check.call(GameState.at_commission_board() and "skit_noah_lost" in GameState.unlocked_skits, "Board follows original skit")
 	_check.call(_book.list_vbox.get_child_count() == 4 and _book.action_btn.text == "接取委托", "Three offers plus the chain")
+	_check.call("朵莉" in _book.detail_body.text and "交差后的回信" not in _book.detail_body.text, "Signed notice hides the reply")
 	_press(GameConstants.ACTION_INTERACT)
 	_check.call(GameState.quest_log().daily_well.tracked and not GameState.quest_log().daily_well.ready, "First acceptance pins, no retroactive credit")
 	_check.call(not GameState.accept_commission("daily_well") and not GameState.accept_commission("daily_mill"), "Reject duplicate and later offers")
@@ -104,8 +107,10 @@ func _test_board(saves: SaveSystem) -> void:
 	var saved: Dictionary = saves.read_slot(GameConstants.AUTO_SLOT).data
 	_check.call(saved.commissions.active.size() == 2 and GameState.can_player_move(), "Board accepts autosave and X exits")
 	GameState.from_save_dict(saved)
+	_check.call("委托" in GameState.get_interactable_summary("town_well").display_name and "眨眼" in _dialogue("town_well"), "Reopen an exhausted object for the scene")
 	_read_object("town_well")
 	_check.call(GameState.quest_log().daily_well.ready and "领取" in GameState.tracked_goal(), "Normal inspection changes goal")
+	_check.call("委托" not in GameState.get_interactable_summary("town_well").display_name and "眨眼" not in _dialogue("town_well"), "Read the well scene just once")
 	_book.open_journal(GameConstants.QUEST_TAB)
 	_check.call(_book._tabs.visible and not GameState.claim_commission("daily_well") and not GameState.accept_commission("daily_grass"), "No remote board actions")
 	_book.close_journal()
@@ -117,6 +122,8 @@ func _test_board(saves: SaveSystem) -> void:
 	_press(GameConstants.ACTION_INTERACT)
 	_check.call(GameState.gold == prior + 9 and GameState.tracked_goal().is_empty() and not GameState.claim_commission("daily_well"), "Pay once and clear pin")
 	_check.call(saves.read_slot(GameConstants.AUTO_SLOT).data.commissions.claimed.has("daily_well"), "Receipt autosaved")
+	_check.call("交差后的回信" in _book.detail_body.text and "布鸟" in _book.detail_body.text, "Show reply at claim")
+	_check.call("天黑一次" in _dialogue("npc_dolly"), "Personal thanks the same day")
 	_test_delivery()
 
 
@@ -134,6 +141,7 @@ func _test_delivery() -> void:
 	GameState.set_current_room(DataManager.get_interactable("inn_display").room)
 	_check.call(GameState.commission_day() == 1 and GameState.open_commissions("inn_display"), "Next day's ledger")
 	_check.call("daily_well" not in GameState.quest_log(true) and "daily_mill" in GameState.quest_log(true), "New notices after rest")
+	_check.call("天黑一次" not in _dialogue("npc_dolly"), "Old thanks expire at midnight")
 	GameState.apply_actions_batch([{"type": "add_item", "id": "wheat_roll", "qty": 2}])
 	var prior: int = GameState.gold
 	_check.call(GameState.claim_commission("daily_bread") and GameState.gold == prior + 23, "Yesterday's delivery remains valid")
@@ -141,6 +149,39 @@ func _test_delivery() -> void:
 	_book.close_journal()
 	GameState.from_save_dict(GameState.to_save_dict())
 	_check.call(GameState.quest_log().daily_bread.done and not GameState.at_commission_board(), "Restore receipt without board session")
+
+
+func _dialogue(id: String) -> String:
+	return str(GameState.resolve_default_interaction(id).entry.lines)
+
+
+func _test_story_followups() -> void:
+	GameState.reset_new_game()
+	var save: Dictionary = GameState.to_save_dict()
+	save.current_room_id = DataManager.get_interactable("forge_display").room
+	save.flags = {"flag_prologue_seal_obtained": true, "flag_prologue_completed": true, "flag_ex_supper": true, "flag_ex_banquet": true, "flag_ex_rope": true}
+	save.commissions = {"active": {"forge_fire": 0}, "claimed": {"forge_sand": 0}}
+	GameState.from_save_dict(save)
+	GameState.record_default_inspection("forge_display")
+	_check.call("EX" in GameState.get_interactable_summary("forge_display").display_name and not GameState.quest_log().forge_fire.ready, "Training takes priority over a shield inspection")
+	GameState.set_flag("flag_ex_bulwark")
+	var lines: String = _dialogue("forge_display")
+	_check.call("给下一位送信的人" in lines and "一捺" in lines and "马蹄铁" not in lines, "Read the shield instead of the horseshoe")
+	GameState.record_default_inspection("forge_display")
+	_check.call(GameState.quest_log().forge_fire.ready and "马蹄铁" in _dialogue("forge_display"), "Ordinary forge text returns")
+	save.commissions = {"active": {}, "claimed": {"forge_sand": 0, "forge_fire": 0, "forge_road": 0}}
+	save.current_room_id = GameConstants.TOWN_ROOM_ID
+	save.world_minutes = 600
+	GameState.from_save_dict(save)
+	_check.call("六次" in _dialogue("npc_piper") and "一捺" in GameState.quest_log().forge_road.reply, "Read the last letter and meet Piper")
+	save.current_room_id = "room_home_post"
+	save.world_minutes = 1300
+	GameState.from_save_dict(save)
+	_check.call("六次" not in _dialogue("npc_piper"), "Household conversations keep priority")
+	save.current_room_id = GameConstants.TOWN_ROOM_ID
+	save.world_minutes = 600 + GameConstants.DAY_MINUTES
+	GameState.from_save_dict(save)
+	_check.call("六次" not in _dialogue("npc_piper") and "一捺" in GameState.quest_log().forge_road.reply, "Chain letters remain in the journal")
 
 
 func _test_rotation() -> void:
@@ -193,3 +234,41 @@ func _test_craft_and_hunt() -> void:
 		else:
 			battle.act(GameConstants.BattleAction.ATTACK, 2, "", actor.bp)
 	_check.call(GameState.finish_battle(battle) and GameState.quest_log().daily_grass.ready and not GameState.finish_battle(battle), "Patrol victory counts once")
+
+
+func _test_camp() -> void:
+	GameState.reset_new_game()
+	GameState.record_default_inspection("raine_window")
+	GameState.set_flag("flag_prologue_completed")
+	GameState.set_flag("flag_prologue_completed")
+	_check.call(GameState.unlocked_skits == ["skit_lost"], "No early window memory or duplicate")
+	_press(GameConstants.ACTION_OPEN_SKIT)
+	_check.call(_main.dialogue_box.is_dialogue_active() and GameState.watched_skits.is_empty(), "H opens a story without marking it yet")
+	for i: int in 18:
+		if _main.dialogue_box.is_dialogue_active():
+			_press(GameConstants.ACTION_INTERACT)
+	_check.call(GameState.watched_skits == ["skit_lost"], "Finish story via normal dialogue")
+	var legacy: Dictionary = GameState.to_save_dict()
+	legacy.inspect_counts.cat_dough = 1
+	legacy.flags.flag_returned_roland_kerchief = true
+	GameState.from_save_dict(legacy)
+	_check.call("skit_cat" in GameState.unlocked_skits and "skit_cape" in GameState.unlocked_skits and "skit_lamp" not in GameState.unlocked_skits, "Recover prior visits but require a return trip")
+	GameState.record_default_inspection("raine_window")
+	_check.call("skit_lamp" in GameState.unlocked_skits and "skit_lost" not in GameState.get_unwatched_skits(), "Back home after signing")
+	GameState.set_current_room(DataManager.get_interactable("npc_nella").room)
+	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+	_check.call(GameState.trade("npc_nella", "wheat_roll", GameConstants.ShopAction.BUY) and not GameState.unlocked_skits.has("skit_feed"), "One roll is not two")
+	_check.call(GameState.trade("npc_nella", "wheat_roll", GameConstants.ShopAction.BUY) and GameState.unlocked_skits.has("skit_feed"), "Pair of meals")
+	GameState.set_current_room(DataManager.get_interactable("inn_west_bed").room)
+	_check.call(not GameState.trade("inn_west_bed", "", GameConstants.ShopAction.REST, -1) and "skit_watch" not in GameState.unlocked_skits, "No rest story on refusal")
+	_check.call(GameState.trade("inn_west_bed", "", GameConstants.ShopAction.REST), "Rest for the watch story")
+	GameState.from_save_dict(GameState.to_save_dict())
+	_check.call("skit_watch" in GameState.unlocked_skits and GameState.watched_skits == ["skit_lost"], "Preserve watched and queued stories")
+	_book.open_journal(3)
+	_book.list_vbox.get_child(DataManager.skits.keys().find("skit_lost")).pressed.emit()
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(_main.dialogue_box.is_dialogue_active(), "Replay watched camp story from journal")
+	for i: int in 18:
+		if _main.dialogue_box.is_dialogue_active():
+			_press(GameConstants.ACTION_INTERACT)
+	_check.call(GameState.watched_skits == ["skit_lost"], "Replay is idempotent")

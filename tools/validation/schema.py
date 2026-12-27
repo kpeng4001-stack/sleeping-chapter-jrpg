@@ -27,7 +27,7 @@ RECORDS = {
     "shops": ("name caption goods resale rest", "host forge shelves service alchemy"),
     "skills": ("id name description element hits power sp_cost target weapon_type",
                "heal_hp learn_cost learn_level reveal_weakness self_heal technique unlock_flag line"),
-    "skits": ("id title participants lines", ""),
+    "skits": ("id title participants lines", "unlock"),
 }
 CONFIGS = {
     "journey": "prelude inscription address register route milestones quests commissions",
@@ -232,12 +232,29 @@ class Schema:
             where = path + ".jobs." + key
             if key == "main" or key in (journey["quests"] or {}) or not re.fullmatch("[a-z][a-z0-9_]*", key):
                 self.fail(where, "invalid or duplicate quest ID")
-            if not self.fields(job, where, "title note goal kind target qty gold"):
+            if not self.fields(job, where, "title note goal kind target qty gold issuer reply after", "scene replace_flavor"):
                 continue
             if (not isinstance(job["kind"], str) or not isinstance(job["target"], str)
                     or job["target"] not in targets.get(job["kind"], ())):
                 self.fail(where, "invalid commission target")
-            for field, limit in (("title", 12), ("note", 120), ("goal", 26)):
+            issuer = job["issuer"]
+            if (not isinstance(issuer, str) or issuer not in tables["npcs"] or issuer not in tables["interactables"]
+                    or tables["npcs"][issuer]["interactable_id"] != issuer):
+                self.fail(where, "invalid commission issuer")
+            if job["kind"] == "inspect":
+                scene = job.get("scene")
+                if not isinstance(scene, list) or not 1 <= len(scene) <= 5:
+                    self.fail(where, "expected inspection scene")
+                else:
+                    self.lines(job, where, "scene")
+                    for line, loc in self.children(job, where, "scene", ("speaker portrait mood text",)):
+                        if not isinstance(line["text"], str) or not 18 <= len(line["text"].strip()) <= 55:
+                            self.fail(loc, "invalid investigation text")
+                if type(job.get("replace_flavor", False)) is not bool:
+                    self.fail(where, "invalid replace_flavor")
+            elif "scene" in job or "replace_flavor" in job:
+                self.fail(where, "only inspection jobs can have a scene")
+            for field, limit in (("title", 12), ("note", 120), ("goal", 26), ("reply", 80), ("after", 55)):
                 if not isinstance(job[field], str) or not 0 < len(job[field].strip()) <= limit:
                     self.fail(where, "invalid " + field)
             for field in ("qty", "gold"):
@@ -267,6 +284,22 @@ class Schema:
                 self.fail(f"journey.{key}", "empty text")
         if config["inscription"] != "重登星岛，改写风向":
             self.fail("journey.inscription", "missing decree")
+
+    def skits(self, tables):
+        for key, skit in tables["skits"].items():
+            path = "skits." + key
+            if not isinstance(skit["lines"], list) or not 4 <= len(skit["lines"]) <= 7:
+                self.fail(path, "expected 4 to 7 lines")
+            if "unlock" not in skit:
+                continue
+            gate = skit["unlock"]
+            if not isinstance(gate, dict) or set(gate) not in ({"flag"}, {"inspect"}, {"inspect", "requires_flag"}, {"trade"}):
+                self.fail(path, "expected one camp story trigger")
+                continue
+            if ("trade" in gate and gate["trade"] not in ("rest", "food_pair")
+                    or "inspect" in gate and (not isinstance(gate["inspect"], str) or gate["inspect"] not in tables["interactables"])
+                    or any(not isinstance(gate[f], str) or not gate[f].startswith("flag_") for f in ("flag", "requires_flag") if f in gate)):
+                self.fail(path, "invalid camp story trigger")
 
     def records(self, tables: dict) -> None:
         for name in ("characters", "npcs"):
@@ -379,6 +412,7 @@ def check(data: dict, root: Path) -> list[str]:
         schema.quests(data["journey"]["journey"]["quests"], tables["items"])
         if not schema.errors:
             schema.commissions(data["journey"]["journey"], tables)
+        schema.skits(tables)
         schema.records(tables)
         schema.interactions(tables)
         schema.rooms(tables)
