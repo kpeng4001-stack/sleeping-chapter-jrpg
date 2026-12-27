@@ -76,7 +76,7 @@ func advance(delta: float, player: Vector2) -> void:
 	_stride += previous.distance_to(position)
 	for i: int in _members.size():
 		if absf(target.x - previous.x) > 0.1:
-			_members[i].flip_h = target.x > previous.x
+			_members[i].flip_h = target.x < previous.x
 		_members[i].position.y = _anchors[i] - roundf(absf(sin(_stride * PI / 22.0 + i * PI / 2.0)) * 4.0)
 	if position == target:
 		_next = (_next + 1) % _route.size()

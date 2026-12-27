@@ -81,12 +81,12 @@ func _test_data_manager_registries() -> void:
 	_assert_true(DataManager.shops.size() == 14, "Expected 7 interior vendors, 4 stands, 2 beds and copper forge")
 	_assert_true(DataManager.books.size() == 3, "Expected 3 books")
 	_assert_true(DataManager.skits.size() == 19, "Expected 19 skits")
-	_assert_true(DataManager.codex_entries.size() == 17, "Expected 17 codex entries")
-	_assert_true(DataManager.skills.size() == 38, "Expected 28 party and 10 enemy skills")
+	_assert_true(DataManager.codex_entries.size() == 19, "Expected 19 codex entries")
+	_assert_true(DataManager.skills.size() == 40, "Expected 28 party and 12 enemy skills")
 	_assert_true(DataManager.dialogues.size() == 16, "Expected 16 dialogues")
 	_assert_true(DataManager.items.size() == 47, "Expected 45 existing items and two copper weapons")
-	_assert_true(DataManager.enemies.size() == 9, "Expected 9 enemies")
-	_assert_true(DataManager.npcs.size() == 25 and DataManager.encounters.size() == 12, "Expected 25 NPCs, seven fixed encounters and five patrols")
+	_assert_true(DataManager.enemies.size() == 11, "Expected 11 enemies")
+	_assert_true(DataManager.npcs.size() == 25 and DataManager.encounters.size() == 14, "Expected 25 NPCs, seven fixed encounters and seven patrols")
 
 	var jar_copy: Dictionary = DataManager.get_interactable("pickle_jar_01")
 	jar_copy["display_name"] = "MUTATED"
