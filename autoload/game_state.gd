@@ -164,6 +164,8 @@ func _write_flag(key: String, value: bool) -> void:
 	var reward: int = int(rules.quest_exp.get(key, 0))
 	var before: Dictionary = _growth_snapshot() if reward > 0 and value != has_flag(key) else {}
 	flags[key] = value
+	if granted:
+		_announce_ex(key)
 	if not before.is_empty():
 		_apply_levels(before)
 		if granted:
@@ -171,6 +173,15 @@ func _write_flag(key: String, value: bool) -> void:
 			EventBus.toast_requested.emit(message % reward, GameConstants.TOAST_INFO)
 	if granted and key in rules.point_flags:
 		EventBus.toast_requested.emit("全员技艺点 +1  ·  %s" % ("按 B 研习" if has_flag(rules.unlock_flag) else "交印后可研习"), GameConstants.TOAST_INFO)
+
+
+func _announce_ex(key: String) -> void:
+	for actor: String in party_ids:
+		var hero: Dictionary = DataManager.characters[actor]
+		for id: String in hero.get("ex_skills", []):
+			var skill: Dictionary = DataManager.skills[id]
+			if skill.unlock_flag == key and key in progression(actor).completed:
+				EventBus.toast_requested.emit("%s 习得 EX「%s」" % [hero.name, skill.name], GameConstants.TOAST_INFO)
 
 
 func journey_progress() -> Dictionary:
