@@ -8,15 +8,15 @@ var _build: Dictionary
 var _focus: String
 var _points: Dictionary = {}
 var _parents: Dictionary = {}
-var _open: bool
+var _growth: Dictionary
 
 
-func present(hero: Dictionary, build: Dictionary, selected: String, unlocked: bool, grid: Array = []) -> void:
+func present(hero: Dictionary, build: Dictionary, selected: String, growth: Dictionary, grid: Array = []) -> void:
 	AtlasMotion.clear(self)
 	_hero = hero
 	_build = build
 	_focus = selected
-	_open = unlocked
+	_growth = growth
 	_points.clear()
 	_parents.clear()
 	if not grid.is_empty():
@@ -109,12 +109,26 @@ func _diamond(point: Vector2, radius: float, color: Color) -> void:
 	draw_colored_polygon(PackedVector2Array([point + Vector2.UP * radius, point + Vector2.RIGHT * radius, point + Vector2.DOWN * radius, point + Vector2.LEFT * radius]), color)
 
 
+func _blocked(id: String) -> bool:
+	if _rank(id) > 0:
+		return false
+	if not _growth.unlocked or id in _hero.get("ex_skills", []):
+		return true
+	if _parents.has(id) and _rank(_parents[id]) == 0:
+		return true
+	var skill: Dictionary = DataManager.get_skill(id)
+	var talent: Dictionary = _hero.get("talents", {}).get(id, {})
+	if _growth.stats.level < skill.get("learn_level", talent.get("learn_level", 1)):
+		return true
+	return skill.has("unlock_flag") and skill.unlock_flag not in _growth.completed
+
+
 func _draw_node(id: String, p: Vector2) -> void:
 	var rank: int = _rank(id)
 	var selected: bool = _focus == id
 	var talent: bool = _hero.get("talents", {}).has(id)
 	var title: String = _hero.talents[id].name if talent else DataManager.get_skill(id).name
-	var blocked: bool = not _open or (id in _hero.get("ex_skills", []) and not rank) or (_parents.has(id) and _rank(_parents[id]) == 0)
+	var blocked: bool = _blocked(id)
 	var border: Color = Color("ffda88") if rank else Color("b68656")
 	var radius: float = 32.0 if selected else 28.0
 	draw_circle(p + Vector2(2, 4), radius + 3, Color("100600aa"), true, -1, true)
@@ -128,11 +142,16 @@ func _draw_node(id: String, p: Vector2) -> void:
 			_diamond(p + axis * (radius + 9), 6, Color("ffe3a0"))
 	draw_circle(p, radius, Color("281407"), true, -1, true)
 	var font: Font = get_theme_font("font", "InkTitle")
-	var tint: Color = Color.WHITE if rank or selected else Color("bca589")
+	var tint: Color = Color.WHITE if rank or selected else (Color("ccb89a") if blocked else Color("f2dfbf"))
 	if has_theme_icon(id, &"Technique"):
 		draw_texture_rect(get_theme_icon(id, &"Technique"), Rect2(p - Vector2.ONE * radius, Vector2.ONE * radius * 2), false, tint)
 	else:
 		draw_string(font, p + Vector2(-24, 9), title.left(1), HORIZONTAL_ALIGNMENT_CENTER, 48, 26, tint)
+	if id in _hero.get("ex_skills", []):
+		var crest := p + Vector2(-radius + 4, -radius + 7)
+		draw_circle(crest, 14, Color("33170f"), true, -1, true)
+		draw_circle(crest, 13, border, false, 1.5, true)
+		draw_string(font, crest + Vector2(-13, 5), "EX", HORIZONTAL_ALIGNMENT_CENTER, 26, 13, Color("ffe595"))
 	var tag: Vector2 = p + Vector2(radius - 6, radius - 10)
 	if blocked and rank == 0:
 		draw_texture_rect(get_theme_icon(&"locked", &"Technique"), Rect2(tag - Vector2(12, 12), Vector2(24, 24)), false)

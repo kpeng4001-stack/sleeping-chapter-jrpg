@@ -22,7 +22,6 @@
 ### 1.2 资产目录与命名规范
 ```text
 assets/
-├── fonts/              # 字体预留位置，目前使用系统字体
 ├── sprites/
 │   ├── ui/             # 九宫格边框、按钮、图标
 │   ├── props/          # 招牌可交互物件
@@ -32,6 +31,7 @@ assets/
 │   ├── portraits/      # 对话回退与战斗头像
 │   ├── enemies/        # 常规怪与首领
 │   └── effects/        # 战斗与环境特效
+├── tilesets/           # 麦穗镇室外图集与 TileSet
 ├── themes/             # 公共 UI 主题
 ├── shaders/            # 云影与风摆
 ├── third_party/        # Cainos、LPC 等外部素材
@@ -157,13 +157,16 @@ assets/
 
 ## 六、UI、图标、手绘大地图与音频清单
 
-### 6.1 UI 与字体资产（`assets/fonts/` 与 `assets/sprites/ui/`）
+### 6.1 系统字体与界面图集（`assets/sprites/ui/`）
 1. **中文字体**　[主题](../assets/themes/jrpg_theme.tres)使用 `SystemFont`，优先查找 Noto Serif CJK SC、思源宋体等系统字体。当前没有随包字体。发布前检查无首选字体环境下的字形、换行与缺字。
 2. **手账装帧与图标**　项目图标与旁白共用[金色罗盘](../assets/sprites/portraits/narrator.png)。当前界面由 `jrpg_theme.tres` 统一分配材质。面板、按钮与 HUD 使用的主题项见[界面规范](ui_ux_spec.md)。
    * `bindery_leather.png` 保留皮面压纹、缝线、麦穗包角与宝石。`bindery_paper.png` 用于暖纸人物卡和导览底页。主面板整幅铺放，切勿把边角拉进文字区。
    * `assets/themes/atlas_inlay.tres` 给矢量底板叠加纸纤维和皮纹，`atlas_locket.tres` 为头像加圆形金属边。两者分别对应 `assets/shaders/` 下的同名着色器。正文和按键由 Godot 绘制，避免把文字烘焙进底图。
    * `bindery_medals.png` 按 4×3 排列 11 枚招式、天赋徽章和一枚锁，`bindery_gear.png` 按 4×2 排列八件装备。两图导入均设置 `process/size_limit=384`、`mipmaps/generate=false`，导入后每格 96×96。用 `AtlasTexture` 按数据 ID 登记在主题的 `Technique` 和 `Item` 下。[补充装备图集](../assets/sprites/ui/bindery_kit.png)按 3×3 排列其余九件装备，每格 96×96。[赤铜装备图集](../assets/sprites/ui/bindery_copper.svg)为 2×1，分别是矿索弓和泄压盾。三张装备图集合计覆盖 8 件主武器、10 件饰品和 1 枚风信印。
    * [餐食图集](../assets/sprites/ui/bindery_feast.png)为 4×4，含 14 种料理、麦胶软膏和青风灵露。[物资图集](../assets/sprites/ui/bindery_supplies.png)为 4×3，含琥珀灵药、九种材料和两件关键物品。每格 96×96。四张物品图集共用主题 `Item`，按 `items.json` 的 ID 查图，新增物品须同步登记。
+   * [招式与奖励圆章](../assets/sprites/ui/bindery_encounters.png)按 5×4 排列，前八格为另外四位已配置伙伴的招式，随后十格对应敌方出招预告。末两格为升级和收录藏书。每格 96×96，战斗下方的技能选择和敌方出招预告都用 `Technique` 按招式 ID 查图。
+   * [进阶圆章](../assets/sprites/ui/bindery_mastery.png)按 6×4 排列，前十格用翠绿底色表示莱恩，接着十一格用朱红底色表示希尔达。每格 96×96。末三格的星芒、兽迹册和篝火分别表示技艺点、见闻录和剧场。EX 在左上叠加铜边标记，右侧留给阶数、锁和装备状态。
+   * [装备边饰](../assets/sprites/ui/atlas_grade.svg)按 3×1 排列。普通为铜角一菱，精良为青玉双菱，稀有为金角三菱。边饰居于物品图上方，保留中央轮廓，鼠标事件交给原控件。
    * [奖励图集](../assets/sprites/ui/bindery_rewards.png)为 2×1，每格 96×96。主题 `Reward` 下的 `gold` 用叠起的星纹铜币，`exp` 用青星照亮的手记。两者配合 G 和 EXP 数字，保持原有货币、经验和存档含义。行囊内的「生锈的古铜币」仍为单枚带铜绿的任务物品。
    * 研习与战斗共用招式图。新招式还没有徽章时，研习节点先用招式首字。空装备槽使用 `atlas_gear.svg` 的部位图。实机示例见[界面规范](ui_ux_spec.md)。
    * [序章战斗符号](../assets/sprites/ui/atlas_marks.svg)在主题 `Combat` 下按 5×2 排列，每格 48×48，界面显示为 24×24。上排为弓、盾、斧、风、火，下排为未知弱点、护盾、破防、BP、蓄力。盾武器与剩余护盾使用不同剪影。

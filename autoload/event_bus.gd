@@ -12,6 +12,7 @@ signal interaction_target_changed(target_info: Dictionary)
 signal room_transition_requested(target_room: String, target_spawn: String)
 signal room_loaded(room_id: String)
 
+signal item_received(id: String, quantity: int)
 signal toast_requested(message: String, accent_type: String)
 signal state_changed()
 signal journal_toggle_requested(default_tab: int)

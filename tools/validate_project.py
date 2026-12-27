@@ -524,6 +524,14 @@ def check_story(data: dict) -> None:
                 visit(value, f"{path}.{key}")
 
     visit(data, "data")
+    for key, quest in data.get("journey", {}).get("journey", {}).get("quests", {}).items():
+        if "companion" in quest:
+            for step in quest["steps"]:
+                for scene in [step, *step.get("choices", [])]:
+                    flag = scene["flag"]
+                    if registered.get(flag) != "side_quest" or flag in writers:
+                        ERRORS.append(f"[Story] Invalid or shared companion flag: {flag}")
+                    note(flag, writers, key)
     constants = (ROOT / "scripts/core/constants.gd").read_text(encoding="utf-8")
     named = dict(re.findall(r'^const (\w+)\s*(?::=|=)\s*"(flag_\w+)"', constants, re.MULTILINE))
     for folder in ("scripts", "autoload"):
@@ -1178,6 +1186,11 @@ def check_loaded_data(data: dict) -> None:
             if not str(page.get("body", "")).strip():
                 ERRORS.append(f"[Data] Book '{bid}' page {p_i} has empty body")
 
+    for key, quest in data["journey"]["journey"]["quests"].items():
+        if "companion" in quest:
+            for step in quest["steps"]:
+                for scene in [step, *step.get("choices", [])]:
+                    check_lines(scene["lines"], f"quest:{key}:{scene['flag']}")
     for jid, job in data["journey"]["journey"]["commissions"]["jobs"].items():
         if "scene" in job:
             check_lines(job["scene"], f"commission:{jid}")

@@ -210,7 +210,7 @@ func _render_current_tab() -> void:
 		party_panel.render(_active_tab == 5)
 		return
 	book_spread.visible = _active_tab == 0
-	list_vbox.custom_minimum_size.x = 316 if _active_tab == 2 else 0
+	list_vbox.custom_minimum_size.x = 326 if _active_tab == 2 else 0
 	generic_detail.visible = _active_tab != 0
 	match _active_tab:
 		0:
@@ -257,19 +257,20 @@ func _show_task(id: String, task: Dictionary) -> void:
 		if task.tracked:
 			status += " · 追踪中"
 	detail_meta.text = "%s    ·    %s    ·    %s" % [task.kind, status, task.progress]
+	detail_body.clear()
 	if task.has("issuer"):
 		var issuer: String = DataManager.get_npc(task.issuer).name
-		detail_body.text = "[b]委托人　%s[/b]\n%s" % [issuer, task.note]
+		detail_body.append_text("[b]委托人　%s[/b]\n%s" % [issuer, task.note])
 		if task.done:
-			detail_body.text += "\n\n[b]交差后的回信[/b]\n" + task.reply
+			detail_body.append_text("\n\n[b]交差后的回信[/b]\n" + task.reply)
 		else:
-			detail_body.text += "\n\n[b]下一步[/b]\n" + task.goal
+			detail_body.append_text("\n\n[b]下一步[/b]\n" + task.goal)
 	else:
-		detail_body.text = "[b]%s[/b]\n%s\n\n%s" % ["记录" if task.done else "下一步", task.goal, task.note]
+		detail_body.append_text("[b]%s[/b]\n%s\n\n%s" % ["记录" if task.done else "下一步", task.goal, task.note])
 	if not task.reward.is_empty():
-		detail_body.text += "\n\n[b]任务报酬[/b]\n" + task.reward
+		_show_rewards(task)
 	if task.has("offered") and not task.done:
-		detail_body.text += "\n\n接取后不限时。告示牌按 Z，驿站账簿或街上的乔按 Tab。"
+		detail_body.append_text("\n\n接取后不限时。告示牌按 Z，驿站账簿或街上的乔按 Tab。")
 	detail_body.scroll_to_line(0)
 	action_btn.visible = not task.done
 	action_btn.text = "取消追踪" if task.tracked else "追踪任务"
@@ -277,6 +278,24 @@ func _show_task(id: String, task: Dictionary) -> void:
 		action_btn.text = "接取委托"
 	elif task.get("ready", false) and GameState.at_commission_board():
 		action_btn.text = "交付物品并领取报酬" if task.delivery else "领取报酬"
+
+
+func _show_rewards(task: Dictionary) -> void:
+	detail_body.append_text("\n\n[b]任务报酬[/b]")
+	var icons: Array = task.get("reward_icons", [])
+	var entries: PackedStringArray = task.reward.split("、") if icons.size() > 1 else PackedStringArray([task.reward])
+	for i: int in entries.size():
+		var key: String = icons[i] if i < icons.size() else ""
+		var group: StringName = &"Reward"
+		if DataManager.items.has(key):
+			group = &"Item"
+		elif DataManager.skills.has(key):
+			group = &"Technique"
+		detail_body.newline()
+		if not key.is_empty() and has_theme_icon(key, group):
+			detail_body.add_image(get_theme_icon(key, group), 36, 36)
+			detail_body.add_text("  ")
+		detail_body.add_text(entries[i])
 
 
 func _render_journey() -> void:
@@ -457,6 +476,9 @@ func _render_items_tab() -> void:
 			btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 			btn.expand_icon = true
 			btn.add_theme_constant_override("icon_max_width", 30)
+			btn.add_theme_constant_override("h_separation", 10)
+			btn.theme_type_variation = &"GearEntry"
+			PartyPanel.frame_item(btn, iid)
 		if first_item == "":
 			first_item = iid
 

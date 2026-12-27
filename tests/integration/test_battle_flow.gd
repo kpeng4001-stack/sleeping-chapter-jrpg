@@ -183,6 +183,11 @@ func _test_victory() -> void:
 	for i: int in drops.size():
 		_check.call(loot.get_child(i).texture == _ui.get_theme_icon(drops[i], &"Item"), "Victory item order")
 	_check.call("28 / 167" in details.text and "SP 33/45" in details.text and "SP 16/30" in details.text, "Preview earned progress and each survivor")
+	var preview: Dictionary = original.result().rewards.duplicate(true)
+	preview.gear = {"id": "reed_bow", "tier": 2}
+	_ui._show_loot(preview)
+	_check.call(loot.get_child(-1).get_node("Quality").texture == _ui.get_theme_icon("tier_2", &"Quality"), "Loot displays its incoming quality before payout")
+	_ui._show_loot(original.result().rewards)
 	_check.call(GameState.gold == before and GameState.party_exp == 0, "Payout waits for confirmation")
 	_press(GameConstants.ACTION_INTERACT)
 	await _tree.process_frame

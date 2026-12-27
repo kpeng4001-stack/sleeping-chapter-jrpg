@@ -1500,14 +1500,6 @@
         960
       ]
     },
-    "ui_mastery": {
-      "path": "assets/sprites/ui/mastery.svg",
-      "category": "ui",
-      "region": "common",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [672, 288]
-    },
     "ui_atlas_gear": {
       "path": "assets/sprites/ui/atlas_gear.svg",
       "category": "ui",
@@ -5542,6 +5534,39 @@
       "protected": false,
       "expected_size": [
         192,
+        96
+      ]
+    },
+    "ui_bindery_encounters": {
+      "path": "assets/sprites/ui/bindery_encounters.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        480,
+        384
+      ]
+    },
+    "ui_bindery_mastery": {
+      "path": "assets/sprites/ui/bindery_mastery.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        576,
+        384
+      ]
+    },
+    "ui_atlas_grade": {
+      "path": "assets/sprites/ui/atlas_grade.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        288,
         96
       ]
     }

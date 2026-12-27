@@ -59,7 +59,9 @@ func _check_bindery(check: Callable) -> void:
 			markers[hash(art.get_data())] = true
 	check.call(markers.size() == 10, "Distinct weakness and status emblems")
 	check.call(theme.has_icon(&"gold", &"Reward") and theme.has_icon(&"exp", &"Reward"), "Currency and experience illustrations")
-	for group: StringName in [&"Technique", &"Item", &"Reward"]:
+	for tier: int in DataManager.battle_rules.field_loot.grades.size():
+		check.call(theme.has_icon("tier_%d" % tier, &"Quality"), "Frame for every gear quality")
+	for group: StringName in [&"Technique", &"Item", &"Reward", &"Quality"]:
 		var regions: Dictionary = {}
 		for id: String in theme.get_icon_list(group):
 			var cell: AtlasTexture = theme.get_icon(id, group) as AtlasTexture
@@ -76,8 +78,15 @@ func _check_bindery(check: Callable) -> void:
 				check.call(DataManager.items.has(id) and gear == DataManager.get_item(id).has("passive"), "Item matches equipment or inventory sheet " + id)
 	for id: String in DataManager.items:
 		check.call(theme.has_icon(id, &"Item"), "Inventory illustration for " + id)
+	for id: String in DataManager.skills:
+		check.call(theme.has_icon(id, &"Technique"), "Illustrated move " + id)
+	for key: String in [GameConstants.TOAST_EXP, GameConstants.TOAST_LEVEL, GameConstants.TOAST_GOLD, GameConstants.TOAST_BOOK, GameConstants.TOAST_POINT, GameConstants.TOAST_CODEX, GameConstants.TOAST_SKIT]:
+		check.call(theme.has_icon(key, &"Reward"), "Illustrated reward " + key)
 	for actor: String in ["raine", "hilda"]:
-		for id: String in HeroGrowth.courses(DataManager.get_character(actor), DataManager.skills):
+		var hero: Dictionary = DataManager.get_character(actor)
+		for id: String in hero.talents:
+			check.call(theme.has_icon(id, &"Technique"), "Passive medal " + id)
+		for id: String in HeroGrowth.courses(hero, DataManager.skills):
 			check.call(theme.has_icon(id, &"Technique"), "Study medal for " + id)
 	check.call(theme.has_icon(&"locked", &"Technique"), "Study lock badge")
 

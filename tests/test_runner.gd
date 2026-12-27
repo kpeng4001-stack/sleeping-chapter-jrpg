@@ -79,7 +79,7 @@ func _test_data_manager_registries() -> void:
 	_assert_true(DataManager.interactables.size() == 80, "Expected 78 greenfield and two copper interactables")
 	_assert_true(DataManager.shops.size() == 14, "Expected 7 interior vendors, 4 stands, 2 beds and copper forge")
 	_assert_true(DataManager.books.size() == 3, "Expected 3 books")
-	_assert_true(DataManager.skits.size() == 17, "Expected 17 skits")
+	_assert_true(DataManager.skits.size() == 19, "Expected 19 skits")
 	_assert_true(DataManager.codex_entries.size() == 17, "Expected 17 codex entries")
 	_assert_true(DataManager.skills.size() == 38, "Expected 28 party and 10 enemy skills")
 	_assert_true(DataManager.dialogues.size() == 9, "Expected 9 dialogues")

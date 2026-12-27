@@ -5,6 +5,48 @@ var _tree: SceneTree
 var _book: BookReaderUI
 
 
+func _test_reward_cards() -> void:
+	var hud: HudOverlay = _main.hud
+	hud.clear_notifications()
+	hud.hide()
+	GameState.apply_actions_batch([
+		{"type": GameConstants.EFFECT_ADD_ITEM, "id": "slime_gel", "qty": 1},
+		{"type": GameConstants.EFFECT_ADD_ITEM, "id": "slime_gel", "qty": 2},
+		{"type": GameConstants.EFFECT_ADD_GOLD, "amount": 30},
+	])
+	EventBus.toast_requested.emit("委托完成  +30 EXP", GameConstants.TOAST_EXP)
+	EventBus.toast_requested.emit("升级", GameConstants.TOAST_LEVEL)
+	await _tree.process_frame
+	_check.call(hud._cards.size() == 2 and hud.toast_vbox.get_child_count() == 0, "Hidden HUD holds awards for return from journal")
+	hud.show()
+	await _tree.process_frame
+	var page: Node = hud.toast_vbox.get_child(0).get_child(0)
+	_check.call(page.get_parent().size.x <= 490, "Short rewards leave both road signs clear")
+	var margin: Vector2 = page.get_parent().size - page.size
+	_check.call(page.position.y >= 12 and margin.y - page.position.y >= 14, "All three rewards clear both ribbon borders")
+	for i: int in 3:
+		var key: String = ["gold", "exp", "level"][i]
+		_check.call(page.get_child(i).get_child(0).texture == hud.get_theme_icon(key, &"Reward"), "Reward emblem " + key)
+	hud.hide()
+	_check.call(not hud._toast_tween.is_running(), "Stop the timer while a menu covers a receipt")
+	hud.show()
+	hud._toast_tween.custom_step(6)
+	await _tree.process_frame
+	await _tree.process_frame
+	_check.call(hud.toast_vbox.get_child_count() == 1 and hud._cards.is_empty(), "One more receipt after fading out")
+	if hud.toast_vbox.get_child_count() == 1:
+		var row: Node = hud.toast_vbox.get_child(0).get_child(0).get_child(0)
+		_check.call(row.get_child(0).texture == hud.get_theme_icon("slime_gel", &"Item") and "×3" in row.get_child(1).text, "Combine repeated item quantities by ID")
+	hud.clear_notifications()
+	_check.call(hud.toast_vbox.get_child_count() == 0 and hud._cards.is_empty(), "Loading removes old rewards")
+	GameState.set_flag("flag_returned_roland_kerchief")
+	await _tree.process_frame
+	var card: Control = hud.toast_vbox.get_child(0)
+	var story: Control = card.get_child(0).get_child(0)
+	_check.call(card.size.x <= 490 and story.get_child(0).texture == hud.get_theme_icon("skit", &"Reward") and story.get_child(1).text.ends_with("《" + DataManager.skits.skit_cape.title + "》"), "Camp notice keeps the title together and the exit marker clear")
+	hud.clear_notifications()
+
+
 func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_check = check
 	_tree = parent.get_tree()
@@ -26,7 +68,28 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_press(GameConstants.ACTION_MOVE_DOWN)
 	_press(GameConstants.ACTION_INTERACT)
 	await _tree.process_frame
-	_check.call("乔" in GameState.tracked_goal() and "35 G" in _book.detail_body.text and "追踪中" in _book.detail_meta.text, "Keyboard tracking and rewards")
+	_check.call("乔" in GameState.tracked_goal() and "35 G" in _book.detail_body.get_parsed_text() and "追踪中" in _book.detail_meta.text, "Keyboard tracking and rewards")
+	_check.call(_book.detail_body.get_parsed_text().count("任务报酬") == 1, "Tracking refresh does not append a second receipt")
+	var tasks: Dictionary = GameState.quest_log()
+	_book._show_task("kerchief", tasks.kerchief)
+	var receipt: String = _book.detail_body.get_parsed_text()
+	_check.call("赤铜烤肉串 ×2" in receipt and "40 G" in receipt and "30 EXP" in receipt and "稻草人" not in receipt, "All illustrated entries replace the previous task")
+	for id: String in DataManager.items:
+		var gear: Dictionary = DataManager.items[id]
+		if not gear.has("awakening"):
+			continue
+		var trial := QuestLog.weapon_entry(gear, 0, true)
+		trial["tracked"] = false
+		_check.call(trial.get("reward_icons", []) == [id] and _book.has_theme_icon(id, &"Item"), "Awakening shows the matching weapon " + id)
+		_book._show_task("weapon_" + id, trial)
+		_check.call(trial.reward in _book.detail_body.get_parsed_text(), "Keep full EX description " + id)
+	var plain: Dictionary = tasks.kerchief.duplicate()
+	plain.erase("reward_icons")
+	_book._show_task("kerchief", plain)
+	_check.call(plain.reward in _book.detail_body.get_parsed_text(), "Unillustrated rewards keep the full text")
+	_book._show_task("main", tasks.main)
+	_check.call("任务报酬" not in _book.detail_body.get_parsed_text(), "No residual rewards on the main objective")
+	_book._show_task("letter", tasks.letter)
 	_check.call(_book.tasks_btn.get_global_rect().end.x <= 1080 and _book._tabs.get_global_rect().position.x >= 0, "Eight tabs fit")
 	_check.call(_book._selected_task == "letter" and "乔" in _main.hud.room_sub_label.text, "Keep focus and update HUD")
 	_book.action_btn.pressed.emit()
@@ -40,7 +103,9 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_press(GameConstants.ACTION_CANCEL)
 	_check.call(GameState.can_player_move(), "Leave tasks via index")
 	_test_board(saves)
+	await _test_reward_cards()
 	_test_camp()
+	await _test_tales(saves)
 	_main.queue_free()
 	await _tree.process_frame
 	_test_progress(saves)
@@ -78,6 +143,8 @@ func _test_progress(saves: SaveSystem) -> void:
 	var tasks: Dictionary = GameState.quest_log()
 	_check.call(tasks.main.done and tasks.kerchief.done and tasks.seventh_bell.progress == "1 / 8 步", "Consumed item, old clear and out-of-order victory")
 	_check.call(tasks.seventh_bell.goal.contains("角羊"), "First unmet step wins")
+	tasks.kerchief.reward_icons.clear()
+	_check.call(GameState.quest_log().kerchief.reward_icons == ["roast_skewer", "gold", "exp"], "Receipt icons do not alias the source table")
 	tasks.kerchief.reward = "changed"
 	_check.call(GameState.quest_log().kerchief.reward != "changed", "Task snapshots isolated")
 
@@ -96,7 +163,7 @@ func _test_board(saves: SaveSystem) -> void:
 	_read_object("notice_board_01")
 	_check.call(GameState.at_commission_board() and "skit_noah_lost" in GameState.unlocked_skits, "Board follows original skit")
 	_check.call(_book.list_vbox.get_child_count() == 4 and _book.action_btn.text == "接取委托", "Three offers plus the chain")
-	_check.call("朵莉" in _book.detail_body.text and "交差后的回信" not in _book.detail_body.text, "Signed notice hides the reply")
+	_check.call("朵莉" in _book.detail_body.get_parsed_text() and "交差后的回信" not in _book.detail_body.get_parsed_text(), "Signed notice hides the reply")
 	_press(GameConstants.ACTION_INTERACT)
 	_check.call(GameState.quest_log().daily_well.tracked and not GameState.quest_log().daily_well.ready, "First acceptance pins, no retroactive credit")
 	_check.call(not GameState.accept_commission("daily_well") and not GameState.accept_commission("daily_mill"), "Reject duplicate and later offers")
@@ -122,7 +189,7 @@ func _test_board(saves: SaveSystem) -> void:
 	_press(GameConstants.ACTION_INTERACT)
 	_check.call(GameState.gold == prior + 9 and GameState.tracked_goal().is_empty() and not GameState.claim_commission("daily_well"), "Pay once and clear pin")
 	_check.call(saves.read_slot(GameConstants.AUTO_SLOT).data.commissions.claimed.has("daily_well"), "Receipt autosaved")
-	_check.call("交差后的回信" in _book.detail_body.text and "布鸟" in _book.detail_body.text, "Show reply at claim")
+	_check.call("交差后的回信" in _book.detail_body.get_parsed_text() and "布鸟" in _book.detail_body.get_parsed_text() and _book.detail_body.get_parsed_text().count("9 G") == 1, "Show reply and reward once at claim")
 	_check.call("天黑一次" in _dialogue("npc_dolly"), "Personal thanks the same day")
 	_test_delivery()
 
@@ -152,7 +219,11 @@ func _test_delivery() -> void:
 
 
 func _dialogue(id: String) -> String:
-	return str(GameState.resolve_default_interaction(id).entry.lines)
+	var visible: PackedStringArray = []
+	for line: Dictionary in GameState.resolve_default_interaction(id).entry.lines:
+		if GameState.evaluate_condition(line.get("condition", {}), id):
+			visible.append(line.text)
+	return "\n".join(visible)
 
 
 func _test_story_followups() -> void:
@@ -272,3 +343,78 @@ func _test_camp() -> void:
 		if _main.dialogue_box.is_dialogue_active():
 			_press(GameConstants.ACTION_INTERACT)
 	_check.call(GameState.watched_skits == ["skit_lost"], "Replay is idempotent")
+
+
+func _test_tales(saves: SaveSystem) -> void:
+	GameState.reset_new_game()
+	GameState.set_flag(GameConstants.INTRO_DONE_FLAG)
+	GameState.set_flag(GameConstants.TOWN_INTRO_DONE_FLAG)
+	GameState.set_flag("flag_prologue_seal_obtained")
+	_check.call("raine_green" not in GameState.quest_log() and "hilda_green" not in GameState.quest_log(), "Wait for both signatures")
+	GameState.record_default_inspection("home_kettle")
+	var old: Dictionary = GameState.to_save_dict()
+	old.flags[GameConstants.SIGNED_PASS] = true
+	for branch: int in 2:
+		GameState.from_save_dict(old.duplicate(true))
+		_check.call(GameState.quest_log().raine_green.progress == "0 / 4 幕" and not GameState.get_interactable_summary("home_kettle").is_exhausted, "Signed saves reopen earlier visits")
+		_check.call("raine_green" not in GameState.quest_log(true) and GameState.get_interactable_summary("charts_display").tale.is_empty(), "No early shortcuts or board entries")
+		_check.call("水草那条路" not in _dialogue("npc_dolly") and "土豆馅" not in _dialogue("home_kettle"), "No early epilogue")
+		var route: Array[String] = ["raine_green", "hilda_green"]
+		if branch == 1:
+			route.reverse()
+		for id: String in route:
+			await _play_tale(id, branch, saves)
+		_check.call("水草那条路" in _dialogue("npc_dolly") and "土豆馅" in _dialogue("home_kettle"), "Dolly and the basket remember the journey")
+		_check.call(GameState.quest_log().main.done and GameState.unlocked_skits.count("skit_low_map") == 1 and GameState.unlocked_skits.count("skit_spoon") == 1, "Independent endings and camp stories")
+
+
+func _play_tale(id: String, branch: int, saves: SaveSystem) -> void:
+	var quest: Dictionary = DataManager.journey.quests[id]
+	var pick: Dictionary = quest.steps[1].choices[branch]
+	var other: Dictionary = quest.steps[1].choices[1 - branch]
+	_book.open_journal(GameConstants.QUEST_TAB)
+	_book.list_vbox.get_child(GameState.quest_log().keys().find(id)).pressed.emit()
+	_check.call("人物支线" in _book.detail_meta.text and pick.journal not in _book.detail_body.get_parsed_text(), "No spoilers in " + id)
+	_press(GameConstants.ACTION_INTERACT)
+	_book.close_journal()
+	for i: int in quest.steps.size():
+		var step: Dictionary = quest.steps[i]
+		var target: String = step.object
+		_main.world_map.load_room(DataManager.get_interactable(target).room)
+		await _tree.process_frame
+		if target == "town_mailbox" and branch == 0:
+			var shared: Dictionary = GameState.to_save_dict()
+			shared.commissions.active = {"daily_post": 0}
+			GameState.from_save_dict(shared)
+			_check.call("委托" in GameState.get_interactable_summary(target).display_name, "Handle the letterbox commission first")
+			_read_object(target)
+			_check.call(GameState.quest_log().daily_post.ready and not GameState.has_flag(step.flag), "The same inspection cannot clear two scenes")
+		var count: int = GameState.get_inspect_count(target)
+		_check.call(GameState.get_interactable_summary(target).tale == id and GameState.tracked_goal() == step.goal, "Focus next scene " + target)
+		var prop: Node2D = _main.world_map.entities_layer.get_node("Obj_" + target)
+		_check.call(_main.world_map.restore_player([prop.position.x, prop.position.y + 32], "up"), "Stand by " + target)
+		for frame: int in 4:
+			await _tree.physics_frame
+		_check.call(_main.world_map.player.try_interact(), "Reach story prop " + target)
+		var box: DialogueBox = _main.dialogue_box
+		_check.call(box.is_dialogue_active() and quest.title in box.stage_badge.text and not GameState.has_flag(step.flag), "Start scene before writing " + target)
+		if i >= 2:
+			_check.call(pick.flag in str(box._lines) and other.flag not in str(box._lines), "Only the chosen path is recalled")
+		for j: int in 30:
+			if not box.is_dialogue_active():
+				break
+			if box.choices_panel.visible:
+				await _tree.process_frame
+				_check.call(box.choices_panel.get_global_rect().end.y <= box.stage_badge.get_global_rect().position.y, "Keep choices above the conversation")
+				if branch == 1:
+					_press(GameConstants.ACTION_MOVE_DOWN)
+			_press(GameConstants.ACTION_INTERACT)
+		_check.call(GameState.can_player_move() and GameState.has_flag(step.flag) and count == GameState.get_inspect_count(target), "Preserve the ordinary inspection " + target)
+		var saved: Dictionary = saves.read_slot(GameConstants.AUTO_SLOT).data
+		_check.call(saved.flags.get(step.flag, false), "Autosave each scene " + step.flag)
+		GameState.from_save_dict(saved)
+		if i == 1:
+			_check.call(GameState.has_flag(pick.flag) and not GameState.has_flag(other.flag), "Keep just one choice after reload")
+	var entry: Dictionary = GameState.quest_log()[id]
+	_check.call(entry.done and GameState.tracked_goal().is_empty() and pick.journal in entry.note and other.journal not in entry.note, "Clear tracking and keep the chosen account")
+	_check.call(not GameState.resolve_default_interaction(quest.steps.back().object).has("tale"), "Restore normal text after the ending")

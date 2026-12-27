@@ -179,9 +179,9 @@ func _write_flag(key: String, value: bool) -> void:
 		_apply_levels(before)
 		if granted:
 			var message: String = "研习开放  ·  +%d EXP  ·  按 B 分配技艺点" if key == rules.unlock_flag else "委托完成  ·  全队 +%d EXP"
-			EventBus.toast_requested.emit(message % reward, GameConstants.TOAST_INFO)
+			EventBus.toast_requested.emit(message % reward, GameConstants.TOAST_EXP)
 	if granted and key in rules.point_flags:
-		EventBus.toast_requested.emit("全员技艺点 +1  ·  %s" % ("按 B 研习" if has_flag(rules.unlock_flag) else "交印后可研习"), GameConstants.TOAST_INFO)
+		EventBus.toast_requested.emit("全员技艺点 +1  ·  %s" % ("按 B 研习" if has_flag(rules.unlock_flag) else "交印后可研习"), GameConstants.TOAST_POINT)
 
 
 func _announce_ex(key: String) -> void:
@@ -284,7 +284,7 @@ func claim_commission(id: String) -> bool:
 func quest_log(board: bool = false) -> Dictionary:
 	var logbook: Dictionary = {}
 	if not board:
-		logbook = QuestLog.entries(journey_progress(), DataManager.journey.quests, flags, inventory)
+		logbook = QuestLog.entries(journey_progress(), DataManager.journey.quests, flags, inventory, DataManager.characters)
 		for actor: String in party_ids:
 			var hero: Dictionary = DataManager.get_character(actor)
 			var growth: Dictionary = progression(actor)
@@ -298,7 +298,7 @@ func quest_log(board: bool = false) -> Dictionary:
 				"goal": growth.objective.get("goal", "两招 EX 均已习得"),
 				"progress": "%d / %d 步" % [growth.completed.size(), hero.ex_quest.size()],
 				"note": "到达后按 Z 调查。第一招自动装备，第二招可在技艺研习中替换。",
-				"reward": "、".join(abilities),
+				"reward": "、".join(abilities), "reward_icons": hero.ex_skills.duplicate(),
 			}
 		if has_flag(GameConstants.SIGNED_PASS):
 			var region: String = DataManager.rooms[current_room_id].region
@@ -817,7 +817,7 @@ func _unlock_skit(id: String, quiet: bool = false) -> void:
 		return
 	unlocked_skits.append(id)
 	if not quiet:
-		EventBus.toast_requested.emit("营火小剧场解锁：《%s》（按 H 观看）" % DataManager.skits[id].title, GameConstants.TOAST_SKIT)
+		EventBus.toast_requested.emit("营火剧场解锁   [H] 观看\n《%s》" % DataManager.skits[id].title, GameConstants.TOAST_SKIT)
 
 
 func _camp_event(kind: String, value: String = "") -> void:
@@ -870,6 +870,36 @@ func _quest_here(id: String) -> bool:
 	return false
 
 
+func _tale_here(target: String) -> String:
+	for id: String in DataManager.journey.quests:
+		var quest: Dictionary = DataManager.journey.quests[id]
+		if not quest.has("companion") or not has_flag(quest.unlock_flag) or quest.companion not in party_ids:
+			continue
+		var index: int = QuestLog.tale_index(quest, flags)
+		if index < quest.steps.size() and quest.steps[index].object == target:
+			return id
+	return ""
+
+
+func _tale_dialogue(id: String, target: String) -> Dictionary:
+	var quest: Dictionary = DataManager.journey.quests[id]
+	var index: int = QuestLog.tale_index(quest, flags)
+	var step: Dictionary = quest.steps[index]
+	var choices: Array = []
+	for branch: Dictionary in step.get("choices", []):
+		choices.append({
+			"label": branch.label, "lines": branch.lines.duplicate(true),
+			"actions": [{"type": GameConstants.EFFECT_SET_FLAG, "key": branch.flag}]
+		})
+	return {
+		"id": target, "display_name": quest.title, "stage_index": index, "total_stages": quest.steps.size(),
+		"tale": id, "entry": {
+			"lines": step.lines.duplicate(true), "choices": choices,
+			"actions": [{"type": GameConstants.EFFECT_SET_FLAG, "key": step.flag}]
+		}
+	}
+
+
 func get_interactable_summary(interactable_id: String) -> Dictionary:
 	var data: Dictionary = DataManager.get_interactable(interactable_id)
 	var entries: Array = data.get("default", [])
@@ -895,12 +925,18 @@ func get_interactable_summary(interactable_id: String) -> Dictionary:
 		var puzzle: Dictionary = DataManager.get_room(data.room).wind_puzzle
 		display_name += " · 朝%s（顺时针旋转）" % puzzle.labels[wind_direction(interactable_id)]
 		exhausted = has_flag(puzzle.bridge.flag)
+	var tale: String = ""
 	if (data.has("quest") and _quest_here(interactable_id)) or _inspection_weapon(interactable_id):
 		exhausted = false
 		display_name += " · EX"
 	elif not shift.get("home", false) and not _board.inspection_job(interactable_id).is_empty():
 		exhausted = false
 		display_name += " · 委托"
+	else:
+		tale = _tale_here(interactable_id)
+		if not tale.is_empty():
+			exhausted = false
+			display_name += " · " + String(DataManager.characters[DataManager.journey.quests[tale].companion].name)
 	var pa_dict: Dictionary = data.get("path_actions", {})
 	var available_actions: Array[String] = []
 	if is_commission_contact(interactable_id):
@@ -916,6 +952,7 @@ func get_interactable_summary(interactable_id: String) -> Dictionary:
 		"total_stages": total,
 		"has_explored": count > 0,
 		"is_exhausted": exhausted,
+		"tale": tale,
 		"path_action_names": available_actions,
 	}
 
@@ -955,6 +992,9 @@ func resolve_default_interaction(interactable_id: String) -> Dictionary:
 	var entries: Array = data.get("default", [])
 	if data.has("quest") and _quest_here(interactable_id):
 		return {"id": interactable_id, "entry": data.quest, "display_name": data.display_name, "stage_index": 0, "total_stages": 1}
+	var summary: Dictionary = get_interactable_summary(interactable_id)
+	if not summary.tale.is_empty():
+		return _tale_dialogue(summary.tale, interactable_id)
 	var matched_idx: int = _default_stage(entries, interactable_id)
 	var matched_entry: Dictionary = {} if entries.is_empty() else entries[matched_idx]
 	var shift: Dictionary = DataManager.town.period(interactable_id, day_minute())
@@ -975,7 +1015,7 @@ func resolve_default_interaction(interactable_id: String) -> Dictionary:
 		matched_entry = _commission_dialogue(interactable_id, matched_entry)
 	return {
 		"id": interactable_id,
-		"display_name": get_interactable_summary(interactable_id).display_name,
+		"display_name": summary.display_name,
 		"entry": matched_entry,
 		"stage_index": matched_idx,
 		"total_stages": maxi(entries.size(), 1),
@@ -1146,10 +1186,7 @@ func _apply_single_action(action: Dictionary) -> void:
 				var item_data: Dictionary = DataManager.get_item(item_id)
 				if item_data.has("passive"):
 					_assign_equipment(item_id, get_leader_id(), false)
-				EventBus.toast_requested.emit(
-					"获得物品：%s ×%d" % [String(item_data.get("name", item_id)), qty],
-					GameConstants.TOAST_ITEM
-				)
+				EventBus.item_received.emit(item_id, qty)
 		GameConstants.EFFECT_ADD_GOLD:
 			var amount: int = int(action.get("amount", 0))
 			if amount != 0:
@@ -1399,6 +1436,7 @@ func item_info(id: String) -> Dictionary:
 		item.passive.value = item.base_value
 	item.passive.value = int(item.passive.value) + int(grade.bonus) + level
 	item["quality"] = grade.name
+	item["tier"] = _grades.get(id, 0)
 	if item.has("affix"):
 		item.affix["value"] = int(item.affix["values"][int(level >= 2)])
 		item.description = item.affix.text % item.affix.value
@@ -1608,7 +1646,7 @@ func _apply_levels(prior: Dictionary) -> void:
 		if stats.level > prior[id].level:
 			changes.append("%s Lv.%d → %d" % [DataManager.get_character(id).name, prior[id].level, stats.level])
 	if not changes.is_empty():
-		EventBus.toast_requested.emit("升级   " + "  ·  ".join(changes), GameConstants.TOAST_INFO)
+		EventBus.toast_requested.emit("升级   " + "  ·  ".join(changes), GameConstants.TOAST_LEVEL)
 
 
 func finish_battle(battle: BattleEngine) -> bool:

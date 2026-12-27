@@ -37,6 +37,7 @@ func _ready() -> void:
 	GameState.set_current_room("room_windbell_road")
 	var snapshot: Dictionary = GameState.to_save_dict()
 	snapshot.party_exp = 73
+	snapshot.grades = {"reed_bow": 2, "riveted_shield": 1, "iron_wrist": 1}
 	snapshot.unlocked_books.assign(DataManager.books.keys())
 	snapshot.inventory = {"reed_bow": 1, "quilt_band": 1, "riveted_shield": 1, "iron_wrist": 1, "green_wind_seal": 1}
 	GameState.from_save_dict(snapshot)
@@ -79,11 +80,24 @@ func _ready() -> void:
 	await _photo("study")
 	await _press(GameConstants.ACTION_MOVE_DOWN)
 	await _press(GameConstants.ACTION_INTERACT, 36)
+	await _press(GameConstants.ACTION_TOWN_GUIDE, 72)
+	await _photo("advanced")
+	await _press(GameConstants.ACTION_TOWN_GUIDE, 48)
+	await _press(GameConstants.ACTION_BOOST_INC, 72)
+	await _photo("passive")
 	_main.book_reader_ui.tab_books_btn.pressed.emit()
 	await _frames(36)
 	await _press(GameConstants.ACTION_MOVE_DOWN, 40)
 	await _press(GameConstants.ACTION_MOVE_UP, 36)
 	await _press(GameConstants.ACTION_OPEN_JOURNAL, 10)
+	GameState.apply_actions_batch([
+		{"type": GameConstants.EFFECT_SET_FLAG, "key": "flag_returned_roland_kerchief"},
+		{"type": GameConstants.EFFECT_ADD_GOLD, "amount": 40},
+		{"type": GameConstants.EFFECT_ADD_ITEM, "id": "roast_skewer", "qty": 2},
+	])
+	await _frames(40)
+	await _photo("award")
+	await _frames(352)
 	var fight: BattleEngine = GameState.begin_battle("windbell_slimes", 3)
 	if fight == null or GameState.secondary.is_empty() or not GameState.study_plan("raine").ranks.has("skill_fork_arrow"):
 		push_error("Journal demonstration failed")
@@ -93,6 +107,7 @@ func _ready() -> void:
 	_main.world_viewport_container.hide()
 	_main.battle_ui.open(fight)
 	await _frames(34)
+	await _photo("battle")
 	await _press(GameConstants.ACTION_MOVE_DOWN)
 	await _press(GameConstants.ACTION_INTERACT)
 	await _press(GameConstants.ACTION_INTERACT)

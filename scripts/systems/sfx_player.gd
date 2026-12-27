@@ -37,7 +37,8 @@ func _ready() -> void:
 	EventBus.dialogue_started.connect(_on_dialogue_started)
 	EventBus.dialogue_requested.connect(_on_dialogue_requested)
 	EventBus.dialogue_finished.connect(_on_dialogue_finished)
-	EventBus.toast_requested.connect(_on_toast_requested)
+	EventBus.toast_requested.connect(_on_toast_requested.unbind(2))
+	EventBus.item_received.connect(_on_toast_requested.unbind(2))
 	EventBus.path_action_menu_requested.connect(_on_path_action_menu_requested)
 	EventBus.journal_toggle_requested.connect(_on_journal_toggle_requested)
 	EventBus.interaction_target_changed.connect(_on_target_changed)
@@ -186,7 +187,7 @@ func _on_dialogue_finished(_meta: Dictionary) -> void:
 	_refresh_layers()
 
 
-func _on_toast_requested(_message: String, _accent: String) -> void:
+func _on_toast_requested() -> void:
 	if _notification_frame == Engine.get_process_frames():
 		return
 	_notification_frame = Engine.get_process_frames()

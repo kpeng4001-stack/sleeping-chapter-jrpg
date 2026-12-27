@@ -105,7 +105,7 @@ func entries(day: int, inventory: Dictionary, board: bool) -> Dictionary:
 		result[id] = {
 			"title": job.title, "kind": "连续委托" if id in _rules.chain else "日常委托",
 			"goal": goal, "note": job.note, "done": done, "offered": offered, "ready": ready,
-			"progress": "%d / %d" % [count, job.qty], "reward": "%d G" % job.gold,
+			"progress": "%d / %d" % [count, job.qty], "reward": "%d G" % job.gold, "reward_icons": ["gold"],
 			"issuer": job.issuer, "reply": job.reply if done else "",
 			"delivery": job.kind == DELIVERY
 		}

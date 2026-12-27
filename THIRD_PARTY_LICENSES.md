@@ -23,7 +23,7 @@
 
 ## 3. System fonts
 
-[The UI theme](assets/themes/jrpg_theme.tres) requests locally installed fonts by family name. No font binaries are currently bundled in `assets/fonts/`.
+[The UI theme](assets/themes/jrpg_theme.tres) requests locally installed fonts by family name. The game does not bundle any font binaries.
 
 - **Noto Serif CJK SC (思源宋体)**: SIL Open Font License 1.1 (OFL-1.1).
 
@@ -84,4 +84,4 @@ Short effects were trimmed, faded, level adjusted and converted to mono 22.05 kH
 
 ## Greenfield interface art
 
-The journal landscape `greenfield_atlas.png`, combat fields (`greenfield_field.png`, `greenfield_meadow.png`, `greenfield_ruin.png`), journal covers and pages (`bindery_leather.png` and `bindery_paper.png`), and icon sheets (`bindery_medals.png`, `bindery_gear.png`, `bindery_kit.png`, `bindery_feast.png`, `bindery_supplies.png` and `bindery_rewards.png`) were generated for this project with OpenAI image generation. The `atlas_*.svg` decorations were authored for the project. No third-party UI artwork or code was imported from the gameplay references.
+The journal landscape `greenfield_atlas.png`, combat fields (`greenfield_field.png`, `greenfield_meadow.png`, `greenfield_ruin.png`), journal covers and pages (`bindery_leather.png` and `bindery_paper.png`), and icon sheets (`bindery_medals.png`, `bindery_gear.png`, `bindery_kit.png`, `bindery_feast.png`, `bindery_supplies.png`, `bindery_rewards.png`, `bindery_encounters.png` and `bindery_mastery.png`) were generated for this project with OpenAI image generation. The `atlas_*.svg` decorations were authored for the project. No third-party UI artwork or code was imported from the gameplay references.

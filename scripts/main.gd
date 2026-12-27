@@ -142,6 +142,7 @@ func _load_slot(slot: int) -> void:
 		save_menu.show_error("无法读取这个存档，当前进度已保留。")
 		return
 	_restoring = true
+	hud.clear_notifications()
 	GameState.from_save_dict(entry.data)
 	GameState.set_ui_mode(GameConstants.UIMode.SAVE_MENU)
 	world_map.load_room(GameState.current_room_id)
@@ -223,6 +224,9 @@ func _on_story_finished(meta: Dictionary) -> void:
 	if not GameState.can_player_move():
 		return
 	var room: Dictionary = DataManager.get_room(GameState.current_room_id)
+	if meta.has("tale"):
+		_autosave()
+		return
 	if id.is_empty():
 		var keeper: String = meta.get("interactable_id", "")
 		if meta.get("type") == GameConstants.META_TYPE_INTERACTABLE and keeper == DataManager.journey.commissions.board:

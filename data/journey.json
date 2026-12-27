@@ -629,7 +629,7 @@
       "letter": {
         "title": "迟到的第一封信", "unlock_flag": "flag_wheat_town_intro_done",
         "note": "老邮差乔有封信要送到镇长手里。按 M 翻到居民页，能查到两人今日的行踪。",
-        "reward": "35 G、稻草人见闻、全员技艺点 +1",
+        "reward": "35 G、稻草人见闻、全员技艺点 +1", "reward_icons": ["gold", "codex", "point"],
         "steps": [
           {"flag": "flag_joe_letter_01_started", "goal": "麦穗镇 · 找老邮差乔接信"},
           {"flag": "flag_joe_letter_01_done", "goal": "在镇上把信交给巴顿镇长"}
@@ -638,7 +638,7 @@
       "kerchief": {
         "title": "地图上的桂花", "unlock_flag": "flag_wheat_town_intro_done",
         "note": "东门草堆里闪着一点金线。认出失主后，等他从遗迹回来再还给他。",
-        "reward": "赤铜烤肉串 ×2、40 G、30 EXP",
+        "reward": "赤铜烤肉串 ×2、40 G、30 EXP", "reward_icons": ["roast_skewer", "gold", "exp"],
         "steps": [
           {"has_item": "roland_kerchief", "goal": "再翻翻麦穗镇东门的草堆"},
           {"flag": "flag_prologue_seal_obtained", "goal": "先去旧风车岭帮忙，等罗兰回镇"},
@@ -648,7 +648,7 @@
       "seventh_bell": {
         "title": "第七声铃", "unlock_flag": "flag_seen_pickle_seal",
         "note": "从风铃驿道往南走到响铃牧场。帮牧场的三位街坊解围，听听他们记得的铃声。",
-        "reward": "35 G、100 EXP、托夫见闻与营火剧场",
+        "reward": "35 G、100 EXP、托夫见闻、营火剧场", "reward_icons": ["gold", "exp", "codex", "skit"],
         "steps": [
           {"flag": "flag_meadow_flock", "goal": "响铃牧场 · 拦住逃跑的角羊"},
           {"flag": "flag_meadow_lina", "goal": "响铃牧场 · 向莉娜打听铜铃"},
@@ -663,14 +663,499 @@
       "dividers": {
         "title": "测绘师的暗格", "unlock_flag": "flag_ruin_hay_cleared",
         "note": "旧风车岭左风盘以西有块石板。沿两条刻线找交点，看看哪里藏着暗格。",
-        "reward": "鹰嘴分规",
+        "reward": "鹰嘴分规", "reward_icons": ["hawk_dividers"],
         "steps": [{"flag": "flag_ruin_dividers_found", "goal": "旧风车岭 · 勘读西侧石板"}]
       },
       "badge": {
         "title": "早班守桥人", "unlock_flag": "flag_ruin_hay_cleared",
         "note": "干草被吹散后，旧风车岭上露出了一只铜扣箱。",
-        "reward": "旧风车铜徽",
+        "reward": "旧风车铜徽", "reward_icons": ["windmill_badge"],
         "steps": [{"flag": "flag_ruin_badge_taken", "goal": "旧风车岭 · 打开铜扣箱"}]
+      },
+      "raine_green": {
+        "title": "矮一截的地图",
+        "companion": "raine",
+        "reward_icons": ["skit"],
+        "unlock_flag": "flag_prologue_completed",
+        "note": "朵莉托人退回一张图。她说，从蓝信箱出发，照图走不到药房。我画的路，连步数都标了呀。",
+        "reward": "营火剧场《谁把镇子抬高了》",
+        "steps": [
+          {
+            "flag": "flag_tale_raine_draft",
+            "goal": "麦穗镇阁楼 · 翻看制图桌",
+            "object": "raine_desk",
+            "journal": "朵莉把每个屋顶都涂掉了。我蹲下来才看懂。",
+            "lines": [
+              {
+                "speaker": "旁白",
+                "portrait": "narrator",
+                "mood": "neutral",
+                "text": "桌沿夹着一卷纸。展开来，屋顶一律涂成了灰色，一只蓝布鸟倒画得很仔细。",
+                "paper": [
+                  "退给莱恩哥哥",
+                  "头一拐就找不到了。",
+                  "我踮过脚了。　　　　朵莉"
+                ]
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "sweat",
+                "text": "药房那面薄荷旗，比我家床单还大。她是不是拿反了？"
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "happy",
+                "text": "小哥，你坐下。再低一点儿。好，告诉我，窗外那面旗是什么颜色？"
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "surprise",
+                "text": "……灰的。你晾的围裙。底下只有半条街，全是鞋。"
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "embarrassed",
+                "text": "我这就收！街上那些雨篷可不归我管，你打算怎么办？"
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "去北辰地图店借张旧图。爹画这条街那年，我跟朵莉差不多高。"
+              }
+            ]
+          },
+          {
+            "flag": "flag_tale_raine_key",
+            "goal": "北辰地图店 · 查旧镇地图",
+            "object": "charts_display",
+            "journal": "旧图上的水渠填平了。能借来指路的还有两样。",
+            "lines": [
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "happy",
+                "text": "找着了。爹在水渠边画过一排小鱼。我小时候顺着鱼头跑，准能找到药房。"
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "上回你领我去买薄荷，那儿铺的可是石板。鱼呢？"
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "游到沟盖上去了，铁匠把鱼铸在漏水孔边。旁边还有道石沿，手推车磨出两道槽。"
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "happy",
+                "text": "这张图得塞进朵莉的小口袋。你那一排鱼和两道车辙，只够画一样。"
+              }
+            ],
+            "choices": [
+              {
+                "flag": "flag_tale_raine_fish",
+                "label": "描下沟盖上的鱼",
+                "journal": "我挑了沟盖上的铁鱼。",
+                "lines": [
+                  {
+                    "speaker": "莱恩",
+                    "portrait": "raine",
+                    "mood": "happy",
+                    "text": "留条鱼吧。她画鸟，我画鱼，折起来正好能碰个鼻子。"
+                  },
+                  {
+                    "speaker": "希尔达",
+                    "portrait": "hilda",
+                    "mood": "neutral",
+                    "text": "先别给鱼添眼睛。走，去蓝信箱那儿，看看你这条鱼认不认路。"
+                  }
+                ]
+              },
+              {
+                "flag": "flag_tale_raine_ruts",
+                "label": "拓下石沿上的车辙",
+                "journal": "我挑了石沿上的车辙。",
+                "lines": [
+                  {
+                    "speaker": "莱恩",
+                    "portrait": "raine",
+                    "mood": "neutral",
+                    "text": "把纸铺平，拿铅条横着擦，两道凹痕就白白地留在纸上了。"
+                  },
+                  {
+                    "speaker": "希尔达",
+                    "portrait": "hilda",
+                    "mood": "happy",
+                    "text": "小哥，袖子蹭黑了！走，回蓝信箱那儿，咱俩顺着白线跑一趟。"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "flag": "flag_tale_raine_walk",
+            "goal": "广场 · 蹲到乔的蓝信箱旁",
+            "object": "town_mailbox",
+            "journal": "我把图拿低了一尺，又走了一遍。",
+            "lines": [
+              {
+                "speaker": "旁白",
+                "portrait": "narrator",
+                "mood": "neutral",
+                "text": "莱恩蹲到下巴和投信口齐平。希尔达用两根手指捏住他的披风。"
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "sweat",
+                "text": "这条鱼头朝西，下一条却朝东。谁把沟盖倒过来装了？",
+                "condition": {
+                  "flag": "flag_tale_raine_fish"
+                }
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "happy",
+                "text": "鱼尾巴底下有株水草，瞧见没？从这儿到药房，石缝里一路都长着。",
+                "condition": {
+                  "flag": "flag_tale_raine_fish"
+                }
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "sweat",
+                "text": "车辙一直拐进了面包坊。上回我就是顺着它走的。索伦笑了我半个月。",
+                "condition": {
+                  "flag": "flag_tale_raine_ruts"
+                }
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "happy",
+                "text": "停！车轮压倒了这边的草。往药房那一溜还是直的，你摸摸。",
+                "condition": {
+                  "flag": "flag_tale_raine_ruts"
+                }
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "surprise",
+                "text": "这些小叶子……水渠填了这么多年，它们还沿着老地方长。"
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "happy",
+                "text": "好，记住这条路了。现在能让我松手了吗？邮差要往你嘴里投信了。"
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "embarrassed",
+                "text": "劳驾往隔壁投！走，回阁楼。这张图我要趴在地板上画。"
+              }
+            ]
+          },
+          {
+            "flag": "flag_tale_raine_done",
+            "goal": "麦穗镇阁楼 · 在制图桌前落款",
+            "object": "raine_desk",
+            "journal": "水草画在折缝外。图背面留给朵莉，等她带我走一趟。",
+            "lines": [
+              {
+                "speaker": "旁白",
+                "portrait": "narrator",
+                "mood": "neutral",
+                "text": "桌腿旁摊着两张图。上面那张署着父亲的名字，下面那张只占半个巴掌。"
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "happy",
+                "text": "鱼还留着，我把箭头擦了。她要是见着朝反方向游的鱼，就去找鱼尾边的水草。",
+                "condition": {
+                  "flag": "flag_tale_raine_fish"
+                }
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "happy",
+                "text": "白线到面包坊就停笔。再往下，一片一片画出那些车轮没压着的叶子。",
+                "condition": {
+                  "flag": "flag_tale_raine_ruts"
+                }
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "surprise",
+                "text": "背面空着呢。真稀奇，居然有张白纸能从你的笔底下逃出来！"
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "happy",
+                "text": "留给朵莉。等她走完，哪儿不对，请她接着往下画。",
+                "paper": [
+                  "从蓝信箱到薄荷药房",
+                  "画图　莱恩　　领路　朵莉",
+                  "要是水草枯了，记得叫我。"
+                ]
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "再裁几张带上。到了红烟堡，得先问问，谁肯带我走一趟。"
+              }
+            ]
+          }
+        ]
+      },
+      "hilda_green": {
+        "title": "一只手的夜饭",
+        "companion": "hilda",
+        "reward_icons": ["skit"],
+        "unlock_flag": "flag_prologue_completed",
+        "note": "早饭篮底压着一张油纸。希尔达看见纸角上那排小牙印，忽然想起红烟堡的夜岗。",
+        "reward": "营火剧场《大厨的惯用手》",
+        "steps": [
+          {
+            "flag": "flag_tale_hilda_wrap",
+            "goal": "麦穗镇 · 看莱恩家一楼早饭篮",
+            "object": "home_kettle",
+            "journal": "以前站夜岗，大家拿牙咬开麦包上的绳结。",
+            "lines": [
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "sweat",
+                "text": "这排牙印是我的。修灶那晚一手托着锅，另一手……另一手干什么去了？"
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "扶着梯子。还有个倒霉的制图师在你头顶上清烟囱呢。"
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "难怪。以前站夜岗也这样。左手举盾，右手攥麦包，拿牙咬绳结。"
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "sad",
+                "text": "米娅老把结打得松松的。我嫌她偷懒，叫她拆了重系过一整筐。"
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "那一筐要是还在，咱们能不能试着把结换个地方？"
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "serious",
+                "text": "走！四季杂货店有两格油纸袋。今天我得把这顿饭重新包一遍。"
+              }
+            ]
+          },
+          {
+            "flag": "flag_tale_hilda_fold",
+            "goal": "四季杂货店 · 挑旅行货架上的油纸",
+            "object": "supply_display",
+            "journal": "晴天袋薄，雨天袋厚，都得试试。",
+            "lines": [
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "晴天那格的纸薄，一撕就开。雨天这格够厚，能折出个耳朵。"
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "happy",
+                "text": "借你一只手？你从刚才起就一直把左手背在身后。"
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "happy",
+                "text": "借我只戴着厚手套的右手。先说好，等会儿掉地上那份算我的！"
+              }
+            ],
+            "choices": [
+              {
+                "flag": "flag_tale_hilda_tab",
+                "label": "厚纸折个能勾住的耳朵",
+                "journal": "我试了厚纸耳朵。",
+                "lines": [
+                  {
+                    "speaker": "莱恩",
+                    "portrait": "raine",
+                    "mood": "sweat",
+                    "text": "食指勾住了，往上一提……麦包也跟着上来了。"
+                  },
+                  {
+                    "speaker": "希尔达",
+                    "portrait": "hilda",
+                    "mood": "happy",
+                    "text": "哈哈！去蓝线裁缝铺，衣架上有线头，拿一根把底下收住。"
+                  }
+                ]
+              },
+              {
+                "flag": "flag_tale_hilda_seam",
+                "label": "薄纸侧面压一道撕口",
+                "journal": "我试了薄纸撕口。",
+                "lines": [
+                  {
+                    "speaker": "莱恩",
+                    "portrait": "raine",
+                    "mood": "embarrassed",
+                    "text": "撕开了。那个，大厨，你想先捡上半个还是下半个？"
+                  },
+                  {
+                    "speaker": "希尔达",
+                    "portrait": "hilda",
+                    "mood": "happy",
+                    "text": "两个都给我！去蓝线裁缝铺瞧瞧衣架，得学个能兜住底的针脚。"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "flag": "flag_tale_hilda_cuff",
+            "goal": "蓝线裁缝铺 · 细看试衣架",
+            "object": "tailor_display",
+            "journal": "照着一只旧口袋，给麦包留了个兜底。",
+            "lines": [
+              {
+                "speaker": "旁白",
+                "portrait": "narrator",
+                "mood": "neutral",
+                "text": "试衣架背后缝着只小口袋。莱恩掏出两枚纽扣，袋底还有一颗糖。"
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "把纸耳朵往外翻，底下像这口袋一样收两针。试试，拇指往下一按。",
+                "condition": {
+                  "flag": "flag_tale_hilda_tab"
+                }
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "撕口到这道横缝就停。下面兜着半个麦包，像这口袋兜着糖一样。",
+                "condition": {
+                  "flag": "flag_tale_hilda_seam"
+                }
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "happy",
+                "text": "一只手就能吃上了。希尔达，当年你让米娅重系那筐，她说什么了？"
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "sad",
+                "text": "她说，遵命，副队长。第二天我那份还是个活结。"
+              },
+              {
+                "speaker": "旁白",
+                "portrait": "narrator",
+                "mood": "neutral",
+                "text": "希尔达把糖和两枚纽扣放回口袋，拇指在袋口来回抹了两下。"
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "回你家借个篮子吧，小哥。这回我想亲手给她包一份。"
+              }
+            ]
+          },
+          {
+            "flag": "flag_tale_hilda_done",
+            "goal": "回莱恩家一楼 · 把夜饭放进早饭篮",
+            "object": "home_kettle",
+            "journal": "头一份留给米娅。等到了井口，现烤。",
+            "lines": [
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "happy",
+                "text": "左手端盾，右手勾住耳朵，往下一按。好，连一粒盐都没掉。",
+                "condition": {
+                  "flag": "flag_tale_hilda_tab"
+                }
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "happy",
+                "text": "左手端盾，右手一撕，正好停在横缝。面包屑也全留在兜里了。",
+                "condition": {
+                  "flag": "flag_tale_hilda_seam"
+                }
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "happy",
+                "text": "好！这张样纸夹进《苍环美食志》。到了井口，现烤一个给米娅。"
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "你在纸上写了三遍「副队长」，又全划掉了。要我出去一会儿吗？"
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "sad",
+                "text": "别走，替我听听。米娅，那筐麦包……我后来才知道，你为什么打活结。"
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "happy",
+                "text": "……嗯，剩下的当面说。来，把我的盾放下。这一份趁热吃。",
+                "paper": [
+                  "夜岗麦包　　试做第一回",
+                  "吃饭的人腾得出几只手？",
+                  "先问她。　　　　　希尔达"
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "route": [

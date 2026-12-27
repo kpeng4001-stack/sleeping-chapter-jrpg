@@ -44,6 +44,18 @@
 | `flag_roland_headed_to_ruin` | `main_gate` | `dlg_road_guard` 结束 | 重试战斗、镇上罗兰位置、战后首句分支 | 防重复播放，已胜利旧档不要求补写此前置 |
 | `flag_ruin_wind_puzzle_solved` | `world_state` | `room_old_windmill_ruin` 风车风道双转盘机关 | `room_old_windmill_ruin` 石桥通行、守卫准入与战败后保持开启 | 遗迹风力石桥已降下（战败不重置） |
 | `flag_prologue_completed` | `main_gate` | `room_west_border_gate` 送别启程演出 | 过路簿签名页、补给箱筷子、送别防重播、全员技艺点 +1 与自动保存 | 序章完结，启程前往赤铜峡谷 |
+| `flag_tale_raine_draft` | `side_quest` | `raine_desk` 人物支线 | 手记与下一幕 | 矮一截的地图 · 麦穗镇阁楼 · 翻看制图桌 |
+| `flag_tale_raine_key` | `side_quest` | `charts_display` 人物支线 | 手记与下一幕 | 矮一截的地图 · 北辰地图店 · 查旧镇地图 |
+| `flag_tale_raine_fish` | `side_quest` | `charts_display` 人物支线 | 后续对白与手记 | 矮一截的地图 · 描下沟盖上的鱼 |
+| `flag_tale_raine_ruts` | `side_quest` | `charts_display` 人物支线 | 后续对白与手记 | 矮一截的地图 · 拓下石沿上的车辙 |
+| `flag_tale_raine_walk` | `side_quest` | `town_mailbox` 人物支线 | 手记与下一幕 | 矮一截的地图 · 广场 · 蹲到乔的蓝信箱旁 |
+| `flag_tale_raine_done` | `side_quest` | `raine_desk` 人物支线 | 手记与营火剧场 | 矮一截的地图 · 麦穗镇阁楼 · 在制图桌前落款 |
+| `flag_tale_hilda_wrap` | `side_quest` | `home_kettle` 人物支线 | 手记与下一幕 | 一只手的夜饭 · 麦穗镇 · 看莱恩家一楼早饭篮 |
+| `flag_tale_hilda_fold` | `side_quest` | `supply_display` 人物支线 | 手记与下一幕 | 一只手的夜饭 · 四季杂货店 · 挑旅行货架上的油纸 |
+| `flag_tale_hilda_tab` | `side_quest` | `supply_display` 人物支线 | 后续对白与手记 | 一只手的夜饭 · 厚纸折个能勾住的耳朵 |
+| `flag_tale_hilda_seam` | `side_quest` | `supply_display` 人物支线 | 后续对白与手记 | 一只手的夜饭 · 薄纸侧面压一道撕口 |
+| `flag_tale_hilda_cuff` | `side_quest` | `tailor_display` 人物支线 | 手记与下一幕 | 一只手的夜饭 · 蓝线裁缝铺 · 细看试衣架 |
+| `flag_tale_hilda_done` | `side_quest` | `home_kettle` 人物支线 | 手记与营火剧场 | 一只手的夜饭 · 回莱恩家一楼 · 把夜饭放进早饭篮 |
 | `flag_ruin_hay_cleared` | `world_state` | 左风盘向东 | `ruin_badge_chest` 外观及可用性 | 干草吹散后不再遮住铜扣箱 |
 | `flag_ruin_dividers_found` | `side_quest` | `ruin_survey_plate` 双线交点选对菱形钉 | 石板外观与回访 | 鹰嘴分规只发一次，独立于风盘、草堆与放桥 |
 | `flag_ruin_badge_taken` | `side_quest` | 铜扣箱发放旧风车铜徽 | 铜扣箱回访 | 仅发放一次 |
