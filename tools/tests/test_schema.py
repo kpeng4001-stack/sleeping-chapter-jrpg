@@ -33,6 +33,18 @@ class SchemaTests(unittest.TestCase):
             with self.subTest(table=name), patch.dict(record, {"invented_field": True}):
                 self.assert_rejected(f"[Schema] {name}", "invented_field")
 
+    def test_commission_targets_and_rotation(self):
+        board = self.data["journey"]["journey"]["commissions"]
+        board["rotations"][0].append(board["chain"][0])
+        board["contacts"].append("missing")
+        jobs = board["jobs"]
+        jobs["daily_bread"]["target"] = "roland_kerchief"
+        jobs["daily_grass"]["target"] = "windmill_guardian"
+        jobs["daily_salve"]["target"] = "linen"
+        jobs["daily_well"]["qty"] = True
+        jobs["forge_fire"]["gold"] = 0
+        self.assert_rejected("each job", "contacts", "daily_bread", "daily_grass", "daily_salve", "daily_well", "forge_fire")
+
     def test_quest_stages(self):
         quests = self.data["journey"]["journey"]["quests"]
         quests["kerchief"]["steps"][0]["has_item"] = "missing"

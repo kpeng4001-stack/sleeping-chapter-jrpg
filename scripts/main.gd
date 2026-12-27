@@ -40,6 +40,7 @@ func _ready() -> void:
 	audio_menu.closed.connect(_on_audio_closed)
 	EventBus.audio_menu_requested.connect(_open_audio)
 	EventBus.shop_transaction_completed.connect(_autosave)
+	EventBus.commission_changed.connect(_autosave)
 	EventBus.save_menu_requested.connect(_open_saves)
 	EventBus.save_slot_requested.connect(_save_manual)
 	EventBus.load_slot_requested.connect(_load_slot)
@@ -224,6 +225,9 @@ func _on_story_finished(meta: Dictionary) -> void:
 	var room: Dictionary = DataManager.get_room(GameState.current_room_id)
 	if id.is_empty():
 		var keeper: String = meta.get("interactable_id", "")
+		if meta.get("type") == GameConstants.META_TYPE_INTERACTABLE and keeper == DataManager.journey.commissions.board:
+			GameState.open_commissions(keeper)
+			return
 		if meta.get("type") == GameConstants.META_TYPE_INTERACTABLE and GameState.shop_open(keeper):
 			shop_menu.open(keeper)
 			return

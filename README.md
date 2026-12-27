@@ -16,7 +16,7 @@
 
 探索、查看手账或在存读档菜单空闲时按 **F6** 打开系统设置。音乐、环境声、操作与战斗、对白打字可以分别调整，文字速度和默认移动也可以调整，偏好在所有存档间共用。
 
-按 **B** 打开[苍环手绘图](docs/ui/proof/atlas.png)。在目录按 ↑ 到「主线手记」查目标与剧情物件。在目录选「旅团任务」查看主线、支线和报酬，按 **Z** 切换追踪。选择[随身装备](docs/ui/proof/equipment.png)后按部位换装，交印后进入[技艺研习](docs/ui/proof/study.png)分配点数。详见[界面与操作](docs/ui_ux_spec.md)及[序章计时记录](docs/prologue_playtest.md)。
+按 **B** 打开[苍环手绘图](docs/ui/proof/atlas.png)。在目录按 ↑ 到「主线手记」查目标与剧情物件。在目录选[旅团任务](docs/ui/proof/tasks.png)查看主线、支线、委托和报酬，按 **Z** 切换追踪。麦穗镇告示牌每天贴出三条[日常委托](docs/market/README.md#麦穗镇委托)，接取后不限时。选择[随身装备](docs/ui/proof/equipment.png)后按部位换装，交印后进入[技艺研习](docs/ui/proof/study.png)分配点数。详见[界面与操作](docs/ui_ux_spec.md)及[序章计时记录](docs/prologue_playtest.md)。
 
 ## 按任务查文档
 

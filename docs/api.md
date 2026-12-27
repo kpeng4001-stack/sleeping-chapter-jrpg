@@ -59,10 +59,14 @@ var town: TownSchedule
 ## [GameState](../autoload/game_state.gd)
 
 ```gdscript
+func accept_commission(id: String) -> bool
 func apply_actions_batch(actions: Array) -> void
+func at_commission_board() -> bool
 func begin_battle(encounter_id: String, battle_seed: int) -> BattleEngine
 func can_player_move() -> bool
 func capture_save(position: Vector2, facing: String) -> Dictionary
+func claim_commission(id: String) -> bool
+func commission_day() -> int
 func consume_item(item_id: String, qty: int = 1) -> bool
 func current_encounter(encounter_id: String) -> Dictionary
 func day_minute() -> int
@@ -87,11 +91,13 @@ func get_region_progress(region_id: String) -> int
 func get_unwatched_skits() -> Array[String]
 func has_explored(interactable_id: String) -> bool
 func has_flag(flag_name: String) -> bool
+func is_commission_contact(id: String) -> bool
 func item_info(id: String) -> Dictionary
 func journey_progress() -> Dictionary
 func mark_skit_watched(skit_id: String) -> void
+func open_commissions(id: String) -> bool
 func progression(actor: String, additional_exp: int = 0) -> Dictionary
-func quest_log() -> Dictionary
+func quest_log(board: bool = false) -> Dictionary
 func record_default_inspection(interactable_id: String) -> void
 func reset_new_game() -> void
 func resolve_default_interaction(interactable_id: String) -> Dictionary
@@ -145,6 +151,7 @@ signal audio_menu_requested()
 signal battle_finished(battle: BattleEngine)
 signal battle_music_changed(encounter_id: String)
 signal battle_requested(encounter_id: String)
+signal commission_changed()
 signal dialogue_finished(meta: Dictionary)
 signal dialogue_id_requested(dialogue_id: String)
 signal dialogue_requested(payload: Dictionary)

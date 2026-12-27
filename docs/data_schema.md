@@ -76,6 +76,8 @@
 
 **分场演出**　独立对白的 `motion` 把演员 ID、按顺序编号的 `prop0` 等道具或 `camera` 映射到演出坐标，两轴都必须是有限数。编队 `story.roadside` 为真时在场上预摆战前道具和非队员，`first_break` 为首次破盾日志。
 
+**麦穗镇委托**　`journey.commissions` 的 `board` 与 `contacts` 引用交互物。每个 `jobs` 条目只出现于一组 `rotations` 或一次性 `chain`，ID 与主支线互斥。按世界日从每组轮取一条。每条配置 `title / note / goal`，正整数 `qty / gold` 及 `kind / target`。普通调查 `inspect` 引用交互物，交付 `delivery` 限材料和料理，讨伐 `hunt` 限可再生编队，炼金 `craft` 引用配方成品。
+
 **支线任务**　`journey.quests` 按 ID 登记标题、提示、奖励说明、开放条件 `unlock_flag` 和步骤 `steps`。每步含 `goal` 和 `flag`、`has_item` 二选一。取第一个未满足的目标，末步完成开关优先，避免交付物品消耗后进度倒退。已有任一步进度的旧档也显示该支线。奖励说明只供阅读，原事件负责发奖。
 
 **journey.json**　`prelude` 按 `GameConstants.Memory` 的小写键提供标题与一至两行短句，`inscription` 和 `address` 是敕令与寄件签。键和长度由 Schema 校验。
@@ -299,6 +301,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
   "grades": {},
   "respawn_at": {},
   "tracked_quest": "",
+  "commissions": {"active": {}, "claimed": {}},
   "vitals": {},
   "known_weaknesses": {},
   "current_room_id": "room_raine_house",
@@ -322,6 +325,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 - v4 起 `player_position` 是房间内像素坐标 `[x, y]`，保留小数。v4 及以上磁盘档必须提供位置数组、`played_seconds` 整数以及 `saved_at` 和 `player_facing` 字符串。更早版本未记录位置，或位置数组为空、坐标越界或撞墙时，使用该房间的 `spawn_points.default`。房间已移除时回到初始房间出生点。`player_facing` 为 `up/down/left/right`，默认朝下。
 - `enhancements` 按持有武器 ID 保存正整数强化等级。旧档省略时为零，忽略非武器和越界值。
 - `grades` 按物品 ID 记录高于普通的品质下标。旧档省略时按普通计算，忽略越界值、未持有和非属性装备。
+- `commissions` 可选，旧档默认为空。按委托 ID 保存 `active` 已接计数与 `claimed` 领取日（从 0 起）。普通委托只保留当日领奖记录，连续委托保留按顺序领完的各段。交付数量由背包实时计算。
 - `tracked_quest` 是可选任务 ID，旧档或空字符串默认不追踪。读档过滤未知、未开放和已完成的任务。
 - `respawn_at` 可省略，按游荡编队 ID 保存再次出现的世界分钟数。旧档缺省全部可出现。读档过滤未知、固定、过期的记录，剩余时间不超过该编队的刷新间隔。
 - `world_minutes` 保存游戏世界累计分钟，可包含小数。v5 兼容未带此项的旧档，缺失、非数字、非有限、负值或超出支持范围时采用开局时间。一天 1440 分钟，位置与营业状态按当前时段重建。
