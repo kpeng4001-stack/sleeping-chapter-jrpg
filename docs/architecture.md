@@ -217,6 +217,8 @@ Main (scripts/main.gd)
 5. 每次有效行动返回 `round / actor / action / id / boost / effects / outcome`。每段伤害单独记录目标、实扣 HP、弱点、暴击、是否刚破盾、剩余 HP 和盾。治疗事件返回实际回复量，鹰眼返回揭露的标签。队列耗尽自动进下一回合。
 6. `result()` 返回编队 ID、回合、状态、单位快照、剩余行囊、已知弱点和奖励。仅胜利时逐敌累加 EXP、铜币并独立抽取掉落，重复读取不会重抽。掉落与剩余行囊分开。胜利、全灭、撤退均拒绝后续行动。
 
+武器觉醒沿用战斗快照。GameState 将 +3 武器 ID 和已激活的词条交给 BattleUnit，后者仅记录佩戴者本场的行为。GameState 在胜利或普通调查完成时通过 QuestLog.trial_matches 校验地域、来源和当前步骤，按物品 ID 写入武器进度。任务展示和战斗预览只读。详见[武器 EX](weapon_ex.md)。
+
 ### 3.5 场景与结算（M3.2）
 
 - `WorldMap` 从房间配置生成 `FieldEnemy`。玩家碰到明雷后，Main 调用 `GameState.begin_battle(id, seed)` 检查探索状态、当前房间和通关标志。成功时锁定唯一战斗实例，隐藏探索视口和 HUD，打开 BattleUI。原地图与玩家坐标保留。

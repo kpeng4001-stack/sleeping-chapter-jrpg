@@ -133,6 +133,25 @@
     },
     "reed_bow": {
       "id": "reed_bow",
+      "awakening": {
+        "title": "弦上的霜花",
+        "name": "风之信使",
+        "effect": "messenger",
+        "description": "疾风二连矢命中红记目标，追加一箭。",
+        "note": "矿轨旁的细钢丝能替换松弛的弓弦。等到寒气让钢丝收紧，试着朝昨天留下的红点再射一箭。",
+        "steps": [
+          {
+            "region": "red_canyon",
+            "feat": "break",
+            "goal": "在赤铜峡谷亲手破盾并获胜"
+          },
+          {
+            "region": "frost_mirror",
+            "feat": "marked_gale",
+            "goal": "在霜镜高地用疾风二连矢射中红记并获胜"
+          }
+        ]
+      },
       "affix": {"type": "volley", "values": [8, 16], "text": "连击末段伤害 +%d%%"},
       "name": "芦羽短弓",
       "category": "主武器",
@@ -151,6 +170,25 @@
     },
     "riveted_shield": {
       "id": "riveted_shield",
+      "awakening": {
+        "title": "炉边的末班岗",
+        "name": "不灭炉心",
+        "effect": "kiln",
+        "description": "留火攒满时获得 12% 体力护盾，每轮一次。",
+        "note": "换班工把烧红的铆钉夹进盾沿。把火压在锅底，才能替后来的人多挡一阵热浪。",
+        "steps": [
+          {
+            "region": "red_canyon",
+            "feat": "full_heat",
+            "goal": "在赤铜峡谷攒满留火并获胜"
+          },
+          {
+            "region": "red_canyon",
+            "feat": "ignite",
+            "goal": "在赤铜峡谷消耗留火点燃敌人并获胜"
+          }
+        ]
+      },
       "affix": {"type": "hearth", "values": [1, 2], "text": "代挡额外留火 +%d"},
       "name": "铆铜锅盾",
       "category": "主武器",
@@ -325,6 +363,25 @@
     },
     "thorn_bow": {
       "id": "thorn_bow",
+      "awakening": {
+        "title": "等一片叶子落下",
+        "name": "猎人的耐心",
+        "effect": "patience",
+        "description": "每战首次攻击已破防目标时返还 1 BP。",
+        "note": "守林人说，荆条开裂前会先弯三次。第一箭听响，下一箭才好找准裂口。",
+        "steps": [
+          {
+            "region": "emerald_forest",
+            "feat": "delay",
+            "goal": "在翠影古林用牵制射击让同伴抢先行动并获胜"
+          },
+          {
+            "region": "emerald_forest",
+            "feat": "broken_hit",
+            "goal": "在翠影古林攻击已破防的敌人并获胜"
+          }
+        ]
+      },
       "affix": {"type": "pierce", "values": [6, 12], "text": "破防目标伤害 +%d%%"},
       "name": "荆枝猎弓",
       "category": "主武器",
@@ -357,6 +414,27 @@
     },
     "honey_shield": {
       "id": "honey_shield",
+      "awakening": {
+        "title": "薄荷与蜂蜡",
+        "name": "蜂巢守望",
+        "effect": "hive",
+        "description": "代挡后为同伴回复 10% 体力。",
+        "note": "蜂蜡把两层盾皮黏得太紧，连风也透不过去。药师在瓶塞上刻的那几道凹槽，倒是个好法子。",
+        "steps": [
+          {
+            "region": "greenfield",
+            "feat": "inspect",
+            "goal": "带盾查看麦穗镇薄荷药房的分药柜",
+            "object": "herbs_display"
+          },
+          {
+            "region": "greenfield",
+            "feat": "cover",
+            "goal": "在响铃牧场双蜂战中使用「锅盖借你」并获胜",
+            "encounter": "meadow_swarm"
+          }
+        ]
+      },
       "affix": {"type": "plate", "values": [5, 10], "text": "每轮首次受击减伤 %d%%"},
       "name": "蜂蜡圆盾",
       "category": "主武器",
@@ -541,6 +619,25 @@
     },
     "gale_bow": {
       "id": "gale_bow",
+      "awakening": {
+        "title": "沙海的第二声铃",
+        "name": "长空回响",
+        "effect": "echo_arrow",
+        "description": "苍环巡线后，同伴下次攻击追加一次追击。",
+        "note": "船首的铃先响，船尾的铃总要等一会儿。莱恩想知道，要把弦绷到多紧，第二声才会恰好落在同伴出手的时候。",
+        "steps": [
+          {
+            "region": "white_sand",
+            "feat": "survey",
+            "goal": "在白沙古国使用制图师鹰眼并获胜"
+          },
+          {
+            "region": "white_sand",
+            "feat": "skyline",
+            "goal": "在白沙古国施放苍环巡线并获胜"
+          }
+        ]
+      },
       "affix": {"type": "volley", "values": [10, 20], "text": "连击末段伤害 +%d%%"},
       "name": "鸣风弓",
       "category": "主武器",
@@ -558,6 +655,25 @@
     },
     "amber_shield": {
       "id": "amber_shield",
+      "awakening": {
+        "title": "潮声里的晚饭",
+        "name": "昨日的晚餐",
+        "effect": "supper",
+        "description": "热餐溢出量的一半转为护盾，上限 15% 体力。",
+        "note": "码头的夜班结束时，最后一锅汤早就凉了。把一层琥珀贴在锅盖底下，试着留住那一点热气。",
+        "steps": [
+          {
+            "region": "coral_port",
+            "feat": "soup",
+            "goal": "在珊瑚商都使用昨夜的剩汤并获胜"
+          },
+          {
+            "region": "coral_port",
+            "feat": "overflow",
+            "goal": "在珊瑚商都用热餐产生过量治疗并获胜"
+          }
+        ]
+      },
       "affix": {"type": "broth", "values": [6, 12], "text": "热餐和分锅回复 +%d"},
       "name": "琥珀盾",
       "category": "主武器",

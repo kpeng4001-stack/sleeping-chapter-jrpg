@@ -155,7 +155,10 @@ func _update_party() -> void:
 		var hero: Dictionary = DataManager.get_character(unit.id)
 		(status.get_node("Portrait%d" % i) as TextureRect).texture = DataManager.load_texture(hero.portrait)
 		(status.get_node("Name%d" % i) as Label).text = String(hero.name) + (" 火%d" % unit.heat if unit.heat else "")
-		(status.get_node("HP%d" % i) as Label).text = "HP  %d / %d" % [unit.hp, unit.max_hp]
+		var health: String = "HP  %d / %d" % [unit.hp, unit.max_hp]
+		if unit.barrier:
+			health = "%d/%d  盾%d" % [unit.hp, unit.max_hp, unit.barrier]
+		(status.get_node("HP%d" % i) as Label).text = health
 		(status.get_node("SP%d" % i) as Label).text = "SP  %d / %d" % [unit.sp, unit.max_sp]
 		(status.get_node("HP%d" % i) as Label).theme_type_variation = &"WarningLabel" if unit.hp * 4 <= unit.max_hp else &""
 		(status.get_node("SP%d" % i) as Label).theme_type_variation = &"WarningLabel" if unit.sp * 4 <= unit.max_sp else &""
@@ -549,6 +552,8 @@ func _on_impact(hits: Array) -> void:
 					log_text.text = _break_note
 					_break_note = ""
 				hint.text = "护盾击碎    ·    敌人失衡，追击伤害提升"
+			elif hit.get("status") == "追击":
+				hint.text = "武器 EX · 追击"
 			elif hit.weak and hint.text.is_empty():
 				hint.text = "命中弱点"
 		elif hit.has("status"):

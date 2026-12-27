@@ -94,8 +94,14 @@ func _test_files() -> void:
 	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject malformed mastery")
 	damaged.training = {"raine": {"ranks": {}, "worn": []}}
 	damaged.erase("tempered")
+	damaged.erase("weapon_trials")
 	_file("slot_3.json", JSON.stringify(damaged))
 	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.READY, "Accept pre-EX v6 builds")
+	for invalid: Variant in [[], {"honey_shield": 3}, {"reed_bow": 1.5}]:
+		damaged.weapon_trials = invalid
+		_file("slot_3.json", JSON.stringify(damaged))
+		_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject invalid weapon trial progress")
+	damaged.erase("weapon_trials")
 	damaged.tempered = [3]
 	_file("slot_3.json", JSON.stringify(damaged))
 	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject damaged forge choices")

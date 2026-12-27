@@ -5,7 +5,7 @@ import re
 
 
 def check(data: dict) -> list[str]:
-    errors = []
+    errors = _weapon_trials(data)
     rules = data["battle_rules"]["battle_rules"].get("growth")
     if not isinstance(rules, dict):
         return ["[Growth] Missing growth rules"]
@@ -141,4 +141,67 @@ def check(data: dict) -> list[str]:
                                            or hint["pin"] not in room.get("guide", {}).get("pins", {})))
                     or (condition != {} if i == len(hints) - 1 else set(condition) != {"flag"})):
                 errors.append(f"[Room] Invalid {key}.hints[{i}] or missing final fallback")
+    return errors
+
+
+def _weapon_trials(data: dict) -> list[str]:
+    errors = []
+    regions = {hero.get("region") for hero in data["characters"]["characters"].values()}
+    routes = {
+        "hive": ("shield", "inspect", "cover"),
+        "kiln": ("shield", "full_heat", "ignite"),
+        "supper": ("shield", "soup", "overflow"),
+        "messenger": ("bow", "break", "marked_gale"),
+        "patience": ("bow", "delay", "broken_hit"),
+        "echo_arrow": ("bow", "survey", "skyline"),
+    }
+    finishes = set()
+    effects = set()
+    rooms = data["rooms"]["rooms"]
+    for key, item in data["items"]["items"].items():
+        passive = item.get("passive")
+        if not isinstance(passive, dict) or passive.get("slot") != "weapon":
+            if "awakening" in item:
+                errors.append(f"[Growth] {key} awakening needs a weapon")
+            continue
+        trial = item.get("awakening")
+        fields = {"title", "name", "effect", "description", "note"}
+        if (not isinstance(trial, dict) or set(trial) != fields | {"steps"}
+                or not all(isinstance(trial[k], str) and trial[k].strip() for k in fields)
+                or trial["effect"] not in routes or trial["effect"] in effects
+                or not isinstance(trial["steps"], list) or len(trial["steps"]) != 2):
+            errors.append(f"[Growth] {key} invalid awakening")
+            continue
+        effect = trial["effect"]
+        effects.add(effect)
+        weapon_type, *feats = routes[effect]
+        if passive.get("weapon_type") != weapon_type:
+            errors.append(f"[Growth] {key} incompatible awakening")
+        for index, step in enumerate(trial["steps"]):
+            feat = feats[index]
+            required = {"region", "feat", "goal"}
+            if feat == "inspect":
+                required.add("object")
+            elif feat == "cover":
+                required.add("encounter")
+            if (not isinstance(step, dict) or set(step) != required
+                    or not all(isinstance(step[k], str) and step[k].strip() for k in required)
+                    or step["region"] not in regions or step["feat"] != feat):
+                errors.append(f"[Growth] {key} invalid awakening step {index}")
+                continue
+            region = step["region"]
+            if index == 1:
+                if region in finishes:
+                    errors.append(f"[Growth] duplicate awakening ending in {region}")
+                finishes.add(region)
+            if feat == "inspect":
+                obj = data["interactables"]["interactables"].get(step["object"], {})
+                if rooms.get(obj.get("room"), {}).get("region") != region or "quest" in obj:
+                    errors.append(f"[Growth] {key} invalid awakening object")
+            if feat == "cover":
+                encounter = data["encounters"]["encounters"].get(step["encounter"], {})
+                if "respawn_minutes" not in encounter or not any(
+                        spawn["id"] == step["encounter"] for room in rooms.values()
+                        if room.get("region") == region for spawn in room.get("encounters", [])):
+                    errors.append(f"[Growth] {key} invalid awakening encounter")
     return errors

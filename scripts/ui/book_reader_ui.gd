@@ -475,9 +475,9 @@ func _next_owner(item_id: String) -> String:
 func _show_item_detail(item_id: String) -> void:
 	_highlight(item_id)
 	_selected_item_id = item_id
-	var item: Dictionary = DataManager.get_item(item_id)
+	var item: Dictionary = GameState.item_info(item_id)
 	var qty: int = GameState.get_item_count(item_id)
-	detail_title.text = "%s（持有 %d）" % [GameState.item_info(item_id).name, qty]
+	detail_title.text = "%s（持有 %d）" % [item.name, qty]
 	detail_meta.text = "分类：%s  ·  参考价：%d G" % [
 		String(item.get("category", "物品")),
 		int(item.get("price", 0)),
@@ -486,6 +486,8 @@ func _show_item_detail(item_id: String) -> void:
 		PartyPanel.gear_description(item_id),
 		String(item.get("roast", "")),
 	]
+	if item.has("awakening"):
+		detail_body.text += "\n\n【EX · %s】\n%s\n%s" % [item.awakening.name, item.awakening.description, item.trial_hint]
 	action_btn.visible = item.has("passive")
 	if action_btn.visible:
 		var owner: String = GameState.equipped.get(item_id, "")

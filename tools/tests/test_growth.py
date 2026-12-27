@@ -130,3 +130,14 @@ class GrowthContracts(unittest.TestCase):
             with patch.dict(weapon, affix=value), patch.object(validator, "ERRORS", []) as errors:
                 validator.check_battle_data(self.data)
                 self.assertIn("affix", str(errors))
+
+    def test_weapon_trials(self):
+        items = self.data["items"]["items"]
+        shield = items["honey_shield"]["awakening"]
+        for changes in ({"effect": "patience"}, {"steps": []}, {"title": ""}, {"steps": [None, {}]}):
+            with patch.dict(shield, changes):
+                self.assertIn("awakening", str(validator.growth.check(self.data)))
+        for step, changes in ((0, {"object": "missing"}), (1, {"region": "red_canyon"}),
+                              (1, {"feat": "skyline"}), (1, {"encounter": "windmill_guardian"})):
+            with patch.dict(shield["steps"][step], changes):
+                self.assertIn("awakening", str(validator.growth.check(self.data)))

@@ -28,6 +28,7 @@ var secondary: Array[String] = []
 var training: Dictionary = {}
 var _enhancements: Dictionary = {}
 var _grades: Dictionary = {}
+var _weapon_trials: Dictionary = {}
 var _tempered: Array[String] = []
 var _respawn_at: Dictionary = {}
 var _board: CommissionBoard
@@ -85,6 +86,7 @@ func _reset_state() -> void:
 	_enhancements.clear()
 	_grades.clear()
 	_tempered.clear()
+	_weapon_trials.clear()
 	_respawn_at.clear()
 	_board = CommissionBoard.new(DataManager.journey.commissions)
 	_commission_source = ""
@@ -280,6 +282,16 @@ func quest_log(board: bool = false) -> Dictionary:
 				"note": "到达后按 Z 调查。第一招自动装备，第二招可在技艺研习中替换。",
 				"reward": "、".join(abilities),
 			}
+		if has_flag(GameConstants.SIGNED_PASS):
+			var region: String = DataManager.rooms[current_room_id].region
+			for id: String in DataManager.items:
+				var item: Dictionary = DataManager.items[id]
+				if not item.has("awakening"):
+					continue
+				var count: int = _weapon_trials.get(id, 0)
+				var forged: bool = _enhancements.get(id, 0) == 3
+				if count or (forged and item.awakening.steps[0].region == region):
+					logbook["weapon_" + id] = QuestLog.weapon_entry(item, count, forged and equipped.has(id))
 	logbook.merge(_board.entries(commission_day(), inventory, board))
 	for id: String in logbook:
 		logbook[id].tracked = id == _tracked_quest and not logbook[id].done
@@ -778,7 +790,7 @@ func get_interactable_summary(interactable_id: String) -> Dictionary:
 		var puzzle: Dictionary = DataManager.get_room(data.room).wind_puzzle
 		display_name += " · 朝%s（顺时针旋转）" % puzzle.labels[wind_direction(interactable_id)]
 		exhausted = has_flag(puzzle.bridge.flag)
-	if data.has("quest") and _quest_here(interactable_id):
+	if (data.has("quest") and _quest_here(interactable_id)) or _inspection_weapon(interactable_id):
 		exhausted = false
 		display_name += " · EX"
 	var pa_dict: Dictionary = data.get("path_actions", {})
@@ -925,6 +937,32 @@ func resolve_path_action(interactable_id: String, action_id: String) -> Dictiona
 	}
 
 
+func _inspection_weapon(source: String) -> String:
+	if not has_flag(GameConstants.SIGNED_PASS) or _active_battle != null or DataManager.interactables.get(source, {}).get("room") != current_room_id:
+		return ""
+	for id: String in equipped:
+		if _enhancements.get(id, 0) != 3:
+			continue
+		var steps: Array = DataManager.items[id].awakening.steps
+		var count: int = _weapon_trials.get(id, 0)
+		if count < steps.size() and steps[count].get("object") == source:
+			return id
+	return ""
+
+
+func _advance_weapon(id: String, feats: Array, source: String) -> void:
+	if not has_flag(GameConstants.SIGNED_PASS) or not equipped.has(id) or _enhancements.get(id, 0) != 3:
+		return
+	var trial: Dictionary = DataManager.items[id].awakening
+	var count: int = _weapon_trials.get(id, 0)
+	if count >= trial.steps.size() or not QuestLog.trial_matches(trial.steps[count], DataManager.rooms[current_room_id].region, feats, source):
+		return
+	_weapon_trials[id] = count + 1
+	var complete: bool = count + 1 == trial.steps.size()
+	var message: String = "武器觉醒   EX · " + trial.name if complete else trial.title + "   " + trial.steps[count + 1].goal
+	EventBus.toast_requested.emit(message, GameConstants.TOAST_INFO)
+
+
 func record_default_inspection(interactable_id: String) -> void:
 	if DataManager.get_interactable(interactable_id).has("quest") and _quest_here(interactable_id):
 		return
@@ -933,6 +971,9 @@ func record_default_inspection(interactable_id: String) -> void:
 		return
 	inspect_counts[interactable_id] = get_inspect_count(interactable_id) + 1
 	_board.record(CommissionBoard.INSPECT, interactable_id)
+	var weapon: String = _inspection_weapon(interactable_id)
+	if weapon:
+		_advance_weapon(weapon, ["inspect"], interactable_id)
 	_emit_state_changed()
 
 
@@ -1068,6 +1109,7 @@ func to_save_dict() -> Dictionary:
 		"party_exp": party_exp,
 		"enhancements": _enhancements.duplicate(),
 		"grades": _grades.duplicate(),
+		"weapon_trials": _weapon_trials.duplicate(),
 		"tempered": _tempered.duplicate(),
 		"respawn_at": _respawn_at.duplicate(),
 		"tracked_quest": _tracked_quest,
@@ -1149,6 +1191,11 @@ func from_save_dict(data: Dictionary) -> void:
 			if DataManager.items.has(item_id) and qty > 0:
 				inventory[item_id] = qty
 
+	if has_flag(GameConstants.SIGNED_PASS) and data.get("weapon_trials") is Dictionary:
+		for id: String in data.weapon_trials:
+			var count: int = _read_stat(data.weapon_trials[id], 0)
+			if count > 0 and count == data.weapon_trials[id] and _is_weapon(id) and count <= DataManager.items[id].awakening.steps.size():
+				_weapon_trials[id] = count
 	if data.get("enhancements") is Dictionary:
 		for id: String in data.enhancements:
 			var level: int = _read_stat(data.enhancements[id], 0)
@@ -1204,6 +1251,17 @@ func item_info(id: String) -> Dictionary:
 	if item.has("affix"):
 		item.affix["value"] = int(item.affix["values"][int(level >= 2)])
 		item.description = item.affix.text % item.affix.value
+	if item.has("awakening"):
+		var count: int = _weapon_trials.get(id, 0)
+		item["weapon_ex"] = count == item.awakening.steps.size()
+		if item.weapon_ex:
+			if level == 3:
+				item.name += " EX"
+			item["trial_hint"] = "已觉醒" if level == 3 else "已觉醒，恢复 +3 后生效"
+		elif not has_flag(GameConstants.SIGNED_PASS):
+			item["trial_hint"] = "西境关口署名后，将武器强化至 +3"
+		else:
+			item["trial_hint"] = ("" if level == 3 and equipped.has(id) else "装备 +3 后，") + item.awakening.steps[count].goal
 	if level == 3:
 		var paths: Array = GameConstants.TEMPER_PATHS[item.passive.weapon_type]
 		var branch: int = int(id in _tempered)
@@ -1246,6 +1304,8 @@ func _outfit(actor: String, ids: Array[String], battle: bool = false) -> Diction
 			affixes[item.affix.type] = item.affix.value
 		if item.has("temper"):
 			affixes[item.temper] = 1
+			if item.weapon_ex:
+				affixes[item.awakening.effect] = 1
 			if stats.level >= 20:
 				affixes["masterwork"] = 1
 		if passive.has("stat"):
@@ -1293,6 +1353,9 @@ func get_battle_setup(encounter_id: String) -> Dictionary:
 			hero.stats = outfit.stats
 			hero["passives"] = outfit.passives
 			hero["affixes"] = outfit.affixes
+			var weapon: String = equipped_item(hero.id, GameConstants.SLOT_WEAPON)
+			if _enhancements.get(weapon, 0) == 3:
+				hero["trial_weapon"] = weapon
 			hero["bonuses"] = {}
 			if not growth.unlocked:
 				hero.erase("trait")
@@ -1411,6 +1474,9 @@ func finish_battle(battle: BattleEngine) -> bool:
 		if not unit.enemy:
 			vitals[unit.id] = {"hp": maxi(1, int(unit.hp)), "sp": int(unit.sp)}
 	if battle.outcome == GameConstants.BattleOutcome.VICTORY:
+		for unit: Dictionary in report.units:
+			if unit.trial_weapon and equipped.get(unit.trial_weapon) == unit.id:
+				_advance_weapon(unit.trial_weapon, unit.feats, report.encounter_id)
 		_board.record(CommissionBoard.HUNT, report.encounter_id)
 		var encounter: Dictionary = DataManager.get_encounter(report.encounter_id)
 		if encounter.has("respawn_minutes"):

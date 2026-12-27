@@ -290,6 +290,8 @@ func _describe_slot(actor: String) -> void:
 		text.text = ""
 		return
 	text.text = gear_description(current)
+	if item.has("awakening") and item.weapon_ex:
+		text.text += "\nEX · " + (item.awakening.description if item.has("temper") else item.trial_hint)
 	if item.has("temper") and GameState.progression(actor).stats.level >= 20:
 		text.text += "\n精锻 · " + ("开场获得无名小径" if item.passive.weapon_type == "bow" else "开场获得 1 层留火")
 	var hint: String = pair_hint(current, GameState.equipment_preview(actor, current, _cursor == 2).pair)
