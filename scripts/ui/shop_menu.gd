@@ -209,7 +209,16 @@ func _show_offer(quote: Dictionary) -> void:
 
 
 func _show_forge(item: Dictionary, quote: Dictionary) -> void:
-	$Board/Caption.text = "游荡怪会掉落铁砂。\n强化必定成功，换装和品质提升都保留强化等级。"
+	$Board/Caption.text = "铁砂来自游荡怪。"
+	if item.has("affix"):
+		var upcoming: int = int(quote.level >= 1)
+		var effect: String = item.affix.text % item.affix["values"][upcoming]
+		if quote.level == quote.max:
+			$Board/Caption.text = "装备页按 H 换锻法\n" + item.description
+		elif quote.level == 2:
+			$Board/Caption.text = "锻出两种方向\n装备页按 H 切换"
+		else:
+			$Board/Caption.text += "\n强化后\n" + effect
 	var value: int = item.passive.value
 	var level: int = quote.level
 	var stat: String = PartyPanel.STATS[item.passive.stat]
@@ -225,6 +234,10 @@ func _preview_gear(item: Dictionary) -> void:
 	var hint: String = PartyPanel.pair_hint(item.id)
 	if hint:
 		$Board/Caption.text = hint + "。\n离店后按 B 换装。"
+	if item.has("affix"):
+		var gear: Dictionary = GameState.item_info(item.id)
+		$Board/Caption.text = (hint + "\n" if hint else "") + gear.description
+		$Board/Detail.text = "%s · %s  %s +%d" % [gear.quality, gear.name, PartyPanel.STATS[gear.passive.stat], gear.passive.value]
 	if GameState.equipped.has(item.id):
 		$Board/Detail.text += "\n%s正在使用" % DataManager.get_character(GameState.equipped[item.id]).name
 		return

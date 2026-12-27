@@ -112,14 +112,14 @@ func _initiative(turn: int) -> Array[int]:
 	for actor: BattleUnit in _units:
 		if actor.available(turn):
 			order.append(actor.slot)
-			scores[actor.slot] = float(actor.stats.spd) * (1.0 + ties.randf_range(-jitter, jitter))
+			scores[actor.slot] = float(actor.speed()) * (1.0 + ties.randf_range(-jitter, jitter))
 	order.sort_custom(func(a: int, b: int) -> bool:
 		if (_units[a].priority_round == turn) != (_units[b].priority_round == turn):
 			return _units[a].priority_round == turn
 		if _units[a].defending != _units[b].defending:
 			return _units[a].defending
-		if _units[a].stats.spd != _units[b].stats.spd:
-			return _units[a].stats.spd > _units[b].stats.spd
+		if _units[a].speed() != _units[b].speed():
+			return _units[a].speed() > _units[b].speed()
 		return scores[a] > scores[b]
 	)
 	return order
@@ -222,6 +222,7 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 		actor.add_heat(1)
 	if skill.has("line"):
 		actor.ex_used = true
+		actor.bp = mini(int(_rules.bp_cap), actor.bp + actor.affix("echo"))
 		event["awakened"] = actor.awakened()
 		event["line"] = skill.line
 		boost = 0
@@ -249,11 +250,17 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 	if not actor.enemy and (action == GameConstants.BattleAction.ATTACK or skill.get("hits", 0) > 0):
 		actor.path = false
 		actor.route = 0
-	for hit: Dictionary in effects:
+	var successor: int = -1
+	for hit: Dictionary in effects.duplicate():
+		if hit.has("legacy"):
+			successor = hit.legacy
 		if hit.get("can_mark", false) and not event.has("mark"):
 			event["mark"] = hit.target
 		if hit.get("break", false):
 			_restore_percent(actor, actor.talent(GameConstants.TALENT_TRAIL), effects)
+			if actor.affix("pursuit") and not actor.triggers.has("pursuit"):
+				actor.triggers["pursuit"] = true
+				_recover(actor, GameConstants.HEAL_SP, 2, effects)
 			if actor.on_break(round_number, _rules):
 				event["resonance"] = true
 	for foe: BattleUnit in _living(true):
@@ -261,6 +268,12 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 			foe.marked_by = -1
 		if event.get("mark", -1) == foe.slot:
 			foe.marked_by = actor.slot
+	if successor >= 0 and not event.has("mark"):
+		for foe: BattleUnit in _living(true):
+			if foe.shield > 0:
+				foe.marked_by = successor
+				event["mark"] = foe.slot
+				break
 	_advance(effects)
 	event["outcome"] = outcome
 	return event
@@ -365,7 +378,7 @@ func _cook(actor: BattleUnit, skill: Dictionary, target: int, boost: int, effect
 	var kind: String = skill.get("technique", "")
 	var healing: int = floori(float(skill.heal_hp) * float(_rules.heal_boost[boost]))
 	if kind in ["meal", "share"]:
-		healing += actor.talent(GameConstants.TALENT_SIMMER)
+		healing += actor.talent(GameConstants.TALENT_SIMMER) + actor.affix("broth")
 	if kind == "meal":
 		healing += actor.heat * 8
 		actor.heat = int(actor.advanced(50) and actor.heat > 0)
@@ -402,16 +415,20 @@ func _hostile(actor: BattleUnit, target: BattleUnit, skill: Dictionary, effects:
 				if guard.cover == target.slot:
 					guard.cover = -1
 				guard.guards += 1
-				mitigation = 0.65
+				mitigation = 0.5 if guard.affix("refuge") else 0.65
 				break
 	elif target.banquet_until >= round_number:
 		mitigation = 0.7
 		target.banquet_until = 0
 	if victim.bulwark:
 		mitigation = 0.4
+	if victim.affix("plate") and victim.triggers.get("plate") != round_number:
+		mitigation *= 1.0 - victim.affix("plate") / 100.0
+		victim.triggers["plate"] = round_number
 	_strike(actor, victim, skill, 0, effects, mitigation)
 	victim.add_heat(1)
 	if victim != target:
+		victim.add_heat(victim.affix("hearth"))
 		_restore_percent(victim, victim.talent(GameConstants.TALENT_RESCUE), effects)
 	if victim.counter and victim.hp > 0:
 		victim.counter = false
@@ -441,6 +458,8 @@ func _after_strike(actor: BattleUnit, victim: BattleUnit, hit: Dictionary, effec
 		return
 	var owner: BattleUnit = _units[victim.marked_by]
 	if victim.hp == 0:
+		if owner.affix("legacy") and owner.hp > 0:
+			hit["legacy"] = owner.slot
 		var amount: int = owner.bonus(GameConstants.TALENT_INK)
 		if amount > 0:
 			var lowest: BattleUnit = actor
@@ -448,7 +467,10 @@ func _after_strike(actor: BattleUnit, victim: BattleUnit, hit: Dictionary, effec
 				if ally.sp * lowest.stats.max_sp < lowest.sp * ally.stats.max_sp:
 					lowest = ally
 			_recover(lowest, GameConstants.HEAL_SP, amount, effects)
-	if actor != owner and hit.weak:
+	var rivet: bool = actor.affix("rivet") > 0 and actor.triggers.get("rivet") != round_number
+	if actor != owner and (hit.weak or rivet):
+		if not hit.weak:
+			actor.triggers["rivet"] = round_number
 		if victim.shield > 0:
 			_shave(victim, hit, 1)
 			_restore_percent(owner, owner.bonus(GameConstants.TALENT_CO_DRAW, round_number), effects)
@@ -516,6 +538,10 @@ func _strike(actor: BattleUnit, victim: BattleUnit, skill: Dictionary, boost: in
 	for _hit_index: int in range(hits):
 		var multiplier: float = float(_rules.break_multiplier) if victim.broken_until > 0 else 1.0
 		var extra: float = bonus
+		if hits > 1 and _hit_index == hits - 1:
+			extra += actor.affix("volley") / 100.0
+		if victim.broken_until > 0:
+			extra += actor.affix("pierce") / 100.0
 		if _hit_index == hits - 1 and rank >= 3 and weak:
 			extra += 0.1
 		var scale: float = 1.0 + minf(extra, 0.45)
@@ -625,7 +651,7 @@ func _average_speed(enemy: bool) -> float:
 	var actors: Array[BattleUnit] = _living(enemy)
 	var total: float = 0.0
 	for actor: BattleUnit in actors:
-		total += float(actor.stats.spd)
+		total += float(actor.speed())
 	return total / actors.size()
 
 

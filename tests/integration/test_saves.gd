@@ -89,6 +89,16 @@ func _test_files() -> void:
 	damaged.training = {"raine": {"ranks": {"ink": 1.5}, "worn": ["ink"]}}
 	_file("slot_3.json", JSON.stringify(damaged))
 	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "No fractional ranks on disk")
+	damaged.training = {"raine": {"ranks": {}, "worn": [], "alternate": [false]}}
+	_file("slot_3.json", JSON.stringify(damaged))
+	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject malformed mastery")
+	damaged.training = {"raine": {"ranks": {}, "worn": []}}
+	damaged.erase("tempered")
+	_file("slot_3.json", JSON.stringify(damaged))
+	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.READY, "Accept pre-EX v6 builds")
+	damaged.tempered = [3]
+	_file("slot_3.json", JSON.stringify(damaged))
+	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject damaged forge choices")
 	var legacy: Dictionary = _store.read_slot(1).data
 	legacy.erase("training")
 	legacy.erase("secondary")

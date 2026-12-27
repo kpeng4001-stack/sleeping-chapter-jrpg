@@ -280,6 +280,7 @@ func _test_trade() -> void:
 	var message: Label = _main.shop_menu.get_node("Board/Message")
 	var before: Dictionary = GameState.to_save_dict()
 	await _tree.process_frame
+	_check.call("铆钉" in caption.text and caption.get_rect().end.y <= 600, "Accessory affix fits the shop caption")
 	_check.call("莱恩试穿Ⅰ　攻 18→19" in detail.text and "希尔达试穿Ⅰ　攻 16→17" in detail.text and "铆铜锅盾" in caption.text, "Shop previews both wearers and the matching weapon")
 	for i: int in range(3):
 		_check.call(detail.get_rect().end.y <= message.position.y, "Equipment preview fits above the trade prompt")
@@ -351,6 +352,11 @@ func _test_forge() -> void:
 	_press(GameConstants.ACTION_CANCEL)
 	GameState.from_save_dict(_main.save_system.read_slot(0).data)
 	_check.call(GameState.get_battle_setup("windmill_guardian").heroes[0].stats.atk == 26, "Rare +3 weapon survives reload")
+	var panel: PartyPanel = _main.book_reader_ui.party_panel
+	panel.render(false)
+	_check.call(panel._wear.visible and "追风" in panel._wear.text, "Forged weapon offers alternate path")
+	panel._wear.pressed.emit()
+	_check.call(GameState.item_info("thorn_bow").temper == "pursuit" and GameState.gold == 0, "Retemper equipped weapon for free")
 	save.enhancements = {"reed_bow": 1, "iron_sand": 1, "thorn_bow": 5}
 	save.inventory.iron_sand = 1
 	GameState.from_save_dict(save)

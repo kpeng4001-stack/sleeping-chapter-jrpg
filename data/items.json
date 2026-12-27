@@ -133,6 +133,7 @@
     },
     "reed_bow": {
       "id": "reed_bow",
+      "affix": {"type": "volley", "values": [8, 16], "text": "连击末段伤害 +%d%%"},
       "name": "芦羽短弓",
       "category": "主武器",
       "description": "莱恩专用。弓梢缠着驿道边的芦苇叶。",
@@ -150,6 +151,7 @@
     },
     "riveted_shield": {
       "id": "riveted_shield",
+      "affix": {"type": "hearth", "values": [1, 2], "text": "代挡额外留火 +%d"},
       "name": "铆铜锅盾",
       "category": "主武器",
       "description": "希尔达专用。厚铜边替锅底挡住了最重的那一击。",
@@ -167,6 +169,7 @@
     },
     "iron_wrist": {
       "id": "iron_wrist",
+      "affix": {"type": "rivet", "values": [1], "text": "旧矿轨铆钉 · 非弱点追击消耗红记削 %d 盾"},
       "name": "锻铁腕扣",
       "category": "饰品",
       "description": "可装入任一饰品槽。",
@@ -199,6 +202,7 @@
     },
     "route_pin": {
       "id": "route_pin",
+      "affix": {"type": "echo", "values": [1], "text": "回声 · 施放 EX 返 %d BP"},
       "name": "黄铜路针",
       "category": "饰品",
       "description": "可装入任一饰品槽。",
@@ -321,6 +325,7 @@
     },
     "thorn_bow": {
       "id": "thorn_bow",
+      "affix": {"type": "pierce", "values": [6, 12], "text": "破防目标伤害 +%d%%"},
       "name": "荆枝猎弓",
       "category": "主武器",
       "description": "驿道东南，稻草人背着的弓。",
@@ -352,6 +357,7 @@
     },
     "honey_shield": {
       "id": "honey_shield",
+      "affix": {"type": "plate", "values": [5, 10], "text": "每轮首次受击减伤 %d%%"},
       "name": "蜂蜡圆盾",
       "category": "主武器",
       "description": "牧场东侧的蜂巢层层压成的盾。",
@@ -460,6 +466,7 @@
     },
     "linen_cape": {
       "id": "linen_cape",
+      "affix": {"type": "haste", "values": [4], "text": "HP 低于三成时速度 +%d"},
       "name": "双层披肩",
       "category": "饰品",
       "description": "伊里丝在里层密密缝了三道线。",
@@ -534,6 +541,7 @@
     },
     "gale_bow": {
       "id": "gale_bow",
+      "affix": {"type": "volley", "values": [10, 20], "text": "连击末段伤害 +%d%%"},
       "name": "鸣风弓",
       "category": "主武器",
       "description": "莱恩专用。拉满弓弦，能听见两声风铃。",
@@ -550,6 +558,7 @@
     },
     "amber_shield": {
       "id": "amber_shield",
+      "affix": {"type": "broth", "values": [6, 12], "text": "热餐和分锅回复 +%d"},
       "name": "琥珀盾",
       "category": "主武器",
       "description": "希尔达专用。盾面封着一朵蒲公英。",

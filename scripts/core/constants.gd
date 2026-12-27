@@ -204,3 +204,8 @@ const TALENT_EMBER := "ember"
 const TALENT_SIMMER := "simmer"
 const TALENT_WALL := "wall"
 const TALENT_RESCUE := "rescue"
+
+const TEMPER_PATHS := {
+	"bow": [["legacy", "传承", "击倒红记目标时转移标记"], ["pursuit", "追风", "首次破盾回复 2 SP"]],
+	"shield": [["furnace", "炉心", "留火上限 +1"], ["refuge", "庇护", "代挡减伤提高至 50%"]],
+}

@@ -16,6 +16,7 @@ func run(check: Callable) -> void:
 	_test_ex()
 	_test_tactics()
 	_test_fields()
+	_test_weapon_paths()
 	GameState.reset_new_game()
 
 
@@ -338,3 +339,35 @@ func _test_fields() -> void:
 				slow = maxi(slow, battle.round_number)
 			_check.call(releases == (64 if use_ex and id in ["road_thicket", "meadow_swarm", "meadow_nest"] else 0), "Room for EX on longer encounters")
 			print("Wheat Town Lv.4 %s %s 64 seeds: %d..%d rounds, EX %d" % [id, "EX" if use_ex else "normal", fast, slow, releases])
+
+
+func _test_weapon_paths() -> void:
+	_trained_party()
+	var save: Dictionary = GameState.to_save_dict()
+	save.inventory = {"reed_bow": 1, "riveted_shield": 1, "iron_wrist": 1, "route_pin": 1}
+	save.equipped = {"reed_bow": "raine", "riveted_shield": "hilda", "iron_wrist": "hilda", "route_pin": "raine"}
+	save.enhancements = {"reed_bow": 2, "riveted_shield": 3}
+	save.tempered = ["iron_wrist", "reed_bow", "missing"]
+	GameState.from_save_dict(save)
+	_check.call(not GameState.switch_temper("reed_bow") and GameState.to_save_dict().tempered.is_empty(), "Filter missing, accessory and unfinished branches")
+	var setup: Dictionary = GameState.get_battle_setup("windmill_guardian")
+	_check.call(setup.heroes[0].affixes.volley == 16 and setup.heroes[1].affixes.furnace == 1, "Second forge improves trait and third gives path")
+	_check.call(GameState.switch_temper("riveted_shield"), "Switch equipped max shield")
+	GameState.from_save_dict(JSON.parse_string(JSON.stringify(GameState.to_save_dict())))
+	setup = GameState.get_battle_setup("windmill_guardian")
+	_check.call(not setup.heroes[1].affixes.has("furnace") and setup.heroes[1].affixes.refuge == 1, "Only chosen path persists")
+	GameState.set_ui_mode(GameConstants.UIMode.BATTLE)
+	_check.call(not GameState.switch_temper("riveted_shield"), "No mid-battle tempering")
+	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
+	setup.foes[0].weaknesses = ["bow"]
+	setup.foes[0].spd = 1
+	var battle: BattleEngine = BattleEngine.new(setup, 1, true)
+	battle.act(GameConstants.BattleAction.SKILL, 2, "skill_survey_eye")
+	var hit: Dictionary = battle.act(GameConstants.BattleAction.ATTACK, 2)
+	_check.call(not hit.effects[0].weak and battle.unit(2).shield == 3 and not battle.unit(2).marked, "Rivet consumes red mark for exactly one shield without faking weakness")
+	_quest("raine", 2)
+	setup = GameState.get_battle_setup("windmill_guardian")
+	setup.rules.bp_initial = 3
+	battle = BattleEngine.new(setup, 2, true)
+	battle.act(GameConstants.BattleAction.SKILL, -1, "ex_skyline", 3)
+	_check.call(battle.unit(0).bp == 1 and battle.unit(0).ex_used, "Echo returns BP without another EX")

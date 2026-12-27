@@ -277,6 +277,11 @@ func _show_gear(hero: Dictionary, growth: Dictionary) -> void:
 
 func _describe_slot(actor: String) -> void:
 	var current: String = _equipped_id(actor, _cursor)
+	var item: Dictionary = GameState.item_info(current)
+	_wear.visible = item.has("temper")
+	_wear.disabled = false
+	if _wear.visible:
+		_wear.text = "换" + item.other_path + " H"
 	_accept.text = "更换" if current else "选择装备"
 	_other.visible = not current.is_empty()
 	_other.text = "卸下  Q"
@@ -285,6 +290,8 @@ func _describe_slot(actor: String) -> void:
 		text.text = ""
 		return
 	text.text = gear_description(current)
+	if item.has("temper") and GameState.progression(actor).stats.level >= 20:
+		text.text += "\n精锻 · " + ("开场获得无名小径" if item.passive.weapon_type == "bow" else "开场获得 1 层留火")
 	var hint: String = pair_hint(current, GameState.equipment_preview(actor, current, _cursor == 2).pair)
 	if hint:
 		text.text += "\n" + hint
@@ -335,7 +342,10 @@ func _describe_pick(actor: String) -> void:
 func _gear_action(delta: int) -> void:
 	var actor: String = GameState.party_ids[_member]
 	if _picking < 0:
-		if delta < 0:
+		if delta == 0:
+			if GameState.switch_temper(_equipped_id(actor, _cursor)):
+				AtlasMotion.on(_rows.get_child(_cursor) as Button).play(AtlasMotion.Cue.EQUIP)
+		elif delta < 0:
 			if GameState.equip(_equipped_id(actor, _cursor), ""):
 				AtlasMotion.on(_rows.get_child(_cursor) as Button).play(AtlasMotion.Cue.REMOVE)
 		else:

@@ -112,6 +112,7 @@ func shop_entries(keeper: String, action: GameConstants.ShopAction) -> Array[Str
 func shop_open(id: String) -> bool
 func shop_quote(keeper: String, item_id: String, action: GameConstants.ShopAction) -> Dictionary
 func study_plan(actor: String) -> Dictionary
+func switch_temper(item_id: String) -> bool
 func to_save_dict() -> Dictionary
 func track_quest(id: String) -> bool
 func tracked_goal() -> String

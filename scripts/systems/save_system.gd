@@ -99,6 +99,12 @@ func _valid_snapshot(data: Dictionary) -> bool:
 					return false
 			elif not _whole(value):
 				return false
+	if data.has("tempered"):
+		if not data.tempered is Array:
+			return false
+		for item: Variant in data.tempered:
+			if not item is String:
+				return false
 	for key: String in ["grades", "enhancements"]:
 		if data.has(key):
 			if not data[key] is Dictionary:
@@ -140,9 +146,14 @@ func _valid_snapshot(data: Dictionary) -> bool:
 			for rank: Variant in build.ranks.values():
 				if not _whole(rank):
 					return false
-			for talent: Variant in build.worn:
-				if not talent is String:
+			if not build.get("ex", "") is String:
+				return false
+			for key: String in ["worn", "active", "alternate"]:
+				if not build.get(key, []) is Array:
 					return false
+				for id: Variant in build.get(key, []):
+					if not id is String:
+						return false
 	if data.schema_version >= GameConstants.EQUIPMENT_SAVE_VERSION:
 		if not data.get("equipped") is Dictionary:
 			return false

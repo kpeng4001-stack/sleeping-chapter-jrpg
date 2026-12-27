@@ -228,6 +228,19 @@ def check_battle_data(data: dict) -> None:
             used.add(accessory)
 
     for key, item in items.items():
+        slot = item["passive"].get("slot") if isinstance(item.get("passive"), dict) else None
+        if slot == "weapon" or "affix" in item:
+            affix = item.get("affix")
+            allowed = {"bow": ("volley", "pierce"), "shield": ("hearth", "plate", "broth")}
+            types = allowed.get(str(item["passive"].get("weapon_type")), ()) if slot == "weapon" else ("rivet", "echo", "haste")
+            values = affix.get("values") if isinstance(affix, dict) else None
+            if (slot not in ("accessory", "weapon") or not isinstance(affix, dict) or set(affix) != {"type", "values", "text"}
+                    or affix["type"] not in types or not isinstance(affix["text"], str)
+                    or not re.fullmatch(r"(?:[^%]|%%)*%d(?:[^%]|%%)*", affix["text"])
+                    or not isinstance(values, list) or len(values) != (2 if slot == "weapon" else 1)
+                    or not all(type(v) is int and 0 < v <= 45 for v in values)
+                    or (len(values) == 2 and values[1] <= values[0])):
+                fail(key, "affix")
         if "catalyst_rate" in item and (not number(item["catalyst_rate"]) or not 0 < item["catalyst_rate"] < 1
                                         or item.get("material") is not True):
             fail(key, "catalyst_rate")

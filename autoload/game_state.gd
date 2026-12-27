@@ -28,6 +28,7 @@ var secondary: Array[String] = []
 var training: Dictionary = {}
 var _enhancements: Dictionary = {}
 var _grades: Dictionary = {}
+var _tempered: Array[String] = []
 var _respawn_at: Dictionary = {}
 var _board: CommissionBoard
 var _commission_source: String = ""
@@ -83,6 +84,7 @@ func _reset_state() -> void:
 	party_exp = 0
 	_enhancements.clear()
 	_grades.clear()
+	_tempered.clear()
 	_respawn_at.clear()
 	_board = CommissionBoard.new(DataManager.journey.commissions)
 	_commission_source = ""
@@ -588,6 +590,20 @@ func _training_record(build: Dictionary) -> Dictionary:
 	return {"ranks": build.ranks, "worn": build.worn, "active": build.active, "alternate": build.alternate, "ex": build.ex}
 
 
+func switch_temper(item_id: String) -> bool:
+	if ui_mode not in [GameConstants.UIMode.JOURNAL, GameConstants.UIMode.EXPLORE] or _active_battle != null:
+		return false
+	if _enhancements.get(item_id, 0) != 3 or not equipped.has(item_id) or not _is_weapon(item_id):
+		return false
+	if item_id in _tempered:
+		_tempered.erase(item_id)
+	else:
+		_tempered.append(item_id)
+	EventBus.sfx_requested.emit("equip", -6.0)
+	_emit_state_changed()
+	return true
+
+
 func equip(item_id: String, owner: String, second: bool = false) -> bool:
 	if ui_mode not in [GameConstants.UIMode.JOURNAL, GameConstants.UIMode.EXPLORE]:
 		return false
@@ -639,6 +655,7 @@ func _take_item(item_id: String, qty: int) -> bool:
 		secondary.erase(item_id)
 		_grades.erase(item_id)
 		_enhancements.erase(item_id)
+		_tempered.erase(item_id)
 	else:
 		inventory[item_id] = remaining
 	return true
@@ -1007,6 +1024,7 @@ func to_save_dict() -> Dictionary:
 		"party_exp": party_exp,
 		"enhancements": _enhancements.duplicate(),
 		"grades": _grades.duplicate(),
+		"tempered": _tempered.duplicate(),
 		"respawn_at": _respawn_at.duplicate(),
 		"tracked_quest": _tracked_quest,
 		"commissions": _board.snapshot(commission_day()),
@@ -1092,6 +1110,9 @@ func from_save_dict(data: Dictionary) -> void:
 			var level: int = _read_stat(data.enhancements[id], 0)
 			if inventory.has(id) and level > 0 and level <= DataManager.battle_rules.forge.size() and _is_weapon(id):
 				_enhancements[id] = level
+	for id: String in _filter_valid_ids(data.get("tempered"), _enhancements):
+		if _enhancements[id] == 3:
+			_tempered.append(id)
 	if data.get("grades") is Dictionary:
 		for id: String in data.grades:
 			var tier: int = _read_stat(data.grades[id], 0)
@@ -1136,6 +1157,15 @@ func item_info(id: String) -> Dictionary:
 		item.name += " +%d" % level
 	item.passive.value = int(item.passive.value) + int(grade.bonus) + level
 	item["quality"] = grade.name
+	if item.has("affix"):
+		item.affix["value"] = int(item.affix["values"][int(level >= 2)])
+		item.description = item.affix.text % item.affix.value
+	if level == 3:
+		var paths: Array = GameConstants.TEMPER_PATHS[item.passive.weapon_type]
+		var branch: int = int(id in _tempered)
+		item["temper"] = paths[branch][0]
+		item["other_path"] = paths[1 - branch][1]
+		item.description += " · %s：%s" % [paths[branch][1], paths[branch][2]]
 	return item
 
 
@@ -1164,8 +1194,16 @@ func _outfit(actor: String, ids: Array[String], battle: bool = false) -> Diction
 	var stats: Dictionary = progression(actor).stats
 	var passives: Dictionary = {}
 	var pair: String = ""
+	var affixes: Dictionary = {}
 	for id: String in ids:
-		var passive: Dictionary = item_info(id).passive
+		var item: Dictionary = item_info(id)
+		var passive: Dictionary = item.passive
+		if item.has("affix"):
+			affixes[item.affix.type] = item.affix.value
+		if item.has("temper"):
+			affixes[item.temper] = 1
+			if stats.level >= 20:
+				affixes["masterwork"] = 1
 		if passive.has("stat"):
 			stats[passive.stat] += int(passive.value)
 		else:
@@ -1176,7 +1214,7 @@ func _outfit(actor: String, ids: Array[String], battle: bool = false) -> Diction
 		if not bonus.is_empty() and bonus.accessory in ids:
 			stats[bonus.stat] += int(bonus.value)
 			pair = id
-	return {"stats": stats, "passives": passives, "pair": pair}
+	return {"stats": stats, "passives": passives, "pair": pair, "affixes": affixes}
 
 
 func equipped_stats(actor: String) -> Dictionary:
@@ -1210,6 +1248,7 @@ func get_battle_setup(encounter_id: String) -> Dictionary:
 			var outfit: Dictionary = _outfit(hero.id, _worn(hero.id), true)
 			hero.stats = outfit.stats
 			hero["passives"] = outfit.passives
+			hero["affixes"] = outfit.affixes
 			hero["bonuses"] = {}
 			if not growth.unlocked:
 				hero.erase("trait")

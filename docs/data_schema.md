@@ -198,6 +198,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 - M3.1 的 `battle_effect` 取 null 或 `{type, value}`，类型为 `heal_hp` 或 `heal_sp`，数值为正整数。消耗 1 件，作用于一个存活队员。描述按当前效果填写。清风酸萝卜干只恢复 60 HP。
 
 - 非消耗装备使用 `passive`。共鸣槽 `resonance` 对应 `break_priority`，`bp` 与 `limit` 分别为破盾回复量和每战上限。饰品槽 `accessory` 支持 `opening_survey`、要求正整数 `spd` 的 `swift_start`，以及 `town_craft`。后者用 `stat` 指定 `atk / def / spd`，用正整数 `value` 指定加成，每次组装战斗副本时应用一次。每人一把武器、两件饰品、一个共鸣印，每个物品 ID 只分配给一名队员。武器的 `slot` 与 `type` 均为 `weapon`，`weapon_type` 须与角色匹配，属性使用 `stat` 和 `value`。
+- 武器和部分饰品的 `affix` 含 `type`、`values`、`text`。武器取两档递增正整数，强化到 +2 使用第二档，饰品仅一档。说明含一个整数占位符。+3 的额外分支取自 `GameConstants.TEMPER_PATHS`。
 - `battle_rules.gear_pairs` 以主武器 ID 为键，值含饰品 ID `accessory`、属性 `stat`（`atk / def / spd`）与正整数 `value`。饰品只能登记一次。同一角色同时装备两件时额外加算一次，任一饰品槽都可以。读档从装备重算，无需保存搭配状态。
 
 ### 2.11 `data/skills.json`（根键：`skills`）
@@ -297,6 +298,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
   "player_facing": "down",
   "party_exp": 0,
   "enhancements": {},
+  "tempered": [],
   "grades": {},
   "respawn_at": {},
   "tracked_quest": "",
@@ -322,6 +324,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 - v6 新增 `secondary`（占用饰品Ⅱ的物品 ID 数组）和 `training`（队员 ID → `{ranks: {技能或被动 ID: 阶数}, worn: [已装被动 ID], active: [已装普通技], alternate: [第二专精], ex: 选用 EX}`）。两者旧档默认空。加载按持有量、槽位、级别与点数预算过滤，等级、剩余点数与装备属性不重复存档。
 - v5 新增 `equipped`，保存物品 ID → 队员 ID 的映射，卸下时移除该项。v4 及更早版本默认空映射，读档时过滤已删除的成员与未持有的装备。
 - v4 起 `player_position` 是房间内像素坐标 `[x, y]`，保留小数。v4 及以上磁盘档必须提供位置数组、`played_seconds` 整数以及 `saved_at` 和 `player_facing` 字符串。更早版本未记录位置，或位置数组为空、坐标越界或撞墙时，使用该房间的 `spawn_points.default`。房间已移除时回到初始房间出生点。`player_facing` 为 `up/down/left/right`，默认朝下。
+- `tempered` 记录已选第二种锻法的 +3 武器 ID 列表，旧档默认空。读档丢弃已失去、未满强化或重复的武器。售出后清除。
 - `enhancements` 按持有武器 ID 保存正整数强化等级。旧档省略时为零，忽略非武器和越界值。
 - `grades` 按物品 ID 记录高于普通的品质下标。旧档省略时按普通计算，忽略越界值、未持有和非属性装备。
 - `commissions` 可选，旧档默认为空。按委托 ID 保存 `active` 已接计数与 `claimed` 领取日（从 0 起）。普通委托只保留当日领奖记录，连续委托保留按顺序领完的各段。交付数量由背包实时计算。

@@ -123,3 +123,10 @@ class GrowthContracts(unittest.TestCase):
                                    (skills["skill_delay"], "learn_level", 60)]:
             with self.subTest(field=field), patch.dict(record, {field: bad}):
                 self.assertTrue(validator.growth.check(self.data))
+
+    def test_weapon_affix_contract(self):
+        weapon = self.data["items"]["items"]["reed_bow"]
+        for value in [None, {}, {"type": "missing"}, {"type": "volley", "values": [10, 9]}, {"type": "volley", "values": [1, True]}]:
+            with patch.dict(weapon, affix=value), patch.object(validator, "ERRORS", []) as errors:
+                validator.check_battle_data(self.data)
+                self.assertIn("affix", str(errors))
