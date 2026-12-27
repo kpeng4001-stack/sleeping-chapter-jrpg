@@ -29,6 +29,9 @@ var training: Dictionary = {}
 var _enhancements: Dictionary = {}
 var _grades: Dictionary = {}
 var _respawn_at: Dictionary = {}
+var _board: CommissionBoard
+var _commission_source: String = ""
+var _tracked_quest: String = ""
 var _active_battle: BattleEngine
 
 var _emitting_state_changed: bool = false
@@ -81,6 +84,9 @@ func _reset_state() -> void:
 	_enhancements.clear()
 	_grades.clear()
 	_respawn_at.clear()
+	_board = CommissionBoard.new(DataManager.journey.commissions)
+	_commission_source = ""
+	_tracked_quest = ""
 	vitals.clear()
 	known_weaknesses.clear()
 	_active_battle = null
@@ -111,6 +117,8 @@ func can_player_move() -> bool:
 
 func set_ui_mode(mode: GameConstants.UIMode) -> void:
 	ui_mode = mode
+	if mode == GameConstants.UIMode.EXPLORE:
+		_commission_source = ""
 
 
 func set_current_room(room_id: String) -> void:
@@ -196,6 +204,87 @@ func journey_progress() -> Dictionary:
 			completed.append(cursor.id)
 	return {"current": cursor.get("id", ""), "title": cursor.get("title", ""),
 		"goal": goal, "completed": completed, "papers": papers}
+
+
+func commission_day() -> int:
+	return floori(world_minutes / GameConstants.DAY_MINUTES)
+
+
+func is_commission_contact(id: String) -> bool:
+	var rules: Dictionary = DataManager.journey.commissions
+	if id != rules.board and id not in rules.contacts:
+		return false
+	if DataManager.get_interactable(id).room != current_room_id:
+		return false
+	if id in DataManager.town.residents():
+		var shift: Dictionary = DataManager.town.period(id, day_minute())
+		return not shift.is_empty() and not shift.get("home", false)
+	return true
+
+
+func open_commissions(id: String) -> bool:
+	if not can_player_move() or not is_commission_contact(id):
+		return false
+	_commission_source = id
+	EventBus.journal_toggle_requested.emit(GameConstants.QUEST_TAB)
+	if ui_mode != GameConstants.UIMode.JOURNAL:
+		_commission_source = ""
+	return at_commission_board()
+
+
+func at_commission_board() -> bool:
+	return ui_mode == GameConstants.UIMode.JOURNAL and is_commission_contact(_commission_source)
+
+
+func accept_commission(id: String) -> bool:
+	if _emitting_state_changed or not at_commission_board() or not _board.accept(id, commission_day()):
+		return false
+	if _tracked_quest.is_empty():
+		_tracked_quest = id
+	_emit_state_changed()
+	EventBus.commission_changed.emit()
+	return true
+
+
+func claim_commission(id: String) -> bool:
+	if _emitting_state_changed or not at_commission_board():
+		return false
+	var reward: int = _board.claim(id, commission_day(), inventory, _take_item)
+	if reward <= 0:
+		return false
+	gold += reward
+	_emit_state_changed()
+	EventBus.commission_changed.emit()
+	EventBus.toast_requested.emit("委托报酬  +%d G" % reward, GameConstants.TOAST_GOLD)
+	return true
+
+
+func quest_log(board: bool = false) -> Dictionary:
+	var logbook: Dictionary = {}
+	if not board:
+		logbook = QuestLog.entries(journey_progress(), DataManager.journey.quests, flags, inventory)
+	logbook.merge(_board.entries(commission_day(), inventory, board))
+	for id: String in logbook:
+		logbook[id].tracked = id == _tracked_quest and not logbook[id].done
+	return logbook
+
+
+func tracked_goal() -> String:
+	if _tracked_quest.is_empty():
+		return ""
+	var entry: Dictionary = quest_log().get(_tracked_quest, {})
+	return entry.goal if entry.get("tracked", false) else ""
+
+
+func track_quest(id: String) -> bool:
+	if ui_mode != GameConstants.UIMode.JOURNAL or _emitting_state_changed:
+		return false
+	var entry: Dictionary = quest_log().get(id, {})
+	if entry.is_empty() or entry.done:
+		return false
+	_tracked_quest = "" if entry.tracked else id
+	_emit_state_changed()
+	return true
 
 
 func room_hint() -> String:
@@ -411,6 +500,8 @@ func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wa
 			gold -= int(quote.price)
 			if quote.has("product"):
 				var id: String = quote.product
+				if action == GameConstants.ShopAction.ALCHEMY:
+					_board.record(CommissionBoard.CRAFT, id)
 				if quote.has("tier"):
 					inventory[id] = 1
 					if quote.tier > 0:
@@ -591,6 +682,8 @@ func get_interactable_summary(interactable_id: String) -> Dictionary:
 		exhausted = has_flag(puzzle.bridge.flag)
 	var pa_dict: Dictionary = data.get("path_actions", {})
 	var available_actions: Array[String] = []
+	if is_commission_contact(interactable_id):
+		available_actions.append(CommissionBoard.MENU_NAME)
 	for pa in get_party_path_actions():
 		var pa_id: String = String(pa.get("id", ""))
 		if pa_dict.has(pa_id):
@@ -734,6 +827,7 @@ func record_default_inspection(interactable_id: String) -> void:
 	if shift.get("home", false) and shift.room == current_room_id:
 		return
 	inspect_counts[interactable_id] = get_inspect_count(interactable_id) + 1
+	_board.record(CommissionBoard.INSPECT, interactable_id)
 	_emit_state_changed()
 
 
@@ -836,6 +930,8 @@ func _apply_single_action(action: Dictionary) -> void:
 func _emit_state_changed() -> void:
 	if _emitting_state_changed:
 		return
+	if not _tracked_quest.is_empty() and tracked_goal().is_empty():
+		_tracked_quest = ""
 	_emitting_state_changed = true
 	EventBus.state_changed.emit()
 	_emitting_state_changed = false
@@ -868,6 +964,8 @@ func to_save_dict() -> Dictionary:
 		"enhancements": _enhancements.duplicate(),
 		"grades": _grades.duplicate(),
 		"respawn_at": _respawn_at.duplicate(),
+		"tracked_quest": _tracked_quest,
+		"commissions": _board.snapshot(commission_day()),
 		"vitals": vitals.duplicate(true),
 		"known_weaknesses": known_weaknesses.duplicate(true),
 		"region_progress": region_progress.duplicate(true),
@@ -887,6 +985,9 @@ func from_save_dict(data: Dictionary) -> void:
 	var elapsed: Variant = data.get("world_minutes")
 	if (elapsed is float or elapsed is int) and is_finite(elapsed) and elapsed >= 0.0 and elapsed < 1e12:
 		world_minutes = float(elapsed)
+	_board.restore(data.get("commissions"), commission_day())
+	if data.get("tracked_quest") is String:
+		_tracked_quest = data.tracked_quest
 	if data.get("respawn_at") is Dictionary:
 		for id: String in data.respawn_at:
 			var deadline: Variant = data.respawn_at[id]
@@ -1182,6 +1283,7 @@ func finish_battle(battle: BattleEngine) -> bool:
 		if not unit.enemy:
 			vitals[unit.id] = {"hp": maxi(1, int(unit.hp)), "sp": int(unit.sp)}
 	if battle.outcome == GameConstants.BattleOutcome.VICTORY:
+		_board.record(CommissionBoard.HUNT, report.encounter_id)
 		var encounter: Dictionary = DataManager.get_encounter(report.encounter_id)
 		if encounter.has("respawn_minutes"):
 			_respawn_at[report.encounter_id] = world_minutes + float(encounter.respawn_minutes)

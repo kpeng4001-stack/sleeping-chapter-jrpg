@@ -27,6 +27,11 @@ func open_for_target(target_info: Dictionary) -> void:
 		return
 	_target_id = tid
 	_actions = GameState.get_party_path_actions()
+	if GameState.is_commission_contact(tid):
+		_actions.append({
+			"id": CommissionBoard.MENU_ID, "name": CommissionBoard.MENU_NAME, "actor_name": "代办",
+			"portrait": GameConstants.DEFAULT_PORTRAIT_PATH, "description": "接取委托或领取报酬。每日换新，已接的委托一直保留。"
+		})
 	if _actions.is_empty():
 		return
 
@@ -116,6 +121,9 @@ func _execute_action(idx: int) -> void:
 	var target_copy: String = _target_id
 	close_menu()
 
+	if action_id == CommissionBoard.MENU_ID:
+		GameState.open_commissions(target_copy)
+		return
 	var result: Dictionary = GameState.resolve_path_action(target_copy, action_id)
 	var lines: Array = result.get("lines", [])
 	if lines.is_empty():

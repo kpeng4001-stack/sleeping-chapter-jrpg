@@ -106,6 +106,10 @@ func _valid_snapshot(data: Dictionary) -> bool:
 			for level: Variant in data[key].values():
 				if not _whole(level):
 					return false
+	if data.has("commissions") and not CommissionBoard.valid(data.commissions):
+		return false
+	if data.has("tracked_quest") and not data.tracked_quest is String:
+		return false
 	if data.has("respawn_at"):
 		if not data.respawn_at is Dictionary:
 			return false

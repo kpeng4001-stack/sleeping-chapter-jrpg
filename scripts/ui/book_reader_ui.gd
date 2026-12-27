@@ -1,6 +1,8 @@
 class_name BookReaderUI
 extends Control
 
+@onready var _heading: Label = $CenterContainer/ModalPanel/MainVBox/HeaderHBox/TitleLabel
+@onready var _journal_title: String = _heading.text
 @onready var close_btn: Button = $CenterContainer/ModalPanel/MainVBox/HeaderHBox/CloseButton
 @onready var tab_books_btn: Button = $CenterContainer/ModalPanel/MainVBox/TabHBox/TabBooks
 @onready var tab_codex_btn: Button = $CenterContainer/ModalPanel/MainVBox/TabHBox/TabCodex
@@ -34,6 +36,9 @@ extends Control
 
 @onready var atlas: AtlasIndex = $Atlas
 
+@onready var tasks_btn: Button = $CenterContainer/ModalPanel/MainVBox/TabHBox/TabTasks
+
+var _selected_task: String = ""
 var _row: int = -1
 var _is_open: bool = false
 var _active_tab: int = 0
@@ -51,6 +56,7 @@ func _ready() -> void:
 	atlas.page_chosen.connect(_switch_tab)
 	atlas.closed.connect(close_journal)
 	close_btn.pressed.connect(_switch_tab.bind(-1))
+	tasks_btn.pressed.connect(_switch_tab.bind(GameConstants.QUEST_TAB))
 	journey_btn.pressed.connect(_switch_tab.bind(6))
 	gear_btn.pressed.connect(_switch_tab.bind(4))
 	study_btn.pressed.connect(_switch_tab.bind(5))
@@ -82,6 +88,11 @@ func open_journal(tab_idx: int = -1) -> void:
 	visible = true
 	GameState.set_ui_mode(GameConstants.UIMode.JOURNAL)
 	_active_tab = tab_idx
+	var board: bool = GameState.at_commission_board()
+	_tabs.visible = not board
+	_heading.text = "麦穗镇委托 · 第 %d 日" % (GameState.commission_day() + 1) if board else _journal_title
+	close_btn.text = "离开 [X]" if board else "目录 [X]"
+	_selected_task = ""
 	_switch_tab(tab_idx)
 
 
@@ -99,12 +110,17 @@ func _on_state_changed() -> void:
 
 
 func _switch_tab(tab_idx: int) -> void:
+	if GameState.at_commission_board() and tab_idx != GameConstants.QUEST_TAB:
+		if tab_idx == -1:
+			close_journal()
+		return
 	var previous: int = _active_tab
 	_active_tab = tab_idx
 	tab_books_btn.text = "风物书架 (%d/%d)" % [GameState.unlocked_books.size(), DataManager.books.size()]
 	tab_codex_btn.text = "见闻录 (%d/%d)" % [GameState.unlocked_codex.size(), DataManager.codex_entries.size()]
 	tab_skits_btn.text = "营火剧场 (%d/%d)" % [GameState.unlocked_skits.size(), DataManager.skits.size()]
 
+	tasks_btn.theme_type_variation = &"SelectedButton" if tab_idx == GameConstants.QUEST_TAB else &""
 	journey_btn.theme_type_variation = &"SelectedButton" if tab_idx == 6 else &""
 	tab_books_btn.theme_type_variation = &"SelectedButton" if tab_idx == 0 else &""
 	tab_codex_btn.theme_type_variation = &"SelectedButton" if tab_idx == 1 else &""
@@ -127,7 +143,7 @@ func handle_input(event: InputEvent) -> void:
 		var reverse: bool = event is InputEventKey and event.shift_pressed
 		var step: int = -1 if reverse else 1
 		var start: int = 0 if reverse and atlas.visible else _active_tab
-		_switch_tab(posmod(start + step, 7))
+		_switch_tab(posmod(start + step, _tabs.get_child_count()))
 	elif atlas.visible:
 		atlas.handle_input(event)
 	elif _active_tab in [4, 5]:
@@ -207,6 +223,52 @@ func _render_current_tab() -> void:
 			_render_skits_tab()
 		6:
 			_render_journey()
+		GameConstants.QUEST_TAB:
+			_render_tasks()
+
+
+func _render_tasks() -> void:
+	var tasks: Dictionary = GameState.quest_log(GameState.at_commission_board())
+	if not tasks.has(_selected_task):
+		_selected_task = tasks.keys()[0]
+		for key: String in tasks:
+			if tasks[key].tracked:
+				_selected_task = key
+	for key: String in tasks:
+		var task: Dictionary = tasks[key]
+		var mark: String = "✓" if task.done else ("◆" if task.tracked else "◇")
+		if task.get("ready", false):
+			mark = "！"
+		elif task.get("offered", false):
+			mark = "＋"
+		_add_entry(key, "%s  %s" % [mark, task.title], _show_task.bind(key, task))
+	_show_task(_selected_task, tasks[_selected_task])
+
+
+func _show_task(id: String, task: Dictionary) -> void:
+	_selected_task = id
+	_highlight(id)
+	detail_title.text = task.title
+	var status: String = "已完成" if task.done else ("追踪中" if task.tracked else "进行中")
+	if task.get("offered", false):
+		status = "可接取"
+	elif task.get("ready", false):
+		status = "待交付" if task.delivery else "可领奖"
+		if task.tracked:
+			status += " · 追踪中"
+	detail_meta.text = "%s    ·    %s    ·    %s" % [task.kind, status, task.progress]
+	detail_body.text = "[b]%s[/b]\n%s\n\n%s" % ["记录" if task.done else "下一步", task.goal, task.note]
+	if not task.reward.is_empty():
+		detail_body.text += "\n\n[b]任务报酬[/b]\n" + task.reward
+	if task.has("offered") and not task.done:
+		detail_body.text += "\n\n每日换新，接取后不限时。告示牌、驿站账簿和街上的乔都可办理。"
+	detail_body.scroll_to_line(0)
+	action_btn.visible = not task.done
+	action_btn.text = "取消追踪" if task.tracked else "追踪任务"
+	if task.get("offered", false):
+		action_btn.text = "接取委托"
+	elif task.get("ready", false) and GameState.at_commission_board():
+		action_btn.text = "交付物品并领取报酬" if task.delivery else "领取报酬"
 
 
 func _render_journey() -> void:
@@ -470,6 +532,15 @@ func _show_skit_detail(skit_id: String) -> void:
 
 
 func _on_detail_action() -> void:
+	if _active_tab == GameConstants.QUEST_TAB:
+		var task: Dictionary = GameState.quest_log(GameState.at_commission_board()).get(_selected_task, {})
+		if task.get("offered", false):
+			GameState.accept_commission(_selected_task)
+		elif task.get("ready", false) and GameState.at_commission_board():
+			GameState.claim_commission(_selected_task)
+		else:
+			GameState.track_quest(_selected_task)
+		return
 	if _active_tab == 2:
 		if GameState.equip(_selected_item_id, _next_owner(_selected_item_id)):
 			AtlasMotion.on(detail_meta).play(AtlasMotion.Cue.FOCUS)

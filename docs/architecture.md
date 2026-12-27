@@ -21,6 +21,8 @@ game1/
 ├── scripts/
 │   ├── core/constants.gd          # GameConstants：枚举、动作名、效果类型、碰撞层、常量唯一收口
 │   ├── core/region_tables.gd     # 地域分片结构、归属和重复 ID 检查
+│   ├── core/quest_log.gd          # 主线和支线的目标与进度
+│   ├── core/commission_board.gd   # 日常轮换、连续委托和领奖记录
 │   ├── core/hero_growth.gd        # 等级、技艺点和研习前置条件
 │   ├── core/town_schedule.gd      # 营业时间与居民行程查询
 │   ├── main.gd                    # 根节点编排：渲染初始化、开场/进镇演出、统一输入模态仲裁
@@ -163,13 +165,14 @@ Main (scripts/main.gd)
 | `room_loaded` | `(room_id: String)` | `WorldMap` | `Main`, `HudOverlay`, `SfxPlayer` |
 | `toast_requested` | `(message: String, accent_type: String)` | `GameState`, `Main`, `MapPortal`, `ShopMenu` | `HudOverlay`, `SfxPlayer` |
 | `state_changed` | `()` | `GameState`（带重入保护） | `HudOverlay`, `BookReaderUI`, `Player`, `Interactable`, `WorldMap`, `FieldEnemy` |
-| `journal_toggle_requested` | `(default_tab: int)` | `HudOverlay` | `BookReaderUI`, `SfxPlayer` |
+| `journal_toggle_requested` | `(default_tab: int)` | `HudOverlay`, `GameState` | `BookReaderUI`, `SfxPlayer` |
 | `skit_play_requested` | `(skit_id: String)` | `HudOverlay`, `BookReaderUI` | `Main` |
 | `audio_menu_requested` | `()` | `AtlasIndex`, `BookReaderUI`, `HudOverlay`, `SaveMenu` | `Main` |
 | `footstep` | `()` | `Player` | `SfxPlayer` |
 | `battle_music_changed` | `(encounter_id: String)` | `Main` | `SfxPlayer`，空串表示结算成功 |
 | `sfx_requested` | `(sfx_key: String, volume_db: float)` | `Main`, `GameState`, `DialogueBox`, `Prelude`, `Passbook`, `BridgeSurvey`, `BookReaderUI`, `AudioMenu`, `SaveMenu`, `BattleUI`, `BattleCast`, `BattleMotion` | `SfxPlayer` |
 | `town_minute_changed` | `(minute: int)` | `GameState` | `WorldMap`, `HudOverlay` |
+| `commission_changed` | `()` | `GameState` | `Main` 自动保存 |
 | `shop_transaction_completed` | `()` | `GameState` | `Main` 自动保存 |
 | `save_menu_requested` | `(loading: bool)` | `AtlasIndex`, `HudOverlay`, `BookReaderUI` | `Main` |
 | `save_slot_requested` / `load_slot_requested` | `(slot: int)` | `SaveMenu` | `Main` |
@@ -188,7 +191,9 @@ Main (scripts/main.gd)
 
 ### 3.3 `GameState`（`autoload/game_state.gd`）
 - [公开状态字段](api.md#gamestate)供其他模块读取。位置和朝向在采集存档时记录，实时坐标取自 Player。
-- `journey_progress()` 按顺序查已发生的主线开关，返回当前里程碑、已完成 ID、目标和剧情物件副本。旧档按最远开关推导此前必经事件，不补写开关或重发物品。手账目录与主线页共用，HUD 仍显示房间路标。
+- `journey_progress()` 按顺序查已发生的主线开关，返回当前里程碑、已完成 ID、目标和剧情物件副本。旧档按最远开关推导此前必经事件，不补写开关或重发物品。主线页一直显示主线目标。
+- `quest_log()` 汇总主线、支线和委托进度。手账中 `track_quest(id)` 切换追踪，`tracked_goal()` 提供 HUD 和目录文字。完成后恢复房间路标，原有任务发奖路径保持独立。
+- `CommissionBoard` 按世界日生成委托，保留进度和领奖记录。普通调查结束、战斗胜利、炼金成交时由 GameState 记账。告示牌对话或代办地图指令通过 `open_commissions` 进入手账专页。接取和结算复核来源、房间、班次和模式，交付先扣物，再记入铜币，完成后由 Main 自动存档。
 - **关键方法**：
   - `can_player_move() -> bool`：仅当 `ui_mode == UIMode.EXPLORE` 时允许移动与触发传送门。
   - `resolve_default_interaction(interactable_id) -> Dictionary`：按顺序匹配 `default[]` 的 `condition`；无命中则回退末项。当前房间的班次若含 `remark`，短对白会替代整条记录，包括原有选项和奖励。家庭时段的闲谈不计入默认调查次数。

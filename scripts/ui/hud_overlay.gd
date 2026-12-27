@@ -51,7 +51,8 @@ func _refresh_all() -> void:
 func _refresh_room_info() -> void:
 	var room: Dictionary = DataManager.get_room(GameState.current_room_id)
 	_room_title = String(room.get("name", "苍环大陆"))
-	_room_subtitle = GameState.room_hint()
+	var goal: String = GameState.tracked_goal()
+	_room_subtitle = GameState.room_hint() if goal.is_empty() else "◆ " + goal
 	_refresh_clock(GameState.day_minute())
 
 

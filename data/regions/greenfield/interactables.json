@@ -793,6 +793,12 @@
               "portrait": "narrator",
               "mood": "surprise",
               "text": "3.《借书提醒》：诺亚先生（如途经本地），您在驿站借走的《绿野野菇图鉴》已逾期四个月。"
+            },
+            {
+              "speaker": "老邮差·乔",
+              "portrait": "postman_joe",
+              "mood": "neutral",
+              "text": "新委托每天往这儿贴，接了就不催。找街上的我或驿站柜台账簿，按 Tab 也能接活、领钱。"
             }
           ],
           "actions": [

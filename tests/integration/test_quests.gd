@@ -1,0 +1,195 @@
+extends "res://tests/integration/main_scene_suite.gd"
+
+var _check: Callable
+var _tree: SceneTree
+var _book: BookReaderUI
+
+
+func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
+	_check = check
+	_tree = parent.get_tree()
+	GameState.reset_new_game()
+	GameState.set_flag(GameConstants.INTRO_DONE_FLAG)
+	GameState.set_flag(GameConstants.TOWN_INTRO_DONE_FLAG)
+	GameState.set_current_room(GameConstants.TOWN_ROOM_ID)
+	_main = preload("res://scenes/main.tscn").instantiate()
+	_main.save_system = saves
+	parent.add_child(_main)
+	_book = _main.book_reader_ui
+	await _tree.process_frame
+	await _tree.process_frame
+	_press(GameConstants.ACTION_OPEN_JOURNAL)
+	_press(GameConstants.ACTION_MOVE_UP)
+	_press(GameConstants.ACTION_MOVE_UP)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(_book._active_tab == GameConstants.QUEST_TAB and _book._selected_task == "main", "Open tasks from index")
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_press(GameConstants.ACTION_INTERACT)
+	await _tree.process_frame
+	_check.call("乔" in GameState.tracked_goal() and "35 G" in _book.detail_body.text and "追踪中" in _book.detail_meta.text, "Keyboard tracking and rewards")
+	_check.call(_book.tasks_btn.get_global_rect().end.x <= 1080 and _book._tabs.get_global_rect().position.x >= 0, "Eight tabs fit")
+	_check.call(_book._selected_task == "letter" and "乔" in _main.hud.room_sub_label.text, "Keep focus and update HUD")
+	_book.action_btn.pressed.emit()
+	_check.call(GameState.tracked_goal().is_empty(), "Mouse untrack")
+	_book.action_btn.pressed.emit()
+	GameState.set_flag("flag_joe_letter_01_started")
+	_check.call("巴顿" in GameState.tracked_goal(), "Objective advances without repinning")
+	GameState.set_flag("flag_joe_letter_01_done")
+	_check.call(not _book.action_btn.visible and "已完成" in _book.detail_meta.text and GameState.tracked_goal().is_empty(), "Completion clears tracker")
+	_press(GameConstants.ACTION_CANCEL)
+	_press(GameConstants.ACTION_CANCEL)
+	_check.call(GameState.can_player_move(), "Leave tasks via index")
+	_test_board(saves)
+	_main.queue_free()
+	await _tree.process_frame
+	_test_progress(saves)
+	_test_rotation()
+	_test_craft_and_hunt()
+	GameState.reset_new_game()
+
+
+func _test_progress(saves: SaveSystem) -> void:
+	GameState.reset_new_game()
+	_check.call(GameState.quest_log().keys() == ["main"] and not GameState.track_quest("main"), "No future errands or remote pin")
+	GameState.set_ui_mode(GameConstants.UIMode.JOURNAL)
+	_check.call(not GameState.track_quest("letter") and not GameState.track_quest("unknown"), "Reject hidden and unknown tasks")
+	GameState.set_flag(GameConstants.TOWN_INTRO_DONE_FLAG)
+	var initial: Dictionary = GameState.journey_progress()
+	_check.call(GameState.track_quest("kerchief"), "Pin side quest")
+	GameState.apply_actions_batch([{"type": "add_item", "id": "roland_kerchief", "qty": 1}])
+	_check.call("罗兰回镇" in GameState.tracked_goal(), "Wait for handoff")
+	var save: Dictionary = GameState.to_save_dict()
+	_check.call(saves.write_slot(1, save) == OK, "Write pin")
+	GameState.reset_new_game()
+	GameState.from_save_dict(saves.read_slot(1).data)
+	_check.call("罗兰回镇" in GameState.tracked_goal() and GameState.journey_progress() == initial, "Restore pin without advancing main quest")
+	save.erase("tracked_quest")
+	save.erase("commissions")
+	GameState.from_save_dict(save)
+	_check.call(GameState.tracked_goal().is_empty() and GameState.quest_log().kerchief.progress == "1 / 3 步", "Legacy task derivation")
+	save.tracked_quest = "missing"
+	GameState.from_save_dict(save)
+	_check.call(GameState.to_save_dict().tracked_quest.is_empty(), "Discard stale pins")
+	save.flags = {"flag_returned_roland_kerchief": true, "flag_meadow_nest": true, "flag_prologue_completed": true}
+	save.inventory = {}
+	GameState.from_save_dict(save)
+	var tasks: Dictionary = GameState.quest_log()
+	_check.call(tasks.main.done and tasks.kerchief.done and tasks.seventh_bell.progress == "1 / 8 步", "Consumed item, old clear and out-of-order victory")
+	_check.call(tasks.seventh_bell.goal.contains("角羊"), "First unmet step wins")
+	tasks.kerchief.reward = "changed"
+	_check.call(GameState.quest_log().kerchief.reward != "changed", "Task snapshots isolated")
+
+
+func _read_object(id: String) -> void:
+	_main.world_map.entities_layer.get_node("Obj_" + id).interact()
+	for step: int in range(24):
+		if not _main.dialogue_box.is_dialogue_active():
+			return
+		_press(GameConstants.ACTION_INTERACT)
+
+
+func _test_board(saves: SaveSystem) -> void:
+	_check.call(not GameState.open_commissions("inn_display") and not GameState.open_commissions("town_well"), "Only local contacts")
+	_read_object("town_well")
+	_read_object("notice_board_01")
+	_check.call(GameState.at_commission_board() and "skit_noah_lost" in GameState.unlocked_skits, "Board follows original skit")
+	_check.call(_book.list_vbox.get_child_count() == 4 and _book.action_btn.text == "接取委托", "Three offers plus the chain")
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(GameState.quest_log().daily_well.tracked and not GameState.quest_log().daily_well.ready, "First acceptance pins, no retroactive credit")
+	_check.call(not GameState.accept_commission("daily_well") and not GameState.accept_commission("daily_mill"), "Reject duplicate and later offers")
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_book.action_btn.pressed.emit()
+	_check.call(not GameState.claim_commission("daily_bread") and not GameState.claim_commission("daily_well"), "Cannot claim early")
+	_press(GameConstants.ACTION_CANCEL)
+	var saved: Dictionary = saves.read_slot(GameConstants.AUTO_SLOT).data
+	_check.call(saved.commissions.active.size() == 2 and GameState.can_player_move(), "Board accepts autosave and X exits")
+	GameState.from_save_dict(saved)
+	_read_object("town_well")
+	_check.call(GameState.quest_log().daily_well.ready and "领取" in GameState.tracked_goal(), "Normal inspection changes goal")
+	_book.open_journal(GameConstants.QUEST_TAB)
+	_check.call(_book._tabs.visible and not GameState.claim_commission("daily_well") and not GameState.accept_commission("daily_grass"), "No remote board actions")
+	_book.close_journal()
+	_main.path_action_menu.open_for_target(GameState.get_interactable_summary("npc_postman_joe"))
+	_press(GameConstants.ACTION_MOVE_UP)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(GameState.at_commission_board() and _book.action_btn.text == "领取报酬", "Joe offers local claim")
+	var prior: int = GameState.gold
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(GameState.gold == prior + 9 and GameState.tracked_goal().is_empty() and not GameState.claim_commission("daily_well"), "Pay once and clear pin")
+	_check.call(saves.read_slot(GameConstants.AUTO_SLOT).data.commissions.claimed.has("daily_well"), "Receipt autosaved")
+	_test_delivery()
+
+
+func _test_delivery() -> void:
+	GameState.apply_actions_batch([{"type": "add_item", "id": "wheat_roll", "qty": 2}])
+	_check.call(GameState.quest_log().daily_bread.ready, "Delivery checks bag")
+	GameState.consume_item("wheat_roll")
+	_check.call(not GameState.claim_commission("daily_bread") and GameState.get_item_count("wheat_roll") == 1, "Recheck stock at handoff")
+	_book.close_journal()
+	GameState.set_current_room(DataManager.get_interactable("inn_west_bed").room)
+	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+	_check.call(GameState.trade("inn_west_bed", "", GameConstants.ShopAction.REST, 0), "Rest until morning")
+	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
+	_check.call(not GameState.open_commissions("inn_display"), "Ledger unavailable upstairs")
+	GameState.set_current_room(DataManager.get_interactable("inn_display").room)
+	_check.call(GameState.commission_day() == 1 and GameState.open_commissions("inn_display"), "Next day's ledger")
+	_check.call("daily_well" not in GameState.quest_log(true) and "daily_mill" in GameState.quest_log(true), "New notices after rest")
+	GameState.apply_actions_batch([{"type": "add_item", "id": "wheat_roll", "qty": 2}])
+	var prior: int = GameState.gold
+	_check.call(GameState.claim_commission("daily_bread") and GameState.gold == prior + 23, "Yesterday's delivery remains valid")
+	_check.call(GameState.get_item_count("wheat_roll") == 1 and not GameState.claim_commission("daily_bread"), "Deduct exact stock once")
+	_book.close_journal()
+	GameState.from_save_dict(GameState.to_save_dict())
+	_check.call(GameState.quest_log().daily_bread.done and not GameState.at_commission_board(), "Restore receipt without board session")
+
+
+func _test_rotation() -> void:
+	var board := CommissionBoard.new(DataManager.journey.commissions)
+	var weekly: Dictionary = {}
+	for day: int in 7:
+		var offers: Dictionary = board.entries(day, {}, true)
+		_check.call(offers.size() == 4, "A full board every day")
+		weekly.merge(offers)
+	_check.call(weekly.size() == 22 and not board.accept("forge_fire", 0), "All 21 notices and only the first chain stage")
+	_check.call(board.accept("forge_sand", 0), "Begin chain")
+	_check.call(board.claim("forge_sand", 0, {"iron_sand": 1}, func(_id: String, _qty: int) -> bool: return false) == 0, "Failed deduction cannot pay")
+	_check.call(board.claim("forge_sand", 0, {"iron_sand": 1}, func(_id: String, _qty: int) -> bool: return true) == 21, "Advance chain")
+	_check.call(board.accept("forge_fire", 0), "Next stage available immediately")
+	board.record(CommissionBoard.INSPECT, "forge_display")
+	board.restore(board.snapshot(8), 8)
+	_check.call(board.claim("forge_fire", 8, {}, Callable()) == 12 and board.accept("forge_road", 8), "Chain survives weeks")
+	board.record(CommissionBoard.HUNT, "road_thicket")
+	_check.call(board.claim("forge_road", 8, {}, Callable()) == 36 and board.entries(9, {}, true).size() == 3, "Chain cannot repeat")
+	board.restore({"active": {"daily_well": 20, "forge_road": 1, "missing": 1}, "claimed": {"daily_mill": 4, "forge_fire": 0}}, 1)
+	_check.call(board.entries(1, {}, false).is_empty() and not CommissionBoard.valid({"active": {"a": -1}, "claimed": {}}), "Filter invalid progress and skipped chain stages")
+	_check.call(board.accept("daily_well", 0) and not board.accept("daily_well", 7), "No duplicate active on reroll")
+	board.record(CommissionBoard.INSPECT, "town_well")
+	_check.call(board.claim("daily_well", 7, {}, Callable()) == 9 and not board.accept("daily_well", 7) and board.accept("daily_well", 14), "Renew after a later rotation")
+
+
+func _test_craft_and_hunt() -> void:
+	GameState.reset_new_game()
+	var save: Dictionary = GameState.to_save_dict()
+	save.current_room_id = DataManager.get_interactable("npc_orio").room
+	save.party_exp = 500
+	save.world_minutes = 630
+	save.commissions.active = {"daily_salve": 0, "daily_grass": 0}
+	GameState.from_save_dict(save)
+	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+	var brew: GameConstants.ShopAction = GameConstants.ShopAction.ALCHEMY
+	_check.call(not GameState.trade("npc_orio", "gel_salve_3", brew) and not GameState.quest_log().daily_salve.ready, "Failed alchemy gives no credit")
+	GameState.apply_actions_batch([{"type": "add_item", "id": "slime_gel", "qty": 1}])
+	_check.call(GameState.trade("npc_orio", "gel_salve_3", brew) and GameState.quest_log().daily_salve.ready, "Only a successful brew counts")
+	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
+	GameState.set_current_room("room_windbell_road")
+	var battle: BattleEngine = GameState.begin_battle("road_grass", 1)
+	_check.call(not GameState.finish_battle(battle) and not GameState.quest_log().daily_grass.ready, "No credit before victory")
+	for turn: int in 24:
+		if battle.outcome != GameConstants.BattleOutcome.ACTIVE:
+			break
+		var actor: Dictionary = battle.unit(battle.current_actor())
+		if actor.enemy:
+			battle.enemy_step()
+		else:
+			battle.act(GameConstants.BattleAction.ATTACK, 2, "", actor.bp)
+	_check.call(GameState.finish_battle(battle) and GameState.quest_log().daily_grass.ready and not GameState.finish_battle(battle), "Patrol victory counts once")
