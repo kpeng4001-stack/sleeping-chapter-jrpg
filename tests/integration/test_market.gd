@@ -37,6 +37,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	await _test_floors()
 	await _test_trade()
 	await _test_forge()
+	await _test_transfers()
 	await _test_counters()
 	await _test_services()
 	await _test_alchemy()
@@ -834,3 +835,54 @@ func _test_personal_quests() -> void:
 				_finish_dialogue(goal.object)
 				_check.call(GameState.has_flag(goal.complete_flag) and GameState.get_inspect_count(goal.object) == before, "Keep regular inspection on " + goal.object)
 			_check.call(GameState.study_plan(actor).available.size() == phase + 1, "Unlock one EX per story stage")
+
+
+func _test_transfers() -> void:
+	var original: Dictionary = GameState.to_save_dict()
+	var save: Dictionary = original.duplicate(true)
+	save.current_room_id = "room_red_anvil"
+	save.world_minutes = 630
+	save.inventory = {"reed_bow": 1, "gale_bow": 1, "honey_shield": 1, "iron_wrist": 1}
+	save.equipped = {"reed_bow": "raine"}
+	save.enhancements = {"reed_bow": 3, "gale_bow": 1}
+	save.grades = {"gale_bow": 2}
+	save.tempered = ["reed_bow"]
+	GameState.from_save_dict(save)
+	_world.load_room("room_red_anvil")
+	await _tree.process_frame
+	var options: Array[Dictionary] = GameState.forge_pairs("npc_brann")
+	_check.call(options.size() == 1 and GameState.forge_pairs("npc_iris").is_empty(), "Only same-type owned weapon pairs at the smith")
+	var pair: Dictionary = options[0]
+	_check.call(not GameState.transfer_forge("npc_brann", pair), "Transfer requires open shop")
+	var menu: ShopMenu = _main.shop_menu
+	menu.open("npc_brann")
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_check.call(menu.action == GameConstants.ShopAction.TRANSFER and "→" in menu.get_node("Board/Detail").text, "Transfer tab previews both changes")
+	var before: Dictionary = GameState.to_save_dict()
+	for id: String in ["reed_bow", "honey_shield", "iron_wrist", "thorn_bow"]:
+		var forged: Dictionary = pair.duplicate()
+		forged.right = id
+		_check.call(not GameState.transfer_forge("npc_brann", forged), "Reject invalid target " + id)
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_CANCEL)
+	_check.call(before == GameState.to_save_dict(), "Cancelled transfer preserves both weapons")
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_INTERACT)
+	var auto: Dictionary = _main.save_system.read_slot(0).data
+	_check.call(not GameState.transfer_forge("npc_brann", pair), "Stale quote cannot reverse transaction")
+	_press(GameConstants.ACTION_CANCEL)
+	GameState.from_save_dict(auto)
+	var loaded: Dictionary = GameState.to_save_dict()
+	_check.call(loaded.enhancements == {"reed_bow": 1, "gale_bow": 3} and loaded.tempered == ["gale_bow"], "Exchange both ranks and move alternate +3 branch")
+	_check.call(loaded.equipped == before.equipped and loaded.grades == before.grades and loaded.inventory == before.inventory and loaded.gold == before.gold, "No cost, item change, grade loss or unequip")
+	_check.call(GameState.item_info("gale_bow").temper == "pursuit", "Transferred branch survives disk reload")
+	save.enhancements = {"reed_bow": 2}
+	GameState.from_save_dict(save)
+	menu.open("npc_brann")
+	_check.call(GameState.transfer_forge("npc_brann", GameState.forge_pairs("npc_brann")[0]), "Transfer onto unenhanced weapon")
+	_check.call(GameState.to_save_dict().enhancements == {"gale_bow": 2}, "No zero-level entry is saved")
+	_press(GameConstants.ACTION_CANCEL)
+	GameState.from_save_dict(original)
+	_world.load_room(original.current_room_id)
+	await _tree.process_frame

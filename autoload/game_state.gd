@@ -380,6 +380,50 @@ func shop_entries(keeper: String, action: GameConstants.ShopAction) -> Array[Str
 	return ids
 
 
+func forge_pairs(keeper: String) -> Array[Dictionary]:
+	var pairs: Array[Dictionary] = []
+	if not DataManager.get_shop(keeper).get("forge", false) or not shop_open(keeper):
+		return pairs
+	if DataManager.get_interactable(keeper).get("room") != current_room_id:
+		return pairs
+	var weapons: Array[String] = []
+	for id: String in inventory:
+		if not _is_weapon(id) or get_item_count(id) < 1:
+			continue
+		for other: String in weapons:
+			if DataManager.items[id].passive.weapon_type != DataManager.items[other].passive.weapon_type:
+				continue
+			var a: int = _enhancements.get(other, 0)
+			var b: int = _enhancements.get(id, 0)
+			if a != b:
+				pairs.append({"left": other, "right": id, "a": a, "b": b, "alternate": other in _tempered or id in _tempered})
+		weapons.append(id)
+	return pairs
+
+
+func transfer_forge(keeper: String, quote: Dictionary) -> bool:
+	if ui_mode != GameConstants.UIMode.SHOP or _active_battle != null or _emitting_state_changed:
+		return false
+	if quote not in forge_pairs(keeper):
+		return false
+	_set_forge_rank(quote.left, quote.b, quote.alternate)
+	_set_forge_rank(quote.right, quote.a, quote.alternate)
+	_emit_state_changed()
+	EventBus.sfx_requested.emit("equip", -6.0)
+	EventBus.shop_transaction_completed.emit()
+	return true
+
+
+func _set_forge_rank(id: String, level: int, alternate: bool) -> void:
+	if level > 0:
+		_enhancements[id] = level
+	else:
+		_enhancements.erase(id)
+	_tempered.erase(id)
+	if level == 3 and alternate:
+		_tempered.append(id)
+
+
 func _forge_quote(id: String) -> Dictionary:
 	if not _is_weapon(id):
 		return {}

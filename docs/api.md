@@ -78,6 +78,7 @@ func equipped_item(actor: String, slot: String, second: bool = false) -> String
 func equipped_stats(actor: String) -> Dictionary
 func evaluate_condition(condition: Dictionary, interactable_id: String) -> bool
 func finish_battle(battle: BattleEngine) -> bool
+func forge_pairs(keeper: String) -> Array[Dictionary]
 func from_save_dict(data: Dictionary) -> void
 func get_battle_setup(encounter_id: String) -> Dictionary
 func get_explored_count_in_room(room_id: String) -> int
@@ -117,6 +118,7 @@ func to_save_dict() -> Dictionary
 func track_quest(id: String) -> bool
 func tracked_goal() -> String
 func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wake_index: int = 0) -> bool
+func transfer_forge(keeper: String, quote: Dictionary) -> bool
 func turn_wind_dial(dial_id: String) -> bool
 func wake_label(index: int) -> String
 func wind_direction(dial_id: String) -> int

@@ -8,6 +8,7 @@ var action: GameConstants.ShopAction
 var _rows: Array[Button] = []
 var _offset: int = 0
 var _pending: bool = false
+var _pairs: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -15,6 +16,7 @@ func _ready() -> void:
 	$Board/Tabs/Buy.pressed.connect(_set_action.bind(GameConstants.ShopAction.BUY))
 	$Board/Tabs/Sell.pressed.connect(_set_action.bind(GameConstants.ShopAction.SELL))
 	$Board/Tabs/Alchemy.pressed.connect(_set_action.bind(GameConstants.ShopAction.ALCHEMY))
+	$Board/Tabs/Transfer.pressed.connect(_set_action.bind(GameConstants.ShopAction.TRANSFER))
 	$Board/Tabs/Service.pressed.connect(_set_action.bind(GameConstants.ShopAction.SERVICE))
 	$Board/Close.pressed.connect(_cancel)
 	$Board/Trade.pressed.connect(_activate)
@@ -39,6 +41,7 @@ func open(id: String) -> void:
 	$Board/Keeper.text = npc.name
 	$Board/Tabs.visible = not shop.rest
 	$Board/Tabs/Alchemy.visible = shop.has("alchemy")
+	$Board/Tabs/Transfer.visible = shop.get("forge", false)
 	$Board/Tabs/Service.visible = shop.get("forge", false) or shop.has("service")
 	$Board/Tabs/Service.text = shop.service.name if shop.has("service") else "强化"
 	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
@@ -48,13 +51,20 @@ func open(id: String) -> void:
 
 func _set_action(mode: GameConstants.ShopAction) -> void:
 	var entries: Array[String] = GameState.shop_entries(keeper, mode)
+	if mode == GameConstants.ShopAction.TRANSFER:
+		_pairs = GameState.forge_pairs(keeper)
+		for pair: Dictionary in _pairs:
+			entries.append(pair.left)
+		if entries.is_empty():
+			entries.append("")
 	if entries.is_empty():
 		return
-	if mode in [GameConstants.ShopAction.SERVICE, GameConstants.ShopAction.ALCHEMY] or action in [GameConstants.ShopAction.SERVICE, GameConstants.ShopAction.ALCHEMY]:
+	if mode in [GameConstants.ShopAction.SERVICE, GameConstants.ShopAction.ALCHEMY, GameConstants.ShopAction.TRANSFER] or action in [GameConstants.ShopAction.SERVICE, GameConstants.ShopAction.ALCHEMY, GameConstants.ShopAction.TRANSFER]:
 		selected = 0
 		_offset = 0
 	action = mode
 	goods = entries
+	$Board/Tabs/Transfer.theme_type_variation = &"SelectedButton" if action == GameConstants.ShopAction.TRANSFER else &""
 	$Board/Tabs/Alchemy.theme_type_variation = &"SelectedButton" if action == GameConstants.ShopAction.ALCHEMY else &""
 	$Board/Tabs/Service.theme_type_variation = &"SelectedButton" if action == GameConstants.ShopAction.SERVICE else &""
 	$Board/Tabs/Buy.theme_type_variation = &"SelectedButton" if action == GameConstants.ShopAction.BUY else &""
@@ -77,6 +87,9 @@ func _pick(index: int) -> void:
 
 func _refresh(message: String = "") -> void:
 	$Board/Wallet/Gold.text = "%d G" % GameState.gold
+	if action == GameConstants.ShopAction.TRANSFER:
+		_show_transfer(message)
+		return
 	var resting: bool = action == GameConstants.ShopAction.REST
 	$Board/Ledger/Columns.text = "起 床 时 辰" if resting else ("进 货 单" if action == GameConstants.ShopAction.SELL else "货 物 清 单")
 	var verb: String = "免费休整" if resting else ("买入" if action == GameConstants.ShopAction.BUY else "卖出")
@@ -140,6 +153,47 @@ func _refresh(message: String = "") -> void:
 	$Board/Trade.text = ("确认" if _pending else "") + verb + ("　[Z]" if resting else "　%d G　[Z]" % current.price)
 	$Board/Close.text = "取消 [X]" if _pending else "离开 [X]"
 	$Board/Help.text = "↑ ↓ 选择起床时间　　 Z 确认　　 X 取消或离开" if resting else "↑ ↓ 选货　　 ← → 切换服务　　 Z 预览 / 确认　　 X 返回"
+
+
+func _show_transfer(message: String) -> void:
+	$Board/Ledger/Columns.text = "强化对调"
+	if _pairs.size() > _rows.size():
+		$Board/Ledger/Columns.text += "    %d / %d" % [selected + 1, _pairs.size()]
+	for row: int in _rows.size():
+		var button: Button = _rows[row]
+		var index: int = _offset + row
+		button.visible = index < _pairs.size()
+		if not button.visible:
+			continue
+		var pair: Dictionary = _pairs[index]
+		button.icon = get_theme_icon(pair.left, &"Item")
+		button.theme_type_variation = &"IconChosen" if index == selected else &"IconOrder"
+		button.text = "%s +%d  ↔  %s +%d" % [DataManager.get_item(pair.left).name, pair.a, DataManager.get_item(pair.right).name, pair.b]
+	$Board/Caption.text = "同类武器免费对调。\n锻法随强化转移，品质和佩戴者保持原样。"
+	$Board/Detail.text = "需要两把强化等级不同的弓或两面强化等级不同的盾。"
+	if not _pairs.is_empty():
+		var pair: Dictionary = _pairs[selected]
+		$Board/Detail.text = "%s    +%d → +%d\n%s    +%d → +%d" % [
+			DataManager.get_item(pair.left).name, pair.a, pair.b, DataManager.get_item(pair.right).name, pair.b, pair.a]
+	$Board/Message.text = message
+	$Board/Message.theme_type_variation = &"AccentLabel"
+	$Board/Trade.disabled = _pairs.is_empty()
+	$Board/Trade.text = "确认对调  [Z]" if _pending else "免费转移  [Z]"
+	$Board/Trade.theme_type_variation = &"BattleSelected" if _pending else &""
+	$Board/Close.text = "取消 [X]" if _pending else "离开 [X]"
+	$Board/Help.text = "↑ ↓ 选择武器组　　 ← → 切换服务　　 X 返回"
+
+
+func _transfer() -> void:
+	if not _pending:
+		_pending = true
+		_refresh("确认交换这两件武器的强化等级？")
+		return
+	var success: bool = GameState.transfer_forge(keeper, _pairs[selected])
+	var index: int = selected
+	_set_action(GameConstants.ShopAction.TRANSFER)
+	_pick(mini(index, goods.size() - 1))
+	_refresh("强化已对调" if success else "武器状态已改变，请重新选择。")
 
 
 func _show_recipe(quote: Dictionary) -> void:
@@ -260,6 +314,9 @@ func _preview_gear(item: Dictionary) -> void:
 func _activate() -> void:
 	if not visible or $Board/Trade.disabled:
 		return
+	if action == GameConstants.ShopAction.TRANSFER:
+		_transfer()
+		return
 	var id: String = goods[selected]
 	var quote: Dictionary = GameState.shop_quote(keeper, id, action)
 	var name_text: String = quote.get("name", DataManager.get_item(id).get("name", ""))
@@ -325,6 +382,8 @@ func handle_input(event: InputEvent) -> void:
 		var tabs: Array[GameConstants.ShopAction] = [GameConstants.ShopAction.BUY, GameConstants.ShopAction.SELL]
 		if $Board/Tabs/Alchemy.visible:
 			tabs.append(GameConstants.ShopAction.ALCHEMY)
+		if $Board/Tabs/Transfer.visible:
+			tabs.append(GameConstants.ShopAction.TRANSFER)
 		if $Board/Tabs/Service.visible:
 			tabs.append(GameConstants.ShopAction.SERVICE)
 		if event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT):
