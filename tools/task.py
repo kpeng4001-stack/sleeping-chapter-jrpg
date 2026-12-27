@@ -51,7 +51,9 @@ def check_main_changes(main, candidate):
 def checked_tree(path):
     tree = git(path, "write-tree")
     require(tree != git(path, "rev-parse", "HEAD^{tree}"), "No staged changes to validate.")
+    print(git(path, "diff", "--cached", "--name-status"), flush=True)
     git(path, "diff", "--cached", "--check")
+
     def require_staged_only():
         require(not git(path, "diff", "--name-only") and not git(path, "ls-files", "--others", "--exclude-standard"),
                 f"Unstaged or untracked files. Review git status in {path}.")
@@ -114,6 +116,9 @@ def workflow(action, value):
     branch = f"ai/{value}"
     if action == "start":
         require(not path.exists(), f"Task directory already exists: {path}")
+        local = git(main, "status", "--short")
+        if local:
+            print(f"Local changes excluded from this task:\n{local}", file=sys.stderr)
         git(main, "worktree", "add", "-b", branch, str(path), "refs/heads/main")
         print(path)
         return

@@ -41,6 +41,16 @@ class TaskWorkflow(unittest.TestCase):
         self.assertEqual(result.returncode == 0, success, result.stdout)
         return result.stdout
 
+    def test_start_shows_local_changes_and_commit_lists_staged_files_before_gate(self):
+        (self.main / "local.txt").touch()
+        self.assertIn("local.txt", self.run_task("start", "one"))
+        self.assertFalse((self.task / "local.txt").exists())
+        (self.task / "reject").touch()
+        self.git(self.task, "add", "reject")
+        output = self.run_task("commit", "blocked", cwd=self.task, success=False)
+        self.assertIn("A\treject", output)
+        self.assertNotIn("local.txt", output)
+
     def test_parallel_tasks_merge_latest_main_preserving_local_work(self):
         (self.main / "base").write_text("in progress")
         (self.main / "staged").write_text("local")
