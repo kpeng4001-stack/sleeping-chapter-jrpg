@@ -133,7 +133,7 @@ func _spawn_foe(unit: Dictionary, point: Vector2, solo: bool) -> void:
 	var data: Dictionary = DataManager.get_enemy(unit.id)
 	var foe: Sprite2D = Sprite2D.new()
 	foe.texture = DataManager.load_texture(data.sprite_path)
-	foe.flip_h = data.get("battle_flip", true)
+	foe.flip_h = not data.get("faces_left", false)
 	foe.scale = Vector2.ONE * (0.82 if solo else 0.66)
 	foe.position = point - Vector2(0, foe.texture.get_height() * foe.scale.y * 0.5)
 	var shadow: Sprite2D = Sprite2D.new()

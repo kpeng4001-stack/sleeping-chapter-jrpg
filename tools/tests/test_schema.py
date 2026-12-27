@@ -34,8 +34,8 @@ class SchemaTests(unittest.TestCase):
     def test_bestiary_requires_text_art_and_a_real_encounter(self):
         foe = self.data["enemies"]["enemies"]["geode"]
         original = foe.copy()
-        foe.update(battle_flip="false", trace=" ", trail_name="", family=7, codex_note="", sprite_path="res://assets/missing.png")
-        self.assert_rejected("geode.battle_flip", "geode.trace", "geode.trail_name", "geode.family", "geode.codex_note", "geode.sprite_path")
+        foe.update(faces_left="false", trace=" ", trail_name="", family=7, codex_note="", sprite_path="res://assets/missing.png")
+        self.assert_rejected("geode.faces_left", "geode.trace", "geode.trail_name", "geode.family", "geode.codex_note", "geode.sprite_path")
         foe.update(original)
         self.data["encounters"]["encounters"]["canyon_rail"]["enemies"].remove("geode")
         with patch.object(validator, "ERRORS", []) as errors:

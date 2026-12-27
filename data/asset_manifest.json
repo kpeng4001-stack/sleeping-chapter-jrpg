@@ -1620,6 +1620,17 @@
         960
       ]
     },
+    "ui_ridge_moves": {
+      "path": "assets/sprites/ui/ridge_moves.svg",
+      "category": "ui",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        192,
+        96
+      ]
+    },
     "ui_bindery_copper": {
       "path": "assets/sprites/ui/bindery_copper.svg",
       "category": "ui",
@@ -5690,6 +5701,50 @@
         84
       ]
     },
+    "enemy_key_owl": {
+      "path": "assets/sprites/enemies/key_owl.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "enemy_wheat_squirrel": {
+      "path": "assets/sprites/enemies/wheat_squirrel.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "windbell_battle_key_owl": {
+      "path": "assets/sprites/windbell/battle/key_owl.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
+    "windbell_battle_wheat_squirrel": {
+      "path": "assets/sprites/windbell/battle/wheat_squirrel.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
     "ui_kiln_moves": {
       "path": "assets/sprites/ui/kiln_moves.svg",
       "category": "ui",
@@ -5794,7 +5849,10 @@
       "category": "ui",
       "region": "common",
       "tier": "ai_processed",
-      "expected_size": [1330, 1182],
+      "expected_size": [
+        1330,
+        1182
+      ],
       "protected": true
     }
   }

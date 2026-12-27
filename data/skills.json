@@ -1,5 +1,27 @@
 {
   "skills": {
+    "clock_peck": {
+      "id": "clock_peck",
+      "name": "换班双啄",
+      "sp_cost": 0,
+      "element": "wind",
+      "weapon_type": "none",
+      "hits": 2,
+      "power": 1.2,
+      "target": "single_ally",
+      "description": "发条鸮收翅俯冲，对同一人连啄两下。"
+    },
+    "grain_sweep": {
+      "id": "grain_sweep",
+      "name": "麦芒扫尾",
+      "sp_cost": 0,
+      "element": "leaf",
+      "weapon_type": "none",
+      "hits": 1,
+      "power": 0.96,
+      "target": "all_allies",
+      "description": "麦穗松鼠旋身挥动麦穗，扫过全队。"
+    },
     "skill_gale_shot": {
       "id": "skill_gale_shot",
       "name": "疾风二连矢",

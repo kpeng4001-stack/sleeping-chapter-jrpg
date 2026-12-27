@@ -123,7 +123,7 @@ def check_battle_data(data: dict) -> None:
             fail(key, "id/can_escape")
             continue
         ids = entry.get("enemies")
-        if not isinstance(ids, list) or not ids or any(not isinstance(i, str) or i not in enemies for i in ids):
+        if not isinstance(ids, list) or not 1 <= len(ids) <= 2 or any(not isinstance(i, str) or i not in enemies for i in ids):
             fail(key, "enemies")
 
     for key, skill in skills.items():

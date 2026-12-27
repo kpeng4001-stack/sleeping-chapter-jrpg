@@ -189,6 +189,14 @@ class StaticContracts(unittest.TestCase):
             issues = integrity.check_suites(Path(td), {"tests/unit/test_demo.gd"}, log)
             self.assertTrue(any("finished 2 times" in msg for msg in issues))
 
+    def test_encounter_fits_field_and_battle_slots(self):
+        data = tables.load_tables(validator.ROOT)
+        validator.check_battle_data(data)
+        self.assertEqual(self.errors, [])
+        data["encounters"]["encounters"]["windbell_slimes"]["enemies"].append("wheat_slime")
+        validator.check_battle_data(data)
+        self.assertIn("windbell_slimes", str(self.errors))
+
     def test_patrol_contract(self):
         data = tables.load_tables(validator.ROOT)
         road = data["rooms"]["rooms"]["room_windbell_road"]

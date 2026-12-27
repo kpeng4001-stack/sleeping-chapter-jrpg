@@ -14,7 +14,7 @@ RECORDS = {
     "dialogues": ("id lines actions", "staging title"),
     "encounters": ("id can_escape enemies", "clear_flag story respawn_minutes gear_drop"),
     "enemies": ("id name level max_hp atk def spd max_shield weaknesses exp_reward gold_reward drops skills "
-                "sprite_path family trail_name trace codex_note", "codex_id battle_flip"),
+                "sprite_path family trail_name trace codex_note", "codex_id faces_left"),
     "interactables": ("id default display_name room path_actions", "sprite_path sprite_variant wind_dial quest"),
     "items": ("id name category description roast price initial_qty", "battle_effect passive material catalyst_rate source affix awakening native"),
     "npcs": ("id name title sprite_frames portrait default_facing interactable_id", ""),
@@ -390,8 +390,8 @@ class Schema:
                 self.fail(f"characters.{key}.path_action_id", "action must point back to this actor")
         for key, obj in tables["enemies"].items():
             self.asset(obj["sprite_path"], f"enemies.{key}.sprite_path")
-            if type(obj.get("battle_flip", True)) is not bool:
-                self.fail(f"enemies.{key}.battle_flip", "expected a boolean")
+            if type(obj.get("faces_left", False)) is not bool:
+                self.fail(f"enemies.{key}.faces_left", "expected a boolean")
             for field in ("name", "family", "trail_name", "trace", "codex_note"):
                 value = obj[field]
                 if not isinstance(value, str) or not value.strip():

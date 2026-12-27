@@ -99,7 +99,7 @@ func _countryside() -> void:
 	await _shoot("ridge/cross", RIDGE, [416, 350])
 	await _shoot("ridge/north", RIDGE, [416, 239])
 	await _shoot("ridge/scene", RIDGE, [416, 198])
-	await _shoot("meadow", "room_bell_meadow", [510, 533])
+	await _shoot("meadow", "room_bell_meadow", [380, 533])
 
 
 func _prepare(key: String, room: String, minute: int) -> void:

@@ -142,6 +142,13 @@ func _rescue(saves: SaveSystem) -> void:
 	var moves: Dictionary = {"canyon_kiln": ["valve_snap", "slag_splash"], "canyon_rail": ["rail_rush", "crystal_roll"]}
 	for id: String in moves:
 		_check.call(_world.entities_layer.has_node("Enemy_" + id), "Visible after supper " + id)
+		var field: FieldEnemy = _world.entities_layer.get_node("Enemy_" + id)
+		field.hide()
+		field.advance(0.1, Vector2(441, 258))
+		_check.call(field._members.size() == 2 and field._members[0].flip_h and field._members[1].flip_h, "Both foundry foes face east " + id)
+		field.advance(10.0, Vector2(441, 258))
+		field.advance(0.1, Vector2(441, 258))
+		_check.call(not field._members[0].flip_h and not field._members[1].flip_h, "Both turn west " + id)
 		var pair: BattleEngine = GameState.begin_battle(id, 17)
 		_check.call(pair != null and pair.enemy_intent(2) == moves[id][0] and pair.enemy_intent(3) == moves[id][1], "Distinct intent " + id)
 		if pair != null:
