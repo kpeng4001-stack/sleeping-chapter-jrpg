@@ -4,8 +4,6 @@
 
 [早上看开门时间](proof/family/closed.png) · [夜间找住家](proof/family/home.png) · [查居民行踪](proof/family/roster.png) · [查店铺营业时间](proof/family/market.png)
 
-![四户室内实机画面](proof/family/interiors.png)
-
 ## 哪家现在能去
 
 同一户至少一位成员处于室内接待时段才开门，结束时刻不含在内。**19:15 至 21:50 前**四家都能进，20:40 至 21:00 前最热闹，实际到访顺序可按脚程调整。全部住户休息后，已经进门的玩家可以继续调查和离开。保存后回到室内也能出门。

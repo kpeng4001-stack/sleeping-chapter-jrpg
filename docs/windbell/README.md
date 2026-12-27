@@ -32,11 +32,11 @@
 
 三位伙伴和两只动物的可加载资源位于 `assets/sprites/windbell/{field,battle}/`，文件名为 `mia`、`eve`、`miye`、`xuetuan`、`xiaobai`，各有同名 PNG 与 SpriteFrames。人物战斗每格 192×192，动物 96×96。地图仍用 64×64 帧，猫和犬可见高度约 22 和 28 像素。动物的跑动与回身需要位置和朝向轨迹。[弥夜](../skills/miye.md)藏铃时合掌、响铃时松手。小白的普攻与弥夜的指令共用一次行动，伊芙首次放犬不开追击。招募、跟随与攻击判定尚未接入。试演单独展示动作，不写入游戏状态。
 
-![小白扑击接触帧](guest/pounce.png)
+[小白扑击接触帧](guest/preview.html#miye-967)
 
 ### 机制与出手帧
 
-[莱恩补帧](../../assets/sprites/windbell/battle/raine_chart.png) · [希尔达补帧](../../assets/sprites/windbell/battle/hilda_cover.png) · [状态原稿](source/party_signals.svg) · [红记接力试演截图](proof/red_mark.png) · [护人试演截图](proof/cover.png)
+[莱恩补帧](../../assets/sprites/windbell/battle/raine_chart.png) · [希尔达补帧](../../assets/sprites/windbell/battle/hilda_cover.png) · [状态原稿](source/party_signals.svg) · [红记接力命中帧](guest/preview.html#raine-1650) · [护人受击帧](guest/preview.html#hilda-975)
 
 现有鹰眼和热餐分别使用展图落笔、翻盾煎烤，仍为五拍。另有完整的 `chart`、`wind_shot`、`cover` 和 `griddle` 轨。每条四张新姿势后回待机。状态图为 `battle/party_signals.tres`，按 48×48 格读取。图标锚在敌人上方或人物下方，保持 HUD 文字与破盾优先。下表为引擎接入约定，目前可在试演内检查。
 
