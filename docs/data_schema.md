@@ -123,6 +123,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
   - `ambience`（可选环境氛围）：`{ "particles": "dust_motes" | "wind_petals" }`。
   - `interactables[]`：`id`（FK→`interactables`）, `pos` (`[x, y]`), `hotspot_only`（可选 `bool`，为 `true` 时隐藏物件贴图、直接附着于底图手绘地标并显示金色呼吸闪光提示）, `sprite_path`（可选，覆盖默认贴图）, `solid`, `collider_size`, `collider_offset`, `trigger_size`, `trigger_offset`, `indicator_offset`, `gentle_breathe`, `anchor_bottom`（默认开启）, `z_index`。
   - `npcs[]`：`npc_id`（FK→`npcs`）, `pos`, `collider_size`, `collider_offset`, `trigger_size`, `trigger_offset`, `indicator_offset`。
+  - 无作息表的 NPC 可用 `pace_x` 指定相对站位的水平往返距离，整数，向左为负，绝对值 1～18 逻辑像素。NPC 图集须含四方向的 `idle_` 和 `walk_` 动画。
   - 可选 `guide` 当前只用于麦穗镇室外，地名、道路与水面字段见第 2.15 节。
   - `portals[]`：`id`, `label`, `pos`, `size`, `sprite_path`（可选 `res://`）, `target_room`（FK→`rooms`）, `target_spawn`（目标房间存在的出生点）。`show_label` 为可选布尔值，开启后显示路标。`requires_flag` 与 `blocked_dialogue` 成对出现，未达成时播放提示。
   - `encounters[]`（可选）：`id` 引用战斗编队，`pos` 为明雷脚点，`size` 为接触区域的正宽高，`scale` 为正数。以首个敌人的精灵作标记，每处明雷使用独立编队 ID。可选 `requires_flag` 同时约束实体生成与战斗准入。

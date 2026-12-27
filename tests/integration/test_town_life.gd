@@ -69,15 +69,31 @@ func _clock_and_legacy() -> void:
 func _check_movement() -> void:
 	await _visit(GameConstants.TOWN_ROOM_ID, 600.0)
 	var joe: Interactable = _world.entities_layer.get_node("Npc_npc_postman_joe")
+	var probe := AnimatedSprite2D.new()
+	probe.sprite_frames = joe.anim_sprite.sprite_frames
+	for travel: Vector2 in [Vector2.LEFT, Vector2.UP, Vector2.DOWN, Vector2.RIGHT]:
+		TownPatrol.step(probe, travel, 0)
+		var track: String = probe.animation
+		_check.call(track.begins_with("walk_") and not probe.is_playing(), "Manual step follows displacement")
+		for d: int in [2, 4, 12, 24, 26]:
+			TownPatrol.step(probe, travel, d)
+			_check.call(probe.frame == (d >> 1) % 12, "Grounded stride " + str(d))
+	probe.free()
 	var point: Vector2 = joe.position
+	var steps: Dictionary = {}
 	for i: int in range(90):
 		_world._physics_process(0.05)
+		if joe.anim_sprite.animation.begins_with("walk_"):
+			steps[joe.anim_sprite.frame] = true
+	_check.call(steps.size() >= 6, "Delivery route alternates legs")
+	var frame: int = joe.anim_sprite.frame
 	_check.call(joe.position.distance_to(point) > 1.0, "Postman makes deliveries")
 	point = joe.position
 	_press(GameConstants.ACTION_TOWN_GUIDE)
 	var minute: float = GameState.world_minutes
 	_press(GameConstants.ACTION_MOVE_RIGHT)
 	await _frames()
+	_check.call(joe.anim_sprite.frame == frame, "Guide pauses the walk cycle")
 	_check.call(_main.town_guide.roster and joe.position == point and GameState.world_minutes == minute, "Roster freezes schedule and motion")
 	_press(GameConstants.ACTION_CANCEL)
 	_check.call(_world.restore_player([point.x, point.y + 30], "up"), "Stand near delivery route")
@@ -86,7 +102,7 @@ func _check_movement() -> void:
 	point = joe.position
 	for i: int in range(70):
 		_world._physics_process(0.05)
-	_check.call(joe.position == point, "Target stops to talk")
+	_check.call(joe.position == point and joe.anim_sprite.animation.begins_with("idle_"), "Target stops to talk")
 	_check.call(_world.player.try_interact(), "Speak to courier")
 	await _frames()
 	_check.call(joe.position == point and _main.dialogue_box.is_dialogue_active(), "Dialogue holds position")

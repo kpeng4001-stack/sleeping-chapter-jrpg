@@ -1,5 +1,7 @@
 extends SceneTree
 
+const ResidentWalk = preload("resident_walk.gd")
+
 const MOODS: Array[String] = ["neutral", "happy", "sweat", "surprise", "angry", "embarrassed", "sad", "serious"]
 const HEROES: Array[String] = ["raine", "hilda", "noah", "fina", "amu", "kasim"]
 const OUT: String = "assets/sprites/"
@@ -285,4 +287,6 @@ func field_sheet(hero: String, source: String = "") -> void:
 				x = 64 - part.get_width() - x
 			paste(cell, part, x, 59 - part.get_height())
 			paste(atlas, cell, n * 64, d * 64)
+	if npc:
+		atlas = ResidentWalk.sheet(atlas, hero)
 	write(("chimes/" if source == "pasture_map" else "windbell/field/") + hero, atlas)

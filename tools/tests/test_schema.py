@@ -31,6 +31,17 @@ class SchemaTests(unittest.TestCase):
         quests["kerchief"]["reward_icons"] = ["gold"]
         self.assert_rejected("letter.reward_icons", "badge.reward_icons", "kerchief.reward_icons")
 
+    def test_walking_npc_needs_directional_tracks(self):
+        self.data["npcs"]["npcs"]["npc_lina"]["sprite_frames"] = "res://assets/sprites/windbell/battle/raine.tres"
+        self.assert_rejected("npc_lina.sprite_frames", "walk_")
+
+    def test_station_walks_stay_near_the_interaction(self):
+        npc = self.data["rooms"]["rooms"]["room_bell_meadow"]["npcs"][0]
+        for value in (0, True, 3.4, -99, "left"):
+            with self.subTest(value=value):
+                npc["pace_x"] = value
+                self.assert_rejected("pace_x")
+
     def test_all_table_shapes(self):
         self.assertEqual(self.data.keys(), schema.CONFIGS.keys() | schema.RECORDS.keys())
         self.assertEqual(schema.check(self.data, ROOT), [])

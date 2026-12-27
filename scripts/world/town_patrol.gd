@@ -9,13 +9,19 @@ var _duration: float
 var _elapsed: float
 var _window: float
 var _stride: float = 0.0
-var _anchor: Vector2
 
 
 func _init(npc: Interactable) -> void:
 	actor = npc
 	_speed = DataManager.town.speed(actor.interactable_id)
-	_anchor = actor.anim_sprite.position
+
+
+func pace(distance: int) -> void:
+	var here: Vector2 = actor.position
+	_speed = 24.0
+	_window = INF
+	_stops = [[here.x, here.y, 2.0 + fposmod(here.x, 3.0), "down"], [here.x + distance, here.y, 1.8, "down"]]
+	_duration = float(_stops[0][2]) + float(_stops[1][2]) + 2.0 * absf(distance) / _speed
 
 
 func begin(shift: Dictionary, minute: float, player: Vector2) -> void:
@@ -50,7 +56,6 @@ func advance(delta: float, player: Vector2) -> void:
 			return
 		_set_present(true)
 	if actor.is_targeted():
-		actor.anim_sprite.position = _anchor
 		actor.face_towards(actor.to_global(player - actor.position))
 		return
 	_pose(_elapsed + delta, player)
@@ -78,14 +83,27 @@ func _pose(elapsed: float, player: Vector2) -> void:
 		phase -= travel
 	var distance: float = actor.position.distance_to(target)
 	if target.distance_to(player) < GameConstants.TOWN_PERSONAL_SPACE and target.distance_squared_to(player) < actor.position.distance_squared_to(player):
-		actor.anim_sprite.position = _anchor
+		actor.anim_sprite.play(actor.anim_sprite.animation.replace("walk_", "idle_"))
 		return
 	_elapsed = elapsed
-	var walking: bool = facing.is_empty() and distance > 0.0
-	if walking:
-		actor.face_towards(actor.to_global(target - actor.position))
-		_stride += distance
-	elif not facing.is_empty():
+	if not facing.is_empty():
 		actor.anim_sprite.play("idle_" + facing)
+		_stride = 0.0
+	elif distance > 0.0:
+		_stride += distance
+		step(actor.anim_sprite, target - actor.position, _stride)
 	actor.position = target
-	actor.anim_sprite.position = _anchor + Vector2.UP * (roundf(absf(sin(_stride * PI / 12.0)) * 2.0) if walking else 0.0)
+
+
+static func step(sprite: AnimatedSprite2D, travel: Vector2, distance: float) -> void:
+	var direction: String = "down" if travel.y > 0.0 else "up"
+	if absf(travel.x) > absf(travel.y):
+		direction = "right" if travel.x > 0.0 else "left"
+	var track: String = "walk_" + direction
+	if not sprite.sprite_frames.has_animation(track):
+		sprite.play("idle_" + direction)
+		return
+	sprite.animation = track
+	sprite.pause()
+	var count: int = sprite.sprite_frames.get_frame_count(track)
+	sprite.frame = roundi(distance * count / 24.0) % count

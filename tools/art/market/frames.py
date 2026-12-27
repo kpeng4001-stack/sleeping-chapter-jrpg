@@ -21,8 +21,7 @@ def build():
             tier="ai_processed", protected=True, expected_size=list(struct.unpack(">II", file.read_bytes()[16:24])))
 
     for npc in layout["height"]:
-        frames.make_frames("field/" + npc, 64, 1, [
-            ("idle_" + facing, [i], 1, True) for i, facing in enumerate(("down", "left", "up", "right"))])
+        frames.resident_frames("field/" + npc)
         register("portrait_" + npc, sprites / "portraits" / (npc + ".png"), "portrait")
         register("windbell_field_" + npc, frames.ASSETS / "field" / (npc + ".png"), "character")
         name = npc + "_happy"

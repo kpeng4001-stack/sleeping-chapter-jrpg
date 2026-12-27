@@ -70,7 +70,7 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        64,
+        832,
         256
       ],
       "protected": true
@@ -81,7 +81,7 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        64,
+        832,
         256
       ],
       "protected": true
@@ -92,7 +92,7 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        64,
+        832,
         256
       ],
       "protected": true
@@ -103,7 +103,7 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        64,
+        832,
         256
       ],
       "protected": true
@@ -3057,7 +3057,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        64,
+        832,
         256
       ]
     },
@@ -3068,7 +3068,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        64,
+        832,
         256
       ]
     },
@@ -3079,7 +3079,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        64,
+        832,
         256
       ]
     },
@@ -3090,7 +3090,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        64,
+        832,
         256
       ]
     },
@@ -3134,7 +3134,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        64,
+        832,
         256
       ]
     },
@@ -3156,7 +3156,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        64,
+        832,
         256
       ]
     },
@@ -3167,7 +3167,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        64,
+        832,
         256
       ]
     },
@@ -3178,7 +3178,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        64,
+        832,
         256
       ]
     },
@@ -3188,7 +3188,7 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        64,
+        832,
         256
       ],
       "protected": true
@@ -3222,7 +3222,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        64,
+        832,
         256
       ]
     },
@@ -3244,7 +3244,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        64,
+        832,
         256
       ]
     },
@@ -3255,7 +3255,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        64,
+        832,
         256
       ]
     },
@@ -3265,7 +3265,7 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        64,
+        832,
         256
       ],
       "protected": true
@@ -3287,7 +3287,7 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        64,
+        832,
         256
       ],
       "protected": true
@@ -3299,7 +3299,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        64,
+        832,
         256
       ]
     },
@@ -3310,7 +3310,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        64,
+        832,
         256
       ]
     },
@@ -3321,7 +3321,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        64,
+        832,
         256
       ]
     },
@@ -3331,7 +3331,7 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        64,
+        832,
         256
       ],
       "protected": true
@@ -3343,7 +3343,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        64,
+        832,
         256
       ]
     },
@@ -3354,7 +3354,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        64,
+        832,
         256
       ]
     },

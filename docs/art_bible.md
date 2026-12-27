@@ -27,7 +27,7 @@ assets/
 │   ├── props/          # 招牌可交互物件
 │   ├── windbell/       # field/、battle/、faces/ 与 road/
 │   ├── market/         # 商街居民、建筑、摊位与内装
-│   ├── chimes/         # 牧场居民站姿与怪物
+│   ├── chimes/         # 牧场居民站姿、行走与怪物
 │   ├── portraits/      # 对话回退与战斗头像
 │   ├── enemies/        # 常规怪与首领
 │   └── effects/        # 战斗与环境特效

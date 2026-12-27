@@ -23,9 +23,8 @@ def build():
 
     people = ("lina", "tov", "mira", "finn")
     for name in people:
-        directions = ("down", "left", "up", "right")
-        frames.make_frames(name, 64, 1, [("idle_" + d, [i], 1, True) for i, d in enumerate(directions)])
-        record(folder / (name + ".png"), "character", [64, 256])
+        frames.resident_frames(name)
+        record(folder / (name + ".png"), "character", [832, 256])
         record(folder.parent / "portraits" / (name + ".png"), "portrait", [360, 360])
     for image in sorted(folder.glob("*.png")):
         if image.stem not in people:

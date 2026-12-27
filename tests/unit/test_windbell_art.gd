@@ -149,6 +149,16 @@ func run(check: Callable) -> void:
 		var id: String = key.trim_prefix("npc_")
 		var frames: SpriteFrames = DataManager.load_sprite_frames(npc.sprite_frames)
 		_check_cells(check, frames, ["idle_down", "idle_left", "idle_up", "idle_right"], 64, 4)
+		for direction: String in ["down", "left", "up", "right"]:
+			var track: String = "walk_" + direction
+			check.call(frames.has_animation(track), key + " missing " + track)
+			if frames.has_animation(track):
+				var feet: Dictionary = {}
+				for index: int in frames.get_frame_count(track):
+					var image: Image = frames.get_frame_texture(track, index).get_image()
+					feet[hash(image.get_region(Rect2i(16, 51, 32, 11)).get_data())] = true
+					check.call(Rect2i(1, 1, 62, 62).encloses(image.get_used_rect()), key + " walk padding")
+				check.call(feet.size() >= 4, key + " alternating foot poses " + direction)
 		var portrait: Texture2D = DataManager.load_texture(npc.portrait)
 		var expressions: Dictionary = {}
 		for mood: String in GameConstants.VALID_MOODS:

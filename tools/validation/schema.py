@@ -44,7 +44,7 @@ PLACEMENTS = {
     "lights": ("pos color energy scale", "keeper pulse"),
     "interactables": ("id pos", "anchor_bottom collider_offset collider_size gentle_breathe hotspot_only "
                        "indicator_offset solid sprite_path trigger_offset trigger_size z_index"),
-    "npcs": ("npc_id pos", "absent_after collider_offset collider_size indicator_offset return_after trigger_offset trigger_size"),
+    "npcs": ("npc_id pos", "pace_x absent_after collider_offset collider_size indicator_offset return_after trigger_offset trigger_size"),
     "portals": ("id pos size target_room target_spawn", "blocked_dialogue label requires_flag show_label sprite_path"),
     "encounters": ("id pos size scale", "requires_flag patrol"),
 }
@@ -371,7 +371,15 @@ class Schema:
         for name in ("characters", "npcs"):
             for key, obj in tables[name].items():
                 self.asset(obj["portrait"], f"{name}.{key}.portrait")
-                self.asset(obj["sprite_frames"], f"{name}.{key}.sprite_frames", (".tres",))
+                path = f"{name}.{key}.sprite_frames"
+                before = len(self.errors)
+                self.asset(obj["sprite_frames"], path, (".tres",))
+                if name == "npcs" and len(self.errors) == before:
+                    source = (self.root / obj["sprite_frames"][6:]).read_text(encoding="utf8")
+                    tracks = set(re.findall(r'"name"\s*:\s*&?"(\w+)"', source))
+                    expected = {f"{gait}_{d}" for gait in ("idle", "walk") for d in ("up", "down", "left", "right")}
+                    if expected - tracks:
+                        self.fail(path, f"missing NPC animations {sorted(expected - tracks)}")
         for key, obj in tables["path_actions"].items():
             actor = obj["actor_id"]
             if not isinstance(actor, str) or tables["characters"].get(actor, {}).get("path_action_id") != key:
@@ -461,6 +469,8 @@ class Schema:
                         continue
                     item = obj.get("id")
                     if name == "npcs":
+                        if "pace_x" in obj and (type(obj["pace_x"]) is not int or not 1 <= abs(obj["pace_x"]) <= 18):
+                            self.fail(where + ".pace_x", "expected a signed walking distance of 1 to 18 pixels")
                         item = tables["npcs"].get(str(obj["npc_id"]), {}).get("interactable_id")
                     if not isinstance(item, str) or tables["interactables"].get(item, {}).get("room") != key:
                         self.fail(where, f"unknown or misplaced interactable {item!r}")

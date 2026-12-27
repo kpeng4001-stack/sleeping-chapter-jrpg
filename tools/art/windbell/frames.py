@@ -43,6 +43,15 @@ def make_frames(name, size, columns, tracks, techniques=False, supplement=None):
     texture.with_suffix(".tres").write_text("\n\n".join([header, *parts, "[resource]\nanimations = [" + ",\n".join(animations) + "]\n"]),encoding="utf8")
 
 
+def resident_frames(name):
+    tracks = []
+    for row, direction in enumerate(("down", "left", "up", "right")):
+        start = row * 13
+        tracks.append(("idle_" + direction, [start], 1, True))
+        tracks.append(("walk_" + direction, range(start + 1, start + 13), 16, True))
+    make_frames(name, 64, 13, tracks)
+
+
 def companion_frames():
     make_frames("battle/xiaobai", 96, 4, [
         ("idle_left", [0], 1, True), ("attack", [1, 2, 3, 4, 6, 2, 0], 10, False),
@@ -66,14 +75,16 @@ def companion_frames():
 def build(heroes_only=False):
     for hero in (HEROES if heroes_only else HEROES + NPCS + tuple(RECRUITS) + tuple(PETS)):
         tracks = []
-        columns = 1 if hero in NPCS else 6
+        if hero in NPCS:
+            resident_frames("field/" + hero)
+            continue
+        columns = 6
         for row, direction in enumerate(("down", "left", "up", "right")):
             start = row * columns
             tracks.append(("idle_" + direction, [start], 1, True))
-            if columns == 6:
-                steps = [start + n for n in (0, 1, 1, 2, 3, 4, 4, 5)]
-                tracks.append(("walk_" + direction, steps, 12, True))
-                tracks.append(("run_" + direction, [start + n for n in (2, 1, 1, 2, 5, 4, 4, 5)], 18, True))
+            steps = [start + n for n in (0, 1, 1, 2, 3, 4, 4, 5)]
+            tracks.append(("walk_" + direction, steps, 12, True))
+            tracks.append(("run_" + direction, [start + n for n in (2, 1, 1, 2, 5, 4, 4, 5)], 18, True))
         make_frames("field/" + hero, 64, columns, tracks)
     cues = json.loads(Path(__file__).with_name("techniques.json").read_text())
     for hero in (HEROES if heroes_only else HEROES + tuple(RECRUITS)):
