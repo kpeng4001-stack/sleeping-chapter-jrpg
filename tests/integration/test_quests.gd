@@ -40,6 +40,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_press(GameConstants.ACTION_CANCEL)
 	_check.call(GameState.can_player_move(), "Leave tasks via index")
 	_test_board(saves)
+	_test_camp()
 	_main.queue_free()
 	await _tree.process_frame
 	_test_progress(saves)
@@ -193,3 +194,41 @@ func _test_craft_and_hunt() -> void:
 		else:
 			battle.act(GameConstants.BattleAction.ATTACK, 2, "", actor.bp)
 	_check.call(GameState.finish_battle(battle) and GameState.quest_log().daily_grass.ready and not GameState.finish_battle(battle), "Patrol victory counts once")
+
+
+func _test_camp() -> void:
+	GameState.reset_new_game()
+	GameState.record_default_inspection("raine_window")
+	GameState.set_flag("flag_prologue_completed")
+	GameState.set_flag("flag_prologue_completed")
+	_check.call(GameState.unlocked_skits == ["skit_lost"], "No early window memory or duplicate")
+	_press(GameConstants.ACTION_OPEN_SKIT)
+	_check.call(_main.dialogue_box.is_dialogue_active() and GameState.watched_skits.is_empty(), "H opens a story without marking it yet")
+	for i: int in 18:
+		if _main.dialogue_box.is_dialogue_active():
+			_press(GameConstants.ACTION_INTERACT)
+	_check.call(GameState.watched_skits == ["skit_lost"], "Finish story via normal dialogue")
+	var legacy: Dictionary = GameState.to_save_dict()
+	legacy.inspect_counts.cat_dough = 1
+	legacy.flags.flag_returned_roland_kerchief = true
+	GameState.from_save_dict(legacy)
+	_check.call("skit_cat" in GameState.unlocked_skits and "skit_cape" in GameState.unlocked_skits and "skit_lamp" not in GameState.unlocked_skits, "Recover prior visits but require a return trip")
+	GameState.record_default_inspection("raine_window")
+	_check.call("skit_lamp" in GameState.unlocked_skits and "skit_lost" not in GameState.get_unwatched_skits(), "Back home after signing")
+	GameState.set_current_room(DataManager.get_interactable("npc_nella").room)
+	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+	_check.call(GameState.trade("npc_nella", "wheat_roll", GameConstants.ShopAction.BUY) and not GameState.unlocked_skits.has("skit_feed"), "One roll is not two")
+	_check.call(GameState.trade("npc_nella", "wheat_roll", GameConstants.ShopAction.BUY) and GameState.unlocked_skits.has("skit_feed"), "Pair of meals")
+	GameState.set_current_room(DataManager.get_interactable("inn_west_bed").room)
+	_check.call(not GameState.trade("inn_west_bed", "", GameConstants.ShopAction.REST, -1) and "skit_watch" not in GameState.unlocked_skits, "No rest story on refusal")
+	_check.call(GameState.trade("inn_west_bed", "", GameConstants.ShopAction.REST), "Rest for the watch story")
+	GameState.from_save_dict(GameState.to_save_dict())
+	_check.call("skit_watch" in GameState.unlocked_skits and GameState.watched_skits == ["skit_lost"], "Preserve watched and queued stories")
+	_book.open_journal(3)
+	_book.list_vbox.get_child(DataManager.skits.keys().find("skit_lost")).pressed.emit()
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(_main.dialogue_box.is_dialogue_active(), "Replay watched camp story from journal")
+	for i: int in 18:
+		if _main.dialogue_box.is_dialogue_active():
+			_press(GameConstants.ACTION_INTERACT)
+	_check.call(GameState.watched_skits == ["skit_lost"], "Replay is idempotent")

@@ -27,7 +27,7 @@ RECORDS = {
     "shops": ("name caption goods resale rest", "host forge shelves service alchemy"),
     "skills": ("id name description element hits power sp_cost target weapon_type",
                "heal_hp learn_cost learn_level reveal_weakness self_heal technique unlock_flag line"),
-    "skits": ("id title participants lines", ""),
+    "skits": ("id title participants lines", "unlock"),
 }
 CONFIGS = {
     "journey": "prelude inscription address register route milestones quests commissions",
@@ -268,6 +268,22 @@ class Schema:
         if config["inscription"] != "重登星岛，改写风向":
             self.fail("journey.inscription", "missing decree")
 
+    def skits(self, tables):
+        for key, skit in tables["skits"].items():
+            path = "skits." + key
+            if not isinstance(skit["lines"], list) or not 4 <= len(skit["lines"]) <= 7:
+                self.fail(path, "expected 4 to 7 lines")
+            if "unlock" not in skit:
+                continue
+            gate = skit["unlock"]
+            if not isinstance(gate, dict) or set(gate) not in ({"flag"}, {"inspect"}, {"inspect", "requires_flag"}, {"trade"}):
+                self.fail(path, "expected one camp story trigger")
+                continue
+            if ("trade" in gate and gate["trade"] not in ("rest", "food_pair")
+                    or "inspect" in gate and (not isinstance(gate["inspect"], str) or gate["inspect"] not in tables["interactables"])
+                    or any(not isinstance(gate[f], str) or not gate[f].startswith("flag_") for f in ("flag", "requires_flag") if f in gate)):
+                self.fail(path, "invalid camp story trigger")
+
     def records(self, tables: dict) -> None:
         for name in ("characters", "npcs"):
             for key, obj in tables[name].items():
@@ -379,6 +395,7 @@ def check(data: dict, root: Path) -> list[str]:
         schema.quests(data["journey"]["journey"]["quests"], tables["items"])
         if not schema.errors:
             schema.commissions(data["journey"]["journey"], tables)
+        schema.skits(tables)
         schema.records(tables)
         schema.interactions(tables)
         schema.rooms(tables)

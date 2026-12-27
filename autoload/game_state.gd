@@ -166,6 +166,7 @@ func _write_flag(key: String, value: bool) -> void:
 	flags[key] = value
 	if granted:
 		_announce_ex(key)
+		_camp_event("flag", key)
 	if not before.is_empty():
 		_apply_levels(before)
 		if granted:
@@ -563,6 +564,7 @@ func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wa
 			if advance <= 0:
 				advance += GameConstants.DAY_MINUTES
 			world_minutes = floorf(world_minutes) + advance
+			_camp_event("trade", "rest")
 			for actor: String in party_ids:
 				var stats: Dictionary = progression(actor).stats
 				vitals[actor] = {"hp": int(stats.max_hp), "sp": int(stats.max_sp)}
@@ -592,6 +594,8 @@ func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wa
 		GameConstants.ShopAction.BUY:
 			gold -= int(quote.price)
 			inventory[item_id] = get_item_count(item_id) + 1
+			if inventory[item_id] >= 2 and DataManager.items[item_id].category == "料理":
+				_camp_event("trade", "food_pair")
 		GameConstants.ShopAction.SELL:
 			gold += int(quote.price)
 			_take_item(item_id, 1)
@@ -726,6 +730,28 @@ func get_explored_count_in_room(room_id: String) -> int:
 		if has_explored(String(item.get("id", ""))):
 			count += 1
 	return count
+
+
+func _unlock_skit(id: String, quiet: bool = false) -> void:
+	if not DataManager.skits.has(id) or id in unlocked_skits:
+		return
+	unlocked_skits.append(id)
+	if not quiet:
+		EventBus.toast_requested.emit("营火小剧场解锁：《%s》（按 H 观看）" % DataManager.skits[id].title, GameConstants.TOAST_SKIT)
+
+
+func _camp_event(kind: String, value: String = "") -> void:
+	for id: String in DataManager.skits:
+		var gate: Dictionary = DataManager.skits[id].get("unlock", {})
+		if gate.is_empty() or id in unlocked_skits:
+			continue
+		if kind == "restore":
+			if gate.has("flag") and has_flag(gate.flag):
+				_unlock_skit(id, true)
+			elif gate.has("inspect") and not gate.has("requires_flag") and has_explored(gate.inspect):
+				_unlock_skit(id, true)
+		elif gate.get(kind) == value and (not gate.has("requires_flag") or has_flag(gate.requires_flag)):
+			_unlock_skit(id)
 
 
 func get_unwatched_skits() -> Array[String]:
@@ -944,6 +970,7 @@ func record_default_inspection(interactable_id: String) -> void:
 		return
 	inspect_counts[interactable_id] = get_inspect_count(interactable_id) + 1
 	_board.record(CommissionBoard.INSPECT, interactable_id)
+	_camp_event("inspect", interactable_id)
 	_emit_state_changed()
 
 
@@ -1012,14 +1039,7 @@ func _apply_single_action(action: Dictionary) -> void:
 					GameConstants.TOAST_CODEX
 				)
 		GameConstants.EFFECT_UNLOCK_SKIT:
-			var skit_id: String = String(action.get("id", ""))
-			if skit_id != "" and skit_id not in unlocked_skits:
-				unlocked_skits.append(skit_id)
-				var skit_data: Dictionary = DataManager.get_skit(skit_id)
-				EventBus.toast_requested.emit(
-					"营火小剧场解锁：《%s》（按 H 观看）" % String(skit_data.get("title", skit_id)),
-					GameConstants.TOAST_SKIT
-				)
+			_unlock_skit(String(action.get("id", "")))
 		GameConstants.EFFECT_ADD_MAP_PROGRESS:
 			var region_id: String = String(action.get("region", GameConstants.DEFAULT_REGION_ID))
 			var delta_val: int = int(action.get("amount", 0))
@@ -1188,6 +1208,7 @@ func from_save_dict(data: Dictionary) -> void:
 	unlocked_codex = _filter_valid_ids(data.get("unlocked_codex", []), DataManager.codex_entries)
 	unlocked_skits = _filter_valid_ids(data.get("unlocked_skits", []), DataManager.skits)
 	watched_skits = _filter_valid_ids(data.get("watched_skits", []), DataManager.skits)
+	_camp_event("restore")
 	_emit_state_changed()
 
 

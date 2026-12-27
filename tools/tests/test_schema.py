@@ -45,6 +45,14 @@ class SchemaTests(unittest.TestCase):
         jobs["forge_fire"]["gold"] = 0
         self.assert_rejected("each job", "contacts", "daily_bread", "daily_grass", "daily_salve", "daily_well", "forge_fire")
 
+    def test_camp_story_triggers(self):
+        skits = self.data["skits"]["skits"]
+        skits["skit_cat"]["unlock"] = {"inspect": "missing"}
+        skits["skit_watch"]["unlock"] = {"trade": "free"}
+        skits["skit_cape"]["unlock"] = {"flag": "flag_x", "trade": "rest"}
+        skits["skit_lamp"]["lines"] = []
+        self.assert_rejected("skit_cat", "skit_watch", "skit_cape", "skit_lamp")
+
     def test_quest_stages(self):
         quests = self.data["journey"]["journey"]["quests"]
         quests["kerchief"]["steps"][0]["has_item"] = "missing"
