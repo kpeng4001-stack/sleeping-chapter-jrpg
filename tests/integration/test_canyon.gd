@@ -145,6 +145,11 @@ func _rescue(saves: SaveSystem) -> void:
 		var pair: BattleEngine = GameState.begin_battle(id, 17)
 		_check.call(pair != null and pair.enemy_intent(2) == moves[id][0] and pair.enemy_intent(3) == moves[id][1], "Distinct intent " + id)
 		if pair != null:
+			var cast: BattleCast = _main.battle_ui.cast
+			cast.setup(pair)
+			for slot: int in [2, 3]:
+				var foe: Sprite2D = cast._sprites[slot] as Sprite2D
+				_check.call(not foe.flip_h, "Left-facing foundry sprite must face the party: " + pair.unit(slot).id)
 			var sand: int = GameState.get_item_count("iron_sand")
 			_check.call(_fight(pair) and GameState.finish_battle(pair), "Win patrol " + id)
 			_check.call(not GameState.encounter_ready(id) and GameState.encounter_ready("canyon_bells") and GameState.get_item_count("iron_sand") > sand, "Independent cooldown and loot " + id)

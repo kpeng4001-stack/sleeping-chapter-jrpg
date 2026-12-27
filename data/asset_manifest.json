@@ -5788,6 +5788,14 @@
         240
       ],
       "protected": true
+    },
+    "ui_field_journal": {
+      "path": "assets/sprites/ui/field_journal.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "ai_processed",
+      "expected_size": [1330, 1182],
+      "protected": true
     }
   }
 }

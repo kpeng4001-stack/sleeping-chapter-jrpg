@@ -13,8 +13,8 @@ RECORDS = {
     "codex": ("id title category description roast_note subtitle", ""),
     "dialogues": ("id lines actions", "staging title"),
     "encounters": ("id can_escape enemies", "clear_flag story respawn_minutes gear_drop"),
-    "enemies": ("id name level max_hp atk def spd max_shield weaknesses exp_reward gold_reward drops skills",
-                "sprite_path codex_id codex_note"),
+    "enemies": ("id name level max_hp atk def spd max_shield weaknesses exp_reward gold_reward drops skills "
+                "sprite_path family trail_name trace codex_note", "codex_id battle_flip"),
     "interactables": ("id default display_name room path_actions", "sprite_path sprite_variant wind_dial quest"),
     "items": ("id name category description roast price initial_qty", "battle_effect passive material catalyst_rate source affix awakening native"),
     "npcs": ("id name title sprite_frames portrait default_facing interactable_id", ""),
@@ -389,8 +389,13 @@ class Schema:
             if not isinstance(action, str) or tables["path_actions"].get(action, {}).get("actor_id") != key:
                 self.fail(f"characters.{key}.path_action_id", "action must point back to this actor")
         for key, obj in tables["enemies"].items():
-            if "sprite_path" in obj:
-                self.asset(obj["sprite_path"], f"enemies.{key}.sprite_path")
+            self.asset(obj["sprite_path"], f"enemies.{key}.sprite_path")
+            if type(obj.get("battle_flip", True)) is not bool:
+                self.fail(f"enemies.{key}.battle_flip", "expected a boolean")
+            for field in ("name", "family", "trail_name", "trace", "codex_note"):
+                value = obj[field]
+                if not isinstance(value, str) or not value.strip():
+                    self.fail(f"enemies.{key}.{field}", "expected nonempty bestiary text")
             for drop, where in self.children(obj, f"enemies.{key}", "drops", ("id chance", "")):
                 if not isinstance(drop["id"], str):
                     self.fail(where + ".id", "expected item ID")

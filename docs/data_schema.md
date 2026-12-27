@@ -219,7 +219,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 
 ### 2.12 `data/enemies.json`（根键：`enemies`）
 常规怪与 Boss 配置。
-- **核心字段**：`id`, `name`, `level`, `max_hp`, `atk`, `def`, `spd`, `max_shield`, `weaknesses` (`string[]`, 武器或属性标签), `exp_reward`, `gold_reward`, `sprite_path`（可选，战斗怪物精灵 `res://*.png`）, `drops` (`[{ "id": "<item_id>", "chance": 0.0~1.0 }]`, FK→`items`), `skills` (`string[]`, FK→`skills`), `codex_id`（可选 FK→`codex`）, `codex_note`。
+- **核心字段**：`id`, `name`, `level`, `max_hp`, `atk`, `def`, `spd`, `max_shield`, `weaknesses` (`string[]`, 武器或属性标签), `exp_reward`, `gold_reward`, `sprite_path`（必填，战斗怪物精灵 `res://*.png`）, `drops` (`[{ "id": "<item_id>", "chance": 0.0~1.0 }]`, FK→`items`), `skills` (`string[]`, FK→`skills`), `codex_id`（可选 FK→`codex`），`family`（类别）、`trail_name`（足迹名）、`trace`（寻踪线索）、`codex_note`（生态笔记）。后四项必填。每种怪物至少加入一个可在地图上遇见的编队。可选布尔值 `battle_flip` 控制战斗图的水平翻转，默认开启。锻炉四种新怪原图已朝左，设为 `false`。
 
 - `skills` 是非空的行动循环，`weaknesses` 是非空、无重复的武器或元素标签数组，不含 `none`。每条掉落独立抽取，命中获得 1 件。每种敌人至少有一条概率为 1 的材料掉落。相同敌人按只数累计，战败与撤退没有掉落。带 `catalyst_rate` 的材料是保留触媒，数值为大于 0、小于 1 的工费倍率，不得作为商品、普通服务原料、产物或强化消耗。
 
@@ -319,6 +319,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
   "commissions": {"active": {}, "claimed": {}},
   "vitals": {},
   "known_weaknesses": {},
+  "bestiary": {},
   "current_room_id": "room_raine_house",
   "party_ids": ["raine", "hilda"],
   "inspect_counts": { "raine_bookshelf": 1 },
@@ -333,6 +334,8 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
   "watched_skits": []
 }
 ```
+
+`bestiary` 是可选的怪物 ID 到胜场讨伐只数的映射，范围为 0 至 2147483647。撤退或战败留下相遇记录，胜利按只数累加。已有见闻或已知弱点也能收录，不计讨伐。缺字段的旧档只从已清固定编队和仍在冷却的游荡编队还原可确认的数量。未知 ID 读入时丢弃。
 
 - v6 延续 M4 解谜进度。双盘各自的调查次数、清草、取徽、落桥与送别开关分别保存在 `inspect_counts` 和 `flags`。
 - v6 新增 `secondary`（占用饰品Ⅱ的物品 ID 数组）和 `training`（队员 ID → `{ranks: {技能或被动 ID: 阶数}, worn: [已装被动 ID], active: [已装普通技], alternate: [第二专精], ex: 选用 EX}`）。两者旧档默认空。加载按持有量、槽位、级别与点数预算过滤，等级、剩余点数与装备属性不重复存档。

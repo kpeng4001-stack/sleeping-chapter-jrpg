@@ -63,6 +63,7 @@ func accept_commission(id: String) -> bool
 func apply_actions_batch(actions: Array) -> void
 func at_commission_board() -> bool
 func begin_battle(encounter_id: String, battle_seed: int) -> BattleEngine
+func bestiary_entry(id: String) -> Dictionary
 func can_player_move() -> bool
 func capture_save(position: Vector2, facing: String) -> Dictionary
 func claim_commission(id: String) -> bool

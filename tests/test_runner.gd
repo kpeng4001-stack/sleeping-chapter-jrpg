@@ -48,6 +48,7 @@ func _run_all_tests() -> void:
 	await _run_suite(preload("res://tests/integration/test_chimes.gd"), [self, _assert_true])
 	await _run_suite(preload("res://tests/integration/test_prelude.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("memory"))])
 	await _run_suite(preload("res://tests/integration/test_market.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("market"))])
+	await _run_suite(preload("res://tests/integration/test_bestiary.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("bestiary"))])
 	await _run_suite(preload("res://tests/integration/test_quests.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("quests"))])
 	await _run_suite(preload("res://tests/integration/test_audio.gd"), [self, _assert_true, _save_root.path_join("audio")])
 	await _run_suite(preload("res://tests/integration/test_commands.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("commands"))])

@@ -76,6 +76,11 @@ func _test_files() -> void:
 	_file("slot_3.json", JSON.stringify(damaged))
 	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject invalid patrol timestamp")
 	damaged.erase("respawn_at")
+	for bad: Variant in [[], {"geode": -1}, {"geode": 1.5}, {"geode": "2"}, {"geode": 2147483648}]:
+		damaged.bestiary = bad
+		_file("slot_3.json", JSON.stringify(damaged))
+		_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject invalid monster records")
+	damaged.erase("bestiary")
 	_file("slot_3.json", JSON.stringify(damaged))
 	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.READY, "Accept v6 before patrols")
 	damaged.vitals = {"raine": {"hp": "unknown", "sp": 1}}

@@ -155,7 +155,11 @@ def check_battle_data(data: dict) -> None:
             if hero.get("initial_in_party") and not any(skill.get(k) for k in ("hits", "heal_hp", "reveal_weakness")):
                 fail(key, f"unsupported starting skill {sid}")
 
+    placed_foes = {foe for entry in encounters.values() if isinstance(entry.get("enemies"), list)
+                   for foe in entry["enemies"] if isinstance(foe, str)}
     for key, foe in enemies.items():
+        if key not in placed_foes:
+            fail(key, "unreachable bestiary entry")
         integer_fields(foe, key, ("level", "max_hp", "max_shield", "atk", "spd"), 1)
         integer_fields(foe, key, ("def", "exp_reward", "gold_reward"), 0)
         tags = foe.get("weaknesses")
