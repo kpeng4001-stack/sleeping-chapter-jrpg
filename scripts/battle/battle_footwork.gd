@@ -96,7 +96,7 @@ func _enemy(distance: Vector2) -> void:
 			_pull = Vector2(31, -14)
 			reach = distance.normalized() * 104
 			weight = 1.6
-		"wind_gust", "pollen_shower", "bell_echo":
+		"wind_gust", "pollen_shower", "bell_echo", "gear_roar":
 			first = 0.33
 			_pull = Vector2(14, -26)
 			reach = distance.normalized() * 31
@@ -119,7 +119,7 @@ func _enemy(distance: Vector2) -> void:
 		"slag_splash":
 			_lift = 92
 			reach = distance.normalized() * 54
-		"clock_peck":
+		"clock_peck", "star_skip":
 			first = 0.28
 			_pull = Vector2(22, -34)
 			_lift = 46
@@ -128,7 +128,7 @@ func _enemy(distance: Vector2) -> void:
 			_pull = Vector2(25, 12)
 			_lift = 28
 			reach = distance.normalized() * 138
-		"ram_dash":
+		"ram_dash", "tusk_rush":
 			_pull = Vector2(37, 9)
 			weight = 1.4
 		"slime_bump":

@@ -67,6 +67,7 @@ func _test_fields() -> void:
 	var fields: Dictionary = {
 		"room_bell_meadow": preload("res://assets/sprites/ui/greenfield_meadow.png"),
 		"room_old_windmill_ruin": preload("res://assets/sprites/ui/greenfield_ruin.png"),
+		"room_wind_cellar": preload("res://assets/sprites/ui/greenfield_cellar.png"),
 		"room_windbell_road": preload("res://assets/sprites/ui/greenfield_field.png"),
 	}
 	for room: String in fields:

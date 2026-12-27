@@ -47,6 +47,46 @@ func _test_reward_cards() -> void:
 	hud.clear_notifications()
 
 
+func _test_level_cards() -> void:
+	var hud: HudOverlay = _main.hud
+	GameState.reset_new_game()
+	var near: Dictionary = GameState.to_save_dict()
+	near.party_exp = 329
+	GameState.from_save_dict(near)
+	hud.clear_notifications()
+	hud.hide()
+	GameState.set_flag("flag_meadow_home")
+	GameState.set_flag("flag_meadow_home")
+	await _tree.process_frame
+	_check.call(hud._cards.size() == 2 and hud.toast_vbox.get_child_count() == 0, "One team promotion and one quest receipt held while hidden")
+	hud.show()
+	await _tree.process_frame
+	var card: LevelCelebration = hud.toast_vbox.get_child(0) as LevelCelebration
+	_check.call(card != null and card._changes.size() == 2, "Both upgraded members share a single card")
+	if card:
+		var change: Dictionary = card._changes[0]
+		_check.call(change.after.stats.atk - change.before.stats.atk == 4 and "初露锋芒" in card._caption, "Milestone included in displayed growth")
+		_check.call(change.after.current == 6 and card.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Carry EXP and allow continued exploration")
+		hud.hide()
+		_check.call(not hud._toast_tween.is_running(), "Pause upgrade animation with the HUD")
+		hud.show()
+		hud._toast_tween.custom_step(4.0)
+		await _tree.process_frame
+		await _tree.process_frame
+		_check.call(hud.toast_vbox.get_child_count() == 1 and hud._cards.is_empty(), "Next receipt follows the level animation")
+	hud.clear_notifications()
+	near.party_exp = 867098
+	GameState.from_save_dict(near)
+	GameState.set_flag("flag_meadow_home")
+	await _tree.process_frame
+	card = hud.toast_vbox.get_child(0) as LevelCelebration
+	_check.call(card != null and "风信传奇" in card._caption and card._changes[0].after.need == 0, "Final card does not require another level")
+	hud.clear_notifications()
+	GameState.from_save_dict(GameState.to_save_dict())
+	await _tree.process_frame
+	_check.call(hud.toast_vbox.get_child_count() == 0 and hud._cards.is_empty(), "No celebration replay on load")
+
+
 func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_check = check
 	_tree = parent.get_tree()
@@ -104,6 +144,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_check.call(GameState.can_player_move(), "Leave tasks via index")
 	_test_board(saves)
 	await _test_reward_cards()
+	await _test_level_cards()
 	_test_camp()
 	await _test_tales(saves)
 	_main.queue_free()

@@ -1,5 +1,17 @@
 {
   "dialogues": {
+    "dlg_cellar_sealed": {
+      "id": "dlg_cellar_sealed",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "门缝里飘出麦香。铜锁上凹着一枚青风之印的轮廓。"
+        }
+      ],
+      "actions": []
+    },
     "dlg_prologue_wakeup": {
       "id": "dlg_prologue_wakeup",
       "lines": [

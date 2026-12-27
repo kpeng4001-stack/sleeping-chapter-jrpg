@@ -275,6 +275,7 @@
   },
   "foes": {
     "copper": ["boiler_crab", "geode", "slag_slime", "ore_cart"],
+    "depths": ["wheat_boar", "clock_lion", "star_hare"],
     "ridge": ["key_owl", "wheat_squirrel"],
     "guardians": [
       "wheat_slime",
@@ -297,6 +298,9 @@
     "geode": {"path": "enemies/geode", "size_px": 240},
     "slag_slime": {"path": "enemies/slag_slime", "size_px": 240},
     "ore_cart": {"path": "enemies/ore_cart", "size_px": 240},
+    "wheat_boar": {"path": "enemies/wheat_boar", "size_px": 240},
+    "clock_lion": {"path": "enemies/clock_lion", "size_px": 240},
+    "star_hare": {"path": "enemies/star_hare", "size_px": 240},
     "key_owl": {"path": "enemies/key_owl", "size_px": 240},
     "wheat_squirrel": {"path": "enemies/wheat_squirrel", "size_px": 240},
     "wheat_slime": {
@@ -335,6 +339,14 @@
       "path": "chimes/mail_mole",
       "size_px": 240
     }
+  },
+  "depths": {
+    "rows": [0, 353, 700, 1086],
+    "cols": [
+      [0, 351, 715, 1096, 1448],
+      [0, 349, 720, 1098, 1448],
+      [0, 345, 703, 1093, 1448]
+    ]
   },
   "ridge": {
     "rows": [0, 444, 887],

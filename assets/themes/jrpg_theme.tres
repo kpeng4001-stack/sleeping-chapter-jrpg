@@ -1,14 +1,16 @@
-[gd_resource type="Theme" load_steps=193 format=3]
+[gd_resource type="Theme" load_steps=198 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/kiln_moves.svg" id="kiln_moves"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_grade.svg" id="atlas_grade"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_mastery.png" id="bindery_mastery"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_encounters.png" id="bindery_encounters"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/depths_moves.svg" id="depths_moves"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/ridge_moves.svg" id="ridge_moves"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_copper.svg" id="copper"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_rewards.png" id="bindery_rewards"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/greenfield_meadow.png" id="meadow"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/greenfield_ruin.png" id="ruin"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/greenfield_cellar.png" id="cellar"]
 [ext_resource type="Texture2D" path="res://assets/sprites/red_canyon/boiler.png" id="boiler"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_marks.svg" id="atlas_marks"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_supplies.png" id="bindery_supplies"]
@@ -766,6 +768,21 @@ atlas = ExtResource("bindery_encounters")
 region = Rect2(0, 192, 96, 96)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="technique_tusk_rush"]
+atlas = ExtResource("depths_moves")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="technique_gear_roar"]
+atlas = ExtResource("depths_moves")
+region = Rect2(96, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="technique_star_skip"]
+atlas = ExtResource("depths_moves")
+region = Rect2(192, 0, 96, 96)
+filter_clip = true
+
 [sub_resource type="AtlasTexture" id="technique_clock_peck"]
 atlas = ExtResource("ridge_moves")
 region = Rect2(0, 0, 96, 96)
@@ -1043,6 +1060,7 @@ Item/icons/roland_kerchief = SubResource("item_roland_kerchief")
 Battlefield/icons/room_bell_meadow = ExtResource("meadow")
 Battlefield/icons/room_ember_hall = ExtResource("boiler")
 Battlefield/icons/room_old_windmill_ruin = ExtResource("ruin")
+Battlefield/icons/room_wind_cellar = ExtResource("cellar")
 Combat/icons/bow = SubResource("combat_bow")
 Combat/icons/shield = SubResource("combat_shield")
 Combat/icons/axe = SubResource("combat_axe")
@@ -1064,6 +1082,9 @@ Technique/icons/skill_captain_shanty = SubResource("technique_skill_captain_shan
 Technique/icons/heavy_sweep = SubResource("technique_heavy_sweep")
 Technique/icons/wind_gust = SubResource("technique_wind_gust")
 Technique/icons/slime_bump = SubResource("technique_slime_bump")
+Technique/icons/tusk_rush = SubResource("technique_tusk_rush")
+Technique/icons/gear_roar = SubResource("technique_gear_roar")
+Technique/icons/star_skip = SubResource("technique_star_skip")
 Technique/icons/clock_peck = SubResource("technique_clock_peck")
 Technique/icons/grain_sweep = SubResource("technique_grain_sweep")
 Technique/icons/ram_dash = SubResource("technique_ram_dash")

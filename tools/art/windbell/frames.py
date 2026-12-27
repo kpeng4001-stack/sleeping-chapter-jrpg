@@ -111,7 +111,7 @@ def build(heroes_only=False):
     characters = json.loads((ROOT / "data/characters.json").read_text())["characters"]
     regions = {key: value["region"] for key, value in characters.items()}
     layout = json.loads(Path(__file__).with_name("layout.json").read_text())
-    for page, region in (("ridge", "greenfield"), ("copper", "red_canyon")):
+    for page, region in (("ridge", "greenfield"), ("depths", "greenfield"), ("copper", "red_canyon")):
         for key in layout["foes"][page]:
             spec = layout["monsters"][key]
             size = spec["size_px"]

@@ -5964,6 +5964,138 @@
         256
       ],
       "protected": true
+    },
+    "enemy_wheat_boar": {
+      "path": "assets/sprites/enemies/wheat_boar.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "enemy_clock_lion": {
+      "path": "assets/sprites/enemies/clock_lion.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "enemy_star_hare": {
+      "path": "assets/sprites/enemies/star_hare.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "windbell_battle_clock_lion": {
+      "path": "assets/sprites/windbell/battle/clock_lion.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
+    "windbell_battle_star_hare": {
+      "path": "assets/sprites/windbell/battle/star_hare.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
+    "windbell_battle_wheat_boar": {
+      "path": "assets/sprites/windbell/battle/wheat_boar.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
+    "ridge_cellar": {
+      "path": "assets/sprites/market/ridge/cellar.png",
+      "category": "prop",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1088,
+        832
+      ]
+    },
+    "ui_depths_moves": {
+      "path": "assets/sprites/ui/depths_moves.svg",
+      "category": "ui",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        288,
+        96
+      ]
+    },
+    "gait_wheat_boar": {
+      "path": "assets/sprites/gaits/wheat_boar.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        256
+      ],
+      "protected": true
+    },
+    "gait_clock_lion": {
+      "path": "assets/sprites/gaits/clock_lion.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        256
+      ],
+      "protected": true
+    },
+    "gait_star_hare": {
+      "path": "assets/sprites/gaits/star_hare.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        128
+      ],
+      "protected": true
+    },
+    "ui_greenfield_cellar": {
+      "path": "assets/sprites/ui/greenfield_cellar.png",
+      "category": "ui",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        1672,
+        941
+      ]
     }
   }
 }

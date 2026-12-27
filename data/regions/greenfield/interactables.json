@@ -2862,6 +2862,19 @@
       "sprite_path": "res://assets/sprites/market/ridge/stele.png",
       "default": [
         {
+          "condition": {
+            "flag": "flag_prologue_seal_obtained"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "铜绿剥落，露出一行小字。持青风之印，推开北岸风车之间的铜门。地窖还存着一锅热麦汤。"
+            }
+          ]
+        },
+        {
           "lines": [
             {
               "speaker": "旁白",
@@ -4562,6 +4575,55 @@
               "portrait": "narrator",
               "mood": "neutral",
               "text": "小床边靠着另一只歪歪扭扭的针线包。里面缝着朵莉的第一排针脚，越往后越齐。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "cellar_soup": {
+      "id": "cellar_soup",
+      "room": "room_wind_cellar",
+      "display_name": "守夜人的麦汤",
+      "sprite_path": "res://assets/sprites/market/guild/cauldron.png",
+      "default": [
+        {
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "热麦汤能回满全队的体力和精力。锅边压着一张守夜人的便条。"
+            },
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "“在地窖里打赢三场，北厅就会来一只戴铃铛的小兔子。它怕生，记得离石盘远些。”"
+            }
+          ],
+          "actions": [
+            {
+              "type": "recover_party"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "风炉上煨着一锅热麦汤。一人一碗，身上又有了力气。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "recover_party"
             }
           ]
         }

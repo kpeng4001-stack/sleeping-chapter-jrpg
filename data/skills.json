@@ -1,5 +1,38 @@
 {
   "skills": {
+    "tusk_rush": {
+      "id": "tusk_rush",
+      "name": "犁地突进",
+      "sp_cost": 0,
+      "element": "leaf",
+      "weapon_type": "none",
+      "hits": 1,
+      "power": 1.45,
+      "target": "single_ally",
+      "description": "麦穗野猪压低獠牙，向一人猛冲。"
+    },
+    "gear_roar": {
+      "id": "gear_roar",
+      "name": "齿轮咆哮",
+      "sp_cost": 0,
+      "element": "wind",
+      "weapon_type": "none",
+      "hits": 1,
+      "power": 1.12,
+      "target": "all_allies",
+      "description": "发条狮一声长吼，齿轮卷起的风扫过全队。"
+    },
+    "star_skip": {
+      "id": "star_skip",
+      "name": "踏星二连跳",
+      "sp_cost": 0,
+      "element": "wind",
+      "weapon_type": "none",
+      "hits": 2,
+      "power": 1.22,
+      "target": "single_ally",
+      "description": "星铃兔借铃声蹬空，接连踢向同一人。"
+    },
     "clock_peck": {
       "id": "clock_peck",
       "name": "换班双啄",
