@@ -60,53 +60,60 @@ mouse_filter = 2
 offset_left = 56.0
 offset_top = 188.0
 offset_right = 330.0
-offset_bottom = 587.0
+offset_bottom = 580.0
 theme_override_constants/separation = 0
 
 [node name="Page4" type="Button" parent="Contents"]
-custom_minimum_size = Vector2(0, 57)
+custom_minimum_size = Vector2(0, 49)
 layout_mode = 2
 focus_mode = 0
 text = "随身装备"
 metadata/page = 4
 
 [node name="Page5" type="Button" parent="Contents"]
-custom_minimum_size = Vector2(0, 57)
+custom_minimum_size = Vector2(0, 49)
 layout_mode = 2
 focus_mode = 0
 text = "技艺研习"
 metadata/page = 5
 
 [node name="Page2" type="Button" parent="Contents"]
-custom_minimum_size = Vector2(0, 57)
+custom_minimum_size = Vector2(0, 49)
 layout_mode = 2
 focus_mode = 0
 text = "旅途行囊"
 metadata/page = 2
 
 [node name="Page0" type="Button" parent="Contents"]
-custom_minimum_size = Vector2(0, 57)
+custom_minimum_size = Vector2(0, 49)
 layout_mode = 2
 focus_mode = 0
 text = "风物书架"
 metadata/page = 0
 
 [node name="Page1" type="Button" parent="Contents"]
-custom_minimum_size = Vector2(0, 57)
+custom_minimum_size = Vector2(0, 49)
 layout_mode = 2
 focus_mode = 0
 text = "见 闻 录"
 metadata/page = 1
 
 [node name="Page3" type="Button" parent="Contents"]
-custom_minimum_size = Vector2(0, 57)
+custom_minimum_size = Vector2(0, 49)
 layout_mode = 2
 focus_mode = 0
 text = "营火剧场"
 metadata/page = 3
 
+[node name="Page7" type="Button" parent="Contents"]
+custom_minimum_size = Vector2(0, 49)
+layout_mode = 2
+focus_mode = 0
+text = "旅团任务"
+metadata/page = 7
+
 [node name="Page6" type="Button" parent="Contents"]
-custom_minimum_size = Vector2(0, 57)
+custom_minimum_size = Vector2(0, 49)
 layout_mode = 2
 focus_mode = 0
 text = "主线手记"

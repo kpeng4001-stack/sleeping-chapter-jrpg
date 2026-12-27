@@ -91,6 +91,7 @@ func item_info(id: String) -> Dictionary
 func journey_progress() -> Dictionary
 func mark_skit_watched(skit_id: String) -> void
 func progression(actor: String, additional_exp: int = 0) -> Dictionary
+func quest_log() -> Dictionary
 func record_default_inspection(interactable_id: String) -> void
 func reset_new_game() -> void
 func resolve_default_interaction(interactable_id: String) -> Dictionary
@@ -106,6 +107,8 @@ func shop_open(id: String) -> bool
 func shop_quote(keeper: String, item_id: String, action: GameConstants.ShopAction) -> Dictionary
 func study_plan(actor: String) -> Dictionary
 func to_save_dict() -> Dictionary
+func track_quest(id: String) -> bool
+func tracked_goal() -> String
 func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wake_index: int = 0) -> bool
 func turn_wind_dial(dial_id: String) -> bool
 func wake_label(index: int) -> String

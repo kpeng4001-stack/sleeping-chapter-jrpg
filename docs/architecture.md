@@ -188,7 +188,8 @@ Main (scripts/main.gd)
 
 ### 3.3 `GameState`（`autoload/game_state.gd`）
 - [公开状态字段](api.md#gamestate)供其他模块读取。位置和朝向在采集存档时记录，实时坐标取自 Player。
-- `journey_progress()` 按顺序查已发生的主线开关，返回当前里程碑、已完成 ID、目标和剧情物件副本。旧档按最远开关推导此前必经事件，不补写开关或重发物品。手账目录与主线页共用，HUD 仍显示房间路标。
+- `journey_progress()` 按顺序查已发生的主线开关，返回当前里程碑、已完成 ID、目标和剧情物件副本。旧档按最远开关推导此前必经事件，不补写开关或重发物品。主线页一直显示主线目标。
+- `quest_log()` 汇总主线与支线进度。手账中 `track_quest(id)` 切换追踪，`tracked_goal()` 提供 HUD 和目录文字。完成后恢复房间路标，原有任务发奖路径保持独立。
 - **关键方法**：
   - `can_player_move() -> bool`：仅当 `ui_mode == UIMode.EXPLORE` 时允许移动与触发传送门。
   - `resolve_default_interaction(interactable_id) -> Dictionary`：按顺序匹配 `default[]` 的 `condition`；无命中则回退末项。当前房间的班次若含 `remark`，短对白会替代整条记录，包括原有选项和奖励。家庭时段的闲谈不计入默认调查次数。

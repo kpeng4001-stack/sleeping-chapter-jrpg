@@ -44,7 +44,7 @@ func _select(index: int) -> void:
 	AtlasMotion.focus(_entries[previous], _entries[_selected])
 	for i: int in _entries.size():
 		_entries[i].theme_type_variation = &"IndexChosen" if i == _selected else &"IndexEntry"
-	var y: float = $Contents.position.y + _selected * (_entries[0].custom_minimum_size.y + $Contents.get_theme_constant("separation")) + 8
+	var y: float = $Contents.position.y + _selected * (_entries[0].custom_minimum_size.y + $Contents.get_theme_constant("separation")) + 4
 	_stop_marker()
 	if previous != _selected and absi(previous - _selected) == 1:
 		_motion = create_tween()
@@ -66,7 +66,8 @@ func refresh() -> void:
 	_select(_selected)
 	var room: Dictionary = DataManager.get_room(GameState.current_room_id)
 	$Location.text = room.name
-	$Objective.text = GameState.journey_progress().goal
+	var goal: String = GameState.tracked_goal()
+	$Objective.text = GameState.journey_progress().goal if goal.is_empty() else "◆ " + goal
 	$Clock/Time.text = TownSchedule.clock(GameState.day_minute())
 	$Clock/Wallet/Gold.text = "%d G" % GameState.gold
 	$Clock/Region.text = "探索 %d%%" % GameState.get_region_progress(room.region)

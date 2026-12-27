@@ -33,6 +33,13 @@ class SchemaTests(unittest.TestCase):
             with self.subTest(table=name), patch.dict(record, {"invented_field": True}):
                 self.assert_rejected(f"[Schema] {name}", "invented_field")
 
+    def test_quest_stages(self):
+        quests = self.data["journey"]["journey"]["quests"]
+        quests["kerchief"]["steps"][0]["has_item"] = "missing"
+        quests["letter"]["steps"] = []
+        quests["badge"]["steps"][0]["has_item"] = "roast_skewer"
+        self.assert_rejected("quests.kerchief.steps", "quests.letter", "quests.badge.steps")
+
     def test_milestones(self):
         cfg = self.data["journey"]["journey"]
         marks = cfg["milestones"]

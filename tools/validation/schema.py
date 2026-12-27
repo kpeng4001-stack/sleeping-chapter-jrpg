@@ -30,7 +30,7 @@ RECORDS = {
     "skits": ("id title participants lines", ""),
 }
 CONFIGS = {
-    "journey": "prelude inscription address register route milestones",
+    "journey": "prelude inscription address register route milestones quests",
     "audio": "levels fade_seconds duck_db victory_duck_db typing_interval clause_pause target_delay bridge_delay "
              "step_distance tracks ambience sfx zones rooms battle_default encounters story weapons skills",
     "battle_rules": "attack_factor defense_factor weakness_multiplier break_multiplier defend_multiplier variance "
@@ -175,6 +175,35 @@ class Schema:
             if isinstance(mark["steps"], list) and mark["steps"] and not self.errors and not mark["steps"][-1]["papers"]:
                 self.fail(path, "final step needs a keepsake")
 
+    def quests(self, quests, items):
+        if not isinstance(quests, dict) or not quests:
+            self.fail("journey.quests", "expected side quests")
+            return
+        for key, quest in quests.items():
+            path = "journey.quests." + key
+            if not re.fullmatch("[a-z][a-z0-9_]*", key) or key == "main":
+                self.fail(path, "invalid quest ID")
+            if not self.fields(quest, path, "title note reward unlock_flag steps"):
+                continue
+            for name, limit in (("title", 12), ("note", 120), ("reward", 46), ("unlock_flag", 80)):
+                value = quest[name]
+                if not isinstance(value, str) or not 0 < len(value.strip()) <= limit:
+                    self.fail(path + "." + name, "invalid quest field")
+            steps = quest["steps"]
+            if not isinstance(steps, list) or not steps or not isinstance(steps[-1], dict) or "flag" not in steps[-1]:
+                self.fail(path, "last step needs a completion flag")
+                continue
+            seen = set()
+            for step, where in self.children(quest, path, "steps", ("goal", "flag has_item")):
+                goal = step["goal"]
+                test = step.get("flag", step.get("has_item"))
+                if (len(step) != 2 or not isinstance(test, str) or test in seen
+                        or "has_item" in step and test not in items
+                        or not isinstance(goal, str) or not 0 < len(goal.strip()) <= 24):
+                    self.fail(where, "invalid quest step")
+                else:
+                    seen.add(test)
+
     def journey(self, config: dict) -> None:
         self.milestones(config)
         book = config["register"]
@@ -304,6 +333,7 @@ def check(data: dict, root: Path) -> list[str]:
     tables = schema.tables(data)
     if not schema.errors:
         schema.journey(data["journey"]["journey"])
+        schema.quests(data["journey"]["journey"]["quests"], tables["items"])
         schema.records(tables)
         schema.interactions(tables)
         schema.rooms(tables)

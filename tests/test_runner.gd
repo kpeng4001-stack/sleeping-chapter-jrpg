@@ -48,6 +48,7 @@ func _run_all_tests() -> void:
 	await _run_suite(preload("res://tests/integration/test_chimes.gd"), [self, _assert_true])
 	await _run_suite(preload("res://tests/integration/test_prelude.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("memory"))])
 	await _run_suite(preload("res://tests/integration/test_market.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("market"))])
+	await _run_suite(preload("res://tests/integration/test_quests.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("quests"))])
 	await _run_suite(preload("res://tests/integration/test_audio.gd"), [self, _assert_true, _save_root.path_join("audio")])
 	await _run_suite(preload("res://tests/integration/test_commands.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("commands"))])
 	await _run_suite(preload("res://tests/integration/test_battle_motion.gd"), [self, _assert_true])
@@ -215,7 +216,7 @@ func _test_main_scene_integration() -> void:
 	])
 	var entries: Array[Array] = [DataManager.books.keys(), DataManager.codex_entries.keys(), GameState.inventory.keys(), DataManager.skits.keys()]
 	var unlocked: Array[Array] = [GameState.unlocked_books, GameState.unlocked_codex, GameState.inventory.keys(), GameState.unlocked_skits]
-	for tab_i in range(7):
+	for tab_i in range(8):
 		book_ui.open_journal(tab_i)
 		_assert_true(book_ui.is_journal_open() and book_ui._active_tab == tab_i, "Journal tab %d" % tab_i)
 		_assert_true(book_ui.party_panel.visible == (tab_i in [4, 5]), "Party view on journal tab %d" % tab_i)

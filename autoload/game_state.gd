@@ -29,6 +29,7 @@ var training: Dictionary = {}
 var _enhancements: Dictionary = {}
 var _grades: Dictionary = {}
 var _respawn_at: Dictionary = {}
+var _tracked_quest: String = ""
 var _active_battle: BattleEngine
 
 var _emitting_state_changed: bool = false
@@ -81,6 +82,7 @@ func _reset_state() -> void:
 	_enhancements.clear()
 	_grades.clear()
 	_respawn_at.clear()
+	_tracked_quest = ""
 	vitals.clear()
 	known_weaknesses.clear()
 	_active_battle = null
@@ -196,6 +198,32 @@ func journey_progress() -> Dictionary:
 			completed.append(cursor.id)
 	return {"current": cursor.get("id", ""), "title": cursor.get("title", ""),
 		"goal": goal, "completed": completed, "papers": papers}
+
+
+func quest_log() -> Dictionary:
+	var story: Dictionary = journey_progress()
+	var logbook: Dictionary = QuestLog.entries(story, DataManager.journey.quests, flags, inventory)
+	for id: String in logbook:
+		logbook[id].tracked = id == _tracked_quest and not logbook[id].done
+	return logbook
+
+
+func tracked_goal() -> String:
+	if _tracked_quest.is_empty():
+		return ""
+	var entry: Dictionary = quest_log().get(_tracked_quest, {})
+	return entry.goal if entry.get("tracked", false) else ""
+
+
+func track_quest(id: String) -> bool:
+	if ui_mode != GameConstants.UIMode.JOURNAL or _emitting_state_changed:
+		return false
+	var entry: Dictionary = quest_log().get(id, {})
+	if entry.is_empty() or entry.done:
+		return false
+	_tracked_quest = "" if entry.tracked else id
+	_emit_state_changed()
+	return true
 
 
 func room_hint() -> String:
@@ -836,6 +864,8 @@ func _apply_single_action(action: Dictionary) -> void:
 func _emit_state_changed() -> void:
 	if _emitting_state_changed:
 		return
+	if not _tracked_quest.is_empty() and tracked_goal().is_empty():
+		_tracked_quest = ""
 	_emitting_state_changed = true
 	EventBus.state_changed.emit()
 	_emitting_state_changed = false
@@ -868,6 +898,7 @@ func to_save_dict() -> Dictionary:
 		"enhancements": _enhancements.duplicate(),
 		"grades": _grades.duplicate(),
 		"respawn_at": _respawn_at.duplicate(),
+		"tracked_quest": _tracked_quest,
 		"vitals": vitals.duplicate(true),
 		"known_weaknesses": known_weaknesses.duplicate(true),
 		"region_progress": region_progress.duplicate(true),
@@ -887,6 +918,8 @@ func from_save_dict(data: Dictionary) -> void:
 	var elapsed: Variant = data.get("world_minutes")
 	if (elapsed is float or elapsed is int) and is_finite(elapsed) and elapsed >= 0.0 and elapsed < 1e12:
 		world_minutes = float(elapsed)
+	if data.get("tracked_quest") is String:
+		_tracked_quest = data.tracked_quest
 	if data.get("respawn_at") is Dictionary:
 		for id: String in data.respawn_at:
 			var deadline: Variant = data.respawn_at[id]

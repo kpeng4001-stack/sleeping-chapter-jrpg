@@ -141,6 +141,54 @@
         "Z  合上过路簿"
       ]
     },
+    "quests": {
+      "letter": {
+        "title": "迟到的第一封信", "unlock_flag": "flag_wheat_town_intro_done",
+        "note": "老邮差乔有封信要送到镇长手里。按 M 翻到居民页，能查到两人今日的行踪。",
+        "reward": "35 G、稻草人见闻、全员技艺点 +1",
+        "steps": [
+          {"flag": "flag_joe_letter_01_started", "goal": "麦穗镇 · 找老邮差乔接信"},
+          {"flag": "flag_joe_letter_01_done", "goal": "在镇上把信交给巴顿镇长"}
+        ]
+      },
+      "kerchief": {
+        "title": "地图上的桂花", "unlock_flag": "flag_wheat_town_intro_done",
+        "note": "东门草堆里闪着一点金线。认出失主后，等他从遗迹回来再还给他。",
+        "reward": "赤铜烤肉串 ×2、40 G、30 EXP",
+        "steps": [
+          {"has_item": "roland_kerchief", "goal": "再翻翻麦穗镇东门的草堆"},
+          {"flag": "flag_prologue_seal_obtained", "goal": "先去旧风车岭帮忙，等罗兰回镇"},
+          {"flag": "flag_returned_roland_kerchief", "goal": "在麦穗镇把手帕还给罗兰"}
+        ]
+      },
+      "seventh_bell": {
+        "title": "第七声铃", "unlock_flag": "flag_seen_pickle_seal",
+        "note": "从风铃驿道往南走到响铃牧场。帮牧场的三位街坊解围，听听他们记得的铃声。",
+        "reward": "35 G、100 EXP、托夫见闻与营火剧场",
+        "steps": [
+          {"flag": "flag_meadow_flock", "goal": "响铃牧场 · 拦住逃跑的角羊"},
+          {"flag": "flag_meadow_lina", "goal": "响铃牧场 · 向莉娜打听铜铃"},
+          {"flag": "flag_meadow_orchard", "goal": "响铃牧场 · 清理果园的魔物"},
+          {"flag": "flag_meadow_mira", "goal": "响铃牧场 · 找米拉问问铃声"},
+          {"flag": "flag_meadow_mail", "goal": "响铃牧场 · 追回邮袋"},
+          {"flag": "flag_meadow_finn", "goal": "响铃牧场 · 找芬恩听证词"},
+          {"flag": "flag_meadow_nest", "goal": "响铃牧场 · 找衔铃喜鹊取回铜铃"},
+          {"flag": "flag_meadow_home", "goal": "与托夫商量铜铃挂在哪里"}
+        ]
+      },
+      "dividers": {
+        "title": "测绘师的暗格", "unlock_flag": "flag_ruin_hay_cleared",
+        "note": "旧风车岭左风盘以西有块石板。沿两条刻线找交点，看看哪里藏着暗格。",
+        "reward": "鹰嘴分规",
+        "steps": [{"flag": "flag_ruin_dividers_found", "goal": "旧风车岭 · 勘读西侧石板"}]
+      },
+      "badge": {
+        "title": "早班守桥人", "unlock_flag": "flag_ruin_hay_cleared",
+        "note": "干草被吹散后，旧风车岭上露出了一只铜扣箱。",
+        "reward": "旧风车铜徽",
+        "steps": [{"flag": "flag_ruin_badge_taken", "goal": "旧风车岭 · 打开铜扣箱"}]
+      }
+    },
     "route": [
       "home",
       "signature",
