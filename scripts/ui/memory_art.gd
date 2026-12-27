@@ -163,7 +163,7 @@ func _night(beat: int) -> void:
 			_decree(Vector2(548 + shift, 431), INK, paper, 32)
 			_c.draw_dashed_line(Vector2(518 + shift, 329), Vector2(518 + shift, 505), INK, 2, 6)
 			_c.draw_set_transform(Vector2(-shift, 0))
-			_c.draw_polyline(PackedVector2Array([Vector2(236,470), Vector2(236,395), Vector2(313,395), Vector2(313,354)]), INK, 9)
+			_c.draw_polyline(PackedVector2Array([Vector2(236, 470), Vector2(236, 395), Vector2(313, 395), Vector2(313, 354)]), INK, 9)
 			_c.draw_dashed_line(Vector2(288, 452), Vector2(432, 394), RED, 3, 7)
 			for x: int in [413, 450]:
 				_c.draw_circle(Vector2(x, 392), 18, Color("c57c32"))

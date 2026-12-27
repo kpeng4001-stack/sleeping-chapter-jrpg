@@ -18,9 +18,12 @@
 ## 2. 静态分析（Static Analysis）
 
 1. **引擎编译期告警（`project.godot`）**
-   - 17 项关键诊断设为错误，覆盖无类型声明、从 Variant 推断、枚举转换、窄化、缺失 await、未使用变量、遮蔽与不可达分支等。完整清单见 [REQUIRED_ERRORS](../tools/validation/architecture.py)。禁止 `@warning_ignore`。未开启全局 `return_value_discarded` 或所有动态属性访问告警，存档、交易与结算的返回值仍需显式检查。
-   - 所有修改必须通过 `godot --headless --import --quit` 且零 `ERROR` / `SCRIPT ERROR` / 警告。
+   - 26 项关键诊断设为错误，覆盖无类型声明、从 Variant 推断、枚举转换、窄化、缺失 await、赋值前读取、未使用变量、基类成员遮蔽、过时关键字与不可达分支等。完整清单见 [REQUIRED_ERRORS](../tools/validation/architecture.py)。禁止 `@warning_ignore`。未开启全局 `return_value_discarded` 或所有动态属性访问告警，存档、交易与结算的返回值仍需显式检查。
+   - 所有修改必须通过 `godot --headless --import --quit` 且零 `ERROR` / `SCRIPT ERROR` / 警告。离线美术脚本位于 Godot 忽略目录，门禁另用 `--check-only` 逐个编译，不执行资源生成。
 2. **项目静态校验器（`tools/validate_project.py`）**
+   - [代码质量检查](../tools/validation/quality.py)覆盖运行脚本、地图编辑器、测试和离线美术脚本。GDScript 用 Tab 缩进，类型和枚举用 PascalCase，常量用大写下划线，变量、方法和信号用 snake_case。分隔符后与运算符两侧留空格，省略分号。按跨文件的发送和连接核对 EventBus，清理没有使用方的游戏常量。
+   - **运行代码**　控制结构最多嵌套四层。循环内避免直接加载资源、创建正则、遍历场景树和重复查同一节点。无条件循环必须有退出或挂起路径。可空查询先判空。运行代码比较浮点数用 `is_equal_approx` 或 `is_zero_approx`，测试可精确断言离散配置值。静态检查识别常见写法，复杂状态机的终止条件和逐帧开销仍需实测。
+   - **安全**　GDScript 和 Python 工具不得内嵌凭据或执行外部表达式。检查常见凭据赋值、动态执行与嵌套无界量词，报错不回显凭据。外部输入按数据解析，限定格式和长度，字面匹配优先于拼接正则。
    - **零注释校验**：扫描 `autoload/`、`scripts/`、`tests/` 下全部 `.gd` 文件，拒绝包含源码注释。
    - **依赖与写口**　按[目录表](architecture.md#21-分层依赖规则)检查类名、单例启动顺序、脚本和场景路径、全局输入、直接赋值与常用容器写操作。纯规则不能访问场景、文件或全局随机数。校验三个单例与 `GameConstants` 的直接成员引用，拦截未声明的名称和部分局部别名写入。跨函数别名、动态拼接路径、反射和信号副作用仍需审查。
    - **数据契约**　校验表名、根键、记录 ID、条件字段、奖励字段与枚举。新 JSON 必须同时进入加载器、校验器和测试。未知条件键会造成误放行，作为错误处理。
@@ -60,9 +63,11 @@
 | 公共 API | 检索调用方与信号连接，核对失败返回值、副作用和旧档兼容性。先看 `python3 -B tools/validation/api.py` 的差异，有意改动再加 `--write` 更新[索引](api.md) |
 | 门禁与目录 | 在 `tools/tests/` 增加能通过的最小例子与应拒绝的反例，失败消息能定位文件或记录 |
 
+公共 API 优先提供带类型的查询与操作，避免暴露可变内部状态。调用方通过返回值判断操作是否成功，失败不提交半成品。新增共享模块在 [API 生成器](../tools/validation/api.py)登记，明确空值、错误、可修改的返回副本和旧档默认值。`scripts/core` 中含公开字段、函数或信号的脚本漏登记会阻断门禁。
+
 日常改对白、调数值、摆地图时，沿用现有表结构和接口即可，无需生成 API 索引。行数和拆分建议只用于评审。需要实机观察时，可从[序章试玩与验收路线](acceptance.md)选取相关场景。
 
-快速检查用 `python3 -B tools/validate_project.py`。只排查门禁时用 `python3 -B tools/run_tests.py`。两者都不能代替完整验收。API 索引覆盖三个单例、日程、战斗引擎、存档与声音服务的顶层公开声明与构造函数，公开字段、参数和返回值需有类型，方法行为和字典字段另由测试与数据契约约束。
+快速检查用 `python3 -B tools/validate_project.py`。只排查门禁时用 `python3 -B tools/run_tests.py`。两者都不能代替完整验收。API 索引覆盖三个单例、委托、成长、任务、重铸、地域加载、日程、战斗引擎、存档与声音服务的顶层公开声明与构造函数，公开字段、参数和返回值需有类型，方法行为和字典字段另由测试与数据契约约束。
 
 从仓库根目录执行 `./tools/check.sh`。脚本依次检查环境、静态数据、文件与测试注册及 Python 回归、Godot 导入、运行期场景、实际执行的测试套件。需要 Bash、Python 3.10+、Git、Godot 4.8.x 和支持 `-k` 的 `timeout`。首次加入资源时先通过 Godot 生成对应元数据。
 

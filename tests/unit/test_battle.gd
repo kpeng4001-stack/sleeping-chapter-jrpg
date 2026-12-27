@@ -241,9 +241,9 @@ func _test_encounters() -> void:
 		var shortest: int = int(summary.round)
 		var longest: int = shortest
 		for battle_seed: int in range(64):
-			var log: Array[Dictionary] = _simulate(boss, battle_seed, false)
-			shortest = mini(shortest, int(log.back().round))
-			longest = maxi(longest, int(log.back().round))
+			var history: Array[Dictionary] = _simulate(boss, battle_seed, false)
+			shortest = mini(shortest, int(history.back().round))
+			longest = maxi(longest, int(history.back().round))
 		print("Battle %s | fixed %d rounds | seeds 0..63: %d..%d rounds" % [
 			"windmill_guardian" if boss else "windbell_slimes", summary.round, shortest, longest])
 
@@ -251,7 +251,7 @@ func _test_encounters() -> void:
 func _simulate(boss: bool, battle_seed: int, fixed: bool) -> Array[Dictionary]:
 	var setup: Dictionary = _boss if boss else _slimes
 	var battle: BattleEngine = BattleEngine.new(setup, battle_seed, fixed)
-	var log: Array[Dictionary] = []
+	var history: Array[Dictionary] = []
 	var context: String = "boss=%s seed=%d fixed=%s" % [boss, battle_seed, fixed]
 	var breaks: int = 0
 	var boosted: bool = false
@@ -270,7 +270,7 @@ func _simulate(boss: bool, battle_seed: int, fixed: bool) -> Array[Dictionary]:
 		if event.is_empty():
 			_check.call(false, "Simulation stalled: " + context)
 			break
-		log.append(event)
+		history.append(event)
 		for effect: Dictionary in event.effects:
 			if effect.get("break", false):
 				breaks += 1
@@ -278,7 +278,7 @@ func _simulate(boss: bool, battle_seed: int, fixed: bool) -> Array[Dictionary]:
 		boosted = boosted or event.boost > 0
 	_check.call(battle.outcome == GameConstants.BattleOutcome.VICTORY and breaks > 0, "Must break and win: " + context)
 	var summary: Dictionary = battle.result()
-	log.append(summary)
+	history.append(summary)
 	if boss:
 		_check.call(boosted and summary.round >= 4 and summary.round <= 8, "Boss pacing: " + context)
 		_check.call(summary.rewards == {"exp": 45, "gold": 80, "drops": {"old_gear": 1}}, "Boss rewards: " + context)
@@ -290,7 +290,7 @@ func _simulate(boss: bool, battle_seed: int, fixed: bool) -> Array[Dictionary]:
 			_check.call(battle.unit(slot).hp * 2 >= battle.unit(slot).max_hp, "Tutorial HP floor: " + context)
 	_check.call(battle.act(GameConstants.BattleAction.DEFEND).is_empty() and battle.enemy_step().is_empty(), "Terminal action rejected")
 	_check.call(summary == battle.result() and battle.next_order().is_empty(), "Terminal state and loot are stable")
-	return log
+	return history
 
 
 func _boss_action(battle: BattleEngine) -> Dictionary:

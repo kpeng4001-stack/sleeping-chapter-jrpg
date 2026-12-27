@@ -33,6 +33,11 @@ class GateTests(unittest.TestCase):
         (root / "godot").write_text("""#!/bin/bash
 if [[ $1 == --version ]]; then
   echo "${VERSION_FIXTURE:-4.8.stable.official}"
+elif [[ $* == *--check-only* ]]; then
+  echo "Checking $*"
+  if [[ $CASE == art_error ]]; then
+    echo 'SCRIPT ERROR: art tool' >&2
+  fi
 elif [[ $* == *--import* ]]; then
   echo 'Import fixture'
   if [[ $CASE == warning ]]; then
@@ -72,6 +77,14 @@ fi
 
     def test_success(self):
         self.run_gate("ok", 0, "4.8.1.stable.official")
+
+    def test_offline_art_scripts_compile_without_running(self):
+        path = self.root / "tools/art/sample/preview.gd"
+        path.parent.mkdir(parents=True)
+        (self.root / "tools/.gdignore").touch()
+        path.touch()
+        self.assertIn("--check-only --script tools/art/sample/preview.gd", self.run_gate("ok", 0))
+        self.assertIn("SCRIPT ERROR: art tool", self.run_gate("art_error", 1))
 
     def test_python_discovery_empty(self):
         (self.root / "tools/tests/test_fixture.py").unlink()

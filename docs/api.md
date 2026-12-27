@@ -72,7 +72,7 @@ func current_encounter(encounter_id: String) -> Dictionary
 func day_minute() -> int
 func defeat_fee() -> int
 func encounter_ready(encounter_id: String) -> bool
-func equip(item_id: String, owner: String, second: bool = false) -> bool
+func equip(item_id: String, wearer_id: String, second: bool = false) -> bool
 func equipment_preview(actor: String, item_id: String, second: bool = false) -> Dictionary
 func equipped_item(actor: String, slot: String, second: bool = false) -> String
 func equipped_stats(actor: String) -> Dictionary
@@ -179,6 +179,57 @@ signal stage_motion(targets: Dictionary)
 signal state_changed()
 signal toast_requested(message: String, accent_type: String)
 signal town_minute_changed(minute: int)
+```
+
+## [CommissionBoard](../scripts/core/commission_board.gd)
+
+```gdscript
+func _init(rules: Dictionary) -> void
+func accept(id: String, day: int) -> bool
+func claim(id: String, day: int, inventory: Dictionary, take: Callable) -> int
+func entries(day: int, inventory: Dictionary, board: bool) -> Dictionary
+func followups(issuer: String, day: int) -> Array[String]
+func inspection_job(target: String) -> String
+func record(kind: String, target: String) -> void
+func restore(data: Variant, day: int) -> void
+func snapshot(day: int) -> Dictionary
+static func valid(data: Variant) -> bool
+```
+
+## [HeroGrowth](../scripts/core/hero_growth.gd)
+
+```gdscript
+static func cost(hero: Dictionary, skill: Dictionary, rank: int, rules: Dictionary) -> int
+static func courses(hero: Dictionary, skills: Dictionary) -> Array
+static func plan(hero: Dictionary, skills: Dictionary, rules: Dictionary, growth: Dictionary, source: Dictionary) -> Dictionary
+static func prerequisite(hero: Dictionary, id: String) -> String
+static func progress(hero: Dictionary, rules: Dictionary, exp_total: int, flags: Dictionary) -> Dictionary
+static func upgraded(skill: Dictionary, rank: int, rules: Dictionary, alternate: bool = false) -> Dictionary
+```
+
+## [QuestLog](../scripts/core/quest_log.gd)
+
+```gdscript
+static func entries(story: Dictionary, quests: Dictionary, flags: Dictionary, inventory: Dictionary, characters: Dictionary) -> Dictionary
+static func tale_index(quest: Dictionary, flags: Dictionary) -> int
+static func trial_matches(step: Dictionary, region: String, feats: Array, source: String) -> bool
+static func weapon_entry(item: Dictionary, count: int, ready: bool) -> Dictionary
+```
+
+## [Reforge](../scripts/core/reforge.gd)
+
+```gdscript
+static func base(item: Dictionary, row: Dictionary) -> int
+static func quote(item: Dictionary, row: Dictionary, free: bool) -> Dictionary
+static func stage(rules: Array, region: String) -> Dictionary
+static func target(rules: Array, crafts: Array, local: String) -> Dictionary
+```
+
+## [RegionTables](../scripts/core/region_tables.gd)
+
+```gdscript
+func add_shard(region: String, table: String, document: Variant) -> String
+var sections: Dictionary
 ```
 
 ## [TownSchedule](../scripts/core/town_schedule.gd)

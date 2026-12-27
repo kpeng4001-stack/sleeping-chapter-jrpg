@@ -164,7 +164,7 @@ func fail(msg: String) -> void:
 func path_to(dest: Vector2) -> Array[Vector2]:
 	var start_point: Vector2 = player.position
 	var frontier: Array[Vector2] = [start_point]
-	var parent: Dictionary = {start_point:start_point}
+	var parent: Dictionary = {start_point: start_point}
 	var pose: Transform2D = player.global_transform
 	var path: Array[Vector2] = []
 	var i: int = 0

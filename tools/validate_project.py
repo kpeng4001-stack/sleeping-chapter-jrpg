@@ -11,11 +11,11 @@ import sys
 if __package__:
     from .art.image_size import image_size
     from .check_integrity import project_files
-    from .validation import api, architecture, audio, cleanup, contracts, growth, schema, tables
+    from .validation import api, architecture, audio, cleanup, contracts, growth, quality, schema, tables
 else:
     from art.image_size import image_size
     from check_integrity import project_files
-    from validation import api, architecture, audio, cleanup, contracts, growth, schema, tables
+    from validation import api, architecture, audio, cleanup, contracts, growth, quality, schema, tables
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ERRORS: list[str] = []
@@ -1387,6 +1387,7 @@ def main() -> None:
     check_gd_files()
     files = project_files(ROOT)
     ERRORS.extend(architecture.check_project(ROOT, files))
+    ERRORS.extend(quality.check_project(ROOT, files))
     ERRORS.extend(api.check(ROOT))
     data = check_json_data()
     if data is not None and not ERRORS:

@@ -340,7 +340,7 @@ func _cast(actor: BattleUnit, skill: Dictionary, target: int, boost: int, effect
 	elif skill.hits == 0:
 		_support(actor, kind, target, effects)
 	else:
-		var focus: BattleUnit
+		var focus: BattleUnit = null
 		for foe: BattleUnit in _living(true):
 			if skill.target == GameConstants.TARGET_SINGLE_ENEMY and foe.slot != target:
 				continue
@@ -437,7 +437,7 @@ func _cook(actor: BattleUnit, skill: Dictionary, target: int, boost: int, effect
 		_units[target].soup_turns = 3
 		effects.append({"target": target, "status": "回春"})
 		return
-	var second: BattleUnit
+	var second: BattleUnit = null
 	if kind == "share":
 		for ally: BattleUnit in _living(false):
 			if ally.slot != target and (second == null or ally.hp * second.stats.max_hp < second.hp * ally.stats.max_hp):

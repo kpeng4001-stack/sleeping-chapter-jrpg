@@ -5,6 +5,9 @@ import posixpath
 import re
 
 REQUIRED_ERRORS = {
+    "unassigned_variable", "unassigned_variable_op_assign", "deprecated_keyword",
+    "static_called_on_instance", "shadowed_variable_base_class", "shadowed_global_identifier",
+    "get_node_default_without_onready", "confusable_local_declaration", "confusable_identifier",
     "untyped_declaration", "inference_on_variant", "unsafe_void_return", "narrowing_conversion",
     "int_as_enum_without_cast", "int_as_enum_without_match", "incompatible_ternary", "missing_await",
     "unused_variable", "unused_local_constant", "unused_private_class_variable", "unused_parameter",

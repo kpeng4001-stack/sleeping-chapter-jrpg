@@ -329,17 +329,17 @@ func _add_forge_tasks(logbook: Dictionary, region: String) -> void:
 			continue
 		var home: String = DataManager.rooms[DataManager.interactables[keeper].room].region
 		var done: bool = home in _crafts
-		var ready: bool = get_inspect_count(shop.lesson) > 0
-		if home != region and not done and not ready:
+		var lesson_seen: bool = get_inspect_count(shop.lesson) > 0
+		if home != region and not done and not lesson_seen:
 			continue
 		var craft: String = Reforge.stage(DataManager.battle_rules.reforge, home).name
 		var goal: String = "到%s查看%s" % [shop.name, DataManager.interactables[shop.lesson].display_name]
-		if ready:
+		if lesson_seen:
 			goal = "在%s用旧武器完成首次重铸" % shop.name
 		logbook["forge_" + home] = {
 			"title": craft + "第一炉", "kind": "工艺", "done": done,
 			"goal": "已学会%s重铸" % craft if done else goal, "note": shop.caption,
-			"progress": "%d / 2 步" % [2 if done else int(ready)],
+			"progress": "%d / 2 步" % [2 if done else int(lesson_seen)],
 			"reward": "首炉免费，之后在各地铁匠铺都能使用%s工艺。" % craft,
 		}
 
@@ -743,27 +743,27 @@ func switch_temper(item_id: String) -> bool:
 	return true
 
 
-func equip(item_id: String, owner: String, second: bool = false) -> bool:
+func equip(item_id: String, wearer_id: String, second: bool = false) -> bool:
 	if ui_mode not in [GameConstants.UIMode.JOURNAL, GameConstants.UIMode.EXPLORE]:
 		return false
-	if not _assign_equipment(item_id, owner, true, second):
+	if not _assign_equipment(item_id, wearer_id, true, second):
 		return false
 	EventBus.sfx_requested.emit("equip", -6.0)
 	_emit_state_changed()
 	return true
 
 
-func _assign_equipment(item_id: String, owner: String, replace: bool = true, second: bool = false) -> bool:
+func _assign_equipment(item_id: String, wearer_id: String, replace: bool = true, second: bool = false) -> bool:
 	var passive: Dictionary = DataManager.get_item(item_id).get("passive", {})
 	if passive.is_empty() or get_item_count(item_id) <= 0:
 		return false
-	if owner.is_empty():
+	if wearer_id.is_empty():
 		equipped.erase(item_id)
 		secondary.erase(item_id)
 		return true
-	if not _fits(owner, passive, second):
+	if not _fits(wearer_id, passive, second):
 		return false
-	var other: String = equipped_item(owner, passive.slot, second)
+	var other: String = equipped_item(wearer_id, passive.slot, second)
 	if other:
 		if not replace:
 			return false
@@ -772,7 +772,7 @@ func _assign_equipment(item_id: String, owner: String, replace: bool = true, sec
 	secondary.erase(item_id)
 	if second:
 		secondary.append(item_id)
-	equipped[item_id] = owner
+	equipped[item_id] = wearer_id
 	return true
 
 
