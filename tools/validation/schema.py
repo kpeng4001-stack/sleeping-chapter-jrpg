@@ -92,7 +92,10 @@ class Schema:
     def lines(self, obj, path, key="lines", choice=False):
         guaranteed = False
         alternatives = defaultdict(set)
-        spec = ("text", "speaker portrait mood sfx sfx_at sfx_db bridge_survey register" + (" motion paper" if path.startswith("dialogues.") else "") + ("" if choice else " condition"))
+        extra = " motion paper" if path.startswith("dialogues.") else ""
+        if path.startswith("journey.quests.") and not choice:
+            extra = " paper"
+        spec = ("text", "speaker portrait mood sfx sfx_at sfx_db bridge_survey register" + extra + ("" if choice else " condition"))
         for line, where in self.children(obj, path, key, spec):
             for field in ("speaker", "mood", "text"):
                 if field in line and not isinstance(line[field], str):
@@ -175,7 +178,57 @@ class Schema:
             if isinstance(mark["steps"], list) and mark["steps"] and not self.errors and not mark["steps"][-1]["papers"]:
                 self.fail(path, "final step needs a keepsake")
 
-    def quests(self, quests, items):
+    def tale(self, quest, path, tables, used):
+        actor = quest["companion"]
+        if not isinstance(actor, str) or actor not in tables["characters"]:
+            self.fail(path + ".companion", "unknown companion")
+            return
+        prior = set()
+
+        def scene(record, where, choice):
+            flag = record["flag"]
+            if not isinstance(flag, str) or not flag.startswith(f"flag_tale_{actor}_") or flag in used:
+                self.fail(where + ".flag", "expected a unique companion flag")
+            else:
+                used.add(flag)
+            label = record["label" if choice else "goal"]
+            if not isinstance(label, str) or not 0 < len(label.strip()) <= 24:
+                self.fail(where, "invalid objective or choice")
+            if not isinstance(record["journal"], str) or not 0 < len(record["journal"].strip()) <= 64:
+                self.fail(where + ".journal", "expected short journal entry")
+            self.lines(record, where, choice=choice)
+            if not isinstance(record["lines"], list) or not record["lines"]:
+                self.fail(where, "empty scene")
+                return
+            for line in record["lines"]:
+                if not isinstance(line, dict):
+                    continue
+                cond = line.get("condition", {})
+                if cond and (not isinstance(cond, dict) or set(cond) != {"flag"}
+                             or not isinstance(cond["flag"], str) or cond["flag"] not in prior):
+                    self.fail(where, "callback must refer to an earlier choice")
+                if "bridge_survey" in line:
+                    self.fail(where, "bridge survey is not a companion scene")
+
+        for step, where in self.children(quest, path, "steps", ("flag goal object journal lines", "choices")):
+            target = step["object"]
+            if (not isinstance(target, str) or target not in tables["interactables"]
+                    or target in tables["npcs"] or "wind_dial" in tables["interactables"][target]):
+                self.fail(where + ".object", "expected an inspectable prop")
+            scene(step, where, False)
+            if "choices" not in step:
+                continue
+            if not isinstance(step["choices"], list) or len(step["choices"]) != 2:
+                self.fail(where, "expected two choices")
+                continue
+            for choice, branch in self.children(step, where, "choices", ("flag label journal lines", "")):
+                scene(choice, branch, True)
+                if isinstance(choice["flag"], str):
+                    prior.add(choice["flag"])
+
+    def quests(self, quests, tables):
+        items = tables["items"]
+        tale_flags = set()
         if not isinstance(quests, dict) or not quests:
             self.fail("journey.quests", "expected side quests")
             return
@@ -183,7 +236,7 @@ class Schema:
             path = "journey.quests." + key
             if not re.fullmatch("[a-z][a-z0-9_]*", key) or key == "main":
                 self.fail(path, "invalid quest ID")
-            if not self.fields(quest, path, "title note reward reward_icons unlock_flag steps"):
+            if not self.fields(quest, path, "title note reward reward_icons unlock_flag steps", "companion"):
                 continue
             for name, limit in (("title", 12), ("note", 120), ("reward", 46), ("unlock_flag", 80)):
                 value = quest[name]
@@ -199,6 +252,9 @@ class Schema:
             steps = quest["steps"]
             if not isinstance(steps, list) or not steps or not isinstance(steps[-1], dict) or "flag" not in steps[-1]:
                 self.fail(path, "last step needs a completion flag")
+                continue
+            if "companion" in quest:
+                self.tale(quest, path, tables, tale_flags)
                 continue
             seen = set()
             for step, where in self.children(quest, path, "steps", ("goal", "flag has_item")):
@@ -416,7 +472,7 @@ def check(data: dict, root: Path) -> list[str]:
     tables = schema.tables(data)
     if not schema.errors:
         schema.journey(data["journey"]["journey"])
-        schema.quests(data["journey"]["journey"]["quests"], tables["items"])
+        schema.quests(data["journey"]["journey"]["quests"], tables)
         if not schema.errors:
             schema.commissions(data["journey"]["journey"], tables)
         schema.skits(tables)

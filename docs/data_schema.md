@@ -82,6 +82,8 @@
 
 每条委托的 `issuer` 指向已有镇民，`note` 是原纸条，`reply` 在领奖后显示，`after` 追加到委托人领奖日的普通对话中。回家后的闲聊、EX 和带选项的事件优先。只有 `inspect` 填写 `scene`，接取后首次有效调查时追加到原文。`replace_flavor` 只允许调查类使用，替换无动作的描述。显示状态由现有接单和领奖日推导，不另存对白。
 
+**人物支线**　`journey.quests` 中的 `companion` 引用角色，`unlock_flag` 达成后按顺序读各幕。每幕包含 `object / goal / lines / flag / journal`，可选一对 `choices`，每项包含 `label / lines / flag / journal`。开关用 `flag_tale_<角色 ID>_` 前缀，全局独占。后续台词可用 `condition.flag` 回应本线此前的选项，主段可带三行 `paper`。对白结束批量写入本幕和已选分支，沿用存档开关、追踪及剧场恢复逻辑。人物剧情不增加普通调查次数。共用物件先处理 EX 或已接的调查委托。
+
 **支线任务**　`journey.quests` 按 ID 登记标题、提示、奖励说明、开放条件 `unlock_flag` 和步骤 `steps`。每步含 `goal` 和 `flag`、`has_item` 二选一。取第一个未满足的目标，末步完成开关优先，避免交付物品消耗后进度倒退。已有任一步进度的旧档也显示该支线。奖励说明只供阅读，原事件负责发奖。`reward_icons` 与 `reward` 中以顿号分隔的一至四项逐一对应，使用物品 ID 或 gold、exp、point、book、codex、skit。日常委托按实际报酬显示铜币，个人任务使用角色 EX 技能 ID。
 
 **journey.json**　`prelude` 按 `GameConstants.Memory` 的小写键提供标题与一至两行短句，`inscription` 和 `address` 是敕令与寄件签。键和长度由 Schema 校验。
