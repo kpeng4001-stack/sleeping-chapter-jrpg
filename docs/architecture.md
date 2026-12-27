@@ -21,6 +21,8 @@ game1/
 ├── scripts/
 │   ├── core/constants.gd          # GameConstants：枚举、动作名、效果类型、碰撞层、常量唯一收口
 │   ├── core/region_tables.gd     # 地域分片结构、归属和重复 ID 检查
+│   ├── core/quest_log.gd          # 主线和支线的目标与进度
+│   ├── core/commission_board.gd   # 日常轮换、连续委托和领奖记录
 │   ├── core/hero_growth.gd        # 等级、技艺点和研习前置条件
 │   ├── core/town_schedule.gd      # 营业时间与居民行程查询
 │   ├── main.gd                    # 根节点编排：渲染初始化、开场/进镇演出、统一输入模态仲裁

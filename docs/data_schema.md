@@ -82,7 +82,6 @@
 
 **journey.json**　`prelude` 按 `GameConstants.Memory` 的小写键提供标题与一至两行短句，`inscription` 和 `address` 是敕令与寄件签。键和长度由 Schema 校验。
 
-
 **主线进度**　`journey.route` 按总纲顺序列八个稳定 ID，`milestones` 仅配置依序开放的部分。每项含 `title`、起始目标 `start` 和必经的 `steps`。每步以唯一已登记的 `flag` 生效，提供新目标 `goal` 和 `papers` 列表。每件纸页含唯一 `id`、`title`、笔记 `note`、页边回音 `waiting`。每项末步至少一件。把下一项接到表尾即可继续。可选条件不能写入必经步骤。纸页不占行囊，不可卖，不可消耗，无独立存档副本。旧档以已亮的最远步骤推导缺失的前序记录，回访不重复登记。
 
 **地域分片**　15 张全局表由 `DATA_PATHS` 登记。`REGION_DIRS` 中的绿野对应 [greenfield 目录](../data/regions/greenfield/)。新增地域在 `data/regions/<地域 ID>/` 放齐 `rooms.json`、`interactables.json` 和 `dialogues.json`，再按地域 ID 升序在 `DataManager.REGION_DIRS` 登记目录。地域 ID 以小写字母开头，只用小写字母、数字和下划线。每片必须含唯一同名根对象，暂无记录时写空对象。房间的 `region` 必须匹配地域 ID。每张表内的 ID 跨地域唯一，禁止覆盖。表内保留原记录顺序。
