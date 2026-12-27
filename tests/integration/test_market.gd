@@ -411,6 +411,12 @@ func _test_services() -> void:
 				_press(GameConstants.ACTION_MOVE_DOWN)
 			_check.call(menu.action == GameConstants.ShopAction.SERVICE and menu.goods[menu.selected] == key, "Choose service " + key)
 			await _tree.process_frame
+			var products: Array = offer.get("items", {}).keys()
+			var row: Button = menu._rows[menu.selected % menu._rows.size()]
+			if products.size() == 1:
+				_check.call(row.icon == menu.get_theme_icon(products.front(), &"Item"), "Show the product of " + key)
+			else:
+				_check.call(row.icon == null, "No arbitrary item icon for " + key)
 			var detail: Label = menu.get_node("Board/Detail")
 			_check.call(detail.get_rect().end.y <= menu.get_node("Board/Message").position.y, "Trade preview fits " + key)
 			var prior: Dictionary = GameState.to_save_dict()
