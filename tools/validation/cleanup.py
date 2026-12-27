@@ -6,6 +6,7 @@ import re
 import subprocess
 from urllib.parse import unquote
 
+from .api import REFERENCE
 from .architecture import STRING
 if __package__.startswith("tools."):
     from ..art.windbell.frames import PETS, RECRUITS
@@ -110,8 +111,20 @@ def check(root: Path, files: set[str], data: dict, moods: set[str]) -> list[str]
     return errors
 
 
-def reviews(changed: set[str]) -> list[str]:
+def reviews(changed: set[str], *, guide_length: int = 0) -> list[str]:
     hints = []
+    if "AGENTS.md" in changed and guide_length > 500:
+        hints.append(f"AGENTS.md has {guide_length} characters. Keep core rules here and link to docs/standards.md.")
+    if REFERENCE in changed:
+        hints.append("Check public API callers, failure paths and save compatibility.")
+    if any(p.startswith(("autoload/", "scripts/", "scenes/", "map_editor/")) and p.endswith((".gd", ".tscn"))
+           for p in changed):
+        if not any(p.startswith(("tests/", "tools/tests/")) and Path(p).name.startswith("test_")
+                   and p.endswith((".gd", ".py")) for p in changed):
+            hints.append("No tests changed. Verify existing coverage or add regression cases for changed behavior.")
+        if not any(p == "README.md" or (p.startswith("docs/") and p.endswith(".md") and p != REFERENCE)
+                   for p in changed):
+            hints.append("No documentation changed outside the API index. Check any behavior changes.")
     if any(p.startswith(("scripts/world/", "assets/sprites/market/", "scripts/ui/hud_overlay.",
                          "scenes/ui/hud_overlay.", "tests/integration/street_gallery.", "data/regions/"))
            for p in changed):
@@ -126,7 +139,10 @@ def reviews(changed: set[str]) -> list[str]:
 
 def review_changes(root: Path) -> None:
     if (root / ".git").exists():
-        diff = subprocess.check_output(["git", "diff", "--name-only", "-z", "HEAD", "--"], cwd=root)
+        diff = subprocess.check_output(["git", "diff", "--no-renames", "--name-only", "-z", "HEAD", "--"], cwd=root)
         new = subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard", "-z"], cwd=root)
-        for hint in reviews(set((diff + new).decode(errors="replace").split("\0"))):
+        changed = set((diff + new).decode(errors="replace").split("\0"))
+        guide = root / "AGENTS.md"
+        length = len(guide.read_text(encoding="utf-8")) if "AGENTS.md" in changed and guide.is_file() else 0
+        for hint in reviews(changed, guide_length=length):
             print("[Review]", hint)

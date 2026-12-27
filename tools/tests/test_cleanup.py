@@ -67,6 +67,22 @@ class CleanupTests(unittest.TestCase):
         for name in ("unused.md", "proof.png", "helper.gd.bak"):
             self.assertIn(name, str(errors))
 
+    def test_behavior_review_distinguishes_tests_and_documentation(self):
+        changed = {"scripts/core/quest_log.gd", "tests/integration/ui_reel.gd", "docs/api.md"}
+        hints = " ".join(cleanup.reviews(changed))
+        for topic in ("tests", "documentation", "callers"):
+            self.assertIn(topic, hints)
+        changed.update({"tests/unit/test_quests.gd", "docs/quests.md"})
+        self.assertEqual(len(cleanup.reviews(changed)), 1)
+        changed.remove("docs/api.md")
+        self.assertEqual(cleanup.reviews(changed), [])
+        self.assertEqual(cleanup.reviews({"scripts/core/quest_log.gd.uid", "docs/quests.md"}), [])
+        self.assertIn("tests", str(cleanup.reviews({"map_editor/editor.tscn"})))
+
+    def test_agent_guide_length_is_only_a_review_hint(self):
+        self.assertFalse(cleanup.reviews({"AGENTS.md"}, guide_length=500))
+        self.assertIn("AGENTS.md", str(cleanup.reviews({"AGENTS.md"}, guide_length=501)))
+
     def test_changed_visuals_request_review(self):
         self.assertFalse(cleanup.reviews({"tools/run_tests.py"}))
         self.assertIn("docs/market/proof", str(cleanup.reviews({"scripts/world/player.gd"})))
