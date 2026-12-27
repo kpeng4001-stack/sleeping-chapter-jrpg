@@ -9844,6 +9844,20 @@
           ],
           "scale": 0.36,
           "requires_flag": "flag_ruin_wind_puzzle_solved"
+        },
+        {
+          "id": "ridge_watch",
+          "pos": [132, 543],
+          "size": [36, 32],
+          "scale": 0.23,
+          "patrol": {"speed": 24, "points": [[149, 558], [128, 574], [112, 552]]}
+        },
+        {
+          "id": "ridge_stores",
+          "pos": [730, 522],
+          "size": [36, 32],
+          "scale": 0.22,
+          "patrol": {"speed": 38, "points": [[719, 550], [745, 535], [758, 508]]}
         }
       ],
       "encounter_stage_offset": [

@@ -265,6 +265,7 @@
     ]
   },
   "foes": {
+    "ridge": ["key_owl", "wheat_squirrel"],
     "guardians": [
       "wheat_slime",
       "windmill_golem",
@@ -282,6 +283,8 @@
     ]
   },
   "monsters": {
+    "key_owl": {"path": "enemies/key_owl", "size_px": 240},
+    "wheat_squirrel": {"path": "enemies/wheat_squirrel", "size_px": 240},
     "wheat_slime": {
       "path": "enemies/enemy_wheat_slime",
       "size_px": 240
@@ -318,6 +321,13 @@
       "path": "chimes/mail_mole",
       "size_px": 240
     }
+  },
+  "ridge": {
+    "rows": [0, 444, 887],
+    "cols": [
+      [0, 444, 887, 1349, 1774],
+      [0, 433, 884, 1353, 1774]
+    ]
   },
   "pasture_map": {
     "rows": [

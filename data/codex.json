@@ -135,6 +135,22 @@
       "subtitle": "Lv.2 · 护盾 2 · 弱点：火 / 盾",
       "description": "沿地下旧邮道收信的鼹鼠，认准红蜡就往包里装，至今仍在找收件人。",
       "roast_note": "“乔曾在邮筒边蹲了三天，想问它愿不愿接夜班。”"
+    },
+    "codex_key_owl": {
+      "id": "codex_key_owl",
+      "category": "怪物",
+      "title": "发条鸮",
+      "subtitle": "Lv.3 · 护盾 3 · 弱点：盾 / 风",
+      "description": "守着旧风车岭西边的刻线石板。每到整点，它会啄两下铜钉，提醒守桥人换班。值班簿早已空白，发条还在走。",
+      "roast_note": "“我拿锅底接了两下。它点点头，回窝睡觉去了。”"
+    },
+    "codex_wheat_squirrel": {
+      "id": "codex_wheat_squirrel",
+      "category": "怪物",
+      "title": "麦穗松鼠",
+      "subtitle": "Lv.2 · 护盾 2 · 弱点：弓 / 火",
+      "description": "把东风盘旁的干草堆当成粮仓，叼着麦穗来回巡逻。一阵东风就够它忙活一下午。",
+      "roast_note": "“它在我的图上埋了三粒麦子。都在画着粮仓的地方。”"
     }
   }
 }

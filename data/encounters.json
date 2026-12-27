@@ -1,5 +1,23 @@
 {
   "encounters": {
+    "ridge_watch": {
+      "id": "ridge_watch",
+      "gear_drop": "fluff_knot",
+      "enemies": [
+        "key_owl"
+      ],
+      "can_escape": true,
+      "respawn_minutes": 36
+    },
+    "ridge_stores": {
+      "id": "ridge_stores",
+      "gear_drop": "wheat_pendant",
+      "enemies": [
+        "wheat_squirrel"
+      ],
+      "can_escape": true,
+      "respawn_minutes": 30
+    },
     "windbell_slimes": {
       "id": "windbell_slimes",
       "enemies": [

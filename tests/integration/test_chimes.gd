@@ -53,6 +53,7 @@ func run(parent: Node, check: Callable) -> void:
 			_win(battle, fight)
 	map.queue_free()
 	await parent.get_tree().process_frame
+	_test_ridge_patrols()
 	_test_field_loot()
 	_test_repeatable_fights()
 	_play_branch(0)
@@ -75,6 +76,36 @@ func _win(battle: BattleEngine, fight: String) -> void:
 		else:
 			battle.act(GameConstants.BattleAction.ATTACK, target, "", actor.bp)
 	_check.call(battle.outcome == GameConstants.BattleOutcome.VICTORY, "Defeat " + fight)
+
+
+func _test_ridge_patrols() -> void:
+	GameState.reset_new_game()
+	GameState.set_current_room("room_old_windmill_ruin")
+	var initial_gold: int = GameState.gold
+	for id: String in ["ridge_watch", "ridge_stores"]:
+		var setup: Dictionary = GameState.get_battle_setup(id)
+		_check.call(setup.can_escape and setup.heroes[0].stats.level == 3, "Ridge patrol is optional before the bridge " + id)
+		for roll: int in 64:
+			_win(BattleEngine.new(setup, roll), id)
+		var fight: BattleEngine = GameState.begin_battle(id, 12)
+		_check.call(fight != null, "Patrol does not need a lowered bridge " + id)
+		if fight == null:
+			return
+		_win(fight, id)
+		_check.call(GameState.finish_battle(fight) and not GameState.finish_battle(fight), "One ridge payout " + id)
+		var save: Dictionary = GameState.to_save_dict()
+		GameState.from_save_dict(save)
+		_check.call(not GameState.encounter_ready(id) and GameState.flags.is_empty(), "Cooldown without story progress " + id)
+		_check.call(setup.foes[0].codex_id in GameState.unlocked_codex, "Ridge bestiary survives reload " + id)
+	_check.call(GameState.party_exp == 49 and GameState.gold == initial_gold + 52, "Both ridge patrols pay separately")
+	_check.call(GameState.get_item_count("iron_sand") == 2 and GameState.get_item_count("tough_fiber") == 1 and GameState.get_item_count("wind_dust") == 1, "Ridge materials")
+	var later: Dictionary = GameState.to_save_dict()
+	later.world_minutes += 30
+	GameState.from_save_dict(later)
+	_check.call(GameState.encounter_ready("ridge_stores") and not GameState.encounter_ready("ridge_watch"), "Independent ridge clocks")
+	later.world_minutes += 6
+	GameState.from_save_dict(later)
+	_check.call(GameState.encounter_ready("ridge_watch") and GameState.current_encounter("windmill_guardian").is_empty(), "Patrol respawns while the bridge remains closed")
 
 
 func _test_field_loot() -> void:

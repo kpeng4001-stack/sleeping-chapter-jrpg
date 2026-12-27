@@ -148,7 +148,7 @@ func cut(im: Image, w: int, h: int, margin: int) -> Image:
 
 func monsters(meadow_only: bool = false) -> void:
 	for page: String in layout.foes:
-		if meadow_only and page == "guardians":
+		if meadow_only and page not in ["flock", "couriers"]:
 			continue
 		var names: Array = layout.foes[page]
 		for row: int in range(names.size()):
