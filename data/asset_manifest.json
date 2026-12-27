@@ -5481,6 +5481,17 @@
         384,
         288
       ]
+    },
+    "ui_atlas_marks": {
+      "path": "assets/sprites/ui/atlas_marks.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        240,
+        96
+      ]
     }
   }
 }

@@ -34,6 +34,9 @@ func _ready() -> void:
 		button.gui_input.connect(_hover.bind(i))
 		button.pressed.connect(_click.bind(i))
 		_buttons.append(button)
+	$Status/BP0/Symbol.texture = get_theme_icon(&"bp", &"Combat")
+	$Status/BP1/Symbol.texture = get_theme_icon(&"bp", &"Combat")
+	$Status/Boost/Symbol.texture = get_theme_icon(&"boost", &"Combat")
 	plus.pressed.connect(_change_boost.bind(1))
 	minus.pressed.connect(_change_boost.bind(-1))
 	back.pressed.connect(_cancel)
@@ -293,6 +296,7 @@ func _preview(pulse: bool = false) -> void:
 	plus.disabled = not can_boost or _boost >= mini(unit.bp, DataManager.battle_rules.damage_boost.size() - 1)
 	minus.disabled = not can_boost or _boost <= 0
 	feedback.charge(cast.feet(actor), _boost if can_boost else 0, pulse)
+	$Status/Boost/Symbol.visible = can_boost
 	$Status/Boost.text = "消耗 %d BP" % _boost if can_boost else "不可蓄力"
 	$Status/Keys.text = "方向键  选择      Z  确认      X / 右键  返回" + ("      Q / E  蓄力" if can_boost else "")
 
@@ -397,6 +401,7 @@ func _resolve(event: Dictionary) -> void:
 	$Commands/Notes.show()
 	$Commands/Notes.text = ""
 	$Status/Keys.text = ""
+	$Status/Boost/Symbol.visible = event.boost > 0
 	$Status/Boost.text = "蓄力 ×%d" % event.boost if event.boost > 0 else ""
 	hint.theme_type_variation = &"AccentLabel"
 	hint.text = ""

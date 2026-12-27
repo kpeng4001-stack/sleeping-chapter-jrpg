@@ -71,10 +71,14 @@ func _test_charge() -> void:
 	var bp: int = _ui.battle.unit(0).bp
 	var rect: Rect2 = _ui._buttons[0].get_global_rect()
 	_press(GameConstants.ACTION_BOOST_INC)
+	for id: String in ["BP0", "BP1"]:
+		var counter: Label = _ui.status.get_node(id)
+		_check.call(counter.get_global_rect().encloses(counter.get_node("Symbol").get_global_rect()), "BP symbol inside clipped label " + id)
+	_check.call(_ui.get_node("Status/BP0/Symbol").texture == _ui.get_theme_icon(&"bp", &"Combat") and _ui.get_node("Status/Boost/Symbol").visible, "BP and boost emblems")
 	_check.call(_ui.feedback.levels == 1 and _ui.battle.unit(0).bp == bp, "Charge preview without spending BP")
 	_press(GameConstants.ACTION_MOVE_DOWN)
 	_press(GameConstants.ACTION_MOVE_DOWN)
-	_check.call(_ui.feedback.levels == 0, "No charge ring on meals")
+	_check.call(_ui.feedback.levels == 0 and not _ui.get_node("Status/Boost/Symbol").visible, "No charge ring or boost emblem on meals")
 	_press(GameConstants.ACTION_MOVE_UP)
 	_press(GameConstants.ACTION_MOVE_UP)
 	_check.call(_ui.feedback.levels == 1 and _ui._buttons[0].get_global_rect() == rect, "Re-select attack without moving hit boxes")

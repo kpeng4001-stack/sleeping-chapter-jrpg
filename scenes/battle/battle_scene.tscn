@@ -305,15 +305,24 @@ clip_text = true
 theme_override_font_sizes/font_size = 18
 
 [node name="BP0" type="Label" parent="Status"]
-offset_left = 553.0
+offset_left = 526.0
 offset_top = 20.0
 offset_right = 683.0
 offset_bottom = 50.0
 theme_type_variation = &"AccentLabel"
-horizontal_alignment = 0
+horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
 theme_override_font_sizes/font_size = 18
+
+[node name="Symbol" type="TextureRect" parent="Status/BP0"]
+offset_left = 17.0
+offset_top = 3.0
+offset_right = 41.0
+offset_bottom = 27.0
+mouse_filter = 2
+texture_filter = 2
+expand_mode = 1
 
 [node name="Health0" type="ProgressBar" parent="Status"]
 offset_left = 111.0
@@ -385,15 +394,24 @@ clip_text = true
 theme_override_font_sizes/font_size = 18
 
 [node name="BP1" type="Label" parent="Status"]
-offset_left = 553.0
+offset_left = 526.0
 offset_top = 97.0
 offset_right = 683.0
 offset_bottom = 127.0
 theme_type_variation = &"AccentLabel"
-horizontal_alignment = 0
+horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
 theme_override_font_sizes/font_size = 18
+
+[node name="Symbol" type="TextureRect" parent="Status/BP1"]
+offset_left = 17.0
+offset_top = 3.0
+offset_right = 41.0
+offset_bottom = 27.0
+mouse_filter = 2
+texture_filter = 2
+expand_mode = 1
 
 [node name="Health1" type="ProgressBar" parent="Status"]
 offset_left = 111.0
@@ -431,7 +449,7 @@ focus_mode = 0
 text = "Q  −"
 
 [node name="Boost" type="Label" parent="Status"]
-offset_left = 113.0
+offset_left = 123.0
 offset_top = 174.0
 offset_right = 287.0
 offset_bottom = 220.0
@@ -440,6 +458,15 @@ horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
 theme_override_font_sizes/font_size = 21
+
+[node name="Symbol" type="TextureRect" parent="Status/Boost"]
+offset_left = 5.0
+offset_top = 10.0
+offset_right = 29.0
+offset_bottom = 34.0
+mouse_filter = 2
+texture_filter = 2
+expand_mode = 1
 
 [node name="Plus" type="Button" parent="Status"]
 offset_left = 286.0

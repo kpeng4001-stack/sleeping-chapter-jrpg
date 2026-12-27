@@ -55,6 +55,9 @@ func _test_double_shot() -> void:
 	var fight: BattleEngine = _start("windbell_slimes")
 	var cast: BattleCast = _ui.cast
 	var bar: ProgressBar = cast._cards[2].get_node("HP")
+	var shield: TextureRect = cast._cards[2].get_node("Shield/Symbol")
+	_check.call(shield.texture == _ui.get_theme_icon(&"guard", &"Combat"), "Shield before contact")
+	_check.call(cast._tags[2][1].get_node("Symbol").texture == _ui.get_theme_icon(&"unknown", &"Combat"), "Unseen weakness concealed")
 	var origin: Vector2 = cast._sprites[2].position
 	var event: Dictionary = fight.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot")
 	var settled: Dictionary = fight.result()
@@ -71,6 +74,8 @@ func _test_double_shot() -> void:
 	_check.call(cast._sprites[0].frame == 2 and bar.value == first.hp, "Second release precedes its impact")
 	_ui._process(0.06)
 	_check.call(bar.value == fight.unit(2).hp and cast.displayed_unit(2).shield == 0, "Second arrow breaks the shield")
+	_check.call(shield.texture == _ui.get_theme_icon(&"broken", &"Combat"), "Broken shield on impact")
+	_check.call(cast._tags[2][1].get_node("Symbol").texture == _ui.get_theme_icon(&"wind", &"Combat"), "Wind appears on impact")
 	_check.call(_cues == ["gust", "shield_hit", "shield_break"], "Break replaces contact sound on that beat only")
 	var number: Dictionary = cast.motion._numbers["2/damage"]
 	_check.call(number.count == 2 and number.total == fight.unit(2).max_hp - bar.value, "Multi-hit callout sums actual damage")
@@ -137,6 +142,7 @@ func _test_support() -> void:
 	var fight: BattleEngine = _start("windbell_slimes")
 	_ui._resolve(fight.act(GameConstants.BattleAction.SKILL, 2, "skill_survey_eye"))
 	_ui._process(0.15)
+	_check.call(_ui.cast._tags[3][0].get_node("Symbol").texture == _ui.get_theme_icon(&"fire", &"Combat"), "Survey updates the matching enemy symbol")
 	_check.call(_cues == ["scan"] and _ui.cast._tags[2][0].text != "?" and _ui.cast._tags[3][0].text != "?", "Survey reveals all matching enemies without impact")
 	_ui._process(0.68)
 	_ui._resolve(fight.act(GameConstants.BattleAction.SKILL, -1, "skill_skillet_feast"))

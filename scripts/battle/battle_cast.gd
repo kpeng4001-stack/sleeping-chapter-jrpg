@@ -108,6 +108,27 @@ func _label(parent: Control, caption: String, x: int, y: int, w: int, h: int) ->
 	return label
 
 
+func _symbol_label(card: Panel, x: int, width: int) -> Label:
+	var label: Label = _label(card, "", x, 52, width, 38)
+	label.add_theme_font_size_override("font_size", 18)
+	var symbol := TextureRect.new()
+	symbol.name = "Symbol"
+	symbol.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	symbol.size = Vector2(24, 24)
+	symbol.position = Vector2(-24, 7)
+	symbol.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	symbol.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_child(symbol)
+	return label
+
+
+func _weakness(label: Label, tag: String, known: bool) -> void:
+	label.text = GameConstants.BATTLE_TAGS[tag] if known else "?"
+	var symbol: TextureRect = label.get_node("Symbol")
+	var key: String = tag if known else "unknown"
+	symbol.texture = get_theme_icon(key, &"Combat") if has_theme_icon(key, &"Combat") else null
+
+
 func _spawn_foe(unit: Dictionary, point: Vector2, solo: bool) -> void:
 	var data: Dictionary = DataManager.get_enemy(unit.id)
 	var foe: Sprite2D = Sprite2D.new()
@@ -142,7 +163,7 @@ func _spawn_foe(unit: Dictionary, point: Vector2, solo: bool) -> void:
 	hp.position = Vector2(20, 40)
 	hp.size = Vector2(212, 7)
 	card.add_child(hp)
-	var shield: Label = _label(card, "", 8, 52, 104, 38)
+	var shield: Label = _symbol_label(card, 30, 73)
 	shield.name = "Shield"
 	var mark: AnimatedSprite2D = AnimatedSprite2D.new()
 	mark.name = "Mark"
@@ -152,7 +173,7 @@ func _spawn_foe(unit: Dictionary, point: Vector2, solo: bool) -> void:
 	card.add_child(mark)
 	var labels: Array[Label] = []
 	for i: int in range(data.weaknesses.size()):
-		labels.append(_label(card, "?", 112 + i * 39, 52, 37, 38))
+		labels.append(_symbol_label(card, 130 + i * 47, 20))
 	_tags[unit.slot] = labels
 	var banner: TextureRect = TextureRect.new()
 	banner.name = "Intent"
@@ -191,6 +212,7 @@ func _update_card(unit: Dictionary) -> void:
 	if unit.marked and not mark.visible:
 		mark.play(&"mark_draw")
 	mark.visible = unit.marked
+	shield.get_node("Symbol").texture = get_theme_icon(&"guard" if unit.shield > 0 else &"broken", &"Combat")
 	shield.text = "护盾  %d" % unit.shield if unit.shield > 0 else "BREAK"
 	shield.theme_type_variation = &"Label" if unit.shield > 0 else &"AccentLabel"
 
@@ -206,7 +228,7 @@ func _impact(hits: Array) -> void:
 		var tags: Array = DataManager.get_enemy(unit.id).weaknesses
 		for i: int in tags.size():
 			if tags[i] in report.known_weaknesses.get(unit.id, []):
-				_tags[slot][i].text = GameConstants.BATTLE_TAGS[tags[i]]
+				_weakness(_tags[slot][i], tags[i], true)
 	impact.emit(hits)
 
 
@@ -275,7 +297,7 @@ func refresh(target: int, attack_tags: Array, hits: int, group: String = "") -> 
 			var label: Label = _tags[slot][index]
 			var match_tag: bool = highlighted and tag in known and tag in attack_tags
 			label.position.y = 52
-			label.text = GameConstants.BATTLE_TAGS[tag] if tag in known else "?"
+			_weakness(label, tag, tag in known)
 			label.theme_type_variation = &"AccentLabel" if match_tag else &"MutedLabel"
 			if match_tag and unit.shield > 0:
 				var strikes: int = hits + (1 if unit.marked and unit.marked_by != _battle.current_actor() and hits > 0 else 0)

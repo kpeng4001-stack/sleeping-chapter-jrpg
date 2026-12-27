@@ -49,6 +49,15 @@ func _check_new_art(check: Callable) -> void:
 
 func _check_bindery(check: Callable) -> void:
 	var theme: Theme = preload("res://assets/themes/jrpg_theme.tres")
+	var markers: Dictionary = {}
+	for key: String in ["bow", "shield", "axe", "wind", "fire", "unknown", "guard", "broken", "bp", "boost"]:
+		var mark: AtlasTexture = theme.get_icon(key, &"Combat") as AtlasTexture
+		check.call(mark != null and mark.get_size() == Vector2(48, 48), "Battle emblem " + key)
+		if mark != null:
+			var art: Image = mark.get_image()
+			check.call(art.get_used_rect().has_area(), "Visible battle emblem " + key)
+			markers[hash(art.get_data())] = true
+	check.call(markers.size() == 10, "Distinct weakness and status emblems")
 	for group: StringName in [&"Technique", &"Item"]:
 		var regions: Dictionary = {}
 		for id: String in theme.get_icon_list(group):

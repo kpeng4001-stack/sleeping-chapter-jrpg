@@ -1,5 +1,6 @@
-[gd_resource type="Theme" load_steps=114 format=3]
+[gd_resource type="Theme" load_steps=125 format=3]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_marks.svg" id="atlas_marks"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_supplies.png" id="bindery_supplies"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_feast.png" id="bindery_feast"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_kit.png" id="bindery_kit"]
@@ -619,6 +620,56 @@ atlas = ExtResource("bindery_supplies")
 region = Rect2(288, 192, 96, 96)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="combat_bow"]
+atlas = ExtResource("atlas_marks")
+region = Rect2(0, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="combat_shield"]
+atlas = ExtResource("atlas_marks")
+region = Rect2(48, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="combat_axe"]
+atlas = ExtResource("atlas_marks")
+region = Rect2(96, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="combat_wind"]
+atlas = ExtResource("atlas_marks")
+region = Rect2(144, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="combat_fire"]
+atlas = ExtResource("atlas_marks")
+region = Rect2(192, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="combat_unknown"]
+atlas = ExtResource("atlas_marks")
+region = Rect2(0, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="combat_guard"]
+atlas = ExtResource("atlas_marks")
+region = Rect2(48, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="combat_broken"]
+atlas = ExtResource("atlas_marks")
+region = Rect2(96, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="combat_bp"]
+atlas = ExtResource("atlas_marks")
+region = Rect2(144, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="combat_boost"]
+atlas = ExtResource("atlas_marks")
+region = Rect2(192, 48, 48, 48)
+filter_clip = true
+
 [sub_resource type="StyleBoxFlat" id="scroll_track"]
 bg_color = Color(0.14, 0.05, 0.03, 0.8)
 content_margin_left = 5.0
@@ -685,6 +736,16 @@ Item/icons/wind_dust = SubResource("item_wind_dust")
 Item/icons/honey_wax = SubResource("item_honey_wax")
 Item/icons/old_copper_coin = SubResource("item_old_copper_coin")
 Item/icons/roland_kerchief = SubResource("item_roland_kerchief")
+Combat/icons/bow = SubResource("combat_bow")
+Combat/icons/shield = SubResource("combat_shield")
+Combat/icons/axe = SubResource("combat_axe")
+Combat/icons/wind = SubResource("combat_wind")
+Combat/icons/fire = SubResource("combat_fire")
+Combat/icons/unknown = SubResource("combat_unknown")
+Combat/icons/guard = SubResource("combat_guard")
+Combat/icons/broken = SubResource("combat_broken")
+Combat/icons/bp = SubResource("combat_bp")
+Combat/icons/boost = SubResource("combat_boost")
 Technique/icons/skill_gale_shot = SubResource("medal_skill_gale_shot")
 Technique/icons/skill_survey_eye = SubResource("medal_skill_survey_eye")
 Technique/icons/skill_fork_arrow = SubResource("medal_skill_fork_arrow")
