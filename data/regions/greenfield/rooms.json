@@ -4,7 +4,7 @@
       "id": "room_raine_house",
       "name": "莱恩家 · 二楼阁楼",
       "region": "greenfield",
-      "subtitle": "方向键移动 · Shift 走跑 · 南侧下楼",
+      "subtitle": "旧罗盘指向老巴叔家的院子",
       "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
       "tile_size": 32,
       "width_tiles": 18,
@@ -254,6 +254,15 @@
             48,
             28
           ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            349,
+            207
+          ],
+          "layer": "back",
+          "window_view": true
         }
       ],
       "interactables": [
@@ -465,32 +474,32 @@
       "id": "room_wheat_town",
       "name": "麦穗镇",
       "region": "greenfield",
-      "subtitle": "风车绿野 · 南行到商街　[M] 镇内导览",
+      "subtitle": "沿石阶往南，去商街",
       "hints": [
         {
           "condition": {
             "flag": "flag_prologue_completed"
           },
-          "text": "自由回访  ·  [M] 查居民和商铺"
+          "text": "回访麦穗镇，看看老街坊"
         },
         {
           "condition": {
             "flag": "flag_prologue_seal_obtained"
           },
           "pin": "portal_to_windbell_road",
-          "text": "东出驿道，再往北走  ·  [M] 导览"
+          "text": "从东门上驿道，再往北走"
         },
         {
           "condition": {
             "flag": "flag_seen_pickle_seal"
           },
           "pin": "portal_to_windbell_road",
-          "text": "沿石阶下到大路，向东出镇  ·  [M]"
+          "text": "下石阶，沿大路往东出镇"
         },
         {
           "condition": {},
           "pin": "pickle_jar_01",
-          "text": "东北腌菜缸  ·  按 Z 调查  ·  [M] 导览"
+          "text": "去东北角看看那口腌菜缸"
         }
       ],
       "tileset": "res://assets/tilesets/wheat_town.tres",
@@ -508,6 +517,32 @@
       ],
       "cloud_shadows": true,
       "lights": [
+        {
+          "pos": [
+            556,
+            366
+          ],
+          "color": [
+            1,
+            0.75,
+            0.44
+          ],
+          "energy": 0.43,
+          "scale": 1.7
+        },
+        {
+          "pos": [
+            556,
+            634
+          ],
+          "color": [
+            1,
+            0.75,
+            0.44
+          ],
+          "energy": 0.43,
+          "scale": 1.7
+        },
         {
           "pos": [
             916,
@@ -6425,7 +6460,15 @@
             0,
             -82
           ]
-        }
+        },
+        {"id": "square_bench", "pos": [848, 636], "solid": false, "hotspot_only": true, "trigger_size": [66, 42], "trigger_offset": [0, -6], "indicator_offset": [0, -59]},
+        {"id": "inn_bench", "pos": [407, 512], "solid": false, "hotspot_only": true, "trigger_size": [66, 42], "trigger_offset": [0, -6], "indicator_offset": [0, -59]},
+        {"id": "south_west_bench", "pos": [606, 1724], "solid": false, "hotspot_only": true, "trigger_size": [66, 42], "trigger_offset": [0, -6], "indicator_offset": [0, -59]},
+        {"id": "south_east_bench", "pos": [852, 1724], "solid": false, "hotspot_only": true, "trigger_size": [66, 42], "trigger_offset": [0, -6], "indicator_offset": [0, -59]},
+        {"id": "shop_bench", "pos": [1094, 1351], "solid": false, "hotspot_only": true, "trigger_size": [66, 42], "trigger_offset": [0, -6], "indicator_offset": [0, -59]},
+        {"id": "garden_bench", "pos": [1304, 1747], "solid": false, "hotspot_only": true, "trigger_size": [66, 42], "trigger_offset": [0, -6], "indicator_offset": [0, -59]},
+        {"id": "lane_west_bench", "pos": [637, 2247], "solid": false, "hotspot_only": true, "trigger_size": [66, 42], "trigger_offset": [0, -6], "indicator_offset": [0, -59]},
+        {"id": "lane_east_bench", "pos": [834, 2247], "solid": false, "hotspot_only": true, "trigger_size": [66, 42], "trigger_offset": [0, -6], "indicator_offset": [0, -59]}
       ],
       "npcs": [
         {
@@ -6903,7 +6946,7 @@
           "portal_to_raine_house": "莱恩家",
           "pickle_jar_01": "老巴叔的腌菜棚",
           "portal_to_windbell_inn": "风铃驿站 · 二楼休整",
-          "town_well": "广场石井",
+          "town_well": "石井 · 东南长椅",
           "portal_to_windbell_road": "东门 · 风铃驿道",
           "npc_rowan": "青篷果蔬摊",
           "npc_wade": "蓝篷鲜鱼摊",
@@ -6921,15 +6964,15 @@
     "room_windbell_road": {
       "id": "room_windbell_road",
       "name": "风车绿野 · 风铃驿道",
-      "subtitle": "西返麦穗镇  ·  北至西境关口  ·  东入旧风车岭",
+      "subtitle": "西边回镇　北边出关　东边去旧风车岭",
       "hints": [
-        {"condition": {"flag": "flag_prologue_completed"}, "text": "西返麦穗镇  ·  南探响铃牧场"},
-        {"condition": {"flag": "flag_prologue_seal_obtained"}, "text": "驿道中段，沿石阶向北出关"},
-        {"condition": {"flag": "flag_road_slimes_defeated"}, "text": "东端拱门进遗迹  ·  小鱼可回 SP"},
-        {"condition": {}, "text": "东端拱门进遗迹  ·  路牌旁有补给"}
+        {"condition": {"flag": "flag_prologue_completed"}, "text": "往西回麦穗镇，往南去响铃牧场"},
+        {"condition": {"flag": "flag_prologue_seal_obtained"}, "text": "到驿道中段，沿石阶往北出关"},
+        {"condition": {"flag": "flag_road_slimes_defeated"}, "text": "穿过东边拱门进遗迹　战前吃烤鱼回 SP"},
+        {"condition": {}, "text": "穿过东边拱门进遗迹　路牌旁有补给"}
       ],
       "region": "greenfield",
-      "tileset": "res://assets/third_party/cainos/tilesets/greenfield_cainos_tileset.tres",
+      "tileset": "res://assets/tilesets/wheat_town.tres",
       "tile_size": 32,
       "width_tiles": 30,
       "height_tiles": 18,
@@ -7167,17 +7210,22 @@
           5
         ],
         "t": [
-          12,
-          0
+          3,
+          2
         ],
         "z": [
-          13,
-          0
+          4,
+          2
         ],
         "s": [
-          15,
-          1
-        ]
+          2,
+          2
+        ],
+        "n": [0, 2],
+        "a": [1, 2],
+        "x": [5, 2],
+        "c": [6, 2],
+        "k": [7, 2]
       },
       "ground_grid": [
         "hhjegjjejyhgiigggiwgyehjjhiihi",
@@ -7185,14 +7233,14 @@
         "ejjihggjiiwjieheffwigejgihhyjj",
         "gjffgjyhyhjhiyhjgjiyhhejjjwejj",
         "hehhegjgffjihfgfwjhwhiyhhgifjh",
-        "ygghhhwjhejeBBBifijgig!^^^^^@h",
-        "iwwjjehgyjhjBBBfhfjttt<pqppp>f",
-        "etttttttttiyhefttttoDd<pqppp>g",
-        "ioooodddDOtttttdOOOODO<pqppp>w",
-        "ioDddoooooddDDDodoOdDo<pqppp>i",
-        "iDOODOOdOdddOodddDDzzz<pqppp>y",
-        "izzzzzzzzzoDoDOzzzzywg#vvvvv$i",
-        "ewhehgihggzzzzzhyhhhhjhghghhgh",
+        "ygghhhwjhejeABBifijgigknnnnnzh",
+        "iwwjjehgyjhjEMMfhfjhigcpqpppaf",
+        "eheggiihgjiytDafghieggitqpppag",
+        "iknnnnnnnnnnooonnnnnnnnpqpppaw",
+        "itDddoooooddDDDodoOdDo<pqpppai",
+        "icsssssssddsssssssssss<pqpppay",
+        "igiiijhghtahigjfgijywgcsssssxi",
+        "ewhehgihgcxghjihyhhhhjhghghhgh",
         "heifwfehighhyjeihghijgihghgihj",
         "fggyfgjfgheihiieweiihhgygfejhj",
         "hgjfhgegygjeehihehwgiihfhiiihh",
@@ -7468,7 +7516,7 @@
           "anchor_bottom": false
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/elm.png",
           "pos": [
             24,
             206
@@ -7484,13 +7532,13 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/pear.png",
           "pos": [
             544,
             124
           ],
           "layer": "ysort",
-          "anchor_pad": 21,
+          "anchor_pad": 0,
           "sway": true,
           "solid_rect": [
             -13,
@@ -7500,13 +7548,13 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/elm.png",
           "pos": [
             633,
             140
           ],
           "layer": "ysort",
-          "anchor_pad": 21,
+          "anchor_pad": 0,
           "sway": true,
           "solid_rect": [
             -13,
@@ -7516,7 +7564,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/lime.png",
           "pos": [
             728,
             133
@@ -7532,7 +7580,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/pear.png",
           "pos": [
             876,
             125
@@ -7548,7 +7596,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/elm.png",
           "pos": [
             954,
             199
@@ -7564,12 +7612,12 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/lime.png",
           "pos": [
             42,
             548
           ],
-          "layer": "ysort",
+          "layer": "back",
           "anchor_pad": 21,
           "sway": true,
           "solid_rect": [
@@ -7577,15 +7625,16 @@
             -14,
             26,
             14
-          ]
+          ],
+          "anchor_bottom": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/pear.png",
           "pos": [
             166,
             578
           ],
-          "layer": "ysort",
+          "layer": "back",
           "anchor_pad": 21,
           "sway": true,
           "solid_rect": [
@@ -7593,15 +7642,16 @@
             -14,
             26,
             14
-          ]
+          ],
+          "anchor_bottom": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/elm.png",
           "pos": [
             325,
             560
           ],
-          "layer": "ysort",
+          "layer": "back",
           "anchor_pad": 21,
           "sway": true,
           "solid_rect": [
@@ -7609,15 +7659,16 @@
             -14,
             26,
             14
-          ]
+          ],
+          "anchor_bottom": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/lime.png",
           "pos": [
             501,
             606
           ],
-          "layer": "ysort",
+          "layer": "back",
           "anchor_pad": 21,
           "sway": true,
           "solid_rect": [
@@ -7625,15 +7676,16 @@
             -14,
             26,
             14
-          ]
+          ],
+          "anchor_bottom": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/pear.png",
           "pos": [
             666,
             533
           ],
-          "layer": "ysort",
+          "layer": "back",
           "anchor_pad": 21,
           "sway": true,
           "solid_rect": [
@@ -7641,15 +7693,16 @@
             -14,
             26,
             14
-          ]
+          ],
+          "anchor_bottom": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/elm.png",
           "pos": [
             743,
             526
           ],
-          "layer": "ysort",
+          "layer": "back",
           "anchor_pad": 21,
           "sway": true,
           "solid_rect": [
@@ -7657,15 +7710,16 @@
             -14,
             26,
             14
-          ]
+          ],
+          "anchor_bottom": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/lime.png",
           "pos": [
             888,
             560
           ],
-          "layer": "ysort",
+          "layer": "back",
           "anchor_pad": 21,
           "sway": true,
           "solid_rect": [
@@ -7673,15 +7727,16 @@
             -14,
             26,
             14
-          ]
+          ],
+          "anchor_bottom": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/pear.png",
           "pos": [
             953,
             483
           ],
-          "layer": "ysort",
+          "layer": "back",
           "anchor_pad": 21,
           "sway": true,
           "solid_rect": [
@@ -7689,10 +7744,11 @@
             -14,
             26,
             14
-          ]
+          ],
+          "anchor_bottom": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/jasmine.png",
           "pos": [
             86,
             180
@@ -7702,7 +7758,7 @@
           "sway": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/aster.png",
           "pos": [
             300,
             204
@@ -7712,7 +7768,7 @@
           "sway": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_4.png",
+          "sprite_path": "res://assets/sprites/market/landscape/jasmine.png",
           "pos": [
             491,
             184
@@ -7722,7 +7778,7 @@
           "sway": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/jasmine.png",
           "pos": [
             560,
             176
@@ -7732,7 +7788,7 @@
           "sway": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/aster.png",
           "pos": [
             720,
             207
@@ -7742,7 +7798,7 @@
           "sway": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/rose.png",
           "pos": [
             914,
             214
@@ -7752,7 +7808,7 @@
           "sway": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_4.png",
+          "sprite_path": "res://assets/sprites/market/landscape/jasmine.png",
           "pos": [
             36,
             416
@@ -7762,7 +7818,7 @@
           "sway": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/jasmine.png",
           "pos": [
             288,
             418
@@ -7772,7 +7828,7 @@
           "sway": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/aster.png",
           "pos": [
             379,
             400
@@ -7782,7 +7838,7 @@
           "sway": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/rose.png",
           "pos": [
             665,
             402
@@ -7792,7 +7848,7 @@
           "sway": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_4.png",
+          "sprite_path": "res://assets/sprites/market/landscape/jasmine.png",
           "pos": [
             810,
             424
@@ -7802,7 +7858,7 @@
           "sway": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/jasmine.png",
           "pos": [
             923,
             388
@@ -7812,7 +7868,7 @@
           "sway": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/aster.png",
           "pos": [
             690,
             378
@@ -7822,7 +7878,7 @@
           "sway": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/rose.png",
           "pos": [
             305,
             517
@@ -7848,6 +7904,56 @@
           ],
           "layer": "ysort",
           "anchor_pad": 6
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/landscape/rushes.png",
+          "pos": [
+            98,
+            425
+          ],
+          "layer": "back",
+          "sway": true,
+          "sway_strength": 1.1
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/landscape/iris.png",
+          "pos": [
+            297,
+            501
+          ],
+          "layer": "back",
+          "sway": true,
+          "sway_strength": 1.1
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/landscape/wheat_edge.png",
+          "pos": [
+            74,
+            189
+          ],
+          "layer": "back",
+          "sway": true,
+          "sway_strength": 1.1
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/landscape/wheat_edge.png",
+          "pos": [
+            343,
+            185
+          ],
+          "layer": "back",
+          "sway": true,
+          "sway_strength": 1.1
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/landscape/wheat_edge.png",
+          "pos": [
+            471,
+            450
+          ],
+          "layer": "back",
+          "sway": true,
+          "sway_strength": 1.1
         }
       ],
       "lights": [
@@ -7988,7 +8094,8 @@
             0,
             -83
           ]
-        }
+        },
+        {"id": "road_bench", "pos": [323, 256], "solid": true, "trigger_size": [66, 42], "trigger_offset": [0, -6], "indicator_offset": [0, -59], "collider_size": [46, 12], "collider_offset": [0, -6]}
       ],
       "npcs": [],
       "portals": [
@@ -8073,7 +8180,7 @@
           "pos": [117, 381],
           "size": [36, 32],
           "scale": 0.19,
-          "patrol": {"speed": 26, "points": [[169, 392], [246, 371], [184, 366]]}
+          "patrol": {"speed": 26, "points": [[85, 395], [155, 391], [151, 368]]}
         },
         {
           "id": "road_thicket",
@@ -8081,7 +8188,8 @@
           "size": [36, 32],
           "scale": 0.22,
           "patrol": {"speed": 32, "points": [[799, 447], [872, 414], [839, 381], [770, 380]]}
-        }
+        },
+        {"id": "road_reeds", "pos": [221, 387], "size": [44, 34], "scale": 0.22, "patrol": {"speed": 24, "points": [[242, 375], [207, 383]]}}
       ],
       "resume_encounters": [
         "windmill_guardian"
@@ -8090,9 +8198,9 @@
     "room_bell_meadow": {
       "id": "room_bell_meadow",
       "name": "风车绿野 · 响铃牧场",
-      "subtitle": "北返驿道  ·  寻回第七声铃",
+      "subtitle": "找回第七声铃　往北回驿道",
       "region": "greenfield",
-      "tileset": "res://assets/third_party/cainos/tilesets/greenfield_cainos_tileset.tres",
+      "tileset": "res://assets/tilesets/wheat_town.tres",
       "tile_size": 32,
       "width_tiles": 32,
       "height_tiles": 24,
@@ -8318,43 +8426,48 @@
           5
         ],
         "t": [
-          12,
-          0
+          3,
+          2
         ],
         "z": [
-          13,
-          0
+          4,
+          2
         ],
         "s": [
-          15,
-          1
-        ]
+          2,
+          2
+        ],
+        "n": [0, 2],
+        "a": [1, 2],
+        "x": [5, 2],
+        "c": [6, 2],
+        "k": [7, 2]
       },
       "ground_grid": [
-        "hwjhwijyjejhihhdojwwfejgjjfyighh",
-        "hgehgyyhghgghfgDdhyeghhiwygefeyi",
-        "hhffggyhhywifygDdjfgyhhihhhfwgeg",
-        "hhghiehihygwihgdDjewjhfwjhghyjjj",
-        "whihihwhfhjhhwjDdifghwefhhfihjhi",
-        "ihwgwjfewghhgihoojjheyheyhgfwygw",
-        "yeyfjgfdoDdDodddoooooododhhgjegw",
-        "hygifffoodDooddoDDooodoDdfhjjfwj",
-        "hiwiegeddhghhjjDofyyeyjoogigjijw",
-        "weyhjfiooggef!^^^^@yhyfDojgheyjf",
-        "DoooooDoodDDo<pqqp>DDooDDDooooDo",
+        "hwjhwijyjejhihhtajwwfejgjjfyighh",
+        "hgehgyyhghgghfgtahyeghhiwygefeyi",
+        "hhffggyhhywifygtajfgyhhihhhfwgeg",
+        "hhghiehihygwihgtajewjhfwjhghyjjj",
+        "whihihwhfhjhhwjtaifghwefhhfihjhi",
+        "ihwgwjfewghhgihtajjheyheyhgfwygw",
+        "yeyfjgfknnnnnnndonnnnnnnzhhgjegw",
+        "hygiffftossssssoDssssssDafhjjfwj",
+        "hiwiegetahghhjjtafyyeyjtagigjijw",
+        "weyhjfitaggefkn^^nzyhyftajgheyjf",
+        "nnnnnnnoonnnn<pqqp>nnnnDDnnnnnnn",
         "DoddddoDoodDd<pqqp>DdDooDddoodoD",
-        "DodDdoooDodDD<pqqp>doDDddDDDDDdo",
-        "hjwigfhodhyjj#vvvv$ffjjDohhhfhyg",
-        "gywfhghDdggjhjwoogwjhghodhigiehg",
-        "hhwhwwidDjjwgfhoDjjijghoohhheyhj",
-        "hhghghyoDgygwweddwehhheodhyfhehe",
-        "hjweghhddDooooDooddoodooohyhhjej",
-        "hjwjfggDdooDDodDoDooDoooojihjghe",
-        "gfhgggjghefhhifddhyjhehfhhggehie",
-        "eyejgfgjhgygehgdojihieggjjhhjeji",
-        "fihjyhihhhgghhiDohiwjwhwhwhhjhhh",
-        "hegihyjhjhgggygoDjgwhfjfehjyhhhg",
-        "ghhghhhegghgweyoohgeyfgggwjgggwj"
+        "sssssssoDssss<pqqp>ssssddsssssss",
+        "hjwigfhtahyjjcsvvsxffjjtahhhfhyg",
+        "gywfhghtaggjhjwtagwjhghtahigiehg",
+        "hhwhwwitajjwgfhtajjijghtahhheyhj",
+        "hhghghytagygwwetawehhhetahyfhehe",
+        "hjweghhtdnnnnnnoonnnnnnoahyhhjej",
+        "hjwjfggcsssssssDosssssssxjihjghe",
+        "gfhgggjghefhhiftahyjhehfhhggehie",
+        "eyejgfgjhgygehgtajihieggjjhhjeji",
+        "fihjyhihhhgghhitahiwjwhwhwhhjhhh",
+        "hegihyjhjhgggygtajgwhfjfehjyhhhg",
+        "ghhghhhegghgweytahgeyfgggwjgggwj"
       ],
       "wall_grid": [
         "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
@@ -8385,7 +8498,7 @@
       "overhead_grid": [],
       "decorations": [
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/elm.png",
           "pos": [
             54,
             182
@@ -8402,7 +8515,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/lime.png",
           "pos": [
             205,
             128
@@ -8419,7 +8532,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/pear.png",
           "pos": [
             313,
             132
@@ -8436,7 +8549,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/elm.png",
           "pos": [
             762,
             123
@@ -8453,7 +8566,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/lime.png",
           "pos": [
             908,
             139
@@ -8470,7 +8583,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/pear.png",
           "pos": [
             992,
             208
@@ -8487,7 +8600,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/elm.png",
           "pos": [
             65,
             306
@@ -8504,7 +8617,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/lime.png",
           "pos": [
             938,
             316
@@ -8521,7 +8634,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/pear.png",
           "pos": [
             61,
             518
@@ -8538,7 +8651,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/elm.png",
           "pos": [
             973,
             478
@@ -8555,12 +8668,12 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/lime.png",
           "pos": [
             52,
             705
           ],
-          "layer": "ysort",
+          "layer": "back",
           "anchor_pad": 22,
           "sway": true,
           "sway_strength": 1.35,
@@ -8569,15 +8682,16 @@
             -9,
             20,
             10
-          ]
+          ],
+          "anchor_bottom": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/pear.png",
           "pos": [
             183,
             742
           ],
-          "layer": "ysort",
+          "layer": "back",
           "anchor_pad": 22,
           "sway": true,
           "sway_strength": 1.35,
@@ -8586,15 +8700,16 @@
             -9,
             20,
             10
-          ]
+          ],
+          "anchor_bottom": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/elm.png",
           "pos": [
             354,
             730
           ],
-          "layer": "ysort",
+          "layer": "back",
           "anchor_pad": 22,
           "sway": true,
           "sway_strength": 1.35,
@@ -8603,15 +8718,16 @@
             -9,
             20,
             10
-          ]
+          ],
+          "anchor_bottom": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/lime.png",
           "pos": [
             556,
             766
           ],
-          "layer": "ysort",
+          "layer": "back",
           "anchor_pad": 22,
           "sway": true,
           "sway_strength": 1.35,
@@ -8620,15 +8736,16 @@
             -9,
             20,
             10
-          ]
+          ],
+          "anchor_bottom": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/pear.png",
           "pos": [
             698,
             727
           ],
-          "layer": "ysort",
+          "layer": "back",
           "anchor_pad": 22,
           "sway": true,
           "sway_strength": 1.35,
@@ -8637,15 +8754,16 @@
             -9,
             20,
             10
-          ]
+          ],
+          "anchor_bottom": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/elm.png",
           "pos": [
             890,
             744
           ],
-          "layer": "ysort",
+          "layer": "back",
           "anchor_pad": 22,
           "sway": true,
           "sway_strength": 1.35,
@@ -8654,15 +8772,16 @@
             -9,
             20,
             10
-          ]
+          ],
+          "anchor_bottom": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/lime.png",
           "pos": [
             978,
             678
           ],
-          "layer": "ysort",
+          "layer": "back",
           "anchor_pad": 22,
           "sway": true,
           "sway_strength": 1.35,
@@ -8671,7 +8790,8 @@
             -9,
             20,
             10
-          ]
+          ],
+          "anchor_bottom": true
         },
         {
           "sprite_path": "res://assets/sprites/windbell/road/grain_0.png",
@@ -8740,7 +8860,7 @@
           "sway_strength": 0.6
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/jasmine.png",
           "pos": [
             174,
             143
@@ -8749,7 +8869,7 @@
           "anchor_pad": 8
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/aster.png",
           "pos": [
             303,
             166
@@ -8758,7 +8878,7 @@
           "anchor_pad": 8
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/rose.png",
           "pos": [
             678,
             116
@@ -8767,7 +8887,7 @@
           "anchor_pad": 8
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_4.png",
+          "sprite_path": "res://assets/sprites/market/landscape/jasmine.png",
           "pos": [
             885,
             180
@@ -8776,7 +8896,7 @@
           "anchor_pad": 8
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/jasmine.png",
           "pos": [
             61,
             273
@@ -8785,7 +8905,7 @@
           "anchor_pad": 8
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/aster.png",
           "pos": [
             310,
             299
@@ -8794,7 +8914,7 @@
           "anchor_pad": 8
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/rose.png",
           "pos": [
             679,
             304
@@ -8803,7 +8923,7 @@
           "anchor_pad": 8
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_4.png",
+          "sprite_path": "res://assets/sprites/market/landscape/jasmine.png",
           "pos": [
             871,
             300
@@ -8812,7 +8932,7 @@
           "anchor_pad": 8
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/jasmine.png",
           "pos": [
             189,
             398
@@ -8821,7 +8941,7 @@
           "anchor_pad": 8
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/aster.png",
           "pos": [
             927,
             414
@@ -8830,7 +8950,7 @@
           "anchor_pad": 8
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/rose.png",
           "pos": [
             152,
             475
@@ -8839,7 +8959,7 @@
           "anchor_pad": 8
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_4.png",
+          "sprite_path": "res://assets/sprites/market/landscape/jasmine.png",
           "pos": [
             303,
             472
@@ -8848,7 +8968,7 @@
           "anchor_pad": 8
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/jasmine.png",
           "pos": [
             672,
             471
@@ -8857,7 +8977,7 @@
           "anchor_pad": 8
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/aster.png",
           "pos": [
             807,
             452
@@ -8866,7 +8986,7 @@
           "anchor_pad": 8
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/rose.png",
           "pos": [
             64,
             640
@@ -8875,7 +8995,7 @@
           "anchor_pad": 8
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_4.png",
+          "sprite_path": "res://assets/sprites/market/landscape/jasmine.png",
           "pos": [
             353,
             633
@@ -8884,7 +9004,7 @@
           "anchor_pad": 8
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/jasmine.png",
           "pos": [
             691,
             622
@@ -8893,7 +9013,7 @@
           "anchor_pad": 8
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/aster.png",
           "pos": [
             875,
             590
@@ -8902,7 +9022,7 @@
           "anchor_pad": 8
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_lantern.png",
+          "sprite_path": "res://assets/sprites/market/plaza/honey_lamp.png",
           "pos": [
             451,
             112
@@ -8917,7 +9037,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_lantern.png",
+          "sprite_path": "res://assets/sprites/market/plaza/honey_lamp.png",
           "pos": [
             573,
             112
@@ -8932,7 +9052,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_lantern.png",
+          "sprite_path": "res://assets/sprites/market/plaza/honey_lamp.png",
           "pos": [
             398,
             334
@@ -8947,7 +9067,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_lantern.png",
+          "sprite_path": "res://assets/sprites/market/plaza/honey_lamp.png",
           "pos": [
             628,
             334
@@ -8962,7 +9082,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_lantern.png",
+          "sprite_path": "res://assets/sprites/market/plaza/honey_lamp.png",
           "pos": [
             413,
             427
@@ -8977,7 +9097,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_lantern.png",
+          "sprite_path": "res://assets/sprites/market/plaza/honey_lamp.png",
           "pos": [
             611,
             427
@@ -9244,7 +9364,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/aster.png",
           "layer": "ysort",
           "anchor_pad": 10,
           "pos": [
@@ -9253,7 +9373,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/jasmine.png",
           "layer": "ysort",
           "anchor_pad": 10,
           "pos": [
@@ -9262,7 +9382,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/rose.png",
           "layer": "ysort",
           "anchor_pad": 10,
           "pos": [
@@ -9271,7 +9391,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/aster.png",
           "layer": "ysort",
           "anchor_pad": 10,
           "pos": [
@@ -9280,7 +9400,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/aster.png",
           "layer": "ysort",
           "anchor_pad": 10,
           "pos": [
@@ -9289,7 +9409,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/jasmine.png",
           "layer": "ysort",
           "anchor_pad": 10,
           "pos": [
@@ -9298,7 +9418,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/aster.png",
           "layer": "ysort",
           "anchor_pad": 10,
           "pos": [
@@ -9307,13 +9427,63 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/rose.png",
           "layer": "ysort",
           "anchor_pad": 10,
           "pos": [
             894,
             484
           ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/landscape/iris.png",
+          "pos": [
+            66,
+            330
+          ],
+          "layer": "back",
+          "sway": true,
+          "sway_strength": 1.1
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/landscape/rushes.png",
+          "pos": [
+            150,
+            408
+          ],
+          "layer": "back",
+          "sway": true,
+          "sway_strength": 1.1
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/landscape/wheat_edge.png",
+          "pos": [
+            84,
+            242
+          ],
+          "layer": "back",
+          "sway": true,
+          "sway_strength": 1.1
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/landscape/wheat_edge.png",
+          "pos": [
+            944,
+            239
+          ],
+          "layer": "back",
+          "sway": true,
+          "sway_strength": 1.1
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/landscape/wheat_edge.png",
+          "pos": [
+            920,
+            665
+          ],
+          "layer": "back",
+          "sway": true,
+          "sway_strength": 1.1
         }
       ],
       "lights": [
@@ -9396,7 +9566,9 @@
           "scale": 0.9
         }
       ],
-      "interactables": [],
+      "interactables": [
+        {"id": "meadow_bench", "pos": [530, 459], "solid": false, "hotspot_only": true, "trigger_size": [66, 42], "trigger_offset": [0, -6], "indicator_offset": [0, -59]}
+      ],
       "npcs": [
         {
           "npc_id": "npc_lina",
@@ -9591,17 +9763,20 @@
           "scale": 0.21,
           "patrol": {"speed": 39, "points": [[875, 473], [905, 423], [810, 427]]}
         },
-        {"id": "meadow_tusks", "pos": [736, 620], "size": [40, 34], "scale": 0.3, "patrol": {"speed": 32, "points": [[792, 611], [769, 592], [708, 603]]}}
+        {"id": "meadow_tusks", "pos": [736, 620], "size": [40, 34], "scale": 0.3, "patrol": {"speed": 32, "points": [[792, 611], [769, 592], [708, 603]]}},
+        {"id": "meadow_petals", "pos": [674, 173], "size": [52, 38], "scale": 0.25, "patrol": {"speed": 34, "points": [[739, 183], [797, 157]]}},
+        {"id": "meadow_crown", "pos": [274, 164], "size": [56, 34], "scale": 0.32, "patrol": {"speed": 25, "points": [[326, 181], [231, 166]]}}
       ]
     },
     "room_old_windmill_ruin": {
       "id": "room_old_windmill_ruin",
       "name": "旧风车岭 · 古代风道遗迹",
-      "subtitle": "转动双盘引风过桥  ·  南返风铃驿道",
+      "subtitle": "转动两座风盘，让风吹向桥头　往南回驿道",
       "hints": [
-        {"condition": {"flag": "flag_prologue_seal_obtained"}, "text": "绕开石碑，南返驿道后往西找石阶"},
-        {"condition": {"flag": "flag_ruin_wind_puzzle_solved"}, "text": "过桥找守卫  ·  鹰眼可查弱点"},
-        {"condition": {}, "text": "Z 读碑或转盘  ·  Tab 勘察看解法"}
+        {"condition": {"flag": "flag_prologue_seal_obtained"}, "text": "绕过石碑，往南回驿道，再向西找石阶"},
+        {"condition": {"flag": "flag_boss_windmill_defeated"}, "text": "在原图上找出新桥的位置"},
+        {"condition": {"flag": "flag_ruin_wind_puzzle_solved"}, "text": "过桥去见守卫　用鹰眼看破弱点"},
+        {"condition": {}, "text": "读石碑，勘察风向，再转动风盘"}
       ],
       "region": "greenfield",
       "tileset": "res://assets/tilesets/wheat_town.tres",
@@ -9861,7 +10036,8 @@
           "size": [36, 32],
           "scale": 0.22,
           "patrol": {"speed": 38, "points": [[719, 550], [745, 535], [758, 508]]}
-        }
+        },
+        {"id": "ridge_post", "pos": [590, 573], "size": [44, 34], "scale": 0.26, "patrol": {"speed": 21, "points": [[651, 564], [680, 584]]}}
       ],
       "encounter_stage_offset": [
         -306,
@@ -9898,7 +10074,7 @@
               },
               {
                 "type": "toast",
-                "text": "气流向东吹开干草，右盘旁露出一只铜扣箱。"
+                "text": "风往东吹，干草散了。右边的风盘旁露出一只铜扣箱。"
               }
             ]
           },
@@ -9915,7 +10091,7 @@
               },
               {
                 "type": "toast",
-                "text": "两股风在东北相遇。石桥落定，北岸的守卫动了！"
+                "text": "两股风在东北角汇合。石桥落了下来，北岸的守卫动了。"
               }
             ]
           }
@@ -9928,9 +10104,9 @@
     "room_west_border_gate": {
       "id": "room_west_border_gate",
       "name": "风车绿野 · 西境关口",
-      "subtitle": "署名后北上赤铜峡谷  ·  南返风铃驿道",
+      "subtitle": "签好名字，往北去赤铜峡谷　往南回驿道",
       "region": "greenfield",
-      "tileset": "res://assets/third_party/cainos/tilesets/greenfield_cainos_tileset.tres",
+      "tileset": "res://assets/tilesets/wheat_town.tres",
       "tile_size": 32,
       "width_tiles": 24,
       "height_tiles": 17,
@@ -10157,17 +10333,22 @@
           5
         ],
         "t": [
-          12,
-          0
+          3,
+          2
         ],
         "z": [
-          13,
-          0
+          4,
+          2
         ],
         "s": [
-          15,
-          1
-        ]
+          2,
+          2
+        ],
+        "n": [0, 2],
+        "a": [1, 2],
+        "x": [5, 2],
+        "c": [6, 2],
+        "k": [7, 2]
       },
       "ground_grid": [
         "jjhffhwfffigghgfeiwjfgef",
@@ -10176,16 +10357,16 @@
         "fhgwihjfhhefiighwhfeffff",
         "hwfwgjgwgiwggfjffgfjhfff",
         "iegihehwgfwiefhfigehhffh",
-        "hggfgh!^^^^^^^^^^@gfihff",
-        "jfeiei<ppppppqppp>iggehf",
-        "egiffg<ppppppqppp>wffghg",
-        "iwjggh<ppppppqppp>hhghfi",
-        "gfifjf<ppppppqppp>gffffi",
-        "ffhfhf#vvvppppvvv$ggfwff",
-        "fgeefffhhioooOfgigjehigg",
-        "ihjjjwfihfODodiihfwgfhef",
-        "eeeiehggjgodoOhhhgwigghg",
-        "gefijhiggioDooeijjiigfei",
+        "hggfghknnnnABnnnnzgfihff",
+        "jfeieitppppEMppppaiggehf",
+        "egiffgtppppppqpppawffghg",
+        "iwjgghtppppppqpppahhghfi",
+        "gfifjftppppppqpppagffffi",
+        "ffhfhfcsssppppsssxggfwff",
+        "fgeefffhhitooafgigjehigg",
+        "ihjjjwfihftDoaiihfwgfhef",
+        "eeeiehggjgtdoahhhgwigghg",
+        "gefijhiggicssxeijjiigfei",
         "fheiggeghefefjhfjggfgggf"
       ],
       "wall_grid": [
@@ -10210,7 +10391,7 @@
       "overhead_grid": [],
       "decorations": [
         {
-          "sprite_path": "res://assets/sprites/props/west_overlook.svg",
+          "sprite_path": "res://assets/sprites/props/west_overlook.png",
           "pos": [
             384,
             96
@@ -10296,7 +10477,7 @@
           "sway": true
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/amber.png",
           "pos": [
             58,
             294
@@ -10312,7 +10493,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/amber.png",
           "pos": [
             79,
             398
@@ -10328,7 +10509,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/amber.png",
           "pos": [
             87,
             524
@@ -10344,7 +10525,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/amber.png",
           "pos": [
             161,
             291
@@ -10360,7 +10541,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/amber.png",
           "pos": [
             144,
             401
@@ -10376,7 +10557,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/elm.png",
           "pos": [
             149,
             519
@@ -10392,7 +10573,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/amber.png",
           "pos": [
             617,
             299
@@ -10408,7 +10589,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/amber.png",
           "pos": [
             616,
             402
@@ -10424,7 +10605,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/elm.png",
           "pos": [
             611,
             520
@@ -10440,7 +10621,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/elm.png",
           "pos": [
             707,
             306
@@ -10456,7 +10637,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_1.png",
+          "sprite_path": "res://assets/sprites/market/landscape/amber.png",
           "pos": [
             672,
             408
@@ -10472,7 +10653,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_tree_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/elm.png",
           "pos": [
             702,
             527
@@ -10488,7 +10669,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_3.png",
+          "sprite_path": "res://assets/sprites/market/landscape/rose.png",
           "pos": [
             218,
             288
@@ -10506,7 +10687,7 @@
           "anchor_pad": 9
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/aster.png",
           "pos": [
             198,
             428
@@ -10539,7 +10720,7 @@
           ]
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/aster.png",
           "pos": [
             530,
             288
@@ -10548,7 +10729,7 @@
           "anchor_pad": 9
         },
         {
-          "sprite_path": "res://assets/third_party/cainos/props/cainos_bush_2.png",
+          "sprite_path": "res://assets/sprites/market/landscape/aster.png",
           "pos": [
             541,
             393
@@ -10690,7 +10871,9 @@
             0,
             -86
           ]
-        }
+        },
+        {"id": "gate_west_bench", "pos": [218, 363], "solid": false, "hotspot_only": true, "trigger_size": [66, 42], "trigger_offset": [0, -6], "indicator_offset": [0, -59]},
+        {"id": "gate_east_bench", "pos": [550, 363], "solid": false, "hotspot_only": true, "trigger_size": [66, 42], "trigger_offset": [0, -6], "indicator_offset": [0, -59]}
       ],
       "npcs": [],
       "portals": [
@@ -10732,7 +10915,7 @@
       "id": "room_red_anvil",
       "name": "麦穗镇 · 红砧铁匠铺",
       "region": "greenfield",
-      "subtitle": "下方出口回镇　·　与布兰交谈",
+      "subtitle": "找布兰打铁　从南门回镇",
       "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
       "tile_size": 32,
       "width_tiles": 18,
@@ -11181,6 +11364,24 @@
             66,
             32
           ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            285,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            513,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
         }
       ],
       "interactables": [
@@ -11265,7 +11466,7 @@
       "id": "room_field_goods",
       "name": "麦穗镇 · 四季杂货店",
       "region": "greenfield",
-      "subtitle": "下方出口回镇　·　与奈拉交谈",
+      "subtitle": "找奈拉补齐路粮　从南门回镇",
       "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
       "tile_size": 32,
       "width_tiles": 18,
@@ -11668,6 +11869,15 @@
             90,
             38
           ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            270,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
         }
       ],
       "interactables": [
@@ -11779,7 +11989,7 @@
       "id": "room_mint_leaf",
       "name": "麦穗镇 · 薄荷药房",
       "region": "greenfield",
-      "subtitle": "下方出口回镇　·　与奥里交谈",
+      "subtitle": "请奥里配药　从南门回镇",
       "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
       "tile_size": 32,
       "width_tiles": 18,
@@ -12213,6 +12423,24 @@
             40,
             26
           ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            340,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            512,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
         }
       ],
       "interactables": [
@@ -12297,7 +12525,7 @@
       "id": "room_golden_loaf",
       "name": "麦穗镇 · 金穗面包坊",
       "region": "greenfield",
-      "subtitle": "下方出口回镇　·　与贝丝交谈",
+      "subtitle": "找贝丝买麦包　从南门回镇",
       "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
       "tile_size": 32,
       "width_tiles": 18,
@@ -12703,6 +12931,24 @@
             58,
             32
           ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            199,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            366,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
         }
       ],
       "interactables": [
@@ -12814,7 +13060,7 @@
       "id": "room_blue_stitch",
       "name": "麦穗镇 · 蓝线裁缝铺",
       "region": "greenfield",
-      "subtitle": "下方出口回镇　·　与伊里丝交谈",
+      "subtitle": "请伊里丝缝披肩　从南门回镇",
       "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
       "tile_size": 32,
       "width_tiles": 18,
@@ -13210,6 +13456,15 @@
             40,
             26
           ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            360,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
         }
       ],
       "interactables": [
@@ -13294,7 +13549,7 @@
       "id": "room_north_star",
       "name": "麦穗镇 · 北辰地图店",
       "region": "greenfield",
-      "subtitle": "下方出口回镇　·　与索伦交谈",
+      "subtitle": "找索伦查弱点　从南门回镇",
       "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
       "tile_size": 32,
       "width_tiles": 18,
@@ -13702,6 +13957,15 @@
             47,
             31
           ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            286,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
         }
       ],
       "interactables": [
@@ -13786,7 +14050,7 @@
       "id": "room_windbell_inn",
       "name": "风铃驿站 · 一楼大堂",
       "region": "greenfield",
-      "subtitle": "西北角备餐　·　东北角上楼",
+      "subtitle": "西北角备餐　东北角上楼",
       "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
       "tile_size": 32,
       "width_tiles": 18,
@@ -14479,6 +14743,15 @@
           ],
           "layer": "back",
           "z_index": 3
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            369,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
         }
       ],
       "interactables": [
@@ -14634,7 +14907,7 @@
       "id": "room_raine_living",
       "name": "莱恩家 · 一楼客厅",
       "region": "greenfield",
-      "subtitle": "北侧上楼　·　南门去广场",
+      "subtitle": "往北上楼　南门通往广场",
       "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
       "tile_size": 32,
       "width_tiles": 18,
@@ -15090,6 +15363,24 @@
             30,
             20
           ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            179,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            362,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
         }
       ],
       "interactables": [
@@ -15162,7 +15453,7 @@
       "id": "room_inn_upstairs",
       "name": "风铃驿站 · 二楼客房",
       "region": "greenfield",
-      "subtitle": "左右客房均可免费休整　·　南侧下楼",
+      "subtitle": "两边的客房都能免费住　往南下楼",
       "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
       "tile_size": 32,
       "width_tiles": 18,
@@ -15898,6 +16189,24 @@
             42,
             24
           ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            207,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            463,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
         }
       ],
       "interactables": [
@@ -15982,7 +16291,7 @@
       "id": "room_home_post",
       "name": "麦穗镇 · 红邮筒小屋",
       "region": "greenfield",
-      "subtitle": "乔和派珀的分信间　·　南门出屋",
+      "subtitle": "乔和派珀的分信间　往南出门",
       "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
       "tile_size": 32,
       "width_tiles": 18,
@@ -15992,9 +16301,9 @@
         0
       ],
       "ambient_color": [
-        0.94,
-        0.89,
-        0.83
+        0.92,
+        0.86,
+        0.82
       ],
       "cloud_shadows": false,
       "lights": [
@@ -16017,12 +16326,12 @@
             79
           ],
           "color": [
-            1,
-            0.79,
-            0.5
+            0.86,
+            0.9,
+            1
           ],
-          "energy": 0.23,
-          "scale": 1.66
+          "energy": 0.16,
+          "scale": 1.15
         },
         {
           "pos": [
@@ -16030,12 +16339,12 @@
             79
           ],
           "color": [
-            1,
-            0.79,
-            0.5
+            0.86,
+            0.9,
+            1
           ],
-          "energy": 0.23,
-          "scale": 1.66
+          "energy": 0.16,
+          "scale": 1.15
         },
         {
           "pos": [
@@ -16047,8 +16356,8 @@
             0.79,
             0.5
           ],
-          "energy": 0.67,
-          "scale": 1.66,
+          "energy": 0.62,
+          "scale": 2.05,
           "pulse": 0.12
         },
         {
@@ -16063,6 +16372,84 @@
           ],
           "energy": 0.54,
           "scale": 1.66
+        },
+        {
+          "pos": [
+            426,
+            243
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.34,
+          "scale": 1.55
+        },
+        {
+          "pos": [
+            266,
+            125
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.27,
+          "scale": 1.5
+        },
+        {
+          "pos": [
+            31,
+            165
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.34,
+          "scale": 1.21
+        },
+        {
+          "pos": [
+            31,
+            303
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.34,
+          "scale": 1.21
+        },
+        {
+          "pos": [
+            545,
+            165
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.34,
+          "scale": 1.21
+        },
+        {
+          "pos": [
+            545,
+            303
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.34,
+          "scale": 1.21
         }
       ],
       "player_spawn": [
@@ -16357,6 +16744,32 @@
             34,
             19
           ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            219,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            432,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/houses/keys.png",
+          "pos": [
+            322,
+            63
+          ],
+          "layer": "back"
         }
       ],
       "interactables": [
@@ -16441,7 +16854,7 @@
       "id": "room_home_fisher",
       "name": "麦穗镇 · 河湾渔家",
       "region": "greenfield",
-      "subtitle": "韦德和奈拉的河边客厅　·　南门出屋",
+      "subtitle": "韦德和奈拉的河边客厅　往南出门",
       "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
       "tile_size": 32,
       "width_tiles": 18,
@@ -16451,9 +16864,9 @@
         0
       ],
       "ambient_color": [
-        0.94,
-        0.89,
-        0.83
+        0.84,
+        0.88,
+        0.93
       ],
       "cloud_shadows": false,
       "lights": [
@@ -16476,12 +16889,12 @@
             79
           ],
           "color": [
-            1,
-            0.79,
-            0.5
+            0.86,
+            0.9,
+            1
           ],
-          "energy": 0.23,
-          "scale": 1.66
+          "energy": 0.16,
+          "scale": 1.15
         },
         {
           "pos": [
@@ -16489,12 +16902,12 @@
             79
           ],
           "color": [
-            1,
-            0.79,
-            0.5
+            0.86,
+            0.9,
+            1
           ],
-          "energy": 0.23,
-          "scale": 1.66
+          "energy": 0.16,
+          "scale": 1.15
         },
         {
           "pos": [
@@ -16506,8 +16919,8 @@
             0.79,
             0.5
           ],
-          "energy": 0.67,
-          "scale": 1.66,
+          "energy": 0.62,
+          "scale": 2.05,
           "pulse": 0.12
         },
         {
@@ -16522,6 +16935,84 @@
           ],
           "energy": 0.54,
           "scale": 1.66
+        },
+        {
+          "pos": [
+            146,
+            234
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.34,
+          "scale": 1.55
+        },
+        {
+          "pos": [
+            480,
+            117
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.27,
+          "scale": 1.5
+        },
+        {
+          "pos": [
+            31,
+            165
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.34,
+          "scale": 1.21
+        },
+        {
+          "pos": [
+            31,
+            303
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.34,
+          "scale": 1.21
+        },
+        {
+          "pos": [
+            545,
+            165
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.34,
+          "scale": 1.21
+        },
+        {
+          "pos": [
+            545,
+            303
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.34,
+          "scale": 1.21
         }
       ],
       "player_spawn": [
@@ -16812,6 +17303,32 @@
             22,
             16
           ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            223,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            439,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/houses/chime.png",
+          "pos": [
+            440,
+            58
+          ],
+          "layer": "back"
         }
       ],
       "interactables": [
@@ -16896,7 +17413,7 @@
       "id": "room_home_farm",
       "name": "麦穗镇 · 麦秆小院",
       "region": "greenfield",
-      "subtitle": "伯特家的谷物间　·　南门出屋",
+      "subtitle": "伯特家的谷物间　往南出门",
       "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
       "tile_size": 32,
       "width_tiles": 18,
@@ -16906,9 +17423,9 @@
         0
       ],
       "ambient_color": [
-        0.94,
-        0.89,
-        0.83
+        0.96,
+        0.88,
+        0.76
       ],
       "cloud_shadows": false,
       "lights": [
@@ -16931,12 +17448,12 @@
             79
           ],
           "color": [
-            1,
-            0.79,
-            0.5
+            0.86,
+            0.9,
+            1
           ],
-          "energy": 0.23,
-          "scale": 1.66
+          "energy": 0.16,
+          "scale": 1.15
         },
         {
           "pos": [
@@ -16944,12 +17461,12 @@
             79
           ],
           "color": [
-            1,
-            0.79,
-            0.5
+            0.86,
+            0.9,
+            1
           ],
-          "energy": 0.23,
-          "scale": 1.66
+          "energy": 0.16,
+          "scale": 1.15
         },
         {
           "pos": [
@@ -16961,8 +17478,8 @@
             0.79,
             0.5
           ],
-          "energy": 0.67,
-          "scale": 1.66,
+          "energy": 0.62,
+          "scale": 2.05,
           "pulse": 0.12
         },
         {
@@ -16977,6 +17494,84 @@
           ],
           "energy": 0.54,
           "scale": 1.66
+        },
+        {
+          "pos": [
+            415,
+            236
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.34,
+          "scale": 1.55
+        },
+        {
+          "pos": [
+            89,
+            120
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.27,
+          "scale": 1.5
+        },
+        {
+          "pos": [
+            31,
+            165
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.34,
+          "scale": 1.21
+        },
+        {
+          "pos": [
+            31,
+            303
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.34,
+          "scale": 1.21
+        },
+        {
+          "pos": [
+            545,
+            165
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.34,
+          "scale": 1.21
+        },
+        {
+          "pos": [
+            545,
+            303
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.34,
+          "scale": 1.21
         }
       ],
       "player_spawn": [
@@ -17109,14 +17704,12 @@
           ]
         },
         {
-          "sprite_path": "res://assets/sprites/market/houses/kitchen.png",
+          "sprite_path": "res://assets/sprites/market/guild/drying.png",
           "pos": [
             282,
-            92
+            66
           ],
-          "layer": "back",
-          "anchor_pad": 0,
-          "anchor_bottom": true
+          "layer": "back"
         },
         {
           "sprite_path": "res://assets/sprites/market/houses/oak_panel.png",
@@ -17252,6 +17845,24 @@
             22,
             16
           ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            231,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            437,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
         }
       ],
       "interactables": [
@@ -17336,7 +17947,7 @@
       "id": "room_home_bird",
       "name": "麦穗镇 · 蓝雀小屋",
       "region": "greenfield",
-      "subtitle": "伊里丝与朵莉的起居室　·　南门出屋",
+      "subtitle": "伊里丝和朵莉的起居室　往南出门",
       "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
       "tile_size": 32,
       "width_tiles": 18,
@@ -17347,8 +17958,8 @@
       ],
       "ambient_color": [
         0.94,
-        0.89,
-        0.83
+        0.85,
+        0.88
       ],
       "cloud_shadows": false,
       "lights": [
@@ -17371,12 +17982,12 @@
             79
           ],
           "color": [
-            1,
-            0.79,
-            0.5
+            0.86,
+            0.9,
+            1
           ],
-          "energy": 0.23,
-          "scale": 1.66
+          "energy": 0.16,
+          "scale": 1.15
         },
         {
           "pos": [
@@ -17384,12 +17995,12 @@
             79
           ],
           "color": [
-            1,
-            0.79,
-            0.5
+            0.86,
+            0.9,
+            1
           ],
-          "energy": 0.23,
-          "scale": 1.66
+          "energy": 0.16,
+          "scale": 1.15
         },
         {
           "pos": [
@@ -17401,8 +18012,8 @@
             0.79,
             0.5
           ],
-          "energy": 0.67,
-          "scale": 1.66,
+          "energy": 0.62,
+          "scale": 2.05,
           "pulse": 0.12
         },
         {
@@ -17417,6 +18028,84 @@
           ],
           "energy": 0.54,
           "scale": 1.66
+        },
+        {
+          "pos": [
+            146,
+            221
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.34,
+          "scale": 1.55
+        },
+        {
+          "pos": [
+            483,
+            117
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.27,
+          "scale": 1.5
+        },
+        {
+          "pos": [
+            31,
+            165
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.34,
+          "scale": 1.21
+        },
+        {
+          "pos": [
+            31,
+            303
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.34,
+          "scale": 1.21
+        },
+        {
+          "pos": [
+            545,
+            165
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.34,
+          "scale": 1.21
+        },
+        {
+          "pos": [
+            545,
+            303
+          ],
+          "color": [
+            1,
+            0.76,
+            0.46
+          ],
+          "energy": 0.34,
+          "scale": 1.21
         }
       ],
       "player_spawn": [
@@ -17721,6 +18410,32 @@
           "layer": "back",
           "anchor_pad": 0,
           "anchor_bottom": true
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            224,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
+        },
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/window_dust.svg",
+          "pos": [
+            435,
+            203
+          ],
+          "layer": "back",
+          "window_view": true
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/houses/chime.png",
+          "pos": [
+            119,
+            60
+          ],
+          "layer": "back"
         }
       ],
       "interactables": [
@@ -17805,7 +18520,7 @@
       "id": "room_wind_cellar",
       "npcs": [],
       "name": "旧风车岭 · 回风地窖",
-      "subtitle": "三战引星铃  ·  南阶返风车岭",
+      "subtitle": "打赢三场，听星铃声　走南边石阶回风车岭",
       "region": "greenfield",
       "tileset": "res://assets/tilesets/wheat_town.tres",
       "tile_size": 32,
@@ -17936,7 +18651,9 @@
         {"id": "cellar_grain", "pos": [167, 334], "size": [40, 34], "scale": 0.24, "patrol": {"speed": 34, "points": [[140, 254], [126, 174], [175, 235]]}},
         {"id": "cellar_watch", "pos": [932, 208], "size": [40, 34], "scale": 0.24, "patrol": {"speed": 42, "points": [[949, 281], [923, 372], [910, 283]]}},
         {"id": "cellar_lion", "pos": [544, 428], "size": [40, 34], "scale": 0.34, "patrol": {"speed": 29, "points": [[616, 403], [540, 356], [470, 407]]}},
-        {"id": "cellar_star", "pos": [544, 168], "size": [40, 34], "scale": 0.26, "patrol": {"speed": 52, "points": [[600, 150], [543, 189], [481, 157]]}}
+        {"id": "cellar_star", "pos": [544, 168], "size": [40, 34], "scale": 0.26, "patrol": {"speed": 52, "points": [[600, 150], [543, 189], [481, 157]]}},
+        {"id": "cellar_parcel", "pos": [135, 605], "size": [52, 38], "scale": 0.29, "patrol": {"speed": 23, "points": [[171, 684], [122, 706]]}},
+        {"id": "cellar_moon", "pos": [920, 689], "size": [44, 34], "scale": 0.26, "patrol": {"speed": 42, "points": [[938, 602], [965, 669]]}}
       ]
     }
   }

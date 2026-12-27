@@ -16,6 +16,11 @@ func sprite(path: String) -> Image:
 
 
 func _init() -> void:
+	var output: String = OS.get_environment("ART_REVIEW_OUT")
+	if not output.is_absolute_path() or DirAccess.make_dir_recursive_absolute(output) != OK:
+		printerr("Set ART_REVIEW_OUT to an absolute output directory outside the checkout")
+		quit(2)
+		return
 	folder = OS.get_cmdline_user_args()[0]
 	board.fill(Color("151a28"))
 	for i: int in range(6):
@@ -26,7 +31,7 @@ func _init() -> void:
 		put(sprite("portraits/" + name), 128, y, 196)
 		var field: Image = sprite("windbell/field/" + name)
 		for d: int in range(3):
-			put(field.get_region(Rect2i(0, d * 64, 64, 64)), 302 + d * 121, y - 10, 192, true)
+			put(field.get_region(Rect2i(0, d * 80, 80, 80)), 302 + d * 121, y - 10, 160, true)
 		var action: Image = sprite("windbell/battle/" + name)
 		put(action.get_region(Rect2i(0, 0, 192, 192)), 678, y, 192, true)
 		put(action.get_region(Rect2i(384, 0, 192, 192)), 836, y, 192, true)
@@ -37,8 +42,8 @@ func _init() -> void:
 		board.fill_rect(Rect2i(x, y, 225, 162), Color("273143"))
 		put(sprite("portraits/" + name), x + 74, y + 81, 128)
 		var path: String = "windbell/field/" if i < 4 else "chimes/"
-		put(sprite(path + name).get_region(Rect2i(0, 0, 64, 64)), x + 179, y + 74, 128, true)
-	assert(board.save_png(folder + "/docs/windbell/cast.png") == OK)
+		put(sprite(path + name).get_region(Rect2i(0, 0, 80, 80)), x + 179, y + 74, 160, true)
+	assert(board.save_png(output + "/windbell_cast.png") == OK)
 	var enemies: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder + "/data/enemies.json")).enemies
 	board = Image.create_empty(736, 145 * enemies.size() + 15, false, Image.FORMAT_RGBA8)
 	board.fill(Color("151a28"))
@@ -54,7 +59,7 @@ func _init() -> void:
 		for pose: int in range(3):
 			put(atlas.get_region(Rect2i(size * pose, 0, size, size)), x + 269 + 179 * pose, y + 70, 136)
 		index += 1
-	assert(board.save_png(folder + "/docs/windbell/foes.png") == OK)
+	assert(board.save_png(output + "/windbell_foes.png") == OK)
 	board = Image.create_empty(1140, 712, false, Image.FORMAT_RGBA8)
 	board.fill(Color("151a28"))
 	for i: int in range(3):
@@ -66,7 +71,7 @@ func _init() -> void:
 		put(sprite("portraits/" + name), 134, y, 198)
 		var field: Image = sprite("windbell/field/" + name)
 		for d: int in range(3):
-			put(field.get_region(Rect2i(0, d * 64, 64, 64)), 302 + d * 116, y - 10, 192, true)
+			put(field.get_region(Rect2i(0, d * 80, 80, 80)), 302 + d * 116, y - 10, 160, true)
 		var battle: Image = sprite("windbell/battle/" + name)
 		put(battle.get_region(Rect2i(0, 0, 192, 192)), 681, y, 192, true)
 		put(battle.get_region(Rect2i(576 if i != 2 else 384, 0, 192, 192)), 1016, y, 192, true)
@@ -75,5 +80,5 @@ func _init() -> void:
 		else:
 			var partner: Image = sprite("windbell/battle/" + pet)
 			put(partner.get_region(Rect2i(0, 96, 96, 96)), 835, y + 12, 144, true)
-	assert(board.save_png(folder + "/docs/windbell/recruits.png") == OK)
+	assert(board.save_png(output + "/windbell_recruits.png") == OK)
 	quit()

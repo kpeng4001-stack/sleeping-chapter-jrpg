@@ -12,12 +12,22 @@ MODULES = {
     "EventBus": "autoload/event_bus.gd",
     "CommissionBoard": "scripts/core/commission_board.gd",
     "HeroGrowth": "scripts/core/hero_growth.gd",
+    "InteractionRules": "scripts/core/interaction_rules.gd",
+    "LessonBook": "scripts/core/lesson_book.gd",
+    "MorningRoute": "scripts/core/morning_route.gd",
     "QuestLog": "scripts/core/quest_log.gd",
     "Reforge": "scripts/core/reforge.gd",
     "RegionTables": "scripts/core/region_tables.gd",
+    "SaveRecord": "scripts/core/save_record.gd",
     "TownSchedule": "scripts/core/town_schedule.gd",
+    "MapGeometry": "scripts/world/map_geometry.gd",
+    "WorldMap": "scripts/world/world_map.gd",
     "BattleEngine": "scripts/battle/logic/battle_engine.gd",
     "SaveSystem": "scripts/systems/save_system.gd",
+    "PreferenceFile": "scripts/systems/preference_file.gd",
+    "TravelPreferences": "scripts/systems/travel_preferences.gd",
+    "AudioLayer": "scripts/systems/audio_layer.gd",
+    "MusicDirector": "scripts/systems/music_director.gd",
     "SfxPlayer": "scripts/systems/sfx_player.gd",
 }
 REFERENCE = "docs/api.md"
@@ -28,7 +38,7 @@ def signatures(code: str) -> list[str]:
     names = set()
     lines = iter(code.splitlines())
     for line in lines:
-        declaration = re.match(r"^(?:static\s+)?(func|signal|var)\s+(\w+)", line)
+        declaration = re.match(r"^(?:@onready\s+)?(?:static\s+)?(func|signal|var)\s+(\w+)", line)
         if not declaration:
             continue
         kind, name = declaration.groups()
@@ -38,7 +48,7 @@ def signatures(code: str) -> list[str]:
             raise ValueError(f"duplicate public declaration: {name}")
         names.add(name)
         if kind == "var":
-            if not re.match(r"^(?:static )?var \w+:\s*[A-Za-z_]", line):
+            if not re.match(r"^(?:@onready )?(?:static )?var \w+:\s*[A-Za-z_]", line):
                 raise ValueError(f"expected a typed public field: {line}")
             result.append(line.split("=", 1)[0].rstrip())
             continue

@@ -24,7 +24,7 @@ def build():
     people = ("lina", "tov", "mira", "finn")
     for name in people:
         frames.resident_frames(name)
-        record(folder / (name + ".png"), "character", [832, 256])
+        record(folder / (name + ".png"), "character", [1040, 320])
         record(folder.parent / "portraits" / (name + ".png"), "portrait", [360, 360])
     for image in sorted(folder.glob("*.png")):
         if image.stem not in people:

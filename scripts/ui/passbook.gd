@@ -69,13 +69,19 @@ func select(index: int) -> void:
 	EventBus.sfx_requested.emit("cursor", -12.0)
 
 
-func pick(point: Vector2) -> void:
+func _option_rect(index: int) -> Rect2:
+	return Rect2(118 + 185 * index, 238 if page == Page.TOWN else 312, 180, 56)
+
+
+func pick(point: Vector2, submit: bool = true) -> void:
 	if page in [Page.TOWN, Page.KITCHEN]:
-		var y: int = 238 if page == Page.TOWN else 312
-		if not Rect2(118, y, 365, 56).has_point(point):
+		var index: int = int(point.x >= 303)
+		if not _option_rect(index).has_point(point):
 			return
-		select(int(point.x >= 303))
-	confirm()
+		if choice != index:
+			select(index)
+	if submit:
+		confirm()
 
 
 func confirm() -> void:
@@ -127,7 +133,7 @@ func _draw() -> void:
 		draw_rect(Rect2(132, 244, 340, 72), Color("ffe8b6"))
 		_label(_ink.home, 132, 292, 340, 33, INK)
 		draw_texture_rect(BRIDGE, Rect2(242, 347, 112, 134), false)
-		draw_texture_rect_region(FATHER, Rect2(251, 321, 98, 98), Rect2(0, 0, 64, 64), Color("dbac79"))
+		draw_texture_rect_region(FATHER, Rect2(251, 321, 98, 98), Rect2(0, 0, GameConstants.FIELD_CELL, GameConstants.FIELD_CELL), Color("dbac79"))
 	else:
 		if page >= Page.KITCHEN:
 			_label(_ink.town, 105, 284, 404, 32, INK)
@@ -150,11 +156,10 @@ func _draw() -> void:
 func _options() -> void:
 	var options: Array = [_ink.home, _ink.town] if page == Page.TOWN else [_ink.inn, _ink.place]
 	for i: int in 2:
-		var x: int = 118 + 185 * i
-		var y: int = 238 if page == Page.TOWN else 312
+		var rect: Rect2 = _option_rect(i)
 		if choice == i:
-			draw_rect(Rect2(x, y, 180, 56), RED)
-		_label(options[i], x, y + 38, 180, 26, GOLD if i == choice else INK)
+			draw_rect(rect, RED)
+		_label(options[i], int(rect.position.x), int(rect.position.y) + 38, 180, 26, GOLD if i == choice else INK)
 
 
 func _lunchbox() -> void:

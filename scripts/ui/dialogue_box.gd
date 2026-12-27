@@ -1,7 +1,7 @@
 class_name DialogueBox
 extends Control
 
-var register: Passbook = Passbook.new()
+@onready var register: Passbook = Passbook.new()
 var text_speed: int = GameConstants.NORMAL_TEXT_SPEED
 
 @onready var survey: BridgeSurvey = $BridgeSurvey
@@ -9,7 +9,9 @@ var text_speed: int = GameConstants.NORMAL_TEXT_SPEED
 @onready var portrait_rect: TextureRect = $Bust
 @onready var _speaker_origin: Vector2 = $SpeakerPanel.position
 @onready var stage_badge: Label = $BoxPanel/ContentHBox/TextVBox/HeaderRow/StageBadge
-@onready var text_label: RichTextLabel = $BoxPanel/ContentHBox/TextVBox/DialogueText
+@onready var _body: Control = $BoxPanel/ContentHBox/TextVBox/Body
+@onready var text_label: RichTextLabel = $BoxPanel/ContentHBox/TextVBox/Body/DialogueText
+@onready var _page_label: Label = $BoxPanel/ContentHBox/TextVBox/FooterRow/Page
 @onready var continue_label: Label = $BoxPanel/ContentHBox/TextVBox/FooterRow/ContinueHint
 @onready var choice_detail: PanelContainer = $ChoiceDetail
 @onready var close_up: TextureRect = $ChoiceDetail/CloseUp
@@ -19,6 +21,9 @@ var text_speed: int = GameConstants.NORMAL_TEXT_SPEED
 
 var _active: bool = false
 var _lines: Array = []
+var _sketch: String = ""
+var _sketch_age: float
+var _memory := MemoryArt.new()
 var _line_index: int = 0
 var _choices: Array = []
 var _pending_actions: Array = []
@@ -39,6 +44,7 @@ var _blink_time: float = 0.0
 
 func _ready() -> void:
 	visible = false
+	_body.resized.connect(_balance_lines)
 	choices_panel.visible = false
 	add_child(register)
 	register.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -53,6 +59,8 @@ func is_dialogue_active() -> bool:
 
 
 func start_dialogue(payload: Dictionary) -> void:
+	if _active or not GameState.can_player_move():
+		return
 	var incoming_lines: Array = payload.get("lines", [])
 	var selected: Array = []
 	for line: Dictionary in incoming_lines:
@@ -76,7 +84,7 @@ func start_dialogue(payload: Dictionary) -> void:
 	choices_panel.visible = false
 	visible = true
 	GameState.set_ui_mode(GameConstants.UIMode.DIALOGUE)
-	EventBus.dialogue_started.emit()
+	EventBus.dialogue_started.emit(payload)
 	if _meta.get("type") in [GameConstants.META_TYPE_INTERACTABLE, GameConstants.META_TYPE_PATH_ACTION] and not _lines[0].has("sfx"):
 		EventBus.sfx_requested.emit("confirm", -10.0)
 
@@ -85,17 +93,33 @@ func start_dialogue(payload: Dictionary) -> void:
 
 
 func _draw() -> void:
-	if not _active or not _lines[_line_index].has("paper"):
+	if not _active:
+		return
+	if _line_index == 0 and _meta.get("dialogue_id", "") == GameConstants.INTRO_DIALOGUE_ID:
+		draw_style_box(get_theme_stylebox("panel", "HudPanel"), Rect2(18, 12, 442, 96))
+		draw_string(get_theme_font("font", "InkTitle"), Vector2(136, 53), _meta.get("title", ""), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("ffe39c"))
+		draw_string(get_theme_font("font", "Label"), Vector2(137, 83), DataManager.rooms[GameState.current_room_id].name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("fff4d5"))
+	if _sketch == "roll":
+		Postmark.keepsake(self, _sketch_age)
+		return
+	if _sketch == "home":
+		_memory.recall(self, _sketch_age)
+		return
+	if not _lines[_line_index].has("paper"):
 		return
 	var paper: Array = _lines[_line_index].paper
 	draw_style_box(get_theme_stylebox("panel", "Folio"), Rect2(161, 42, 758, 214))
+	if not _sketch.is_empty():
+		Postmark.paint(self, _sketch, _sketch_age)
 	for i: int in paper.size():
 		draw_string(get_theme_font("font", "InkTitle"), Vector2(225, 111 + i * 47), paper[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("933b21") if i == 0 else Color("473024"))
 
 
 func _update_stage_badge() -> void:
 	var meta_type: String = String(_meta.get("type", ""))
-	if meta_type == GameConstants.META_TYPE_INTERACTABLE:
+	if _meta.get("dialogue_id", "") == GameConstants.INTRO_DIALOGUE_ID:
+		stage_badge.text = ""
+	elif meta_type == GameConstants.META_TYPE_INTERACTABLE:
 		var obj_name: String = String(_meta.get("display_name", ""))
 		var idx: int = int(_meta.get("stage_index", 0)) + 1
 		var total: int = int(_meta.get("total_stages", 1))
@@ -129,6 +153,10 @@ func _show_portrait(key: String, mood: String) -> void:
 func _show_current_line() -> void:
 	queue_redraw()
 	var line: Dictionary = _lines[_line_index]
+	var next_sketch: String = line.get("sketch", "")
+	if _line_index == 0 or next_sketch != "roll" or _sketch != next_sketch:
+		_sketch_age = 0.0
+	_sketch = next_sketch
 	if line.has("motion"):
 		EventBus.stage_motion.emit(line.motion)
 	var speaker: String = String(line.get("speaker", "旁白"))
@@ -138,10 +166,16 @@ func _show_current_line() -> void:
 	speaker_label.text = speaker
 	_show_portrait(portrait_key, mood)
 
-	text_label.text = String(line.get("text", ""))
+	var sentence: String = line.get("text", "")
+	var emphasis: String = line.get("emphasis", "")
+	if not emphasis.is_empty():
+		var marked: String = "[color=#922e14][b]%s[/b][/color]" % emphasis
+		sentence = sentence.replace(emphasis, marked)
+	text_label.text = sentence
 	text_label.visible_characters = 0
 	_visible_chars_float = 0.0
 	_plain_text = text_label.get_parsed_text()
+	_balance_lines()
 	_cue_position = -1
 	if line.has("sfx"):
 		_cue_position = _plain_text.find(line.sfx_at) + 1 if line.has("sfx_at") else 0
@@ -155,7 +189,8 @@ func _show_current_line() -> void:
 	else:
 		_current_speaker_sfx = "type_narrator"
 	_is_typing = true
-	continue_label.text = "Z 显示全文"
+	_page_label.text = ""
+	continue_label.text = ""
 	if line.has("register"):
 		register.open(line.register)
 		_finish_typing_current_line()
@@ -163,14 +198,39 @@ func _show_current_line() -> void:
 	elif line.has("bridge_survey"):
 		survey.unfold(line.bridge_survey)
 		_finish_typing_current_line()
-		continue_label.text = "← → 移笔　Z 选址　X 提示　或直接点击桥址"
+		continue_label.text = "← → 移笔　Z 选址　X 提示"
 	elif is_zero_approx(GameConstants.TEXT_SPEED_FACTORS[text_speed]):
 		_finish_typing_current_line()
+
+
+func _balance_lines() -> void:
+	text_label.offset_right = 0.0
+	var length: int = text_label.get_total_character_count()
+	if length <= 5 or text_label.size.x <= 0.0 or _plain_text.contains("\n"):
+		return
+	if text_label.get_character_line(length - 1) == text_label.get_character_line(length - 5):
+		return
+	var em: int = text_label.get_theme_font_size("normal_font_size")
+	if text_label.get_line_count() == 2 and length == _plain_text.length():
+		var font: Font = text_label.get_theme_font("normal_font")
+		for split: int in range(ceili(length * 0.5), length - 4):
+			if not _plain_text[split - 1] in "，。？！；：、":
+				continue
+			var width: float = font.get_string_size(_plain_text.left(split), HORIZONTAL_ALIGNMENT_LEFT, -1, em).x
+			text_label.offset_right = minf(0.0, width + em * 0.25 - _body.size.x)
+			if text_label.get_line_count() == 2 and text_label.get_character_line(split - 1) == 0 and text_label.get_character_line(split) == 1:
+				return
+	text_label.offset_right = -6.0 * em
+	if text_label.get_content_height() > text_label.size.y:
+		text_label.offset_right = 0.0
 
 
 func _process(delta: float) -> void:
 	if not _active:
 		return
+	if not _sketch.is_empty() and _sketch_age < 0.32:
+		_sketch_age += delta
+		queue_redraw()
 	if _is_typing:
 		_advance_text(delta)
 	elif not _waiting_for_choice:
@@ -232,13 +292,15 @@ func _finish_typing_current_line() -> void:
 	if is_last_line and not _choices.is_empty():
 		_present_choices()
 	else:
-		var progress: String = "%d / %d   " % [_line_index + 1, _lines.size()] if _lines.size() > 1 else ""
-		if not is_last_line:
-			continue_label.text = progress + "▼ [Z / Enter] 继续"
+		_page_label.text = "◆   %d / %d" % [_line_index + 1, _lines.size()] if _lines.size() > 1 else ""
+		if _line_index == 0 and _meta.get("dialogue_id", "") == GameConstants.INTRO_DIALOGUE_ID:
+			continue_label.text = "Z / Enter 或点击继续"
+		elif not is_last_line:
+			continue_label.text = "▼  继续"
 		elif _meta.get("has_next_scene", false):
-			continue_label.text = progress + "▼ [Z / Enter] 下一幕"
+			continue_label.text = "▼  下一幕"
 		else:
-			continue_label.text = progress + "◆ [Z / Enter] 结束"
+			continue_label.text = "◆  结束"
 
 
 func _can_leave_detail() -> bool:
@@ -250,8 +312,9 @@ func _can_leave_detail() -> bool:
 
 func _present_choices() -> void:
 	_waiting_for_choice = true
-	continue_label.text = "↑↓ 选择 · Z / Enter 确认"
+	continue_label.text = ""
 	for child in choices_vbox.get_children():
+		choices_vbox.remove_child(child)
 		child.queue_free()
 	_choice_buttons.clear()
 
@@ -259,16 +322,15 @@ func _present_choices() -> void:
 		var choice_dict: Dictionary = _choices[i]
 		var btn := Button.new()
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.custom_minimum_size = Vector2(420.0, 44.0)
+		btn.custom_minimum_size = Vector2(420.0, 48.0)
+		btn.add_theme_font_size_override("font_size", 20)
 		btn.focus_mode = Control.FOCUS_NONE
-		btn.text = String(choice_dict.get("label", "选项"))
-		var idx_copy: int = i
-		btn.mouse_entered.connect(func() -> void:
-			_selected_choice_idx = idx_copy
-			_highlight_choice()
-		)
-		btn.pressed.connect(func() -> void: _select_choice(idx_copy))
+		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		btn.theme_type_variation = &"IconOrder"
+		btn.gui_input.connect(_hover_choice.bind(i))
+		btn.pressed.connect(_select_choice.bind(i))
 		choices_vbox.add_child(btn)
+		btn.text = String(choice_dict.get("label", "选项"))
 		_choice_buttons.append(btn)
 
 	choice_detail.visible = close_up.texture != null
@@ -276,27 +338,32 @@ func _present_choices() -> void:
 	if choice_detail.visible:
 		choices_panel.position.y = choice_detail.position.y
 		choices_panel.size.y = choice_detail.size.y
-		if _can_leave_detail():
-			continue_label.text = "↑↓ 选择　Z 确认　X 收起"
 	else:
 		choices_panel.position = _choices_origin.position
 		choices_panel.size = _choices_origin.size
+		choices_panel.size.y = maxf(choices_panel.size.y, choices_vbox.get_combined_minimum_size().y + choices_panel.get_theme_stylebox("panel").get_minimum_size().y)
 		var bottom: float = portrait_rect.position.y if portrait_rect.flip_h else $BoxPanel.position.y
 		choices_panel.position.y = bottom - choices_panel.size.y - 16.0
 	_selected_choice_idx = 0
-	_highlight_choice()
+	_choice_buttons[0].theme_type_variation = &"IconChosen"
 
 
-func _highlight_choice() -> void:
-	for i in range(_choice_buttons.size()):
-		var btn: Button = _choice_buttons[i]
-		var raw_label: String = String((_choices[i] as Dictionary).get("label", "选项"))
-		if i == _selected_choice_idx:
-			btn.text = "▶  " + raw_label
-			btn.theme_type_variation = &"SelectedButton"
-		else:
-			btn.text = "   " + raw_label
-			btn.theme_type_variation = &""
+func _hover_choice(event: InputEvent, index: int) -> void:
+	if event is InputEventMouseMotion and not event.relative.is_zero_approx():
+		_focus_choice(index)
+
+
+func _focus_choice(index: int) -> void:
+	var next: int = wrapi(index, 0, _choice_buttons.size())
+	if next == _selected_choice_idx:
+		return
+	var previous: Button = _choice_buttons[_selected_choice_idx]
+	var current: Button = _choice_buttons[next]
+	_selected_choice_idx = next
+	previous.theme_type_variation = &"IconOrder"
+	current.theme_type_variation = &"IconChosen"
+	AtlasMotion.focus(previous, current)
+	EventBus.sfx_requested.emit("cursor", -10.0)
 
 
 func _select_choice(idx: int) -> void:
@@ -344,6 +411,8 @@ func handle_input(event: InputEvent) -> bool:
 			register.select(int(event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT)))
 		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			register.pick(event.position)
+		elif event is InputEventMouseMotion and not event.relative.is_zero_approx():
+			register.pick(event.position, false)
 		return true
 	if survey.selecting:
 		survey.handle_input(event)
@@ -354,12 +423,10 @@ func handle_input(event: InputEvent) -> bool:
 			_select_choice(_choices.size() - 1)
 			return true
 		if event.is_action_pressed(GameConstants.ACTION_MOVE_UP):
-			_selected_choice_idx = (_selected_choice_idx - 1 + _choice_buttons.size()) % _choice_buttons.size()
-			_highlight_choice()
+			_focus_choice(_selected_choice_idx - 1)
 			return true
 		if event.is_action_pressed(GameConstants.ACTION_MOVE_DOWN):
-			_selected_choice_idx = (_selected_choice_idx + 1) % _choice_buttons.size()
-			_highlight_choice()
+			_focus_choice(_selected_choice_idx + 1)
 			return true
 		if event.is_action_pressed(GameConstants.ACTION_INTERACT):
 			_select_choice(_selected_choice_idx)
@@ -390,6 +457,8 @@ func _advance_line() -> void:
 
 
 func _close_dialogue() -> void:
+	if not _active:
+		return
 	_active = false
 	_waiting_for_choice = false
 	visible = false
@@ -400,8 +469,6 @@ func _close_dialogue() -> void:
 	_meta.clear()
 	_pending_actions.clear()
 
-	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
-
 	var meta_type: String = String(completed_meta.get("type", ""))
 	if meta_type == GameConstants.META_TYPE_INTERACTABLE:
 		GameState.record_default_inspection(String(completed_meta.get("interactable_id", "")))
@@ -411,4 +478,5 @@ func _close_dialogue() -> void:
 	if not actions_to_run.is_empty():
 		GameState.apply_actions_batch(actions_to_run)
 
+	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
 	EventBus.dialogue_finished.emit(completed_meta)

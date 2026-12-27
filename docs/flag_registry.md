@@ -24,9 +24,9 @@
 
 | Flag 名称 | 分类 | 写入点（Writer） | 读取点（Reader） | 业务含义 |
 | :--- | :---: | :--- | :--- | :--- |
-| `flag_prologue_wakeup_done` | `main_gate` | `dialogues.json::dlg_prologue_wakeup` | `scripts/main.gd::_play_intro_if_needed` | 序章阁楼苏醒开场演出已播放（防切回小屋重复播放） |
+| `flag_prologue_wakeup_done` | `main_gate` | `dialogues.json::dlg_prologue_wakeup` | `scripts/main.gd::_wake` | 序章阁楼苏醒开场演出已播放（防切回小屋重复播放） |
 | `flag_wheat_town_intro_done` | `main_gate` | `dialogues.json::dlg_wheat_town_intro` | `scripts/main.gd::_resume_room_story` | 首次踏入麦穗镇广场引导对话已播放 |
-| `flag_seen_pickle_seal` | `main_gate` | `interactables.json::pickle_jar_01` (default[0]) | `rooms.json::portal_to_windbell_road` 的 `requires_flag` | 普通调查已看到圆盘，仅放行东口，尚未获得青风之印 |
+| `flag_seen_pickle_seal` | `main_gate` | `interactables.json::pickle_jar_01` (default[0]) | `rooms.json::portal_to_windbell_road` 的 `requires_flag` | 新档在井边决定同行后结算送早饭，旧档双人首次普通调查同样生效。东口放行，尚未获得青风之印 |
 | `flag_talked_uncle_ba` | `world_state` | `interactables.json::npc_uncle_ba` (分支 0/1) | `dlg_road_guard` 替换罗兰战前台词 | 已任选一个话题，不要求听完两项 |
 | `flag_meadow_flock` | `world_state` | `meadow_flock` 胜利结算 | `WorldMap` 与 `npc_lina` | 牧场明雷与对应回访 |
 | `flag_meadow_orchard` | `world_state` | `meadow_orchard` 胜利结算 | `WorldMap` 与 `npc_mira` | 牧场明雷与对应回访 |
@@ -40,25 +40,27 @@
 | `flag_meadow_low` | `side_quest` | `npc_tov` 结尾选择 | `npc_tov` | 系在扶手 |
 | `flag_road_slimes_defeated` | `world_state` | `windbell_slimes` 胜利结算 | `WorldMap` 明雷生成、`GameState.begin_battle` | 风铃驿道教学战已通关，撤退不写入 |
 | `flag_boss_windmill_defeated` | `main_gate` | `windmill_guardian` 胜利结算 | `WorldMap` 明雷生成、`GameState.begin_battle` | 防止重复挑战和领奖，胜利后可恢复交印演出 |
-| `flag_prologue_seal_obtained` | `main_gate` | `dlg_borrow_seal` 结束，同次获得制图师护目镜 | `pickle_jar_01` 换平底锅态、获得可装备的青风之印、西境关口放行、计入交印经验并开放研习 | 正式获得「青风之印」 |
+| `flag_prologue_seal_obtained` | `main_gate` | `dlg_borrow_seal` 结束，同次获得制图师护目镜 | `pickle_jar_01` 换平底锅态、获得可装备的青风之印、西境关口放行、结束新手指引、计入交印经验并开放研习 | 正式获得「青风之印」 |
 | `flag_roland_headed_to_ruin` | `main_gate` | `dlg_road_guard` 结束 | 重试战斗、镇上罗兰位置、战后首句分支 | 防重复播放，已胜利旧档不要求补写此前置 |
-| `flag_ruin_wind_puzzle_solved` | `world_state` | `room_old_windmill_ruin` 风车风道双转盘机关 | `room_old_windmill_ruin` 石桥通行、守卫准入与战败后保持开启 | 遗迹风力石桥已降下（战败不重置） |
+| `flag_ruin_wind_puzzle_solved` | `main_gate` | `room_old_windmill_ruin` 风车风道双转盘机关 | `room_old_windmill_ruin` 石桥通行、守卫准入与战败后保持开启 | 遗迹风力石桥已降下（战败不重置） |
 | `flag_prologue_completed` | `main_gate` | `room_west_border_gate` 送别启程演出 | 过路簿签名页、补给箱筷子、送别防重播、全员技艺点 +1 与自动保存 | 序章完结，启程前往赤铜峡谷 |
-| `flag_tale_raine_draft` | `side_quest` | `raine_desk` 人物支线 | 手记与下一幕 | 矮一截的地图 · 麦穗镇阁楼 · 翻看制图桌 |
-| `flag_tale_raine_key` | `side_quest` | `charts_display` 人物支线 | 手记与下一幕 | 矮一截的地图 · 北辰地图店 · 查旧镇地图 |
+| `flag_tale_raine_draft` | `side_quest` | `raine_desk` 人物支线 | 手记与下一幕 | 矮一截的地图 · 回麦穗镇阁楼，看看制图桌上的退件 |
+| `flag_tale_raine_key` | `side_quest` | `charts_display` 人物支线 | 手记与下一幕 | 矮一截的地图 · 去北辰地图店翻翻旧镇地图 |
 | `flag_tale_raine_fish` | `side_quest` | `charts_display` 人物支线 | 后续对白与手记 | 矮一截的地图 · 描下沟盖上的鱼 |
 | `flag_tale_raine_ruts` | `side_quest` | `charts_display` 人物支线 | 后续对白与手记 | 矮一截的地图 · 拓下石沿上的车辙 |
-| `flag_tale_raine_walk` | `side_quest` | `town_mailbox` 人物支线 | 手记与下一幕 | 矮一截的地图 · 广场 · 蹲到乔的蓝信箱旁 |
-| `flag_tale_raine_done` | `side_quest` | `raine_desk` 人物支线 | 手记与营火剧场 | 矮一截的地图 · 麦穗镇阁楼 · 在制图桌前落款 |
-| `flag_tale_hilda_wrap` | `side_quest` | `home_kettle` 人物支线 | 手记与下一幕 | 一只手的夜饭 · 麦穗镇 · 看莱恩家一楼早饭篮 |
-| `flag_tale_hilda_fold` | `side_quest` | `supply_display` 人物支线 | 手记与下一幕 | 一只手的夜饭 · 四季杂货店 · 挑旅行货架上的油纸 |
+| `flag_tale_raine_walk` | `side_quest` | `town_mailbox` 人物支线 | 手记与下一幕 | 矮一截的地图 · 到广场蓝信箱旁，蹲下来认路 |
+| `flag_tale_raine_done` | `side_quest` | `raine_desk` 人物支线 | 手记与营火剧场 | 矮一截的地图 · 回阁楼，在制图桌上签好新图 |
+| `flag_tale_hilda_wrap` | `side_quest` | `home_kettle` 人物支线 | 手记与下一幕 | 一只手的夜饭 · 去莱恩家一楼翻翻早饭篮 |
+| `flag_tale_hilda_fold` | `side_quest` | `supply_display` 人物支线 | 手记与下一幕 | 一只手的夜饭 · 去四季杂货店的旅行货架挑油纸 |
 | `flag_tale_hilda_tab` | `side_quest` | `supply_display` 人物支线 | 后续对白与手记 | 一只手的夜饭 · 厚纸折个能勾住的耳朵 |
 | `flag_tale_hilda_seam` | `side_quest` | `supply_display` 人物支线 | 后续对白与手记 | 一只手的夜饭 · 薄纸侧面压一道撕口 |
-| `flag_tale_hilda_cuff` | `side_quest` | `tailor_display` 人物支线 | 手记与下一幕 | 一只手的夜饭 · 蓝线裁缝铺 · 细看试衣架 |
-| `flag_tale_hilda_done` | `side_quest` | `home_kettle` 人物支线 | 手记与营火剧场 | 一只手的夜饭 · 回莱恩家一楼 · 把夜饭放进早饭篮 |
+| `flag_tale_hilda_cuff` | `side_quest` | `tailor_display` 人物支线 | 手记与下一幕 | 一只手的夜饭 · 去蓝线裁缝铺看看试衣架上的口袋 |
+| `flag_tale_hilda_done` | `side_quest` | `home_kettle` 人物支线 | 手记与营火剧场 | 一只手的夜饭 · 回莱恩家一楼，把夜饭放进早饭篮 |
 | `flag_ruin_hay_cleared` | `world_state` | 左风盘向东 | `ruin_badge_chest` 外观及可用性 | 干草吹散后不再遮住铜扣箱 |
 | `flag_ruin_dividers_found` | `side_quest` | `ruin_survey_plate` 双线交点选对菱形钉 | 石板外观与回访 | 鹰嘴分规只发一次，独立于风盘、草堆与放桥 |
 | `flag_ruin_badge_taken` | `side_quest` | 铜扣箱发放旧风车铜徽 | 铜扣箱回访 | 仅发放一次 |
+| `flag_bench_day` | `side_quest` | 广场长椅白天调查 | 广场长椅白天回访 | 收下小姑娘的苹果，只触发一次 |
+| `flag_bench_night` | `side_quest` | 广场长椅夜间调查 | 广场长椅夜间回访 | 收下夜信使的铁砂，只触发一次 |
 | `flag_found_bed_coins` | `telemetry` | `interactables.json::raine_bed` (default[1]) | 统计 / 未来成就 | 已在莱恩床缝里找到私房铜币 `+25 G` |
 | `flag_ex_bearing` | `side_quest` | `raine_compass` 任务选项 | 缺耳朵的风车 | 回阁楼查看父亲的罗盘 |
 | `flag_ex_skyline` | `side_quest` | `town_windmill` 任务选项 | 缺耳朵的风车 | 到麦穗镇旧风车校准朝向 |
@@ -74,8 +76,6 @@
 | `flag_joe_letter_01_started` | `side_quest` | `interactables.json::npc_postman_joe` (default[0]) | `npc_mayor_barton` 交信分支、`town_mailbox` 茶杯印 | 接取老邮差乔第 1 封信（《防呆指南》书迷来信） |
 | `flag_joe_letter_01_done` | `side_quest` | `interactables.json::npc_mayor_barton` (交信分支) | `npc_postman_joe`、`npc_mayor_barton` 后续对话及 `inn_display` 夹页、全员技艺点 +1 | 完成书迷来信（+35 G、暴躁稻草人见闻），回看账簿不再发奖 |
 | `flag_returned_roland_kerchief` | `side_quest` | `npc_roland` 归还选项结尾的 `handover` | 罗兰回访及交付去重 | 交印后归还金线手帕，获得两串赤铜烤肉、40 G 和 30 EXP |
-
-主线手记用上表从苏醒至关口完成的八个必经开关读出进度，具体顺序见[旅程表](../data/journey.json)。苏醒视为已走完或跳过序幕。没有单独的剧情物件领取开关。
 | `flag_ch1_arrived` | `main_gate` | dlg_shift_start | 换班房抵达 | 米娅接车 |
 | `flag_ch1_boxes` | `main_gate` | canyon_boxes | 酒馆入口 | 核对七只饭盒 |
 | `flag_ch1_signal` | `main_gate` | canyon_pot | 支管阀轮 | 听见换班暗号 |
@@ -85,16 +85,18 @@
 | `flag_ch1_giant` | `main_gate` | ember_colossus | 战后补演 | 击败蒸汽巨像 |
 | `flag_ch1_seal_obtained` | `main_gate` | dlg_loan | 回访与借出单 | 借得炽风之印 |
 | `flag_ch1_completed` | `main_gate` | npc_mia | 人物支线 | 井口散席 |
-| `flag_tale_raine_lift` | `side_quest` | canyon_lift | 手记与后续对白 | 朝上看的街 · 换班房 · 擦亮升降台刻度盘 |
-| `flag_tale_raine_toast` | `side_quest` | canyon_rolls | 手记与后续对白 | 朝上看的街 · 铁砧酒馆 · 翻看焦面包架 |
+| `flag_tale_raine_lift` | `side_quest` | canyon_lift | 手记与后续对白 | 朝上看的街 · 去换班房擦一擦升降台的刻度盘 |
+| `flag_tale_raine_toast` | `side_quest` | canyon_rolls | 手记与后续对白 | 朝上看的街 · 去铁砧酒馆翻翻焦面包架 |
 | `flag_tale_raine_load` | `side_quest` | canyon_rolls | 手记与后续对白 | 朝上看的街 · 抱着早饭上车 |
 | `flag_tale_raine_empty` | `side_quest` | canyon_rolls | 手记与后续对白 | 朝上看的街 · 在三层等空车 |
-| `flag_tale_raine_levels` | `side_quest` | canyon_route | 手记与后续对白 | 朝上看的街 · 换班房 · 在送货图桌改图 |
-| `flag_tale_hilda_twine` | `side_quest` | canyon_basket | 手记与后续对白 | 这一筐我来系 · 铁砧酒馆 · 找夜岗麦包筐 |
-| `flag_tale_hilda_stove` | `side_quest` | canyon_pot | 手记与后续对白 | 这一筐我来系 · 铁砧酒馆 · 在汤锅旁烤麦包 |
+| `flag_tale_raine_levels` | `side_quest` | canyon_route | 手记与后续对白 | 朝上看的街 · 回换班房，在送货图桌上改图 |
+| `flag_tale_hilda_twine` | `side_quest` | canyon_basket | 手记与后续对白 | 这一筐我来系 · 去铁砧酒馆看看夜岗的麦包筐 |
+| `flag_tale_hilda_stove` | `side_quest` | canyon_pot | 手记与后续对白 | 这一筐我来系 · 去铁砧酒馆的汤锅旁烤麦包 |
 | `flag_tale_hilda_flip` | `side_quest` | canyon_pot | 手记与后续对白 | 这一筐我来系 · 把麦包翻个面，绳头留左边 |
 | `flag_tale_hilda_pair` | `side_quest` | canyon_pot | 手记与后续对白 | 这一筐我来系 · 两头都留个小环 |
-| `flag_tale_hilda_supper` | `side_quest` | canyon_boxes | 手记与后续对白 | 这一筐我来系 · 换班房 · 把麦包挂上饭盒架 |
+| `flag_tale_hilda_supper` | `side_quest` | canyon_boxes | 手记与后续对白 | 这一筐我来系 · 把麦包挂到换班房的饭盒架上 |
+
+主线手记按[旅程表](../data/journey.json)记录序章八步和第一章九步。苏醒视为已走完或跳过序幕。独行时以 `morning` 暂代当前目标，收信与早餐不额外占用纸页或剧情开关。矿轨抵达、战前独白与巨像胜利既供演出和续接使用，也更新当前目标。纸页从步骤推导，没有单独的领取开关。旧档恢复时只推断必经步骤，支线和可选的世界状态不参与。
 
 ### 2.2 M4 支线记录
 
@@ -125,8 +127,9 @@
 - `flag_compass_recalibrated` 开启六域尾声，山坡收到当年新信后写 `flag_game_cleared`。外海新信不使用第七个支线编号。
 - `flag_joe_all_letters_done` 在六个投递完成标记全部为真且尚未发奖时写入，和「苍环罗盘」一起结算。最后交的可以是任意一封，通关后仍能补齐。
 
-## 四、静态校验器（`tools/validate_project.py`）的 M3.4 接入规则
+## 四、静态校验与流程测试
 
 1. 统计写入来源，包括数据动作 `set_flag`、编队的 `clear_flag` 胜利结算与脚本写入。统计读取来源，包括 `condition.flag`、传送门 `requires_flag`、明雷生成、战斗准入、脚本调用与常量引用。
-2. 已接入游戏的开关必须登记，静态检查核对是否有写入来源，不能据此推断玩家一定走得到。互斥分支、班次、重复交付和读档恢复由流程测试验证。`main_gate` 要求双向闭环。仅写入的统计与待扩展世界状态保留用途说明。规划表中的预留名不视为已实装。
-3. 命名遵循 `^flag_[a-z0-9_]+$`。用集成测试覆盖跳过可选对白、战败重试、清除傀儡后读旧档、交印后重入，防止重复发奖和卡关。信件系统落地后再覆盖乱序补交。
+2. 已接入游戏的开关必须登记在上方五列表格中。静态检查核对写入来源，并从初始房间检验可用开关、传送门、返程与任务前置。`main_gate` 要求双向闭环。仅写入的统计与待扩展世界状态保留用途说明。规划表中的预留名不视为已实装。
+3. [流程检查](../tools/validation/progression.py)将所有可能的选项和时段合并，只验证是否存在来源。不能据此推断同一趟旅程一定能达成。互斥分支、班次、实际碰撞、重复交付和读档恢复由流程测试验证。
+4. 命名遵循 `^flag_[a-z0-9_]+$`。用集成测试覆盖跳过可选对白、战败重试、清除傀儡后读旧档、交印后重入，防止重复发奖和卡关。信件系统落地后再覆盖乱序补交。

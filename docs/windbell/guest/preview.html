@@ -17,7 +17,7 @@ section button[aria-pressed=true]{color:#ffdfa1;background:#3b3833;border-color:
 @media(max-width:640px){aside{grid-template-columns:repeat(4,1fr)}section button{padding:.4em}nav{gap:6px}}
 </style>
 <main>
-<header><h1>伙伴动作图鉴</h1><small>风信旅团　 /　<a id="model">查看原画</a></small></header>
+<header><h1>伙伴动作图鉴</h1><small>风信旅团　 /　<a id="model">查看立绘</a></small></header>
 <section aria-label="切换伙伴"></section>
 <article>
 <canvas width="900" height="310" aria-label="伙伴战斗动作与四向步态"></canvas>
@@ -68,8 +68,8 @@ function draw(ms){
   const step=[0,1,1,2,3,4,4,5][Math.floor(ms/85)%8]
   for(let i=0;i<4;i++){
    const center=120+219*i
-   tile(fields[actor],i*6+step,64,center-(pet?32:0),264,false,4,6)
-   if(pet)tile(fields[pet],i*6+step,64,center+55,274,false,3,6)
+   tile(fields[actor],i*6+step,80,center-(pet?32:0),264,false,3.2,6)
+   if(pet)tile(fields[pet],i*6+step,80,center+55,274,false,2.4,6)
   }
   $('label').value='四向行走';return
  }
@@ -125,7 +125,7 @@ function play(){
 function choose(id,ms=0){
  actor=id;pause();$('seek').value=ms
  $('note').textContent=roles[id][1]
- $('model').href='../source/'+(['raine','hilda'].includes(id)?'duo':id)+'_model.png'
+ $('model').href='../../../assets/sprites/portraits/'+id+'.png'
  document.querySelectorAll('section button').forEach(b=>b.setAttribute('aria-pressed',b.id===id))
  document.querySelector('aside').replaceChildren(...moods.map((m,i)=>{
   const img=load(m==='neutral' ? 'portraits/'+id : 'windbell/faces/'+id+'_'+m);img.alt=['平静','开心','心虚','惊讶','生气','尴尬','伤心','认真'][i];return img

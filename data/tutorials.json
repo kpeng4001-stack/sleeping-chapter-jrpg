@@ -1,0 +1,998 @@
+{
+  "tutorials": {
+    "walk": {
+      "id": "walk",
+      "event": "start",
+      "chapter": "基本操作",
+      "title": "迈出第一步",
+      "trail": {
+        "room": "room_raine_house",
+        "target": "attic_to_living",
+        "heading": "沿地毯下楼",
+        "text": "方向键或 WASD 移动，也可以按住地面走到楼梯。"
+      },
+      "pages": [
+        {
+          "text": "用方向键或 WASD 走动。先去床边看看响个不停的罗盘，再沿地毯向下走，踩上楼梯口就能下楼。",
+          "image": "res://assets/tutorials/walk1.png"
+        }
+      ]
+    },
+    "run": {
+      "id": "run",
+      "event": "start",
+      "chapter": "基本操作",
+      "title": "走路与奔跑",
+      "trail": {
+        "room": "room_wheat_town",
+        "target": "portal_to_windbell_road",
+        "heading": "赶去东门",
+        "text": "沿石路往东走。按住 Shift 切换走路和奔跑。",
+        "via": [
+          1080,
+          568
+        ]
+      },
+      "pages": [
+        {
+          "text": "赶路时按住 Shift 切换步速。松开后恢复平常的速度。在窄桥上放慢脚步，更容易停在想调查的东西旁边。",
+          "image": "res://assets/tutorials/run1.png"
+        }
+      ]
+    },
+    "mouse": {
+      "id": "mouse",
+      "event": "start",
+      "chapter": "基本操作",
+      "title": "鼠标走动",
+      "pages": [
+        {
+          "text": "按住地面，莱恩会朝指针的方向走。松开停步。要改用方向键，直接按键就行。再用鼠标移动时，重新按下左键。",
+          "image": "res://assets/tutorials/mouse1.png"
+        }
+      ]
+    },
+    "talk": {
+      "id": "talk",
+      "event": "start",
+      "chapter": "基本操作",
+      "title": "交谈与调查",
+      "trail": {
+        "room": "room_wheat_town",
+        "target": "pickle_jar_01",
+        "heading": "找到老巴叔家的院子",
+        "text": "沿石路往东走，按 M 查看地图上的图钉。",
+        "near": "按 Z 或点击名字调查圆盘。按 Tab 可另选勘察。"
+      },
+      "pages": [
+        {
+          "text": "靠近人或物，等绶带上出现名字，再按 Z 或点名字。找错了人？挪开半步，让绶带换成你要找的名字。",
+          "image": "res://assets/tutorials/talk1.png"
+        }
+      ]
+    },
+    "dialogue": {
+      "id": "dialogue",
+      "event": "start",
+      "chapter": "基本操作",
+      "title": "听完一句话",
+      "pages": [
+        {
+          "text": "按 Z、回车或单击对白，先看完整的一句，再继续下一句。名字和头像能帮你认出谁在说话。",
+          "image": "res://assets/tutorials/dialogue1.png"
+        }
+      ]
+    },
+    "choose": {
+      "id": "choose",
+      "event": "start",
+      "chapter": "基本操作",
+      "title": "选择与返回",
+      "pages": [
+        {
+          "text": "有选项时，上下移动红签，再按 Z 确认。普通菜单可按 X、Esc 或点右键退回。需要你作决定的对白不能直接跳过。",
+          "image": "res://assets/tutorials/choose1.png"
+        }
+      ]
+    },
+    "journal": {
+      "id": "journal",
+      "event": "start",
+      "chapter": "基本操作",
+      "title": "翻开手账",
+      "pages": [
+        {
+          "text": "按 B 或 I 打开手账。上下选栏目，按 Z 进入。点纸上的栏目也可以。按 X 回到目录，再按一次合上手账。",
+          "image": "res://assets/tutorials/journal1.png"
+        },
+        {
+          "text": "点下方的「教学」，或按 F1。Tab 换类，Shift 加 Tab 往回翻。上下选题，左右翻页。圆点标出未读条目。从手账查阅时，按 X 回到刚才那页。",
+          "image": "res://assets/tutorials/journal2.png"
+        }
+      ]
+    },
+    "paper": {
+      "id": "paper",
+      "event": "start",
+      "chapter": "基本操作",
+      "title": "铺开旧图",
+      "pages": [
+        {
+          "text": "旧图摊开时，用左右键把小屋移到记忆里的地方，按 Z 落笔。要再看一眼河岸，按 X 收图。",
+          "image": "res://assets/tutorials/paper1.png"
+        },
+        {
+          "text": "从脚边的路开始描，按道路方向走到下一个地标。用鼠标时，依次点图上的地标。画错可以再试。",
+          "image": "res://assets/tutorials/paper2.png"
+        }
+      ]
+    },
+    "map": {
+      "id": "map",
+      "event": "map",
+      "chapter": "地图与探索",
+      "title": "看地图",
+      "pages": [
+        {
+          "text": "按 M 展开地图。上、下换层级，也可以点页顶的「世界」「区域」「镇内」。红签标出所在位置，X 或 M 收图。",
+          "image": "res://assets/tutorials/map1.png"
+        },
+        {
+          "text": "在区域图上先找到自己，再沿连线找下一站。右边的地名和探索度帮你确认还想去哪一带。",
+          "image": "res://assets/tutorials/map2.png"
+        }
+      ]
+    },
+    "townmap": {
+      "id": "townmap",
+      "event": "map",
+      "chapter": "地图与探索",
+      "title": "镇内导览",
+      "pages": [
+        {
+          "text": "看完世界和区域图，点「镇内」查看麦穗镇。认准目的地的编号，对照街巷找路。人在镇上时，再按 M 会直接打开镇内图。",
+          "image": "res://assets/tutorials/townmap1.png"
+        }
+      ]
+    },
+    "doors": {
+      "id": "doors",
+      "event": "start",
+      "chapter": "地图与探索",
+      "title": "进屋与出门",
+      "trail": {
+        "room": "room_raine_living",
+        "target": "living_to_town",
+        "heading": "跟着地上的箭头",
+        "text": "穿过南门去广场。踩上双箭头就能出门。"
+      },
+      "pages": [
+        {
+          "text": "留意地上的箭头。沿箭头走进出口就会换房间。出门后先离开门口，再回身才会重新触发。进不去时看门口的提示。",
+          "image": "res://assets/tutorials/doors1.png"
+        }
+      ]
+    },
+    "survey": {
+      "id": "survey",
+      "event": "start",
+      "chapter": "地图与探索",
+      "title": "探索度",
+      "pages": [
+        {
+          "text": "右上角的百分数记的是整片地域。调查新物件、发现线索时留意探索进度的变化。已经看过的地方还能回访。",
+          "image": "res://assets/tutorials/survey1.png"
+        }
+      ]
+    },
+    "inspect": {
+      "id": "inspect",
+      "event": "town",
+      "chapter": "地图与探索",
+      "title": "勘察",
+      "pages": [
+        {
+          "text": "走到风铃驿站的告示牌前，按 Tab 或用右键点告示牌。选莱恩的「勘察」，按 Z 确认。普通调查看的是告示，勘察还能发现背面藏着什么。",
+          "image": "res://assets/tutorials/inspect1.png"
+        }
+      ]
+    },
+    "treat": {
+      "id": "treat",
+      "event": "company",
+      "chapter": "地图与探索",
+      "title": "请客",
+      "pages": [
+        {
+          "text": "希尔达同行后，去风铃驿站南边的木桥找橘猫面团。走近按 Tab，选「请客」。先看需要什么、手里有几份。按 Z 才交出料理，想留着就按 X。",
+          "image": "res://assets/tutorials/treat1.png"
+        },
+        {
+          "text": "看到「已记下」，这位客人就招待过了，不会再扣掉一份料理。给面团吃过鱼，翻开手账里的「见闻录」，看看这只猫的来头。",
+          "image": "res://assets/tutorials/treat2.png"
+        }
+      ]
+    },
+    "hours": {
+      "id": "hours",
+      "event": "town",
+      "chapter": "地图与探索",
+      "title": "昼夜与作息",
+      "pages": [
+        {
+          "text": "时间在自由走动时流逝。白天站柜台的街坊，晚上可能已经回家。镇内图左右翻到居民页，查他们此刻在哪里。",
+          "image": "res://assets/tutorials/hours1.png"
+        }
+      ]
+    },
+    "wait": {
+      "id": "wait",
+      "event": "rest",
+      "chapter": "地图与探索",
+      "title": "等候与住宿",
+      "pages": [
+        {
+          "text": "在长椅或驿站选想等到的时刻。看清是今天还是明天，再确认。只等时间不会恢复体力，需要休息就去住店。",
+          "image": "res://assets/tutorials/wait1.png"
+        }
+      ]
+    },
+    "dial": {
+      "id": "dial",
+      "event": "ruin",
+      "chapter": "地图与探索",
+      "title": "风盘与暗格",
+      "trail": {
+        "room": "room_old_windmill_ruin",
+        "target": "ruin_mural_01",
+        "heading": "读懂桥前的风向",
+        "text": "走近两座风盘间的石碑，看看上面写了什么。",
+        "near": "按 Z 读碑文，或按 Tab 让莱恩勘察。"
+      },
+      "pages": [
+        {
+          "text": "靠近风盘按 Z，每次顺时针转一格。先读石碑，也可用勘察辨认风向。转完一边，再看看周围哪里变了。",
+          "image": "res://assets/tutorials/dial1.png"
+        },
+        {
+          "text": "风向改变后，回到原来看过的物件旁。留意图案、挡路的东西和可翻开的暗格。看见新线索再调查一次。",
+          "image": "res://assets/tutorials/dial2.png"
+        }
+      ]
+    },
+    "story": {
+      "id": "story",
+      "event": "start",
+      "chapter": "任务与剧情",
+      "title": "主线手记",
+      "pages": [
+        {
+          "text": "手账里的「主线」按旅程先后记下线索。隔了一阵再回来，先看「下一步」，再沿房间左上角的方向走。",
+          "image": "res://assets/tutorials/story1.png"
+        }
+      ]
+    },
+    "track": {
+      "id": "track",
+      "event": "town",
+      "chapter": "任务与剧情",
+      "title": "追踪目标",
+      "pages": [
+        {
+          "text": "在「任务」里挑一件事，按 Z 追踪。合上手账后，左上角会换成这件事的目标。再选一次可取消追踪。",
+          "image": "res://assets/tutorials/track1.png"
+        }
+      ]
+    },
+    "jobs": {
+      "id": "jobs",
+      "event": "board",
+      "chapter": "任务与剧情",
+      "title": "接下委托",
+      "pages": [
+        {
+          "text": "到布告栏或能代办的街坊旁，打开地图指令，选「麦穗镇委托」。先看目标和报酬，再接下想办的事。",
+          "image": "res://assets/tutorials/jobs1.png"
+        },
+        {
+          "text": "委托每天换新，接下的可以慢慢做。注意目标要你调查、制作、交货还是打倒敌人，进度以手账记录为准。",
+          "image": "res://assets/tutorials/jobs2.png"
+        }
+      ]
+    },
+    "pay": {
+      "id": "pay",
+      "event": "delivery",
+      "chapter": "任务与剧情",
+      "title": "交货与领奖",
+      "pages": [
+        {
+          "text": "做完后回到委托处选择「领取报酬」。交货会取走要求的物品。清点好行囊再确认，领过的报酬不能再拿。",
+          "image": "res://assets/tutorials/pay1.png"
+        }
+      ]
+    },
+    "return": {
+      "id": "return",
+      "event": "town",
+      "chapter": "任务与剧情",
+      "title": "回访与支线",
+      "pages": [
+        {
+          "text": "事情办完后，找原来那位街坊聊一聊。人不在时看镇内图。有人会在回家后换话题，也有人会记得你做过的事。",
+          "image": "res://assets/tutorials/return1.png"
+        }
+      ]
+    },
+    "personal": {
+      "id": "personal",
+      "event": "growth",
+      "chapter": "任务与剧情",
+      "title": "同伴的心愿",
+      "pages": [
+        {
+          "text": "旅团任务里会出现同伴自己的线索。把事主带在队中，按目标回访相应地点。遇到 EX 标记时用普通调查推进。",
+          "image": "res://assets/tutorials/personal1.png"
+        }
+      ]
+    },
+    "encounter": {
+      "id": "encounter",
+      "event": "road",
+      "chapter": "战斗基础",
+      "title": "野外遇敌",
+      "trail": {
+        "room": "room_windbell_road",
+        "target": "to_ruin",
+        "heading": "路上有魔物",
+        "text": "碰到魔物就会开战。看准空隙，也能绕过去。"
+      },
+      "pages": [
+        {
+          "text": "路上的魔物会沿自己的路线移动。碰到它就会进入战斗。想绕开，先看它来回走的范围，再贴着空出的一侧通过。",
+          "image": "res://assets/tutorials/encounter1.png"
+        }
+      ]
+    },
+    "commands": {
+      "id": "commands",
+      "event": "road",
+      "chapter": "战斗基础",
+      "title": "读懂战场",
+      "cue": [
+        "↑ ↓ 选指令，Z 确认",
+        "先选攻击，再选目标。"
+      ],
+      "pages": [
+        {
+          "text": "左下是正在行动的同伴和可用指令。上下选中，按 Z 进入。选错了就按 X 退一步，确认目标后才会出手。",
+          "image": "res://assets/tutorials/commands1.png"
+        },
+        {
+          "text": "看右下角的队伍栏。HP 归零便无法行动，SP 用来施放技能，金色菱形是可以投入这次行动的 BP。",
+          "image": "res://assets/tutorials/commands2.png"
+        }
+      ]
+    },
+    "order": {
+      "id": "order",
+      "event": "battle",
+      "chapter": "战斗基础",
+      "title": "顺序与预告",
+      "pages": [
+        {
+          "text": "先读左上角的出手顺序，再看下一轮。速度和防御都会影响顺序。敌人比治疗者快时，别等血量见底才防守。",
+          "image": "res://assets/tutorials/order1.png"
+        },
+        {
+          "text": "看敌人血条下方的预告，分清招式打一个人还是波及全队。先破盾能截住尚未出手的敌人。",
+          "image": "res://assets/tutorials/order2.png"
+        }
+      ]
+    },
+    "target": {
+      "id": "target",
+      "event": "battle",
+      "chapter": "战斗基础",
+      "title": "攻击与选敌",
+      "cue": [
+        "↑ ↓ 选目标，Z 出手",
+        "按 X 退回上一步。"
+      ],
+      "pages": [
+        {
+          "text": "选「攻击」，有多只同名敌人时看名字后面的字母。上下换目标，看清标记后再确认。集中打倒一只，下一轮就少挨一次攻击。",
+          "image": "res://assets/tutorials/target1.png"
+        }
+      ]
+    },
+    "skills": {
+      "id": "skills",
+      "event": "battle",
+      "chapter": "战斗基础",
+      "title": "技能与消耗",
+      "cue": [
+        "看招式右侧的消耗",
+        "SP 不足时可改用普攻。"
+      ],
+      "pages": [
+        {
+          "text": "打开「技能」看招式消耗和效果。选单体招式后还要选目标。SP 不够时，改用普通攻击，或让同伴先替你补给。",
+          "image": "res://assets/tutorials/skills1.png"
+        }
+      ]
+    },
+    "items": {
+      "id": "items",
+      "event": "battle",
+      "chapter": "战斗基础",
+      "title": "战斗补给",
+      "cue": [
+        "先选补给，再选同伴",
+        "按 X 可退回重选。"
+      ],
+      "pages": [
+        {
+          "text": "开战前在行囊的「战斗补给」里清点药品。轮到自己时选「道具」，选药再看清给谁用。实际消耗一份库存。",
+          "image": "res://assets/tutorials/items1.png"
+        }
+      ]
+    },
+    "guard": {
+      "id": "guard",
+      "event": "battle",
+      "chapter": "战斗基础",
+      "title": "防御与抢先",
+      "pages": [
+        {
+          "text": "选「防御」后，到自己下次行动前受到的伤害会减半，下轮还能提前行动。被点名时可以用这一招等队友赶来治疗。",
+          "image": "res://assets/tutorials/guard1.png"
+        }
+      ]
+    },
+    "escape": {
+      "id": "escape",
+      "event": "battle",
+      "chapter": "战斗基础",
+      "title": "撤退",
+      "pages": [
+        {
+          "text": "需要脱身就查看「撤退」。有些战斗不能撤退。成功回到地图后先离开魔物身边，拉开距离再折返。",
+          "image": "res://assets/tutorials/escape1.png"
+        }
+      ]
+    },
+    "victory": {
+      "id": "victory",
+      "event": "battle",
+      "chapter": "战斗基础",
+      "title": "战后清点",
+      "pages": [
+        {
+          "text": "胜利页列出经验、铜币和掉落。装备入手后要在手账里穿上才会生效。升级时再看每个人的成长。",
+          "image": "res://assets/tutorials/victory1.png"
+        }
+      ]
+    },
+    "defeat": {
+      "id": "defeat",
+      "event": "battle",
+      "chapter": "战斗基础",
+      "title": "全队倒下",
+      "pages": [
+        {
+          "text": "全员倒下时，先看救援费用和返回地点。确认后队伍会得到救治，再出发前可以调整装备和补给。",
+          "image": "res://assets/tutorials/defeat1.png"
+        }
+      ]
+    },
+    "weakness": {
+      "id": "weakness",
+      "event": "battle",
+      "chapter": "战斗进阶",
+      "title": "武器与元素",
+      "cue": [
+        "留意敌人的蓝盾",
+        "命中弱点能削盾，归零破防。"
+      ],
+      "pages": [
+        {
+          "text": "把技能的武器或元素标记和敌人弱点栏对照。问号表示还没查明。试用不同攻击，或用揭示弱点的技能探路。",
+          "image": "res://assets/tutorials/weakness1.png"
+        },
+        {
+          "text": "已发现的弱点会记进怪物图鉴。下次再见到同一种魔物，就能提前安排谁先削盾。",
+          "image": "res://assets/tutorials/weakness2.png"
+        }
+      ]
+    },
+    "break": {
+      "id": "break",
+      "event": "battle",
+      "chapter": "战斗进阶",
+      "title": "削盾与破防",
+      "cue": [
+        "盾碎了，趁机追击",
+        "破防的敌人会受更多伤害。"
+      ],
+      "pages": [
+        {
+          "text": "看血条下方的盾数。金色斜纹标出按已知弱点预计能削掉的格数。选择群攻时，左侧会列出每个敌人的盾数变化。",
+          "image": "res://assets/tutorials/break1.png"
+        },
+        {
+          "text": "同一次攻击有多次命中时，每一段都可能削盾。只差最后一盾，可以留足同伴的 BP，先用普通攻击击破。",
+          "image": "res://assets/tutorials/break2.png"
+        },
+        {
+          "text": "盾数归零后敌人暂时无法行动，受到的伤害也更高。破防持续到下一回合结束，趁这段时间让队友追击。",
+          "image": "res://assets/tutorials/break3.png"
+        }
+      ]
+    },
+    "boost": {
+      "id": "boost",
+      "event": "battle",
+      "chapter": "战斗进阶",
+      "title": "蓄力与连击",
+      "cue": [
+        "按 E 蓄力，Q 撤回",
+        "1 BP 让普攻多打一下。"
+      ],
+      "pages": [
+        {
+          "text": "每人各有一份 BP。首回合有 1 点，最多存 5 点。用了 BP 的同伴下一回合不会自动回复这一点。",
+          "image": "res://assets/tutorials/boost1.png"
+        },
+        {
+          "text": "Q 减少、E 增加投入，单次最多用 3 点。每投入 1 点，普通攻击多打一次。技能的增幅看当前预览。",
+          "image": "res://assets/tutorials/boost2.png"
+        }
+      ]
+    },
+    "status_effect": {
+      "id": "status_effect",
+      "event": "battle",
+      "chapter": "战斗进阶",
+      "title": "增益与异常",
+      "pages": [
+        {
+          "text": "先看技能是造成伤害、帮助队友，还是削弱对方。出手后留意状态图标和剩余时间。身上有异常时，再决定是否要先治疗。",
+          "image": "res://assets/tutorials/status_effect1.png"
+        }
+      ]
+    },
+    "pair": {
+      "id": "pair",
+      "event": "battle",
+      "chapter": "战斗进阶",
+      "title": "两人衔接",
+      "pages": [
+        {
+          "text": "莱恩用弓找弱点，希尔达留意队伍血量。敌人快要破防时，让先动的人削掉最后一盾，后动的人把蓄力留给追击。",
+          "image": "res://assets/tutorials/pair1.png"
+        }
+      ]
+    },
+    "formation": {
+      "id": "formation",
+      "event": "battle",
+      "chapter": "战斗进阶",
+      "title": "编队与援护",
+      "pages": [
+        {
+          "text": "两只一起出现时，先看哪只会帮同伴，再决定攻击顺序。留意追加的援护和范围攻击，不一定要先打离你最近的。",
+          "image": "res://assets/tutorials/formation1.png"
+        }
+      ]
+    },
+    "patrol": {
+      "id": "patrol",
+      "event": "battle",
+      "chapter": "战斗进阶",
+      "title": "昼夜巡游",
+      "pages": [
+        {
+          "text": "左上角会标明这一带白天和夜里的敌情。同一条路换个时段，游荡的编队也可能变化。想找特定敌人，先查图鉴里的出没时段。",
+          "image": "res://assets/tutorials/patrol1.png"
+        },
+        {
+          "text": "打赢后原处会暂时空出来。离开一段距离，等它们重新出现。反复遇见同类编队时，留意其中少见的面孔。",
+          "image": "res://assets/tutorials/patrol2.png"
+        }
+      ]
+    },
+    "stats": {
+      "id": "stats",
+      "event": "start",
+      "chapter": "角色与成长",
+      "title": "角色状态",
+      "pages": [
+        {
+          "text": "从手账目录打开「角色状态」。先看基础值，再顺着同一行看装备和料理加成。最后一列是下一级的增量。有同伴后，按左右键换人。",
+          "image": "res://assets/tutorials/stats1.png"
+        }
+      ]
+    },
+    "level": {
+      "id": "level",
+      "event": "battle",
+      "chapter": "角色与成长",
+      "title": "经验与等级",
+      "pages": [
+        {
+          "text": "获胜会积累经验。升级时，旧数值和新数值并排列出。手账状态页还能看到离下一级差多少经验。",
+          "image": "res://assets/tutorials/level1.png"
+        }
+      ]
+    },
+    "milestones": {
+      "id": "milestones",
+      "event": "battle",
+      "chapter": "角色与成长",
+      "title": "成长里程碑",
+      "pages": [
+        {
+          "text": "在角色状态页按 Z 翻到里程碑，用上下键选等级。右侧显示还差多少经验，下方列出沿途能拿到的属性和技艺点。",
+          "image": "res://assets/tutorials/milestones1.png"
+        }
+      ]
+    },
+    "study": {
+      "id": "study",
+      "event": "growth",
+      "chapter": "角色与成长",
+      "title": "技艺点与研习",
+      "pages": [
+        {
+          "text": "拿到青风之印后，在「研习」里沿线选招式。按 Z 花技艺点学习或升阶。遇到锁先看缺少的条件。按 M 翻页，按 E 换人。",
+          "image": "res://assets/tutorials/study1.png"
+        },
+        {
+          "text": "菱形外框标出被动。学会时有空位就会自动装上，右上角亮起绿钻。按 H 装卸。图中的「定睛」会在每战首次侦查后回复 SP。",
+          "image": "res://assets/tutorials/study2.png"
+        }
+      ]
+    },
+    "refund": {
+      "id": "refund",
+      "event": "growth",
+      "chapter": "角色与成长",
+      "title": "退点与重置",
+      "pages": [
+        {
+          "text": "选中技艺按 Q 退一阶。想把一个人的技艺点全退回，按 R 看清名字，再按 R 确认。改主意时按 X 取消。",
+          "image": "res://assets/tutorials/refund1.png"
+        }
+      ]
+    },
+    "talent": {
+      "id": "talent",
+      "event": "growth",
+      "chapter": "角色与成长",
+      "title": "进阶招式",
+      "pages": [
+        {
+          "text": "研习页可以查看进阶路线。有些招式还要完成同伴的心愿。先查节点上的条件，再去旅团任务里找线索。",
+          "image": "res://assets/tutorials/talent1.png"
+        }
+      ]
+    },
+    "slots": {
+      "id": "slots",
+      "event": "gear",
+      "chapter": "装备与武器",
+      "title": "装备栏位",
+      "pages": [
+        {
+          "text": "在「装备」页用上下键选栏，按 Z 看能放进这一栏的物品。主武器只列本人能用的类型。有同伴后，按左右键换人。",
+          "image": "res://assets/tutorials/slots1.png"
+        }
+      ]
+    },
+    "wear": {
+      "id": "wear",
+      "event": "gear",
+      "chapter": "装备与武器",
+      "title": "穿上与卸下",
+      "pages": [
+        {
+          "text": "在候选里按 Z 装备。想卸下时，回到部位列表，选中那一栏按 Q。武器和饰品留在行囊里，信物可以在原栏重选。",
+          "image": "res://assets/tutorials/wear1.png"
+        }
+      ]
+    },
+    "compare": {
+      "id": "compare",
+      "event": "gear",
+      "chapter": "装备与武器",
+      "title": "品质与对比",
+      "pages": [
+        {
+          "text": "同一栏的候选会标出品质。选中一件，先看上方的能力变化，再看下方的攻防、速度和附加效果。按 X 返回，身上的装备不变。",
+          "image": "res://assets/tutorials/compare1.png"
+        }
+      ]
+    },
+    "transfer": {
+      "id": "transfer",
+      "event": "exchange",
+      "chapter": "装备与武器",
+      "title": "转交装备",
+      "pages": [
+        {
+          "text": "候选旁写着同伴的名字，就表示有人正用着它。下方分两行预览双方的变化。图中把饰品交给莱恩会解除他的短弓搭配，按 Z 才会转交。",
+          "image": "res://assets/tutorials/transfer1.png"
+        }
+      ]
+    },
+    "match": {
+      "id": "match",
+      "event": "gear",
+      "chapter": "装备与武器",
+      "title": "成套搭配",
+      "pages": [
+        {
+          "text": "武器与饰品可以搭配。换装前看「解除」和「搭配」两处提示。图中换弓会失去原有加成，同时与麦穗坠搭配，额外增加 1 点速度。",
+          "image": "res://assets/tutorials/match1.png"
+        }
+      ]
+    },
+    "seal": {
+      "id": "seal",
+      "event": "signed",
+      "chapter": "装备与武器",
+      "title": "共鸣印与信物",
+      "pages": [
+        {
+          "text": "共鸣印和专属信物有各自的适用条件。选中候选物确认谁能装备，再看它影响的元素和招式。同一件不能同时交给两个人。",
+          "image": "res://assets/tutorials/seal1.png"
+        }
+      ]
+    },
+    "forge": {
+      "id": "forge",
+      "event": "smith",
+      "chapter": "装备与武器",
+      "title": "强化武器",
+      "pages": [
+        {
+          "text": "去铁匠铺的「强化」页选武器，用 Q、E 调目标。对照材料、铜币和提升量，缺少材料时先记下名字。",
+          "image": "res://assets/tutorials/forge1.png"
+        },
+        {
+          "text": "第二次确认才付款。强化到 +3 后，在装备页选中武器，按 H 切换锻法。按钮上写的是可以换去的另一种锻法。",
+          "image": "res://assets/tutorials/forge2.png"
+        }
+      ]
+    },
+    "forge_move": {
+      "id": "forge_move",
+      "event": "smith",
+      "chapter": "装备与武器",
+      "title": "转移强化",
+      "pages": [
+        {
+          "text": "换武器后，到铁匠铺的转移页核对箭头两端。两件武器交换强化等级和锻法，品质和佩戴者不变。看准新武器再确认。",
+          "image": "res://assets/tutorials/forge_move1.png"
+        }
+      ]
+    },
+    "rework": {
+      "id": "rework",
+      "event": "rework",
+      "chapter": "装备与武器",
+      "title": "重铸与觉醒",
+      "pages": [
+        {
+          "text": "到山口工坊的风箱前学习工艺。重铸会保留品质和强化。觉醒另看武器的两步试炼，完成后装备这件 +3 武器才能发挥效果。",
+          "image": "res://assets/tutorials/rework1.png"
+        }
+      ]
+    },
+    "loot": {
+      "id": "loot",
+      "event": "battle",
+      "chapter": "装备与武器",
+      "title": "重复掉落与保底",
+      "pages": [
+        {
+          "text": "留意胜利页上的装备和品质。没掉装备时会累计保底进度。同名装备会留下品质更高的一件，另一件拆成两份铁砂。",
+          "image": "res://assets/tutorials/loot1.png"
+        }
+      ]
+    },
+    "bag": {
+      "id": "bag",
+      "event": "start",
+      "chapter": "物品与经济",
+      "title": "整理行囊",
+      "pages": [
+        {
+          "text": "打开「行囊」，用 Q、E 或点击分类筛选。左栏显示数量，右页写用途。像鼠尾草茶这样的战斗补给，要在战斗的「道具」里用。",
+          "image": "res://assets/tutorials/bag1.png"
+        }
+      ]
+    },
+    "meal": {
+      "id": "meal",
+      "event": "start",
+      "chapter": "物品与经济",
+      "title": "吃一份料理",
+      "pages": [
+        {
+          "text": "在「行囊」里选料理。有同伴时用左右键选谁吃，按 Z 吃一份。图中的肉串给莱恩回复 HP，还能让全队攻击提高 12 小时。",
+          "image": "res://assets/tutorials/meal1.png"
+        },
+        {
+          "text": "合上手账，地点下方会列出全队加成和剩余时间。同一项加成只取最高值，每份料理单独计时。",
+          "image": "res://assets/tutorials/meal2.png"
+        }
+      ]
+    },
+    "buy": {
+      "id": "buy",
+      "event": "market",
+      "chapter": "物品与经济",
+      "title": "买卖与试穿",
+      "pages": [
+        {
+          "text": "在「买入」页选中装备，就能看到谁穿得上、属性怎么变。按 Z 预览余款，再按一次才付款。买好的装备放进行囊。",
+          "image": "res://assets/tutorials/buy1.png"
+        },
+        {
+          "text": "在「卖出」页核对单价和余款。身上的装备要先卸下。卖出会失去这件装备的品质加成、强化等级和锻法。按 X 可以取消。",
+          "image": "res://assets/tutorials/buy2.png"
+        }
+      ]
+    },
+    "alchemy": {
+      "id": "alchemy",
+      "event": "alchemy",
+      "chapter": "物品与经济",
+      "title": "药房合成",
+      "pages": [
+        {
+          "text": "在药房选「炼金」。核对等级、工费和备料。材料不够时查看来源，凑齐后确认配方。成品会放进行囊。",
+          "image": "res://assets/tutorials/alchemy1.png"
+        }
+      ]
+    },
+    "hours_shop": {
+      "id": "hours_shop",
+      "event": "town",
+      "chapter": "物品与经济",
+      "title": "找营业中的店",
+      "pages": [
+        {
+          "text": "镇内图把店铺和营业时段列在一起。青字表示正在营业，朱字表示已经收摊。要补药去药房，要配武器找铁匠。",
+          "image": "res://assets/tutorials/hours_shop1.png"
+        }
+      ]
+    },
+    "tracks": {
+      "id": "tracks",
+      "event": "road",
+      "chapter": "图鉴与收藏",
+      "title": "追踪足迹",
+      "pages": [
+        {
+          "text": "手账中打开怪物图鉴。没认出的魔物会留下剪影。切到足迹分类，按描述里的地方和时段去找它。",
+          "image": "res://assets/tutorials/tracks1.png"
+        }
+      ]
+    },
+    "record": {
+      "id": "record",
+      "event": "battle",
+      "chapter": "图鉴与收藏",
+      "title": "弱点与掉落",
+      "pages": [
+        {
+          "text": "选中已经遇见的魔物，查看出没地点、已知弱点和掉落。按 Z 可以换个姿势观察。还没有揭开的弱点仍用问号表示。",
+          "image": "res://assets/tutorials/record1.png"
+        }
+      ]
+    },
+    "books": {
+      "id": "books",
+      "event": "book",
+      "chapter": "图鉴与收藏",
+      "title": "风物书架",
+      "pages": [
+        {
+          "text": "在书架左侧选书，左右键翻页。鼠标可以点击书名和翻页按钮。看到有趣的书架，普通调查和勘察都值得试一试。",
+          "image": "res://assets/tutorials/books1.png"
+        }
+      ]
+    },
+    "codex": {
+      "id": "codex",
+      "event": "codex",
+      "chapter": "图鉴与收藏",
+      "title": "见闻录",
+      "pages": [
+        {
+          "text": "上下选条目，长文可以用滚轮翻看。读完记载，别漏了「页边的字」。譬如，面团在广场上到底有几处窝？",
+          "image": "res://assets/tutorials/codex1.png"
+        }
+      ]
+    },
+    "camp": {
+      "id": "camp",
+      "event": "skit",
+      "chapter": "图鉴与收藏",
+      "title": "营火剧场",
+      "pages": [
+        {
+          "text": "有新闲聊时，按 H 或点剧场能听到尚未看过的一段。要重听某一段，从手账打开「营火剧场」，选中标题确认。",
+          "image": "res://assets/tutorials/camp1.png"
+        }
+      ]
+    },
+    "auto": {
+      "id": "auto",
+      "event": "start",
+      "chapter": "系统与其他",
+      "title": "自动保存",
+      "pages": [
+        {
+          "text": "换房间或完成重要事件后，留意「已自动保存」。自动槽会更新。想保留出发前的状态，请另选一个手动槽。",
+          "image": "res://assets/tutorials/auto1.png"
+        }
+      ]
+    },
+    "save": {
+      "id": "save",
+      "event": "start",
+      "chapter": "系统与其他",
+      "title": "手动存档",
+      "pages": [
+        {
+          "text": "自由探索或看手账时按 F5。选一个手动槽，核对地点、时间和队伍后保存。自动槽不能用来手动写入。想回首页，可在存读档页按 T。",
+          "image": "res://assets/tutorials/save1.png"
+        },
+        {
+          "text": "覆盖前会再问一次。没把握就选「取消」，另找空槽。遇到新版存档或保护提示时不要覆盖原进度。",
+          "image": "res://assets/tutorials/save2.png"
+        }
+      ]
+    },
+    "load": {
+      "id": "load",
+      "event": "start",
+      "chapter": "系统与其他",
+      "title": "读档与备份",
+      "pages": [
+        {
+          "text": "按 F9 打开读档页。选好存档再确认，当前尚未保存的行动会丢失。若标着「可用备份」，恢复的是上一份可用记录。",
+          "image": "res://assets/tutorials/load1.png"
+        }
+      ]
+    },
+    "audio": {
+      "id": "audio",
+      "event": "start",
+      "chapter": "系统与其他",
+      "title": "调整音量",
+      "pages": [
+        {
+          "text": "按 F6 进入设置。选中音乐、环境声、音效或对白，左右调节，也可以拖动滑块。想暂时静音，按 Z 切换。",
+          "image": "res://assets/tutorials/audio1.png"
+        }
+      ]
+    },
+    "prefs": {
+      "id": "prefs",
+      "event": "start",
+      "chapter": "系统与其他",
+      "title": "文字与步速",
+      "pages": [
+        {
+          "text": "设置下方能改对白速度和默认步速。常跑远路就选奔跑，临时慢走仍可按住 Shift。关掉设置后，其他存档也沿用这份偏好。",
+          "image": "res://assets/tutorials/prefs1.png"
+        }
+      ]
+    }
+  }
+}

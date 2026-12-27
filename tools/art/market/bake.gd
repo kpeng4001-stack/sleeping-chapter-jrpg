@@ -3,7 +3,7 @@ extends "../windbell/bake.gd"
 
 func _init() -> void:
 	root_dir = OS.get_cmdline_user_args()[0] + "/"
-	raw_dir = "docs/market/source/"
+	raw_dir = _library().path_join("docs/market/source/")
 	layout = JSON.parse_string(FileAccess.get_file_as_string(root_dir + "tools/art/market/layout.json"))
 	DirAccess.make_dir_recursive_absolute(root_dir + OUT + "market")
 	for key: String in layout.expressions:

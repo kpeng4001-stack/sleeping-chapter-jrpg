@@ -1,6 +1,6 @@
 # 麦穗镇街区与十户人家
 
-[街区与南巷](gallery.html#commons) · [全镇俯瞰](proof/commons/town.png) · [导览](proof/family/market.png)
+[街区与南巷](gallery.html#commons) · [全镇俯瞰](gallery.html#commons/town.png) · [导览](gallery.html#family/market.png)
 
 麦穗镇外景为 46×74 格。加上莱恩家，镇上共有 11 处住宅。新添的十户各有一段门前见闻，走近门口朝上按 **Z / Enter** 调查。其中[四户人家](family.md)可在接待时段进屋，另外六户可在门口调查。导览中的小屋标志代表可调查的私人住宅，原有 15 个编号继续指向主线地标、店铺和摊位。
 
@@ -21,7 +21,7 @@
 
 ## 素材与重制
 
-使用内置 ImageGen 生成两张透明图集。保留[建筑原图](source/commons_homes.png)、[院落原图](source/commons_yards.png)和[提示词及参考图路径](prompts.json)。建筑包括十栋住宅、凉亭和温室，院落有十二件物品。另有一张程序绘制的门阶。游戏只加载 [25 张成品](../../assets/sprites/market/commons/)，位置、碰撞、灯光和门口调查区域见 `data/regions/greenfield/rooms.json`。
+使用内置 ImageGen 生成两张透明图集。保留建筑原图（`commons_homes.png`）、院落原图（`commons_yards.png`）和[提示词及参考图路径](prompts.json)。建筑包括十栋住宅、凉亭和温室，院落有十二件物品。另有一张程序绘制的门阶。游戏只加载 [25 张成品](../../assets/sprites/market/commons/)，位置、碰撞、灯光和门口调查区域见 `data/regions/greenfield/rooms.json`。
 
 在项目根目录运行下列命令。独立的临时 Godot 工程只用于裁切图集，测试由项目门禁运行。
 

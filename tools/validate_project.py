@@ -11,11 +11,11 @@ import sys
 if __package__:
     from .art.image_size import image_size
     from .check_integrity import project_files
-    from .validation import api, architecture, audio, cleanup, contracts, growth, quality, schema, tables
+    from .validation import api, architecture, audio, cleanup, contracts, growth, progression, quality, schema, tables
 else:
     from art.image_size import image_size
     from check_integrity import project_files
-    from validation import api, architecture, audio, cleanup, contracts, growth, quality, schema, tables
+    from validation import api, architecture, audio, cleanup, contracts, growth, progression, quality, schema, tables
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ERRORS: list[str] = []
@@ -53,13 +53,67 @@ def check_gd_files() -> None:
                     ERRORS.append(f"[NoHardcode] {rel} contains banned runtime builder '{banned}'")
 
 
+def check_rotations(encounters: dict, rooms: dict, enemies: dict) -> None:
+    regions = {}
+    residents = {}
+    for room in rooms.values():
+        markers = room.get("encounters") if isinstance(room, dict) else None
+        if not isinstance(markers, list):
+            continue
+        for marker in markers:
+            key = str(marker.get("id")) if isinstance(marker, dict) else ""
+            region = str(room.get("region"))
+            regions[key] = region
+            entry = encounters.get(key)
+            if not isinstance(entry, dict) or "story" in entry or not isinstance(entry.get("enemies"), list):
+                continue
+            members = [i for i in entry["enemies"] if isinstance(i, str)]
+            residents.setdefault(region, set()).update(members[1:] if "lure" in entry else members)
+
+    for key, entry in encounters.items():
+        if not isinstance(entry, dict):
+            continue
+        label = f"[Battle] Invalid {key}.rotation"
+        if "respawn_minutes" not in entry:
+            if "rotation" in entry:
+                ERRORS.append(label + " on fixed encounter")
+            continue
+        pools = entry.get("rotation")
+        if (not isinstance(pools, dict) or set(pools) != {"day", "night"}
+                or not isinstance(pools["day"], list) or not isinstance(pools["night"], list)
+                or len(pools["night"]) != len(pools["day"]) + 1 or len(pools["night"]) < 3):
+            ERRORS.append(label + " day and night pool sizes")
+            continue
+        base = entry.get("enemies")
+        if not isinstance(base, list) or not base:
+            continue
+        allowed = residents.get(regions.get(key), set())
+        seen = set()
+        for group in [base, *pools["day"], *pools["night"]]:
+            if (not isinstance(group, list) or not 1 <= len(group) <= 3
+                    or any(not isinstance(i, str) or i not in enemies for i in group)):
+                ERRORS.append(label + " members")
+                continue
+            regular = group
+            if "lure" in entry:
+                if group[0] != base[0]:
+                    ERRORS.append(label + " rare leader")
+                regular = group[1:]
+            if not allowed.issuperset(regular):
+                ERRORS.append(label + " non-local or protected enemy")
+            roster = tuple(sorted(group))
+            if roster in seen:
+                ERRORS.append(label + " repeated lineup")
+            seen.add(roster)
+
+
 def check_battle_data(data: dict) -> None:
     rules = data["battle_rules"]["battle_rules"]
     encounters = data["encounters"]["encounters"]
     skills = data["skills"]["skills"]
     enemies = data["enemies"]["enemies"]
     weapons = {"bow", "shield", "staff", "dagger", "sword", "axe", "none"}
-    elements = {"wind", "fire", "ice", "lightning", "leaf", "dark", "none"}
+    elements = {"wind", "fire", "ice", "lightning", "leaf", "light", "dark", "none"}
     enemy_targets = {"single_ally", "all_allies"}
     hero_targets = {"single_enemy", "all_enemies"}
 
@@ -95,12 +149,20 @@ def check_battle_data(data: dict) -> None:
     if not rules or not encounters:
         fail("battle", "rules or encounters missing")
         return
+    check_rotations(encounters, data["rooms"]["rooms"], enemies)
+    roaming = rules.get("roaming")
+    if (not isinstance(roaming, dict) or set(roaming) != {"day", "night", "night_exp"}
+            or not all(map(number, roaming.values())) or not 0 < roaming["day"] < 1
+            or not 1 < roaming["night"] <= 2 or not 1 <= roaming["night_exp"] <= 2):
+        fail("battle_rules", "roaming")
     for key in ("attack_factor", "defense_factor", "escape_speed_factor"):
         if not number(rules.get(key)) or rules[key] <= 0:
             fail("battle_rules", key)
     for key in ("weakness_multiplier", "break_multiplier", "critical_multiplier"):
         if not number(rules.get(key)) or rules[key] < 1:
             fail("battle_rules", key)
+    if not number(rules.get("keepsake_resistance")) or not 0 < rules["keepsake_resistance"] < 1:
+        fail("battle_rules", "keepsake_resistance")
     for key in ("variance", "critical_chance", "tie_jitter", "defend_multiplier",
                 "escape_base", "escape_min", "escape_max"):
         if not number(rules.get(key)) or not 0 <= rules[key] <= 1:
@@ -123,7 +185,7 @@ def check_battle_data(data: dict) -> None:
             fail(key, "id/can_escape")
             continue
         ids = entry.get("enemies")
-        if not isinstance(ids, list) or not 1 <= len(ids) <= 2 or any(not isinstance(i, str) or i not in enemies for i in ids):
+        if not isinstance(ids, list) or not 1 <= len(ids) <= 3 or any(not isinstance(i, str) or i not in enemies for i in ids):
             fail(key, "enemies")
 
     for key, skill in skills.items():
@@ -146,7 +208,9 @@ def check_battle_data(data: dict) -> None:
         stats = hero.get("stats", {})
         integer_fields(stats, key, ("level", "max_hp", "atk", "spd"), 1)
         integer_fields(stats, key, ("max_sp", "def"), 0)
-        if str(hero.get("weapon_type")) not in weapons:
+        if str(hero.get("element")) not in elements - {"none"}:
+            fail(key, "element")
+        if str(hero.get("weapon_type")) not in weapons - {"none"}:
             fail(key, "weapon_type")
         for sid in hero.get("skills", []):
             skill = skills.get(sid, {})
@@ -166,6 +230,13 @@ def check_battle_data(data: dict) -> None:
         if (not isinstance(tags, list) or not tags or any(not isinstance(t, str) or t not in (weapons | elements) - {"none"} for t in tags)
                 or len(set(tags)) != len(tags)):
             fail(key, "weaknesses")
+        if "assist" in foe:
+            rule = foe["assist"]
+            if rule != {"type": "guard"} and not (
+                    isinstance(rule, dict) and set(rule) == {"type", "value"}
+                    and rule["type"] in ("mend", "rally") and type(rule["value"]) is int
+                    and 1 <= rule["value"] <= 100):
+                fail(key, "assist")
         if not foe.get("skills"):
             fail(key, "skills")
         for sid in foe.get("skills", []):
@@ -181,17 +252,19 @@ def check_battle_data(data: dict) -> None:
 
     items = data["items"]["items"]
     forge = rules.get("forge")
-    if (not isinstance(forge, list) or not forge
+    if (not isinstance(forge, list) or len(forge) != 3
             or any(not isinstance(row, dict) or set(row) != {"price", "material"}
-                   or any(type(v) is not int or v <= 0 for v in row.values()) for row in forge)):
+                   or any(type(v) is not int or v <= 0 for v in row.values()) for row in forge)
+            or any(a[key] >= b[key] for a, b in zip(forge, forge[1:]) for key in ("material", "price"))):
         fail("battle_rules", "forge")
     loot = rules.get("field_loot")
-    if not isinstance(loot, dict) or set(loot) != {"material", "salvage", "chance", "grades"}:
+    if not isinstance(loot, dict) or set(loot) != {"material", "salvage", "chance", "guarantee", "grades"}:
         fail("battle_rules", "field_loot fields")
     else:
         material = items.get(str(loot["material"]), {})
         if (material.get("material") is not True or material.get("catalyst_rate") or "passive" in material or "battle_effect" in material
                 or not number(loot["chance"]) or not 0 < loot["chance"] < 1
+                or type(loot["guarantee"]) is not int or loot["guarantee"] < 2
                 or type(loot["salvage"]) is not int or loot["salvage"] <= 0):
             fail("battle_rules", "field_loot reward")
         grades = loot["grades"]
@@ -211,10 +284,26 @@ def check_battle_data(data: dict) -> None:
         if ("respawn_minutes" not in entry or not isinstance(entry["gear_drop"], str)
                 or not isinstance(passive, dict) or passive.get("type") not in ("weapon", "town_craft")):
             fail(key, "gear_drop")
+    specialties = rules.get("gear_specialties")
+    limits = {"spell": 10, "ward": 10, "penetration": 5, "block": 5, "focus": 5,
+              "healing": 20, "crit": 10, "crit_power": 20, "break_bonus": 10}
+    if not isinstance(specialties, dict) or not specialties:
+        fail("battle_rules", "gear_specialties")
+    else:
+        for accessory, bonus in specialties.items():
+            passive = items.get(accessory, {}).get("passive")
+            if (not isinstance(passive, dict) or passive.get("slot") != "accessory"
+                    or not isinstance(bonus, dict) or set(bonus) != {"stat", "value"}
+                    or not isinstance(bonus["stat"], str) or type(bonus["value"]) is not int
+                    or not 1 <= bonus["value"] <= limits.get(bonus["stat"], 0)):
+                fail(accessory, "gear_specialties accessory or bonus")
     pairs = rules.get("gear_pairs")
     if not isinstance(pairs, dict):
         fail("battle_rules", "gear_pairs")
     else:
+        for key, item in items.items():
+            if isinstance(item.get("passive"), dict) and item["passive"].get("slot") == "weapon" and key not in pairs:
+                fail(key, "gear_pairs missing weapon")
         used = set()
         for weapon, bonus in pairs.items():
             if not isinstance(bonus, dict) or set(bonus) != {"accessory", "stat", "value"}:
@@ -226,7 +315,7 @@ def check_battle_data(data: dict) -> None:
             if (not isinstance(primary, dict) or primary.get("slot") != "weapon"
                     or not isinstance(partner, dict) or partner.get("slot") != "accessory"
                     or accessory in used or bonus["stat"] not in ("atk", "def", "spd")
-                    or type(bonus["value"]) is not int or bonus["value"] <= 0):
+                    or type(bonus["value"]) is not int or not 1 <= bonus["value"] <= 2):
                 fail(weapon, "gear_pairs combination or bonus")
                 continue
             used.add(accessory)
@@ -309,13 +398,9 @@ def check_field_encounters(data: dict) -> None:
             for value in obj:
                 find_writers(value)
 
-    def point(pair: object) -> bool:
-        return (isinstance(pair, list) and len(pair) == 2
-                and all(type(n) in (int, float) and math.isfinite(n) for n in pair))
-
     def valid_spawn(room_id: object, key: object) -> bool:
         return (isinstance(room_id, str) and isinstance(key, str)
-                and point(rooms.get(room_id, {}).get("spawn_points", {}).get(key)))
+                and schema.vector(rooms.get(room_id, {}).get("spawn_points", {}).get(key)))
 
     find_writers(data["interactables"])
     find_writers(data["dialogues"])
@@ -364,7 +449,7 @@ def check_field_encounters(data: dict) -> None:
                 continue
             placed.add(eid)
             pos, size, scale = marker.get("pos"), marker.get("size"), marker.get("scale")
-            if (not point(pos) or not point(size) or min(size) <= 0
+            if (not schema.vector(pos) or not schema.positive_size(size)
                     or type(scale) not in (int, float) or not math.isfinite(scale) or scale <= 0
                     or not 0 <= pos[0] < room["width_tiles"] * room["tile_size"]
                     or not 0 <= pos[1] < room["height_tiles"] * room["tile_size"]):
@@ -374,8 +459,8 @@ def check_field_encounters(data: dict) -> None:
                 if ("respawn_minutes" not in encounters[eid] or not isinstance(patrol, dict)
                         or set(patrol) != {"speed", "points"} or type(patrol["speed"]) is not int
                         or not 0 < patrol["speed"] <= 100 or not isinstance(patrol["points"], list)
-                        or not patrol["points"] or not point(pos)
-                        or not all(point(p) for p in patrol["points"])):
+                        or not patrol["points"] or not schema.vector(pos)
+                        or not all(schema.vector(p) for p in patrol["points"])):
                     ERRORS.append(f"[Battle] Invalid patrol on {rid}/{eid}")
                     continue
                 route = [pos, *patrol["points"], pos]
@@ -386,7 +471,7 @@ def check_field_encounters(data: dict) -> None:
                         continue
                     dx, dy = b[0] - a[0], b[1] - a[1]
                     for spawn, xy in room["spawn_points"].items():
-                        if not point(xy):
+                        if not schema.vector(xy):
                             continue
                         t = ((xy[0] - a[0]) * dx + (xy[1] - a[1]) * dy) / (dx * dx + dy * dy)
                         t = min(1, max(0, t))
@@ -395,7 +480,20 @@ def check_field_encounters(data: dict) -> None:
             for foe in encounters[eid]["enemies"]:
                 if not foes[foe].get("sprite_path"):
                     ERRORS.append(f"[Battle] Missing enemy sprite for {foe} in {eid}")
+        for target in room.get("npcs", []) + room.get("interactables", []):
+            name = target.get("npc_id", target.get("id"))
+            if "trigger_offset" in target and not schema.vector(target["trigger_offset"]):
+                ERRORS.append(f"[Room] Invalid trigger_offset in {rid}/{name}")
+            if "trigger_size" in target and not schema.positive_size(target["trigger_size"]):
+                ERRORS.append(f"[Room] Invalid trigger_size in {rid}/{name}")
         for portal in room.get("portals", []):
+            center, size = portal.get("pos"), portal.get("size")
+            if not schema.vector(center) or not schema.positive_size(size):
+                ERRORS.append(f"[Room] Invalid portal bounds in {rid}: {portal.get('id')}")
+            else:
+                for key, xy in room.get("spawn_points", {}).items():
+                    if schema.vector(xy) and all(abs(x - c) * 2 <= extent for x, c, extent in zip(xy, center, size)):
+                        ERRORS.append(f"[Room] Spawn {rid}/{key} inside portal {portal.get('id')}")
             if not valid_spawn(portal.get("target_room"), portal.get("target_spawn")):
                 ERRORS.append(f"[Room] Invalid portal destination in {rid}: {portal.get('id')}")
             if type(portal.get("show_label", False)) is not bool or (portal.get("show_label") and not portal.get("label")):
@@ -460,12 +558,8 @@ def check_bridge_survey(key: str, lines: list) -> None:
 
 
 def check_staging(key: str, dialogue: dict, cast: dict) -> None:
-    def point(value: object) -> bool:
-        return (isinstance(value, list) and len(value) == 2
-                and all(type(n) in (int, float) and math.isfinite(n) for n in value))
-
     stage = dialogue.get("staging")
-    if (not isinstance(stage, dict) or not point(stage.get("focus"))
+    if (not isinstance(stage, dict) or not schema.vector(stage.get("focus"))
             or not isinstance(stage.get("actors"), list) or not stage["actors"]
             or not isinstance(stage.get("props", []), list) or not dialogue.get("title")):
         ERRORS.append(f"[Story] Invalid staging in {key}")
@@ -474,7 +568,7 @@ def check_staging(key: str, dialogue: dict, cast: dict) -> None:
     for actor in stage["actors"]:
         if (not isinstance(actor, dict) or not isinstance(actor.get("id"), str)
                 or not cast.get(actor["id"], {}).get("sprite_frames") or actor["id"] in seen
-                or not point(actor.get("pos")) or actor.get("facing") not in ("left", "right", "up", "down")):
+                or not schema.vector(actor.get("pos")) or actor.get("facing") not in ("left", "right", "up", "down")):
             ERRORS.append(f"[Story] Invalid or repeated actor in {key}")
         else:
             seen.add(actor["id"])
@@ -483,12 +577,12 @@ def check_staging(key: str, dialogue: dict, cast: dict) -> None:
         if "motion" in line:
             motion = line["motion"]
             if (not isinstance(motion, dict) or not motion or motion.keys() - targets
-                    or not all(point(p) for p in motion.values())):
+                    or not all(schema.vector(p) for p in motion.values())):
                 ERRORS.append(f"[Story] Invalid motion in {key}.lines[{i}]")
     for prop in stage.get("props", []):
         path = prop.get("sprite_path") if isinstance(prop, dict) else None
         if (not isinstance(path, str) or not path.startswith("res://assets/") or ".." in path.split("/")
-                or not (ROOT / path[6:]).is_file() or not point(prop.get("pos"))
+                or not (ROOT / path[6:]).is_file() or not schema.vector(prop.get("pos"))
                 or type(prop.get("scale", 1)) not in (int, float) or not 0 < prop.get("scale", 1) < math.inf):
             ERRORS.append(f"[Story] Invalid prop in {key}")
 
@@ -498,6 +592,11 @@ def check_story(data: dict) -> None:
     active = registry.partition("### 2.1 ")[2].partition("### 2.2 ")[0]
     rows = re.findall(r"^\| `(flag_[a-z0-9_]+)` \| `(\w+)` \|", active, re.MULTILINE)
     registered = dict(rows)
+    for block in re.findall(r"(?:^\|.*\|[ \t]*(?:\n|$))+", active, re.M):
+        lines = block.splitlines()
+        if "`flag_" in block and (len(lines) < 3 or not re.fullmatch(r"\|(?: *:?-+:? *\|){5}", lines[1])
+                                 or any(line.count("|") != 6 for line in lines)):
+            ERRORS.append("[Story] Flags outside a registry table: " + lines[0])
     if not rows or len(registered) != len(rows):
         ERRORS.append("[Story] Missing or duplicate active flag registrations")
     readers: set[str] = set()
@@ -542,6 +641,30 @@ def check_story(data: dict) -> None:
                 visit(value, f"{path}.{key}")
 
     visit(data, "data")
+    steps = [step["flag"] for chapter in data["journey"]["journey"]["milestones"].values()
+             for step in chapter["steps"]]
+    positions = {key: i for i, key in enumerate(steps)}
+    for key in steps:
+        if registered.get(key) != "main_gate":
+            ERRORS.append(f"[Story] optional milestone {key} cannot be inferred on load")
+
+    def ordered(*keys: str) -> bool:
+        return (all(isinstance(key, str) and key in positions for key in keys)
+                and all(positions[a] < positions[b] for a, b in zip(keys, keys[1:])))
+
+    for rid, room in data["rooms"]["rooms"].items():
+        event = room.get("arrival", {})
+        if isinstance(event, dict) and event and not ordered(event.get("requires_flag"), event.get("complete_flag")):
+            ERRORS.append(f"[Story] unordered arrival checkpoints in {rid}")
+        last = len(steps)
+        hints = room.get("hints", [])
+        for hint in hints if isinstance(hints, list) else []:
+            condition = hint.get("condition") if isinstance(hint, dict) else None
+            flag = condition.get("flag") if isinstance(condition, dict) else None
+            if isinstance(flag, str) and flag in positions:
+                if positions[flag] >= last:
+                    ERRORS.append(f"[Story] shadowed hint in {rid}: {flag}")
+                last = positions[flag]
     for key, quest in data.get("journey", {}).get("journey", {}).get("quests", {}).items():
         if "companion" in quest:
             for step in quest["steps"]:
@@ -604,6 +727,8 @@ def check_story(data: dict) -> None:
                 ERRORS.append(f"[Story] {key} does not set {field} in {eid}")
         if story.get("intro_flag") == story.get("outro_flag"):
             ERRORS.append(f"[Story] Reused intro/outro flag in {eid}")
+        if not ordered(story.get("intro_flag"), encounter.get("clear_flag"), story.get("outro_flag")):
+            ERRORS.append(f"[Story] unordered story checkpoints in {eid}")
 
 
 def check_save_contract(data: dict) -> None:
@@ -614,14 +739,13 @@ def check_save_contract(data: dict) -> None:
             ERRORS.append(f"[Save] Missing default spawn in {rid}")
             continue
         for key, point in spawns.items():
-            if (not isinstance(point, list) or len(point) != 2
-                    or not all(type(n) in (int, float) and math.isfinite(n) for n in point)
+            if (not schema.vector(point)
                     or not 0 <= point[0] < room["width_tiles"] * room["tile_size"]
                     or not 0 <= point[1] < room["height_tiles"] * room["tile_size"]):
                 ERRORS.append(f"[Save] Invalid or out-of-bounds spawn in {rid}/{key}")
 
-    schema = (ROOT / "docs/data_schema.md").read_text(encoding="utf-8")
-    section = schema.partition("## 3. 存档 JSON")[2]
+    guide = (ROOT / "docs/data_schema.md").read_text(encoding="utf-8")
+    section = guide.partition("## 3. 存档 JSON")[2]
     try:
         example = json.loads(section.partition("```json")[2].partition("```")[0])
     except json.JSONDecodeError as exc:
@@ -651,7 +775,7 @@ def valid_offer(offer: dict, items: dict, enemies: dict) -> bool:
     costs = offer["costs"]
     for key, qty in costs.items():
         ingredient = items.get(key, {})
-        if type(qty) is not int or qty <= 0 or ingredient.get("catalyst_rate") or not (ingredient.get("material") or ingredient.get("battle_effect")):
+        if type(qty) is not int or qty <= 0 or ingredient.get("catalyst_rate") or not (ingredient.get("material") or ingredient.get("meal_effect") or ingredient.get("battle_effect")):
             return False
     if "restore" in fields:
         heal = offer["restore"]
@@ -666,7 +790,7 @@ def valid_offer(offer: dict, items: dict, enemies: dict) -> bool:
         craft = output.get("passive")
         if type(qty) is not int or qty <= 0 or key in costs or output.get("catalyst_rate"):
             return False
-        if not (output.get("material") or output.get("battle_effect")
+        if not (output.get("material") or output.get("meal_effect") or output.get("battle_effect")
                 or (isinstance(craft, dict) and craft.get("type") == "town_craft" and qty == 1)):
             return False
     return True
@@ -748,7 +872,12 @@ def check_shops(data: dict) -> None:
     items = data["items"]["items"]
     for owner, shop in shops.items():
         room = props.get(owner, {}).get("room")
-        if isinstance(shop, dict) and (shop.get("rest") is True or "lesson" in shop):
+        if isinstance(shop, dict) and "wait_only" in shop:
+            if (shop["wait_only"] is not True or shop.get("rest") is not True
+                    or shop.keys() - {"name", "caption", "goods", "resale", "rest", "wait_only"}
+                    or not any(obj.get("id") == owner for obj in rooms.get(room, {}).get("interactables", []))):
+                ERRORS.append(f"[Shop] Invalid waiting point: {owner}")
+        elif isinstance(shop, dict) and (shop.get("rest") is True or "lesson" in shop):
             if (shop.get("host") not in npcs or not any(
                     obj.get("id") == owner for obj in rooms.get(room, {}).get("interactables", []))):
                 ERRORS.append(f"[Shop] Invalid rest point or host: {owner}")
@@ -793,7 +922,7 @@ def check_shops(data: dict) -> None:
         for key in stock:
             item = items.get(key, {})
             if (type(item.get("price")) is not int or item["price"] * shop["resale"] < 1
-                    or item.get("catalyst_rate") or not (item.get("material") or item.get("battle_effect") or item.get("passive", {}).get("type") in ("town_craft", "weapon"))):
+                    or item.get("catalyst_rate") or not (item.get("material") or item.get("meal_effect") or item.get("battle_effect") or item.get("passive", {}).get("type") in ("town_craft", "weapon"))):
                 ERRORS.append(f"[Shop] Invalid merchandise: {owner}/{key}")
     for rid, room in rooms.items():
         for portal in room.get("portals", []):
@@ -878,6 +1007,13 @@ def check_town_life(data: dict) -> None:
     def positive(v):
         return type(v) in (int, float) and math.isfinite(v) and v > 0
 
+    outdoors = config.get("outdoors")
+    if (not isinstance(outdoors, list) or not all(isinstance(r, str) and r in rooms and r not in scope for r in outdoors)
+            or len(set(outdoors)) != len(outdoors)):
+        ERRORS.append("[Town] Invalid outdoor rooms")
+    day, night = config.get("day_start"), config.get("night_start")
+    if not minute(day) or not minute(night) or day >= night:
+        ERRORS.append("[Town] Invalid daylight interval")
     wake = config.get("wake_times")
     if (not minute(config.get("start_minute")) or not positive(config.get("minutes_per_second"))
             or not isinstance(wake, list) or not 1 <= len(wake) <= 3
@@ -885,7 +1021,10 @@ def check_town_life(data: dict) -> None:
         ERRORS.append("[Town] Invalid clock or wake times")
     sky = config.get("sky")
     if (not isinstance(sky, list) or len(sky) < 2 or not all(
-            isinstance(s, dict) and minute(s.get("at")) and isinstance(s.get("label"), str) and s["label"]
+            isinstance(s, dict) and set(s) == {"at", "label", "tint", "light", "sun"}
+            and minute(s["at"]) and isinstance(s["label"], str) and 1 <= len(s["label"].strip()) <= 2
+            and type(s["light"]) in (int, float) and 0 <= s["light"] <= 1
+            and type(s["sun"]) in (int, float) and -1 <= s["sun"] <= 1
             and isinstance(s.get("tint"), str) and re.fullmatch("[a-fA-F0-9]{6}", s["tint"]) for s in sky)
             or sky[0]["at"] != 0 or any(a["at"] >= b["at"] for a, b in zip(sky, sky[1:]))
             or not positive(config.get("indoor_tint")) or config["indoor_tint"] > 1
@@ -984,12 +1123,15 @@ def check_loaded_data(data: dict) -> None:
     if len(ERRORS) > previous_errors:
         return
     ERRORS.extend(contracts.check_interactions(data))
+    ERRORS.extend(contracts.check_tutorials(data["tutorials"]["tutorials"], ROOT))
     check_battle_data(data)
     if len(ERRORS) > previous_errors:
         return
 
     ERRORS.extend(audio.check(data, ROOT))
     ERRORS.extend(growth.check(data))
+    theme = ROOT / "assets/themes/jrpg_theme.tres"
+    ERRORS.extend(growth.check_medals(data, theme.read_text(encoding="utf8") if theme.is_file() else ""))
     check_shops(data)
     check_alchemy(data)
     check_town_life(data)
@@ -1022,20 +1164,6 @@ def check_loaded_data(data: dict) -> None:
             mood = line.get("mood", "neutral")
             if mood not in VALID_MOODS:
                 ERRORS.append(f"[Data] Invalid mood '{mood}' at {ctx}[{i}]")
-
-    def check_actions(actions: list, ctx: str) -> None:
-        for act in actions or []:
-            t = act.get("type", "")
-            if t not in VALID_ACTIONS:
-                ERRORS.append(f"[Data] Invalid action type '{t}' at {ctx}")
-            elif t == "add_item" and act.get("id") not in items:
-                ERRORS.append(f"[FK] Unknown item '{act.get('id')}' at {ctx}")
-            elif t == "unlock_book" and act.get("id") not in books:
-                ERRORS.append(f"[FK] Unknown book '{act.get('id')}' at {ctx}")
-            elif t == "unlock_codex" and act.get("id") not in codex:
-                ERRORS.append(f"[FK] Unknown codex '{act.get('id')}' at {ctx}")
-            elif t == "unlock_skit" and act.get("id") not in skits:
-                ERRORS.append(f"[FK] Unknown skit '{act.get('id')}' at {ctx}")
 
     for cid, ch in characters.items():
         if ch.get("path_action_id") not in path_actions:
@@ -1093,7 +1221,6 @@ def check_loaded_data(data: dict) -> None:
                     or not rule["actions"] or not all(isinstance(a, dict) for a in rule["actions"])):
                 ERRORS.append(f"[Wind] Invalid trigger in {rid}")
                 continue
-            check_actions(rule["actions"], rid)
             first = rule["actions"][0]
             key = first.get("key")
             if (first.get("type") != "set_flag" or first.get("value", True) is not True
@@ -1179,22 +1306,15 @@ def check_loaded_data(data: dict) -> None:
         for idx, entry in enumerate(obj.get("default", [])):
             check_choice_detail(oid, obj, entry)
             check_lines(entry.get("lines", []), f"interactable:{oid}:default[{idx}]")
-            check_actions(entry.get("actions", []), f"interactable:{oid}:default[{idx}]")
             for c_i, ch in enumerate(entry.get("choices", [])):
                 check_lines(ch.get("lines", []), f"interactable:{oid}:choice[{c_i}]")
-                check_actions(ch.get("actions", []), f"interactable:{oid}:choice[{c_i}]")
         for pa_id, pa_spec in obj.get("path_actions", {}).items():
             if pa_id not in path_actions:
                 ERRORS.append(f"[FK] Interactable '{oid}' unknown path_action '{pa_id}'")
-            cost_item = pa_spec.get("cost_item", "")
-            if cost_item and cost_item not in items:
-                ERRORS.append(f"[FK] Interactable '{oid}' path_action '{pa_id}' unknown cost_item '{cost_item}'")
             check_lines(pa_spec.get("lines", []), f"interactable:{oid}:pa:{pa_id}")
-            check_actions(pa_spec.get("actions", []), f"interactable:{oid}:pa:{pa_id}")
 
     for did, dlg in dialogues.items():
         check_lines(dlg.get("lines", []), f"dialogue:{did}")
-        check_actions(dlg.get("actions", []), f"dialogue:{did}")
 
     for bid, book in books.items():
         pages = book.get("pages", [])
@@ -1230,6 +1350,9 @@ def check_loaded_data(data: dict) -> None:
         for dr in en.get("drops", []):
             if dr.get("id") not in items:
                 ERRORS.append(f"[FK] Enemy '{eid}' unknown drop '{dr.get('id')}'")
+
+    if len(ERRORS) == previous_errors:
+        ERRORS.extend(progression.check(data, ROOT))
 
 
 def check_scenes_and_resources() -> None:
@@ -1382,6 +1505,8 @@ def check_asset_manifest() -> None:
             elif (not isinstance(expected, list) or len(expected) != 2
                   or any(type(n) is not int for n in expected) or tuple(expected) != actual):
                 ERRORS.append(f"[AssetManifest] {rel} size {actual} != expected {expected}")
+            elif entry.get("category") == "battlefield" and abs(actual[0] * 313 - actual[1] * 540) >= actual[1] * 540 * 0.05:
+                ERRORS.append(f"[AssetManifest] {rel} battlefield {actual} must fit 540×313 within 5%")
 
     assets_root = ROOT / "assets"
     for p in sorted(assets_root.rglob("*")):

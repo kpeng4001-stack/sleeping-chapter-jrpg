@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="64" viewBox="0 0 320 64">
+ <defs>
+  <linearGradient id="rim" x2="0" y2="1">
+   <stop stop-color="#fff6ba"/><stop offset=".5" stop-color="#db963a"/><stop offset="1" stop-color="#ffe09a"/>
+  </linearGradient>
+ </defs>
+ <g fill="url(#rim)" stroke="#472114" stroke-width="2">
+  <circle cx="32" cy="32" r="30"/><circle cx="96" cy="32" r="30"/><circle cx="160" cy="32" r="30"/><circle cx="224" cy="32" r="30"/><circle cx="288" cy="32" r="30"/>
+ </g>
+ <g stroke="#53280e" stroke-width="2">
+  <circle fill="#7b2a20" cx="32" cy="32" r="25"/><circle fill="#166256" cx="96" cy="32" r="25"/>
+  <circle fill="#343d77" cx="160" cy="32" r="25"/><circle fill="#894522" cx="224" cy="32" r="25"/>
+  <circle fill="#245467" cx="288" cy="32" r="25"/>
+ </g>
+ <g stroke-linejoin="round" stroke-linecap="round">
+  <g transform="rotate(42 32 32)">
+   <path fill="#fff9ce" d="M26 17L32 6 38 17V40H26Z"/><path fill="#9fd8ef" d="M32 10L36 18V39H32Z"/>
+   <path stroke="#e59a47" stroke-width="5" d="M32 38V54"/><path stroke="#ffdb78" stroke-width="5" d="M19 36L22 40H42L45 36M29 54H35"/>
+   <circle fill="#ba3217" cx="32" cy="40" r="3"/>
+  </g>
+  <path fill="#efab42" d="M74 23Q85 18 96 27Q107 18 118 23V48Q107 44 96 51Q85 44 74 48Z"/>
+  <path fill="#fff1c5" d="M77 20Q87 20 94 29V46Q87 40 77 42ZM115 20Q105 20 98 29V46Q105 40 115 42Z"/>
+  <path fill="#ffe276" stroke="#195347" stroke-width="2" d="M96 7L100 17 111 20 100 24 96 35 92 24 81 20 92 17Z"/>
+  <path fill="#397ab0" stroke="#ffe299" stroke-width="4" d="M160 11Q170 18 178 18Q178 44 160 53Q142 44 142 18Q150 18 160 11Z"/>
+  <path fill="#1b3969" d="M160 14Q170 20 175 20Q175 43 160 50Z"/>
+  <path fill="#fff1b4" d="M160 20L168 31 160 42 152 31Z"/>
+  <path fill="#ffdf90" d="M216 10H232V20H216Z"/>
+  <path fill="#c0f3df" stroke="#fff6d1" stroke-width="3" d="M217 19H231V26C248 38 239 52 224 52C209 52 200 38 217 26Z"/>
+  <path fill="#c72820" d="M212 35Q221 40 235 32C248 52 202 56 212 35Z"/>
+  <path stroke="#fff5cb" stroke-width="3" d="M215 41L218 44M214 20H234"/>
+  <path fill="#fff3ce" d="M265 43Q275 42 280 27Q283 18 293 19L309 13Q308 23 292 29L306 26Q302 35 287 37L298 38Q292 45 281 44L275 51Z"/>
+  <path fill="none" stroke="#bf752c" stroke-width="3" d="M273 45L291 29"/>
+ </g>
+</svg>

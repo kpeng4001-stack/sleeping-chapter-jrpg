@@ -1,6 +1,7 @@
 """Check local documentation links and the asset inventory without changing the workspace."""
 
 import hashlib
+import os
 import json
 from pathlib import Path
 import re
@@ -17,6 +18,31 @@ from validation import tables
 from art import sync_manifest
 from art.image_size import image_size
 from validation import api, architecture
+
+
+def planned_shots():
+    script = (ROOT / "tests/integration/street_gallery.gd").read_text(encoding="utf8")
+    keys = re.findall(r'await _shoot\("([^"]+)"[,)]', script)
+    prefixes = re.findall(r'await _shoot\("([^"]+)" \+ shop,', script)
+    data = tables.load_tables(ROOT)
+    town = data["rooms"]["rooms"]["room_wheat_town"]
+    doors = {p["target_room"] for p in town["portals"]} - {"room_windbell_inn"}
+    traders = {data["interactables"]["interactables"][key]["room"]
+               for key, shop in data["shops"]["shops"].items() if not shop["rest"]}
+    keys.extend(prefix + room.removeprefix("room_") for prefix in prefixes for room in doors & traders)
+    return [key + ".png" for key in keys]
+
+
+def check_photos(folder, sizes):
+    seen = {}
+    for name, size in sizes.items():
+        photo = folder / name
+        if image_size(photo) != size:
+            raise ValueError(f"Wrong size or missing: {name}")
+        digest = hashlib.sha256(photo.read_bytes()).digest()
+        if digest in seen:
+            raise ValueError(f"{name} duplicates {seen[digest]}")
+        seen[digest] = name
 
 
 class DocumentationTests(unittest.TestCase):
@@ -144,7 +170,8 @@ class DocumentationTests(unittest.TestCase):
             return "".join(c if c != " " else "-" for c in title
                            if c in " -_" or unicodedata.category(c)[0] in "LN")
 
-        linked = set()
+        gallery = ROOT / "docs/market/gallery.html"
+        anchors = set(re.findall(r'<(?:optgroup id|option value)="([^"]+)"', gallery.read_text(encoding="utf8")))
         for page in [*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md")]:
             for ref in re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf8")):
                 link = urlsplit(ref)
@@ -155,44 +182,52 @@ class DocumentationTests(unittest.TestCase):
                     self.assertFalse(link.scheme or path.is_absolute())
                     target = (page.parent / path).resolve() if link.path else page.resolve()
                     self.assertTrue(target.is_relative_to(ROOT) and target.exists())
-                    linked.add(target)
+                    if target == gallery and link.fragment:
+                        self.assertIn(unquote(link.fragment), anchors)
                     if link.fragment and target.suffix == ".md":
                         headings = re.findall(r"^#+ (.+)", target.read_text(encoding="utf8"), re.M)
                         self.assertIn(unquote(link.fragment), {slug(h) for h in headings})
-
-        for section in ("ui", "windbell"):
-            for proof in (ROOT / "docs" / section / "proof").rglob("*"):
-                if proof.is_file():
-                    self.assertTrue(proof in linked, f"Unlinked proof: {proof.relative_to(ROOT)}")
 
     def test_market_gallery_covers_current_screenshots(self):
         market = ROOT / "docs/market"
         gallery = (market / "gallery.html").read_text(encoding="utf8")
         listed = re.findall(r'<option value="([^"]+)"', gallery)
-        self.assertCountEqual(listed, [p.relative_to(market).as_posix()
-                                       for p in (market / "proof").rglob("*.png")])
-        sections = set(re.findall(r'<optgroup id="([^"]+)"', gallery))
-        for page in market.glob("*.md"):
-            for anchor in re.findall(r"\(gallery\.html#([^)]+)\)", page.read_text(encoding="utf8")):
-                self.assertIn(anchor, sections, page.name)
+        self.assertCountEqual(listed, planned_shots())
+        self.assertEqual(len(set(listed)), len(listed))
+        self.assertIn("webkitdirectory", gallery)
+        if os.environ.get("GALLERY_OUT"):
+            folder = Path(os.environ["GALLERY_OUT"])
+            self.assertCountEqual(listed, [p.relative_to(folder).as_posix() for p in folder.rglob("*.png")])
 
     def test_field_photos_are_distinct_and_full_size(self):
-        proof = ROOT / "docs/market/proof"
-        overviews = {proof / "commons/town.png": "room_wheat_town",
-                     proof / "ridge/full.png": "room_old_windmill_ruin",
-                     proof / "ridge/cellar.png": "room_wind_cellar"}
         rooms = tables.load_table(ROOT, "rooms")["rooms"]
-        seen = {}
-        for photo in [*proof.rglob("*.png"), ROOT / "docs/chimes/meadow.png"]:
-            with self.subTest(photo=photo.relative_to(ROOT)):
-                size = (1080, 960)
-                if photo in overviews:
-                    room = rooms[overviews[photo]]
-                    size = (room["width_tiles"] * room["tile_size"], room["height_tiles"] * room["tile_size"])
-                self.assertEqual(image_size(photo), size)
-                digest = hashlib.sha256(photo.read_bytes()).digest()
-                self.assertNotIn(digest, seen, f"Duplicate of {seen.get(digest)}")
-                seen[digest] = photo
+        sizes = dict.fromkeys(planned_shots(), (1080, 960))
+        overviews = {"commons/town.png": "room_wheat_town", "ridge/full.png": "room_old_windmill_ruin",
+                     "ridge/cellar.png": "room_wind_cellar"}
+        for name, room_id in overviews.items():
+            self.assertIn(name, sizes)
+            room = rooms[room_id]
+            sizes[name] = (room["width_tiles"] * room["tile_size"], room["height_tiles"] * room["tile_size"])
+        if os.environ.get("GALLERY_OUT"):
+            check_photos(Path(os.environ["GALLERY_OUT"]), sizes)
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            png = ROOT / "assets/sprites/portraits/raine.png"
+            size = image_size(png)
+            self.assertIsNotNone(size)
+            for name in ("a.png", "b.png"):
+                (folder / name).write_bytes(png.read_bytes())
+            check_photos(folder, {"a.png": size})
+            with self.assertRaisesRegex(ValueError, "duplicates"):
+                check_photos(folder, {"a.png": size, "b.png": size})
+            with self.assertRaisesRegex(ValueError, "Wrong size"):
+                check_photos(folder, {"a.png": sizes["meadow.png"]})
+            with self.assertRaisesRegex(ValueError, "missing"):
+                check_photos(folder, {"missing.png": size})
+
+    def test_no_checked_in_review_media(self):
+        media = {".png", ".svg", ".ogg", ".wav", ".mp4", ".jpg", ".webp"}
+        self.assertEqual([p for p in (ROOT / "docs").rglob("*") if p.suffix.lower() in media], [])
 
     def test_manifest_round_trip(self):
         original = sync_manifest.MANIFEST_PATH.read_bytes()

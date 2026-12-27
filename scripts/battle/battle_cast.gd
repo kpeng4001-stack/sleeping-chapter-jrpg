@@ -1,10 +1,13 @@
 class_name BattleCast
 extends Control
 
+const WEAKNESS_Y := 77
+
 signal impact(hits: Array)
 signal target_pointed(slot: int, confirmed: bool)
 
 var motion: BattleMotion
+var shield_losses: Dictionary[int, int] = {}
 var _shown: Dictionary = {}
 
 var _sprites: Array[Node2D] = []
@@ -26,6 +29,7 @@ func _stop_bounces() -> void:
 
 func setup(engine: BattleEngine) -> void:
 	_hide_pins()
+	shield_losses.clear()
 	_shown.clear()
 	_battle = engine
 	_sprites.clear()
@@ -38,12 +42,14 @@ func setup(engine: BattleEngine) -> void:
 	for child: Node in get_children():
 		child.queue_free()
 	var units: Array = engine.result().units
-	var solo: bool = units.size() == GameState.party_ids.size() + 1
+	var count: int = _foe_count(units)
 	var foe_index: int = 0
 	for unit: Dictionary in units:
 		if unit.enemy:
-			var point: Vector2 = Vector2(788, 414) if solo else Vector2(666, 320) + Vector2(264, 90) * foe_index
-			_spawn_foe(unit, point, solo)
+			var point: Vector2 = Vector2(788, 394) if count == 1 else Vector2(666, 304) + Vector2(264, 90) * foe_index
+			if count == 3:
+				point = [Vector2(526, 391), Vector2(745, 296), Vector2(964, 387)][foe_index]
+			_spawn_foe(unit, point, count)
 			foe_index += 1
 		else:
 			var hero: AnimatedSprite2D = AnimatedSprite2D.new()
@@ -66,7 +72,7 @@ func setup(engine: BattleEngine) -> void:
 		if _cards.has(slot):
 			var card: Panel = _cards[slot]
 			area.position = Vector2(card.position.x, sprite.position.y * 2 - card.position.y)
-			area.size = Vector2(card.size.x, card.position.y + card.size.y - area.position.y)
+			area.size = Vector2(card.size.x * card.scale.x, card.position.y + card.size.y - area.position.y)
 		else:
 			area.position = sprite.position - Vector2(64, 80)
 			area.size = Vector2(128, 174)
@@ -108,33 +114,70 @@ func _label(parent: Control, caption: String, x: int, y: int, w: int, h: int) ->
 	return label
 
 
-func _symbol_label(card: Panel, x: int, width: int) -> Label:
-	var label: Label = _label(card, "", x, 52, width, 38)
-	label.add_theme_font_size_override("font_size", 18)
-	var symbol := TextureRect.new()
-	symbol.name = "Symbol"
-	symbol.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	symbol.size = Vector2(24, 24)
-	symbol.position = Vector2(-24, 7)
-	symbol.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	symbol.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_child(symbol)
-	return label
+func _shield_row(card: Panel, slot: int, layers: int) -> void:
+	var count: Label = _label(card, "", 45, 46, 26, 28)
+	count.name = "Shield"
+	count.add_theme_font_size_override("font_size", 18)
+	var icon := TextureRect.new()
+	icon.name = "Symbol"
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.size = Vector2(24, 24)
+	icon.position = Vector2(-27, 2)
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	count.add_child(icon)
+	var gauge := ProgressBar.new()
+	gauge.name = "ShieldBar"
+	gauge.theme_type_variation = &"ShieldBar"
+	gauge.show_percentage = false
+	gauge.max_value = layers
+	gauge.position = Vector2(76, 54)
+	gauge.size = Vector2(156, 12)
+	card.add_child(gauge)
+	gauge.draw.connect(_draw_loss.bind(gauge, slot))
+	for i: int in range(1, layers):
+		var divider := ColorRect.new()
+		divider.color = Color("321c10")
+		divider.position.x = roundf(gauge.size.x * i / layers) - 2
+		divider.size = Vector2(4, gauge.size.y)
+		divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		gauge.add_child(divider)
 
 
-func _weakness(label: Label, tag: String, known: bool) -> void:
-	label.text = GameConstants.BATTLE_TAGS[tag] if known else "?"
-	var symbol: TextureRect = label.get_node("Symbol")
-	var key: String = tag if known else "unknown"
-	symbol.texture = get_theme_icon(key, &"Combat") if has_theme_icon(key, &"Combat") else null
+func _draw_loss(gauge: ProgressBar, slot: int) -> void:
+	var loss: int = shield_losses.get(slot, 0)
+	if loss <= 0:
+		return
+	var step: float = gauge.size.x / gauge.max_value
+	var end: float = roundf(step * gauge.value)
+	var start: float = roundf(step * (gauge.value - loss))
+	var bottom: float = gauge.size.y - 1
+	var amber: Color = get_theme_color("font_color", "TurnLabel")
+	var hatch: Color = get_theme_color("font_color", "InkNote")
+	gauge.draw_rect(Rect2(start, 1, end - start, bottom - 1), amber)
+	for x: int in range(int(start), int(end) - 5, 9):
+		gauge.draw_line(Vector2(x, bottom), Vector2(x + 5, 1), hatch, 2)
 
 
-func _spawn_foe(unit: Dictionary, point: Vector2, solo: bool) -> void:
+func _weakness(icon: TextureRect, tag: String, known: bool) -> void:
+	icon.texture = get_theme_icon(tag if known else "unknown", &"Combat")
+	icon.accessibility_name = GameConstants.BATTLE_TAGS[tag] if known else "未知弱点"
+
+
+func _foe_count(units: Array) -> int:
+	var count: int = 0
+	for unit: Dictionary in units:
+		count += int(unit.enemy)
+	return count
+
+
+func _spawn_foe(unit: Dictionary, point: Vector2, count: int) -> void:
+	var solo: bool = count == 1
 	var data: Dictionary = DataManager.get_enemy(unit.id)
 	var foe: Sprite2D = Sprite2D.new()
 	foe.texture = DataManager.load_texture(data.sprite_path)
 	foe.flip_h = not data.get("faces_left", false)
-	foe.scale = Vector2.ONE * (0.82 if solo else 0.66)
+	foe.scale = Vector2.ONE * (0.82 if solo else (0.58 if count == 3 else 0.66))
 	foe.position = point - Vector2(0, foe.texture.get_height() * foe.scale.y * 0.5)
 	var shadow: Sprite2D = Sprite2D.new()
 	shadow.texture = preload("res://assets/sprites/effects/light_radial_soft.png")
@@ -146,12 +189,14 @@ func _spawn_foe(unit: Dictionary, point: Vector2, solo: bool) -> void:
 	_sprites.append(foe)
 	var card: Panel = Panel.new()
 	card.add_theme_stylebox_override("panel", get_theme_stylebox("panel", "EnemyPlaque"))
-	card.position = point - Vector2(126, 0)
-	card.size = Vector2(252, 102)
+	if count == 3:
+		card.scale.x = 0.85
+	card.position = point - Vector2(126 * card.scale.x, 0)
+	card.size = Vector2(252, 116)
 	add_child(card)
 	_cards[unit.slot] = card
 	_shadows[unit.slot] = shadow
-	var title: Label = _label(card, "", 8, 7, 236, 28)
+	var title: Label = _label(card, "", 8, 4, 236, 28)
 	title.name = "Name"
 	title.theme_type_variation = &"AccentLabel"
 	title.add_theme_font_size_override("font_size", 18)
@@ -160,24 +205,38 @@ func _spawn_foe(unit: Dictionary, point: Vector2, solo: bool) -> void:
 	hp.theme_type_variation = &"EnemyBar"
 	hp.show_percentage = false
 	hp.max_value = unit.max_hp
-	hp.position = Vector2(20, 40)
-	hp.size = Vector2(212, 7)
+	hp.position = Vector2(20, 35)
+	hp.size = Vector2(212, 10)
 	card.add_child(hp)
-	var shield: Label = _symbol_label(card, 30, 73)
-	shield.name = "Shield"
+	_shield_row(card, unit.slot, unit.shield if unit.shield > 0 else data.max_shield)
 	var mark: AnimatedSprite2D = AnimatedSprite2D.new()
 	mark.name = "Mark"
 	mark.sprite_frames = preload("res://assets/sprites/windbell/battle/party_signals.tres")
 	mark.position = Vector2(22, -21)
 	mark.visible = false
 	card.add_child(mark)
-	var labels: Array[Label] = []
-	for i: int in range(data.weaknesses.size()):
-		labels.append(_symbol_label(card, 130 + i * 47, 20))
-	_tags[unit.slot] = labels
+	var icons: Array[TextureRect] = []
+	var weakness: Label = _label(card, "弱点", 16, WEAKNESS_Y, 52, 32)
+	weakness.theme_type_variation = &"MutedLabel"
+	weakness.add_theme_font_size_override("font_size", 18)
+	for i: int in data.weaknesses.size():
+		var icon := TextureRect.new()
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.position = Vector2(76 + 52 * i, WEAKNESS_Y)
+		icon.size = Vector2(32, 32)
+		card.add_child(icon)
+		icons.append(icon)
+	_tags[unit.slot] = icons
+	if data.has("assist"):
+		var assist_label: Label = _label(card, GameConstants.FOE_ASSISTS[data.assist.type], 193, WEAKNESS_Y, 48, 32)
+		assist_label.name = "Assist"
+		assist_label.theme_type_variation = &"AccentLabel"
+		assist_label.add_theme_font_size_override("font_size", 18)
 	var banner: TextureRect = TextureRect.new()
 	banner.name = "Intent"
-	banner.position = Vector2(0, 98)
+	banner.position = Vector2(0, 114)
 	banner.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	banner.size = Vector2(252, 37)
 	banner.texture = preload("res://assets/sprites/ui/atlas_ribbon.svg")
@@ -200,6 +259,11 @@ func _spawn_foe(unit: Dictionary, point: Vector2, solo: bool) -> void:
 
 func _show_intent(card: Panel, slot: int) -> void:
 	var banner: TextureRect = card.get_node("Intent")
+	if _battle.unit(slot).asleep:
+		banner.visible = true
+		banner.get_node("Medal").texture = get_theme_icon(&"skill_lullaby_spore", &"Technique")
+		(banner.get_node("Move") as Label).text = "睡眠　·　受击惊醒"
+		return
 	var id: String = _battle.enemy_intent(slot)
 	banner.visible = not id.is_empty()
 	banner.get_node("Medal").texture = get_theme_icon(id, &"Technique") if banner.visible and has_theme_icon(id, &"Technique") else null
@@ -214,6 +278,8 @@ func _update_card(unit: Dictionary) -> void:
 	var slot: int = unit.slot
 	var card: Panel = _cards[slot]
 	var title: Label = card.get_node("Name") as Label
+	if card.has_node("Assist"):
+		card.get_node("Assist").visible = unit.shield > 0 and unit.guard_round != _battle.round_number and _has_companion(slot)
 	title.text = "%s   %d/%d" % [display_name(slot), unit.hp, unit.max_hp]
 	(card.get_node("HP") as ProgressBar).value = unit.hp
 	var shield: Label = card.get_node("Shield") as Label
@@ -222,8 +288,16 @@ func _update_card(unit: Dictionary) -> void:
 		mark.play(&"mark_draw")
 	mark.visible = unit.marked
 	shield.get_node("Symbol").texture = get_theme_icon(&"guard" if unit.shield > 0 else &"broken", &"Combat")
-	shield.text = "护盾  %d" % unit.shield if unit.shield > 0 else "BREAK"
+	shield.text = str(unit.shield)
+	card.get_node("ShieldBar").value = unit.shield
 	shield.theme_type_variation = &"Label" if unit.shield > 0 else &"AccentLabel"
+
+
+func _has_companion(slot: int) -> bool:
+	for other: int in _cards:
+		if other != slot and displayed_unit(other).hp > 0:
+			return true
+	return false
 
 
 func _impact(hits: Array) -> void:
@@ -282,8 +356,15 @@ func _hide_pins() -> void:
 
 func refresh(target: int, attack_tags: Array, hits: int, group: String = "", move: String = "", boost: int = 0) -> String:
 	_stop_bounces()
+	_clear_losses()
 	var report: Dictionary = _battle.result()
 	var preview: String = ""
+	var forecast: Dictionary = {}
+	if group.is_empty() and hits > 0:
+		forecast = _battle.shield_preview(target, move, boost)
+	var recipient: int = forecast.get("guard", target)
+	if recipient != target:
+		preview = "%s 代挡" % display_name(recipient)
 	for unit: Dictionary in report.units:
 		var slot: int = unit.slot
 		var highlighted: bool = target == slot or (not group.is_empty() and unit.enemy == (group == GameConstants.TARGET_ALL_ENEMIES))
@@ -297,37 +378,44 @@ func refresh(target: int, attack_tags: Array, hits: int, group: String = "", mov
 		var card: Panel = _cards[slot]
 		card.visible = unit.hp > 0
 		_show_intent(card, slot)
-		card.add_theme_stylebox_override("panel", get_theme_stylebox("panel", "BattleTarget" if highlighted else "EnemyPlaque"))
+		var receiving: bool = highlighted if recipient == target else slot == recipient
+		card.add_theme_stylebox_override("panel", get_theme_stylebox("panel", "BattleTarget" if receiving else "EnemyPlaque"))
 		_update_card(unit)
+		if receiving and unit.hp > 0 and hits > 0:
+			var estimate: Dictionary = forecast if group.is_empty() else _battle.shield_preview(slot, move, boost)
+			shield_losses[slot] = estimate.get("points", 0)
+			card.get_node("ShieldBar").queue_redraw()
 		var known: Array = report.known_weaknesses.get(unit.id, [])
 		var details: PackedStringArray = []
 		var tags: Array = DataManager.get_enemy(unit.id).weaknesses
 		for index: int in range(tags.size()):
 			var tag: String = tags[index]
-			var label: Label = _tags[slot][index]
-			var match_tag: bool = highlighted and tag in known and tag in attack_tags
-			label.position.y = 52
-			_weakness(label, tag, tag in known)
-			label.theme_type_variation = &"AccentLabel" if match_tag else &"MutedLabel"
+			var icon: TextureRect = _tags[slot][index]
+			var match_tag: bool = receiving and tag in known and tag in attack_tags
+			icon.position.y = WEAKNESS_Y
+			_weakness(icon, tag, tag in known)
 			if match_tag and unit.shield > 0:
 				details.append(String(GameConstants.BATTLE_TAGS[tag]))
 				var bounce: Tween = create_tween().set_loops()
 				_bounces.append(bounce)
-				bounce.tween_property(label, "position:y", 46.0, 0.28)
-				bounce.tween_property(label, "position:y", 52.0, 0.28)
-		if not highlighted or hits <= 0 or unit.shield == 0 or not group.is_empty():
+				bounce.tween_property(icon, "position:y", WEAKNESS_Y - 5, 0.28)
+				bounce.tween_property(icon, "position:y", WEAKNESS_Y, 0.28)
+		if slot != recipient or hits <= 0 or unit.shield == 0 or not group.is_empty():
 			continue
-		var forecast: Dictionary = _battle.shield_preview(slot, move, boost)
 		if forecast.is_empty() or forecast.points == 0:
 			continue
 		if forecast.path:
 			details.append("借道")
 		if forecast.route:
 			details.append("归途")
+		if forecast.charged:
+			details.append("蓄雷")
 		if forecast.mastery:
 			details.append("破甲")
 		if forecast.rivet or forecast.mark:
 			details.append("铆钉" if forecast.rivet else "红记")
+		if recipient != target:
+			details.insert(0, preview)
 		preview = "%s · 预计削盾 %d" % [" + ".join(details), forecast.points]
 		if forecast.points >= unit.shield:
 			preview += "  ·  可破防！"
@@ -339,14 +427,25 @@ func display_name(slot: int) -> String:
 	if not unit.enemy:
 		return DataManager.get_character(unit.id).name
 	var name_text: String = DataManager.get_enemy(unit.id).name
-	if _sprites.size() > GameState.party_ids.size() + 1:
-		name_text += " " + String.chr(65 + slot - GameState.party_ids.size())
+	if _cards.size() > 1:
+		name_text += " " + String.chr(65 + slot - (_sprites.size() - _cards.size()))
 	return name_text
 
 
-func animate_action(event: Dictionary) -> void:
+func _clear_losses() -> void:
+	for slot: int in shield_losses:
+		_cards[slot].get_node("ShieldBar").queue_redraw()
+	shield_losses.clear()
+
+
+func clear_targets() -> void:
 	_hide_pins()
 	_stop_bounces()
+	_clear_losses()
+
+
+func animate_action(event: Dictionary) -> void:
+	clear_targets()
 	_shown.clear()
 	for slot: int in _cards:
 		_cards[slot].get_node("Intent").hide()

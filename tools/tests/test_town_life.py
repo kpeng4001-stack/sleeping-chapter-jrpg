@@ -23,6 +23,19 @@ class TownLifeContracts(unittest.TestCase):
             validator.check_town_life(self.data)
             self.assertTrue(any(reason in e for e in errors), errors)
 
+    def test_daylight(self):
+        for change in ({"day_start": True}, {"night_start": 1440}, {"day_start": 1140}):
+            with patch.dict(self.config, change):
+                self.reject("daylight")
+        for room in ("room_missing", "room_raine_house", "room_windbell_road"):
+            with patch.dict(self.config, outdoors=self.config["outdoors"] + [room]):
+                self.reject("outdoor")
+
+    def test_sky_keyframes(self):
+        for invalid in ({"light": False}, {"light": 1.1}, {"sun": -1.2}, {"sun": None}, {"label": " "}, {"tints": "000000"}):
+            with patch.dict(self.config["sky"][2], invalid):
+                self.reject("sky")
+
     def test_clock_and_light(self):
         self.config["wake_times"] = [600, 1440]
         self.reject("clock")
@@ -78,6 +91,17 @@ class TownLifeContracts(unittest.TestCase):
     def test_missing_activity(self):
         self.plans.pop("npc_piper")
         self.reject("Roster")
+
+    def test_street_lamps(self):
+        lights = self.town["lights"]
+        missing = []
+        for prop in self.town["decorations"]:
+            if not prop.get("sprite_path", "").endswith("/honey_lamp.png"):
+                continue
+            x, y = prop["pos"]
+            if not any(lamp["pos"][0] == x and 40 <= y - lamp["pos"][1] <= 60 and lamp["energy"] > 0 for lamp in lights):
+                missing.append(prop["pos"])
+        self.assertEqual(missing, [])
 
     def test_market_square(self):
         booths = [d for d in self.town["decorations"] if d.get("keeper")]
@@ -152,6 +176,13 @@ class TownLifeContracts(unittest.TestCase):
                 self.assertEqual(self.town["wall_grid"][(y + 32) // tile][x // tile], ".")
                 self.assertIn(self.town["ground_grid"][(y + 32) // tile][x // tile], self.town["guide"]["roads"])
                 self.assertTrue(definitions[house["id"]]["default"][0]["lines"][0]["text"].strip())
+
+    def test_indoor_window_light(self):
+        for rid in self.config["indoors"]:
+            props = self.data["rooms"]["rooms"][rid]["decorations"]
+            shafts = [d for d in props if d["sprite_path"].endswith("/window_dust.svg")]
+            self.assertTrue(shafts, rid)
+            self.assertTrue(all(d.get("window_view") and d["layer"] == "back" and "solid_rect" not in d for d in shafts), rid)
 
     def test_partitions_are_solid(self):
         rooms = self.data["rooms"]["rooms"]

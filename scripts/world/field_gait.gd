@@ -14,12 +14,13 @@ var _clock: float
 func setup(foe: Dictionary, field_scale: float, feet: Vector2, stagger: float) -> void:
 	ground = feet
 	_faces_left = foe.get("faces_left", false)
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	material = preload("res://assets/shaders/field_sprite.tres")
 	texture = DataManager.load_texture(foe.sprite_path)
 	if texture == null:
 		return
 	var height: float = texture.get_height() * field_scale
-	_anchor = feet - Vector2(0, height * 0.42)
+	_anchor = feet - Vector2(0, height * 0.49)
 	position = _anchor
 	scale = Vector2.ONE * field_scale
 	_phase = stagger

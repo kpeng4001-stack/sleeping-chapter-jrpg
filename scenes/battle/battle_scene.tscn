@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Material" path="res://assets/themes/atlas_locket.tres" id="locket"]
 [ext_resource type="Material" path="res://assets/themes/atlas_inlay.tres" id="inlay"]
@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_battle.svg" id="folio"]
 
 [ext_resource type="Script" path="res://scripts/battle/command_feedback.gd" id="feedback"]
+[ext_resource type="Script" path="res://scripts/battle/battle_primer.gd" id="primer"]
 [ext_resource type="Script" path="res://scripts/battle/battle_ui.gd" id="ui"]
 [ext_resource type="Script" path="res://scripts/battle/battle_cast.gd" id="cast"]
 
@@ -105,6 +106,65 @@ vertical_alignment = 1
 clip_text = true
 theme_override_font_sizes/font_size = 15
 
+[node name="Primer" type="Control" parent="."]
+visible = false
+offset_left = 675.0
+offset_top = 7.0
+offset_right = 1072.0
+offset_bottom = 100.0
+mouse_filter = 2
+script = ExtResource("primer")
+
+[node name="Paper" type="PanelContainer" parent="Primer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"Postcard"
+
+[node name="Symbol" type="TextureRect" parent="Primer"]
+offset_left = 20.0
+offset_top = 27.0
+offset_right = 56.0
+offset_bottom = 67.0
+texture_filter = 2
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Heading" type="Label" parent="Primer"]
+offset_left = 63.0
+offset_top = 15.0
+offset_right = 310.0
+offset_bottom = 45.0
+theme_type_variation = &"InkTitle"
+theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
+
+[node name="Body" type="Label" parent="Primer"]
+offset_left = 63.0
+offset_top = 45.0
+offset_right = 310.0
+offset_bottom = 75.0
+theme_type_variation = &"MarginNote"
+theme_override_font_sizes/font_size = 17
+vertical_alignment = 1
+
+[node name="Fold" type="Button" parent="Primer"]
+offset_left = 312.0
+offset_top = 17.0
+offset_right = 379.0
+offset_bottom = 76.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+tooltip_text = "收起本场指引，战后可在手账中回看图解"
+theme_type_variation = &"Order"
+theme_override_font_sizes/font_size = 16
+text = "收起\nTab"
+
 [node name="Log" type="Panel" parent="."]
 material = ExtResource("inlay")
 offset_left = 104
@@ -144,6 +204,8 @@ vertical_alignment = 1
 clip_text = true
 
 [node name="Prev" type="Button" parent="Commands"]
+theme_type_variation = &"Order"
+mouse_default_cursor_shape = 2
 visible = false
 offset_left = 22.0
 offset_top = 12.0
@@ -153,6 +215,8 @@ focus_mode = 0
 text = "◀"
 
 [node name="Next" type="Button" parent="Commands"]
+theme_type_variation = &"Order"
+mouse_default_cursor_shape = 2
 visible = false
 offset_left = 269.0
 offset_top = 12.0
@@ -171,7 +235,6 @@ offset_right = 327
 offset_bottom = 108
 focus_mode = 0
 text = ""
-theme_override_font_sizes/font_size = 20
 
 [node name="Option1" type="Button" parent="Commands"]
 expand_icon = true
@@ -183,7 +246,6 @@ offset_right = 327
 offset_bottom = 156
 focus_mode = 0
 text = ""
-theme_override_font_sizes/font_size = 20
 
 [node name="Option2" type="Button" parent="Commands"]
 expand_icon = true
@@ -195,7 +257,6 @@ offset_right = 327
 offset_bottom = 204
 focus_mode = 0
 text = ""
-theme_override_font_sizes/font_size = 20
 
 [node name="Option3" type="Button" parent="Commands"]
 expand_icon = true
@@ -207,7 +268,6 @@ offset_right = 327
 offset_bottom = 252
 focus_mode = 0
 text = ""
-theme_override_font_sizes/font_size = 20
 
 [node name="Option4" type="Button" parent="Commands"]
 expand_icon = true
@@ -219,7 +279,6 @@ offset_right = 327
 offset_bottom = 300
 focus_mode = 0
 text = ""
-theme_override_font_sizes/font_size = 20
 
 [node name="Action" type="Button" parent="Commands"]
 visible = false
@@ -291,7 +350,7 @@ theme_type_variation = &"Label"
 horizontal_alignment = 0
 vertical_alignment = 1
 clip_text = true
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 19
 
 [node name="SP0" type="Label" parent="Status"]
 offset_left = 411.0
@@ -302,7 +361,7 @@ theme_type_variation = &"Label"
 horizontal_alignment = 0
 vertical_alignment = 1
 clip_text = true
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 19
 
 [node name="BP0" type="Label" parent="Status"]
 offset_left = 526.0
@@ -326,15 +385,15 @@ expand_mode = 1
 
 [node name="Health0" type="ProgressBar" parent="Status"]
 offset_left = 111.0
-offset_top = 60.0
-offset_right = 356.0
+offset_top = 57.0
+offset_right = 351.0
 offset_bottom = 70.0
 show_percentage = false
 theme_type_variation = &"HealthBar"
 
 [node name="Spirit0" type="ProgressBar" parent="Status"]
-offset_left = 363.0
-offset_top = 60.0
+offset_left = 368.0
+offset_top = 57.0
 offset_right = 505.0
 offset_bottom = 70.0
 show_percentage = false
@@ -380,7 +439,7 @@ theme_type_variation = &"Label"
 horizontal_alignment = 0
 vertical_alignment = 1
 clip_text = true
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 19
 
 [node name="SP1" type="Label" parent="Status"]
 offset_left = 411.0
@@ -391,7 +450,7 @@ theme_type_variation = &"Label"
 horizontal_alignment = 0
 vertical_alignment = 1
 clip_text = true
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 19
 
 [node name="BP1" type="Label" parent="Status"]
 offset_left = 526.0
@@ -415,15 +474,15 @@ expand_mode = 1
 
 [node name="Health1" type="ProgressBar" parent="Status"]
 offset_left = 111.0
-offset_top = 137.0
-offset_right = 356.0
+offset_top = 134.0
+offset_right = 351.0
 offset_bottom = 147.0
 show_percentage = false
 theme_type_variation = &"HealthBar"
 
 [node name="Spirit1" type="ProgressBar" parent="Status"]
-offset_left = 363.0
-offset_top = 137.0
+offset_left = 368.0
+offset_top = 134.0
 offset_right = 505.0
 offset_bottom = 147.0
 show_percentage = false
@@ -442,17 +501,17 @@ theme_override_font_sizes/font_size = 21
 
 [node name="Minus" type="Button" parent="Status"]
 offset_left = 24.0
-offset_top = 174.0
+offset_top = 233.0
 offset_right = 112.0
-offset_bottom = 220.0
+offset_bottom = 279.0
 focus_mode = 0
 text = "Q  −"
 
 [node name="Boost" type="Label" parent="Status"]
 offset_left = 123.0
-offset_top = 174.0
+offset_top = 233.0
 offset_right = 287.0
-offset_bottom = 220.0
+offset_bottom = 279.0
 theme_type_variation = &"AccentLabel"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -470,41 +529,40 @@ expand_mode = 1
 
 [node name="Plus" type="Button" parent="Status"]
 offset_left = 286.0
-offset_top = 174.0
+offset_top = 233.0
 offset_right = 374.0
-offset_bottom = 220.0
+offset_bottom = 279.0
 focus_mode = 0
 text = "E  +"
 
 [node name="Back" type="Button" parent="Status"]
-offset_left = 502.0
-offset_top = 174.0
-offset_right = 672.0
-offset_bottom = 220.0
+offset_left = 378.0
+offset_top = 233.0
+offset_right = 492.0
+offset_bottom = 279.0
 focus_mode = 0
-text = "X   返回"
+text = "返回 [X]"
+mouse_default_cursor_shape = 2
+
+[node name="Proceed" type="Button" parent="Status"]
+offset_left = 505.0
+offset_top = 233.0
+offset_right = 672.0
+offset_bottom = 279.0
+theme_type_variation = &"PrimaryAction"
+mouse_default_cursor_shape = 2
+focus_mode = 0
 
 [node name="Hint" type="Label" parent="Status"]
 offset_left = 27
-offset_top = 220
-offset_right = 680
-offset_bottom = 259
+offset_top = 179
+offset_right = 672
+offset_bottom = 228
 theme_type_variation = &"Label"
 horizontal_alignment = 0
 vertical_alignment = 1
 clip_text = true
-theme_override_font_sizes/font_size = 19
-
-[node name="Keys" type="Label" parent="Status"]
-offset_left = 25
-offset_top = 273
-offset_right = 673.0
-offset_bottom = 318
-theme_type_variation = &"MutedLabel"
-horizontal_alignment = 0
-vertical_alignment = 1
-clip_text = true
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 21
 
 [node name="Feedback" type="Node2D" parent="."]
 script = ExtResource("feedback")

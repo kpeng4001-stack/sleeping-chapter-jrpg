@@ -1,4 +1,4 @@
-extends Node
+extends "res://tests/integration/replay.gd"
 
 var _ui: BattleUI
 var _main: Node
@@ -41,6 +41,7 @@ func _command(skill: bool, boost: int, second: bool = false) -> void:
 
 func _exhibition(id: String, party: Array[String]) -> bool:
 	var fight: BattleEngine = BattleEngine.new(DataManager.get_battle_setup(id, party), 3)
+	EventBus.battle_music_changed.emit(id)
 	_ui.open(fight)
 	await _frames(24)
 	while _ui.menu == GameConstants.BattleMenu.RESOLVING:
@@ -65,8 +66,7 @@ func _ready() -> void:
 	GameState.set_flag("flag_ruin_wind_puzzle_solved")
 	GameState.set_flag("flag_roland_headed_to_ruin")
 	GameState.set_current_room("room_old_windmill_ruin")
-	_main = preload("res://scenes/main.tscn").instantiate()
-	_main.save_system = SaveSystem.new("user://reel_%d" % OS.get_process_id())
+	_main = _make_main()
 	add_child(_main)
 	_ui = _main.battle_ui
 	await _frames(3)
@@ -74,18 +74,16 @@ func _ready() -> void:
 		GameState.set_ui_mode(GameConstants.UIMode.BATTLE)
 		_main.hud.hide()
 		_main.world_viewport_container.hide()
-		EventBus.battle_music_changed.emit("meadow_nest")
 		var first: bool = await _exhibition("windmill_guardian", ["fina", "noah"])
+		_main.sound.enter_room("room_bell_meadow", GameState.day_minute())
 		var second: bool = await _exhibition("meadow_nest", ["kasim", "amu"])
 		print("Exhibition complete ", first and second)
-		_main.queue_free()
-		await _frames(6)
-		get_tree().quit(0 if first and second else 1)
+		await _finish_replay(_main, 0 if first and second else 1)
 		return
 	var fight: BattleEngine = GameState.begin_battle("windmill_guardian", 3)
 	if not fight:
 		push_error("Guardian unavailable")
-		get_tree().quit(1)
+		await _finish_replay(_main, 1)
 		return
 	_main.hud.hide()
 	_main.world_viewport_container.hide()
@@ -101,6 +99,4 @@ func _ready() -> void:
 		await _command(skill, boost)
 	print("Reel outcome ", fight.outcome)
 	await _frames(98)
-	_main.queue_free()
-	await _frames(6)
-	get_tree().quit(0 if fight.outcome == GameConstants.BattleOutcome.VICTORY else 1)
+	await _finish_replay(_main, 0 if fight.outcome == GameConstants.BattleOutcome.VICTORY else 1)

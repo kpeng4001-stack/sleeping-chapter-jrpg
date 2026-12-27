@@ -25,34 +25,50 @@ func position_seconds() -> float:
 	return _voices[_active].get_playback_position() if not current_id.is_empty() else 0.0
 
 
-func switch_to(id: String, library: Dictionary, seconds: float, offset: float = 0.0) -> void:
-	if current_id == id:
-		return
-	var track: Dictionary = library.get(id, {})
-	var stream: AudioStream = null
+static func read_stream(path: Variant) -> AudioStream:
+	if not path is String or path.is_empty() or not ResourceLoader.exists(path, "AudioStream"):
+		return null
+	var stream: AudioStream = load(path) as AudioStream
+	return stream if stream != null and stream.get_length() > 0.0 else null
+
+
+func switch_to(id: String, library: Dictionary, seconds: float, offset: float = 0.0, pitch: float = 1.0, sync: bool = false) -> bool:
+	if _voices.is_empty() or not is_finite(seconds) or seconds < 0.0 or not is_finite(offset) or not is_finite(pitch) or pitch <= 0.0:
+		return false
+	if current_id == id and not sync:
+		return true
+	var stream: AudioStream
+	var gain: float = 0.0
 	if not id.is_empty():
-		if track.is_empty() or not ResourceLoader.exists(track.path):
-			return
-		stream = load(track.path) as AudioStream
+		var track: Variant = library.get(id)
+		if not track is Dictionary:
+			return false
+		var db: Variant = track.get("gain_db", 0.0)
+		if typeof(db) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(db) or db > 0.0:
+			return false
+		stream = read_stream(track.get("path"))
 		if stream == null:
-			return
+			return false
+		gain = db_to_linear(db)
 	var next: int = 1 - _active
-	if _voices[next].stream != stream:
+	if sync or _voices[next].stream != stream:
 		if _power[next] > _power[_active]:
 			next = _active
 		var voice: AudioStreamPlayer = _voices[next]
 		voice.stop()
 		voice.stream = stream
+		voice.pitch_scale = pitch
 		voice.volume_linear = 0.0
 		_power[next] = 0.0
 		if stream != null and DisplayServer.get_name() != "headless":
-			voice.play(fmod(offset, stream.get_length()))
-	_gains[next] = db_to_linear(float(track.get("gain_db", 0.0))) if stream != null else 0.0
+			voice.play(fposmod(offset, stream.get_length()))
+	_gains[next] = gain
 	_start_power = _power
 	_active = next
 	_duration = seconds
 	_fade = 0.0
 	current_id = id
+	return true
 
 
 func _process(delta: float) -> void:
@@ -60,7 +76,7 @@ func _process(delta: float) -> void:
 		var response: float = 15.0 if duck < _duck_level else 5.0
 		_duck_level = lerpf(_duck_level, duck, 1.0 - exp(-delta * response))
 	if _fade < 1.0:
-		_fade = minf(1.0, _fade + delta / _duration)
+		_fade = minf(1.0, _fade + delta / _duration) if _duration > 0.0 else 1.0
 		var blend: float = 0.5 - 0.5 * cos(PI * _fade)
 		_power = _start_power * (1.0 - blend)
 		if not current_id.is_empty():

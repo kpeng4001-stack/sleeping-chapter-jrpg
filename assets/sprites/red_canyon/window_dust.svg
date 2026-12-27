@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="240" viewBox="0 0 160 240">
+  <defs>
+    <linearGradient id="beam" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop stop-color="#ffefab" stop-opacity=".27"/>
+      <stop offset=".38" stop-color="#ffe098" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#ffb65e" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#beam)" d="M2 0h62l95 240H45Z"/>
+  <path fill="url(#beam)" opacity=".64" d="M7 0h11l51 197H51ZM23 0h17l71 226H85ZM46 0h9l74 207h-17Z"/>
+  <path fill="#ffdf87" fill-opacity=".11" d="M27 116h24l6 19H31ZM56 116h24l7 19H62ZM85 116h24l8 19H92ZM32 139h26l7 22H37ZM64 139h25l8 22H71ZM94 139h25l9 22h-26Z"/>
+  <path fill="#fff3ab" fill-opacity=".59" d="M36 62h2v2h-2zM52 40h1v2h-1zM60 89h2v1h-2zM81 120h1v2h-1zM37 108h1v1h-1zM78 164h2v2h-2zM59 181h1v1h-1zM96 145h2v1h-2zM68 66h1v1h-1zM21 24h1v1h-1z"/>
+</svg>

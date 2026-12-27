@@ -1,15 +1,25 @@
 """Consistency of the production brief, skill cues and deliverable atlases."""
 import json
+import os
 import re
 import struct
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / "docs/windbell"
 TOOLS = ROOT / "tools/art/windbell"
+sys.path.insert(0, str(ROOT / "tools"))
+from art import sources
+
+
+def reference(path):
+    if path.startswith("assets/"):
+        return (ROOT / path).is_file()
+    return path in sources.records()
 
 
 def read_json(path):
@@ -34,17 +44,129 @@ class WindbellArtTest(unittest.TestCase):
             if name.endswith("_action") and (portraits / f"{actor}.png").is_file():
                 inputs.add(actor + "_faces")
         guide = (ART / "README.md").read_text(encoding="utf8")
-        inputs.update(re.findall(r"\(source/(\w+_model)\.png\)", guide))
-        source = ART / "source"
-        for file in ("hero_prompts.json", "ensemble_prompts.json", "recruit_prompts.json"):
+        inputs.update(re.findall(r"`(\w+_model)\.png`", guide))
+        source = Path("docs/windbell/source")
+        for file in ("hero_prompts.json", "ensemble_prompts.json", "recruit_prompts.json", "family_field_prompts.json"):
             for job in read_json(ART / file).values():
                 for path in job["referenced_image_paths"]:
-                    self.assertTrue((ROOT / path).is_file(), path)
-        self.assertEqual(set(source.iterdir()), {source / (key + ".png") for key in inputs}
+                    self.assertTrue(reference(path), path)
+        self.assertEqual({Path(p) for p in sources.records() if Path(p).parent == source}, {source / (key + ".png") for key in inputs}
                          | {source / "party_signals.svg", source / "techniques.svg"})
 
+    def test_production_records_and_originals(self):
+        catalog = sources.records()
+        self.assertTrue(set(sources.EXTRAS) <= catalog.keys())
+        for path, item in catalog.items():
+            self.assertRegex(item["sha256"], "^[0-9a-f]{64}$")
+            self.assertEqual(len(item["size"]), 2)
+            self.assertTrue(all(type(n) is int and n > 0 for n in item["size"]))
+            self.assertNotIn("..", Path(path).parts)
+            self.assertTrue(path.startswith(("docs/windbell/", "docs/market/")))
+        for region in ("market", "windbell"):
+            layout = read_json(ROOT / "tools/art" / region / "layout.json")
+            for name, spec in layout.items():
+                if "rows" not in spec or "cols" not in spec:
+                    continue
+                cuts = catalog[f"docs/{region}/source/{name}.png"]["cuts"]
+                self.assertCountEqual(cuts, [",".join(map(str, line)) for line in sources.cuts(spec)])
+                self.assertTrue(all(type(n) is int and 0 <= n < 0.28 * 255 for n in cuts.values()))
+        if sources.library().exists() or os.environ.get("WIND_ART_ROOT"):
+            sources.verify(sources.library(), catalog)
+
+    def test_reject_missing_or_changed_external_art(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            catalog = sources.records()
+            with self.assertRaisesRegex(ValueError, "list has changed"):
+                sources.verify(folder, catalog)
+            with self.assertRaisesRegex(ValueError, "Invalid production"):
+                sources.verify(folder, {"../file": {}})
+            for key in sources.EXTRAS:
+                target = folder / key
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b"invalid")
+            with self.assertRaisesRegex(ValueError, "Changed production input"):
+                sources.verify(folder, {key: catalog[key] for key in sources.EXTRAS})
+
+    def test_field_cells_match_the_world_pixel_grid(self):
+        sprites = ROOT / "assets/sprites"
+        registry = read_json(ROOT / "data/asset_manifest.json")["assets"]
+        field = {ROOT / entry["path"] for entry in registry.values() if entry["category"] == "character"}
+        sheets = set()
+        for folder in (sprites / "windbell/field", sprites / "chimes"):
+            for resource in folder.glob("*.tres"):
+                with self.subTest(field=resource.stem):
+                    text = resource.read_text(encoding="utf8")
+                    sheet = ROOT / re.search(r'path="res://([^"]+\.png)"', text)[1]
+                    sheets.add(sheet)
+                    width, height = png_size(sheet)
+                    self.assertIn((width, height), ((480, 320), (1040, 320)))
+                    regions = re.findall(r"region = Rect2\(([^)]+)\)", text)
+                    self.assertEqual(len(regions), width * height // 6400)
+                    self.assertCountEqual(regions, [f"{x}, {y}, 80, 80" for x in range(0, width, 80)
+                                                    for y in range(0, height, 80)])
+        for key, rows in (("father", 8), ("young_raine", 4)):
+            sheet = sprites / f"windbell/field/{key}.png"
+            sheets.add(sheet)
+            self.assertEqual(png_size(sheet), (480, 80 * rows))
+        self.assertEqual(sheets, field)
+
+    def test_portraits_have_full_resolution_sources_and_single_owners(self):
+        heroes = read_json(ROOT / "data/characters.json")["characters"]
+        sprites = ROOT / "assets/sprites"
+        rendered = []
+        for region in ("windbell", "market"):
+            layout = read_json(ROOT / "tools/art" / region / "layout.json")
+            pages = layout["expressions"].copy()
+            if region == "windbell":
+                moods = ("neutral", "happy", "sweat", "surprise", "angry", "embarrassed", "sad", "serious")
+                for actor in heroes:
+                    pages[actor + "_faces"] = [actor + "/" + mood for mood in moods]
+            for name, expressions in pages.items():
+                with self.subTest(page=name):
+                    width, height = sources.records()[f"docs/{region}/source/{name}.png"]["size"]
+                    columns = min(4, len(expressions))
+                    rows = (len(expressions) + columns - 1) // columns
+                    self.assertGreaterEqual(width, columns * 360)
+                    self.assertGreaterEqual(height, rows * 360)
+                    self.assertEqual(len(layout[name]["rows"]), rows + 1)
+                    for edges in layout[name]["cols"]:
+                        self.assertEqual(len(edges), columns + 1)
+                for expression in expressions:
+                    actor, mood = expression.split("/")
+                    rendered.append(sprites / (f"portraits/{actor}.png" if mood == "neutral" else
+                                               f"windbell/faces/{actor}_{mood}.png"))
+        faces = list((sprites / "windbell/faces").glob("*.png"))
+        portraits = [p for p in (sprites / "portraits").glob("*.png")
+                     if p.stem not in ("young_raine", "father", "narrator")]
+        self.assertCountEqual(rendered, faces + portraits)
+
+    def test_every_battle_actor_has_eight_source_poses(self):
+        layout = read_json(TOOLS / "layout.json")
+        actors = set(read_json(ROOT / "data/characters.json")["characters"]) | {"xiaobai", "xuetuan"}
+        for actor in actors:
+            name = actor + "_action"
+            with self.subTest(sheet=name):
+                self.assertIn(name, layout)
+                spec = layout[name]
+                self.assertEqual(len(spec["rows"]), 3)
+                self.assertEqual([len(row) for row in spec["cols"]], [5, 5])
+                self.assertEqual(len(spec["heights"]), 8)
+                if actor not in ("xiaobai", "xuetuan"):
+                    self.assertEqual(len(spec["offsets"]), 8)
+
+    def test_monster_pose_columns(self):
+        layout = read_json(TOOLS / "layout.json")
+        for key, spec in layout["monsters"].items():
+            with self.subTest(monster=key):
+                columns = spec.get("flip_columns", [])
+                self.assertIsInstance(columns, list)
+                self.assertTrue(all(type(i) is int and 0 <= i < 4 for i in columns))
+                self.assertEqual(len(columns), len(set(columns)))
+
     def test_skill_cues_follow_books(self):
-        subprocess.run([sys.executable, "-B", TOOLS / "skill_art.py", "--check"], check=True)
+        report = subprocess.check_output([sys.executable, "-B", TOOLS / "skill_art.py", "--check"], text=True)
+        self.assertEqual(report.strip(), "17 traits, 119 active skills, 102 passives, 442 rank V endings")
 
     def test_neutral_expression_uses_only_the_default_portrait(self):
         sprites = ROOT / "assets/sprites"
@@ -59,7 +181,7 @@ class WindbellArtTest(unittest.TestCase):
     def test_recruit_sources(self):
         for name, job in read_json(ART / "recruit_prompts.json").items():
             with self.subTest(source=name):
-                self.assertTrue((ART / "source" / (name + ".png")).is_file())
+                self.assertTrue(reference("docs/windbell/source/" + name + ".png"))
                 self.assertTrue(job["prompt"].strip())
 
     def test_brief_matches_real_assets(self):
@@ -86,7 +208,7 @@ class WindbellArtTest(unittest.TestCase):
                 self.assertIn(f'[{person["角色"]}](skills/{book.name})', index)
                 self.assertTrue(book.read_text(encoding="utf8").startswith("# " + person["角色"] + " · "))
                 for asset in person["沿用"]:
-                    self.assertTrue((ROOT / asset).is_file(), asset)
+                    self.assertTrue(reference(asset), asset)
                 key = person["美术键"]
                 paths = {m: faces / f"{key}_{m}.png" for m in moods}
                 paths["neutral"] = faces.parent.parent / "portraits" / f"{key}.png"
@@ -109,31 +231,39 @@ class WindbellArtTest(unittest.TestCase):
                 self.assertIn(f"特性「{trait}」", party)
                 self.assertIn(f"| {trait} |", index)
                 passives = re.findall(r"^\| \*\*(.+?)\*\* \|", book, re.M)
+                self.assertEqual(len(set(passives)), 6)
                 self.assertIn("、".join(passives), index)
                 entries = re.findall(r"^### (.+?) · (.+?)\n\n[^\n]+\n[^\n]+\n\| 一 \| (\d+) SP。(.+?) \|", book, re.M)
                 self.assertEqual([kind for _, kind, _, _ in entries],
-                                 ["招牌", "招牌", "专长", "进修 Lv.4", "进修 Lv.10", "绝技"])
+                                 ["招牌", "招牌", "专长", "进修 Lv.4", "进修 Lv.6", "进修 Lv.10", "绝技"])
                 for name, kind, sp, effect in entries:
                     source = growth if kind.startswith("进修") else party
                     row = next(line for line in source.splitlines()
                                if f"{name}（{sp}）" in line or f"{name} | {sp} |" in line)
                     self.assertIn(effect.rstrip("。"), row)
-                if key in heroes:
-                    equipped = [skills[skill] for skill in heroes[key]["skills"]]
-                    self.assertCountEqual([(x["name"], x["sp_cost"]) for x in equipped],
-                                          [(name, int(sp)) for name, _, sp, _ in entries[:2]])
-                    effects = {name: effect for name, _, _, effect in entries[:2]}
-                    weapons = {"bow": "弓", "shield": "盾", "staff": "杖", "dagger": "短刃", "sword": "剑"}
-                    elements = {"wind": "风", "fire": "火", "ice": "冰", "lightning": "雷",
-                                "dark": "暗", "leaf": "草", "none": ""}
-                    for skill in equipped:
-                        if not skill["hits"]:
-                            continue
-                        effect = effects[skill["name"]]
-                        tags = weapons[skill["weapon_type"]] + elements[skill["element"]]
-                        self.assertIn(f'{tags} {skill["power"]:.2f}', effect)
-                        hits = re.search(r"× (\d+) 段", effect)
-                        self.assertEqual(int(hits[1]) if hits else 1, skill["hits"])
+                self.assertIn(key, heroes)
+                hero = heroes[key]
+                trained = [hero["study_skill"], *hero.get("advanced", [])]
+                level_six = [skills[sid] for sid in trained if skills[sid]["learn_level"] == 6]
+                self.assertEqual([(move["name"], move["sp_cost"], move["learn_cost"]) for move in level_six],
+                                 [(entries[4][0], int(entries[4][2]), 2)])
+                self.assertLessEqual(set(passives[-2:]), {v["name"] for v in hero["talents"].values()})
+                equipped = [skills[skill] for skill in hero["skills"]]
+                self.assertCountEqual([(x["name"], x["sp_cost"]) for x in equipped],
+                                      [(name, int(sp)) for name, _, sp, _ in entries[:2]])
+                effects = {name: effect for name, _, _, effect in entries}
+                weapons = {"bow": "弓", "shield": "盾", "staff": "杖", "dagger": "短刃", "sword": "剑", "axe": "斧"}
+                elements = {"wind": "风", "fire": "火", "ice": "冰", "lightning": "雷",
+                            "dark": "暗", "leaf": "草", "none": ""}
+                for skill in equipped + level_six:
+                    if not skill["hits"]:
+                        continue
+                    effect = effects[skill["name"]].replace("短刃基础", "短刃")
+                    tags = weapons[skill["weapon_type"]] + elements[skill["element"]]
+                    self.assertIn(f'{tags} {skill["power"]:.2f}', effect)
+                    effect = effect.split("改为")[0]
+                    hits = re.search(r"× (\d+) 段", effect)
+                    self.assertEqual(int(hits[1]) if hits else 1, skill["hits"])
         for key, weapon, element, profile in [
             ("fina", "dagger", "dark", "成对鉴宝短刃｜属性：暗"),
             ("kasim", "sword", "wind", "沙海弯刀（剑类）｜属性：风"),
@@ -151,8 +281,14 @@ class WindbellArtTest(unittest.TestCase):
         heroes = read_json(ROOT / "data/characters.json")["characters"]
         folder = ROOT / "assets/sprites/windbell/battle"
         self.assertEqual(png_size(folder / "techniques.png"), (4 * 192, (len(cues) + 3) // 4 * 192))
-        self.assertCountEqual([(hero, skill) for hero, skill, _, _ in cues],
-                              [(hero, skill) for hero, data in heroes.items() for skill in data["skills"]])
+        skills = read_json(ROOT / "data/skills.json")["skills"]
+        expected = []
+        for hero, data in heroes.items():
+            expected.extend((hero, skill) for skill in data["skills"])
+            courses = [data["study_skill"], *data.get("advanced", [])]
+            expected.extend((hero, skill) for skill in courses if skills[skill]["learn_level"] == 6)
+        self.assertEqual(len(expected), 51)
+        self.assertCountEqual([(hero, skill) for hero, skill, _, _ in cues], expected)
         for i, (hero, skill, base, frames) in enumerate(cues):
             with self.subTest(skill=skill):
                 self.assertIn(base, range(8))
@@ -173,7 +309,7 @@ class WindbellArtTest(unittest.TestCase):
         for key in ("mia", "eve", "miye", "xiaobai", "xuetuan"):
             with self.subTest(key=key):
                 size = 96 if key in ("xiaobai", "xuetuan") else 192
-                for kind, expected in [("field", (384, 256)), ("battle", (size * 4, size * 2))]:
+                for kind, expected in [("field", (480, 320)), ("battle", (size * 4, size * 2))]:
                     atlas = root / kind / f"{key}.png"
                     self.assertEqual(png_size(atlas), expected)
                     self.assertIn(atlas.relative_to(ROOT).as_posix(), registered)

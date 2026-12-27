@@ -11,7 +11,8 @@
       "max_shield": 4,
       "weaknesses": [
         "bow",
-        "fire"
+        "fire",
+        "leaf"
       ],
       "exp_reward": 80,
       "gold_reward": 40,
@@ -43,7 +44,8 @@
       "max_shield": 5,
       "weaknesses": [
         "shield",
-        "wind"
+        "wind",
+        "lightning"
       ],
       "exp_reward": 215,
       "gold_reward": 70,
@@ -108,7 +110,8 @@
       "max_shield": 3,
       "weaknesses": [
         "shield",
-        "wind"
+        "wind",
+        "light"
       ],
       "exp_reward": 27,
       "gold_reward": 28,
@@ -140,7 +143,8 @@
       "max_shield": 2,
       "weaknesses": [
         "bow",
-        "fire"
+        "fire",
+        "ice"
       ],
       "exp_reward": 22,
       "gold_reward": 24,
@@ -180,7 +184,7 @@
       "family": "软泥",
       "trail_name": "露水圆印",
       "trace": "晨露里有两串圆印，麦秆一根也没折。顺着驿道草丛找找。",
-      "codex_note": "喜欢在清晨排成一排晒太阳的草坪原住民，弹性极佳。"
+      "codex_note": "清早的草坡上总挤着一排，争着晒太阳。最外头那只被挤下去，转眼又弹了回来。"
     },
     "grumpy_scarecrow": {
       "id": "grumpy_scarecrow",
@@ -202,7 +206,7 @@
       "family": "草木",
       "trail_name": "遗落的草叉",
       "trace": "田埂上少了一根木桩。听见草叉刮石头的声音，就别再往前走了。",
-      "codex_note": "因为连续三年没收到镇长发的草帽补贴，被青风魔力吹醒后见人就挥草叉。"
+      "codex_note": "镇长欠它三顶草帽。青风一吹，它从田埂上拔起脚，扛着草叉去讨账了。"
     },
     "lost_ram": {
       "id": "lost_ram",
@@ -224,7 +228,7 @@
       "family": "走兽",
       "trail_name": "栅栏上的毛",
       "trace": "断栅栏上挂着一撮卷毛。牧人说围巾被扯走的那天，山坡上起了雾。",
-      "codex_note": "曾创下把白风骑士团长顶飞三米远的辉煌战绩，脾气比双角还硬。"
+      "codex_note": "白风骑士团长说自己跳过了三米宽的沟。那天在场的牧人都记得，是谁在后头顶了一下。"
     },
     "dandelion_sprite": {
       "id": "dandelion_sprite",
@@ -246,7 +250,7 @@
       "family": "花灵",
       "trail_name": "逆风的绒毛",
       "trace": "风停了，果园那团绒毛还在逆风飞。有人忍不住打了个喷嚏。",
-      "codex_note": "乘着青风乱流飘进麦穗镇的小精灵，一受惊就会让人连打十个喷嚏。"
+      "codex_note": "顺着乱风飘进麦穗镇的。它一受惊就撒绒毛，害得旁人连打十个喷嚏。"
     },
     "windmill_golem": {
       "id": "windmill_golem",
@@ -289,7 +293,7 @@
       "family": "守卫",
       "trail_name": "深井铲煤声",
       "trace": "红烟堡的矿工都上了井，炉底还有人一铲一铲地添煤。",
-      "codex_note": "赤铜峡谷矿井深处测温管错接废管、持续添煤的蒸汽机械。"
+      "codex_note": "矿井的测温管接到了一截废管上。炉子烧得通红，巨像摸到的却一直是冷铁。"
     },
     "honey_guard": {
       "id": "honey_guard",
@@ -303,7 +307,8 @@
       "max_shield": 2,
       "weaknesses": [
         "wind",
-        "shield"
+        "shield",
+        "dark"
       ],
       "exp_reward": 17,
       "gold_reward": 15,
@@ -336,7 +341,8 @@
       "max_shield": 4,
       "weaknesses": [
         "bow",
-        "fire"
+        "fire",
+        "dark"
       ],
       "exp_reward": 32,
       "gold_reward": 30,
@@ -370,7 +376,8 @@
       "max_shield": 2,
       "weaknesses": [
         "fire",
-        "shield"
+        "shield",
+        "light"
       ],
       "exp_reward": 19,
       "gold_reward": 18,
@@ -403,7 +410,8 @@
       "max_shield": 3,
       "weaknesses": [
         "shield",
-        "wind"
+        "wind",
+        "light"
       ],
       "exp_reward": 30,
       "gold_reward": 35,
@@ -513,7 +521,8 @@
       "max_shield": 3,
       "weaknesses": [
         "bow",
-        "shield"
+        "shield",
+        "dark"
       ],
       "exp_reward": 30,
       "gold_reward": 35,
@@ -536,6 +545,497 @@
       "trail_name": "矿轨黄灯",
       "trace": "夜饭后去北边的矿轨。灯明明熄了，远处还有两点黄光越靠越近。",
       "codex_note": "每天准时往封了十年的三号井送矿。有人把空车推回去，隔天它还多拉来一车。"
+    },
+    "lily_frog": {
+      "id": "lily_frog",
+      "name": "荷叶蛙",
+      "family": "两栖",
+      "level": 1,
+      "max_hp": 62,
+      "atk": 12,
+      "spd": 14,
+      "max_shield": 2,
+      "weaknesses": [
+        "bow",
+        "fire"
+      ],
+      "exp_reward": 12,
+      "gold_reward": 9,
+      "drops": [
+        {
+          "id": "slime_gel",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "dew_arc"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/lily_frog.png",
+      "faces_left": true,
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/lily_frog.png",
+        "gait": "hop",
+        "period_ms": 1240,
+        "stride": 78
+      },
+      "trail_name": "开花的脚印",
+      "trace": "驿道西南沿河走，鸦青的蹼印里浮着粉色花瓣。牧场也有。",
+      "codex_note": "小鸭往筐里装薄荷，它就把叶子上的水弹进去。筐里最后一根薄荷，总归它。",
+      "def": 4
+    },
+    "reed_duck": {
+      "id": "reed_duck",
+      "name": "背篓鸭",
+      "family": "水禽",
+      "level": 2,
+      "max_hp": 78,
+      "atk": 13,
+      "spd": 10,
+      "max_shield": 2,
+      "weaknesses": [
+        "wind",
+        "shield"
+      ],
+      "exp_reward": 17,
+      "gold_reward": 12,
+      "drops": [
+        {
+          "id": "mint_leaf",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "reed_peck"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/reed_duck.png",
+      "faces_left": true,
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/reed_duck.png",
+        "gait": "step",
+        "period_ms": 1120,
+        "stride": 60
+      },
+      "trail_name": "湿漉漉的筐底",
+      "trace": "驿道西南河湾，岸边一排小圆印里留着薄荷梗。",
+      "codex_note": "把药草藏在香蒲底下。啄完人就回头，给掉血最多的同伴喂一口，回 10 HP。",
+      "def": 6,
+      "assist": {
+        "type": "mend",
+        "value": 10
+      }
+    },
+    "peach_fairy": {
+      "id": "peach_fairy",
+      "name": "桃瓣仙",
+      "family": "花灵",
+      "level": 3,
+      "max_hp": 82,
+      "atk": 15,
+      "spd": 16,
+      "max_shield": 2,
+      "weaknesses": [
+        "bow",
+        "fire"
+      ],
+      "exp_reward": 21,
+      "gold_reward": 13,
+      "drops": [
+        {
+          "id": "wind_dust",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "petal_fan"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/peach_fairy.png",
+      "faces_left": true,
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/peach_fairy.png",
+        "gait": "fly",
+        "period_ms": 455,
+        "stride": 0
+      },
+      "trail_name": "逆风的落花",
+      "trace": "响铃牧场东北，花瓣从地上一路飘回树梢。",
+      "codex_note": "蜂群沿着花粉的甜味进攻。只要它还扇得动翅膀，同伴就能多打出 15% 伤害。",
+      "def": 5,
+      "assist": {
+        "type": "rally",
+        "value": 15
+      }
+    },
+    "moss_stag": {
+      "id": "moss_stag",
+      "name": "苔冠鹿王",
+      "family": "灵兽",
+      "level": 6,
+      "max_hp": 325,
+      "atk": 24,
+      "spd": 13,
+      "max_shield": 4,
+      "weaknesses": [
+        "shield",
+        "fire"
+      ],
+      "exp_reward": 128,
+      "gold_reward": 57,
+      "drops": [
+        {
+          "id": "tough_fiber",
+          "chance": 1.0
+        },
+        {
+          "id": "honey_wax",
+          "chance": 0.25
+        }
+      ],
+      "skills": [
+        "crown_charge",
+        "wind_gust"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/moss_stag.png",
+      "faces_left": true,
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/moss_stag.png",
+        "gait": "step",
+        "period_ms": 1370,
+        "stride": 82
+      },
+      "trail_name": "会走的树冠",
+      "trace": "在响铃牧场东北的飞花群或东侧蜂群累计赢两场，再去西北听铃。",
+      "codex_note": "桃瓣仙在鹿角间过冬。鹿王每轮替同伴接一次单体攻击，摇铃后再踏出一阵狂风。",
+      "def": 12,
+      "assist": {
+        "type": "guard"
+      }
+    },
+    "cap_courier": {
+      "id": "cap_courier",
+      "name": "伞帽邮差",
+      "family": "菌类",
+      "level": 3,
+      "max_hp": 96,
+      "atk": 15,
+      "spd": 11,
+      "max_shield": 2,
+      "weaknesses": [
+        "shield",
+        "fire"
+      ],
+      "exp_reward": 25,
+      "gold_reward": 14,
+      "drops": [
+        {
+          "id": "mint_leaf",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "cap_punch"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/cap_courier.png",
+      "faces_left": true,
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/cap_courier.png",
+        "gait": "step",
+        "period_ms": 885,
+        "stride": 56
+      },
+      "trail_name": "盖着红戳的包裹",
+      "trace": "旧风车岭南庭东南角和地窖西南的岔室都能捡到蘑菇形的邮戳。",
+      "codex_note": "皮包里全是寄给甲虫的药草。出拳后给损血最多的同伴回 16 HP，自己受伤也不拆信。",
+      "def": 6,
+      "assist": {
+        "type": "mend",
+        "value": 16
+      }
+    },
+    "bronze_beetle": {
+      "id": "bronze_beetle",
+      "name": "铜盔兜虫",
+      "family": "甲虫",
+      "level": 4,
+      "max_hp": 160,
+      "atk": 18,
+      "spd": 8,
+      "max_shield": 3,
+      "weaknesses": [
+        "bow",
+        "wind"
+      ],
+      "exp_reward": 43,
+      "gold_reward": 25,
+      "drops": [
+        {
+          "id": "honey_wax",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "horn_lift"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/bronze_beetle.png",
+      "faces_left": true,
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/bronze_beetle.png",
+        "gait": "step",
+        "period_ms": 990,
+        "stride": 57
+      },
+      "trail_name": "铜绿划痕",
+      "trace": "旧风车岭南庭东南角有几条细沟，沟底亮得像刚磨过的铜。",
+      "codex_note": "它替邮差把路上的碎石挑开。每轮还能替同伴挡下一招单体攻击，破盾就挡不住了。",
+      "def": 14,
+      "assist": {
+        "type": "guard"
+      }
+    },
+    "moon_moth": {
+      "id": "moon_moth",
+      "name": "月纹蛾",
+      "family": "鳞翅",
+      "level": 5,
+      "max_hp": 125,
+      "atk": 18,
+      "spd": 19,
+      "max_shield": 2,
+      "weaknesses": [
+        "bow",
+        "wind"
+      ],
+      "exp_reward": 49,
+      "gold_reward": 21,
+      "drops": [
+        {
+          "id": "wind_dust",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "moon_dust"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/moon_moth.png",
+      "faces_left": true,
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/moon_moth.png",
+        "gait": "fly",
+        "period_ms": 660,
+        "stride": 0
+      },
+      "trail_name": "两弯月亮",
+      "trace": "回风地窖南边的两间岔室里，墙上常映着成对的弯月。",
+      "codex_note": "把箱怪的牙照得像银币。同伴借着月光多打出 20% 伤害，打断振翅就能熄灯。",
+      "def": 7,
+      "assist": {
+        "type": "rally",
+        "value": 20
+      }
+    },
+    "mimic": {
+      "id": "mimic",
+      "name": "咬钥箱",
+      "family": "拟态",
+      "level": 5,
+      "max_hp": 215,
+      "atk": 21,
+      "spd": 9,
+      "max_shield": 4,
+      "weaknesses": [
+        "shield",
+        "fire"
+      ],
+      "exp_reward": 70,
+      "gold_reward": 68,
+      "drops": [
+        {
+          "id": "iron_sand",
+          "chance": 1.0
+        },
+        {
+          "id": "linen",
+          "chance": 0.25
+        }
+      ],
+      "skills": [
+        "lock_bite"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/mimic.png",
+      "faces_left": true,
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/mimic.png",
+        "gait": "hop",
+        "period_ms": 1550,
+        "stride": 62
+      },
+      "trail_name": "往回走的宝箱",
+      "trace": "回风地窖西南岔室，箱子拖出的印子拐了个弯，又回到了原处。",
+      "codex_note": "咔哒两声是它在磨牙。邮差以为那是投信口，每天都往里塞一条新钥匙。",
+      "def": 11
+    },
+    "soot_drake": {
+      "id": "soot_drake",
+      "name": "炭球龙",
+      "family": "幼龙",
+      "level": 4,
+      "max_hp": 110,
+      "atk": 18,
+      "spd": 16,
+      "max_shield": 2,
+      "weaknesses": [
+        "shield",
+        "wind"
+      ],
+      "exp_reward": 38,
+      "gold_reward": 16,
+      "drops": [
+        {
+          "id": "charcoal",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "coal_puff"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/soot_drake.png",
+      "faces_left": true,
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/soot_drake.png",
+        "gait": "hop",
+        "period_ms": 1040,
+        "stride": 70
+      },
+      "trail_name": "焦黑的小爪印",
+      "trace": "和米娅吃过夜饭，再去锻炉大厅东北和东南找一串带火星的爪印。",
+      "codex_note": "幼龙用尾火给同伴暖身，令它们多打出 12% 伤害。睡着时也得把尾巴留在窝外。",
+      "def": 7,
+      "assist": {
+        "type": "rally",
+        "value": 12
+      }
+    },
+    "gauge_jelly": {
+      "id": "gauge_jelly",
+      "name": "水银浮母",
+      "family": "机巧",
+      "level": 5,
+      "max_hp": 143,
+      "atk": 19,
+      "spd": 12,
+      "max_shield": 3,
+      "weaknesses": [
+        "bow",
+        "fire"
+      ],
+      "exp_reward": 54,
+      "gold_reward": 24,
+      "drops": [
+        {
+          "id": "iron_sand",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "gauge_ray"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/gauge_jelly.png",
+      "faces_left": true,
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/gauge_jelly.png",
+        "gait": "fly",
+        "period_ms": 1250,
+        "stride": 0
+      },
+      "trail_name": "半空的水滴",
+      "trace": "夜饭后回锻炉大厅，东侧管道漏出的水珠正在往上飘。",
+      "codex_note": "工匠把它挂在锅炉边测温。喷水后它会替损血最多的同伴降温，回复 22 HP。",
+      "def": 9,
+      "assist": {
+        "type": "mend",
+        "value": 22
+      }
+    },
+    "basalt_tortoise": {
+      "id": "basalt_tortoise",
+      "name": "熔背龟",
+      "family": "岩甲",
+      "level": 6,
+      "max_hp": 235,
+      "atk": 22,
+      "spd": 6,
+      "max_shield": 4,
+      "weaknesses": [
+        "shield",
+        "wind"
+      ],
+      "exp_reward": 89,
+      "gold_reward": 35,
+      "drops": [
+        {
+          "id": "iron_sand",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "crust_quake"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/basalt_tortoise.png",
+      "faces_left": true,
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/basalt_tortoise.png",
+        "gait": "step",
+        "period_ms": 1630,
+        "stride": 51
+      },
+      "trail_name": "发亮的沟缝",
+      "trace": "夜饭后回锻炉大厅东南，地砖之间夹着烧得通红的石屑。",
+      "codex_note": "幼龙爱趴在它背上烤尾巴。它每轮替同伴挡一招单体攻击，破盾后就缩进壳里。",
+      "def": 16,
+      "assist": {
+        "type": "guard"
+      }
+    },
+    "kiln_wyvern": {
+      "id": "kiln_wyvern",
+      "name": "赤窑翼龙",
+      "family": "翼龙",
+      "level": 8,
+      "max_hp": 465,
+      "atk": 28,
+      "spd": 15,
+      "max_shield": 5,
+      "weaknesses": [
+        "bow",
+        "wind"
+      ],
+      "exp_reward": 212,
+      "gold_reward": 88,
+      "drops": [
+        {
+          "id": "charcoal",
+          "chance": 1.0
+        },
+        {
+          "id": "iron_sand",
+          "chance": 0.25
+        }
+      ],
+      "skills": [
+        "kiln_breath",
+        "heavy_sweep"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/kiln_wyvern.png",
+      "faces_left": true,
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/kiln_wyvern.png",
+        "gait": "fly",
+        "period_ms": 960,
+        "stride": 0
+      },
+      "trail_name": "炉心的翅声",
+      "trace": "夜饭后，在锻炉大厅东侧两群幼龙中累计获胜两次。回到炉心听风。",
+      "codex_note": "炉火快灭时，它会带着小龙回来换班。先连喷两口火，再用翼甲横扫。幼龙尾火会助长火势。",
+      "def": 14
     }
   }
 }

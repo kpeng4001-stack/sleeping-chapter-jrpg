@@ -90,17 +90,17 @@ func _enemy(distance: Vector2) -> void:
 	_pull = Vector2(22, 6)
 	reach = distance.limit_length(maxf(0, distance.length() - 134))
 	match _style:
-		"heavy_sweep", "straw_fork":
+		"heavy_sweep", "straw_fork", "crust_quake", "horn_lift":
 			first = 0.36
 			_plant = 0.216
 			_pull = Vector2(31, -14)
 			reach = distance.normalized() * 104
 			weight = 1.6
-		"wind_gust", "pollen_shower", "bell_echo", "gear_roar":
+		"wind_gust", "pollen_shower", "bell_echo", "gear_roar", "moon_dust", "petal_fan", "kiln_breath", "gauge_ray", "coal_puff":
 			first = 0.33
 			_pull = Vector2(14, -26)
 			reach = distance.normalized() * 31
-		"bell_dive", "honey_sting":
+		"bell_dive", "honey_sting", "dew_arc":
 			first = 0.275
 			_plant = 0.14
 			_pull = Vector2(20, -43)
@@ -109,7 +109,7 @@ func _enemy(distance: Vector2) -> void:
 		"valve_snap":
 			_pull = Vector2(16, -8)
 			_reload = 38
-		"rail_rush":
+		"rail_rush", "crown_charge":
 			_pull = Vector2(52, 0)
 			_reload = 25
 			weight = 1.25

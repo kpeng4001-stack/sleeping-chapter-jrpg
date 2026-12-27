@@ -21,6 +21,16 @@ STYLE = re.compile(r"[,](?=[^\s\]\)}])|:(?=[^\s=])|(?<![\s=<>!:*+^/&|%-])=(?!=)|
 OPERATOR = re.compile(r"(?<!\s)(?:==|!=|\+=|-=|:=|<=|>=|->)|(?:==|!=|\+=|-=|:=|<=|>=|->)(?!\s)|"
                       r"(?<=[\w\]\)])(?:\+|-|\*|/)(?=[\w\(])")
 UNSAFE_CHAIN = re.compile(r"\b(?:get_node_or_null|get_first_node_in_group|weakref\([^)]*\)\.get_ref)\([^()]*\)\s*\.")
+MENU_ACTIONS = {
+    "scripts/ui/save_menu.gd": {"_activate", "_accept", "_select", "_switch", "_cancel", "_new_prompt", "_title_prompt"},
+    "scripts/ui/title_screen.gd": {"_activate", "_ask_quit"},
+    "scripts/ui/shop_menu.gd": {"_activate", "_row_pressed", "_change_target"},
+    "scripts/ui/book_reader_ui.gd": {"_on_detail_action", "_change_diner"},
+    "scripts/ui/party_panel.gd": {"_act", "_refund"},
+}
+SHORT_PRESS = re.compile(
+    r"^\t*Input\.action_press\([^\n]+\)\s*\n\t*await (?:get_tree\(\)|\w+)\.physics_frame\s*\n"
+    r"\t*(?:Input\.action_release|release)\(", re.M)
 
 
 @dataclass
@@ -79,6 +89,26 @@ def line_checks(path: str, number: int, raw: str, line: str, indent: str) -> lis
         fail("legacy Godot API, use the Godot 4 equivalent")
     if UNSAFE_CHAIN.search(line):
         fail("[Type] check nullable lookup before accessing a member")
+    if path in MENU_ACTIONS:
+        callback = re.search(r"\.pressed\.connect\(\s*(?:self\.)?(\w+)", line)
+        if callback and callback[1] in MENU_ACTIONS[path]:
+            fail("route reused action buttons through MenuCommands to reject stale releases")
+    return errors
+
+
+def detached_children(path: str, code: str) -> list[str]:
+    errors = []
+    fields = {}
+    constructor = False
+    for line, text in enumerate(code.splitlines(), 1):
+        if text and not text[0].isspace():
+            constructor = text.startswith("func _init(")
+            if field := re.fullmatch(r"var (\w+)\s*(?::\s*\w*\s*)?=\s*\w+\.new\(\)", text):
+                fields[field[1]] = line
+        elif match := re.search(r"\badd_child\(\s*(\w+)\s*[,)]", text):
+            declaration = fields.pop(match[1], None)
+            if declaration and not constructor:
+                errors.append(f"{path}:{declaration}: orphan when freed before ready, use @onready or attach {match[1]} in _init")
     return errors
 
 
@@ -87,7 +117,15 @@ def gd(path: str, text: str) -> list[str]:
     stack: list[Block] = []
     runtime = not path.startswith(("tests/", "tools/art/"))
     floats: dict[str, int] = {}
+    detached: dict[str, int] = {}
+    drained = False
     clean = STRING.sub(lambda m: '""' + '\n' * m[0].count('\n'), text)
+    if runtime:
+        errors.extend(detached_children(path, clean))
+    if path.startswith("tests/"):
+        for match in SHORT_PRESS.finditer(clean):
+            number = clean.count("\n", 0, match.start()) + 1
+            errors.append(f"{path}:{number}: release simulated movement after a full physics step")
     for number, (raw, masked) in enumerate(zip(text.splitlines(), clean.splitlines()), 1):
         line = masked.strip()
         if not line:
@@ -102,6 +140,24 @@ def gd(path: str, text: str) -> list[str]:
             if block.needs_exit:
                 errors.append(f"{path}:{block.line}: unconditional loop has no exit or suspension")
         errors.extend(line_checks(path, number, raw, line, masked[:depth]))
+        if runtime and re.match(r"(?:\w+\.)*(?:store_string|store_buffer|store_line|reload_all)\(", line):
+            fail("check the write or reload result before continuing")
+        if path.startswith("scripts/"):
+            if not depth:
+                drained = False
+            if depth == 1 and re.fullmatch(r"await \w+\.drain\(\)", line):
+                drained = True
+            if re.search(r"\bget_tree\(\)\.quit\(", line) and (path != "scripts/main.gd" or not drained):
+                fail("request shutdown through Main and await audio release before quitting")
+        if runtime:
+            detached = {key: level for key, level in detached.items() if level <= depth}
+            if depth and (button := re.match(r"var (\w+)(?:\s*:\s*Button\s*=|\s*:=)\s*Button\.new\(\)", line)):
+                detached[button[1]] = depth
+            if mounted := re.search(r"\badd_child\(\s*(\w+)\s*[,)]", line):
+                detached.pop(mounted[1], None)
+            caption = re.match(r"(\w+)\.(?:text\s*=(?!=)|set_text\()", line)
+            if caption and caption[1] in detached:
+                fail("add the button to its parent to inherit the theme before assigning text")
         floats = {key: level for key, level in floats.items() if level <= depth}
         if line.startswith(("func ", "static func ")):
             for param in re.findall(r"[(,]\s*(\w+)\s*:\s*float\b", line):
@@ -163,6 +219,7 @@ def check_project(root: Path, files: set[str]) -> list[str]:
     uses = Counter()
     constants = {}
     routes = Counter()
+    owners = Counter()
     names = {p for p in files if p.endswith(".gd")}
     names.update(p.relative_to(root).as_posix() for p in (root / "tools/art").rglob("*.gd"))
     for path in sorted(names):
@@ -174,12 +231,17 @@ def check_project(root: Path, files: set[str]) -> list[str]:
             uses.update(re.findall(r"\b\w+\b", clean))
         elif not path.startswith(("tests/", "tools/")):
             uses.update(re.findall(r"\bGameConstants\s*\.\s*(\w+)", clean))
-            routes.update(re.findall(r"\bEventBus\.(\w+)\.(emit|connect)\(", clean))
+            events = re.findall(r"\bEventBus\.(\w+)\.(emit|connect)\(", clean)
+            routes.update(events)
+            if not path.startswith("map_editor/"):
+                owners.update(name for name, action in events if action == "connect")
     if "autoload/event_bus.gd" in names:
         bus = (root / "autoload/event_bus.gd").read_text(encoding="utf8")
         for signal in re.findall(r"^signal (\w+)", bus, re.M):
             if not routes[signal, "emit"] or not routes[signal, "connect"]:
                 errors.append(f"autoload/event_bus.gd: {signal} needs a sender and listener")
+            if signal.endswith("_requested") and signal != "toast_requested" and owners[signal] != 1:
+                errors.append(f"autoload/event_bus.gd: {signal} needs one game listener, observed {owners[signal]}")
     for key, line in constants.items():
         # The action list is consumed by the schema parity test.
         if uses[key] == 1 and key != "VALID_EFFECT_TYPES":

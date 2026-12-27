@@ -9,6 +9,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from validation import tables
+from art import sources
 import validate_project as validator
 
 
@@ -82,7 +83,19 @@ class MarketContracts(unittest.TestCase):
                 self.assertNotIn("bed_", decoration["sprite_path"])
         self.assertEqual(beds, {"raine_bed": "room_raine_house", "inn_west_bed": "room_inn_upstairs",
                                 "inn_east_bed": "room_inn_upstairs"})
-        self.assertEqual({k for k, s in self.shops.items() if s["rest"]}, set(beds) - {"raine_bed"})
+        self.assertEqual({k for k, s in self.shops.items() if s["rest"] and not s.get("wait_only")}, set(beds) - {"raine_bed"})
+
+    def test_waiting_points(self):
+        seats = {k for k, s in self.shops.items() if s.get("wait_only")}
+        self.assertEqual(len(seats), 13)
+        for room in self.rooms.values():
+            for prop in room.get("decorations", []):
+                if prop["sprite_path"].endswith(("reading_seat.png", "cainos_bench.png")):
+                    self.assertTrue(any(p["id"] in seats and p["pos"] == prop["pos"] and p.get("hotspot_only")
+                                        for p in room["interactables"]), prop["pos"])
+        for change in ({"host": "npc_maud"}, {"wait_only": 1}, {"rest": False}):
+            with patch.dict(self.shops["square_bench"], change):
+                self.rejected("Invalid waiting point")
 
     def test_house_facades_and_interior_art(self):
         assets = read("data/asset_manifest.json")["assets"]
@@ -162,13 +175,14 @@ class MarketContracts(unittest.TestCase):
         self.assertNotIn("solid_rect", meadow[flags])
 
     def test_market_source_inventory(self):
-        source = ROOT / "docs/market/source"
+        source = Path("docs/market/source")
+        catalog = sources.records()
         prompts = read("docs/market/prompts.json")
-        self.assertCountEqual((file.name for file in source.iterdir()),
+        self.assertCountEqual((Path(file).name for file in catalog if Path(file).parent == source),
                               (name + ".png" for name in prompts))
         paths = {path for prompt in prompts.values() for path in prompt["refs"]}
         for path in paths:
-            self.assertTrue((ROOT / path).is_file(), path)
+            self.assertTrue(path in catalog or (ROOT / path).is_file(), path)
         layout = read("tools/art/market/layout.json")
         sheets = set(layout["villagers"]) | set(layout["expressions"]) | {"old_square", "workshops", "raine_home", "windbell_inn"}
         for collection in ("houses", "guild", "commons", "family", "ridge"):

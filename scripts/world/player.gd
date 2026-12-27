@@ -2,6 +2,7 @@ class_name Player
 extends CharacterBody2D
 
 @onready var anim_sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var body_shape: CollisionShape2D = $CollisionShape2D
 @onready var interact_sensor: Area2D = $InteractSensor
 @onready var camera: Camera2D = $Camera2D
 @onready var foot_dust: CPUParticles2D = $FootDust
@@ -12,12 +13,15 @@ var path_points: Array[Vector2] = []
 var run_by_default: bool = false
 var is_sprinting: bool = false
 var _current_target: Interactable = null
+var _steering: bool = false
+var _pointer: Vector2
+var _phase: float = 0.0
 var _step_distance: float = 0.0
 var _last_sample_pos: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
-	anim_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	MapGeometry.fit_person(anim_sprite)
 	configure_character(GameState.get_leader_id())
 	_update_sensor_position()
 	EventBus.state_changed.connect(_on_game_state_changed)
@@ -28,7 +32,7 @@ func configure_character(char_id: String) -> void:
 	var frames_path: String = String(ch.get("sprite_frames", ""))
 	if frames_path != "":
 		anim_sprite.sprite_frames = DataManager.load_sprite_frames(frames_path)
-	_play_anim(false, false)
+	_phase = MapGeometry.pose(anim_sprite, facing_dir)
 
 
 func configure_camera_limits(room_w_px: int, room_h_px: int) -> void:
@@ -51,7 +55,34 @@ func configure_camera_limits(room_w_px: int, room_h_px: int) -> void:
 	camera.reset_smoothing()
 
 
+func points_at_target(point: Vector2) -> bool:
+	if not is_instance_valid(_current_target) or not _current_target.is_visible_in_tree() or _current_target.is_queued_for_deletion():
+		return false
+	var local: Vector2 = _current_target.get_global_transform_with_canvas().affine_inverse() * point
+	var area := Rect2(_current_target.trigger_offset - _current_target.trigger_size / 2, _current_target.trigger_size)
+	var marker: Vector2 = _current_target.indicator.position
+	if _current_target.anim_sprite.visible:
+		area = area.expand(Vector2(area.get_center().x, marker.y))
+	return area.has_point(local) or local.distance_to(marker) <= 14
+
+
+func start_pointer(point: Vector2) -> void:
+	_steering = true
+	_pointer = point
+
+
+func update_pointer(point: Vector2) -> void:
+	if _steering:
+		_pointer = point
+
+
+func stop_pointer() -> void:
+	_steering = false
+
+
 func reset_trail(spawn_pos: Vector2) -> void:
+	stop_pointer()
+	_phase = MapGeometry.pose(anim_sprite, facing_dir)
 	_step_distance = 0.0
 	position = spawn_pos
 	velocity = Vector2.ZERO
@@ -68,10 +99,11 @@ func reset_trail(spawn_pos: Vector2) -> void:
 
 func _physics_process(delta: float) -> void:
 	if not GameState.can_player_move():
+		stop_pointer()
 		velocity = Vector2.ZERO
 		is_sprinting = false
 		foot_dust.emitting = false
-		_play_anim(false, false)
+		_phase = MapGeometry.pose(anim_sprite, facing_dir)
 		return
 
 	var input_vec: Vector2 = Input.get_vector(
@@ -80,9 +112,16 @@ func _physics_process(delta: float) -> void:
 		GameConstants.ACTION_MOVE_UP,
 		GameConstants.ACTION_MOVE_DOWN
 	)
+	if not input_vec.is_zero_approx():
+		stop_pointer()
+	elif _steering:
+		var offset: Vector2 = _pointer - get_global_transform_with_canvas().origin
+		if offset.length() > 9:
+			input_vec = offset.normalized()
 	var has_input: bool = input_vec.length_squared() > 0.01
 	is_sprinting = has_input and (Input.is_action_pressed(GameConstants.ACTION_SPRINT) != run_by_default)
 	var max_speed: float = GameConstants.PLAYER_RUN_SPEED if is_sprinting else GameConstants.PLAYER_MOVE_SPEED
+	max_speed *= 1.0 + GameState.meal_bonus("haste") / 100.0
 
 	if has_input:
 		var desired: Vector2 = input_vec.normalized() * max_speed
@@ -92,14 +131,14 @@ func _physics_process(delta: float) -> void:
 		velocity = velocity.move_toward(Vector2.ZERO, GameConstants.PLAYER_FRICTION * delta)
 
 	move_and_slide()
-	_step_distance += get_position_delta().length()
+	var distance: float = get_position_delta().length()
+	_step_distance += distance
 	if _step_distance >= float(DataManager.audio.step_distance):
 		_step_distance = fmod(_step_distance, float(DataManager.audio.step_distance))
 		EventBus.footstep.emit()
 
-	var moving: bool = velocity.length_squared() > 36.0
-	foot_dust.emitting = moving and is_sprinting
-	_play_anim(moving, is_sprinting)
+	foot_dust.emitting = distance > 0.001 and is_sprinting
+	_phase = MapGeometry.pose(anim_sprite, facing_dir, distance, is_sprinting, _phase)
 
 	var moved_dist: float = position.distance_to(_last_sample_pos)
 	if moved_dist >= GameConstants.FOLLOWER_STEP_DIST:
@@ -127,19 +166,6 @@ func _update_facing(input_vec: Vector2) -> void:
 		facing_vector = Vector2.DOWN if input_vec.y > 0.0 else Vector2.UP
 
 
-func _play_anim(moving: bool, running: bool) -> void:
-	if anim_sprite.sprite_frames == null:
-		return
-	var prefix: String = "idle"
-	if moving:
-		prefix = "run" if running else "walk"
-	var anim_name: String = "%s_%s" % [prefix, facing_dir]
-	if not anim_sprite.sprite_frames.has_animation(anim_name):
-		anim_name = "%s_%s" % ["walk" if moving else "idle", facing_dir]
-	if anim_sprite.sprite_frames.has_animation(anim_name) and anim_sprite.animation != anim_name:
-		anim_sprite.play(anim_name)
-
-
 func _update_sensor_position() -> void:
 	interact_sensor.position = facing_vector * GameConstants.PLAYER_SENSOR_DISTANCE + Vector2(0.0, GameConstants.PLAYER_SENSOR_OFFSET_Y)
 
@@ -153,7 +179,7 @@ func _refresh_interact_target() -> void:
 		var owner_node: Node = area.get_parent()
 		if owner_node is Interactable and owner_node.visible and not owner_node.is_queued_for_deletion():
 			var cand: Interactable = owner_node
-			var dist: float = global_position.distance_to(cand.global_position)
+			var dist: float = interact_sensor.global_position.distance_to(cand.interact_shape.global_position)
 			var bias: float = GameConstants.SOLID_TARGET_PRIORITY_BIAS if cand.solid else 0.0
 			var score: float = dist + bias
 			if score < best_score:
@@ -180,7 +206,7 @@ func _on_game_state_changed() -> void:
 
 
 func get_current_target_summary() -> Dictionary:
-	if _current_target != null and is_instance_valid(_current_target):
+	if is_instance_valid(_current_target) and _current_target.is_visible_in_tree() and not _current_target.is_queued_for_deletion():
 		return GameState.get_interactable_summary(_current_target.interactable_id)
 	return {}
 
@@ -201,4 +227,4 @@ func restore_facing(direction: String) -> void:
 	facing_dir = direction if GameConstants.FACING_VECTORS.has(direction) else GameConstants.DIRECTION_DOWN
 	facing_vector = GameConstants.FACING_VECTORS[facing_dir]
 	_update_sensor_position()
-	_play_anim(false, false)
+	_phase = MapGeometry.pose(anim_sprite, facing_dir)

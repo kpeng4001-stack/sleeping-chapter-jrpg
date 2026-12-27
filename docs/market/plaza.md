@@ -10,11 +10,11 @@ Godot 4.8 主场景截图，角色面向南，坐标以地图逻辑像素计。�
 
 | 场景和玩家位置 | 实机图 |
 | --- | --- |
-| 石井广场 10:00 · (710, 564) | ![风车麦穗纹和红瓦石井](proof/plaza/well.png) |
-| 南行主路 10:00 · (740, 901) | ![路灯与风铃彩旗](proof/plaza/walk.png) |
-| 南街早市 10:00 · (688, 1194) | ![罗盘与四座摊位](proof/plaza/market.png) |
-| 黄昏 18:30 · (688, 1194) | ![果蔬鲜鱼休市](proof/plaza/sunset.png) |
-| 入夜 20:50 · (688, 1194) | ![炭烤摊仍营业](proof/plaza/night.png) |
+| 石井广场 10:00 · (710, 564) | [风车麦穗纹和红瓦石井](gallery.html#plaza/well.png) |
+| 南行主路 10:00 · (740, 901) | [路灯与风铃彩旗](gallery.html#plaza/walk.png) |
+| 南街早市 10:00 · (688, 1194) | [罗盘与四座摊位](gallery.html#plaza/market.png) |
+| 黄昏 18:30 · (688, 1194) | [果蔬鲜鱼休市](gallery.html#plaza/sunset.png) |
+| 入夜 20:50 · (688, 1194) | [炭烤摊仍营业](gallery.html#plaza/night.png) |
 
 ## 其他街区可以复用的做法
 

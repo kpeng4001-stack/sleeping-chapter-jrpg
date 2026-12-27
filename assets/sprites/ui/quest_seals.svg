@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="80" viewBox="0 0 400 80">
+ <defs>
+  <linearGradient id="gold" x2="0" y2="1">
+   <stop stop-color="#fff8c6"/><stop offset=".48" stop-color="#facf76"/><stop offset="1" stop-color="#b0611e"/>
+  </linearGradient>
+  <radialGradient id="wax" cx=".38" cy=".26" r=".85">
+   <stop stop-color="#ffdd93" stop-opacity=".26"/><stop offset=".63" stop-color="#391704" stop-opacity=".08"/><stop offset="1" stop-color="#1a0902" stop-opacity=".65"/>
+  </radialGradient>
+ </defs>
+ <g stroke="#361304" stroke-width="2.5" stroke-linejoin="round">
+  <g transform="translate(0 0)">
+   <path fill="#96542b" d="M40 3Q48 0 54 6L66 12 71 23Q80 33 76 44L74 55 63 68Q57 76 48 75L36 78 23 73 12 67 7 56Q-1 48 4 37L5 26 14 14 28 7Z"/>
+   <circle cx="40" cy="40" r="33" fill="url(#wax)" stroke="url(#gold)" stroke-width="2"/>
+   <circle cx="40" cy="40" r="28" fill="none" stroke="#ffda83" stroke-width="1.5"/>
+  </g>
+  <g transform="translate(80 0)">
+   <path fill="#bb2415" d="M40 3Q48 0 54 6L66 12 71 23Q80 33 76 44L74 55 63 68Q57 76 48 75L36 78 23 73 12 67 7 56Q-1 48 4 37L5 26 14 14 28 7Z"/>
+   <circle cx="40" cy="40" r="33" fill="url(#wax)" stroke="url(#gold)" stroke-width="2"/>
+   <circle cx="40" cy="40" r="28" fill="none" stroke="#ffda83" stroke-width="1.5"/>
+  </g>
+  <g transform="translate(160 0)">
+   <path fill="#116152" d="M40 3Q48 0 54 6L66 12 71 23Q80 33 76 44L74 55 63 68Q57 76 48 75L36 78 23 73 12 67 7 56Q-1 48 4 37L5 26 14 14 28 7Z"/>
+   <circle cx="40" cy="40" r="33" fill="url(#wax)" stroke="url(#gold)" stroke-width="2"/>
+   <circle cx="40" cy="40" r="28" fill="none" stroke="#ffda83" stroke-width="1.5"/>
+  </g>
+  <g transform="translate(240 0)">
+   <path fill="#315e8c" d="M40 3Q48 0 54 6L66 12 71 23Q80 33 76 44L74 55 63 68Q57 76 48 75L36 78 23 73 12 67 7 56Q-1 48 4 37L5 26 14 14 28 7Z"/>
+   <circle cx="40" cy="40" r="33" fill="url(#wax)" stroke="url(#gold)" stroke-width="2"/>
+   <circle cx="40" cy="40" r="28" fill="none" stroke="#ffda83" stroke-width="1.5"/>
+  </g>
+  <g transform="translate(320 0)">
+   <path fill="#cc6911" d="M40 3Q48 0 54 6L66 12 71 23Q80 33 76 44L74 55 63 68Q57 76 48 75L36 78 23 73 12 67 7 56Q-1 48 4 37L5 26 14 14 28 7Z"/>
+   <circle cx="40" cy="40" r="33" fill="url(#wax)" stroke="url(#gold)" stroke-width="2"/>
+   <circle cx="40" cy="40" r="28" fill="none" stroke="#ffda83" stroke-width="1.5"/>
+  </g>
+ </g>
+ <g fill="url(#gold)" stroke="#411708" stroke-width="2" stroke-linejoin="round">
+  <path fill-rule="evenodd" d="M40 14L60 40 40 66 20 40ZM40 27L30 40 40 53 50 40Z"/>
+  <path d="M120 10L128 32 149 40 128 47 120 70 112 47 91 40 112 32Z"/>
+  <circle cx="120" cy="40" r="6" fill="#bd2912"/>
+  <path d="M174 40L182 33 195 46 218 20 225 28 195 61Z"/>
+  <path d="M274 17H286V34H303V46H286V63H274V46H257V34H274Z"/>
+  <path d="M351 17H369L365 48H355Z"/>
+  <circle cx="360" cy="58" r="7"/>
+ </g>
+</svg>

@@ -3,10 +3,10 @@ extends "../windbell/bake.gd"
 
 func _init() -> void:
 	root_dir = OS.get_cmdline_user_args()[0] + "/"
-	raw_dir = "docs/market/source/"
+	raw_dir = _library().path_join("docs/market/source/")
 	DirAccess.make_dir_recursive_absolute(root_dir + OUT + "market/houses")
 	for name: String in ["raine_home", "windbell_inn"]:
-		write("market/houses/" + name, cut(read(root_dir + raw_dir + name + ".png"), 240, 240, 2))
+		write("market/houses/" + name, cut(read(raw_dir + name + ".png"), 240, 240, 2))
 	layout = JSON.parse_string(FileAccess.get_file_as_string(root_dir + "tools/art/market/houses.json"))
 	for page: String in layout:
 		var frames: Array = layout[page].frames

@@ -1,6 +1,7 @@
 class_name MapPortal
 extends Area2D
 
+@onready var _waypost: Label = $Waypost
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var shape_node: CollisionShape2D = $CollisionShape2D
 
@@ -8,7 +9,6 @@ var target_room: String = ""
 var target_spawn: String = GameConstants.DEFAULT_SPAWN_KEY
 var _requires_flag: String
 var _blocked_dialogue: String
-var _cooldown: float = 0.45
 
 
 func _ready() -> void:
@@ -16,26 +16,16 @@ func _ready() -> void:
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
-func _process(delta: float) -> void:
-	if _cooldown > 0.0:
-		_cooldown = maxf(0.0, _cooldown - delta)
-
-
 func setup_from_config(cfg: Dictionary) -> void:
 	target_room = String(cfg.get("target_room", ""))
 	target_spawn = String(cfg.get("target_spawn", GameConstants.DEFAULT_SPAWN_KEY))
 	_requires_flag = cfg.get("requires_flag", "")
 	_blocked_dialogue = cfg.get("blocked_dialogue", "")
-	if cfg.get("show_label", false):
-		var label: Label = Label.new()
-		label.text = cfg.label
-		label.theme = preload("res://assets/themes/jrpg_theme.tres")
-		label.theme_type_variation = &"ExitLabel"
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.position = Vector2(-44, -26)
-		label.size = Vector2(88, 22)
-		label.z_index = 21
-		add_child(label)
+	_waypost.visible = cfg.get("show_label", false)
+	if _waypost.visible:
+		_waypost.text = cfg.label
+		_waypost.reset_size()
+		_waypost.position = Vector2(-floorf(_waypost.size.x * 0.5), -_waypost.size.y - 6)
 	var sprite_path: String = String(cfg.get("sprite_path", ""))
 	if sprite_path != "":
 		sprite.texture = DataManager.load_texture(sprite_path)
@@ -45,10 +35,17 @@ func setup_from_config(cfg: Dictionary) -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
-	if _cooldown > 0.0 or not GameState.can_player_move():
+	if is_queued_for_deletion() or not GameState.can_player_move():
 		return
 	if body is Player and target_room != "":
-		_cooldown = 0.6
+		var player_shape: CollisionShape2D = body.body_shape
+		if not shape_node.shape.collide(shape_node.global_transform, player_shape.shape, player_shape.global_transform):
+			return
+		var reminder: String = GameState.departure_reminder(target_room)
+		if not reminder.is_empty():
+			body.stop_pointer()
+			EventBus.toast_requested.emit(reminder, GameConstants.TOAST_INFO)
+			return
 		if not _requires_flag.is_empty() and not GameState.has_flag(_requires_flag):
 			EventBus.dialogue_id_requested.emit(_blocked_dialogue)
 			return

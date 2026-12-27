@@ -26,7 +26,7 @@
       "id": "star_skip",
       "name": "踏星二连跳",
       "sp_cost": 0,
-      "element": "wind",
+      "element": "light",
       "weapon_type": "none",
       "hits": 2,
       "power": 1.22,
@@ -64,7 +64,7 @@
       "hits": 2,
       "power": 1.15,
       "target": "single_enemy",
-      "description": "以短弓连续射出两支缠绕清风的箭矢，擅长快速削减敌方护盾。"
+      "description": "连射两支风箭。命中弱点时，两箭都能削盾。"
     },
     "skill_survey_eye": {
       "id": "skill_survey_eye",
@@ -76,7 +76,7 @@
       "power": 0.0,
       "target": "single_enemy",
       "reveal_weakness": true,
-      "description": "揭示一名敌人的全部弱点，同种敌人共享记录，战后保留。"
+      "description": "看破一名敌人的全部弱点。下回遇到同类也认得。"
     },
     "skill_iron_bash": {
       "id": "skill_iron_bash",
@@ -88,7 +88,7 @@
       "hits": 1,
       "power": 1.5,
       "target": "single_enemy",
-      "description": "火盾猛击。消耗留火，每层追加一次灼烧。"
+      "description": "用火盾猛击，耗尽留火。每层追加一次灼烧。"
     },
     "skill_skillet_feast": {
       "id": "skill_skillet_feast",
@@ -101,7 +101,7 @@
       "power": 0.0,
       "heal_hp": 55,
       "target": "all_allies",
-      "description": "全队回复体力，消耗留火，每层多回 8 HP。"
+      "description": "全队回复体力。耗尽留火，每层多回 8 HP。"
     },
     "skill_fork_arrow": {
       "id": "skill_fork_arrow",
@@ -112,7 +112,7 @@
       "hits": 1,
       "power": 0.8,
       "target": "all_enemies",
-      "description": "全体弓伤，首个命中已知弱点且仍有盾的目标留下红记。",
+      "description": "齐射全体。命中已知弱点时，给首个有盾的敌人标上红记。",
       "learn_level": 4,
       "learn_cost": 3
     },
@@ -125,7 +125,7 @@
       "hits": 1,
       "power": 0.75,
       "target": "single_enemy",
-      "description": "弓击后揭开目标弱点，把红记移到它身上。",
+      "description": "射出一箭，探明弱点，把红记移到目标身上。",
       "technique": "redirect",
       "learn_level": 4,
       "learn_cost": 2
@@ -139,7 +139,7 @@
       "hits": 1,
       "power": 1.75,
       "target": "single_enemy",
-      "description": "目标本轮尚未行动时，伤害提高四成。",
+      "description": "抢在目标出手前命中，伤害提高 40%。",
       "technique": "ambush",
       "learn_level": 15,
       "learn_cost": 5
@@ -153,7 +153,7 @@
       "hits": 1,
       "power": 1.1,
       "target": "single_enemy",
-      "description": "将尚未行动的敌人推到本轮队尾。",
+      "description": "让本轮还没出手的敌人最后行动。",
       "technique": "delay",
       "learn_level": 10,
       "learn_cost": 4
@@ -167,7 +167,7 @@
       "hits": 0,
       "power": 0,
       "target": "single_ally",
-      "description": "让一人下一次遭受致命伤时保留 1 HP。",
+      "description": "护住一人，下次受到致命伤时保留 1 HP。",
       "technique": "promise",
       "unlock_flag": "flag_ex_bearing",
       "learn_level": 4,
@@ -197,7 +197,7 @@
       "hits": 0,
       "power": 0,
       "target": "single_ally",
-      "description": "替一名同伴挡下次单体攻击，整招减伤 35%。",
+      "description": "替同伴挡下一次单体攻击，整招减伤 35%。",
       "technique": "cover",
       "learn_level": 4,
       "learn_cost": 2
@@ -211,7 +211,7 @@
       "hits": 0,
       "power": 0,
       "target": "single_ally",
-      "description": "给选定队员一大份，余下一半给伤得最重的另一人。",
+      "description": "选一人吃大份，再分半份给伤得最重的同伴。",
       "technique": "share",
       "heal_hp": 68,
       "learn_level": 10,
@@ -226,7 +226,7 @@
       "hits": 1,
       "power": 1.35,
       "target": "all_enemies",
-      "description": "耗尽留火，火攻全体，每层增伤 20%。",
+      "description": "用火攻击全体，耗尽留火。每层增伤 20%。",
       "technique": "flare",
       "learn_level": 15,
       "learn_cost": 5
@@ -240,7 +240,7 @@
       "hits": 0,
       "power": 0,
       "target": "single_ally",
-      "description": "一人在接下来三轮的轮初回复体力。",
+      "description": "接下来三轮，每轮开始时为一人回复体力。",
       "technique": "soup",
       "heal_hp": 18,
       "unlock_flag": "flag_ex_supper",
@@ -271,9 +271,9 @@
       "hits": 2,
       "power": 3.1,
       "target": "all_enemies",
-      "description": "风弓横扫全体两次，标记余盾最少者。",
+      "description": "风箭扫过全体两次，给余盾最少的敌人标上红记。",
       "technique": "skyline",
-      "line": "找到你了。地图上最后一块空白。",
+      "line": "看箭尾，风转了！",
       "unlock_flag": "flag_ex_skyline"
     },
     "ex_return": {
@@ -285,9 +285,9 @@
       "hits": 0,
       "power": 0,
       "target": "all_allies",
-      "description": "每人下次攻击额外削一盾。",
+      "description": "全队每人下次出手时多削 1 点盾。",
       "technique": "route",
-      "line": "这一次，我会带所有人回去。",
+      "line": "跟着红线走，别掉队！",
       "unlock_flag": "flag_ex_return"
     },
     "ex_banquet": {
@@ -299,10 +299,10 @@
       "hits": 0,
       "power": 0,
       "target": "all_allies",
-      "description": "全员回复，至下轮末首次受群攻减伤三成。",
+      "description": "全队回复体力。下轮结束前，首次受到群攻时减伤 30%。",
       "technique": "banquet",
       "heal_hp": 75,
-      "line": "都给我好好吃饭！一个都不许少！",
+      "line": "开饭！后排的也把碗递过来！",
       "unlock_flag": "flag_ex_banquet"
     },
     "ex_bulwark": {
@@ -314,9 +314,9 @@
       "hits": 0,
       "power": 0,
       "target": "all_allies",
-      "description": "至下次行动前替全队挡单体攻击，自己减伤六成。",
+      "description": "下次行动前替全队挡下单体攻击，自身减伤 60%。",
       "technique": "bulwark",
-      "line": "后面是我的旅团。你得先过我这关。",
+      "line": "左边交给你，正面我来！",
       "unlock_flag": "flag_ex_bulwark"
     },
     "skill_pan_flip": {
@@ -328,7 +328,7 @@
       "hits": 1,
       "power": 0.85,
       "target": "single_enemy",
-      "description": "盾与火攻击单敌，出手后自身回复 8 HP。",
+      "description": "用燃烧的盾猛撞一名敌人，自己回复 8 HP。",
       "learn_level": 4,
       "learn_cost": 3,
       "self_heal": 8
@@ -342,7 +342,7 @@
       "hits": 2,
       "power": 1.2,
       "target": "all_enemies",
-      "description": "唤来两段冰晶星芒扫过全体敌人。"
+      "description": "冰晶接连扫过全体敌人两次。"
     },
     "skill_arc_spark": {
       "id": "skill_arc_spark",
@@ -353,7 +353,7 @@
       "hits": 2,
       "power": 1.1,
       "target": "single_enemy",
-      "description": "对单体敌方降下两道电弧。"
+      "description": "两道电弧接连劈向同一名敌人。"
     },
     "skill_double_nick": {
       "id": "skill_double_nick",
@@ -364,10 +364,11 @@
       "hits": 2,
       "power": 1.1,
       "target": "single_enemy",
-      "description": "高速二连斩击。"
+      "description": "贴近敌人，连斩两刀。"
     },
     "skill_pocket_check": {
       "id": "skill_pocket_check",
+      "technique": "pocket_check",
       "name": "顺手估价",
       "sp_cost": 5,
       "element": "none",
@@ -375,7 +376,7 @@
       "hits": 1,
       "power": 0.9,
       "target": "single_enemy",
-      "description": "攻击同时顺手摸走敌人兜里的零钱或道具。"
+      "description": "敌人首次破防后，取走货签上的额外战利品，胜利时入账。"
     },
     "skill_herb_mist": {
       "id": "skill_herb_mist",
@@ -387,10 +388,11 @@
       "power": 0.0,
       "heal_hp": 70,
       "target": "all_allies",
-      "description": "播撒温和草药雾气治愈全队。"
+      "description": "药雾散开，为全队回复体力。"
     },
     "skill_lullaby_spore": {
       "id": "skill_lullaby_spore",
+      "technique": "lullaby_spore",
       "name": "眠风孢子",
       "sp_cost": 7,
       "element": "leaf",
@@ -398,7 +400,7 @@
       "hits": 1,
       "power": 0.8,
       "target": "all_enemies",
-      "description": "让吵闹的敌人陷入困倦。"
+      "description": "可撤退战斗中，敌人首次入睡跳过一次行动，直接攻击会唤醒。"
     },
     "skill_dune_cleave": {
       "id": "skill_dune_cleave",
@@ -409,10 +411,11 @@
       "hits": 1,
       "power": 1.7,
       "target": "single_enemy",
-      "description": "凌厉的沙海弯刀斩击。"
+      "description": "扬起沙海弯刀，一刀劈下。"
     },
     "skill_captain_shanty": {
       "id": "skill_captain_shanty",
+      "technique": "captain_shanty",
       "name": "沙舟船长战歌",
       "sp_cost": 8,
       "element": "none",
@@ -420,7 +423,7 @@
       "hits": 0,
       "power": 0.0,
       "target": "all_allies",
-      "description": "鼓舞全队士气，提升攻击与速度。"
+      "description": "全队伤害提高10%、速度提高5，持续两轮。蓄力延长时长。"
     },
     "heavy_sweep": {
       "id": "heavy_sweep",
@@ -431,7 +434,7 @@
       "hits": 1,
       "power": 1.25,
       "target": "all_allies",
-      "description": "风车傀儡沉重的叶片横扫。"
+      "description": "用沉重的铁甲横扫全队。"
     },
     "wind_gust": {
       "id": "wind_gust",
@@ -503,7 +506,7 @@
       "id": "mail_claw",
       "name": "急件签收",
       "sp_cost": 0,
-      "element": "none",
+      "element": "dark",
       "weapon_type": "dagger",
       "hits": 1,
       "power": 1.08,
@@ -547,7 +550,7 @@
       "id": "crystal_roll",
       "name": "碎晶滚压",
       "sp_cost": 0,
-      "element": "none",
+      "element": "ice",
       "weapon_type": "axe",
       "hits": 1,
       "power": 1.32,
@@ -569,12 +572,643 @@
       "id": "rail_rush",
       "name": "下坡急送",
       "sp_cost": 0,
-      "element": "none",
+      "element": "lightning",
       "weapon_type": "none",
       "hits": 3,
       "power": 1.2,
       "target": "single_ally",
       "description": "车头和两对轮轴从同一人身边连撞三次。"
+    },
+    "skill_tailwind": {
+      "id": "skill_tailwind",
+      "name": "顺风引箭",
+      "sp_cost": 6,
+      "element": "wind",
+      "weapon_type": "bow",
+      "hits": 1,
+      "power": 1.0,
+      "target": "single_enemy",
+      "description": "弓风单击，速度最慢的存活同伴下轮优先行动。",
+      "learn_level": 6,
+      "learn_cost": 2,
+      "technique": "tailwind"
+    },
+    "skill_stoke": {
+      "id": "skill_stoke",
+      "name": "叩锅生火",
+      "sp_cost": 6,
+      "element": "none",
+      "weapon_type": "shield",
+      "hits": 2,
+      "power": 0.95,
+      "target": "single_enemy",
+      "description": "锅盾连敲两下，收招时积一层留火。",
+      "learn_level": 6,
+      "learn_cost": 2,
+      "technique": "stoke"
+    },
+    "skill_comet": {
+      "id": "skill_comet",
+      "name": "冰彗直落",
+      "sp_cost": 7,
+      "element": "ice",
+      "weapon_type": "staff",
+      "hits": 1,
+      "power": 1.45,
+      "target": "single_enemy",
+      "description": "让一颗冰彗直落单敌，避开其他目标。",
+      "learn_level": 6,
+      "learn_cost": 2
+    },
+    "skill_silk": {
+      "id": "skill_silk",
+      "name": "剪流苏",
+      "sp_cost": 7,
+      "element": "none",
+      "weapon_type": "dagger",
+      "hits": 1,
+      "power": 0.9,
+      "target": "all_enemies",
+      "description": "短刃横扫全敌，只判武器弱点。",
+      "learn_level": 6,
+      "learn_cost": 2
+    },
+    "skill_briar": {
+      "id": "skill_briar",
+      "name": "荆条回春",
+      "sp_cost": 5,
+      "element": "leaf",
+      "weapon_type": "staff",
+      "hits": 1,
+      "power": 1.05,
+      "target": "single_enemy",
+      "description": "以荆条抽打一敌，自身回复 12 HP。",
+      "learn_level": 6,
+      "learn_cost": 2,
+      "self_heal": 12
+    },
+    "skill_tack": {
+      "id": "skill_tack",
+      "name": "左右抢风",
+      "sp_cost": 7,
+      "element": "wind",
+      "weapon_type": "sword",
+      "hits": 2,
+      "power": 1.15,
+      "target": "single_enemy",
+      "description": "向一敌连斩两刀，适合削盾。",
+      "learn_level": 6,
+      "learn_cost": 2
+    },
+    "dew_arc": {
+      "id": "dew_arc",
+      "name": "弹露珠",
+      "element": "ice",
+      "weapon_type": "none",
+      "sp_cost": 0,
+      "hits": 2,
+      "power": 0.94,
+      "target": "single_ally",
+      "description": "蹬开荷叶，朝一人连弹两颗露珠。"
+    },
+    "reed_peck": {
+      "id": "reed_peck",
+      "name": "苇尖啄",
+      "element": "leaf",
+      "weapon_type": "none",
+      "sp_cost": 0,
+      "hits": 1,
+      "power": 1.02,
+      "target": "single_ally",
+      "description": "衔着一截芦苇，猛啄一人。"
+    },
+    "petal_fan": {
+      "id": "petal_fan",
+      "name": "飞花扇",
+      "element": "wind",
+      "weapon_type": "none",
+      "sp_cost": 0,
+      "hits": 1,
+      "power": 0.71,
+      "target": "all_allies",
+      "description": "振翅扬起花雨，扫过全队。"
+    },
+    "crown_charge": {
+      "id": "crown_charge",
+      "name": "角冠冲",
+      "element": "leaf",
+      "weapon_type": "none",
+      "sp_cost": 0,
+      "hits": 1,
+      "power": 1.45,
+      "target": "single_ally",
+      "description": "低头用枝角顶飞一人。"
+    },
+    "cap_punch": {
+      "id": "cap_punch",
+      "name": "伞下拳",
+      "element": "leaf",
+      "weapon_type": "none",
+      "sp_cost": 0,
+      "hits": 1,
+      "power": 1.04,
+      "target": "single_ally",
+      "description": "用菌盖挡住视线，向一人出拳。"
+    },
+    "horn_lift": {
+      "id": "horn_lift",
+      "name": "挑角",
+      "element": "none",
+      "weapon_type": "none",
+      "sp_cost": 0,
+      "hits": 1,
+      "power": 1.24,
+      "target": "single_ally",
+      "description": "独角贴地一挑，击中一人。"
+    },
+    "moon_dust": {
+      "id": "moon_dust",
+      "name": "月粉旋",
+      "element": "wind",
+      "weapon_type": "none",
+      "sp_cost": 0,
+      "hits": 2,
+      "power": 0.74,
+      "target": "all_allies",
+      "description": "两股发亮的鳞粉旋过全队。"
+    },
+    "lock_bite": {
+      "id": "lock_bite",
+      "name": "咔哒咬",
+      "element": "dark",
+      "weapon_type": "none",
+      "sp_cost": 0,
+      "hits": 2,
+      "power": 1.34,
+      "target": "single_ally",
+      "description": "箱盖连扣两次，夹住一人。"
+    },
+    "coal_puff": {
+      "id": "coal_puff",
+      "name": "炭星喷",
+      "element": "fire",
+      "weapon_type": "none",
+      "sp_cost": 0,
+      "hits": 2,
+      "power": 1.1,
+      "target": "single_ally",
+      "description": "打个喷嚏，火星连中一人两次。"
+    },
+    "gauge_ray": {
+      "id": "gauge_ray",
+      "name": "冷凝线",
+      "element": "ice",
+      "weapon_type": "none",
+      "sp_cost": 0,
+      "hits": 1,
+      "power": 1.16,
+      "target": "single_ally",
+      "description": "聚起冷凝水，喷出一线水柱射向一人。"
+    },
+    "crust_quake": {
+      "id": "crust_quake",
+      "name": "裂壳震",
+      "element": "fire",
+      "weapon_type": "none",
+      "sp_cost": 0,
+      "hits": 1,
+      "power": 0.9,
+      "target": "all_allies",
+      "description": "将滚烫的甲壳砸向地面，震伤全队。"
+    },
+    "kiln_breath": {
+      "id": "kiln_breath",
+      "name": "焚窑息",
+      "element": "fire",
+      "weapon_type": "none",
+      "sp_cost": 0,
+      "hits": 2,
+      "power": 1.14,
+      "target": "all_allies",
+      "description": "两道炽热龙息扫过全队。"
+    },
+    "skill_pressure": {
+      "id": "skill_pressure",
+      "technique": "pressure",
+      "name": "试压斧",
+      "sp_cost": 5,
+      "element": "none",
+      "weapon_type": "axe",
+      "hits": 1,
+      "power": 1.1,
+      "target": "single_enemy",
+      "description": "单体斧击，敌人正准备群攻时降攻两轮。"
+    },
+    "skill_valve": {
+      "id": "skill_valve",
+      "technique": "valve",
+      "name": "泄压阀",
+      "sp_cost": 7,
+      "element": "none",
+      "weapon_type": "none",
+      "hits": 0,
+      "power": 0,
+      "target": "single_enemy",
+      "description": "监视一敌，群攻减伤35%。再次安装收回旧阀。"
+    },
+    "skill_spikes": {
+      "id": "skill_spikes",
+      "technique": "spikes",
+      "name": "落闸钉",
+      "sp_cost": 6,
+      "element": "none",
+      "weapon_type": "axe",
+      "hits": 2,
+      "power": 0.95,
+      "target": "single_enemy",
+      "description": "斧击两段，只能攻击未受监视的敌人。",
+      "learn_level": 6,
+      "learn_cost": 2
+    },
+    "skill_snowtrail": {
+      "id": "skill_snowtrail",
+      "technique": "snowtrail",
+      "name": "雪地留痕",
+      "sp_cost": 5,
+      "element": "ice",
+      "weapon_type": "bow",
+      "hits": 1,
+      "power": 1.0,
+      "target": "single_enemy",
+      "description": "冰箭命中后派雪团追踪，首次不补击。"
+    },
+    "skill_volley_track": {
+      "id": "skill_volley_track",
+      "technique": "volley_track",
+      "name": "沿迹齐射",
+      "sp_cost": 7,
+      "element": "none",
+      "weapon_type": "bow",
+      "hits": 2,
+      "power": 1.2,
+      "target": "single_enemy",
+      "description": "向一敌连射两箭，雪团追踪时再补一击。"
+    },
+    "skill_homing": {
+      "id": "skill_homing",
+      "technique": "homing",
+      "name": "归巢箭",
+      "sp_cost": 6,
+      "element": "ice",
+      "weapon_type": "bow",
+      "hits": 1,
+      "power": 1.25,
+      "target": "single_enemy",
+      "description": "冰箭命中后召回雪团，仍可触发补击。",
+      "learn_level": 6,
+      "learn_cost": 2
+    },
+    "skill_glove": {
+      "id": "skill_glove",
+      "technique": "glove",
+      "name": "白手套",
+      "sp_cost": 4,
+      "element": "none",
+      "weapon_type": "sword",
+      "hits": 1,
+      "power": 0.9,
+      "target": "single_enemy",
+      "description": "挑战一敌，接下它的下次单攻，存一枚还礼。"
+    },
+    "skill_salute": {
+      "id": "skill_salute",
+      "technique": "salute",
+      "name": "摘帽还礼",
+      "sp_cost": 6,
+      "element": "none",
+      "weapon_type": "sword",
+      "hits": 1,
+      "power": 1.1,
+      "target": "single_enemy",
+      "description": "横斩一敌，有还礼时消耗它改为两段重斩。"
+    },
+    "skill_scabbard": {
+      "id": "skill_scabbard",
+      "technique": "scabbard",
+      "name": "敲剑鞘",
+      "sp_cost": 5,
+      "element": "none",
+      "weapon_type": "sword",
+      "hits": 1,
+      "power": 1.1,
+      "target": "single_enemy",
+      "description": "用剑鞘敲击。没有挑战时令目标降攻一轮。",
+      "learn_level": 6,
+      "learn_cost": 2
+    },
+    "skill_auction": {
+      "id": "skill_auction",
+      "technique": "auction",
+      "name": "一枚起拍",
+      "sp_cost": 4,
+      "element": "none",
+      "weapon_type": "dagger",
+      "hits": 1,
+      "power": 0.85,
+      "target": "single_enemy",
+      "description": "将一敌定为标的。不同武器的队友攻击可跟价。"
+    },
+    "skill_sold": {
+      "id": "skill_sold",
+      "technique": "sold",
+      "name": "成交",
+      "sp_cost": 7,
+      "element": "none",
+      "weapon_type": "dagger",
+      "hits": 1,
+      "power": 1.05,
+      "target": "single_enemy",
+      "description": "落槌结算，每种跟价提高0.20倍率，最多三种。"
+    },
+    "skill_bad_lot": {
+      "id": "skill_bad_lot",
+      "technique": "bad_lot",
+      "name": "看走眼",
+      "sp_cost": 5,
+      "element": "none",
+      "weapon_type": "dagger",
+      "hits": 1,
+      "power": 1.2,
+      "target": "single_enemy",
+      "description": "扇中藏刃，仅可攻击标的以外的敌人。",
+      "learn_level": 6,
+      "learn_cost": 2
+    },
+    "skill_rollcall": {
+      "id": "skill_rollcall",
+      "technique": "rollcall",
+      "name": "哨兵点名",
+      "sp_cost": 3,
+      "element": "none",
+      "weapon_type": "sword",
+      "hits": 1,
+      "power": 0.85,
+      "target": "single_enemy",
+      "description": "登记一敌，盯住其下一次出手。"
+    },
+    "skill_whistle": {
+      "id": "skill_whistle",
+      "technique": "whistle",
+      "name": "短哨示警",
+      "sp_cost": 5,
+      "element": "none",
+      "weapon_type": "none",
+      "hits": 0,
+      "power": 0,
+      "target": "single_enemy",
+      "description": "为登记的一敌吹哨，下一招全队减伤20%。"
+    },
+    "skill_relief": {
+      "id": "skill_relief",
+      "technique": "relief",
+      "name": "换岗剑",
+      "sp_cost": 6,
+      "element": "none",
+      "weapon_type": "sword",
+      "hits": 1,
+      "power": 1.05,
+      "target": "single_enemy",
+      "description": "攻击未登记的敌人时，自身本轮减伤20%。",
+      "learn_level": 6,
+      "learn_cost": 2
+    },
+    "skill_chime": {
+      "id": "skill_chime",
+      "technique": "chime",
+      "name": "铜铃试音",
+      "sp_cost": 5,
+      "element": "none",
+      "weapon_type": "shield",
+      "hits": 1,
+      "power": 0.9,
+      "target": "single_enemy",
+      "description": "敲盾，两拍后回响。再敲铃会提前结算旧铃。"
+    },
+    "skill_handrail": {
+      "id": "skill_handrail",
+      "technique": "handrail",
+      "name": "扶手传声",
+      "sp_cost": 6,
+      "element": "none",
+      "weapon_type": "none",
+      "hits": 0,
+      "power": 0,
+      "target": "all_allies",
+      "description": "两拍后全队回复10%体力，旧铃提前结算。"
+    },
+    "skill_redirect_chime": {
+      "id": "skill_redirect_chime",
+      "technique": "redirect_chime",
+      "name": "衬拍",
+      "sp_cost": 6,
+      "element": "none",
+      "weapon_type": "shield",
+      "hits": 1,
+      "power": 1.1,
+      "target": "single_enemy",
+      "description": "击中一敌，将待响的攻击铃转向它，照常走拍。",
+      "learn_level": 6,
+      "learn_cost": 2
+    },
+    "skill_swarm": {
+      "id": "skill_swarm",
+      "technique": "swarm",
+      "name": "引蜂枝",
+      "sp_cost": 4,
+      "element": "leaf",
+      "weapon_type": "staff",
+      "hits": 1,
+      "power": 0.95,
+      "target": "single_enemy",
+      "description": "以花枝攻击，把蜂群留在目标身上。"
+    },
+    "skill_migrate": {
+      "id": "skill_migrate",
+      "technique": "migrate",
+      "name": "换一丛花",
+      "sp_cost": 6,
+      "element": "leaf",
+      "weapon_type": "staff",
+      "hits": 1,
+      "power": 0.75,
+      "target": "single_enemy",
+      "description": "移蜂到另一敌，两敌各受一击，收一滴蜜。"
+    },
+    "skill_nectar": {
+      "id": "skill_nectar",
+      "technique": "nectar",
+      "name": "摘一滴",
+      "sp_cost": 6,
+      "element": "leaf",
+      "weapon_type": "staff",
+      "hits": 1,
+      "power": 1.15,
+      "target": "single_enemy",
+      "description": "消耗一滴蜜，攻击后为体力比例最低者回复8%。",
+      "learn_level": 6,
+      "learn_cost": 2
+    },
+    "skill_inhale": {
+      "id": "skill_inhale",
+      "technique": "inhale",
+      "name": "借我一口气",
+      "sp_cost": 4,
+      "element": "none",
+      "weapon_type": "none",
+      "hits": 0,
+      "power": 0,
+      "target": "single_ally",
+      "description": "代存同伴的灼烧。未灼烧时替他接下下一道火。"
+    },
+    "skill_exhale": {
+      "id": "skill_exhale",
+      "technique": "exhale",
+      "name": "反吹",
+      "sp_cost": 6,
+      "element": "ice",
+      "weapon_type": "staff",
+      "hits": 1,
+      "power": 1.05,
+      "target": "single_enemy",
+      "description": "冰杖攻击，将面具内的灼烧转移给目标两轮。"
+    },
+    "skill_fissure": {
+      "id": "skill_fissure",
+      "technique": "fissure",
+      "name": "面具裂纹",
+      "sp_cost": 5,
+      "element": "ice",
+      "weapon_type": "staff",
+      "hits": 1,
+      "power": 1.1,
+      "target": "single_enemy",
+      "description": "单体冰击。面具内有灼烧时自身回复6%体力。",
+      "learn_level": 6,
+      "learn_cost": 2
+    },
+    "skill_gather": {
+      "id": "skill_gather",
+      "technique": "gather",
+      "name": "采青",
+      "sp_cost": 4,
+      "element": "leaf",
+      "weapon_type": "staff",
+      "hits": 1,
+      "power": 0.9,
+      "target": "single_enemy",
+      "description": "杖击收青叶，药篓满时换掉最早一味。"
+    },
+    "skill_roast": {
+      "id": "skill_roast",
+      "technique": "roast",
+      "name": "焙根",
+      "sp_cost": 5,
+      "element": "fire",
+      "weapon_type": "staff",
+      "hits": 1,
+      "power": 1.0,
+      "target": "single_enemy",
+      "description": "火杖焙赤根，药篓满时换掉最早一味。"
+    },
+    "skill_grind": {
+      "id": "skill_grind",
+      "technique": "grind",
+      "name": "磨末",
+      "sp_cost": 5,
+      "element": "leaf",
+      "weapon_type": "staff",
+      "hits": 1,
+      "power": 1.2,
+      "target": "single_enemy",
+      "description": "磨最早一味。青叶自疗8%，赤根令目标降攻一轮。",
+      "learn_level": 6,
+      "learn_cost": 2
+    },
+    "skill_post": {
+      "id": "skill_post",
+      "technique": "post",
+      "name": "早班邮袋",
+      "sp_cost": 3,
+      "element": "none",
+      "weapon_type": "none",
+      "hits": 0,
+      "power": 0,
+      "target": "single_ally",
+      "description": "预留一份补给，在收件人下次行动前送达。"
+    },
+    "skill_express": {
+      "id": "skill_express",
+      "technique": "express",
+      "name": "急件先行",
+      "sp_cost": 5,
+      "element": "none",
+      "weapon_type": "none",
+      "hits": 0,
+      "power": 0,
+      "target": "all_allies",
+      "description": "预留体力补给，同伴受击后剩半血或更少时送达。"
+    },
+    "skill_last_run": {
+      "id": "skill_last_run",
+      "technique": "last_run",
+      "name": "赶末班",
+      "sp_cost": 6,
+      "element": "wind",
+      "weapon_type": "staff",
+      "hits": 1,
+      "power": 1.15,
+      "target": "single_enemy",
+      "description": "风杖攻击。有在途邮件时下轮优先行动。",
+      "learn_level": 6,
+      "learn_cost": 2
+    },
+    "skill_pounce": {
+      "id": "skill_pounce",
+      "technique": "pounce",
+      "name": "踏瓦轻扑",
+      "sp_cost": 5,
+      "element": "dark",
+      "weapon_type": "dagger",
+      "hits": 1,
+      "power": 1.05,
+      "target": "single_enemy",
+      "description": "小白扑向单敌，命中后藏铃。"
+    },
+    "skill_rebound": {
+      "id": "skill_rebound",
+      "technique": "rebound",
+      "name": "响铃回扑",
+      "sp_cost": 7,
+      "element": "dark",
+      "weapon_type": "dagger",
+      "hits": 2,
+      "power": 1.4,
+      "target": "single_enemy",
+      "description": "消耗藏铃，令小白折返，连抓两次。"
+    },
+    "skill_prowl": {
+      "id": "skill_prowl",
+      "technique": "prowl",
+      "name": "沿墙绕步",
+      "sp_cost": 5,
+      "element": "none",
+      "weapon_type": "dagger",
+      "hits": 1,
+      "power": 1.1,
+      "target": "single_enemy",
+      "description": "小白绕后。藏铃时令目标降攻一轮，保留铃。",
+      "learn_level": 6,
+      "learn_cost": 2
     }
   }
 }

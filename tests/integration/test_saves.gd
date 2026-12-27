@@ -1,5 +1,7 @@
 extends "res://tests/integration/main_scene_suite.gd"
 
+const SessionFiles := preload("res://tests/integration/session_files.gd")
+
 var _check: Callable
 var _menu: SaveMenu
 var _tree: SceneTree
@@ -14,6 +16,8 @@ func run(parent: Node, check: Callable, directory: String) -> void:
 	_store = SaveSystem.new(directory)
 	_test_files()
 	_test_previous_directory()
+	_test_protected_files()
+	_test_snapshot_limits()
 	_store = SaveSystem.new(directory.path_join("session"))
 	_prepare_state()
 	_main = preload("res://scenes/main.tscn").instantiate()
@@ -21,12 +25,15 @@ func run(parent: Node, check: Callable, directory: String) -> void:
 	parent.add_child(_main)
 	_menu = _main.save_menu
 	await _frames()
+	await _test_save_feedback()
+	_test_legacy_summaries()
 	_test_save_ui()
 	_test_new_process()
 	await _test_load_ui()
 	await _test_collisions()
 	_test_changed_slot()
 	await _test_legacy_handoff()
+	await _test_partial_chapter()
 	_main.queue_free()
 	await _tree.process_frame
 	GameState.reset_new_game()
@@ -85,6 +92,11 @@ func _test_files() -> void:
 	_file("slot_3.json", JSON.stringify(damaged))
 	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject invalid rare encounter progress")
 	damaged.erase("lure_counts")
+	for bad: Variant in [[], {"road_reeds": -1}, {"road_reeds": 0.5}, {"road_reeds": "1"}]:
+		damaged.patrol_picks = bad
+		_file("slot_3.json", JSON.stringify(damaged))
+		_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject malformed patrol choices")
+	damaged.erase("patrol_picks")
 	_file("slot_3.json", JSON.stringify(damaged))
 	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.READY, "Accept v6 before patrols")
 	damaged.vitals = {"raine": {"hp": "unknown", "sp": 1}}
@@ -166,6 +178,97 @@ func _test_previous_directory() -> void:
 	_check.call(SaveSystem.new(folder).read_slot(3).status == GameConstants.SlotStatus.EMPTY, "Custom roots remain isolated")
 
 
+func _test_protected_files() -> void:
+	var folder: String = _directory.path_join("protected")
+	var store: SaveSystem = SaveSystem.new(folder)
+	var snapshot: Dictionary = GameState.capture_save(Vector2(192, 192), GameConstants.DIRECTION_UP)
+	var future: String = JSON.stringify({"schema_version": GameConstants.SAVE_SCHEMA_VERSION + 1, "keep": "future"})
+	for slot: int in [GameConstants.AUTO_SLOT, 1]:
+		var name: String = "auto.json" if slot == GameConstants.AUTO_SLOT else "slot_1.json"
+		var path: String = folder.path_join(name)
+		_check.call(store.write_slot(slot, snapshot) == OK, "Seed a readable primary")
+		var primary: String = FileAccess.get_file_as_string(path)
+		_file("protected/" + name + ".bak", future)
+		var entry: Dictionary = store.read_slot(slot)
+		_check.call(entry.status == GameConstants.SlotStatus.READY and entry.get("protected_backup", false), "Keep primary readable and report the protected backup")
+		_check.call(store.write_slot(slot, snapshot.merged({"gold": 333}, true)) == ERR_UNAVAILABLE, "Protect a future backup under a valid primary")
+		_check.call(FileAccess.get_file_as_string(path) == primary and FileAccess.get_file_as_string(path + ".bak") == future, "Neither primary nor backup changes on refusal")
+	_check.call(DirAccess.make_dir_recursive_absolute(folder.path_join("slot_2.json")) == OK, "Obstruct slot with a directory")
+	_check.call(store.read_slot(2).status == GameConstants.SlotStatus.UNREADABLE, "A directory in place of a slot is not an empty file")
+	_check.call(store.write_slot(2, snapshot) != OK and not FileAccess.file_exists(folder.path_join("slot_2.json.tmp")), "An inaccessible slot cannot leave a pending write")
+	_check.call(store.write_slot(3, snapshot) == OK, "A different slot remains usable")
+	_check.call(DirAccess.make_dir_recursive_absolute(folder.path_join("slot_3.json.bak.tmp")) == OK, "Simulate backup I/O failure")
+	_check.call(store.write_slot(3, snapshot.merged({"gold": 321}, true)) != OK and store.read_slot(3).data.gold == snapshot.gold, "Failed backup keeps the primary")
+	_check.call(not FileAccess.file_exists(folder.path_join("slot_3.json.tmp")), "Remove the pending data when backup creation fails")
+
+
+func _test_snapshot_limits() -> void:
+	var store: SaveSystem = SaveSystem.new(_directory.path_join("numbers"))
+	var snapshot: Dictionary = GameState.to_save_dict()
+	_check.call(store.write_slot(1, snapshot) == OK, "Seed safe save before checking malformed updates")
+	for bad: Dictionary in [{"gold": 1.0e80}, {"inventory": {"roast_skewer": 1.0e40}}, {"party_exp": 1.0e20}, {"played_seconds": 1.0e90}]:
+		_check.call(store.write_slot(1, snapshot.merged(bad, true)) == ERR_INVALID_DATA, "Refuse lossy or overflowing integer " + str(bad.keys()[0]))
+	for bad: Dictionary in [{"tertiary": [false]}, {"keepsakes": {"raine": 5}}, {"gear_misses": {"reed_bow": -1}}]:
+		_check.call(store.write_slot(1, snapshot.merged(bad, true)) == ERR_INVALID_DATA, "Reject malformed gear fields " + str(bad.keys()[0]))
+	_check.call(store.read_slot(1).data.gold == snapshot.gold and not FileAccess.file_exists(_directory.path_join("numbers/slot_1.json.bak")), "Invalid writes cannot displace a good slot")
+	var broken: Dictionary = snapshot.duplicate(true)
+	broken.saved_at = "2026-07-01 19:15:20"
+	broken.gold = 1.0e80
+	_file("numbers/slot_2.json", JSON.stringify(broken))
+	_check.call(store.read_slot(2).status == GameConstants.SlotStatus.DAMAGED, "Reject out-of-range integers when reading disk")
+	broken.inventory = {"roast_skewer": 3.75}
+	broken.player_position = [INF, 50.0]
+	GameState.from_save_dict(broken)
+	_check.call(GameState.gold == GameConstants.DEFAULT_GOLD and GameState.get_item_count("roast_skewer") == 0, "Do not convert invalid numbers into currency or inventory")
+	_check.call(GameState.player_position.is_empty(), "Discard non-finite positions before restoring the world")
+	for attempt: int in 12:
+		snapshot.gold = 400 + attempt
+		_check.call(store.write_slot(3, snapshot) == OK and store.read_slot(3).data.gold == snapshot.gold, "Rotate the backup over repeated writes")
+	_file("numbers/slot_3.json", "{broken")
+	_check.call(store.read_slot(3).get("recovered", false) and store.read_slot(3).data.gold == 410, "Repeated saves retain the previous complete snapshot")
+	GameState.from_save_dict(snapshot)
+
+
+func _test_legacy_summaries() -> void:
+	var original: Dictionary = GameState.to_save_dict()
+	var store: SaveSystem = SaveSystem.new(_directory.path_join("protected"))
+	_menu.open(store.slots(), false)
+	_menu._select(1)
+	_check.call(_menu._action.disabled and "备份" in _menu._hint.text, "Explain why a readable record cannot overwrite a protected backup")
+	_menu._switch(true)
+	_menu._select(1)
+	_check.call(not _menu._action.disabled, "Continue from the good primary")
+	_menu.close()
+	_menu.open(store.slots(), true, true)
+	_press(GameConstants.ACTION_NEW_GAME)
+	_check.call("无法自动保存" in _menu.get_node("Confirm/Box/Note").text, "Starting a new game explains protected autosaves")
+	_press(GameConstants.ACTION_CANCEL)
+	_menu.close()
+	for version: int in [1, 2, 3]:
+		var data: Dictionary = original.duplicate(true)
+		data.schema_version = version
+		data.party_ids = ["removed", "raine", "raine", "hilda"]
+		data.saved_at = "unexpected date"
+		data.played_seconds = 129
+		data.player_position = [330, 250]
+		data.player_facing = "left"
+		data.party_exp = 10000
+		_file("protected/slot_3.json", JSON.stringify(data))
+		var entry: Dictionary = store.read_slot(3)
+		_check.call(entry.status == GameConstants.SlotStatus.READY, "Old schema with extra keys remains readable v%d" % version)
+		GameState.from_save_dict(entry.data)
+		_check.call(GameState.player_position.is_empty() and GameState.played_seconds == 0 and GameState.player_facing == GameConstants.DIRECTION_DOWN, "Position and clock start in v4")
+		_check.call(GameState.party_exp == (10000 if version == 3 else 0) and GameState.party_ids == ["raine", "hilda"], "Versioned experience and unique valid team")
+		_menu.open(store.slots(), true)
+		var card: Button = _menu._cards[3]
+		var faces: HBoxContainer = card.get_node("Faces")
+		_check.call(faces.get_child_count() == 2 and faces.get_child(1).texture.resource_path == DataManager.characters.hilda.portrait, "Show the two distinct restored heroes")
+		_check.call("旧版存档" in card.get_node("Summary/Date").text and "00:00:00" in card.get_node("Summary/Date").text, "Legacy summary ignores fields added by a later format")
+		_check.call(("Lv.%d " % GameState.progression("raine").stats.level) in card.get_node("Summary/Stats").text, "Slot level matches restored party")
+		_menu.close()
+	GameState.from_save_dict(original)
+
+
 func _prepare_state() -> void:
 	var snapshot: Dictionary = GameState.to_save_dict()
 	snapshot.flags = {"flag_prologue_wakeup_done": true, "flag_wheat_town_intro_done": true, "flag_road_slimes_defeated": true}
@@ -181,6 +284,47 @@ func _prepare_state() -> void:
 	snapshot.played_seconds = 3750
 	snapshot.unlocked_books.append("book_greenfield_guide")
 	GameState.from_save_dict(snapshot)
+
+
+func _test_save_feedback() -> void:
+	var entries: Array[Dictionary] = _store.slots()
+	var record: Dictionary = GameState.to_save_dict()
+	record.saved_at = "2026-05-08 12:30:04"
+	entries[0] = {"status": GameConstants.SlotStatus.READY, "data": record}
+	entries[1] = {"status": GameConstants.SlotStatus.READY, "data": record, "recovered": true}
+	entries[3] = {"status": GameConstants.SlotStatus.FUTURE}
+	_menu.open(entries, true, true)
+	_check.call(not _menu.has_node("Help") and not _menu.has_node("Confirm/Box/Help") and _menu._hint.text.is_empty(), "Normal save selection needs no duplicate instructions")
+	_check.call(_menu._action.text.contains("继续旅程"), "Startup action matches the keyboard command")
+	await _frames()
+	_click(_menu._cards[1].get_node("Faces").get_child(0).get_global_rect().get_center())
+	_check.call(_menu.selected == 1 and not _menu.busy and "备份" in _menu._hint.text, "Clicking a portrait selects without loading")
+	_click(_menu._cards[2].get_node("Summary/Room").get_global_rect().get_center())
+	_check.call(_menu.selected == 2 and _menu._action.disabled and "记录旅程" not in _menu._cards[2].get_node("Summary/Stats").text, "Empty startup slots never offer to write")
+	for slot: int in _menu._cards.size():
+		_check.call(_menu._cards[slot].get_node("Stamp").visible == (slot == 2), "Pin follows selection even on empty slots")
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_check.call(_menu._action.disabled and "版本" in _menu._hint.text, "Explain why a future save cannot load")
+	_press(GameConstants.ACTION_NEW_GAME)
+	_check.call("新" in _menu.get_node("Confirm/Box/Yes").text and not _menu._yes, "New game prompt names the action and defaults to cancel")
+	_click(_menu._cards[0].get_global_rect().get_center())
+	_click(_menu.get_node("Board/Settings").get_global_rect().get_center())
+	_check.call(_menu._confirm.visible and _menu.selected == 3 and not _main.audio_menu.visible, "Modal blocks cards and settings")
+	_click(_menu.get_node("Confirm/Box/No").get_global_rect().get_center())
+	_check.call(not _menu._confirm.visible and _menu.selected == 3, "Cancel returns to the same slot")
+	_menu.close()
+	_menu.open(entries, false)
+	_check.call(_menu.selected == 2 and not _menu._action.disabled, "Switching to write restores empty slots")
+	_press(GameConstants.ACTION_MOVE_UP)
+	_check.call("备份" in _menu._hint.text and "覆盖" in _menu._action.text, "Warn before replacing a recovered record")
+	_click(_menu._action.get_global_rect().get_center())
+	_check.call(_menu._confirm.visible and "备份" in _menu.get_node("Confirm/Box/Note").text and "覆盖" in _menu.get_node("Confirm/Box/Yes").text, "Overwrite identifies backup")
+	_press(GameConstants.ACTION_CANCEL)
+	_click(_menu.get_node("Board/Load").get_global_rect().get_center())
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(_menu._confirm.visible and "自动" in _menu.get_node("Confirm/Box/Title").text and "读取" in _menu.get_node("Confirm/Box/Yes").text, "Load confirmation identifies auto slot")
+	_press(GameConstants.ACTION_CANCEL)
+	_menu.close()
 
 
 func _test_save_ui() -> void:
@@ -212,7 +356,7 @@ func _test_new_process() -> void:
 	]
 	var code: int = OS.execute(OS.get_executable_path(), args, lines, true)
 	var output: String = str(lines)
-	_check.call(code == 0 and "CROSS-PROCESS LOAD PASSED" in output and "ERROR:" not in output and "WARNING:" not in output, "Cross-process load: " + output)
+	_check.call(code == 0 and "CROSS-PROCESS LOAD PASSED" in output and SessionFiles.log_issue(output).is_empty(), "Cross-process load: " + output)
 	_check.call(_store.read_slot(0).status == GameConstants.SlotStatus.EMPTY, "Continuing never overwrites auto")
 
 
@@ -251,6 +395,7 @@ func _test_load_ui() -> void:
 
 func _test_collisions() -> void:
 	var snapshot: Dictionary = GameState.capture_save(Vector2(592, 544), GameConstants.DIRECTION_DOWN)
+	snapshot.world_minutes = 1320.0
 	_check.call(_store.write_slot(1, snapshot) == OK, "Write displaced save")
 	_press(GameConstants.ACTION_LOAD_MENU)
 	_press(GameConstants.ACTION_MOVE_DOWN)
@@ -258,9 +403,23 @@ func _test_collisions() -> void:
 	_press(GameConstants.ACTION_MOVE_RIGHT)
 	_press(GameConstants.ACTION_INTERACT)
 	await _frames()
+	_check.call(_main.sound.music.current_id == "lamplight" and _main.sound.ambience.current_id == "crickets", "Loading a night save replaces daytime sound before the next clock tick")
 	_check.call(_main.world_map.player.position == Vector2(288, 286), "Blocked coordinates return to safe spawn")
 	_check.call(not _main.world_map.restore_player([-200, 150], "bad"), "Reject invalid position")
 	_check.call(_main.world_map.player.facing_dir == GameConstants.DIRECTION_DOWN, "Fallback facing")
+	var town: Dictionary = DataManager.get_room(GameConstants.TOWN_ROOM_ID)
+	snapshot.player_position = town.portals[0].pos.duplicate()
+	snapshot.player_facing = GameConstants.DIRECTION_UP
+	_check.call(_store.write_slot(1, snapshot) == OK, "Save a position under a moved doorway")
+	_press(GameConstants.ACTION_LOAD_MENU)
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_INTERACT)
+	await _frames()
+	var player: Player = _main.world_map.player
+	_check.call(GameState.current_room_id == town.id and player.position == MapGeometry.vector(town.player_spawn), "Invalid portal position falls back without changing rooms")
+	_check.call(player.facing_dir == GameConstants.DIRECTION_UP and GameState.can_player_move(), "Keep saved facing and input after fallback")
 
 
 func _test_changed_slot() -> void:
@@ -284,7 +443,7 @@ func _test_changed_slot() -> void:
 	_check.call(GameState.can_player_move(), "Resume after failed load")
 
 
-func _survey_click(point: Vector2) -> void:
+func _click(point: Vector2) -> void:
 	var click: InputEventMouseButton = InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.position = point
@@ -319,19 +478,22 @@ func _test_legacy_handoff() -> void:
 			break
 		var survey: BridgeSurvey = _main.dialogue_box.survey
 		if survey.selecting:
-			_survey_click(Vector2(500, 800))
+			_click(Vector2(500, 800))
 			_check.call(survey.selecting and survey.selected == 0, "Outside click cannot advance")
 			var hover: InputEventMouseMotion = InputEventMouseMotion.new()
 			hover.position = Vector2(824, 260)
 			_main.get_viewport().push_input(hover, true)
+			_check.call(survey.selected == 0, "Stationary pointer preserves keyboard site")
+			hover.relative = Vector2.RIGHT
+			_main.get_viewport().push_input(hover, true)
 			_check.call(survey.selecting and survey.selected == 2, "Hover previews without committing")
-			_survey_click(Vector2(540, 514))
+			_click(Vector2(540, 514))
 			_check.call(survey.selecting and survey.selected == 1, "Clicking the shoal label leaves the chart open")
-			_survey_click(Vector2(824, 260))
+			_click(Vector2(824, 260))
 			_check.call(survey.tracing == 1 and not survey.drawing, "Click locks the site before release")
 			continue
 		if survey.tracing == 2 and not survey.drawing and _main.dialogue_box.text_label.visible_characters < 0:
-			_survey_click(Vector2(500, 800))
+			_click(Vector2(500, 800))
 			drew_bridge = survey.drawing
 			continue
 		compass_line = compass_line or "星纹" in _main.dialogue_box.text_label.text
@@ -364,3 +526,24 @@ func _test_legacy_handoff() -> void:
 	_check.call(GameState.has_flag("flag_ruin_wind_puzzle_solved") and _main.world_map.wall_layer.get_cell_source_id(Vector2i(12, 10)) == -1, "Legacy victory opens the bridge")
 	_check.call(not _main.world_map.entities_layer.has_node("Enemy_windmill_guardian") and not _main.dialogue_box.is_dialogue_active(), "Legacy handoff never repeats at ruin")
 	print("Prologue: v4 handoff, dialogue branches, loadout and v6 recovery passed")
+
+
+func _test_partial_chapter() -> void:
+	var legacy: Dictionary = GameState.to_save_dict()
+	legacy.flags = {"flag_ch1_completed": true}
+	legacy.current_room_id = "room_ember_hall"
+	legacy.player_position = DataManager.get_room(legacy.current_room_id).player_spawn
+	_check.call(_store.write_slot(1, legacy) == OK, "Write late save missing earlier story flags")
+	_press(GameConstants.ACTION_LOAD_MENU)
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_INTERACT)
+	await _frames()
+	var world: WorldMap = _main.world_map
+	_check.call(GameState.current_room_id == legacy.current_room_id and GameState.can_player_move() and not world.entities_layer.has_node("Enemy_ember_colossus"), "Stay past the rescue without forcing another fight")
+	_check.call(_main.sound.music._wanted == 1, "Region score follows the recovered loan")
+	world.load_room("room_old_windmill_ruin", "from_cellar")
+	await _frames()
+	_check.call(world.wall_layer.get_cell_source_id(Vector2i(12, 10)) == -1 and not world.entities_layer.has_node("Enemy_windmill_guardian"), "Legacy cellar return cannot strand the party north of the bridge")
+	_check.call(GameState.flags == legacy.flags and GameState.can_player_move(), "No raw flags written or handoff repeated")

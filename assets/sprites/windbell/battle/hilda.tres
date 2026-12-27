@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=22 format=3]
+[gd_resource type="SpriteFrames" load_steps=23 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/windbell/battle/hilda.png" id="1_sheet"]
 [ext_resource type="Texture2D" path="res://assets/sprites/windbell/battle/techniques.png" id="2_cast"]
@@ -69,6 +69,11 @@ atlas = ExtResource("2_cast")
 region = Rect2(576, 0, 192, 192)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="Frame_21"]
+atlas = ExtResource("2_cast")
+region = Rect2(192, 576, 192, 192)
+filter_clip = true
+
 [sub_resource type="AtlasTexture" id="Pose_0"]
 atlas = ExtResource("3_pose")
 region = Rect2(0, 0, 192, 192)
@@ -104,5 +109,6 @@ animations = [{"frames": [{"duration": 1.0, "texture": SubResource("Frame_0")}],
 {"frames": [{"duration": 1.0, "texture": SubResource("Frame_7")}], "loop": true, "name": &"victory", "speed": 1.0},
 {"frames": [{"duration": 1.0, "texture": SubResource("Frame_1")}, {"duration": 1.0, "texture": SubResource("Frame_2")}, {"duration": 1.0, "texture": SubResource("Frame_3")}, {"duration": 1.0, "texture": SubResource("Frame_10")}, {"duration": 1.0, "texture": SubResource("Frame_0")}], "loop": false, "name": &"skill_iron_bash", "speed": 10.0},
 {"frames": [{"duration": 1.0, "texture": SubResource("Pose_4")}, {"duration": 1.0, "texture": SubResource("Pose_5")}, {"duration": 1.0, "texture": SubResource("Pose_6")}, {"duration": 1.0, "texture": SubResource("Frame_11")}, {"duration": 1.0, "texture": SubResource("Frame_0")}], "loop": false, "name": &"skill_skillet_feast", "speed": 10.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("Frame_1")}, {"duration": 1.0, "texture": SubResource("Frame_2")}, {"duration": 1.0, "texture": SubResource("Frame_21")}, {"duration": 1.0, "texture": SubResource("Frame_21")}, {"duration": 1.0, "texture": SubResource("Frame_0")}], "loop": false, "name": &"skill_stoke", "speed": 10.0},
 {"frames": [{"duration": 1.0, "texture": SubResource("Pose_0")}, {"duration": 1.0, "texture": SubResource("Pose_1")}, {"duration": 1.0, "texture": SubResource("Pose_2")}, {"duration": 1.0, "texture": SubResource("Pose_3")}, {"duration": 1.0, "texture": SubResource("Frame_0")}], "loop": false, "name": &"cover", "speed": 10.0},
 {"frames": [{"duration": 1.0, "texture": SubResource("Pose_4")}, {"duration": 1.0, "texture": SubResource("Pose_5")}, {"duration": 1.0, "texture": SubResource("Pose_6")}, {"duration": 1.0, "texture": SubResource("Pose_7")}, {"duration": 1.0, "texture": SubResource("Frame_0")}], "loop": false, "name": &"griddle", "speed": 10.0}]

@@ -19,6 +19,7 @@ finish_check() {
     echo "FAILED: $stage (exit $status, total $((SECONDS - started))s). Logs: $logs" >&2
   else
     rm -- "$logs"/*.log
+    if [[ -d $logs/user ]]; then rm -r -- "$logs/user"; fi
     rmdir -- "$logs"
   fi
 }
@@ -50,7 +51,7 @@ run_godot() {
   local log=$1
   shift
   run_logged "$log" godot --headless --path "$ROOT_DIR" "$@"
-  if grep -aiE 'SCRIPT ERROR|Parse Error|TEST FAIL|ERROR:|WARNING:' "$log" >/dev/null; then
+  if grep -aiE 'SCRIPT ERROR|Parse Error|Unicode parsing error|TEST FAIL|ERROR:|WARNING:' "$log" >/dev/null; then
     echo "Godot reported errors or warnings" >&2
     return 1
   elif (( $? != 1 )); then
@@ -85,9 +86,10 @@ shopt -u globstar nullglob
 end_stage
 
 start_stage "[5/6] Godot runtime tests"
+export XDG_DATA_HOME="$logs/user"
 run_godot "$logs/runtime.log" res://tests/test_runner.tscn
-grep -aFxq 'ALL RUNTIME TESTS PASSED!' "$logs/runtime.log" || {
-  echo "Runtime test runner did not report success!" >&2
+[[ $(grep -aFxc 'ALL RUNTIME TESTS PASSED!' "$logs/runtime.log") == 1 ]] || {
+  echo "Runtime test runner did not report success exactly once!" >&2
   exit 1
 }
 end_stage

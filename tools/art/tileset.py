@@ -1,4 +1,4 @@
-"""Shared Godot atlas layout for the two Greenfield imports."""
+"""Godot atlas layout for the LPC import."""
 
 from pathlib import Path
 

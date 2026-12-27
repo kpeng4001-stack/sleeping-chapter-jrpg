@@ -56,7 +56,9 @@ func run(parent: Node, check: Callable) -> void:
 	_test_ridge_patrols()
 	_test_multi_level_reward()
 	_test_cellar()
+	_test_gear_streak()
 	_test_field_loot()
+	_test_patrol_picks()
 	_test_repeatable_fights()
 	_play_branch(0)
 	_play_branch(1)
@@ -72,7 +74,9 @@ func _win(battle: BattleEngine, fight: String) -> void:
 		if actor.enemy:
 			battle.enemy_step()
 			continue
-		var target: int = 2 if battle.unit(2).hp > 0 else 3
+		var target: int = 2
+		while battle.unit(target).hp == 0:
+			target += 1
 		if actor.id == "raine" and actor.sp >= 6 and battle.unit(target).shield >= 2:
 			battle.act(GameConstants.BattleAction.SKILL, target, "skill_gale_shot")
 		else:
@@ -123,8 +127,8 @@ func _test_multi_level_reward() -> void:
 	_check.call(payouts.size() == 1 and payouts[0].size() == 2, "One pair of growth snapshots for a two-level victory")
 	if payouts.size() == 1:
 		for change: Dictionary in payouts[0]:
-			_check.call(change.before.stats.level == 3 and change.after.stats.level == 5 and change.after.current == 27, "Hare carries both levels and leftover EXP")
-			_check.call(change.after.points - change.before.points == 2 and change.after.bonuses.atk == 1, "Both study points and the milestone are awarded once")
+			_check.call(change.before.stats.level == 3 and change.after.stats.level == 5 and change.after.current == 49, "Hare carries both levels and leftover EXP")
+			_check.call(change.after.points - change.before.points == 3 and change.after.bonuses.atk == 1, "Two levels and the bonus study point are awarded once")
 
 
 func _test_cellar() -> void:
@@ -145,7 +149,11 @@ func _test_cellar() -> void:
 		_win(BattleEngine.new(lion, roll), "Lv.4 optional lion")
 	var first: int = 0
 	var last: int = 0
+	var expected_exp: int = 45
 	for cycle: int in 10:
+		for id: String in ["cellar_lion", "cellar_grain", "cellar_watch", "cellar_star"]:
+			for member: String in GameState.current_encounter(id).enemies:
+				expected_exp += int(DataManager.enemies[member].exp_reward)
 		last = _cellar_rounds("cellar_lion", 14)
 		if cycle == 0:
 			first = last
@@ -159,16 +167,18 @@ func _test_cellar() -> void:
 			_escape_hare()
 		_cellar_rounds("cellar_star", cycle)
 		_check.call("0 / 3" in GameState.room_hint() and not GameState.encounter_ready("cellar_star"), "Hare resets the trail")
+		var growth: Dictionary = GameState.progression("raine")
+		_check.call(GameState.party_exp == expected_exp and growth.stats.level == [6, 8, 10, 11, 12, 13, 14, 15, 16, 16][cycle], "Cellar level after circuit %d" % (cycle + 1))
 		save = GameState.to_save_dict()
 		save.world_minutes += 18
 		GameState.from_save_dict(save)
-	_check.call(GameState.party_exp == 45 + 10 * 874 and GameState.bestiary_entry("star_hare").defeated == 10, "Full XP and one rare per circuit")
+	_check.call(GameState.party_exp == expected_exp and expected_exp > 45 + 10 * 874 and GameState.bestiary_entry("star_hare").defeated == 10, "Full XP and one rare per circuit")
 	_check.call(GameState.flags.keys() == ["flag_prologue_seal_obtained"] and last < first, "Training shortens the fight without advancing the story")
 	GameState.set_current_room("room_ember_hall")
 	var veteran: Dictionary = GameState.get_battle_setup("canyon_kiln")
 	var archer: Dictionary = veteran.heroes[0].stats
-	_check.call(archer.level == 14 and archer.atk > start.heroes[0].stats.atk and veteran.foes == start.foes, "Carry levels into a fixed-strength canyon")
-	print("Cellar: ten circuits to Lv.%d, lion %d to %d rounds" % [archer.level, first, last])
+	_check.call(archer.level == 16 and archer.atk > start.heroes[0].stats.atk and veteran.foes == start.foes, "Carry levels into a fixed-strength canyon")
+	print("Cellar: ten circuits to Lv.%d, lion %d to %d rounds, %d EXP" % [archer.level, first, last, expected_exp])
 
 
 func _test_ridge_patrols() -> void:
@@ -199,6 +209,37 @@ func _test_ridge_patrols() -> void:
 	later.world_minutes += 6
 	GameState.from_save_dict(later)
 	_check.call(GameState.encounter_ready("ridge_watch") and GameState.current_encounter("windmill_guardian").is_empty(), "Patrol respawns while the bridge remains closed")
+
+
+func _test_gear_streak() -> void:
+	GameState.reset_new_game()
+	GameState.set_current_room("room_windbell_road")
+	var save: Dictionary = GameState.to_save_dict()
+	save.erase("gear_misses")
+	GameState.from_save_dict(save)
+	_check.call(GameState.get_battle_setup("road_grass").get("gear_misses") == 0, "Old saves start without missed drops")
+	save.gear_misses = {"wheat_pendant": 3, "thorn_bow": 2, "unknown": 1, "reed_bow": 1, "fluff_knot": 1.5, "honey_shield": 5, "route_pin": 1}
+	save.inventory.route_pin = 1
+	GameState.from_save_dict(save)
+	_check.call(GameState.to_save_dict().get("gear_misses") == {"wheat_pendant": 3, "thorn_bow": 2}, "Keep only whole, valid miss counts for missing field gear")
+	var setup: Dictionary = GameState.get_battle_setup("road_grass")
+	var seed_id: int = 0
+	for trial: int in 32:
+		var probe: BattleEngine = BattleEngine.new(setup, trial)
+		_win(probe, setup.id)
+		if not probe.result().rewards.has("gear"):
+			seed_id = trial
+			break
+	var battle: BattleEngine = GameState.begin_battle(setup.id, seed_id)
+	_win(battle, setup.id)
+	_check.call(battle.result().rewards.get("gear_remaining") == 1 and GameState.get_battle_setup("ridge_stores").get("gear_misses") == 3, "Result previews the guarantee without claiming")
+	_check.call(GameState.finish_battle(battle) and not GameState.finish_battle(battle), "Count one miss per victory")
+	GameState.from_save_dict(JSON.parse_string(JSON.stringify(GameState.to_save_dict())))
+	GameState.set_current_room("room_old_windmill_ruin")
+	_check.call(GameState.get_battle_setup("ridge_stores").get("gear_misses") == 4, "Same equipment shares progress across locations and reload")
+	var ridge: BattleEngine = GameState.begin_battle("ridge_stores", 12)
+	_win(ridge, "ridge_stores")
+	_check.call(GameState.finish_battle(ridge) and GameState.get_item_count("wheat_pendant") == 1 and GameState.to_save_dict().get("gear_misses") == {"thorn_bow": 2}, "Acquiring the pendant clears its counter alone")
 
 
 func _test_field_loot() -> void:
@@ -239,7 +280,26 @@ func _test_field_loot() -> void:
 	var corrupt: Dictionary = GameState.to_save_dict()
 	corrupt.grades = {"thorn_bow": 99, "iron_sand": 2, "missing": 1}
 	GameState.from_save_dict(corrupt)
-	_check.call(GameState.to_save_dict().grades.is_empty() and GameState.equipped_stats("raine").atk == 25, "Discard invalid or orphan grades")
+	_check.call(GameState.to_save_dict().grades.is_empty() and GameState.equipped_stats("raine").atk == GameState.progression("raine").stats.atk + 4, "Discard invalid or orphan grades")
+
+
+func _test_patrol_picks() -> void:
+	GameState.reset_new_game()
+	var save: Dictionary = GameState.to_save_dict()
+	save.current_room_id = "room_windbell_road"
+	save.world_minutes = 1320
+	save.party_exp = 6000
+	save.patrol_picks = {"missing": 1, "road_reeds": 1.5, "road_grass": 3, "road_thicket": 1, "windbell_slimes": 1}
+	GameState.from_save_dict(save)
+	_check.call(GameState.to_save_dict().patrol_picks == {"road_thicket": 1}, "Ignore invalid or obsolete patrol choices")
+	_check.call(DataManager.get_encounter("road_grass", "night", -1).is_empty() and DataManager.get_encounter("road_grass", "day", 3).is_empty(), "Invalid pick rejected")
+	var battle: BattleEngine = GameState.begin_battle("road_grass", 3)
+	_win(battle, "Night mole")
+	_check.call(GameState.finish_battle(battle) and GameState.bestiary_entry("mail_mole").defeated == 1, "Actual companion recorded")
+	_check.call("codex_mail_mole" in GameState.unlocked_codex, "Actual companion unlocks codex")
+	save.erase("patrol_picks")
+	GameState.from_save_dict(save)
+	_check.call(GameState.current_encounter("road_grass").enemies == ["wheat_slime", "mail_mole"], "Old saves use initial night lineup")
 
 
 func _test_repeatable_fights() -> void:
@@ -250,10 +310,13 @@ func _test_repeatable_fights() -> void:
 	for area: String in ["room_windbell_road", ROOM]:
 		GameState.set_current_room(area)
 		for marker: Dictionary in DataManager.get_room(area).encounters:
-			if not marker.has("patrol") or marker.id == "meadow_tusks":
+			if marker.id not in ["road_grass", "road_thicket", "meadow_breeze", "meadow_swarm"]:
 				continue
-			var encounter: Dictionary = DataManager.get_encounter(marker.id)
+			var previous: Array = []
 			for cycle: int in range(2):
+				var encounter: Dictionary = GameState.current_encounter(marker.id)
+				_check.call(previous != encounter.enemies, "New lineup after cooldown " + marker.id)
+				previous = encounter.enemies
 				var battle: BattleEngine = GameState.begin_battle(marker.id, cycle)
 				_check.call(battle != null, "Ready to roam " + marker.id)
 				if battle == null:
@@ -262,7 +325,7 @@ func _test_repeatable_fights() -> void:
 				var drops: Dictionary = battle.result().rewards.drops
 				for foe: String in encounter.enemies:
 					for drop: Dictionary in DataManager.get_enemy(foe).drops:
-						if DataManager.get_item(drop.id).get("material", false):
+						if drop.chance == 1.0:
 							_check.call(drops.get(drop.id, 0) >= encounter.enemies.count(foe), "Every field enemy gives its own reagent " + foe)
 					expected_exp += int(DataManager.get_enemy(foe).exp_reward)
 					expected_gold += int(DataManager.get_enemy(foe).gold_reward)
@@ -274,10 +337,10 @@ func _test_repeatable_fights() -> void:
 				_check.call(not GameState.encounter_ready(marker.id), "Wait the entire interval")
 				save.world_minutes += 0.5
 				GameState.from_save_dict(save)
-	_check.call(GameState.party_exp == 212 and GameState.progression("raine").stats.level == 4, "Level up before the guardian with two circuits")
+	_check.call(GameState.party_exp == expected_exp and expected_exp >= 256 and expected_exp <= 278 and GameState.progression("raine").stats.level == 4, "Level up before the guardian with two circuits")
 	_check.call(not GameState.encounter_ready("unknown"), "Unknown encounters stay unavailable")
-	_check.call(GameState.gold == initial_gold + 220, "Two rounds pay for both outfits")
-	_test_guardian_gear(initial_gold)
+	_check.call(GameState.gold == expected_gold and expected_gold - initial_gold >= 255 and expected_gold - initial_gold <= 284, "Two rounds pay for both outfits")
+	_test_guardian_gear(expected_gold)
 
 
 func _test_guardian_gear(initial_gold: int) -> void:
@@ -287,7 +350,7 @@ func _test_guardian_gear(initial_gold: int) -> void:
 		for id: String in DataManager.get_shop(keeper).goods:
 			_check.call(GameState.trade(keeper, id, GameConstants.ShopAction.BUY), "Buy with field rewards " + id)
 		GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
-	_check.call(GameState.gold == initial_gold + 42, "Paired outfits cost 178 G")
+	_check.call(GameState.gold == initial_gold - 178, "Paired outfits cost 178 G")
 	_check.call(GameState.equip("reed_bow", "raine") and GameState.equip("quilt_band", "raine"), "Protect the archer")
 	_check.call(GameState.equip("riveted_shield", "hilda") and GameState.equip("iron_wrist", "hilda"), "Boost the shield bearer")
 	GameState.set_current_room(DataManager.get_interactable("inn_west_bed").room)
@@ -297,7 +360,7 @@ func _test_guardian_gear(initial_gold: int) -> void:
 	var setup: Dictionary = GameState.get_battle_setup("windmill_guardian")
 	var archer: Dictionary = setup.heroes[0].stats
 	var guard: Dictionary = setup.heroes[1].stats
-	_check.call(archer.atk == 23 and archer.def == 13 and guard.atk == 21 and guard.def == 23, "Level and both outfits apply before the seal")
+	_check.call(archer.atk == 24 and archer.def == 13 and guard.atk == 21 and guard.def == 25, "Level and both outfits apply before the seal")
 	for battle_seed: int in range(16):
 		_win(BattleEngine.new(setup, battle_seed), "guardian after field training")
 

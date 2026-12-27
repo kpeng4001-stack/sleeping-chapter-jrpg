@@ -1,6 +1,8 @@
 class_name BattleUI
 extends Control
 
+signal pressure_changed(health: float, broken: bool)
+
 class PartyRow:
 	var portrait: TextureRect
 	var name: Label
@@ -24,7 +26,10 @@ class PartyRow:
 		controls = [portrait, name, hp, sp, bp, health, spirit, pips]
 
 
+@onready var _primer: BattlePrimer = $Primer
 @onready var _rare: PanelContainer = $Finish/Rare
+@onready var _forecast := BattleForecast.new()
+@onready var _continue_caption: String = $Finish/Panel/Close.text
 @onready var _field: TextureRect = $Field/View/Greenfield
 @onready var _default_field: Texture2D = _field.texture
 @onready var feedback: CommandFeedback = $Feedback
@@ -33,6 +38,7 @@ class PartyRow:
 @onready var status: Panel = $Status
 @onready var plus: Button = $Status/Plus
 @onready var minus: Button = $Status/Minus
+@onready var _proceed: Button = $Status/Proceed
 @onready var back: Button = $Status/Back
 @onready var hint: Label = $Status/Hint
 
@@ -41,6 +47,9 @@ var menu: GameConstants.BattleMenu
 var _party_rows: Array[PartyRow] = []
 var _buttons: Array[Button] = []
 var _options: Array[Dictionary] = []
+var _click_menu: GameConstants.BattleMenu
+var _revision: int = 0
+var _pending: Dictionary[Button, int] = {}
 var _index: int = 0
 var _entry_index: int = 0
 var _offset: int = 0
@@ -57,6 +66,8 @@ var _shine: float = 1.0
 
 
 func _ready() -> void:
+	_forecast.name = "Forecast"
+	$Commands.add_child(_forecast)
 	for i: int in 2:
 		_party_rows.append(PartyRow.new(status, i))
 	$Finish/Panel/Rewards/Currency/Coin.texture = get_theme_icon(&"gold", &"Reward")
@@ -67,25 +78,55 @@ func _ready() -> void:
 		var button: Button = $Commands.get_node("Option%d" % i) as Button
 		button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		button.gui_input.connect(_hover.bind(i))
-		button.pressed.connect(_click.bind(i))
+		_bind_command(button, _click.bind(i))
+		var value := Label.new()
+		value.name = "Value"
+		value.add_theme_font_size_override("font_size", 18)
+		value.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		button.add_child(value)
+		value.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		value.offset_right = -button.get_theme_stylebox("normal", "IconOrder").get_margin(SIDE_RIGHT)
 		_buttons.append(button)
 	$Status/BP0/Symbol.texture = get_theme_icon(&"bp", &"Combat")
 	$Status/BP1/Symbol.texture = get_theme_icon(&"bp", &"Combat")
 	$Status/Boost/Symbol.texture = get_theme_icon(&"boost", &"Combat")
-	plus.pressed.connect(_change_boost.bind(1))
-	minus.pressed.connect(_change_boost.bind(-1))
-	back.pressed.connect(_cancel)
-	$Commands/Prev.pressed.connect(_page.bind(-1))
-	$Commands/Next.pressed.connect(_page.bind(1))
+	_bind_command(plus, _change_boost.bind(1))
+	_bind_command(minus, _change_boost.bind(-1))
+	_bind_command(back, _cancel)
+	_bind_command(_proceed, _confirm)
+	_bind_command($Commands/Prev, _page.bind(-1))
+	_bind_command($Commands/Next, _page.bind(1))
 	$Finish/Panel/Close.pressed.connect(_close)
 	_rare.draw.connect(_draw_shine)
-	$Status/Keys.text = "方向键 / WASD  选择      Z  确认      X  返回      Q / E  蓄力"
 	set_process(false)
+
+
+func _bind_command(button: Button, action: Callable) -> void:
+	button.button_down.connect(_start_press.bind(button))
+	button.pressed.connect(_finish_press.bind(button, action))
+
+
+func _start_press(button: Button) -> void:
+	_pending[button] = _revision
+
+
+func _finish_press(button: Button, action: Callable) -> void:
+	var current: bool = _pending.get(button, _revision) == _revision
+	_pending.erase(button)
+	if current and not button.disabled and button.is_visible_in_tree() and menu < GameConstants.BattleMenu.RESOLVING:
+		action.call()
 
 
 func handle_pointer(event: InputEvent) -> void:
 	if not is_visible_in_tree() or not event is InputEventMouseButton or not event.pressed:
 		return
+	if event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		if event.double_click and _click_menu != menu:
+			get_viewport().set_input_as_handled()
+			return
+		_click_menu = menu
 	match event.button_index:
 		MOUSE_BUTTON_RIGHT:
 			_cancel()
@@ -112,6 +153,7 @@ func open(engine: BattleEngine) -> void:
 		_cut_in.queue_free()
 	_ex_event.clear()
 	battle = engine
+	_primer.begin(GameState.take_battle_lessons(battle))
 	var encounter_id: String = battle.result().encounter_id
 	_field.texture = _battlefield(encounter_id)
 	_break_note = DataManager.get_encounter(encounter_id).get("story", {}).get("first_break", "")
@@ -120,9 +162,9 @@ func open(engine: BattleEngine) -> void:
 	$Finish.hide()
 	show()
 	cast.setup(battle)
-	log_text.text = "命中弱点可削盾，破防后再用蓄力追击！"
+	log_text.text = "%s 先手" % cast.display_name(battle.current_actor())
 	if not battle.opening_reveal.is_empty():
-		log_text.text = "制图师护目镜  ·  揭露弱点【%s】" % GameConstants.BATTLE_TAGS.get(battle.opening_reveal, battle.opening_reveal)
+		log_text.text = "制图师护目镜　·　看破弱点「%s」" % GameConstants.BATTLE_TAGS.get(battle.opening_reveal, battle.opening_reveal)
 	_last_action = log_text.text
 	set_process(true)
 	_next_turn()
@@ -157,13 +199,18 @@ func _next_turn() -> void:
 		cast.refresh(slot, [], 0)
 		_resolve(battle.enemy_step())
 	else:
+		_primer.prepare(battle)
 		_build_menu(GameConstants.BattleMenu.COMMAND)
 
 
 func _order_text(order: Array[int]) -> String:
 	var names: PackedStringArray = []
+	var trio: bool = battle.result().units.size() == GameState.party_ids.size() + 3
 	for slot: int in order:
-		names.append(cast.display_name(slot))
+		var title: String = cast.display_name(slot)
+		if trio and battle.unit(slot).enemy:
+			title = title.right(1)
+		names.append(title)
 	return "  ›  ".join(names)
 
 
@@ -194,30 +241,29 @@ func _update_party() -> void:
 			health = "%d/%d  盾%d" % [unit.hp, unit.max_hp, unit.barrier]
 		row.hp.text = health
 		row.sp.text = "SP  %d / %d" % [unit.sp, unit.max_sp]
-		row.hp.theme_type_variation = &"WarningLabel" if unit.hp * 4 <= unit.max_hp else &""
-		row.sp.theme_type_variation = &"WarningLabel" if unit.sp * 4 <= unit.max_sp else &""
+		var critical: bool = unit.hp * 4 <= unit.max_hp
+		row.health.theme_type_variation = &"CriticalBar" if critical else &"HealthBar"
+		row.hp.theme_type_variation = &"WarningLabel" if critical else &"HealthValue"
+		row.sp.theme_type_variation = &"WarningLabel" if unit.sp * 4 <= unit.max_sp else &"SpiritValue"
 		row.bp.text = "BP   %d" % unit.bp
 		row.pips.text = "◆".repeat(unit.bp) + "◇".repeat(int(DataManager.battle_rules.bp_cap) - unit.bp)
-		row.health.value = 100.0 * float(unit.hp) / unit.max_hp
-		row.spirit.value = 100.0 * float(unit.sp) / maxf(1.0, unit.max_sp)
+		row.health.max_value = unit.max_hp
+		row.health.value = unit.hp
+		row.spirit.max_value = maxi(1, unit.max_sp)
+		row.spirit.value = unit.sp
 
 
 func _build_menu(next: GameConstants.BattleMenu, selection: int = 0) -> void:
 	menu = next
 	$Commands/Action.hide()
-	plus.show()
-	minus.show()
-	back.show()
 	_options.clear()
 	var unit: Dictionary = battle.unit(battle.current_actor())
 	var hero: Dictionary = DataManager.get_character(unit.id)
 	match menu:
 		GameConstants.BattleMenu.COMMAND:
-			$Commands/Title.text = hero.name + "  ·  指令"
+			$Commands/Title.text = hero.name
 			for command: GameConstants.BattleAction in GameConstants.BATTLE_COMMANDS:
 				var text: String = GameConstants.COMMAND_NAMES[command]
-				if command == GameConstants.BattleAction.ATTACK:
-					text += "  ·  " + String(GameConstants.BATTLE_TAGS[hero.weapon_type])
 				var locked: bool = command == GameConstants.BattleAction.ESCAPE and is_zero_approx(battle.escape_chance())
 				_options.append({"text": text, "command": command, "locked": locked})
 		GameConstants.BattleMenu.SKILL:
@@ -225,33 +271,39 @@ func _build_menu(next: GameConstants.BattleMenu, selection: int = 0) -> void:
 			for id: String in unit.skills:
 				var skill: Dictionary = battle.skill_info(id)
 				var rank: String = ["", "", " Ⅱ", " Ⅲ", " Ⅳ", " Ⅴ"][int(skill.get("rank", 1))]
-				var text: String = "%s%s   %d SP" % [skill.name, rank, skill.sp_cost]
-				var locked: bool = unit.sp < skill.sp_cost
+				var text: String = skill.name + rank
+				var locked: bool = unit.sp < skill.sp_cost or skill.has("unavailable")
 				if skill.has("line"):
 					text = ("觉醒 " if unit.awakened else "EX ") + text
 					locked = locked or unit.ex_used or unit.bp < GameConstants.EX_BP
 				if skill.get("technique") == "cover":
 					locked = locked or not _has_companion(unit.slot)
-				_options.append({"text": text, "id": id, "locked": locked})
+				_options.append({"text": text, "value": "%d SP" % skill.sp_cost, "id": id, "locked": locked})
 		GameConstants.BattleMenu.ITEM:
-			$Commands/Title.text = "选择料理"
-			var inventory: Dictionary = battle.result().inventory
+			$Commands/Title.text = GameConstants.COMMAND_NAMES[GameConstants.BattleAction.ITEM]
+			var report: Dictionary = battle.result()
+			var inventory: Dictionary = report.inventory
+			if report.reserved:
+				inventory[report.reserved] -= 1
 			for id: String in inventory:
 				var item: Dictionary = DataManager.get_item(id)
 				if inventory[id] > 0 and item.get("battle_effect") is Dictionary:
-					_options.append({"text": "%s   ×%d" % [item.name, inventory[id]], "id": id})
+					_options.append({"text": item.name, "value": "×%d" % inventory[id], "id": id})
 			if _options.is_empty():
-				_options.append({"text": "没有可用料理", "locked": true})
+				_options.append({"text": "没有可用道具", "locked": true})
 		GameConstants.BattleMenu.TARGET:
 			$Commands/Title.text = "选择目标"
-			var group: String = battle.skill_info(_id).get("target", "")
-			if battle.skill_info(_id).get("technique") == "counter":
+			var move: Dictionary = battle.skill_info(_id)
+			var group: String = move.get("target", "")
+			if move.has("supplies"):
+				_mail_targets(move)
+			elif move.get("technique") == "counter":
 				_options.append({"text": cast.display_name(unit.slot), "target": unit.slot})
 			elif group in [GameConstants.TARGET_ALL_ALLIES, GameConstants.TARGET_ALL_ENEMIES]:
 				_options.append({"text": "敌方全体" if group == GameConstants.TARGET_ALL_ENEMIES else "我方全体", "target": -1, "group": group})
 			else:
 				for candidate: Dictionary in battle.result().units:
-					if candidate.slot == unit.slot and battle.skill_info(_id).get("technique") == "cover":
+					if candidate.slot in move.get("denied", []) or (candidate.slot == unit.slot and move.get("technique") == "cover"):
 						continue
 					if candidate.hp > 0 and candidate.enemy == (_action != GameConstants.BattleAction.ITEM and group != GameConstants.TARGET_SINGLE_ALLY):
 						_options.append({"text": cast.display_name(candidate.slot), "target": candidate.slot})
@@ -267,6 +319,17 @@ func _build_menu(next: GameConstants.BattleMenu, selection: int = 0) -> void:
 	_select(clampi(selection, 0, _options.size() - 1), true)
 
 
+func _mail_targets(move: Dictionary) -> void:
+	for item: String in move.supplies:
+		var label: String = DataManager.get_item(item).name
+		if move.target == GameConstants.TARGET_ALL_ALLIES:
+			_options.append({"text": label, "supply": item, "target": -1, "group": move.target})
+			continue
+		for ally: Dictionary in battle.result().units:
+			if not ally.enemy and ally.hp > 0:
+				_options.append({"text": label + " → " + cast.display_name(ally.slot), "supply": item, "target": ally.slot})
+
+
 func _select(i: int, entering: bool = false) -> void:
 	if menu >= GameConstants.BattleMenu.RESOLVING or i < 0 or i >= _options.size():
 		return
@@ -278,23 +341,45 @@ func _select(i: int, entering: bool = false) -> void:
 	$Commands/Prev.visible = paged
 	$Commands/Next.visible = paged
 	if paged:
-		$Commands/Title.text = "料理  %d / %d" % [i + 1, _options.size()]
+		var title: String = "技能" if menu == GameConstants.BattleMenu.SKILL else GameConstants.COMMAND_NAMES[GameConstants.BattleAction.ITEM]
+		$Commands/Title.text = "%s  %d / %d" % [title, floori(float(i) / _buttons.size()) + 1, ceili(float(_options.size()) / _buttons.size())]
 	for j: int in range(_buttons.size()):
 		var button: Button = _buttons[j]
 		var row: int = _offset + j
 		button.visible = row < _options.size()
 		if button.visible:
-			var id: StringName = _options[row].get("id", "")
-			var group: StringName = &"Technique" if menu == GameConstants.BattleMenu.SKILL else &"Item"
-			button.icon = get_theme_icon(id, group) if not id.is_empty() and has_theme_icon(id, group) else null
-			button.disabled = _options[row].get("locked", false)
-			button.text = String(_options[row].text) + ("  ·  不可用" if button.disabled and menu == GameConstants.BattleMenu.COMMAND else "")
-			if button.icon:
-				button.theme_type_variation = &"IconChosen" if i == row else &"IconOrder"
-			else:
-				button.theme_type_variation = &"OrderChosen" if i == row else &"Order"
+			_present_option(button, _options[row], i == row)
 	feedback.mark(_buttons[_index - _offset])
 	_preview()
+
+
+func _present_option(button: Button, choice: Dictionary, selected: bool) -> void:
+	var id: StringName = choice.get("id", "")
+	var group: StringName = &"Technique" if menu == GameConstants.BattleMenu.SKILL else &"Item"
+	if menu == GameConstants.BattleMenu.COMMAND:
+		group = &"Command"
+		id = GameConstants.BattleAction.find_key(choice.command)
+	button.icon = get_theme_icon(id, group) if not id.is_empty() and has_theme_icon(id, group) else null
+	button.disabled = choice.get("locked", false)
+	button.text = choice.text
+	button.mouse_default_cursor_shape = Control.CURSOR_ARROW if button.disabled else Control.CURSOR_POINTING_HAND
+	var value: Label = button.get_node("Value")
+	value.text = choice.get("value", "")
+	value.theme_type_variation = &"TurnLabel" if selected else &"InkNote"
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT if button.icon else HORIZONTAL_ALIGNMENT_CENTER
+	if button.icon:
+		button.theme_type_variation = &"IconChosen" if selected else &"IconOrder"
+	else:
+		button.theme_type_variation = &"OrderChosen" if selected else &"Order"
+	button.add_theme_font_size_override("font_size", 20)
+	if not value.text.is_empty():
+		var available: float = button.size.x - button.get_theme_stylebox("normal").get_minimum_size().x
+		available -= button.get_theme_constant("icon_max_width") + button.get_theme_constant("h_separation") + value.get_minimum_size().x + 6
+		var font: Font = button.get_theme_font("font")
+		var points: int = button.get_theme_font_size("font_size")
+		while points > 16 and font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x > available:
+			points -= 1
+		button.add_theme_font_size_override("font_size", points)
 
 
 func _has_companion(slot: int) -> bool:
@@ -305,6 +390,7 @@ func _has_companion(slot: int) -> bool:
 
 
 func _preview(pulse: bool = false) -> void:
+	_revision += 1
 	var choice: Dictionary = _options[_index]
 	var command: GameConstants.BattleAction = choice.get("command", _action)
 	var data_id: String = choice.get("id", _id)
@@ -318,91 +404,173 @@ func _preview(pulse: bool = false) -> void:
 			can_boost = true
 			tags = [DataManager.get_character(unit.id).weapon_type]
 			hits = 1 + _boost
-			hint.text = "连续攻击 %d 次，命中武器弱点时每击削盾 1 点。" % hits
+			hint.text = "命中弱点时削盾 1 点" if hits == 1 else "连击 %d 次　命中弱点时每击削盾 1 点" % hits
+			if unit.basic_element:
+				tags.append(unit.basic_element)
+				hint.text = "攻击 %d 次　·　命中武器或%s弱点，每击削盾 1 点" % [hits, GameConstants.BATTLE_TAGS[unit.basic_element]]
 		GameConstants.BattleAction.SKILL:
 			var skill: Dictionary = battle.skill_info(data_id)
-			can_boost = not skill.has("line") and (skill.get("hits", 0) > 0 or skill.has("heal_hp"))
+			can_boost = not skill.has("line") and (skill.get("hits", 0) > 0 or skill.has("heal_hp") or skill.get("technique") == "captain_shanty")
 			if skill.is_empty():
-				hint.text = "选择技能，消耗 SP 施展招式。"
+				hint.text = "可用 SP　%d / %d" % [unit.sp, unit.max_sp]
 			else:
 				hits = skill.hits
 				tags = [skill.weapon_type, skill.element]
-				hint.text = "SP 不足，使用料理回复 SP 或改用普攻。" if unit.sp < skill.sp_cost else skill.description
+				hint.text = "SP 不足　还差 %d 点" % (skill.sp_cost - unit.sp) if unit.sp < skill.sp_cost else skill.description
 		GameConstants.BattleAction.ITEM:
 			var effect: Variant = DataManager.get_item(data_id).get("battle_effect")
-			hint.text = "为一名队员回复体力或精神。"
+			hint.text = "恢复单名队员的 HP 或 SP"
 			if effect is Dictionary:
 				hint.text = "回复 %d %s" % [effect.value, "HP" if effect.type == GameConstants.HEAL_HP else "SP"]
 		GameConstants.BattleAction.DEFEND:
-			hint.text = "下次行动前受到的伤害减半，下回合优先行动。"
+			var recovery: String = "回 %d SP，" % unit.defend_sp if unit.defend_sp else ""
+			hint.text = "%s伤害减半后每击再挡 %d 点，下一轮先出手。" % [recovery, unit.combat.block]
 		GameConstants.BattleAction.ESCAPE:
 			hint.text = "无法从本场战斗撤退。" if choice.locked else "撤退成功率 %d%%，失败将消耗本次行动。" % roundi(battle.escape_chance() * 100.0)
-	$Commands/Notes.visible = menu == GameConstants.BattleMenu.TARGET
+	$Commands/Notes.hide()
+	_forecast.hide()
 	var group: String = choice.get("group", "")
-	var preview: String = cast.refresh(choice.get("target", actor), tags, hits, group, data_id, _boost)
+	var locked: bool = choice.get("locked", false)
+	can_boost = can_boost and not locked
+	var preview: String = cast.refresh(choice.get("target", actor), tags, hits, group, data_id, 0 if locked else _boost)
+	if group == GameConstants.TARGET_ALL_ENEMIES and hits > 0:
+		_forecast.shields(battle, cast)
 	log_text.text = _last_action
-	hint.theme_type_variation = &"WarningLabel" if choice.get("locked", false) else &""
+	if menu == GameConstants.BattleMenu.SKILL and unit.signature:
+		var parts: PackedStringArray = [cast.display_name(actor), unit.signature]
+		if unit.parcel:
+			parts.append(DataManager.get_item(unit.parcel).name)
+		if unit.focus >= 0:
+			parts.append(cast.display_name(unit.focus))
+		log_text.text = "   ·   ".join(parts)
+	hint.theme_type_variation = &"WarningLabel" if locked else &""
 	if menu == GameConstants.BattleMenu.TARGET:
 		var move: String = GameConstants.COMMAND_NAMES[command]
 		if command == GameConstants.BattleAction.SKILL:
 			var selected: Dictionary = battle.skill_info(data_id)
 			move = "%s   %d SP" % [selected.name, selected.sp_cost]
-			if selected.has("heal_hp") and not selected.has("line"):
-				var kind: String = selected.get("technique", "")
-				var amount: int = floori(float(selected.heal_hp) * DataManager.battle_rules.heal_boost[_boost])
-				if kind in ["meal", "share"]:
-					amount += unit.simmer
-				if kind == "meal":
-					amount += unit.heat * 8
-				hint.text = "为每位存活队员回复 %d HP" % amount
-				if kind == "share":
-					hint.text = "目标回复 %d HP，另一人回复 %d HP" % [amount, amount >> 1]
-				elif kind == "soup":
-					hint.text = "接下来三轮，每轮回复 %d HP" % amount
+			if selected.has("heal_hp"):
+				_preview_meal(selected, choice.target, unit)
 		elif command == GameConstants.BattleAction.ITEM:
 			move = DataManager.get_item(data_id).name
-			var food: Dictionary = DataManager.get_item(data_id).battle_effect
-			var ally: Dictionary = battle.unit(choice.target)
-			var health: bool = food.type == GameConstants.HEAL_HP
-			var current: int = ally.hp if health else ally.sp
-			var maximum: int = ally.max_hp if health else ally.max_sp
-			hint.text = "%s   %d → %d  /  %d" % ["HP" if health else "SP", current, mini(maximum, current + int(food.value)), maximum]
-			if current == maximum:
-				hint.text += "    已满，使用仍会消耗料理"
-				hint.theme_type_variation = &"WarningLabel"
+			_preview_supply(data_id, choice.target)
 		log_text.text = "%s     ·     %s      →      %s" % [cast.display_name(actor), move, choice.text]
-		var notes: Label = $Commands/Notes
-		notes.text = "确认后对全部存活目标生效"
-		if group.is_empty():
-			var target: Dictionary = battle.unit(choice.target)
-			notes.text = "体力    %d / %d" % [target.hp, target.max_hp]
-			if target.enemy:
-				var known: PackedStringArray = []
-				for tag: String in battle.result().known_weaknesses.get(target.id, []):
-					known.append(GameConstants.BATTLE_TAGS[tag])
-				notes.text += "\n" + ("护盾    %d" % target.shield if target.shield > 0 else "破防中")
-				notes.text += "\n已知弱点    " + ("尚未发现" if known.is_empty() else "  ".join(known))
-			else:
-				notes.text += "\n精神    %d / %d" % [target.sp, target.max_sp]
-	if group.is_empty() and preview != "":
-		hint.text = preview
+	if not locked and group.is_empty() and preview != "":
+		hint.text = "◆  " + preview
+		hint.theme_type_variation = &"AccentLabel"
 	elif group.is_empty() and menu == GameConstants.BattleMenu.TARGET and hits > 0:
-		hint.text = "目标已破防，伤害提升！" if battle.unit(choice.target).shield == 0 else "攻击 %d 次  ·  尚未发现匹配弱点" % hits
+		hint.text = "目标已破防，伤害提升！" if battle.unit(choice.target).shield == 0 else "无已知弱点匹配"
+		if command == GameConstants.BattleAction.ATTACK:
+			var damage: String = GameConstants.BATTLE_TAGS[tags[0]]
+			if unit.basic_element:
+				damage += " / " + String(GameConstants.BATTLE_TAGS[unit.basic_element])
+			hint.text = "%s伤害 ×%d　%s" % [damage, hits, hint.text]
 	var shown: Dictionary = battle.skill_info(data_id)
+	if shown.get("technique") == "captain_shanty":
+		hint.text = "全队伤害 +10%　速度 +5　持续 %d 轮" % (2 + _boost) if not locked else hint.text
+	if menu == GameConstants.BattleMenu.TARGET and shown.get("technique") == "pocket_check":
+		var tag: String = battle.unit(choice.target).price_tag
+		hint.text = "胜利时额外获得 " + DataManager.get_item(tag).name if tag else "没有可取的货签，本次只造成伤害。"
+	if menu == GameConstants.BattleMenu.TARGET and choice.has("supply"):
+		hint.text = "送达时才扣除补给，未送达则退回。"
+	if shown.has("unavailable"):
+		hint.text = shown.unavailable
 	if shown.get("technique") == "cover" and not _has_companion(actor):
-		hint.text = "没有可以代挡的同伴。"
-	if shown.has("line"):
+		hint.text = "眼下没有同伴需要代挡。"
+	if shown.has("line") and (menu != GameConstants.BattleMenu.TARGET or not shown.has("heal_hp")):
 		var count: String = "弱点 %d/3" % mini(3, unit.discoveries) if unit.id == "raine" else "代挡 %d/2" % mini(2, unit.guards)
 		hint.text = "本场已用过 EX" if unit.ex_used else "%s · %s" % [count, shown.description]
 		if not unit.ex_used and (unit.bp < GameConstants.EX_BP or unit.sp < shown.sp_cost):
 			hint.text = "需要 3 BP 和 %d SP    ·    %s" % [shown.sp_cost, count]
-	back.disabled = menu == GameConstants.BattleMenu.COMMAND
-	plus.disabled = not can_boost or _boost >= mini(unit.bp, DataManager.battle_rules.damage_boost.size() - 1)
-	minus.disabled = not can_boost or _boost <= 0
+	if locked and menu == GameConstants.BattleMenu.ITEM:
+		hint.text = "战后可到薄荷药房补充药汤和茶"
+	_primer.preview(menu, command == GameConstants.BattleAction.ATTACK, unit.bp, _boost)
+	_show_controls(command, locked, can_boost, shown.has("line"), unit.bp)
 	feedback.charge(cast.feet(actor), _boost if can_boost else 0, pulse)
-	$Status/Boost/Symbol.visible = can_boost
-	$Status/Boost.text = "消耗 %d BP" % _boost if can_boost else ("EX · 3 BP" if shown.has("line") else "不可蓄力")
-	$Status/Keys.text = "方向键  选择      Z  确认      X / 右键  返回" + ("      Q / E  蓄力" if can_boost else "")
+
+
+func _preview_meal(skill: Dictionary, target: int, unit: Dictionary) -> void:
+	var preview: Dictionary = battle.recovery_preview(skill.id, target, _boost)
+	if preview.is_empty():
+		return
+	if preview.turns > 0:
+		hint.text = "接下来 %d 轮，每轮最多回复 %d HP" % [preview.turns, preview.soup]
+		var first: Dictionary = preview.gains[target]
+		if first.hp > 0 or first.barrier > 0:
+			_forecast.recovery(cast, preview.gains, _options.size())
+		return
+	var useful: bool = _forecast.recovery(cast, preview.gains, _options.size())
+	if not useful and not skill.has("line"):
+		hint.theme_type_variation = &"WarningLabel"
+		var who: String = "全队" if preview.gains.size() > 1 else cast.display_name(unit.slot)
+		hint.text = "%s HP 已满，仍会消耗 %d SP" % [who, skill.sp_cost]
+		if _boost > 0:
+			hint.text += "、%d BP" % _boost
+	elif skill.get("technique") == "share" and preview.gains.size() == 1:
+		hint.text = "只有一人还能战斗，另一份无法分出。"
+	if preview.heat != unit.heat:
+		if useful:
+			hint.text = "为全队回复体力"
+		hint.text += "    留火 %d → %d" % [unit.heat, preview.heat]
+
+
+func _preview_supply(id: String, target: int) -> void:
+	var preview: Dictionary = battle.recovery_preview(id, target)
+	if preview.is_empty():
+		return
+	var gain: Dictionary = preview.gains[target]
+	var ally: Dictionary = battle.unit(target)
+	var health: bool = DataManager.get_item(id).battle_effect.type == GameConstants.HEAL_HP
+	var current: int = ally.hp if health else ally.sp
+	var maximum: int = ally.max_hp if health else ally.max_sp
+	var after: int = current + int(gain.hp if health else gain.sp)
+	hint.text = "%s   %d → %d  /  %d" % ["HP" if health else "SP", current, after, maximum]
+	if not health and gain.hp > 0:
+		hint.text += "    额外回复 %d HP" % gain.hp
+	elif current == maximum:
+		hint.text += "    已满，仍会消耗道具"
+		hint.theme_type_variation = &"WarningLabel"
+
+
+func _show_controls(command: GameConstants.BattleAction, locked: bool, can_boost: bool, special: bool, bp: int) -> void:
+	back.visible = menu != GameConstants.BattleMenu.COMMAND
+	back.disabled = not back.visible
+	var limit: int = mini(bp, DataManager.battle_rules.damage_boost.size() - 1)
+	plus.visible = can_boost and limit > 0
+	minus.visible = plus.visible
+	plus.disabled = not plus.visible or _boost >= limit
+	minus.disabled = not minus.visible or _boost <= 0
+	for button: Button in [plus, minus]:
+		button.mouse_default_cursor_shape = Control.CURSOR_ARROW if button.disabled else Control.CURSOR_POINTING_HAND
+	$Status/Boost/Symbol.visible = plus.visible
+	$Status/Boost.text = ""
+	if can_boost:
+		$Status/Boost.text = "蓄力 %d BP" % _boost if limit > 0 else "BP 已用尽"
+	elif special and not locked:
+		$Status/Boost.text = "EX · %d BP" % GameConstants.EX_BP
+	_proceed.visible = not locked
+	if locked:
+		return
+	var verb: String = "选择目标"
+	if menu == GameConstants.BattleMenu.TARGET:
+		match command:
+			GameConstants.BattleAction.ITEM:
+				verb = "使用道具"
+			GameConstants.BattleAction.SKILL:
+				verb = "施放技能"
+			GameConstants.BattleAction.ATTACK:
+				verb = "发动攻击"
+	elif menu == GameConstants.BattleMenu.COMMAND:
+		match command:
+			GameConstants.BattleAction.SKILL:
+				verb = "查看技能"
+			GameConstants.BattleAction.ITEM:
+				verb = "查看道具"
+			GameConstants.BattleAction.DEFEND:
+				verb = "立即防御"
+			GameConstants.BattleAction.ESCAPE:
+				verb = "尝试撤退"
+	_proceed.text = verb + "  [Z]"
 
 
 func _change_boost(delta: int) -> void:
@@ -414,7 +582,7 @@ func _change_boost(delta: int) -> void:
 
 
 func _on_target_pointed(slot: int, confirmed: bool) -> void:
-	if menu != GameConstants.BattleMenu.TARGET:
+	if menu != GameConstants.BattleMenu.TARGET or _options[_index].has("supply"):
 		return
 	for i: int in range(_options.size()):
 		var group: String = _options[i].get("group", "")
@@ -476,11 +644,11 @@ func _confirm() -> void:
 			var skill: Dictionary = battle.skill_info(_id)
 			if skill.has("line"):
 				_boost = GameConstants.EX_BP
-			elif skill.get("hits", 0) == 0 and not skill.has("heal_hp"):
+			elif skill.get("hits", 0) == 0 and not skill.has("heal_hp") and skill.get("technique") != "captain_shanty":
 				_boost = 0
 			_build_menu(GameConstants.BattleMenu.TARGET)
 		GameConstants.BattleMenu.TARGET:
-			_resolve(battle.act(_action, choice.target, _id, _boost))
+			_resolve(battle.act(_action, choice.target, _id, _boost, choice.get("supply", "")))
 
 
 func _cancel() -> void:
@@ -498,21 +666,24 @@ func _cancel() -> void:
 
 func _resolve(event: Dictionary) -> void:
 	if event.is_empty():
-		log_text.text = "指令不可用，请重新选择。"
+		_last_action = "指令不可用，请重新选择。"
+		EventBus.sfx_requested.emit("invalid", -9.0)
 		_next_turn()
 		return
+	_primer.resolve(not battle.unit(event.actor).enemy)
 	menu = GameConstants.BattleMenu.RESOLVING
 	feedback.reset()
 	feedback.mark($Log, true)
 	_damage.clear()
 	$Commands/Title.text = cast.display_name(event.actor)
+	_forecast.hide()
 	$Commands/Notes.show()
 	$Commands/Notes.text = ""
-	$Status/Keys.text = ""
 	$Status/Boost/Symbol.visible = event.boost > 0
 	$Status/Boost.text = "蓄力 ×%d" % event.boost if event.boost > 0 else ""
 	hint.theme_type_variation = &"AccentLabel"
 	hint.text = ""
+	_proceed.hide()
 	plus.hide()
 	minus.hide()
 	back.hide()
@@ -534,10 +705,14 @@ func _resolve(event: Dictionary) -> void:
 	$Commands/Action.text = move
 	$Commands/Action.show()
 	log_text.text = "%s    ·    %s" % [cast.display_name(event.actor), move]
+	if event.has("guard"):
+		log_text.text += "    ·    %s 代挡" % cast.display_name(event.guard)
 	if event.boost > 0:
-		log_text.text += "     +%d BP" % event.boost
+		log_text.text += "     消耗 %d BP" % event.boost
 	if event.get("resonance", false):
 		log_text.text += "    ·    青风共鸣"
+	if event.has("keepsake"):
+		log_text.text += "    ·    " + DataManager.battle_rules.keepsake_traits[event.keepsake].name
 	_last_action = log_text.text
 	if event.has("line"):
 		_present_ex(event, move)
@@ -546,9 +721,11 @@ func _resolve(event: Dictionary) -> void:
 
 
 func _present_ex(event: Dictionary, move: String) -> void:
+	cast.clear_targets()
 	_ex_event = event
 	_ex_time = 0.0
 	_cut_in = Panel.new()
+	_cut_in.theme_type_variation = &"Folio"
 	_cut_in.position = Vector2(0, 280)
 	_cut_in.size = Vector2(1080, 186)
 	_cut_in.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -558,16 +735,22 @@ func _present_ex(event: Dictionary, move: String) -> void:
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	face.size = Vector2(220, 220)
-	face.position = Vector2(48, -34)
+	face.position = Vector2(48, -40)
 	_cut_in.add_child(face)
+	var emblem := TextureRect.new()
+	emblem.texture = get_theme_icon(event.id, &"Technique")
+	emblem.position = Vector2(900, 45)
+	emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cut_in.add_child(emblem)
 	var title: Label = Label.new()
 	title.text = ("EX 觉醒" if event.awakened else "EX") + "   ·   " + move
 	title.position = Vector2(300, 32)
-	title.theme_type_variation = &"AccentLabel"
+	title.theme_type_variation = &"InkTitle"
 	title.add_theme_font_size_override("font_size", 36)
 	_cut_in.add_child(title)
 	var line: Label = Label.new()
 	line.position = Vector2(302, 106)
+	line.theme_type_variation = &"InkNote"
 	line.text = event.line
 	line.add_theme_font_size_override("font_size", 26)
 	_cut_in.add_child(line)
@@ -576,16 +759,19 @@ func _present_ex(event: Dictionary, move: String) -> void:
 
 func _on_impact(hits: Array) -> void:
 	_update_party()
+	var broken: bool = false
+	var can_pursue: bool = false
 	var notes: PackedStringArray = []
 	for hit: Dictionary in hits:
 		if hit.has("damage"):
 			_damage[hit.target] = int(_damage.get(hit.target, 0)) + int(hit.damage)
 			if hit["break"]:
+				broken = true
 				if not _break_note.is_empty():
 					_last_action = _break_note
 					log_text.text = _break_note
 					_break_note = ""
-				hint.text = "护盾击碎    ·    敌人失衡，追击伤害提升"
+				can_pursue = can_pursue or battle.unit(hit.target).hp > 0
 			elif hit.get("status") == "追击":
 				hint.text = "武器 EX · 追击"
 			elif hit.weak and hint.text.is_empty():
@@ -593,13 +779,23 @@ func _on_impact(hits: Array) -> void:
 		elif hit.has("status"):
 			notes.append("%s  ·  %s" % [cast.display_name(hit.target), hit.status])
 		elif hit.has("revealed"):
-			hint.text = "已揭示同种敌人的弱点"
+			hint.text = "同类敌人的弱点都记下了"
 		else:
 			var hp: bool = hit.has(GameConstants.HEAL_HP)
 			notes.append("%s  +%d %s" % [cast.display_name(hit.target), hit.heal_hp if hp else hit.heal_sp, "HP" if hp else "SP"])
+	if broken:
+		hint.text = "◆  破防　·　趁现在追击，伤害更高" if can_pursue else "◆  破防　·　护盾已击碎"
 	for slot: int in _damage:
 		notes.append("%s   −%d" % [cast.display_name(slot), _damage[slot]])
 	$Commands/Notes.text = "\n".join(notes)
+	var remaining: int = 0
+	var total: int = 0
+	for unit: Dictionary in battle.result().units:
+		if unit.enemy:
+			remaining += int(cast.displayed_unit(unit.slot).hp)
+			total += int(unit.max_hp)
+	if total > 0:
+		pressure_changed.emit(float(remaining) / total, broken)
 
 
 func _victory_line(member: Dictionary, reward: int) -> String:
@@ -673,10 +869,13 @@ func _show_loot(rewards: Dictionary) -> void:
 
 
 func _finish() -> void:
+	_primer.begin({})
+	pressure_changed.emit(0.0, false)
 	menu = GameConstants.BattleMenu.RESULT
 	feedback.reset()
 	cast.refresh(-1, [], 0)
 	$Finish.show()
+	$Finish/Panel/Close.text = _continue_caption
 	var report: Dictionary = battle.result()
 	_show_loot(report.rewards if battle.outcome == GameConstants.BattleOutcome.VICTORY else {})
 	var details: String
@@ -703,6 +902,11 @@ func _finish() -> void:
 					lines.append("品质加成　%s +%d%s" % [stat, grade.bonus, "　旧件已拆解" if gear.owned else ""])
 				else:
 					lines.append("%s·%s　%s" % [grade.name, item.name, gear_status])
+			elif report.rewards.has("gear_remaining"):
+				var drop: String = DataManager.get_encounter(report.encounter_id).gear_drop
+				var left: int = report.rewards.gear_remaining
+				var drop_hint: String = "下次战胜这组敌人必得" if left == 1 else "再赢 %d 场必得" % left
+				lines.append("%s　%s" % [DataManager.get_item(drop).name, drop_hint])
 			var reward: int = report.rewards.exp
 			var growth: Dictionary = GameState.progression(GameState.get_leader_id(), reward)
 			lines.append("已满级" if growth.need == 0 else "本级 %d / %d    距升级 %d EXP" % [growth.current, growth.need, growth.need - growth.current])
@@ -712,10 +916,16 @@ func _finish() -> void:
 			details = "\n".join(lines)
 		GameConstants.BattleOutcome.DEFEAT:
 			$Finish/Panel/Title.text = "全队倒下了"
-			details = "回镇休整，体力与精神全部恢复。热茶费 %d G\n驿道南侧有游荡的怪物。击败它们可以升级，\n赚到的铜币能在红砧铁匠铺买武器。" % GameState.defeat_fee()
+			var destination: String = DataManager.get_room(DataManager.battle_rules.defeat.room).name
+			var fee: int = GameState.defeat_fee()
+			var retry: String = "出发前看看怪物图鉴，再去药房补些药汤。"
+			if DataManager.get_encounter(report.encounter_id).has("story"):
+				retry = GameState.journey_progress().goal
+			details = "救援费 %d G    ·    剩余 %d G\n回到%s后，队伍的 HP 和 SP 会回满。\n已发现的弱点会保留，用过的补给不会退回。\n\n%s" % [fee, GameState.gold - fee, destination, retry]
+			$Finish/Panel/Close.text = "Z   返回" + destination
 		GameConstants.BattleOutcome.ESCAPED:
 			$Finish/Panel/Title.text = "成功撤退"
-			details = "离开敌人后可再次挑战。"
+			details = "先拉开距离，再靠近就能重新挑战。"
 	$Finish/Panel/Details.text = details
 
 
@@ -731,7 +941,9 @@ func _close() -> void:
 
 
 func handle_input(event: InputEvent) -> void:
-	if event.is_action_pressed(GameConstants.ACTION_BOOST_INC):
+	if event.is_action_pressed(GameConstants.ACTION_PATH_ACTION):
+		_primer.fold()
+	elif event.is_action_pressed(GameConstants.ACTION_BOOST_INC):
 		_change_boost(1)
 	elif event.is_action_pressed(GameConstants.ACTION_BOOST_DEC):
 		_change_boost(-1)
@@ -747,4 +959,7 @@ func handle_input(event: InputEvent) -> void:
 			delta = -1
 		if delta != 0:
 			EventBus.sfx_requested.emit("cursor", -10.0)
-			_select(posmod(_index + delta, _options.size()))
+			if _options.size() > _buttons.size() and (event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT) or event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT)):
+				_page(delta)
+			else:
+				_select(posmod(_index + delta, _options.size()))

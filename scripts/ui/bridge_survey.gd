@@ -103,7 +103,7 @@ func handle_input(event: InputEvent) -> void:
 		_hint()
 	elif event.is_action_pressed(GameConstants.ACTION_INTERACT):
 		_mark()
-	elif event is InputEventMouseMotion:
+	elif event is InputEventMouseMotion and not event.relative.is_zero_approx():
 		_select(_hit(event.position))
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_RIGHT:

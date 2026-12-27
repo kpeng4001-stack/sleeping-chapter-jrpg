@@ -1,82 +1,83 @@
 extends RefCounted
 
 const HEM := {
-	"uncle_ba": 52, "roland": 48, "postman_joe": 51, "mayor_barton": 51,
-	"lina": 49, "tov": 52, "mira": 54, "finn": 48, "brann": 51,
-	"nella": 54, "orio": 52, "bess": 54, "iris": 56, "soren": 50,
-	"maud": 54, "wade": 51, "piper": 50, "bert": 51, "kip": 50,
-	"dolly": 52, "rowan": 51, "violet": 54, "tarek": 53, "lew": 51
+	"viola": 69, "saen": 69, "moss": 69,
+	"uncle_ba": 65, "roland": 60, "postman_joe": 64, "mayor_barton": 64,
+	"lina": 61, "tov": 65, "mira": 68, "finn": 60, "brann": 64,
+	"nella": 68, "orio": 65, "bess": 68, "iris": 70, "soren": 63,
+	"maud": 68, "wade": 64, "piper": 63, "bert": 64, "kip": 63,
+	"dolly": 65, "rowan": 64, "violet": 68, "tarek": 66, "lew": 64
 }
 const INK := Color("28182a")
 
 
 static func sheet(stills: Image, id: String) -> Image:
-	var output := Image.create_empty(64 * 13, 256, false, Image.FORMAT_RGBA8)
-	output.blit_rect(stills, Rect2i(0, 0, 64, 256), Vector2i.ZERO)
+	var output := Image.create_empty(80 * 13, 320, false, Image.FORMAT_RGBA8)
+	output.blit_rect(stills, Rect2i(0, 0, 80, 320), Vector2i.ZERO)
 	for row: int in 3:
-		var model: Image = stills.get_region(Rect2i(0, row * 64, 64, 64))
+		var model: Image = stills.get_region(Rect2i(0, row * 80, 80, 80))
 		for i: int in 12:
 			var pose: Image = _pose(model, id, row, i)
-			output.blit_rect(pose, Rect2i(0, 0, 64, 64), Vector2i(64 + i * 64, row * 64))
+			output.blit_rect(pose, Rect2i(0, 0, 80, 80), Vector2i(80 + i * 80, row * 80))
 			if row == 1:
 				pose.flip_x()
-				output.blit_rect(pose, Rect2i(0, 0, 64, 64), Vector2i(64 + i * 64, 192))
+				output.blit_rect(pose, Rect2i(0, 0, 80, 80), Vector2i(80 + i * 80, 240))
 	return output
 
 
 static func _pose(model: Image, id: String, row: int, i: int) -> Image:
-	var pose := Image.create_empty(64, 64, false, Image.FORMAT_RGBA8)
+	var pose := Image.create_empty(80, 80, false, Image.FORMAT_RGBA8)
 	var phase: float = i * TAU / 12.0
-	var rise: int = roundi(1.6 * absf(sin(phase)))
+	var rise: int = roundi(2.0 * absf(sin(phase)))
 	var sway: int = 0 if row == 1 else roundi(sin(phase))
 	var hem: int = HEM[id]
-	var coat: int = 54 if row == 2 and id == "roland" else hem
+	var coat: int = 68 if row == 2 and id == "roland" else hem
 	var boot: Color = Color("893f29")
 	if id == "roland":
 		boot = Color("a49ac2")
 	elif id in ["lina", "finn", "piper", "dolly", "kip"]:
 		boot = Color("ac5739")
-	for y: int in range(53, 61):
-		for x: int in range(19, 46):
-			if Vector2((x - 32) / 13.0, (y - 57) / 3.6).length_squared() <= 1.0:
+	for y: int in range(66, 77):
+		for x: int in range(24, 57):
+			if Vector2((x - 40) / 16.0, (y - 71) / 5.0).length_squared() <= 1.0:
 				pose.set_pixel(x, y, Color("22192360"))
 	for leg: int in 2:
 		var beat: int = (i + 6 * leg) % 12
 		var stride: float = beat - 3.0 if beat <= 6 else 3.0 * cos(beat * PI / 6.0 - PI)
-		var lift: int = roundi(maxf(0.0, -sin(beat * PI / 6.0)) * 3.0)
+		var lift: int = roundi(maxf(0.0, -sin(beat * PI / 6.0)) * 4.0)
 		var side: int = 1 if leg == 0 else -1
 		var shoe: Color = boot.darkened(0.32 if row == 1 and leg == 0 else 0.0)
 		if row == 1:
-			_profile_leg(pose, model, roundi(stride * 2), lift, shoe, rise, coat, leg == 0)
+			_profile_leg(pose, model, roundi(stride * 2.5), lift, shoe, rise, coat, leg == 0)
 		else:
 			var depth: int = roundi(stride * (1.0 if row == 2 else -1.0))
 			_front_leg(pose, model, side, depth, lift, shoe, coat)
-	for y: int in range(1, 60):
-		for x: int in range(2, 62):
+	for y: int in range(1, 75):
+		for x: int in range(2, 78):
 			var dx: int = sway
 			var dy: int = -rise
-			var swing: float = clampf((y - 32) / 11.0, 0.0, 1.0)
+			var swing: float = clampf((y - 40) / 14.0, 0.0, 1.0)
 			var edge: int = coat
 			if row == 1:
-				var sleeve: float = clampf((49 - y) / 5.0, 0.0, 1.0)
-				dx = roundi(-3.0 * cos(phase) * swing * sleeve * clampf((40 - x) / 6.0, 0.0, 1.0))
-			elif absi(x - 32) > 7:
-				dy += roundi(signf(x - 32) * cos(phase) * swing * clampf((50 - y) / 4.0, 0.0, 1.0))
-			if id == "roland" and (x > 37 or (row == 0 and x < 24)):
-				edge = 56
-			if y >= 50 and absi(x - 32) > 4:
-				dy -= roundi(sin(phase) * signf(x - 32))
+				var sleeve: float = clampf((61 - y) / 6.0, 0.0, 1.0)
+				dx = roundi(-4.0 * cos(phase) * swing * sleeve * clampf((50 - x) / 8.0, 0.0, 1.0))
+			elif absi(x - 40) > 9:
+				dy += roundi(signf(x - 40) * cos(phase) * swing * clampf((63 - y) / 5.0, 0.0, 1.0))
+			if id == "roland" and (x > 46 or (row == 0 and x < 30)):
+				edge = 70
+			if y >= 63 and absi(x - 40) > 5:
+				dy -= roundi(sin(phase) * signf(x - 40))
 			if y - dy >= edge or y - dy < 0 or x - dx < 0:
 				continue
 			var pixel: Color = model.get_pixel(x - dx, y - dy)
 			if pixel.a > 0.45:
 				pose.set_pixel(x, y, pixel)
 	if id == "mayor_barton":
-		var cane: int = 23 if row != 2 else 41
-		var grip := Vector2i(cane + sway, 43 - rise)
+		var cane: int = 29 if row != 2 else 51
+		var grip := Vector2i(cane + sway, 54 - rise)
 		if row == 1:
-			grip.x = 24 - roundi(cos(phase) * 3.0)
-		var tip := Vector2i(cane + roundi(cos(phase) * 2), 58)
+			grip.x = 30 - roundi(cos(phase) * 3.0)
+		var tip := Vector2i(cane + roundi(cos(phase) * 2), 73)
 		_line(pose, grip, tip, 1, INK)
 		_line(pose, grip, tip, 0, Color("8a5227"))
 	return pose
@@ -90,15 +91,15 @@ static func _line(dst: Image, a: Vector2i, b: Vector2i, radius: int, color: Colo
 
 
 static func _profile_leg(dst: Image, model: Image, reach: int, lift: int, color: Color, rise: int, hem: int, far: bool) -> void:
-	var hip := Vector2i(32, 46 - rise)
-	var knee := Vector2i(32 + roundi(reach * 0.55) - lift, 51 - lift)
-	var heel := Vector2i(32 + reach, 55 - lift)
+	var hip := Vector2i(40, 58 - rise)
+	var knee := Vector2i(40 + roundi(reach * 0.55) - lift, 64 - lift)
+	var heel := Vector2i(40 + reach, 69 - lift)
 	_line(dst, hip, knee, 3, INK)
 	_line(dst, knee, heel, 2, INK)
 	_line(dst, hip, knee, 2, color.darkened(0.5))
 	_line(dst, knee, heel, 1, color.darkened(0.2))
-	if hem <= 53:
-		_boot(dst, model, Rect2i(23, 53, 14, 6), Vector2i(reach, -lift), far)
+	if hem <= 66:
+		_boot(dst, model, Rect2i(29, 66, 18, 8), Vector2i(reach, -lift), far)
 	else:
 		_slipper(dst, heel, color, true)
 
@@ -122,12 +123,12 @@ static func _slipper(dst: Image, heel: Vector2i, color: Color, profile: bool) ->
 
 
 static func _front_leg(dst: Image, model: Image, side: int, depth: int, lift: int, color: Color, hem: int) -> void:
-	var x: int = 32 + 4 * side
+	var x: int = 40 + 5 * side
 	var travel: int = clampi(depth - lift, -4, 2)
-	var toe := Vector2i(x, 55 + travel)
-	_line(dst, Vector2i(x, 46), toe, 2, INK)
-	_line(dst, Vector2i(x, 46), toe, 1, color.darkened(0.35))
-	if hem <= 53:
-		_boot(dst, model, Rect2i(x - 4, 52, 8, 7), Vector2i(0, travel), depth < 0)
+	var toe := Vector2i(x, 69 + travel)
+	_line(dst, Vector2i(x, 58), toe, 2, INK)
+	_line(dst, Vector2i(x, 58), toe, 1, color.darkened(0.35))
+	if hem <= 66:
+		_boot(dst, model, Rect2i(x - 5, 65, 10, 9), Vector2i(0, travel), depth < 0)
 	else:
 		_slipper(dst, toe, color, false)

@@ -4,7 +4,7 @@ extends ColorRect
 signal level_changed(channel: String, value: int)
 signal closed(changed: bool)
 
-const LABELS: Dictionary = {"music": "背景音乐", "ambience": "环境声", "effects": "操作与战斗", "dialogue": "对白打字"}
+const LABELS: Dictionary = {"music": "背景音乐", "ambience": "环境声", "effects": "操作与战斗", "dialogue": "对白音效"}
 
 const SPEEDS: Array[String] = ["缓慢", "标准", "快速", "即时"]
 
@@ -24,7 +24,9 @@ var _values: Array[Label] = []
 
 
 func _ready() -> void:
-	_run.tooltip_text = "按住 Shift 临时切换走跑"
+	_run.tooltip_text = "按住 Shift 可临时改为走路或奔跑"
+	_speed.gui_input.connect(_hover.bind(GameConstants.AUDIO_CHANNELS.size()))
+	_run.gui_input.connect(_hover.bind(GameConstants.AUDIO_CHANNELS.size() + 1))
 	_speed.pressed.connect(_change_option.bind(GameConstants.AUDIO_CHANNELS.size(), 1))
 	_run.pressed.connect(_change_option.bind(GameConstants.AUDIO_CHANNELS.size() + 1, 1))
 	$Center/Panel/Column/Buttons/Close.pressed.connect(close)
@@ -34,7 +36,8 @@ func _ready() -> void:
 		$Center/Panel/Column/Rows.add_child(row)
 		var label: Button = Button.new()
 		label.focus_mode = Control.FOCUS_NONE
-		label.tooltip_text = "静音或恢复"
+		label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		label.gui_input.connect(_hover.bind(_labels.size()))
 		label.pressed.connect(_mute.bind(_labels.size()))
 		label.custom_minimum_size.x = 178
 		row.add_child(label)
@@ -44,6 +47,7 @@ func _ready() -> void:
 		slider.custom_minimum_size.y = 52
 		slider.focus_mode = Control.FOCUS_NONE
 		slider.step = 1
+		slider.gui_input.connect(_hover.bind(_sliders.size()))
 		slider.value_changed.connect(_adjust.bind(_sliders.size()))
 		row.add_child(slider)
 		_sliders.append(slider)
@@ -63,7 +67,6 @@ func open(levels: Dictionary, defaults: Dictionary, speed: int, run_mode: bool) 
 	for i: int in range(_sliders.size()):
 		var channel: String = GameConstants.AUDIO_CHANNELS[i]
 		_sliders[i].set_value_no_signal(levels[channel])
-		_values[i].text = "%d%%" % levels[channel]
 	_select(0)
 	show()
 
@@ -74,22 +77,25 @@ func _entry(index: int) -> Button:
 	return _speed if index == _labels.size() else _run
 
 
+func _hover(event: InputEvent, index: int) -> void:
+	if index != _selected and event is InputEventMouseMotion and not event.relative.is_zero_approx() and event.button_mask == 0:
+		_select(index)
+
+
 func _select(index: int) -> void:
 	var previous: int = _selected
 	_selected = wrapi(index, 0, _sliders.size() + 2)
 	AtlasMotion.focus(_entry(previous), _entry(_selected))
 	for i: int in range(_labels.size()):
 		_labels[i].text = LABELS[GameConstants.AUDIO_CHANNELS[i]]
+		_labels[i].tooltip_text = "静音  [Z]" if _sliders[i].value else "恢复音量  [Z]"
 		_labels[i].theme_type_variation = &"OrderChosen" if i == _selected else &"LedgerEntry"
 		_values[i].text = "%d%%" % int(_sliders[i].value) if _sliders[i].value else "静音"
-	_speed.text = "文字速度      " + SPEEDS[text_speed]
-	_run.text = "默认移动      " + ("奔跑" if running else "步行")
+	_speed.text = "对白速度      " + SPEEDS[text_speed]
+	_run.text = "平时移动      " + ("奔跑" if running else "步行")
 	_speed.theme_type_variation = &"OrderChosen" if _selected == _sliders.size() else &""
 	_run.theme_type_variation = &"OrderChosen" if _selected == _sliders.size() + 1 else &""
-	var action: String = "切换"
-	if _selected < _sliders.size():
-		action = "静音" if _sliders[_selected].value else "恢复"
-	$Hint.text = "↑ ↓ 选择        ← → 调整        Z %s" % action
+	_speed.tooltip_text = "切换到%s  [Z]" % SPEEDS[(text_speed + 1) % SPEEDS.size()]
 
 
 func _mute(index: int) -> void:
@@ -139,6 +145,13 @@ func close() -> void:
 			changed = true
 	hide()
 	closed.emit(changed)
+
+
+func over_slider(point: Vector2) -> bool:
+	for slider: HSlider in _sliders:
+		if slider.get_global_rect().has_point(point):
+			return true
+	return false
 
 
 func handle_input(event: InputEvent) -> void:

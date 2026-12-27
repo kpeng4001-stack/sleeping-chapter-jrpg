@@ -1,4 +1,4 @@
-extends Node
+extends "res://tests/integration/replay.gd"
 
 const TOWN := GameConstants.TOWN_ROOM_ID
 const RIDGE := "room_old_windmill_ruin"
@@ -9,6 +9,7 @@ const MORNING := 600
 var _out: String = OS.get_environment("GALLERY_OUT")
 var _failed: bool
 var _shots: Dictionary
+var _digests: Dictionary
 
 
 func _ready() -> void:
@@ -24,12 +25,12 @@ func _ready() -> void:
 	await _frames(6)
 	GameState.reset_new_game()
 	print("Gallery: %d photos" % _shots.size())
-	get_tree().quit(1 if _failed else 0)
+	await _finish_replay(null, 1 if _failed else 0)
 
 
 func _streets() -> void:
 	await _shoot("commons/town")
-	await _shoot("town/mail", TOWN, [440, 300])
+	await _shoot("town/mail", TOWN, [388, 305])
 	await _shoot("town/read", TOWN, [388, 305], MORNING, "town_mailbox")
 	await _shoot("commons/notes", TOWN, [730, 343])
 	await _shoot("town/windmill", TOWN, [1220, 348])
@@ -39,6 +40,10 @@ func _streets() -> void:
 	await _shoot("town/night", TOWN, [352, 656], NIGHT)
 	await _shoot("commons/night", TOWN, [440, 300], NIGHT)
 	await _shoot("plaza/well", TOWN, [710, 564])
+	await _shoot("plaza/dawn", TOWN, [710, 564], 390)
+	await _shoot("plaza/noon", TOWN, [710, 564], 720)
+	await _shoot("plaza/dusk", TOWN, [710, 564], 1080)
+	await _shoot("plaza/late", TOWN, [710, 564], 1320)
 	await _shoot("plaza/walk", TOWN, [740, 901])
 	await _shoot("plaza/market", TOWN, [688, 1194])
 	await _shoot("plaza/sunset", TOWN, [688, 1194], 1110)
@@ -57,6 +62,7 @@ func _buildings() -> void:
 	await _shoot("houses/home")
 	await _shoot("houses/night_home", TOWN, [], NIGHT)
 	await _shoot("houses/living", "room_raine_living")
+	await _shoot("houses/moon", "room_raine_living", [], NIGHT)
 	await _shoot("houses/attic", "room_raine_house")
 	await _shoot("houses/inn", TOWN, [248, 595])
 	await _shoot("houses/night_inn", TOWN, [248, 595], NIGHT)
@@ -87,17 +93,21 @@ func _visits() -> void:
 	await _shoot("family/market", TOWN, [688, 1194], 901)
 	await _shoot("late_dinner", "room_windbell_inn", [], 1155)
 	await _shoot("inn_stove", "room_windbell_inn", [164, 196], MORNING, "inn_stove_01")
+	await _shoot("wait", TOWN, [848, 666], MORNING, "square_bench")
+	await _shoot("road_day", "room_windbell_road", [323, 286], 600)
+	await _shoot("road_night", "room_windbell_road", [323, 286], 1320)
 	await _shoot("wake", "room_inn_upstairs", [160, 243], NIGHT, "inn_west_bed")
-	await _shoot("roland_kerchief", TOWN, [1148, 777], NIGHT, "npc_roland")
+	await _shoot("roland_kerchief", TOWN, [1148, 777], 0, "npc_roland")
 
 
 func _countryside() -> void:
+	await _shoot("copper_forge", "room_copper_forge")
 	await _shoot("ridge/full", RIDGE)
 	await _shoot("ridge/entry", RIDGE)
 	await _shoot("ridge/marks", RIDGE, [205, 552])
 	await _shoot("ridge/cellar", "room_wind_cellar")
 	await _shoot("ridge/tusks", "room_bell_meadow", [633, 523])
-	await _shoot("ridge/east", RIDGE, [614, 550])
+	await _shoot("ridge/east", RIDGE, [521, 554])
 	await _shoot("ridge/cross", RIDGE, [416, 350])
 	await _shoot("ridge/north", RIDGE, [416, 239])
 	await _shoot("ridge/scene", RIDGE, [416, 198])
@@ -160,8 +170,10 @@ func _pose(main: Node, key: String, point: Array, target: String) -> bool:
 		if key == "inn_stove":
 			dialogue.click_text()
 			dialogue.click_text()
-		if key == "wake":
+		if key in ["wake", "wait"]:
 			dialogue.click_text()
+			if key == "wait":
+				main.shop_menu._pick(2)
 			await _frames(30)
 			return main.shop_menu.visible
 		if key == "roland_kerchief":
@@ -176,29 +188,36 @@ func _pose(main: Node, key: String, point: Array, target: String) -> bool:
 
 func _shoot(key: String, room: String = TOWN, point: Array = [], minute: int = MORNING, target: String = "") -> void:
 	_prepare(key, room, minute)
-	var main: Node = preload("res://scenes/main.tscn").instantiate()
-	var directory: String = "user://gallery_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
-	main.save_system = SaveSystem.new(directory)
-	main.audio_path = directory.path_join("audio.cfg")
+	var main: Node = _make_main()
 	add_child(main)
-	main.sound.music.switch_to("", {}, 0.01)
-	main.sound.ambience.switch_to("", {}, 0.01)
 	var ready_for_photo: bool = await _pose(main, key, point, target)
 	await _frames(4)
 	await RenderingServer.frame_post_draw
 	var view: Viewport = main.world_viewport if key in PANORAMAS else get_viewport()
 	var path: String = _out.path_join(key + ".png")
+	var image: Image = view.get_texture().get_image()
+	var expected := Vector2i(1080, 960)
+	if key in PANORAMAS:
+		var config: Dictionary = DataManager.get_room(room)
+		expected = Vector2i(config.width_tiles, config.height_tiles) * int(config.tile_size)
 	if not ready_for_photo or GameState.current_room_id != room or GameState.day_minute() != minute:
 		push_error("Check camera or interaction: " + key)
 		_failed = true
 	elif _shots.has(key):
 		push_error("Duplicate camera name: " + key)
 		_failed = true
-	elif DirAccess.make_dir_recursive_absolute(path.get_base_dir()) != OK or view.get_texture().get_image().save_png(path) != OK:
+	elif image.get_size() != expected:
+		push_error("Unexpected frame size: " + key)
+		_failed = true
+	elif DirAccess.make_dir_recursive_absolute(path.get_base_dir()) != OK or image.save_png(path) != OK:
 		push_error("Unable to save " + path)
 		_failed = true
 	else:
+		var digest: String = FileAccess.get_sha256(path)
+		if digest.is_empty() or _digests.has(digest):
+			push_error("Duplicate or unreadable image: %s and %s" % [key, _digests.get(digest, "")])
+			_failed = true
+		_digests[digest] = key
 		print(key, " ", main.world_map.player.position, " ", GameState.day_minute())
 		_shots[key] = true
-	main.queue_free()
-	await _frames(3)
+	await _release_scene(main)

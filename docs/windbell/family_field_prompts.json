@@ -1,0 +1,26 @@
+{
+  "young_raine_map": {
+    "referenced_image_paths": [
+      "docs/windbell/source/young_raine_map.png",
+      "docs/windbell/source/guests.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Redraw the FIRST image as a spectacular, beautifully finished professional 16-bit RPG WALK CYCLE sprite sheet on TRANSPARENT background, same 6 columns × 3 rows, exactly 18 isolated FULL BODY sprites of the SAME character. Wide format 3:2. Follow reference 1 carefully for exact outfit and 18 pose positions. Use reference 2 only for detailed shading, chromatic deep plum ink contour, clear finely clustered pixel art with warm honey upper left glints, individual locks, shaded fabrics and sparkling eyes. Hand draw more detail than in reference 1. Eleven year old boy Raine. Child proportions. Tousled chestnut hair with striking white forelock, red pencil tucked behind ear, green eyes, tiny gold star clasp on dark teal scarf with trailing teal ends, honey-yellow cape, leather satchel, navy blue shorts, brown ankle boots. No weapons. Keep chibi proportions 2.7 heads tall, same size and color across all cells. ROW ONE: all six face the viewer. ROW TWO: all six face left in strict side view, walking LEFT. ROW THREE: all six show their BACK, walking away. Each row column 1 standing still two feet planted, 2 clear stride left leg, 3 weight passing, 4 standing feet together, 5 clear opposite leg stride, 6 opposite passing. Arms swing opposite to knees; distinguish far leg from near. Four to five different tones per material for detailed light and shadow. Pixel edges precise not smoothed. Keep full feet. Each of the six figures per row centered inside a cell, clear space between all shapes especially rows. No guide lines, text, decor, cast shadows, gradient or background. Transparent PNG."
+  },
+  "father_map": {
+    "referenced_image_paths": [
+      "docs/windbell/source/father_map.png",
+      "docs/windbell/source/guests.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Redraw the FIRST image as a spectacular, beautifully finished professional 16-bit RPG WALK CYCLE sprite sheet on TRANSPARENT background, same 6 columns × 3 rows, exactly 18 isolated FULL BODY sprites of the SAME character. Wide format 3:2. Follow reference 1 carefully for exact outfit and 18 pose positions. Use reference 2 only for detailed shading, chromatic deep plum ink contour, clear finely clustered pixel art with warm honey upper left glints, individual locks, shaded fabrics and sparkling eyes. Hand draw more detail than in reference 1. Mature cartographer father, friendly green eyes, wavy chestnut hair with silver temples, short trimmed beard, navy tricorn hat with golden trim, gold compass star and crimson plume, saffron coat, red scarf and cropped navy breeches. Leather strap and rolled parchment on back, sturdy brown boots on his feet. No weapon. Keep chibi proportions 2.7 heads tall, same size and color across all cells. ROW ONE: all six face the viewer. ROW TWO: all six face left in strict side view, walking LEFT. ROW THREE: all six show their BACK, walking away. Each row column 1 standing still two feet planted, 2 clear stride left leg, 3 weight passing, 4 standing feet together, 5 clear opposite leg stride, 6 opposite passing. Arms swing opposite to knees; distinguish far leg from near. Four to five different tones per material for detailed light and shadow. Pixel edges precise not smoothed. Keep full feet. Each of the six figures per row centered inside a cell, clear space between all shapes especially rows. No guide lines, text, decor, cast shadows, gradient or background. Transparent PNG."
+  },
+  "father_bare_map": {
+    "referenced_image_paths": [
+      "docs/windbell/source/father_map.png",
+      "docs/windbell/source/father_bare_map.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Make a variant of the FIRST detailed pixel art sprite sheet of the original cartographer father. He has taken off both brown boots and is carrying them together by their laces in one hand, walking barefoot on his way home. Second reference only indicates position of boots, use art and style of first. Keep same 18 frames 6 columns 3 rows, same red feather, navy tricorn, silver temples, green eyes, short beard, gold coat and navy breeches, parchment, silhouette, height, detail, crisp pixel highlights. Every one of 18 figures has bare feet and carries the pair of boots. First row 6 full figures facing front, second row 6 full figures facing left, third row 6 full figures facing away. Col 1 idle, 2 stride, 3 passing, 4 stand feet together, 5 opposite leg stride, 6 opposite passing. Same margins and spacing as first reference. Wide 3:2 canvas, clean transparent background, no shadows, no text, no grid, no cropping."
+  }
+}

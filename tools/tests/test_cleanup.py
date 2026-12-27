@@ -37,6 +37,12 @@ class CleanupTests(unittest.TestCase):
         for name in ("a.gd", "b.tscn", "a.png"):
             self.assertIn(name, str(errors))
 
+    def test_unclassified_windbell_sheet_cannot_be_baked(self):
+        sheet = "assets/sprites/windbell/child.png"
+        self.put("scenes/main.tscn", f'path="res://{sheet}"')
+        self.put(sheet)
+        self.assertTrue(any(sheet in error and "category" in error for error in self.check()))
+
     def test_reachable_classes_uid_editor_and_dynamic_art(self):
         self.put("scenes/main.tscn", 'path="res://scripts/main.gd"')
         self.put("scripts/main.gd", 'var a: Hero\nvar icon = load("uid://abc")')
@@ -52,18 +58,31 @@ class CleanupTests(unittest.TestCase):
         self.put("assets/sprites/windbell/faces/gone_happy.png")
         self.assertIn("gone_happy.png", str(self.check(data)))
 
+    def test_only_game_media_belongs_in_the_checkout(self):
+        self.put("README.md", "[proof](docs/proof.png)")
+        paths = ["docs/proof.png", "docs/photo.mp4", "docs/market/source/sheet.svg",
+                 "tools/tmp/audio.wav", "docs/demo.ogg", "docs/windbell/lpc/demo.PNG"]
+        for path in paths:
+            self.put(path)
+        errors = self.check()
+        for path in paths:
+            self.assertIn(path + ": non-runtime media", str(errors))
+
     def test_only_linked_gallery_is_live(self):
         self.put("README.md", "[guide](docs/guide.md#pictures)")
         self.put("docs/guide.md", "[gallery](./gallery.html)")
         self.put("docs/gallery.html", '<option value="old%20square.png">')
         self.put("docs/old square.png")
-        self.put("docs/market/source/original.png")
+        self.assertEqual(cleanup.documents(self.root, {"docs/guide.md", "docs/gallery.html", "docs/old square.png"}), [])
+        self.assertIn("docs/old square.png: non-runtime media", str(self.check()))
+        self.put("docs/gallery.html", '<option value="old%20square.md">')
+        (self.root / "docs/old square.png").rename(self.root / "docs/old square.md")
         self.assertEqual(self.check(), [])
         self.put("docs/unused.md", "![old](proof.png)")
         self.put("docs/proof.png")
         self.put("scripts/helper.gd.bak")
         errors = self.check()
-        self.assertEqual(len(errors), 3)
+        self.assertEqual(len(errors), 4)
         for name in ("unused.md", "proof.png", "helper.gd.bak"):
             self.assertIn(name, str(errors))
 
@@ -85,5 +104,5 @@ class CleanupTests(unittest.TestCase):
 
     def test_changed_visuals_request_review(self):
         self.assertFalse(cleanup.reviews({"tools/run_tests.py"}))
-        self.assertIn("docs/market/proof", str(cleanup.reviews({"scripts/world/player.gd"})))
-        self.assertIn("docs/ui/proof", str(cleanup.reviews({"scenes/ui/menu.tscn"})))
+        self.assertIn("GALLERY_OUT", str(cleanup.reviews({"scripts/world/player.gd"})))
+        self.assertIn("UI_OUT", str(cleanup.reviews({"scenes/ui/menu.tscn"})))

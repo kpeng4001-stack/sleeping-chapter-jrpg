@@ -3,7 +3,6 @@
 import argparse
 import hashlib
 import json
-import math
 import os
 from pathlib import Path
 import re
@@ -16,6 +15,15 @@ EDITABLE = {"ground_grid", "wall_grid", "overhead_grid", "collision_rects", "dec
             "npcs", "interactables", "encounters", "portals", "spawn_points", "player_spawn"}
 
 
+def _same(left, right):
+    """Godot may serialize a whole float as an integer. A boolean is never a number."""
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(_same(value, right[key]) for key, value in left.items())
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(_same(a, b) for a, b in zip(left, right))
+    return isinstance(left, bool) == isinstance(right, bool) and left == right
+
+
 def patch_json(source: str, document: dict) -> str:
     """Walk the original tokens. Only replace changed leaves or resized collections."""
     decoder = json.JSONDecoder()
@@ -26,7 +34,7 @@ def patch_json(source: str, document: dict) -> str:
 
     def visit(start, value, depth):
         old, end = decoder.raw_decode(source, start)
-        if old == value:
+        if _same(old, value):
             return end
         if isinstance(old, dict) and isinstance(value, dict) and old.keys() <= value.keys():
             cursor = start + 1
@@ -51,36 +59,9 @@ def patch_json(source: str, document: dict) -> str:
     visit(skip(0), document, 0)
     for start, end, text in reversed(edits):
         source = source[:start] + text + source[end:]
-    if json.loads(source) != document:
+    if not _same(json.loads(source), document):
         raise ValueError("导出复核失败")
     return source
-
-
-def check_layout(room):
-    def coordinates(values, size):
-        return (isinstance(values, list) and len(values) == size
-                and all(type(n) in (int, float) and math.isfinite(n) for n in values))
-
-    width = room["width_tiles"] * room["tile_size"]
-    height = room["height_tiles"] * room["tile_size"]
-    if room["spawn_points"].get("default") != room["player_spawn"]:
-        raise ValueError("player_spawn 与 default 出生点不一致")
-    for rect in room.get("collision_rects", []):
-        if (not coordinates(rect, 4) or min(rect[:2]) < 0 or min(rect[2:]) <= 0
-                or rect[0] + rect[2] > width or rect[1] + rect[3] > height):
-            raise ValueError(f"碰撞框越界或无效 {rect}")
-    for group in ("npcs", "interactables", "encounters", "portals"):
-        seen = set()
-        for item in room.get(group, []):
-            key = item.get("npc_id" if group == "npcs" else "id")
-            pos = item.get("pos")
-            if not key or key in seen:
-                raise ValueError(f"{group} ID 缺失或重复 {key}")
-            seen.add(key)
-            if not coordinates(pos, 2) or not 0 <= pos[0] < width or not 0 <= pos[1] < height:
-                raise ValueError(f"{group}/{key} 坐标越界 {pos}")
-            if group == "portals" and (not coordinates(item.get("size"), 2) or min(item["size"]) <= 0):
-                raise ValueError(f"传送门尺寸无效 {key}")
 
 
 def prepare(room, revision, root=validator.ROOT):
@@ -93,9 +74,9 @@ def prepare(room, revision, root=validator.ROOT):
     document = tables.read_json(path)
     key = room["id"]
     base = document["rooms"][key]
-    if any(base.get(k) != room.get(k) for k in (base.keys() | room.keys()) - EDITABLE):
+    if any(k not in base or k not in room or not _same(base[k], room[k])
+           for k in (base.keys() | room.keys()) - EDITABLE):
         raise ValueError("草稿包含布局以外的修改")
-    check_layout(room)
     document["rooms"][key] = room
     result = patch_json(source.decode("utf-8"), document).encode("utf-8")
     data["rooms"]["rooms"][key] = json.loads(result)["rooms"][key]
@@ -106,21 +87,41 @@ def prepare(room, revision, root=validator.ROOT):
     return path, source, result
 
 
+def _write(stream, result):
+    if stream.write(result) != len(result):
+        raise OSError("地域文件写入不完整")
+    stream.flush()
+    os.fsync(stream.fileno())
+
+
 def save(path, source, result):
+    def verify():
+        if path.read_bytes() != source:
+            raise ValueError("地域文件已修改，保存取消")
+
     if source == result:
+        verify()
         return
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as draft:
-        temp = Path(draft.name)
-        try:
-            draft.write(result)
-            draft.flush()
-            os.fsync(draft.fileno())
-            temp.chmod(path.stat().st_mode)
-            if path.read_bytes() != source:
-                raise ValueError("地域文件已修改，保存取消")
-            os.replace(temp, path)
-        finally:
-            temp.unlink(missing_ok=True)
+    draft = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+    temp = Path(draft.name)
+    try:
+        with draft:
+            _write(draft, result)
+        temp.chmod(path.stat().st_mode)
+        verify()
+        os.replace(temp, path)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+def export(path, result):
+    out = path.open("xb")
+    try:
+        with out:
+            _write(out, result)
+    except OSError:
+        path.unlink(missing_ok=True)
+        raise
 
 
 def main():
@@ -136,8 +137,7 @@ def main():
         if args.save:
             save(path, source, result)
         elif args.export:
-            with args.export.open("xb") as stream:
-                stream.write(result)
+            export(args.export, result)
         print("逐字节一致" if result == source else "布局校验通过")
     except (ValueError, OSError, KeyError, TypeError, AttributeError, IndexError) as error:
         raise SystemExit(str(error)) from None

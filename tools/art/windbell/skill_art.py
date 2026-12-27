@@ -1,4 +1,4 @@
-"""Export the art cues only. The sixteen skill books are read-only inputs."""
+"""Export the art cues only. The skill books are read-only inputs."""
 import json
 import re
 from argparse import ArgumentParser
@@ -39,7 +39,7 @@ def book(person):
             if not cue or rank.split(" · ")[0] != levels[len(row) - 1]:
                 raise ValueError(f"{path}: {line}")
             row.append(cue if len(row) < 5 else rank.split(" · ")[1].strip("*") + " · " + cue)
-    if len(active) != 6 or len(passive) != 4 or any(len(r) != 7 for r in active):
+    if len(active) != 7 or len(passive) != 6 or any(len(r) != 7 for r in active):
         raise ValueError(f"Incomplete cues in {path}")
     if any(r[-2].split(" · ")[-1] == r[-1].split(" · ")[-1] for r in active + passive):
         raise ValueError(f"Indistinguishable endings in {path}")
@@ -62,7 +62,7 @@ def main():
     lines = [
         "# 伙伴技能美术分镜清单", "",
         f"由 `tools/art/windbell/skill_art.py` 读取 {count} 份技能分册生成。每节标题链接到原分册。这里只登记表现需求，实际制作进度见[美术审查](party_art_review.md)。", "",
-        "每人前五招为常规招式，第六招为绝技。五阶两列为二选一的触发收尾。被动前四阶沿同一图案加外缘刻度。条件、结算与例外以[成长规则](../skill_growth.md)和分册为准。", "",
+        "每人前六招为常规招式，第七招为绝技。五阶两列为二选一的触发收尾。被动前四阶沿同一图案加外缘刻度。条件、结算与例外以[成长规则](../skill_growth.md)和分册为准。", "",
     ]
     for person in people:
         lines.extend(book(person))
@@ -72,7 +72,7 @@ def main():
             raise SystemExit("Stale art cues. Run python3 -B tools/art/windbell/skill_art.py")
     else:
         OUTPUT.write_text(result, encoding="utf8")
-    print(f"{count} traits, {count * 6} active skills, {count * 4} passives, {count * 20} rank V endings")
+    print(f"{count} traits, {count * 7} active skills, {count * 6} passives, {count * 26} rank V endings")
 
 
 if __name__ == "__main__":

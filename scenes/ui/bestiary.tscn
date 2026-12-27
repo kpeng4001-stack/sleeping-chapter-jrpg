@@ -42,6 +42,15 @@ horizontal_alignment = 1
 vertical_alignment = 1
 mouse_filter = 2
 
+[node name="Collection" type="ProgressBar" parent="."]
+offset_left = 59.0
+offset_top = 138.0
+offset_right = 274.0
+offset_bottom = 144.0
+theme_type_variation = &"ExperienceBar"
+show_percentage = false
+mouse_filter = 2
+
 [node name="Prev" type="Button" parent="."]
 offset_left = 35.0
 offset_top = 148.0
@@ -128,11 +137,11 @@ mouse_filter = 2
 stretch_mode = 5
 
 [node name="Pose" type="Button" parent="."]
-offset_left = 872.0
+offset_left = 838.0
 offset_top = 376.0
 offset_right = 1017.0
 offset_bottom = 422.0
-theme_type_variation = &"IndexEntry"
+theme_type_variation = &"OrderChosen"
 theme_override_font_sizes/font_size = 20
 focus_mode = 0
 text = "待机  [Z]"
@@ -145,23 +154,23 @@ offset_bottom = 939.0
 mouse_filter = 2
 
 [node name="Kind" type="Label" parent="Profile"]
-offset_left = 303.0
+offset_left = 278.0
 offset_top = 51.0
-offset_right = 445.0
+offset_right = 474.0
 offset_bottom = 95.0
 theme_type_variation = &"PostHint"
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 19
 horizontal_alignment = 2
 vertical_alignment = 1
 mouse_filter = 2
 
 [node name="Stats" type="Label" parent="Profile"]
-offset_left = 1.0
+offset_left = 5.0
 offset_top = 425.0
-offset_right = 649.0
+offset_right = 631.0
 offset_bottom = 471.0
-theme_type_variation = &"InkTitle"
-theme_override_font_sizes/font_size = 25
+theme_type_variation = &"FieldStats"
+theme_override_font_sizes/font_size = 23
 horizontal_alignment = 1
 vertical_alignment = 1
 mouse_filter = 2
@@ -218,27 +227,28 @@ vertical_alignment = 1
 mouse_filter = 2
 text = "掉落"
 
-[node name="Weak" type="Label" parent="Profile"]
-offset_left = 103.0
+[node name="Weak" type="RichTextLabel" parent="Profile"]
+offset_left = 92.0
 offset_top = 492.0
-offset_right = 338.0
+offset_right = 355.0
 offset_bottom = 536.0
-theme_type_variation = &"InkTitle"
-theme_override_font_sizes/font_size = 22
-horizontal_alignment = 0
+theme_override_colors/default_color = Color(0.49, 0.17, 0.08, 1)
+theme_override_font_sizes/normal_font_size = 20
 vertical_alignment = 1
 mouse_filter = 2
+scroll_active = false
 
-[node name="Reward" type="Label" parent="Profile"]
-offset_left = 320.0
+[node name="Reward" type="RichTextLabel" parent="Profile"]
+offset_left = 356.0
 offset_top = 492.0
-offset_right = 625.0
+offset_right = 632.0
 offset_bottom = 536.0
-theme_type_variation = &"InkNote"
-theme_override_font_sizes/font_size = 20
+theme_override_colors/default_color = Color(0.36, 0.18, 0.08, 1)
+theme_override_font_sizes/normal_font_size = 19
 horizontal_alignment = 2
 vertical_alignment = 1
 mouse_filter = 2
+scroll_active = false
 
 [node name="Moves" type="RichTextLabel" parent="Profile"]
 offset_left = 92.0
@@ -259,15 +269,15 @@ theme_override_font_sizes/normal_font_size = 20
 [node name="Note" type="Label" parent="Profile"]
 offset_left = 10.0
 offset_top = 715.0
-offset_right = 488.0
-offset_bottom = 817.0
-theme_type_variation = &"InkNote"
+offset_right = 501.0
+offset_bottom = 862.0
+theme_type_variation = &"MarginNote"
 theme_override_font_sizes/font_size = 21
 horizontal_alignment = 0
-vertical_alignment = 1
+vertical_alignment = 0
 mouse_filter = 2
 autowrap_mode = 3
-theme_override_constants/line_spacing = 6
+theme_override_constants/line_spacing = 4
 
 [node name="Count" type="Label" parent="Profile"]
 offset_left = 300.0
@@ -300,11 +310,11 @@ offset_bottom = 772.0
 mouse_filter = 2
 
 [node name="Caption" type="Label" parent="Track"]
-offset_left = 0.0
+offset_left = 5.0
 offset_top = 8.0
-offset_right = 618.0
+offset_right = 631.0
 offset_bottom = 60.0
-theme_type_variation = &"PostHint"
+theme_type_variation = &"FieldStats"
 theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -316,8 +326,9 @@ offset_left = 51.0
 offset_top = 69.0
 offset_right = 576.0
 offset_bottom = 213.0
-theme_type_variation = &"InkTitle"
-theme_override_font_sizes/font_size = 26
+theme_override_constants/line_spacing = 5
+theme_type_variation = &"MarginNote"
+theme_override_font_sizes/font_size = 25
 horizontal_alignment = 0
 vertical_alignment = 1
 mouse_filter = 2
@@ -334,16 +345,4 @@ theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
 vertical_alignment = 1
 mouse_filter = 2
-text = "遭遇后记下模样，战胜后记录掉落。"
-
-[node name="Help" type="Label" parent="."]
-offset_left = 387.0
-offset_top = 856.0
-offset_right = 850.0
-offset_bottom = 901.0
-theme_type_variation = &"InkNote"
-theme_override_font_sizes/font_size = 19
-horizontal_alignment = 0
-vertical_alignment = 1
-mouse_filter = 2
-text = "↑ ↓  翻页       ← →  筛选"
+text = "见过就画下模样，打赢再记掉落。"

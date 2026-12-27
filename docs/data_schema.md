@@ -32,7 +32,8 @@
   "text": "老巴叔居然真的把天降圣物拿来压酸萝卜了……"
 }
 ```
-- `text`（必填，非空字符串）。
+- `text` 必填，非空，每页最多 55 个字符（含标点和换行）。手动分行最多三行，行内不能全为空白。普通对白交给对话框按立绘宽度和标点断行，手动换行留给告示等需要分段的原文。角色说话时不报按键，操作提示放在旁白或界面。调查委托的 `scene` 仍需至少 18 个字符。
+- 可选 `emphasis` 填正文里只出现一次的短语，最多 14 个字符，不含换行和首尾空格。每页至多一处，优先指路、操作对象和解谜线索。正文不写样式标签。
 - 可选 `sfx` 引用 [音频表](../data/audio.json)中的短音效。`sfx_at` 选填一个在可见文本里仅出现一次的短语，显示首字时触发。省略则在展示本句时触发。`sfx_db` 取 −60～0 dB，默认 −3 dB。后两个字段均须搭配 `sfx`。跳字和即时显示仍只触发一次。
 - `speaker`（可选，默认 `"旁白"`）。
 - `portrait`（可选，传 `portraits/<key>.png` 的 `<key>` 或完整 `res://...` 路径；为空或缺失自动回退 `narrator`）。
@@ -43,6 +44,7 @@
 
 #### B. 条件对象 `Condition`（用于 `interactables.json` 的 `default[].condition`）
 所有已填键采用 **AND** 逻辑，空对象 `{}` 恒为真。只允许下列键，次数均为非负整数。`equals` 必须搭配 `flag`。普通调查和地图指令的 `lines[].condition` 也可在对话开始时筛选台词，须保证至少有一行可播放。
+- `time_of_day` 取 `day` 或 `night`，按日程表的白天区间判定。默认交互含时段条件时，末项须无条件兜底。同一物件的调查次数跨时段共用，一次性奖励用独立开关防重。
 - `inspect_count_eq` (`int`)：该交互物当前调查次数等于指定值。
 - `inspect_count_gte` (`int`)：该交互物当前调查次数大于等于指定值。
 - `flag` (`string`) + `equals` (`bool`，默认 `true`)：判定 `GameState.has_flag(flag) == equals`。
@@ -63,13 +65,23 @@
 | `set_flag` | `key` (`string`) | `value` (`bool`, 默认 `true`) | — |
 | `toast` | `text` (`string`) | — | — |
 
-**一次性交付**　参考 [`npc_roland`](../data/regions/greenfield/interactables.json)。按已完成、持有且满足前置、普通回访的顺序匹配。选择归还的分支放一条 `handover`。`requires_flag` 与 `key` 是两个不同的[已登记开关](flag_registry.md)。结束时重新检查前者为真、后者未完成及背包有货，成功才扣 1 件、设置 `key` 并按顺序结算 `rewards`。奖励数组非空，仅允许 `add_item`、`add_gold`，不要把奖励平铺在交付动作之外。主段的见闻解锁独立于是否归还。
+**多段交互**　从前往后取首个满足全部条件的段落。没有匹配时只回落到末段，所以需要确保覆盖所有可能，或让兜底段不改变状态。按昼夜变化的交互必须有无条件末段。为金钱、物品和探索度设置一次性保护，选项分支也要验证相同选择不能立即再领。
+
+**一次性交付**　参考 [`npc_roland`](../data/regions/greenfield/interactables.json)。按已完成、持有且满足前置、普通回访的顺序匹配。选择归还的分支放一条 `handover`。`requires_flag` 与 `key` 是两个不同的[已登记开关](flag_registry.md)。结束时先验证全部动作和奖励，非法字段、无效引用或数量不符会拒绝整批动作。交付时重新检查前者为真、后者未完成及背包有货，成功才扣 1 件、设置 `key` 并按顺序结算 `rewards`。奖励数组非空，仅允许 `add_item`、`add_gold`，不要把奖励平铺在交付动作之外。主段的见闻解锁独立于是否归还。
 
 ---
 
-## 2. 现有 18 张核心数据表契约
+## 2. 现有 19 张核心数据表契约
 
-> 所有文件顶层均为一个 JSON Object，包含唯一主键容器（如 `{"rooms": {...}}`）。下表按 `DataManager` 加载清单逐一列出。静态检查对照实际文件、全局与地域加载登记和校验清单。Python 校验、制图脚本和回归用例通过 [tables.py](../tools/validation/tables.py) 按表名读取数据，解析时拒绝重复键。资产清单单独校验。按 ID 索引的记录必须与内部 `id` 一致，商店以交互物为键，音频、时刻表与战斗规则为配置对象。
+> 所有文件顶层均为一个 JSON Object，包含唯一主键容器（如 `{"rooms": {...}}`）。下表按 `DataManager` 加载清单逐一列出。静态检查对照实际文件、全局与地域加载登记和校验清单。Python 校验、制图脚本和回归用例通过 [tables.py](../tools/validation/tables.py) 按表名读取数据。对象与数组合计最多嵌套 512 层，按最深分支计入根容器。解析时拒绝重复键、空字符、未配对的代理字符、非有限数、下溢至零和绝对值超过 9 007 199 254 740 991 的数值。Godot 以双精度数解析 JSON，整数不能超出精确范围。资产清单单独校验。按 ID 索引的记录必须与内部 `id` 一致，商店以交互物为键，音频、时刻表与战斗规则为配置对象。
+
+**旅途教学**　[tutorials.json](../data/tutorials.json) 以 `tutorials` 为根键。稳定 ID 对应同名 `id`、1 至 10 字的 `title`、`chapter`、`event` 和非空的有序 `pages`。每页只含 8 至 92 字的 `text` 与 `image`，路径形如 `res://assets/tutorials/walk1.png`。分类顺序与允许的触发词取自 [LessonBook](../scripts/core/lesson_book.gd)，同类条目按表内次序排列。发布时检查章节、重名、资源、尺寸与孤图。运行时忽略结构错误的单条记录，图片按需读取，缺图时保留文字。
+
+按事件开放教学。`map` 是第一次开图，`company` 对应有同行者的镇内行程，`gear` 在获得装备时登记，两项都满足会有 `exchange`。`board` 与 `delivery` 分别表示看委托和接单。`rest`、`market`、`smith`、`alchemy` 各自跟随店铺里实际打开的服务。`growth` 沿用成长表的解锁开关，`signed` 仍为关口署名，`rework` 在当地的工艺教学物件调查完成或已经学会工艺时登记。
+
+可选 `trail` 指向 `room` 里的一个 `target`。无 `near` 时是传送门 ID，有 `near` 时是静态物件 ID，`near` 在可以交互时代替 `text`。`heading` 最多 12 字，两种正文均为一行、最多 28 字。传送门可设 `via` 为房间内石阶下沿的像素坐标。角色仍在它北边时先指石阶，越过该行再指向门。与镇图共用目的地图钉，不在表中重复填写最终坐标。同房同目标只允许一条指引。
+
+战斗教学的可选 `cue` 为两段单行字符串，标题最多 12 字，正文最多 14 字。分别随指令、目标、技能、道具、弱点、破防和蓄力条目开放。只取本次战斗开始时已解锁且未读的条目。
 
 **关口过路簿**　`journey.register` 提供地名、两列标题、两人签名和各步提示。独立送别对白的 `register` 必须依次为 `address`、`sign`、末句 `title`，不能带条件。里程碑调查只用 `read`，无完成动作。
 
@@ -77,33 +89,40 @@
 
 **分场演出**　独立对白的 `motion` 把演员 ID、按顺序编号的 `prop0` 等道具或 `camera` 映射到演出坐标，两轴都必须是有限数。编队 `story.roadside` 为真时在场上预摆战前道具和非队员，`first_break` 为首次破盾日志。
 
-**营火剧场**　`skits` 的可选 `unlock` 只指定一种触发条件，剧情 `flag`、普通调查 `inspect` 或成交 `trade`（`rest` 休整、`food_pair` 购入后同种料理至少两份）。仅调查可加 `requires_flag`，要求该次调查前已经点亮。原先由动作发放的剧场继续使用 `unlock_skit`。读档时从已完成的开关和无前置的普通调查补录，保留已看顺序，不重复提示。
+**营火剧场**　`skits` 的可选 `unlock` 只指定一种触发条件，剧情 `flag`、普通调查 `inspect` 或成交 `trade`（`rest` 休整、`food_pair` 购入后同种料理至少两份）。仅调查可加 `requires_flag`，要求该次调查前已经点亮。原先由动作发放的剧场继续使用 `unlock_skit`。读档时先从已完成的开关和无前置的普通调查补录，再按原顺序保留已解锁的观看记录。未知或尚未开放的剧场不能提前标为已看。
 
-**麦穗镇委托**　`journey.commissions` 的 `board` 与 `contacts` 引用交互物。每个 `jobs` 条目只出现于一组 `rotations` 或一次性 `chain`，ID 与主支线互斥。按世界日从每组轮取一条。每条配置 `title / note / goal`，正整数 `qty / gold` 及 `kind / target`。普通调查 `inspect` 引用交互物，交付 `delivery` 限材料和料理，讨伐 `hunt` 限可再生编队，炼金 `craft` 引用配方成品。
+**麦穗镇委托**　`journey.commissions` 的 `board` 与 `contacts` 引用交互物。每个 `jobs` 条目只出现于一组 `rotations` 或一次性 `chain`，ID 与主支线互斥。按世界日从每组轮取一条。每条配置 `title / note / goal`，正整数 `qty / gold` 及 `kind / target`。交付类的 `goal` 只写物品名，委托板根据进度补上「备好」或「交付」和实际数量。普通调查 `inspect` 引用交互物，交付 `delivery` 限材料和料理，讨伐 `hunt` 限可再生编队，炼金 `craft` 引用配方成品。
 
 每条委托的 `issuer` 指向已有镇民，`note` 是原纸条，`reply` 在领奖后显示，`after` 追加到委托人领奖日的普通对话中。回家后的闲聊、EX 和带选项的事件优先。只有 `inspect` 填写 `scene`，接取后首次有效调查时追加到原文。`replace_flavor` 只允许调查类使用，替换无动作的描述。显示状态由现有接单和领奖日推导，不另存对白。
 
 **人物支线**　`journey.quests` 中的 `companion` 引用角色，`unlock_flag` 达成后按顺序读各幕。每幕包含 `object / goal / lines / flag / journal`，可选一对 `choices`，每项包含 `label / lines / flag / journal`。开关用 `flag_tale_<角色 ID>_` 前缀，全局独占。后续台词可用 `condition.flag` 回应同一角色在配置顺序上更早的选项，含先前地域，未选时跳过该句，主段可带三行 `paper`。对白结束批量写入本幕和已选分支，沿用存档开关、追踪及剧场恢复逻辑。人物剧情不增加普通调查次数。共用物件先处理 EX 或已接的调查委托。
 
-**支线任务**　`journey.quests` 按 ID 登记标题、提示、奖励说明、开放条件 `unlock_flag` 和步骤 `steps`。每步含 `goal` 和 `flag`、`has_item` 二选一。取第一个未满足的目标，末步完成开关优先，避免交付物品消耗后进度倒退。已有任一步进度的旧档也显示该支线。奖励说明只供阅读，原事件负责发奖。`reward_icons` 与 `reward` 中以顿号分隔的一至四项逐一对应，使用物品 ID 或 gold、exp、point、book、codex、skit。日常委托按实际报酬显示铜币，个人任务使用角色 EX 技能 ID。
+**支线任务**　`journey.quests` 按 ID 登记标题、提示、奖励说明、开放条件 `unlock_flag` 和步骤 `steps`。每步含 `goal`、完成后显示的 `journal`（1 至 64 字）和 `flag`、`has_item` 二选一。首次显示任务引子，之后只显示连续完成的最后一步手记。乱序完成后段时保留当前线索，结案后只留末步手记，隐藏行动提示。取第一个未满足的目标，末步完成开关优先，避免交付物品消耗后进度倒退。已有任一步进度的旧档也显示该支线。奖励说明只供阅读，原事件负责发奖。`reward_icons` 与 `reward` 中以顿号分隔的一至四项逐一对应，使用物品 ID 或 gold、exp、point、book、codex、skit。日常委托按实际报酬显示铜币，个人任务使用角色 EX 技能 ID。
 
-**journey.json**　`prelude` 按 `GameConstants.Memory` 的小写键提供标题与一至两行短句，`inscription` 和 `address` 是敕令与寄件签。键和长度由 Schema 校验。
+**journey.json**　`overture` 在童年前依次演出 `wind / peach / famine / instrument / release / flight / exodus / course / bridge`。每幕提供地点或纪年 `legend`（1～18 字）、字幕 `lines`（1～2 行，每行最多 24 字）和自动停留秒数 `seconds`（3～12）。放飞六印的 `release` 必须填 0，等待玩家确认。章名 `bridge` 需两行，每行最多 13 字。每项文字独占一行，不含换行及首尾空白。
 
-**主线进度**　`journey.route` 按总纲顺序列八个稳定 ID，`milestones` 仅配置依序开放的部分。每项含 `title`、起始目标 `start` 和必经的 `steps`。每步以唯一已登记的 `flag` 生效，提供新目标 `goal` 和 `papers` 列表。每件纸页含唯一 `id`、`title`、笔记 `note`、页边回音 `waiting`。每项末步至少一件。可选布尔值 `on_arrival` 延迟显示本章，直到首次抵达的对白点亮首个开关。普通交互主段写入未完成的主线步骤时以章节标题显示，结束后自动保存。可选条件不能写入必经步骤。纸页不占行囊，不可卖，不可消耗，无独立存档副本。旧档以已亮的最远步骤推导缺失的前序记录，回访不重复登记。
+`morning` 描述苏醒后的独行，`friend` 指定希尔达、镇内站位和碰撞范围，`steps` 依次为 `compass`、`letter`、`breakfast`、`delivery`、`answer`。每步引用目标、教学、目标短句与对白。两次井边交谈各有两条仅改变应答的选项。提前交谈、交付后折返和单人调查由 `early`、`waiting`、`jar`、`echo` 和 `asides` 分流。纸条 `paper` 为三行，`sketch` 可取港口 `harbor`、羊角 `ram`、石井麦包 `buns`。独立特写 `home` 展开旧桥油纸，`roll` 展示孩子留给父亲的麦包，两者均不带纸条。
+
+`prelude` 按 `GameConstants.Memory` 的小写键提供标题与一至两行短句。带立绘时标题最多 10 字、每行最多 26 字，其余分别为 24 和 31 字。操作纸条仅一行正文，所有单项禁止换行和控制字符。`inscription` 和 `address` 是敕令与寄件签。键和长度由 Schema 校验。
+
+**主线进度**　`journey.route` 按总纲顺序列八个稳定 ID，`milestones` 仅配置依序开放的部分。每项含 `title`、起始目标 `start` 和必经的 `steps`。每步以唯一已登记的 `flag` 生效，提供新目标 `goal` 和 `papers` 列表。每件纸页含唯一 `id`、`title`、笔记 `note`、页边回音 `waiting`。每项末步至少一件。可选布尔值 `on_arrival` 延迟显示本章，直到首次抵达的对白点亮首个开关。普通交互主段写入未完成的主线步骤时以章节标题显示，结束后自动保存。只有要按普通调查次数切换回访台词的首访步骤填写 `first_inspection`，指向写入该开关且首段条件为 `inspect_count_eq: 0` 的物件。触发时至少记一次调查。旧档若已有本步、后续主线或该物件的普通调查记录，首访至少记一次，缺失的通行条件只用于查询，原始开关保持不变，不重放奖励。地图指令记录不参与推导。可选条件不能写入必经步骤。纸页不占行囊，不可卖，不可消耗，无独立存档副本。旧档以已亮的最远步骤推导缺失的前序记录，回访不重复登记。每步必须登记为 `main_gate`。进房前提早于抵达，剧情遭遇按战前、胜利、交接排序。同一房间的主线提示按进度从后往前排列，避免旧指引挡住当前目标。
 
 **地域分片**　15 张全局表由 `DATA_PATHS` 登记。`REGION_DIRS` 中的绿野对应 [greenfield 目录](../data/regions/greenfield/)，赤铜峡谷对应 [red_canyon 目录](../data/regions/red_canyon/)。新增地域在 `data/regions/<地域 ID>/` 放齐 `rooms.json`、`interactables.json` 和 `dialogues.json`，再按地域 ID 升序在 `DataManager.REGION_DIRS` 登记目录。地域 ID 以小写字母开头，只用小写字母、数字和下划线。每片必须含唯一同名根对象，暂无记录时写空对象。房间的 `region` 必须匹配地域 ID。每张表内的 ID 跨地域唯一，禁止覆盖。表内保留原记录顺序。
 
 Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复键和跨片重名。所有分片合并后再校验传送门、落点、人物、对白与剧情开关，允许引用后加载的地域。存档继续使用房间和交互 ID、开关键及地域 ID，不保存文件路径。
 
 ### 2.1 `data/characters.json`（根键：`characters`）
-可入队主角配置（当前 6 位主角）。
+角色表含 17 份伙伴配置。当前主线队伍为莱恩和希尔达，配置齐全不代表已有招募剧情。
 
-`per_level` 包含 `max_hp / max_sp / atk / def / spd` 五个正数，按累计升级数计算。`trait` 当前支持 `red_mark` 和 `embers`，配 `trait_text`。初始伙伴的 `study_skill` 引用相同武器的进修技。`talents` 按被动 ID 索引，每项含 `name`、仅一处 `%d` 占位的 `description` 和两阶正整数 `values`，文案中的百分号写作 `%%`。`study_paths` 每行从一个自带主动起步，后续节点依次依赖前一项。根可共享，非根每项恰好出现一次，覆盖首个进修技和基础被动。带 `learn_level` 的额外被动列入第三页。`advanced` 列出五项进阶主动，`ex_skills` 列出两招 EX。`quest_title / ex_quest` 定义四步角色任务，每步含 object、goal、complete_flag，可配 requires_flag 与 gate_hint。目标物件的 quest 包含 lines 和 choices，唯一正确分支写入对应完成开关。按前缀连续完成才解锁，未开放的阶段不覆盖普通调查。
-- **核心字段**：`id`, `name`, `english_name`, `age`, `title`, `region`, `region_name`, `role`, `weapon_type`, `element`, `path_action_id`（FK→`path_actions`）, `sprite_frames`（`res://*.tres`）, `portrait`（`res://*.png`）, `initial_in_party` (`bool`), `stats` (`{level, max_hp, max_sp, atk, def, spd}`), `skills` (`string[]`, FK→`skills`), `bio`。
+每名角色的 `keepsakes` 按全局唯一 ID 索引，不能与行囊物品同名。风、火、冰、雷、叶、光、暗各一件。每件仅含 `name`（1～6 字）、`element`（技能元素，排除 none）、`trait`（战斗特性，同一角色不可重复）。`battle_rules.keepsake_traits` 为每种特性登记 `name`（1～5 字）与 `description`（1～26 字）。指路限莱恩，加餐和添柴限希尔达。`battle_rules.keepsake_resistance` 为同系伤害减免比例，大于 0 且小于 1。
+
+`stats.level` 为 1 至等级上限之间的整数。`stats` 另含力量、敏捷、体质和智力四项初值（1～999 整数）。`per_level` 只含 `strength / agility / vitality / intelligence` 四个正数，最大 99，至多一位小数。`attack_attribute` 指定攻击成长使用力量、敏捷或智力。按[属性公式](balance_and_formulas.md#31-升级经验公式与角色每级成长基准)计算自然增量。`trait` 支持 `red_mark`、`embers` 和[十一项伙伴特性](skill_growth.md#伙伴试演)，与角色固定对应，配 `trait_text`。17 名伙伴的 `study_skill` 引用相同武器的进修技。`talents` 按被动 ID 索引，每项含 `name`、仅一处 `%d` 占位的 `description` 和两阶正整数 `values`，文案中的百分号写作 `%%`。`study_paths` 每行从一个自带主动起步，后续节点依次依赖前一项。根可共享，非根每项恰好出现一次，覆盖首个进修技和基础被动。带 `learn_level` 的额外被动列入第三页。只有莱恩和希尔达开放进阶页和 EX 页，`advanced` 列出六项进阶主动，`ex_skills` 列出两招 EX。`quest_title / ex_quest` 定义四步角色任务，每步含 object、goal、complete_flag，可配 requires_flag 与 gate_hint。目标物件的 quest 包含 lines 和 choices，唯一正确分支写入对应完成开关。按前缀连续完成才解锁，未开放的阶段不覆盖普通调查。
+- **核心字段**：`id`, `name`, `english_name`, `age`, `title`, `region`, `region_name`, `role`, `weapon_type`, `element`, `path_action_id`（FK→`path_actions`）, `sprite_frames`（`res://*.tres`）, `portrait`（`res://*.png`）, `initial_in_party` (`bool`), `stats` (`{level, max_hp, max_sp, atk, def, spd, strength, agility, vitality, intelligence}`), `per_level`, `attack_attribute`, `keepsakes`, `skills` (`string[]`, FK→`skills`), `bio`。
 
 ### 2.2 `data/path_actions.json`（根键：`path_actions`）
-六个指令键为 `inspect` 勘察、`treat` 请客、`research` 考据、`bargain` 议价、`soothe` 安抚、`duel` 切磋。序章可选前两项。顺手、采风和讲古是后续用途，尚无独立指令键。
+每名伙伴的 `path_action_id` 对应[指令表](../data/path_actions.json)的一项。序章开放勘察和请客，其余为后续招募预留。
 - **核心字段**：`id`, `name`, `actor_id`（FK→`characters`）, `description`, `fallback_lines` (`DialogueLine[]`，目标无专属反应时播放)。
+- `GameState.get_party_path_actions()` 返回在队成员的指令副本。传入目标 ID 时附加 `has_reaction`、`cost_item` 和 `used` 供指令盘使用。每次打开重新查询。
 
 ### 2.3 `data/npcs.json`（根键：`npcs`）
 可放置于房间的具名 NPC 外观与绑定。
@@ -123,10 +142,11 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
   - `ambience`（可选环境氛围）：`{ "particles": "dust_motes" | "wind_petals" }`。
   - `interactables[]`：`id`（FK→`interactables`）, `pos` (`[x, y]`), `hotspot_only`（可选 `bool`，为 `true` 时隐藏物件贴图、直接附着于底图手绘地标并显示金色呼吸闪光提示）, `sprite_path`（可选，覆盖默认贴图）, `solid`, `collider_size`, `collider_offset`, `trigger_size`, `trigger_offset`, `indicator_offset`, `gentle_breathe`, `anchor_bottom`（默认开启）, `z_index`。
   - `npcs[]`：`npc_id`（FK→`npcs`）, `pos`, `collider_size`, `collider_offset`, `trigger_size`, `trigger_offset`, `indicator_offset`。
+  - 物件和 NPC 的 `trigger_size` 为正宽高，`trigger_offset` 为相对脚点的中心偏移。两者均为一对有限数值，偏移也影响多个目标重叠时的选择。
   - 无作息表的 NPC 可用 `pace_x` 指定相对站位的水平往返距离，整数，向左为负，绝对值 1～18 逻辑像素。NPC 图集须含四方向的 `idle_` 和 `walk_` 动画。
   - 可选 `guide` 当前只用于麦穗镇室外，地名、道路与水面字段见第 2.15 节。
   - `portals[]`：`id`, `label`, `pos`, `size`, `sprite_path`（可选 `res://`）, `target_room`（FK→`rooms`）, `target_spawn`（目标房间存在的出生点）。`show_label` 为可选布尔值，开启后显示路标。`requires_flag` 与 `blocked_dialogue` 成对出现，未达成时播放提示。
-  - `encounters[]`（可选）：`id` 引用战斗编队，`pos` 为明雷脚点，`size` 为接触区域的正宽高，`scale` 为正数。按编队显示所有敌人，双怪前后错开，共用一块接触区，每处明雷使用独立编队 ID。可选 `requires_flag` 同时约束实体生成与战斗准入。
+  - `encounters[]`（可选）：`id` 引用战斗编队，`pos` 为明雷脚点，`size` 为接触区域的正宽高，`scale` 为正数。按编队显示所有敌人，双怪前后错开，三怪前一后二，共用一块接触区，每处明雷使用独立编队 ID。可选 `requires_flag` 同时约束实体生成与战斗准入。
 - **强约束**：`interactables.json` 中定义的每一项都必须在 `rooms.json` 的 `interactables[]` 或 `npcs[]`（通过 `npc.interactable_id`）中被放置，每项只放置一次，且房间须与记录的 `room` 一致。图层使用的字符均须登记在 `legend` 中，非空坐标须对应图集中的真实瓦片。
 
 - 房间 `npcs[]` 可成对指定开关 `absent_after` 与 `return_after`。前者为真且后者为假时不生成该 NPC。
@@ -174,7 +194,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 | `default[].choice_detail` | 可选布尔。为真时要求物件有 `sprite_path`、至少两个选项。使用场景中的静态物件贴图作为选项旁的放大图，避免场景与题面不一致。无主段待执行动作且末选项无对白、无动作时，X 等效于选择该退出项。参考 `ruin_survey_plate`。 |
 | `default[].choices[]` | 每项含 `label`、分支 `lines` 和可选 `actions`。主段末行后选择，分支没有第二轮条件筛选或嵌套选项。参考 `npc_uncle_ba` 和 `npc_tov`。 |
 | `actions[]` | 结束时先登记普通调查或已看剧场，再按主段、所选分支的顺序执行动作。一次性奖励要能在重访时跳过。 |
-| `path_actions.<指令键>` | `actor` 沿用指令表中的角色，另填 `lines`、`actions` 和可选 `cost_item`。成功即扣 1 件并记 `物件ID::指令键`，对白结束才给奖励。缺物、已用或无反应均不扣物。保留无条件台词，或对同一开关分别提供真、假两种台词且不附加其他条件，避免扣物后没有对白可结算。 |
+| `path_actions.<指令键>` | `actor` 沿用指令表中的角色，另填 `lines`、`actions` 和可选 `cost_item`。请客必须引用一道料理。收起指令盘回到探索后检查角色在队、物品足够和未用，按扣物前的条件筛出对白。成功时扣 1 件并记 `物件ID::指令键` 后统一通知一次，免费指令也通知。对白结束才发奖。失败不扣物。保留无条件台词，或对同一开关分别提供真、假两种台词且不附加其他条件。 |
 
 - `room`（FK→`rooms`），`sprite_path`（NPC 可为空字符串，因外观走 `npcs.json` 的 `sprite_frames`）。
 - 可选 `wind_dial.initial` 为初始朝向，旋转次数沿用 `inspect_counts`，按四取余恢复朝向。风盘直接响应调查键，无需默认对白。
@@ -201,35 +221,41 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 
 ### 2.10 `data/items.json`（根键：`items`）
 道具、料理、关键物与战利品。
-- **核心字段**：`id`, `name`, `category`, `description`, `roast`, `price` (`int`), `initial_qty` (`int`, 新游戏初始发放数量), `battle_effect`（可选对象，如 `{"type": "heal_hp", "value": 45}`）。
+- **核心字段**：`id`, `name`, `category`, `description`, `roast`, `price`（非负整数）、`initial_qty`（非负整数，新游戏初始发放数量）。效果另见下文。
 
-- M3.1 的 `battle_effect` 取 null 或 `{type, value}`，类型为 `heal_hp` 或 `heal_sp`，数值为正整数。消耗 1 件，作用于一个存活队员。描述按当前效果填写。清风酸萝卜干只恢复 60 HP。
+- 料理用 `meal_effect`，战斗补给用 `battle_effect`，互斥。两者必填 `type`（`heal_hp` 或 `heal_sp`）与正整数 `value`。普通物品可省略效果或保留旧的 `battle_effect: null`。界面直接读数值。
+- 料理另填 `meal_effect.duration_minutes`（正整数，单位为游戏分钟，1440 分钟算一天）和非空的 `meal_effect.bonuses`。每种加成取正整数。攻击 `atk`、防御 `def`、战斗速度 `spd` 按点数增加，暴击率 `crit` 按百分点增加，探索移速 `haste` 按百分比增加，后两者各至多 100。例如 `"duration_minutes": 2160, "bonuses": {"spd": 3, "crit": 6}` 让全队获得 1 天 12 小时的战斗速度和暴击率加成。
+- 在行囊里给一人吃，HP 或 SP 补到上限。全队加成从当前世界分钟起算，同一道菜再吃刷新时长。不同菜各自计时，同一属性取最高值。如果回复量为零且每项加成都已被同等或更强的效果覆盖到期，不扣库存。战斗中只可使用补给。
 
-- 非消耗装备使用 `passive`。共鸣槽 `resonance` 对应 `break_priority`，`bp` 与 `limit` 分别为破盾回复量和每战上限。饰品槽 `accessory` 支持 `opening_survey`、要求正整数 `spd` 的 `swift_start`，以及 `town_craft`。后者用 `stat` 指定 `atk / def / spd`，用正整数 `value` 指定加成，每次组装战斗副本时应用一次。每人一把武器、两件饰品、一个共鸣印，每个物品 ID 只分配给一名队员。武器的 `slot` 与 `type` 均为 `weapon`，`weapon_type` 须与角色匹配，属性使用 `stat` 和 `value`。
+- 非消耗装备使用 `passive`。共鸣槽 `resonance` 对应 `break_priority`，`bp` 与 `limit` 分别为破盾回复量和每战上限。饰品槽 `accessory` 支持 `opening_survey`、要求正整数 `spd` 的 `swift_start`，以及 `town_craft`。后者用 `stat` 指定 `atk / def / spd`，用正整数 `value` 指定加成，每次组装战斗副本时应用一次。每人一把武器、三件饰品、一个共鸣印、一件专属信物，每个物品 ID 只分配给一名队员。武器的 `slot` 与 `type` 均为 `weapon`，`weapon_type` 须与角色匹配，属性使用 `stat` 和 `value`。
 - 武器专有 **awakening** 包含任务标题 title、特效名 name、效果标识 effect、说明 description、手记 note 和两步 steps。每步指定角色表已有的地域 region、战斗行为 feat 和目标 goal。调查另指定 object，代挡指定可重生 encounter。校验武器类型、行为顺序、交互和遭遇所在地域以及每个地域至多一个结尾。
 - 工坊量产武器以 native 指定首发地域，使用当地工艺同类基础值加一和专有词条。原有武器仍要求完整的 awakening。工坊由 shops 的 forge、host 及 lesson 配置，lesson 指向同房间独立的引火交互物，host 提供工坊主人肖像。
 - 武器和部分饰品的 `affix` 含 `type`、`values`、`text`。武器取两档递增正整数，强化到 +2 使用第二档，饰品仅一档。说明含一个整数占位符。+3 的额外分支取自 `GameConstants.TEMPER_PATHS`。
-- `battle_rules.gear_pairs` 以主武器 ID 为键，值含饰品 ID `accessory`、属性 `stat`（`atk / def / spd`）与正整数 `value`。饰品只能登记一次。同一角色同时装备两件时额外加算一次，任一饰品槽都可以。读档从装备重算，无需保存搭配状态。
+- `battle_rules.gear_specialties` 为非空饰品 ID 映射。每项仅含 `stat` 和正整数 `value`。术攻、术防、暴击和追伤上限 10，格挡、穿透和回气上限 5，暴伤和治疗上限 20。暴击、暴伤和追伤按百分点计，其他按点计。各槽位相加，品质和强化不放大这一项。详见[战斗公式](balance_and_formulas.md#战斗属性)。
+- `battle_rules.gear_pairs` 每把主武器登记一组，键为武器 ID，值含饰品 ID `accessory`、属性 `stat`（`atk / def / spd`）与整数 `value`（1 或 2）。饰品只能登记一次。同一角色同时装备两件时额外加算一次，任一饰品槽都可以。读档从装备重算，无需保存搭配状态。
 
 ### 2.11 `data/skills.json`（根键：`skills`）
 我方与敌方战斗技能。进修技指定正整数 `learn_level` 和 `learn_cost`。伤害技可带正整数 `self_heal`，命中后回复施术者。
-- **核心字段**：`id`, `name`, `sp_cost` (`int`), `element` (`wind|fire|ice|lightning|leaf|dark|none`), `weapon_type` (`bow|shield|staff|dagger|sword|axe|none`), `hits` (`int`), `power` (`float`, 技能总倍率), `target` (`single_enemy|all_enemies|single_ally|all_allies`), `description`。
+- **核心字段**：`id`, `name`, `sp_cost` (`int`), `element` (`wind|fire|ice|lightning|leaf|light|dark|none`), `weapon_type` (`bow|shield|staff|dagger|sword|axe|none`), `hits` (`int`), `power` (`float`, 技能总倍率), `target` (`single_enemy|all_enemies|single_ally|all_allies`), `description`。
 - **可选特化字段**：`heal_hp` (`int`), `reveal_weakness` (`bool`, 揭露敌人未知弱点)。
 
-- 目标阵营以玩家视角命名。`*_enemy` 指怪物，`*_ally` 指队伍。序章支持伤害、单体及群体治疗、单敌侦查与支援。`technique` 指定结算规则，`unlock_flag` 指定个人任务前置，EX 独有 `line` 作为出招台词。伤害技能的段数与总倍率都必须大于零，回复和侦查均为 0 段、0 倍。敌方没有 SP 池，技能费用必须为 0。`skill_captain_shanty` 是 0 段、0 倍的支援占位，没有治疗或侦查字段。偷窃、战歌增益和睡眠尚未接入，描述文本不会自动生成效果。
+- 目标阵营以玩家视角命名。`*_enemy` 指怪物，`*_ally` 指队伍。序章支持伤害、单体及群体治疗、单敌侦查与支援。`technique` 指定结算规则，`unlock_flag` 指定个人任务前置，EX 独有 `line` 作为出招台词。`tailwind` 与 `stoke` 都是单敌攻击，分别在出手后授予同伴先手和为自己积火。伙伴的盯阀、短哨、防护和邮寄等无直接伤害招式允许零段，目标、段数类别与角色由成长校验器核对。每个招式和被动 ID 在主题中都有独立的 `Technique` 图标。伤害技能的段数与总倍率都必须大于零，回复和侦查均为 0 段、0 倍。敌方没有 SP 池，技能费用必须为 0。`skill_captain_shanty` 是 0 段、0 倍的支援占位，没有治疗或侦查字段。偷窃、战歌增益和睡眠尚未接入，描述文本不会自动生成效果。
 
 ### 2.12 `data/enemies.json`（根键：`enemies`）
 常规怪与 Boss 配置。
-- **核心字段**：`id`, `name`, `level`, `max_hp`, `atk`, `def`, `spd`, `max_shield`, `weaknesses` (`string[]`, 武器或属性标签), `exp_reward`, `gold_reward`, `sprite_path`（必填，战斗怪物精灵 `res://*.png`）, `drops` (`[{ "id": "<item_id>", "chance": 0.0~1.0 }]`, FK→`items`), `skills` (`string[]`, FK→`skills`), `codex_id`（可选 FK→`codex`），`family`（类别）、`trail_name`（足迹名）、`trace`（寻踪线索）、`codex_note`（生态笔记）。后四项必填。每种怪物至少加入一个可在地图上遇见的编队。可选布尔值 `faces_left` 标明图集原画是否朝左，默认朝右。地图巡逻与战斗站位共用此值，锻炉四种新怪设为 `true`。
+- **核心字段**：`id`, `name`, `level`, `max_hp`, `atk`, `def`, `spd`, `max_shield`, `weaknesses` (`string[]`, 武器或属性标签), `exp_reward`, `gold_reward`, `sprite_path`（必填，战斗怪物精灵 `res://*.png`）, `drops` (`[{ "id": "<item_id>", "chance": 0.0~1.0 }]`, FK→`items`), `skills` (`string[]`, FK→`skills`), `codex_id`（可选 FK→`codex`），`family`（类别）、`trail_name`（足迹名）、`trace`（寻踪线索）、`codex_note`（生态笔记）。后四项必填。每种怪物至少加入一个可在地图上遇见的编队。可选布尔值 `faces_left` 标明图集原画是否朝左，默认朝右。地图巡逻与战斗站位共用此值，河湾、旧仓、炉心和锻炉图集设为 `true`。
 
-- 序章地图编队的每种敌人须有 `field_walk`。其 `sheet` 为 `res://assets/sprites/gaits/<id>.png`，每行 16 格。步行 `step` 有行进和原地两行，跳跃 `hop` 与飞行 `fly` 各一行。`period_ms` 是原地动作或飞行一轮的正整数毫秒数。`stride` 是按待机图原始像素计的每轮行进距离，步行和跳跃填正整数，飞行填 0。双怪按各自实际显示比例换算步幅。
+- 序章地图编队的每种敌人须有 `field_walk`。其 `sheet` 为 `res://assets/sprites/gaits/<id>.png`，每行 16 格。步行 `step` 有行进和原地两行，跳跃 `hop` 与飞行 `fly` 各一行。`period_ms` 是原地动作或飞行一轮的正整数毫秒数。`stride` 是按待机图原始像素计的每轮行进距离，步行和跳跃填正整数，飞行填 0。混编成员按各自实际显示比例换算步幅。
+- 可选 `assist` 仅对其他存活同伴生效，提供者破防时停用。`type` 为 `guard` 时不带其他字段，每轮代挡首次针对同伴的单体伤害行动。预览与行动结果的可选 `guard` 是代挡者槽位，单位快照的 `guard_round` 记录上次代挡轮次，初值 0。`mend` 与 `rally` 必须带整数 `value`（1～100），分别为行动后回复量与同伴增伤百分比。优先级见[混编游荡怪](balance_and_formulas.md#混编游荡怪)。
 - `skills` 是非空的行动循环，`weaknesses` 是非空、无重复的武器或元素标签数组，不含 `none`。每条掉落独立抽取，命中获得 1 件。每种敌人至少有一条概率为 1 的材料掉落。相同敌人按只数累计，战败与撤退没有掉落。带 `catalyst_rate` 的材料是保留触媒，数值为大于 0、小于 1 的工费倍率，不得作为商品、普通服务原料、产物或强化消耗。
 
 ### 2.13 `data/encounters.json`（根键 `encounters`）
 
-每项含与键相同的 `id`、含 1～2 个敌人 ID 的数组 `enemies`、布尔值 `can_escape`。固定编队另填已登记的独立胜利开关 `clear_flag`。按数组顺序生成，允许同种敌人重复出现。`windbell_slimes` 包含两只麦田史莱姆，可撤退。`windmill_guardian` 包含一只风车傀儡，不可撤退。
+每项含与键相同的 `id`、含 1～3 个敌人 ID 的数组 `enemies`、布尔值 `can_escape`。固定编队另填已登记的独立胜利开关 `clear_flag`。按数组顺序生成，允许同种敌人重复出现。`windbell_slimes` 包含两只麦田史莱姆，可撤退。`windmill_guardian` 包含一只风车傀儡，不可撤退。
 
-游荡编队可用 `gear_drop` 指定一件武器或固定属性饰品。每场胜利按 `battle_rules.field_loot` 单独结算一次。材料 `material` 指向带材料标记且不含装备或战斗效果的物品，重复拆解额外给正整数 `salvage` 份。装备概率 `chance` 在 0 与 1 之间。品质数组 `grades` 含唯一名称、总和为 100 的正整数权重和从 0 严格递增的整数属性加成。
+游荡编队必填 `rotation`，固定战禁填。白天序号 0 使用 `enemies`，后续序号依次使用 `rotation.day`，夜间从序号 0 起使用 `rotation.night`。昼夜总组数须相等，每个时段至少三组。每组 1～3 只，同一地点所有组忽略顺序后仍须互异。普通成员取自本地域非剧情编队的基础成员，排除稀有首领。稀有队首位必须保留原首领，讨伐委托保留基础队首种怪物及其最低数量。`get_encounter` 和 `get_battle_setup` 末尾可传时段和序号，默认取白天首组，错误参数返回空字典。
+
+游荡编队可用 `gear_drop` 指定一件武器或固定属性饰品。每场胜利按 `battle_rules.field_loot` 单独结算一次。材料 `material` 指向带材料标记且不含装备或战斗效果的物品，重复拆解额外给正整数 `salvage` 份。装备概率 `chance` 在 0 与 1 之间。`guarantee` 为至少 2 的整数，指定未持有时最迟第几胜掉落。品质数组 `grades` 含唯一名称、总和为 100 的正整数权重和从 0 严格递增的整数属性加成。
 
 **battle_rules.reforge** 按赤铜至白沙排序，每行包含地域 region、工艺 name、弓与盾基础值 bow 和 shield、价格 price、正整数材料用量 costs。按最高已掌握或现场可学的工艺报价，并忽略低于当前基础值的工艺。详见[数值表](reforge.md)。
 
@@ -243,9 +269,11 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 
 ### 2.14 `data/battle_rules.json`（根键 `battle_rules`）
 
-`growth.milestones` 是非空数组。`level` 为 2 至等级上限之间严格递增的整数，`name` 为 1～6 字名称，`stat` 限五项成长属性，`value` 为 1～999 的整数。按当前等级累加到属性上，进度来自已有经验，无须保存领奖记录。
+`battle_rules.roaming` 的 `day / night` 分别为游荡怪 HP 与攻击倍率，白天在 (0, 1)，夜间在 (1, 2]。`night_exp` 为 [1, 2] 内的经验倍率。见[数值规则](balance_and_formulas.md)。
 
-`growth` 的 `cap` 限制等级，`exp_factor / exp_power / exp_linear` 定义[经验公式](balance_and_formulas.md)。`quest_exp` 将任务完成开关映射到正整数经验，必须包含研习开放开关 `unlock_flag`。战斗结算只增加 `party_exp`，任务经验按已完成的开关重算。`point_flags` 为不重复的任务开关。`rank_levels / rank_costs / rank_bonus` 依次表示各阶最低等级、主动累计升阶费用和加成率。三个数组均为五项，首值分别为 1、0、0。`passive_slots / active_slots` 为 2 和 3。加载分配时按技能树前置顺序复核。
+`growth.milestones` 是非空数组。`level` 为 2 至等级上限之间严格递增的整数，`name` 为 1～6 字名称，`stat` 限五项成长属性，`value` 为 1～999 的整数。可选 `study_points` 为 1～99 的整数，省略时没有额外技艺点。属性和额外点数都按已达到的等级累加，进度来自已有经验，无须保存领奖记录。
+
+`growth` 的 `cap` 限制等级，`exp_factor / exp_power / exp_linear` 定义[经验公式](balance_and_formulas.md)。每级取整后至少需 1 EXP，从 Lv.1 至满级累计需求不得超过 JSON 读档可精确表示的安全整数上限（2⁵³ − 1）。`quest_exp` 将任务完成开关映射到正整数经验，必须包含研习开放开关 `unlock_flag`。战斗结算只增加 `party_exp`，任务经验按已完成的开关重算。`point_flags` 为不重复的任务开关。`rank_levels / rank_costs / rank_bonus` 依次表示各阶最低等级、主动累计升阶费用和加成率。三个数组均为五项，首值分别为 1、0、0。`passive_slots / active_slots` 为 2 和 3。加载分配时按技能树前置顺序复核。
 
 | 字段 | 契约 |
 | --- | --- |
@@ -255,7 +283,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 | `bp_initial`, `bp_cap`, `bp_recovery` | 正整数，上限至少为 3 且能容纳初始值和单次恢复量 |
 | `damage_boost`, `heal_boost` | 从 1 开始严格递增的四档数组，下标对应消耗 0～3 BP |
 | `escape_min`, `escape_base`, `escape_max`, `escape_speed_factor` | 前三项在 0～1 内依次非递减，最后一项为每点平均速度差的正系数 |
-| `forge` | 非空数组，每级的 `material`（消耗的野外材料数量）和 `price`（工费）均为正整数。每级提升 1 点武器属性 |
+| `forge` | 按 +1、+2、+3 顺序填三项，连续强化时累加从下一级到目标等级的费用。每级的 `material`（消耗的野外材料数量）和 `price`（工费）均为正整数，两项各自逐级递增。每级提升 1 点武器属性 |
 | `defeat` | `room` 和 `spawn` 必须指向有效复活点，整数 `min_fee ≤ max_fee` 均非负，`gold_rate` 在 0～1 范围内 |
 
 ### 2.15 `data/shops.json`（商店、休整与导览）
@@ -270,7 +298,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
   - 装备配方须含品质下标 `tier`，同一装备从 0 起连续递增且所需等级逐阶提高。高阶以原件为基础，保留持有人、槽位和强化等级。
   - 可选的 `catalyst` 引用触媒物品。持有时自动折算工费并向上取整。缺少触媒仍可按原价炼成。
 - 铁匠铺填 `forge: true`，货架至少有一件主武器。可强化已持有的全部武器，包含野外专属掉落。
-- 休整点的键是已置入对应房间的交互物，`host` 引用提供服务的 NPC，`goods` 为空数组。确认后免费恢复同行队员的 HP、SP。
+- 休整点的键是已置入对应房间的交互物，`host` 引用提供服务的 NPC，`goods` 为空数组。确认后免费恢复同行队员的 HP、SP。等候点同样使用 `rest: true` 和空货架，另填 `wait_only: true`，省略 `host`，不提供交易、恢复和住宿剧情。
 - `rooms.*.guide` 可选。`roads / water` 由图例字符组成，`pins` 按显示顺序将本房间传送门、交互物或 NPC ID 映射为地名，最多 15 处。坐标取实体的 `pos`。麦穗镇室外的 `home_*` 交互物另绘民宅图标，不占用地标编号。传送门的 `target_spawn` 必须存在于目标房间的 `spawn_points`。
 - `lights[].pulse` 可选，取值为 0 至小于 1 的能量衰减比例。省略或为 0 时保持常亮。
 
@@ -278,8 +306,9 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 
 `data/town_life.json` 使用 `town_life` 根对象，时间均为从午夜起算的分钟数。
 
-- `start_minute` 为开局时间。`minutes_per_second` 为探索时每秒推进的分钟数。`wake_times` 按客床界面顺序列出一至三个不重复的起床时刻，每项取下一次到达该时刻的时间。
-- `sky` 从 0 分钟起严格递增，每项包含 `at`、时段名 `label` 和六位 RGB 色值 `tint`。跨午夜插值。`indoors` 列出受室内日照影响的房间，`indoor_tint` 为混合比例，`night_light_gain` 为夜间路灯增益。
+- `start_minute` 为开局时间。`minutes_per_second` 为探索时每秒推进的分钟数。`wake_times` 按客床和等候界面顺序列出一至三个不重复的起床时刻，每项取下一次到达该时刻的时间。
+- `day_start / night_start` 是 0–1439 内严格递增的整数。白天为左闭右开区间，其余均为夜间。音频表的 `night.end / night.start` 必须与两项分别一致。`outdoors` 列出麦穗镇外随天空变色的房间，不能重复或与镇内房间重叠。
+- `sky` 从 0 分钟起严格递增，每项包含起始分钟 `at`、一至两字的时段名 `label`、六位 RGB 色值 `tint`、日照强度 `light`（0 至 1）和斜光 `sun`（−1 至 1，负值为晨光方向，正值为夕阳方向，0 无斜光）。光照参数跨午夜平滑插值。`indoors` 列出参与镇内作息的室内房间。`indoor_tint` 是所有非户外场景的天色混合比例，`night_light_gain` 为夜间路灯亮度倍数。
 - `residents` 以 NPC ID 为键，含正数 `speed`（逻辑像素每秒）和有序 `periods`。时段按左闭右开区间 `[start, end)` 解释，不允许重叠，空档表示休息。商人工作时段在原店连续排班，家庭时段不计入营业时间。角色首次摆放、碰撞形状和剧情离场条件仍由房间决定。
 - 时段中 `room` 表示活动房间，`task` 用于导览和交互提示，室外 `area` 标明位置。临时访客可用 `remark` 提供当地短对白。每条路线至少两个 `stops`，每站为 `[x, y, 停留秒数, 朝向]`，朝向取 `up/down/left/right`，末站连回首站。
 - `households` 以镇上十户门口的交互物 ID 和驿站入口 ID 为键。`area` 是街段，`members` 将 NPC ID 映射到家中称谓。每位居民恰好登记一次。可拜访的四户用 `room` 指向独立室内，配对登记镇上的入口和回程出生点。
@@ -293,9 +322,13 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 
 - `levels` 必填 `music/ambience/effects/dialogue` 四个 0～100 整数。`fade_seconds` 取 0.01～10 秒，`duck_db` 取 −60～0 dB，`step_distance` 取 1～1024 逻辑像素。
 - `victory_duck_db` 为胜利结算时配乐衰减量，范围 −60～0 dB。`typing_interval` 限制打字提示最短间隔，范围 0.05～0.5 秒。`clause_pause` 为标准速度下的标点停顿，范围 0～0.3 秒。`target_delay` 为交互目标停留时间，`bridge_delay` 为落桥音延迟，两者取 0.01～1 秒。
-- `tracks` 和 `ambience` 的值为 `{path, gain_db}`，分别指向 `bgm/` 和 `ambience/` 下启用循环的 Ogg Vorbis。增益范围 −80～0 dB。`sfx` 的值为 `sfx/` 下的单次 WAV 路径。均从 `res://assets/audio/` 起写。
-- `rooms` 将每个房间 ID 映射到 `zones`。每区含 `music`、`ambience`（允许空串）、非空 `steps` 音效键数组及布尔值 `indoor`。
-- `battle_default` 引用配乐。`encounters`、`story` 用真实战斗和独立对白 ID 覆盖配乐，`skills`、`weapons` 用技能 ID 和武器类型覆盖出招音。各表允许空对象。`DialogueLine.sfx` 可选，值必须是已登记音效键。
+- `tracks` 和 `ambience` 的基本字段为 `{path, gain_db}`，分别指向 `bgm/` 和 `ambience/` 下启用循环的 Ogg Vorbis。增益范围 −80～0 dB。`sfx` 的值为 `sfx/` 下的单次 WAV 路径。均从 `res://assets/audio/` 起写。
+- `score` 以探索、夜间及战斗主题键索引，含 `bpm`（40～240）、`bar`（每小节 3 或 4 拍）和 `parts`。探索主题另需非空 `alternates`（同速度、同拍号的独占副曲列表）、已登记的剧情 `flag` 和一个加奏声部。战斗主题依次配置两个不同声部。声部在 `tracks` 中另填原始 `bpm`，主曲可用 `downbeat`（秒，默认 0，最大 6）标出首个重拍。主曲与副曲按整小节制作，探索曲至少四小节。
+- `opening_track` 必须指向一首独立的标题曲。与地区主题、副曲、声部、回忆、剧情或战斗音乐共用的键和录音均不通过校验。
+- `rooms` 将每个房间 ID 映射到 `zones`。`prelude_zone` 必须指向已有区域，只在童年回忆期间覆盖音乐与环境声。每区含 `music`、`ambience`（允许空串）、非空 `steps` 音效键数组及布尔值 `indoor`。
+- `night` 配置跨午夜的时段。`start` 和 `end` 均为整数分钟，满足 `0 < end < start < 1440`，到达起点时切换夜间音轨，到达终点时恢复白天音轨。`fade_seconds` 取 0.01～10 秒。`music` 和 `ambience` 分别将常规音轨键映射到同一库中不同的夜间音轨键，未映射时沿用原声。
+- `battle_rooms` 按房间 ID 配置地区战斗曲，覆盖所有放置编队的房间。用 `encounters` 按编队 ID 指定专曲，优先于地区曲。带 `story` 或禁止撤退的编队必须独占曲目和音频文件。未映射房间使用 `battle_default`。战斗配乐均须在 `score` 注册。
+- `story` 用独立对白 ID 覆盖配乐，`skills`、`weapons` 用技能 ID 和武器类型覆盖出招音。每招都要在 `skills` 登记音效。`DialogueLine.sfx` 可选，值必须是已登记音效键。
 - [播放规则及新增示例](audio.md) · [静态检查](../tools/validation/audio.py)。音量偏好独立保存在 `user://audio.cfg`，与下节存档无关。
 
 ## 3. 存档 JSON 结构
@@ -307,10 +340,13 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
   "schema_version": 6,
   "training": {},
   "secondary": [],
+  "tertiary": [],
+  "keepsakes": {},
   "equipped": {},
   "saved_at": "2026-12-26 16:20:45",
   "played_seconds": 45,
   "world_minutes": 620.0,
+  "meal_until": {},
   "player_position": [288.0, 256.0],
   "player_facing": "down",
   "party_exp": 0,
@@ -320,8 +356,11 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
   "reforged": {},
   "weapon_trials": {},
   "grades": {},
+  "gear_misses": {},
   "respawn_at": {},
   "lure_counts": {},
+  "patrol_picks": {},
+  "tutorials": {"events": [], "read": [], "last": "", "pages": {}, "notified": [], "guided": []},
   "tracked_quest": "",
   "commissions": {"active": {}, "claimed": {}},
   "vitals": {},
@@ -345,6 +384,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 `bestiary` 是可选的怪物 ID 到胜场讨伐只数的映射，范围为 0 至 2147483647。撤退或战败留下相遇记录，胜利按只数累加。已有见闻或已知弱点也能收录，不计讨伐。缺字段的旧档只从已清固定编队和仍在冷却的游荡编队还原可确认的数量。未知 ID 读入时丢弃。
 
 - v6 延续 M4 解谜进度。双盘各自的调查次数、清草、取徽、落桥与送别开关分别保存在 `inspect_counts` 和 `flags`。
+- v6 可选字段 `tertiary` 记录饰品Ⅲ的物品 ID，若与Ⅱ重复则采用Ⅱ。`keepsakes` 按队员 ID 保存该角色的信物 ID。两者旧档默认空，无效信物忽略。
 - v6 新增 `secondary`（占用饰品Ⅱ的物品 ID 数组）和 `training`（队员 ID → `{ranks: {技能或被动 ID: 阶数}, worn: [已装被动 ID], active: [已装普通技], alternate: [第二专精], ex: 选用 EX}`）。两者旧档默认空。加载按持有量、槽位、级别与点数预算过滤，等级、剩余点数与装备属性不重复存档。
 - v5 新增 `equipped`，保存物品 ID → 队员 ID 的映射，卸下时移除该项。v4 及更早版本默认空映射，读档时过滤已删除的成员与未持有的装备。
 - v4 起 `player_position` 是房间内像素坐标 `[x, y]`，保留小数。v4 及以上磁盘档必须提供位置数组、`played_seconds` 整数以及 `saved_at` 和 `player_facing` 字符串。更早版本未记录位置，或位置数组为空、坐标越界或撞墙时，使用该房间的 `spawn_points.default`。房间已移除时回到初始房间出生点。`player_facing` 为 `up/down/left/right`，默认朝下。
@@ -352,14 +392,21 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 - **crafts** 为已成功完成首炉的地域 ID 列表，**reforged** 以武器 ID 映射已完成的重铸地域。均为 v6 可选字段，缺省为空。仅保留已署名、已学会且能提高原始基础值的记录。奖励不随出售重置。
 - `tempered` 记录已选第二种锻法的 +3 武器 ID 列表，旧档默认空。读档丢弃已失去、未满强化或重复的武器。售出后清除。
 - `enhancements` 按持有武器 ID 保存正整数强化等级。旧档省略时为零，忽略非武器和越界值。
+- `gear_misses` 按野外装备 ID 记录未持有时未掉落的胜场。只接受大于 0 且小于 `guarantee` 的整数，忽略未知、非野外或已持有的装备。旧档缺省为空。
 - `grades` 按物品 ID 记录高于普通的品质下标。旧档省略时按普通计算，忽略越界值、未持有和非属性装备。`item_info` 查询带固定属性的装备时返回对应的 `tier` 下标和 `quality` 名称，供装备边饰与文字展示。
 - `commissions` 可选，旧档默认为空。按委托 ID 保存 `active` 已接计数与 `claimed` 领取日（从 0 起）。普通委托只保留当日领奖记录，连续委托保留按顺序领完的各段。交付数量由背包实时计算。
+- `morning` 是 v6 的可选字符串，仅独行时保存尚未完成的步骤。读回时核对队伍、区域、遭遇和东口开关。异常步骤回到原有双人旅程。已离开阁楼的 `compass` 从 `letter` 续接。旧版没有该字段时保留原来的进度。
+- `tutorials` 为 v6 可选字段。`events` 记录已遇机制，`read` 与 `notified` 分别记录已读和已提醒 ID。`guided` 记录已经收起或离场的操作提示，不替代已读位。首战领取提示后在该数组中登记 `commands`，重试和下场战斗不再展示。旧存档缺少该数组时不重放新手指引。`last` 为上次打开的条目，`pages` 按 ID 保存从零起算的页码。读档忽略已删除的条目和非法值，页码限制在现有页内。触发时机调整后，读过的页和有效书签保留。没有教学记录时由开关、队伍、所在区域、藏书、见闻、装备、工艺、委托和战斗记录推断开放内容。旧版已署名的旅程补上镇内服务，静默处理已有提醒。
 - `tracked_quest` 是可选任务 ID，旧档或空字符串默认不追踪。读档过滤未知、未开放和已完成的任务。
+- `patrol_picks` 可省略。按游荡编队 ID 保存昼夜共用的非负整数序号，零不写入。旧档缺省、未知 ID、固定编队及越界序号均使用默认阵容。
 - `lure_counts` 可省略。按稀有编队 ID 保存非负整数胜场，读档忽略未知编队并截到门槛。旧档从零开始，撤退与战败不消耗进度。
 - `respawn_at` 可省略，按游荡编队 ID 保存再次出现的世界分钟数。旧档缺省无冷却。读档过滤未知、固定、过期的记录，剩余时间不超过该编队的刷新间隔。
+- `meal_until` 按料理 ID 保存未过期的到期世界分钟。读档跳过未知料理、非有限数值、已过期或超过该菜配表时长的条目。世界时间无效时清空加成。没有此字段的旧档从 `haste_until` 迁移到 `legacy_haste`，仅保留原来 20% 的移速，剩余时间最多一天。
 - `world_minutes` 保存游戏世界累计分钟，可包含小数。v5 兼容未带此项的旧档，缺失、非数字、非有限、负值或超出支持范围时采用开局时间。一天 1440 分钟，位置与营业状态按当前时段重建。
-- `played_seconds` 是非负整秒，存读档界面暂停计时。旧档从 0 开始，未记录日期时显示「旧版存档」。
+- `played_seconds` 是非负整秒，存读档界面暂停计时。v1～v3 即使有同名附加字段也从 0 开始，显示「旧版存档」，位置和朝向使用默认值。v4 起日期异常时显示「日期不详」。卡片上的等级、成员顺序和时长按读档规则计算。
 - v2 及更早快照恢复为满 HP/SP、0 队伍经验、空弱点记忆。自 v3 起保存战后资源，按当前配表过滤失效 ID、重复弱点并限制数值范围。未记录的成员默认满值。战斗中的行动队列和 BP 不保存。
+- 金币、经验、库存、游玩秒数等整数字段须能精确往返 JSON，非负且不超过 `2^53 - 1`，配表或玩法有更小上限时按其限制。可选的 `tertiary`、`keepsakes`、`gear_misses` 分别检查字符串列表、字符串映射和非负整数映射。
+- 高版本或不可访问的备份也受保护。此时有效主档仍能载入，菜单提示另选存档，自动和手动写入都返回 `ERR_UNAVAILABLE`。备份临时文件未通过回读校验时不更换主档。
 - [SaveSystem](../scripts/systems/save_system.gd) 先验证磁盘文件结构，损坏文件不会交给 [GameState](../autoload/game_state.gd) 修补。恢复有效记录时过滤失效角色、道具、收藏、交互与战斗 ID。`flags` 保留布尔值，`region_progress` 保留区域键并将数值限制到 0～100。变更键名时要显式迁移。下一次保存写为 v6。高版本与无法访问的文件禁止覆盖。单文件上限 4 MiB，忽略中断遗留的 `.tmp`。主文件缺失或损坏时优先读取同槽上一次有效的 `.bak`，不在读档时改写文件。
 
 ---
@@ -370,6 +417,6 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 
 ## 地图草稿与地域文件
 
-[地图文件工具](../tools/map_file.py)读取单个房间的完整 JSON 对象和打开时地域 `rooms.json` 的 SHA-256。默认只校验，`--export 新文件路径` 导出完整地域副本，`--save` 在复核源文件后原子替换。草稿只允许编辑布局，沿用正式表的跨房间、开关、资源和存档检查。默认出生点与 `player_spawn` 同步。
+[地图文件工具](../tools/map_file.py)读取单个房间的完整 JSON 对象和打开时地域 `rooms.json` 的 SHA-256。默认只校验，`--export 新文件路径` 导出完整地域副本，`--save` 在复核源文件后原子替换。草稿只允许编辑布局，沿用正式表的跨房间、开关、资源和存档检查。默认出生点与 `player_spawn` 同步。编辑器和正式校验共用[房间规则](../tools/validation/schema.py)，检查尺寸、原点、碰撞框、偏移、交互点、门户、灯光和装饰层。装饰与光源允许在边界外取景，实体交互点、编队和出口的中心须在地图内。同一房间同组放置 ID 不重复。整数可以保留原文中的等值小数，布尔值与数字严格区分。
 
 未改动时保留原始字节，包括空图层和数字写法。改动时只替换有变化的值，增删数组元素时会重排该数组。写入前重新解析结果并与目标地域逐项比较。[回归测试](../tools/tests/test_map_file.py)以麦穗镇验证无损往返、单格改动、碰撞框、断链和外部修改保护。

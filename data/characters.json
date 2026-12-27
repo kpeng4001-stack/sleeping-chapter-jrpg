@@ -46,14 +46,55 @@
         "max_sp": 45,
         "atk": 18,
         "def": 10,
-        "spd": 16
+        "spd": 16,
+        "strength": 12,
+        "agility": 18,
+        "vitality": 10,
+        "intelligence": 12
       },
+      "keepsakes": {
+        "dawn_compass": {
+          "name": "晨光罗盘",
+          "element": "light",
+          "trait": "relay"
+        },
+        "night_ink": {
+          "name": "夜航墨盒",
+          "element": "dark",
+          "trait": "siphon"
+        },
+        "wind_quill": {
+          "name": "风羽笔",
+          "element": "wind",
+          "trait": "guide"
+        },
+        "red_wax": {
+          "name": "火漆章",
+          "element": "fire",
+          "trait": "kindle"
+        },
+        "frost_rule": {
+          "name": "霜纹尺",
+          "element": "ice",
+          "trait": "frost"
+        },
+        "storm_pin": {
+          "name": "引雷针",
+          "element": "lightning",
+          "trait": "charge"
+        },
+        "leaf_map": {
+          "name": "叶脉图",
+          "element": "leaf",
+          "trait": "herb"
+        }
+      },
+      "attack_attribute": "agility",
       "per_level": {
-        "max_hp": 20,
-        "max_sp": 5,
-        "atk": 3,
-        "def": 1.6,
-        "spd": 2.4
+        "strength": 2.4,
+        "agility": 3.5,
+        "vitality": 1.6,
+        "intelligence": 2
       },
       "trait": "red_mark",
       "trait_text": "红记  ·  鹰眼或招式命中已知弱点后，队友追击弱点多削 1 盾。",
@@ -61,11 +102,13 @@
       "study_paths": [
         [
           "skill_gale_shot",
-          "skill_fork_arrow"
+          "skill_fork_arrow",
+          "rangefinder"
         ],
         [
           "skill_survey_eye",
-          "familiar"
+          "familiar",
+          "relay"
         ],
         [
           "skill_survey_eye",
@@ -124,19 +167,36 @@
           ],
           "description": "每次破盾时回复 %d%% HP。",
           "learn_level": 30
+        },
+        "rangefinder": {
+          "name": "量距",
+          "values": [
+            6,
+            12
+          ],
+          "description": "出手前已破防的目标，受到自身攻击的伤害提高 %d%%。"
+        },
+        "relay": {
+          "name": "递笔",
+          "values": [
+            1,
+            2
+          ],
+          "description": "每战首次借红记多削一盾的同伴回复 %d SP。"
         }
       },
       "skills": [
         "skill_gale_shot",
         "skill_survey_eye"
       ],
-      "bio": "怀揣父亲留下的半本《苍环手绘图》与旧罗盘，患有严重空白地图强迫症的年轻制图师。",
+      "bio": "十一岁那年把家门口画在了油纸背面。如今麦穗镇大半街坊都找他改图，阁楼那扇黄窗却还为失联十年的父亲亮着。",
       "advanced": [
         "skill_redirect",
         "skill_blank",
         "skill_delay",
         "skill_promise",
-        "skill_path"
+        "skill_path",
+        "skill_tailwind"
       ],
       "ex_skills": [
         "ex_skyline",
@@ -189,20 +249,66 @@
         "max_sp": 30,
         "atk": 16,
         "def": 18,
-        "spd": 11
+        "spd": 11,
+        "strength": 16,
+        "agility": 10,
+        "vitality": 18,
+        "intelligence": 10
       },
+      "keepsakes": {
+        "sun_ladle": {
+          "name": "向阳汤勺",
+          "element": "light",
+          "trait": "serving"
+        },
+        "coal_mitt": {
+          "name": "炭火手套",
+          "element": "dark",
+          "trait": "siphon"
+        },
+        "wind_bell": {
+          "name": "灶边风铃",
+          "element": "wind",
+          "trait": "tailwind"
+        },
+        "ember_tongs": {
+          "name": "余烬钳",
+          "element": "fire",
+          "trait": "stoke"
+        },
+        "ice_pot": {
+          "name": "霜釉锅",
+          "element": "ice",
+          "trait": "frost"
+        },
+        "spark_flint": {
+          "name": "打火石",
+          "element": "lightning",
+          "trait": "charge"
+        },
+        "mint_apron": {
+          "name": "薄荷围裙",
+          "element": "leaf",
+          "trait": "herb"
+        }
+      },
+      "attack_attribute": "strength",
       "per_level": {
-        "max_hp": 30,
-        "max_sp": 3.5,
-        "atk": 2.4,
-        "def": 2.8,
-        "spd": 1.4
+        "strength": 2.5,
+        "agility": 1.9,
+        "vitality": 3.2,
+        "intelligence": 1.5
       },
       "study_skill": "skill_pan_flip",
       "study_paths": [
         [
           "skill_iron_bash",
-          "skill_pan_flip"
+          "skill_pan_flip",
+          "warmth"
+        ],
+        [
+          "skill_iron_bash",
+          "banked"
         ],
         [
           "skill_skillet_feast",
@@ -217,7 +323,7 @@
             4,
             6
           ],
-          "description": "每战首次使用料理，受益者额外回复 %d%% HP。"
+          "description": "每战首次使用战斗补给，受益者额外回复 %d%% HP。"
         },
         "extra": {
           "name": "多备一份",
@@ -262,19 +368,36 @@
           ],
           "description": "替同伴挡招后回复 %d%% HP。",
           "learn_level": 30
+        },
+        "warmth": {
+          "name": "灶边暖手",
+          "values": [
+            3,
+            6
+          ],
+          "description": "每次消耗留火，自身回复 %d%% HP。"
+        },
+        "banked": {
+          "name": "封炉",
+          "values": [
+            2,
+            3
+          ],
+          "description": "每战首次防御时回复 %d SP。"
         }
       },
       "skills": [
         "skill_iron_bash",
         "skill_skillet_feast"
       ],
-      "bio": "背着正面挡吐息、背面煎五花肉的秘银大盾，立志吃遍苍环六域的豪爽大姐头。",
+      "bio": "曾是红烟堡最能打的盾卫副队长，一锅扣翻傲慢元老后辞职流浪。表面大大咧咧像位热心大姐，打起架来比谁都护短。",
       "advanced": [
         "skill_cover",
         "skill_share",
         "skill_flare",
         "skill_soup",
-        "skill_counter"
+        "skill_counter",
+        "skill_stoke"
       ],
       "ex_skills": [
         "ex_banquet",
@@ -304,17 +427,91 @@
         "max_sp": 72,
         "atk": 22,
         "def": 8,
-        "spd": 13
+        "spd": 13,
+        "strength": 7,
+        "agility": 13,
+        "vitality": 8,
+        "intelligence": 22
       },
+      "keepsakes": {
+        "sun_dial": {
+          "name": "白昼星盘",
+          "element": "light",
+          "trait": "relay"
+        },
+        "moon_lens": {
+          "name": "月蚀镜片",
+          "element": "dark",
+          "trait": "siphon"
+        },
+        "sky_chart": {
+          "name": "观风图",
+          "element": "wind",
+          "trait": "tailwind"
+        },
+        "solar_lens": {
+          "name": "聚火镜",
+          "element": "fire",
+          "trait": "kindle"
+        },
+        "frost_prism": {
+          "name": "冰晶棱镜",
+          "element": "ice",
+          "trait": "frost"
+        },
+        "arc_coil": {
+          "name": "雷弧线圈",
+          "element": "lightning",
+          "trait": "charge"
+        },
+        "wood_orrery": {
+          "name": "星木仪",
+          "element": "leaf",
+          "trait": "herb"
+        }
+      },
+      "attack_attribute": "intelligence",
       "per_level": {
-        "max_hp": 16,
-        "max_sp": 8.5,
-        "atk": 3.4,
-        "def": 1.3,
-        "spd": 1.8
+        "strength": 1.9,
+        "agility": 2.5,
+        "vitality": 1.3,
+        "intelligence": 3.8
       },
-      "skills": ["skill_star_frost", "skill_arc_spark"],
-      "bio": "百年一遇的星象学天才，却拥有在没有岔路的直道上也能迷路的传奇体质。"
+      "skills": [
+        "skill_star_frost",
+        "skill_arc_spark"
+      ],
+      "bio": "被修道院打发出来游学三年的占星学徒。包里塞满三百年观测手稿，却总能在一条笔直大路上莫名其妙走丢。",
+      "study_skill": "skill_comet",
+      "study_paths": [
+        [
+          "skill_star_frost",
+          "skill_comet",
+          "zenith"
+        ],
+        [
+          "skill_arc_spark",
+          "chart"
+        ]
+      ],
+      "talents": {
+        "zenith": {
+          "name": "天顶",
+          "values": [
+            5,
+            10
+          ],
+          "description": "满体力时冰与雷攻击增伤 %d%%。"
+        },
+        "chart": {
+          "name": "补星图",
+          "values": [
+            2,
+            4
+          ],
+          "description": "每战首次攻击命中弱点，回复 %d SP。"
+        }
+      }
     },
     "fina": {
       "id": "fina",
@@ -337,17 +534,91 @@
         "max_sp": 50,
         "atk": 21,
         "def": 11,
-        "spd": 21
+        "spd": 21,
+        "strength": 13,
+        "agility": 21,
+        "vitality": 11,
+        "intelligence": 14
       },
+      "keepsakes": {
+        "day_coin": {
+          "name": "日纹银币",
+          "element": "light",
+          "trait": "relay"
+        },
+        "black_opal": {
+          "name": "黑曜袖扣",
+          "element": "dark",
+          "trait": "siphon"
+        },
+        "silk_purse": {
+          "name": "轻绸钱袋",
+          "element": "wind",
+          "trait": "tailwind"
+        },
+        "ruby_ring": {
+          "name": "红玉戒指",
+          "element": "fire",
+          "trait": "kindle"
+        },
+        "crystal_scale": {
+          "name": "冰晶秤",
+          "element": "ice",
+          "trait": "frost"
+        },
+        "flash_pick": {
+          "name": "惊雷锁针",
+          "element": "lightning",
+          "trait": "charge"
+        },
+        "jade_coin": {
+          "name": "翠叶钱",
+          "element": "leaf",
+          "trait": "herb"
+        }
+      },
+      "attack_attribute": "agility",
       "per_level": {
-        "max_hp": 21,
-        "max_sp": 5.5,
-        "atk": 3.1,
-        "def": 1.7,
-        "spd": 3
+        "strength": 2.8,
+        "agility": 4.3,
+        "vitality": 1.7,
+        "intelligence": 2
       },
-      "skills": ["skill_double_nick", "skill_pocket_check"],
-      "bio": "嘴上全是市场价与加钱，背地里却总悄悄往穷孩子门缝塞干粮的半月堂继承人。"
+      "skills": [
+        "skill_double_nick",
+        "skill_pocket_check"
+      ],
+      "bio": "老字号半月堂的年轻掌柜，被师父坑了三万铜币巨债仍咬牙守住底线——嘴上精明爱算账，真遇黑心局从不手软。",
+      "study_skill": "skill_silk",
+      "study_paths": [
+        [
+          "skill_double_nick",
+          "skill_silk",
+          "bid"
+        ],
+        [
+          "skill_pocket_check",
+          "change"
+        ]
+      ],
+      "talents": {
+        "bid": {
+          "name": "抢先开价",
+          "values": [
+            4,
+            8
+          ],
+          "description": "攻击本轮仍在等待行动的敌人时增伤 %d%%。"
+        },
+        "change": {
+          "name": "留零钱",
+          "values": [
+            2,
+            4
+          ],
+          "description": "每战首次直接击倒敌人，回复 %d SP。"
+        }
+      }
     },
     "amu": {
       "id": "amu",
@@ -370,17 +641,91 @@
         "max_sp": 68,
         "atk": 15,
         "def": 12,
-        "spd": 15
+        "spd": 15,
+        "strength": 8,
+        "agility": 13,
+        "vitality": 12,
+        "intelligence": 15
       },
+      "keepsakes": {
+        "dew_vial": {
+          "name": "晨露药瓶",
+          "element": "light",
+          "trait": "relay"
+        },
+        "dusk_pestle": {
+          "name": "暮色药杵",
+          "element": "dark",
+          "trait": "siphon"
+        },
+        "seed_pouch": {
+          "name": "飞絮种袋",
+          "element": "wind",
+          "trait": "tailwind"
+        },
+        "clay_stove": {
+          "name": "赤陶药炉",
+          "element": "fire",
+          "trait": "kindle"
+        },
+        "cold_pack": {
+          "name": "冰敷袋",
+          "element": "ice",
+          "trait": "frost"
+        },
+        "pulse_needle": {
+          "name": "探脉针",
+          "element": "lightning",
+          "trait": "charge"
+        },
+        "herb_basket": {
+          "name": "百草篓",
+          "element": "leaf",
+          "trait": "herb"
+        }
+      },
+      "attack_attribute": "intelligence",
       "per_level": {
-        "max_hp": 22,
-        "max_sp": 7.5,
-        "atk": 2.2,
-        "def": 1.9,
-        "spd": 2.1
+        "strength": 2.4,
+        "agility": 2.7,
+        "vitality": 2.1,
+        "intelligence": 3.3
       },
-      "skills": ["skill_herb_mist", "skill_lullaby_spore"],
-      "bio": "外貌如十六岁傲娇少年，热衷于给队友和路边杂草起奇葩外号的古林药师传人。"
+      "skills": [
+        "skill_herb_mist",
+        "skill_lullaby_spore"
+      ],
+      "bio": "顶着少年面孔守了六十年古树的毒舌半精灵药师。嘴上嫌弃病人不听话，心里却比谁都记挂着林子里的一草一木。",
+      "study_skill": "skill_briar",
+      "study_paths": [
+        [
+          "skill_herb_mist",
+          "skill_briar",
+          "poultice"
+        ],
+        [
+          "skill_lullaby_spore",
+          "dew"
+        ]
+      ],
+      "talents": {
+        "poultice": {
+          "name": "厚敷",
+          "values": [
+            8,
+            16
+          ],
+          "description": "翠影清露为每人额外回复 %d HP。"
+        },
+        "dew": {
+          "name": "接露",
+          "values": [
+            2,
+            3
+          ],
+          "description": "每战首次用清露实际治疗同伴，自己回复 %d SP。"
+        }
+      }
     },
     "kasim": {
       "id": "kasim",
@@ -403,17 +748,1290 @@
         "max_sp": 55,
         "atk": 25,
         "def": 16,
-        "spd": 17
+        "spd": 17,
+        "strength": 25,
+        "agility": 18,
+        "vitality": 16,
+        "intelligence": 13
       },
+      "keepsakes": {
+        "bright_knot": {
+          "name": "晴帆绳结",
+          "element": "light",
+          "trait": "relay"
+        },
+        "tide_whistle": {
+          "name": "夜潮船哨",
+          "element": "dark",
+          "trait": "siphon"
+        },
+        "sail_flag": {
+          "name": "乘风旗",
+          "element": "wind",
+          "trait": "tailwind"
+        },
+        "flare_horn": {
+          "name": "焰角号",
+          "element": "fire",
+          "trait": "kindle"
+        },
+        "frost_anchor": {
+          "name": "寒铁锚",
+          "element": "ice",
+          "trait": "frost"
+        },
+        "mast_hook": {
+          "name": "雷桅钩",
+          "element": "lightning",
+          "trait": "charge"
+        },
+        "oak_helm": {
+          "name": "橡木舵",
+          "element": "leaf",
+          "trait": "herb"
+        }
+      },
+      "attack_attribute": "strength",
       "per_level": {
-        "max_hp": 27,
-        "max_sp": 5.5,
-        "atk": 3.2,
-        "def": 2.3,
-        "spd": 2.2
+        "strength": 3.5,
+        "agility": 2.8,
+        "vitality": 2.6,
+        "intelligence": 2
       },
-      "skills": ["skill_dune_cleave", "skill_captain_shanty"],
-      "bio": "土生土长却极其怕热的传奇沙舟船长，曾亲眼目睹莱恩父亲出海的背影。"
+      "skills": [
+        "skill_dune_cleave",
+        "skill_captain_shanty"
+      ],
+      "bio": "十五年前因一场沙暴拆掉船长座退隐江湖。如今天天端着冰薄荷茶在图书馆门廊讲古，其实哪条船误了归期他全记在心里。",
+      "study_skill": "skill_tack",
+      "study_paths": [
+        [
+          "skill_dune_cleave",
+          "skill_tack",
+          "ballast"
+        ],
+        [
+          "skill_captain_shanty",
+          "squall"
+        ]
+      ],
+      "talents": {
+        "ballast": {
+          "name": "压舱",
+          "values": [
+            3,
+            6
+          ],
+          "description": "防御时自身回复 %d%% HP。"
+        },
+        "squall": {
+          "name": "迎浪",
+          "values": [
+            8,
+            16
+          ],
+          "description": "自身 HP 不高于一半时，攻击增伤 %d%%。"
+        }
+      }
+    },
+    "mia": {
+      "id": "mia",
+      "name": "米娅",
+      "english_name": "Mia",
+      "age": 23,
+      "title": "井下机修师",
+      "region": "red_canyon",
+      "region_name": "赤铜峡谷·红烟堡",
+      "role": "机关减伤",
+      "weapon_type": "axe",
+      "element": "fire",
+      "path_action_id": "service",
+      "sprite_frames": "res://assets/sprites/windbell/field/mia.tres",
+      "portrait": "res://assets/sprites/portraits/mia.png",
+      "initial_in_party": false,
+      "stats": {
+        "level": 6,
+        "max_hp": 195,
+        "max_sp": 52,
+        "atk": 25,
+        "def": 16,
+        "spd": 13,
+        "strength": 25,
+        "agility": 13,
+        "vitality": 16,
+        "intelligence": 15
+      },
+      "keepsakes": {
+        "mia_light": {
+          "name": "照明铆钉",
+          "element": "light",
+          "trait": "relay"
+        },
+        "mia_dark": {
+          "name": "黑铁齿轮",
+          "element": "dark",
+          "trait": "siphon"
+        },
+        "mia_wind": {
+          "name": "风泵叶片",
+          "element": "wind",
+          "trait": "tailwind"
+        },
+        "mia_fire": {
+          "name": "炉心阀",
+          "element": "fire",
+          "trait": "kindle"
+        },
+        "mia_ice": {
+          "name": "冻油壶",
+          "element": "ice",
+          "trait": "frost"
+        },
+        "mia_lightning": {
+          "name": "导电铜环",
+          "element": "lightning",
+          "trait": "charge"
+        },
+        "mia_leaf": {
+          "name": "藤柄扳手",
+          "element": "leaf",
+          "trait": "herb"
+        }
+      },
+      "attack_attribute": "strength",
+      "per_level": {
+        "strength": 3.6,
+        "agility": 1.9,
+        "vitality": 2.6,
+        "intelligence": 2.0
+      },
+      "skills": [
+        "skill_pressure",
+        "skill_valve"
+      ],
+      "bio": "红烟堡现任盾卫队长。硬气、利落、绝不向官僚低头，一柄战斧既能听出哪根管子漏气，也能稳稳扛起三十六班弟兄的命。",
+      "trait": "valve_watch",
+      "trait_text": "两把钥匙  ·  盯住一敌，若先破盾则退回一半安装费。",
+      "study_skill": "skill_spikes",
+      "study_paths": [
+        [
+          "skill_pressure",
+          "skill_spikes",
+          "spares"
+        ],
+        [
+          "skill_valve",
+          "siding"
+        ]
+      ],
+      "talents": {
+        "spares": {
+          "name": "备件箱",
+          "values": [
+            2,
+            3
+          ],
+          "description": "每战首次主动收回机关回复 %d SP。"
+        },
+        "siding": {
+          "name": "错峰",
+          "values": [
+            4,
+            6
+          ],
+          "description": "有机关时对其他敌人增伤 %d%%。"
+        }
+      }
+    },
+    "eve": {
+      "id": "eve",
+      "name": "伊芙",
+      "english_name": "Eve",
+      "age": 22,
+      "title": "雪原猎人",
+      "region": "frost_mirror",
+      "region_name": "霜镜高地·寒钟修道院",
+      "role": "追踪补击",
+      "weapon_type": "bow",
+      "element": "ice",
+      "path_action_id": "trail_sign",
+      "sprite_frames": "res://assets/sprites/windbell/field/eve.tres",
+      "portrait": "res://assets/sprites/portraits/eve.png",
+      "initial_in_party": false,
+      "stats": {
+        "level": 6,
+        "max_hp": 152,
+        "max_sp": 57,
+        "atk": 27,
+        "def": 10,
+        "spd": 24,
+        "strength": 16,
+        "agility": 24,
+        "vitality": 10,
+        "intelligence": 15
+      },
+      "keepsakes": {
+        "eve_light": {
+          "name": "雪原银哨",
+          "element": "light",
+          "trait": "relay"
+        },
+        "eve_dark": {
+          "name": "暮猎箭筒",
+          "element": "dark",
+          "trait": "siphon"
+        },
+        "eve_wind": {
+          "name": "飞羽扣",
+          "element": "wind",
+          "trait": "tailwind"
+        },
+        "eve_fire": {
+          "name": "暖爪靴",
+          "element": "fire",
+          "trait": "kindle"
+        },
+        "eve_ice": {
+          "name": "冰湖猎牌",
+          "element": "ice",
+          "trait": "frost"
+        },
+        "eve_lightning": {
+          "name": "雷纹哨绳",
+          "element": "lightning",
+          "trait": "charge"
+        },
+        "eve_leaf": {
+          "name": "松针香包",
+          "element": "leaf",
+          "trait": "herb"
+        }
+      },
+      "attack_attribute": "agility",
+      "per_level": {
+        "strength": 2.4,
+        "agility": 3.8,
+        "vitality": 1.5,
+        "intelligence": 2.3
+      },
+      "skills": [
+        "skill_snowtrail",
+        "skill_volley_track"
+      ],
+      "bio": "雪原上最沉静的引路猎手。她的口哨轻得几乎融进风里，可白犬雪团隔着半片冰原也能准准听见。",
+      "trait": "hound",
+      "trait_text": "一声短哨  ·  攻击追踪目标时，雪团每轮补击一次。",
+      "study_skill": "skill_homing",
+      "study_paths": [
+        [
+          "skill_snowtrail",
+          "skill_homing",
+          "den"
+        ],
+        [
+          "skill_volley_track",
+          "heel"
+        ]
+      ],
+      "talents": {
+        "den": {
+          "name": "雪窝",
+          "values": [
+            2,
+            3
+          ],
+          "description": "每战首次从追踪状态召回雪团回复 %d SP。"
+        },
+        "heel": {
+          "name": "紧跟",
+          "values": [
+            3,
+            5
+          ],
+          "description": "雪团在身边时直接弓击增伤 %d%%。"
+        }
+      }
+    },
+    "roland": {
+      "id": "roland",
+      "name": "罗兰",
+      "english_name": "Roland",
+      "age": 27,
+      "title": "白风骑士团长",
+      "region": "greenfield",
+      "region_name": "风车绿野·麦穗镇",
+      "role": "挑战迎击",
+      "weapon_type": "sword",
+      "element": "wind",
+      "path_action_id": "salute_flag",
+      "sprite_frames": "res://assets/sprites/windbell/field/roland_party.tres",
+      "portrait": "res://assets/sprites/portraits/roland.png",
+      "initial_in_party": false,
+      "stats": {
+        "level": 6,
+        "max_hp": 222,
+        "max_sp": 46,
+        "atk": 25,
+        "def": 18,
+        "spd": 15,
+        "strength": 25,
+        "agility": 15,
+        "vitality": 18,
+        "intelligence": 12
+      },
+      "keepsakes": {
+        "roland_light": {
+          "name": "曙光肩章",
+          "element": "light",
+          "trait": "relay"
+        },
+        "roland_dark": {
+          "name": "墨色剑穗",
+          "element": "dark",
+          "trait": "siphon"
+        },
+        "roland_wind": {
+          "name": "白羽盔饰",
+          "element": "wind",
+          "trait": "tailwind"
+        },
+        "roland_fire": {
+          "name": "红蜡封印",
+          "element": "fire",
+          "trait": "kindle"
+        },
+        "roland_ice": {
+          "name": "霜银佩剑",
+          "element": "ice",
+          "trait": "frost"
+        },
+        "roland_lightning": {
+          "name": "雷狮盾徽",
+          "element": "lightning",
+          "trait": "charge"
+        },
+        "roland_leaf": {
+          "name": "月桂勋章",
+          "element": "leaf",
+          "trait": "herb"
+        }
+      },
+      "attack_attribute": "strength",
+      "per_level": {
+        "strength": 3.6,
+        "agility": 2.2,
+        "vitality": 3.0,
+        "intelligence": 1.6
+      },
+      "skills": [
+        "skill_glove",
+        "skill_salute"
+      ],
+      "bio": "白风骑士团团长，出场必念誓言的喜剧热血骑士。虽然常被披风绊进草垛，但只要百姓遇险，他永远第一个冲上去。",
+      "trait": "duelist",
+      "trait_text": "骑士礼  ·  接下挑战者的单攻，摘帽时还礼。",
+      "study_skill": "skill_scabbard",
+      "study_paths": [
+        [
+          "skill_glove",
+          "skill_scabbard",
+          "barehand"
+        ],
+        [
+          "skill_salute",
+          "courtesy"
+        ]
+      ],
+      "talents": {
+        "barehand": {
+          "name": "空手礼",
+          "values": [
+            4,
+            6
+          ],
+          "description": "无挑战且无还礼时直接增伤 %d%%。"
+        },
+        "courtesy": {
+          "name": "回敬",
+          "values": [
+            5,
+            8
+          ],
+          "description": "每战首次消耗还礼回复 %d%% HP。"
+        }
+      }
+    },
+    "viola": {
+      "id": "viola",
+      "name": "维奥拉",
+      "english_name": "Viola",
+      "age": 26,
+      "title": "拍卖阁继承人",
+      "region": "coral_port",
+      "region_name": "珊瑚商都·佩尔拉港",
+      "role": "竞价追击",
+      "weapon_type": "dagger",
+      "element": "dark",
+      "path_action_id": "appraise",
+      "sprite_frames": "res://assets/sprites/windbell/field/viola.tres",
+      "portrait": "res://assets/sprites/portraits/viola.png",
+      "initial_in_party": false,
+      "stats": {
+        "level": 6,
+        "max_hp": 151,
+        "max_sp": 62,
+        "atk": 23,
+        "def": 11,
+        "spd": 27,
+        "strength": 12,
+        "agility": 27,
+        "vitality": 11,
+        "intelligence": 18
+      },
+      "keepsakes": {
+        "viola_light": {
+          "name": "珍珠扇骨",
+          "element": "light",
+          "trait": "relay"
+        },
+        "viola_dark": {
+          "name": "乌檀拍槌",
+          "element": "dark",
+          "trait": "siphon"
+        },
+        "viola_wind": {
+          "name": "孔雀风翎",
+          "element": "wind",
+          "trait": "tailwind"
+        },
+        "viola_fire": {
+          "name": "点金烛台",
+          "element": "fire",
+          "trait": "kindle"
+        },
+        "viola_ice": {
+          "name": "冰晶耳坠",
+          "element": "ice",
+          "trait": "frost"
+        },
+        "viola_lightning": {
+          "name": "雷纹算珠",
+          "element": "lightning",
+          "trait": "charge"
+        },
+        "viola_leaf": {
+          "name": "翡翠筹码",
+          "element": "leaf",
+          "trait": "herb"
+        }
+      },
+      "attack_attribute": "agility",
+      "per_level": {
+        "strength": 1.9,
+        "agility": 3.3,
+        "vitality": 1.6,
+        "intelligence": 2.8
+      },
+      "skills": [
+        "skill_auction",
+        "skill_sold"
+      ],
+      "bio": "潮汐拍卖阁继承人。表面精明冷峻、寸步不让，记得清每笔天价成交，却更默默记着替哪些困难船户垫过运费。",
+      "trait": "bidding",
+      "trait_text": "竞价  ·  队友用不同武器攻击标的，下一手成交。",
+      "study_skill": "skill_bad_lot",
+      "study_paths": [
+        [
+          "skill_auction",
+          "skill_bad_lot",
+          "reserve"
+        ],
+        [
+          "skill_sold",
+          "grand_guest"
+        ]
+      ],
+      "talents": {
+        "reserve": {
+          "name": "底价",
+          "values": [
+            3,
+            5
+          ],
+          "description": "没有标的时直接增伤 %d%%。"
+        },
+        "grand_guest": {
+          "name": "压轴客",
+          "values": [
+            4,
+            7
+          ],
+          "description": "每战首次凑齐同伴武器跟价（最多三种）回复 %d%% HP。"
+        }
+      }
+    },
+    "finn": {
+      "id": "finn",
+      "name": "芬恩",
+      "english_name": "Finn",
+      "age": 19,
+      "title": "见习哨兵",
+      "region": "greenfield",
+      "region_name": "风车绿野·麦穗镇",
+      "role": "警戒保护",
+      "weapon_type": "sword",
+      "element": "wind",
+      "path_action_id": "patrol_round",
+      "sprite_frames": "res://assets/sprites/windbell/field/finn_party.tres",
+      "portrait": "res://assets/sprites/portraits/finn.png",
+      "initial_in_party": false,
+      "stats": {
+        "level": 6,
+        "max_hp": 178,
+        "max_sp": 54,
+        "atk": 23,
+        "def": 15,
+        "spd": 22,
+        "strength": 23,
+        "agility": 22,
+        "vitality": 15,
+        "intelligence": 13
+      },
+      "keepsakes": {
+        "finn_light": {
+          "name": "巡夜提灯",
+          "element": "light",
+          "trait": "relay"
+        },
+        "finn_dark": {
+          "name": "暗巷路牌",
+          "element": "dark",
+          "trait": "siphon"
+        },
+        "finn_wind": {
+          "name": "哨塔风旗",
+          "element": "wind",
+          "trait": "tailwind"
+        },
+        "finn_fire": {
+          "name": "火油灯芯",
+          "element": "fire",
+          "trait": "kindle"
+        },
+        "finn_ice": {
+          "name": "覆霜徽记",
+          "element": "ice",
+          "trait": "frost"
+        },
+        "finn_lightning": {
+          "name": "鸣雷短哨",
+          "element": "lightning",
+          "trait": "charge"
+        },
+        "finn_leaf": {
+          "name": "树皮巡簿",
+          "element": "leaf",
+          "trait": "herb"
+        }
+      },
+      "attack_attribute": "strength",
+      "per_level": {
+        "strength": 3.3,
+        "agility": 2.8,
+        "vitality": 2.2,
+        "intelligence": 1.8
+      },
+      "skills": [
+        "skill_rollcall",
+        "skill_whistle"
+      ],
+      "bio": "热血认真的白风骑士团见习哨兵，郑重其事地在巡逻花名册上多留了一格，盼着老角羊小七哪天也能学会签大名。",
+      "trait": "patrol",
+      "trait_text": "巡逻簿  ·  点名登记，短哨保护实际受击者。",
+      "study_skill": "skill_relief",
+      "study_paths": [
+        [
+          "skill_rollcall",
+          "skill_relief",
+          "sentry_meal"
+        ],
+        [
+          "skill_whistle",
+          "alley"
+        ]
+      ],
+      "talents": {
+        "sentry_meal": {
+          "name": "值班餐",
+          "values": [
+            4,
+            7
+          ],
+          "description": "每战首次预告对象出手后回复自身 %d%% HP。"
+        },
+        "alley": {
+          "name": "背街",
+          "values": [
+            5,
+            8
+          ],
+          "description": "有预告时来自未登记敌人的单攻减伤 %d%%。"
+        }
+      }
+    },
+    "tov": {
+      "id": "tov",
+      "name": "托夫",
+      "english_name": "Tov",
+      "age": 62,
+      "title": "铸铃匠",
+      "region": "greenfield",
+      "region_name": "风车绿野·麦穗镇",
+      "role": "延迟回响",
+      "weapon_type": "shield",
+      "element": "light",
+      "path_action_id": "listen_bell",
+      "sprite_frames": "res://assets/sprites/windbell/field/tov_party.tres",
+      "portrait": "res://assets/sprites/portraits/tov.png",
+      "initial_in_party": false,
+      "stats": {
+        "level": 6,
+        "max_hp": 224,
+        "max_sp": 55,
+        "atk": 22,
+        "def": 20,
+        "spd": 10,
+        "strength": 22,
+        "agility": 10,
+        "vitality": 20,
+        "intelligence": 16
+      },
+      "keepsakes": {
+        "tov_light": {
+          "name": "晨钟铜片",
+          "element": "light",
+          "trait": "relay"
+        },
+        "tov_dark": {
+          "name": "黑铜铃舌",
+          "element": "dark",
+          "trait": "siphon"
+        },
+        "tov_wind": {
+          "name": "风铃坯",
+          "element": "wind",
+          "trait": "tailwind"
+        },
+        "tov_fire": {
+          "name": "火星槌",
+          "element": "fire",
+          "trait": "kindle"
+        },
+        "tov_ice": {
+          "name": "寒铁音叉",
+          "element": "ice",
+          "trait": "frost"
+        },
+        "tov_lightning": {
+          "name": "雷鸣铃芯",
+          "element": "lightning",
+          "trait": "charge"
+        },
+        "tov_leaf": {
+          "name": "木雕铃架",
+          "element": "leaf",
+          "trait": "herb"
+        }
+      },
+      "attack_attribute": "strength",
+      "per_level": {
+        "strength": 3.1,
+        "agility": 1.5,
+        "vitality": 3.2,
+        "intelligence": 2.2
+      },
+      "skills": [
+        "skill_chime",
+        "skill_handrail"
+      ],
+      "bio": "手艺顶呱呱的老铸铃匠。就算耳朵听不见高音了，只要掌心贴上木扶手，马车走到哪一头、羊群少没少一只他心里门儿清。",
+      "trait": "bellsmith",
+      "trait_text": "空拍  ·  敌我各行动一次走一拍，重设时先响旧铃。",
+      "study_skill": "skill_redirect_chime",
+      "study_paths": [
+        [
+          "skill_chime",
+          "skill_redirect_chime",
+          "overtone"
+        ],
+        [
+          "skill_handrail",
+          "hush"
+        ]
+      ],
+      "talents": {
+        "overtone": {
+          "name": "听余音",
+          "values": [
+            2,
+            3
+          ],
+          "description": "每战首次手动提前结算铃声时，最低 SP 同伴回复 %d SP。"
+        },
+        "hush": {
+          "name": "静场",
+          "values": [
+            5,
+            8
+          ],
+          "description": "无待响铃时所受群攻减伤 %d%%。"
+        }
+      }
+    },
+    "mira": {
+      "id": "mira",
+      "name": "米拉",
+      "english_name": "Mira",
+      "age": 31,
+      "title": "养蜂人",
+      "region": "greenfield",
+      "region_name": "风车绿野·麦穗镇",
+      "role": "采蜜援护",
+      "weapon_type": "staff",
+      "element": "leaf",
+      "path_action_id": "pollinate",
+      "sprite_frames": "res://assets/sprites/windbell/field/mira_party.tres",
+      "portrait": "res://assets/sprites/portraits/mira.png",
+      "initial_in_party": false,
+      "stats": {
+        "level": 6,
+        "max_hp": 158,
+        "max_sp": 65,
+        "atk": 22,
+        "def": 12,
+        "spd": 19,
+        "strength": 10,
+        "agility": 19,
+        "vitality": 12,
+        "intelligence": 22
+      },
+      "keepsakes": {
+        "mira_light": {
+          "name": "金蜜滴坠",
+          "element": "light",
+          "trait": "relay"
+        },
+        "mira_dark": {
+          "name": "暮色花粉",
+          "element": "dark",
+          "trait": "siphon"
+        },
+        "mira_wind": {
+          "name": "随风花枝",
+          "element": "wind",
+          "trait": "tailwind"
+        },
+        "mira_fire": {
+          "name": "琥珀蜂蜡",
+          "element": "fire",
+          "trait": "kindle"
+        },
+        "mira_ice": {
+          "name": "雪蜜罐",
+          "element": "ice",
+          "trait": "frost"
+        },
+        "mira_lightning": {
+          "name": "雷花蜂针",
+          "element": "lightning",
+          "trait": "charge"
+        },
+        "mira_leaf": {
+          "name": "四叶蜂巢",
+          "element": "leaf",
+          "trait": "herb"
+        }
+      },
+      "attack_attribute": "intelligence",
+      "per_level": {
+        "strength": 1.6,
+        "agility": 2.7,
+        "vitality": 1.9,
+        "intelligence": 3.2
+      },
+      "skills": [
+        "skill_swarm",
+        "skill_migrate"
+      ],
+      "bio": "温柔细心的响铃牧场养蜂人。每回挪动蜂箱之前，她都要先带工蜂们认认明天刚开的雏菊在哪儿。",
+      "trait": "apiary",
+      "trait_text": "随花走  ·  草、风直击蜂群宿主可采蜜，上限三滴。",
+      "study_skill": "skill_nectar",
+      "study_paths": [
+        [
+          "skill_swarm",
+          "skill_nectar",
+          "bloom"
+        ],
+        [
+          "skill_migrate",
+          "hive_return"
+        ]
+      ],
+      "talents": {
+        "bloom": {
+          "name": "花期",
+          "values": [
+            4,
+            7
+          ],
+          "description": "满蜜时受到的单攻减伤 %d%%。"
+        },
+        "hive_return": {
+          "name": "空巢归蜂",
+          "values": [
+            4,
+            7
+          ],
+          "description": "每战首次宿主倒下使蜂群归巢时回复自身 %d%% HP。"
+        }
+      }
+    },
+    "saen": {
+      "id": "saen",
+      "name": "塞恩",
+      "english_name": "Saen",
+      "age": 28,
+      "title": "白面具修士",
+      "region": "emerald_forest",
+      "region_name": "翠影古林·树冠村",
+      "role": "代存灼烧",
+      "weapon_type": "staff",
+      "element": "ice",
+      "path_action_id": "prayer",
+      "sprite_frames": "res://assets/sprites/windbell/field/saen.tres",
+      "portrait": "res://assets/sprites/portraits/saen.png",
+      "initial_in_party": false,
+      "stats": {
+        "level": 6,
+        "max_hp": 164,
+        "max_sp": 68,
+        "atk": 23,
+        "def": 13,
+        "spd": 16,
+        "strength": 11,
+        "agility": 16,
+        "vitality": 13,
+        "intelligence": 23
+      },
+      "keepsakes": {
+        "saen_light": {
+          "name": "白瓷碎片",
+          "element": "light",
+          "trait": "relay"
+        },
+        "saen_dark": {
+          "name": "夜祭面纱",
+          "element": "dark",
+          "trait": "siphon"
+        },
+        "saen_wind": {
+          "name": "风纹系带",
+          "element": "wind",
+          "trait": "tailwind"
+        },
+        "saen_fire": {
+          "name": "余烬香炉",
+          "element": "fire",
+          "trait": "kindle"
+        },
+        "saen_ice": {
+          "name": "冰雾面具",
+          "element": "ice",
+          "trait": "frost"
+        },
+        "saen_lightning": {
+          "name": "雷痕瓷釉",
+          "element": "lightning",
+          "trait": "charge"
+        },
+        "saen_leaf": {
+          "name": "柳叶书签",
+          "element": "leaf",
+          "trait": "herb"
+        }
+      },
+      "attack_attribute": "intelligence",
+      "per_level": {
+        "strength": 1.7,
+        "agility": 2.4,
+        "vitality": 2.1,
+        "intelligence": 3.4
+      },
+      "skills": [
+        "skill_inhale",
+        "skill_exhale"
+      ],
+      "bio": "戴着白瓷面具的北境外勤修士。虽奉命奔波在风脉暗线里，心里却始终放不下无辜百姓与远在白沙等待自己的妹妹。",
+      "trait": "porcelain",
+      "trait_text": "面具内侧  ·  代存火伤两轮，每轮失去4%体力，可反吹。",
+      "study_skill": "skill_fissure",
+      "study_paths": [
+        [
+          "skill_inhale",
+          "skill_fissure",
+          "compress"
+        ],
+        [
+          "skill_exhale",
+          "untie"
+        ]
+      ],
+      "talents": {
+        "compress": {
+          "name": "冷敷",
+          "values": [
+            5,
+            8
+          ],
+          "description": "面具内有异常时所受单攻减伤 %d%%，不抵消轮末损血。"
+        },
+        "untie": {
+          "name": "解带",
+          "values": [
+            2,
+            3
+          ],
+          "description": "每战首次代存异常自然到期时回复自身 %d SP。"
+        }
+      }
+    },
+    "moss": {
+      "id": "moss",
+      "name": "苔婆婆",
+      "english_name": "Moss",
+      "age": 74,
+      "title": "古林药师",
+      "region": "emerald_forest",
+      "region_name": "翠影古林·树冠村",
+      "role": "药材配伍",
+      "weapon_type": "staff",
+      "element": "leaf",
+      "path_action_id": "identify",
+      "sprite_frames": "res://assets/sprites/windbell/field/moss.tres",
+      "portrait": "res://assets/sprites/portraits/moss.png",
+      "initial_in_party": false,
+      "stats": {
+        "level": 6,
+        "max_hp": 178,
+        "max_sp": 67,
+        "atk": 22,
+        "def": 15,
+        "spd": 12,
+        "strength": 13,
+        "agility": 12,
+        "vitality": 15,
+        "intelligence": 22
+      },
+      "keepsakes": {
+        "moss_light": {
+          "name": "晨露药匙",
+          "element": "light",
+          "trait": "relay"
+        },
+        "moss_dark": {
+          "name": "黑根药纸",
+          "element": "dark",
+          "trait": "siphon"
+        },
+        "moss_wind": {
+          "name": "蒲公英绒",
+          "element": "wind",
+          "trait": "tailwind"
+        },
+        "moss_fire": {
+          "name": "赤根炭包",
+          "element": "fire",
+          "trait": "kindle"
+        },
+        "moss_ice": {
+          "name": "寒泉石杵",
+          "element": "ice",
+          "trait": "frost"
+        },
+        "moss_lightning": {
+          "name": "雷雨菌伞",
+          "element": "lightning",
+          "trait": "charge"
+        },
+        "moss_leaf": {
+          "name": "青苔背篓",
+          "element": "leaf",
+          "trait": "herb"
+        }
+      },
+      "attack_attribute": "intelligence",
+      "per_level": {
+        "strength": 2.1,
+        "agility": 1.8,
+        "vitality": 2.4,
+        "intelligence": 3.1
+      },
+      "skills": [
+        "skill_gather",
+        "skill_roast"
+      ],
+      "bio": "古林里笑眯眯的老药师。背上的竹篓永远只分两格，而且不管采多少药，总要留出一格给路上新碰见的稀罕草药。",
+      "trait": "herbalist",
+      "trait_text": "合方  ·  保留最近两味，青赤同篓时磨末可合方。",
+      "study_skill": "skill_grind",
+      "study_paths": [
+        [
+          "skill_gather",
+          "skill_grind",
+          "basket"
+        ],
+        [
+          "skill_roast",
+          "paper"
+        ]
+      ],
+      "talents": {
+        "basket": {
+          "name": "旧竹篓",
+          "values": [
+            5,
+            8
+          ],
+          "description": "两味相同时自身受群攻减伤 %d%%。"
+        },
+        "paper": {
+          "name": "分药纸",
+          "values": [
+            4,
+            7
+          ],
+          "description": "每战首次用青赤合方时本人回复 %d%% HP。"
+        }
+      }
+    },
+    "postman_joe": {
+      "id": "postman_joe",
+      "name": "乔",
+      "english_name": "Postman Joe",
+      "age": 34,
+      "title": "徒步邮差",
+      "region": "greenfield",
+      "region_name": "风车绿野·麦穗镇",
+      "role": "预留投递",
+      "weapon_type": "staff",
+      "element": "wind",
+      "path_action_id": "postmark",
+      "sprite_frames": "res://assets/sprites/windbell/field/postman_joe_party.tres",
+      "portrait": "res://assets/sprites/portraits/postman_joe.png",
+      "initial_in_party": false,
+      "stats": {
+        "level": 6,
+        "max_hp": 181,
+        "max_sp": 59,
+        "atk": 22,
+        "def": 13,
+        "spd": 21,
+        "strength": 16,
+        "agility": 21,
+        "vitality": 13,
+        "intelligence": 17
+      },
+      "keepsakes": {
+        "postman_joe_light": {
+          "name": "晨班车票",
+          "element": "light",
+          "trait": "relay"
+        },
+        "postman_joe_dark": {
+          "name": "夜行邮戳",
+          "element": "dark",
+          "trait": "siphon"
+        },
+        "postman_joe_wind": {
+          "name": "顺风邮旗",
+          "element": "wind",
+          "trait": "tailwind"
+        },
+        "postman_joe_fire": {
+          "name": "红蜡信封",
+          "element": "fire",
+          "trait": "kindle"
+        },
+        "postman_joe_ice": {
+          "name": "冰河邮袋",
+          "element": "ice",
+          "trait": "frost"
+        },
+        "postman_joe_lightning": {
+          "name": "雷鸟邮票",
+          "element": "lightning",
+          "trait": "charge"
+        },
+        "postman_joe_leaf": {
+          "name": "叶脉明信片",
+          "element": "leaf",
+          "trait": "herb"
+        }
+      },
+      "attack_attribute": "agility",
+      "per_level": {
+        "strength": 2.3,
+        "agility": 3.2,
+        "vitality": 2.1,
+        "intelligence": 2.3
+      },
+      "skills": [
+        "skill_post",
+        "skill_express"
+      ],
+      "bio": "走遍苍环六域的老邮差，背着打了无数补丁的帆布邮包，把十年间失散的消息与牵挂一封封稳稳送进人们掌心。",
+      "trait": "courier",
+      "trait_text": "挂号信  ·  投递才扣补给，收件人倒下原件退回。",
+      "study_skill": "skill_last_run",
+      "study_paths": [
+        [
+          "skill_post",
+          "skill_last_run",
+          "empty_bag"
+        ],
+        [
+          "skill_express",
+          "return_post"
+        ]
+      ],
+      "talents": {
+        "empty_bag": {
+          "name": "空邮袋",
+          "values": [
+            3,
+            5
+          ],
+          "description": "无在途物品时直接增伤 %d%%。"
+        },
+        "return_post": {
+          "name": "原路退回",
+          "values": [
+            4,
+            7
+          ],
+          "description": "每战首次因收件人倒下而退回时回复自身 %d%% HP。"
+        }
+      }
+    },
+    "miye": {
+      "id": "miye",
+      "name": "弥夜",
+      "english_name": "Miye",
+      "age": 18,
+      "title": "灯塔夜巡人",
+      "region": "coral_port",
+      "region_name": "珊瑚商都·佩尔拉港",
+      "role": "藏铃连击",
+      "weapon_type": "dagger",
+      "element": "dark",
+      "path_action_id": "night_watch",
+      "sprite_frames": "res://assets/sprites/windbell/field/miye.tres",
+      "portrait": "res://assets/sprites/portraits/miye.png",
+      "initial_in_party": false,
+      "stats": {
+        "level": 6,
+        "max_hp": 148,
+        "max_sp": 58,
+        "atk": 26,
+        "def": 10,
+        "spd": 29,
+        "strength": 13,
+        "agility": 29,
+        "vitality": 10,
+        "intelligence": 15
+      },
+      "keepsakes": {
+        "miye_light": {
+          "name": "金月发夹",
+          "element": "light",
+          "trait": "relay"
+        },
+        "miye_dark": {
+          "name": "黑猫足印",
+          "element": "dark",
+          "trait": "siphon"
+        },
+        "miye_wind": {
+          "name": "风檐飘带",
+          "element": "wind",
+          "trait": "tailwind"
+        },
+        "miye_fire": {
+          "name": "炉边绒垫",
+          "element": "fire",
+          "trait": "kindle"
+        },
+        "miye_ice": {
+          "name": "雪夜瓦片",
+          "element": "ice",
+          "trait": "frost"
+        },
+        "miye_lightning": {
+          "name": "惊雷铃铛",
+          "element": "lightning",
+          "trait": "charge"
+        },
+        "miye_leaf": {
+          "name": "猫草结",
+          "element": "leaf",
+          "trait": "herb"
+        }
+      },
+      "attack_attribute": "agility",
+      "per_level": {
+        "strength": 2.1,
+        "agility": 3.8,
+        "vitality": 1.4,
+        "intelligence": 2.3
+      },
+      "skills": [
+        "skill_pounce",
+        "skill_rebound"
+      ],
+      "bio": "佩尔拉港的灯塔夜巡少女，靠清脆铃声与黑猫小白在运河间穿梭——她的夜巡簿上总并排落着两枚签名，其中一枚是猫爪印。",
+      "trait": "catbell",
+      "trait_text": "藏铃  ·  普攻或踏瓦轻扑藏铃，响铃后小白连抓。",
+      "study_skill": "skill_prowl",
+      "study_paths": [
+        [
+          "skill_pounce",
+          "skill_prowl",
+          "sunbath"
+        ],
+        [
+          "skill_rebound",
+          "velvet"
+        ]
+      ],
+      "talents": {
+        "sunbath": {
+          "name": "晒太阳",
+          "values": [
+            3,
+            5
+          ],
+          "description": "露铃时弥夜防御回复自身 %d%% HP。"
+        },
+        "velvet": {
+          "name": "藏爪",
+          "values": [
+            3,
+            5
+          ],
+          "description": "藏铃时不响铃的直接攻击增伤 %d%%，按出手前判定。"
+        }
+      }
     }
   }
 }

@@ -6,13 +6,21 @@ var _check: Callable
 func run(check: Callable) -> void:
 	_check = check
 	GameState.reset_new_game()
+	_test_attributes()
+	_test_curve()
+	_test_targets()
+	_test_training_rewards()
+	_test_skill_budget()
 	_test_milestones()
 	_test_levels()
 	_test_study()
 	_test_gear()
 	_test_persistence()
 	_test_outfits()
+	_test_extra_slots()
+	_test_weapon_sets()
 	_test_quest_growth()
+	_test_new_courses()
 	_test_loadouts()
 	_test_ex()
 	_test_tactics()
@@ -21,16 +29,166 @@ func run(check: Callable) -> void:
 	_test_specializations()
 	_test_awakening_route()
 	_test_awakened_weapons()
+	_test_forge_targets()
 	_test_reforge_limits()
 	_test_reforge_curve()
+	GameState.reset_new_game()
+
+
+func _test_attributes() -> void:
+	var focus := {"raine": "agility", "hilda": "vitality", "noah": "intelligence", "fina": "agility", "amu": "intelligence", "kasim": "strength"}
+	for actor: String in focus:
+		var hero: Dictionary = DataManager.get_character(actor)
+		var start: Dictionary = GameState.progression(actor)
+		var left: int = HeroGrowth.exp_to_level(DataManager.battle_rules.growth, start, hero.stats.level + 10)
+		var later: Dictionary = GameState.progression(actor, left)
+		if not start.stats.has(focus[actor]):
+			_check.call(false, "Missing automatic attributes for " + actor)
+			continue
+		var main: String = focus[actor]
+		var increase: int = later.stats[main] - start.stats[main]
+		for key: String in hero.per_level:
+			_check.call(increase >= later.stats[key] - start.stats[key], "Strongest growth matches role " + actor)
+		var attack: String = hero.attack_attribute
+		var natural: int = later.stats.atk - start.stats.atk - later.bonuses.get("atk", 0) + start.bonuses.get("atk", 0)
+		_check.call(natural == later.stats[attack] - start.stats[attack], "Attack follows weapon training " + actor)
+		_check.call(later.stats.max_sp - hero.stats.max_sp - later.bonuses.get("max_sp", 0) == 3 * (later.stats.intelligence - hero.stats.intelligence), "Intelligence feeds SP " + actor)
+	var save: Dictionary = GameState.to_save_dict()
+	save.party_exp = 401
+	save.vitals = {"raine": {"hp": 1, "sp": 1}}
+	GameState.from_save_dict(save)
+	var setup: Dictionary = GameState.get_battle_setup("windbell_slimes")
+	_check.call(setup.skills.skill_skillet_feast.heal_hp == 58 and DataManager.skills.skill_skillet_feast.heal_hp == 55, "Intelligence improves healing only in combat copy")
+	var battle: BattleEngine = BattleEngine.new(setup, 3, true)
+	battle.act(GameConstants.BattleAction.DEFEND)
+	battle.act(GameConstants.BattleAction.SKILL, -1, "skill_skillet_feast")
+	_check.call(battle.unit(0).hp == 59, "Meal uses gained intelligence once")
+	save.inventory = {"flower_crown": 1}
+	save.equipped = {"flower_crown": "hilda"}
+	GameState.from_save_dict(save)
+	setup = GameState.get_battle_setup("windbell_slimes")
+	_check.call(GameState.combat_stats("hilda").healing == 9 and setup.skills.skill_skillet_feast.heal_hp == 64, "Crown adds healing once on top of growth")
+	_check.call(GameState.combat_stats("missing").is_empty(), "Unknown member has no combat sheet")
+	GameState.reset_new_game()
+
+
+func _test_curve() -> void:
+	var rules: Dictionary = DataManager.battle_rules.growth
+	for hero: Dictionary in DataManager.characters.values():
+		var total: int = 0
+		for level: int in range(hero.stats.level, rules.cap):
+			var cost: int = floori(rules.exp_factor * pow(level, rules.exp_power) + rules.exp_linear * level)
+			var edge: Dictionary = GameState.progression(hero.id, total + cost - 1)
+			_check.call(edge.stats.level == level and edge.current == cost - 1 and edge.need == cost, "Last EXP before level up for %s at %d" % [hero.id, level])
+			total += cost
+			var after: Dictionary = GameState.progression(hero.id, total)
+			for stat: String in edge.next_gains:
+				_check.call(edge.stats[stat] + edge.next_gains[stat] == after.stats[stat], "Forecast %s at %d for %s" % [stat, level, hero.id])
+			_check.call(after.stats.level == level + 1 and after.current == 0, "Exact threshold for %s at %d" % [hero.id, level + 1])
+	var hero: Dictionary = DataManager.characters.raine
+	var custom: Dictionary = rules.duplicate(true)
+	custom.exp_linear = 39.5
+	_check.call(HeroGrowth.progress(hero, custom, 167, {}).need == 170, "Use changed costs for a custom curve")
+	custom.exp_linear = 16
+	custom.exp_power = 1
+	custom.exp_factor = 4
+	custom.cap = 5
+	custom.milestones = [rules.milestones[0]]
+	var cap: Dictionary = HeroGrowth.progress(hero, custom, 140, {})
+	_check.call(cap.stats.level == 5 and cap.need == 0, "A shorter curve can end at a milestone")
+	var original: Dictionary = GameState.progression("raine", 167)
+	_check.call(original.stats.level == 4 and original.need == 234, "Restore the standard curve")
+	original.stats.atk = 0
+	original.next_milestone.value = 0
+	_check.call(GameState.progression("raine", 167).stats.atk == 21 and rules.milestones[0].value == 1, "Growth results are independent of read-only data")
+	_check.call(GameState.progression("unknown").is_empty(), "No growth for an unknown hero")
+
+
+func _test_targets() -> void:
+	var rules: Dictionary = DataManager.battle_rules.growth
+	var current: Dictionary = GameState.progression("raine", 195)
+	_check.call(HeroGrowth.exp_to_level(rules, current, 5) == current.milestone_exp, "Next milestone matches the status summary")
+	_check.call(HeroGrowth.exp_to_level(rules, current, 8) == 1341, "Skip several levels with partial EXP")
+	_check.call(HeroGrowth.exp_to_level(rules, current, 4) == 0 and HeroGrowth.exp_to_level(rules, current, 3) == 0, "Already reached targets need no EXP")
+	_check.call(HeroGrowth.exp_to_level(rules, current, 81) == -1 and HeroGrowth.exp_to_level(rules, {}, 1) == -1, "Reject impossible or missing targets")
+	for hero: Dictionary in DataManager.characters.values():
+		var start: Dictionary = GameState.progression(hero.id, 45)
+		for entry: Dictionary in rules.milestones:
+			var left: int = HeroGrowth.exp_to_level(rules, start, entry.level)
+			if entry.level <= start.stats.level:
+				_check.call(left == 0, "Count milestones below a hero's starting level")
+				continue
+			var goal: Dictionary = GameState.progression(hero.id, 45 + left)
+			_check.call(goal.stats.level == entry.level and goal.current == 0, "Exact milestone forecast for %s at %d" % [hero.id, entry.level])
+			_check.call(HeroGrowth.exp_to_level(rules, goal, entry.level) == 0, "No additional cost on arrival")
+
+
+func _test_training_rewards() -> void:
+	var thresholds := {5: 401, 8: 1536, 10: 2686, 12: 4175, 15: 7083}
+	var budgets := {5: 5, 8: 9, 10: 13, 12: 16, 15: 21}
+	for level: int in thresholds:
+		var exp_total: int = thresholds[level]
+		var prior: Dictionary = GameState.progression("raine", exp_total - 1)
+		var after: Dictionary = GameState.progression("raine", exp_total)
+		_check.call(after.stats.level == level and after.points == budgets[level], "Study budget at Lv.%d" % level)
+		_check.call(after.points - prior.points == 1 + prior.next_milestone.study_points, "Bonus and regular point arrive together")
+	var save: Dictionary = GameState.to_save_dict()
+	save.party_exp = 179
+	save.flags = {"flag_prologue_seal_obtained": true, "flag_meadow_home": true}
+	GameState.from_save_dict(save)
+	_check.call(GameState.progression("raine").stats.level == 5, "Skip tutorial and still earn the first milestone after the bell")
+	_check.call(GameState.set_study("raine", {"skill_fork_arrow": 2, "familiar": 1}, ["familiar"]), "Spend the first milestone on a rank and a passive")
+	_check.call(GameState.study_plan("raine").left == 0 and GameState.study_plan("hilda").left == 5, "Independent milestone credit")
+	_check.call(not GameState.set_study("raine", {"skill_fork_arrow": 3, "familiar": 1}, ["familiar"]), "No overspending the new budget")
+	save = GameState.to_save_dict()
+	save.party_exp = 8907 - 222
+	save.vitals = {"raine": {"hp": 55, "sp": 4}}
+	GameState.from_save_dict(JSON.parse_string(JSON.stringify(save)))
+	var growth: Dictionary = GameState.progression("raine")
+	_check.call(growth.stats.level == 16 and growth.current == 666 and growth.points == 22, "Ten-circuit save gains levels on the faster curve")
+	_check.call(GameState.study_plan("raine").left == 17 and GameState.vitals.raine == {"hp": 55, "sp": 4}, "Keep previous spending and resources")
+	_check.call(GameState.set_study("raine", {}, []) and GameState.study_plan("raine").left == 22, "Refund all spending once")
+	GameState.from_save_dict(GameState.to_save_dict())
+	_check.call(GameState.study_plan("raine").left == 22, "Loading never duplicates milestone credit")
+	GameState.reset_new_game()
+
+
+func _test_skill_budget() -> void:
+	var save: Dictionary = GameState.to_save_dict()
+	save.flags = {"flag_prologue_seal_obtained": true}
+	var lessons := {
+		"raine": ["skill_fork_arrow", "skill_gale_shot", "skill_delay", "familiar", "skill_blank"],
+		"hilda": ["skill_pan_flip", "skill_iron_bash", "skill_share", "apron", "skill_flare"],
+	}
+	for exp_total: int in [1536, 2686, 4175, 7083]:
+		save.party_exp = exp_total - 122
+		GameState.from_save_dict(save)
+		for actor: String in lessons:
+			var ids: Array = lessons[actor]
+			var ranks: Dictionary = GameState.study_plan(actor).ranks
+			match exp_total:
+				1536:
+					ranks[ids[0]] = 4
+					ranks[ids[1]] = 4
+					_check.call(not GameState.set_study(actor, {ids[2]: 1}, []), "Points cannot skip the Lv.10 gate")
+				2686:
+					ranks[ids[2]] = 1
+				4175:
+					ranks[ids[1]] = 5
+					ranks[ids[3]] = 1
+					_check.call(not GameState.set_study(actor, {ids[4]: 1}, []), "Points cannot skip the Lv.15 gate")
+				7083:
+					ranks[ids[4]] = 1
+			_check.call(GameState.set_study(actor, ranks, []) and GameState.study_plan(actor).left == 0, "Learn on time without refunds for %s at %d EXP" % [actor, exp_total])
+		save = GameState.to_save_dict()
 	GameState.reset_new_game()
 
 
 func _test_levels() -> void:
 	_check.call(GameState.progression("raine", 166).stats.level == 3, "Below first threshold")
 	var next: Dictionary = GameState.progression("raine", 167)
-	_check.call(next.stats.level == 4 and next.current == 0 and next.need == 256, "First threshold and next cost")
-	_check.call(GameState.progression("hilda", 423).stats.max_sp == 37, "Fractional gains accumulate before flooring")
+	_check.call(next.stats.level == 4 and next.current == 0 and next.need == 234, "First threshold and next cost")
+	_check.call(GameState.progression("hilda", 401).stats.max_sp == 39, "Fractional gains accumulate before flooring")
 	var cap: Dictionary = GameState.progression("raine", 100000000)
 	_check.call(cap.stats.level == 80 and cap.need == 0 and cap.current == 0 and cap.next_gains.is_empty(), "Capped progression")
 	_check.call(not GameState.set_study("raine", {"familiar": 1}, []), "Study locked until handoff")
@@ -47,26 +205,26 @@ func _test_levels() -> void:
 		GameState.set_flag("flag_prologue_completed")
 	var growth: Dictionary = GameState.progression("raine")
 	_check.call(growth.exp == 167 and growth.stats.level == 4 and growth.points == 5, "Main route, letter and farewell only count once")
-	_check.call(GameState.vitals.raine == {"hp": 80, "sp": 17} and GameState.vitals.hilda == {"hp": 170, "sp": 17}, "Level grants only the max HP/SP difference")
+	_check.call(GameState.vitals.raine == {"hp": 80, "sp": 18} and GameState.vitals.hilda == {"hp": 173, "sp": 18}, "Level grants only the max HP/SP difference")
 	_check.call(GameState.progression("raine", 28).current == 28 and GameState.progression("raine", 162).current == 162, "Tutorial and all-clear carry into Lv.4")
 
 
 func _test_milestones() -> void:
 	var rookie: Dictionary = GameState.progression("raine")
-	_check.call(rookie.next_milestone.level == 5 and rookie.milestone_exp == 423, "First bonus shows remaining EXP across levels")
-	var before: Dictionary = GameState.progression("raine", 422)
-	_check.call(before.milestone_exp == 1 and before.stats.atk == 21 and before.next_gains.atk == 4, "Forecast includes the first milestone once")
+	_check.call(rookie.next_milestone.level == 5 and rookie.milestone_exp == 401, "First bonus shows remaining EXP across levels")
+	var before: Dictionary = GameState.progression("raine", 400)
+	_check.call(before.milestone_exp == 1 and before.stats.atk == 21 and before.next_gains.atk == 5, "Forecast includes the first milestone once")
 	var save: Dictionary = GameState.to_save_dict()
-	save.party_exp = 423
+	save.party_exp = 401
 	GameState.from_save_dict(save)
 	var trained: Dictionary = GameState.progression("raine")
-	_check.call(trained.stats.atk == 25 and trained.bonuses == {"atk": 1} and trained.next_milestone.level == 8, "Battle EXP crosses threshold")
-	_check.call(GameState.get_battle_setup("road_grass").heroes[0].stats.atk == 25, "Bonus included in combat")
+	_check.call(trained.stats.atk == 26 and trained.bonuses == {"atk": 1} and trained.next_milestone.level == 8, "Battle EXP crosses threshold")
+	_check.call(GameState.get_battle_setup("road_grass").heroes[0].stats.atk == 26, "Bonus included in combat")
 	GameState.from_save_dict(GameState.to_save_dict())
 	_check.call(GameState.progression("raine") == trained, "No duplicate bonus after reload")
-	var former_cap: Dictionary = GameState.progression("raine", 251811 - GameState.party_exp)
-	_check.call(former_cap.stats.level == 50 and former_cap.need > 0 and former_cap.next_milestone.level == 55, "Keep first 50 levels unchanged")
-	var edge: Dictionary = GameState.progression("raine", 867098 - GameState.party_exp)
+	var former_cap: Dictionary = GameState.progression("raine", 115938 - GameState.party_exp)
+	_check.call(former_cap.stats.level == 50 and former_cap.need > 0 and former_cap.next_milestone.level == 55, "Reach Lv.50 with the new curve")
+	var edge: Dictionary = GameState.progression("raine", 346873 - GameState.party_exp)
 	_check.call(edge.stats.level == 79 and edge.milestone_exp == 1 and edge.next_gains.atk == 11, "Last EXP includes the cap bonus")
 	var prior: Dictionary = trained
 	while prior.need:
@@ -74,7 +232,7 @@ func _test_milestones() -> void:
 		for stat: String in prior.next_gains:
 			_check.call(after.stats[stat] == prior.stats[stat] + prior.next_gains[stat], "Growth forecast at Lv.%d for %s" % [after.stats.level, stat])
 		prior = after
-	_check.call(prior.exp == 867099 and prior.points == 79, "Original curve reaches Lv.80")
+	_check.call(prior.exp == 346874 and prior.points == 86, "Cap includes all milestone points")
 	_check.call(prior.next_milestone.is_empty() and prior.milestone_exp == 0 and prior.bonuses.atk == 25, "Cap includes all attack milestones")
 	GameState.reset_new_game()
 
@@ -110,7 +268,7 @@ func _test_study() -> void:
 	battle = BattleEngine.new(setup, 3, true)
 	var event: Dictionary = battle.act(GameConstants.BattleAction.SKILL, -1, "skill_fork_arrow")
 	_check.call(not event.is_empty() and battle.unit(2).hp < battle.unit(2).max_hp and battle.unit(3).hp < battle.unit(3).max_hp, "New skill hits both targets")
-	_check.call(is_equal_approx(battle.skill_info("skill_fork_arrow").power, 0.84) and battle.unit(0).sp == 12, "Rank II and one familiar payout per battle")
+	_check.call(is_equal_approx(battle.skill_info("skill_fork_arrow").power, 0.84) and battle.unit(0).sp == 13, "Rank II and one familiar payout per battle")
 
 
 func _test_gear() -> void:
@@ -120,7 +278,7 @@ func _test_gear() -> void:
 	_check.call(GameState.equip("green_wind_seal", "raine") and GameState.equip("route_pin", "raine", true), "Resonance and secondary swap")
 	_check.call(not GameState.equipped.has("quilt_band") and GameState.secondary == ["route_pin"], "Secondary replaces only itself")
 	var heroes: Array = GameState.get_battle_setup("windmill_guardian").heroes
-	_check.call(heroes[0].stats.atk == 24 and heroes[0].stats.spd == 20 and heroes[1].stats.def == 23, "Growth and equipment apply exactly once")
+	_check.call(heroes[0].stats.atk == 25 and heroes[0].stats.spd == 20 and heroes[1].stats.def == 25, "Growth and equipment apply exactly once")
 	GameState.set_ui_mode(GameConstants.UIMode.BATTLE)
 	_check.call(not GameState.equip("route_pin", "") and not GameState.set_study("raine", {}, []), "Battle locks loadout")
 	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
@@ -155,6 +313,8 @@ func _test_outfits() -> void:
 	var battle: BattleEngine = BattleEngine.new(GameState.get_battle_setup("windmill_guardian"), 2, true)
 	_check.call(GameState.equipped_stats("raine").spd == battle._units[0].stats.spd, "Equipped speed matches actual badge speed")
 	var original: Dictionary = GameState.to_save_dict()
+	_check.call(GameState.prefers_secondary("raine", "quilt_band") and not GameState.prefers_secondary("hilda", "iron_wrist"), "Use an empty accessory slot even for unowned goods")
+	_check.call(not GameState.prefers_secondary("raine", "reed_bow") and not GameState.prefers_secondary("raine", "missing") and not GameState.prefers_secondary("unknown", "quilt_band"), "Only suggest a second slot for valid accessory targets")
 	var defense: Dictionary = GameState.equipment_preview("raine", "quilt_band", true)
 	var offense: Dictionary = GameState.equipment_preview("hilda", "iron_wrist")
 	_check.call(defense.pair == "reed_bow" and defense.before.def == 10 and defense.after.def == 12 and defense.after.spd == 20, "Preview both band bonuses alongside badge")
@@ -169,12 +329,18 @@ func _test_outfits() -> void:
 	GameState.from_save_dict(JSON.parse_string(JSON.stringify(GameState.to_save_dict())))
 	battle = BattleEngine.new(GameState.get_battle_setup("windmill_guardian"), 2, true)
 	_check.call(battle._units[0].stats == defense.after and battle._units[1].stats == offense.after, "Reloaded combatants match shop forecasts")
+	_check.call(not GameState.prefers_secondary("raine", "iron_wrist") and GameState.prefers_secondary("raine", "quilt_band"), "Preserve a pair in the second slot on reload")
 	var move: Dictionary = GameState.equipment_preview("raine", "quilt_band")
 	_check.call(move.replaced == "windmill_badge" and move.after.def == 12 and move.after.spd == 16, "Move between slots never stacks a pair")
 	_check.call(GameState.equip("quilt_band", "raine") and GameState.equipped_stats("raine") == move.after, "Actual slot move matches forecast")
+	original = GameState.to_save_dict()
 	var transfer: Dictionary = GameState.equipment_preview("raine", "iron_wrist")
-	_check.call(transfer.lost_pair == "reed_bow" and transfer.after.def == 10 and transfer.after.atk == 21, "Replacing an accessory breaks the pair")
-	_check.call(GameState.equip("iron_wrist", "raine") and GameState.equipped_stats("raine") == transfer.after and GameState.equipped_stats("hilda").atk == 16, "Transfer removes both old pair bonuses")
+	var source: Dictionary = transfer.get("source", {})
+	_check.call(move.get("source") == {} and defense.get("source") == {}, "A slot move and unowned goods have no other wearer")
+	_check.call(source.get("actor") == "hilda" and source.before == offense.after and source.lost_pair == "riveted_shield", "Forecast the previous wearer's pair loss")
+	_check.call(source.get("after") == offense.before and GameState.to_save_dict() == original, "Preview both sides without transferring the item")
+	_check.call(transfer.lost_pair == "reed_bow" and transfer.after.def == 10 and transfer.after.atk == 22, "Replacing an accessory breaks the pair")
+	_check.call(GameState.equip("iron_wrist", "raine") and GameState.equipped_stats("raine") == transfer.after and GameState.equipped_stats("hilda") == source.get("after"), "Transfer removes both old pair bonuses")
 	_check.call(GameState.equip("quilt_band", "raine", true) and GameState.equip("reed_bow", "") and GameState.equipped_stats("raine").def == 11, "Removing a weapon keeps only the accessory")
 	save.schema_version = 5
 	save.erase("secondary")
@@ -182,6 +348,87 @@ func _test_outfits() -> void:
 	save.equipped.erase("windmill_badge")
 	GameState.from_save_dict(save)
 	_check.call(GameState.equipped_stats("raine").def == 12, "Legacy pair works without a separate bonus record")
+
+
+func _test_extra_slots() -> void:
+	GameState.reset_new_game()
+	var exposed: Array = []
+	var incoming: Array = []
+	for foe: Dictionary in DataManager.enemies.values():
+		exposed.append_array(foe.weaknesses)
+		for skill: String in foe.skills:
+			incoming.append(DataManager.skills[skill].element)
+	for actor: String in GameState.party_ids:
+		var tokens: Dictionary = DataManager.characters[actor].keepsakes
+		for id: String in tokens:
+			var before_stats: Dictionary = GameState.equipped_stats(actor)
+			var element: String = tokens[id].element
+			_check.call(element in exposed and element in incoming, "Both weakness and resistance apply " + element)
+			_check.call(GameState.set_keepsake(actor, id) and GameState.equipped_stats(actor) == before_stats, "Traits do not inflate stats " + id)
+		_check.call(GameState.set_keepsake(actor, ""), "Clear keepsake " + actor)
+	var save: Dictionary = GameState.to_save_dict()
+	save.inventory = {"reed_bow": 1, "quilt_band": 1, "iron_wrist": 1, "route_pin": 1, "hawk_dividers": 1}
+	save.equipped = {"reed_bow": "raine", "quilt_band": "raine", "iron_wrist": "raine"}
+	save.secondary = ["iron_wrist"]
+	GameState.from_save_dict(save)
+	_check.call(GameState.preferred_accessory_index("raine", "route_pin") == 2, "Use the third free slot")
+	_check.call(GameState.equip("route_pin", "raine", 2) and GameState.preferred_accessory_index("raine", "hawk_dividers") == 1, "Preserve the paired first slot on overflow")
+	_check.call(GameState.equipped_stats("raine").spd == 18 and GameState.equipped_stats("raine").def == 12, "Three accessories and a pair")
+	var before: Dictionary = GameState.to_save_dict()
+	_check.call(not GameState.equip("reed_bow", "raine", 2) and not GameState.equip("route_pin", "raine", 3), "Only valid accessory indices")
+	_check.call(GameState.equipment_preview("raine", "route_pin", -1).is_empty() and before == GameState.to_save_dict(), "Invalid slot requests are atomic")
+	var move: Dictionary = GameState.equipment_preview("raine", "quilt_band", 2)
+	_check.call(GameState.equip("quilt_band", "raine", 2) and move.after == GameState.equipped_stats("raine") and move.pair == "reed_bow", "Move a matching accessory to III")
+	_check.call(not GameState.set_keepsake("raine", "sun_ladle") and not GameState.set_keepsake("missing", "dawn_compass"), "Personal keepsakes never transfer")
+	_check.call(GameState.set_keepsake("raine", "dawn_compass") and GameState.set_keepsake("hilda", "sun_ladle"), "Wear distinct light keepsakes")
+	GameState.from_save_dict(JSON.parse_string(JSON.stringify(GameState.to_save_dict())))
+	var wearer: Dictionary = GameState.get_battle_setup("ridge_watch").heroes[0]
+	_check.call(wearer.stats.spd == 16 and wearer.stats.def == 12 and wearer.basic_element == "light" and wearer.keepsake_trait == "relay", "Load and reapply keepsake and third-slot pair once")
+	_check.call(GameState.equip("quilt_band", "hilda", 2) and GameState.equipped_stats("raine").def == 10, "Third-slot transfer clears both pair effects")
+	_check.call(GameState.consume_item("quilt_band") and GameState.to_save_dict().tertiary.is_empty(), "Removing last copy releases slot III")
+	_check.call(GameState.set_keepsake("raine", "") and GameState.get_battle_setup("ridge_watch").heroes[0].keepsake_trait.is_empty(), "Remove personal effect")
+	save.keepsakes = {"raine": "sun_ladle", "hilda": false}
+	save.tertiary = ["iron_wrist", "reed_bow"]
+	GameState.from_save_dict(save)
+	_check.call(GameState.to_save_dict().keepsakes.is_empty() and GameState.to_save_dict().tertiary.is_empty(), "Discard foreign and malformed equipment")
+	GameState.reset_new_game()
+
+
+func _test_weapon_sets() -> void:
+	GameState.reset_new_game()
+	var checked: int = 0
+	for weapon: String in DataManager.items:
+		var passive: Dictionary = DataManager.items[weapon].get("passive", {})
+		if passive.get("slot") != GameConstants.SLOT_WEAPON:
+			continue
+		var pair: Dictionary = DataManager.battle_rules.gear_pairs.get(weapon, {})
+		_check.call(not pair.is_empty(), "Weapon has a matching accessory " + weapon)
+		if pair.is_empty():
+			continue
+		checked += 1
+		var actor: String = "raine" if passive.weapon_type == "bow" else "hilda"
+		var save: Dictionary = GameState.to_save_dict()
+		save.inventory = {weapon: 1, pair.accessory: 1}
+		save.equipped = {weapon: actor}
+		save.enhancements = {weapon: 3}
+		GameState.from_save_dict(save)
+		var preview: Dictionary = GameState.equipment_preview(actor, pair.accessory, true)
+		var expected: Dictionary = GameState.equipped_stats(actor)
+		var accessory: Dictionary = GameState.item_info(pair.accessory).passive
+		if accessory.has("stat"):
+			expected[accessory.stat] += int(accessory.value)
+		expected[pair.stat] += int(pair.value)
+		_check.call(preview.after == expected and preview.pair == weapon, "Apply each item and its pair once " + weapon)
+		_check.call(GameState.equip(pair.accessory, actor, true), "Pair in second slot " + weapon)
+		GameState.from_save_dict(JSON.parse_string(JSON.stringify(GameState.to_save_dict())))
+		var fight: BattleEngine = BattleEngine.new(GameState.get_battle_setup("windmill_guardian"), 3, true)
+		_check.call(fight._units[GameState.party_ids.find(actor)].stats == expected, "Battle matches the saved pair " + weapon)
+		var combat: Dictionary = GameState.combat_stats(actor)
+		_check.call(preview.combat_after == combat and fight.unit(GameState.party_ids.find(actor)).combat == combat, "Derived equipment totals match after reload " + weapon)
+		_check.call(GameState.equip(pair.accessory, "") and GameState.equipped_stats(actor) == preview.before, "Removing accessory reverses bonus " + weapon)
+		_check.call(GameState.combat_stats(actor) == preview.combat_before, "Removing an accessory restores combat stats " + weapon)
+	_check.call(checked == 8, "All eight weapons tested")
+	GameState.reset_new_game()
 
 
 func _test_quest_growth() -> void:
@@ -192,19 +439,19 @@ func _test_quest_growth() -> void:
 	save.vitals = {"raine": {"hp": 45, "sp": 2}, "hilda": {"hp": 50, "sp": 3}}
 	GameState.from_save_dict(save)
 	var prior: Dictionary = GameState.progression("hilda")
-	_check.call(prior.exp == 329 and prior.current == 162 and prior.next_gains.max_sp == 4, "All fights before the bell")
+	_check.call(prior.exp == 329 and prior.current == 162 and prior.next_gains.max_sp == 5, "All fights before the bell")
 	GameState.set_flag("flag_meadow_home")
 	var growth: Dictionary = GameState.progression("hilda")
-	_check.call(growth.stats.level == 5 and growth.current == 6 and growth.points == 5, "Meadow ending crosses Lv.5")
+	_check.call(growth.stats.level == 5 and growth.current == 28 and growth.points == 6, "Meadow ending crosses Lv.5")
 	_check.call(growth.battle_exp == 207 and growth.quest_exp == 222 and growth.exp == 429, "Separate battle and quest credit")
 	for stat: String in prior.next_gains:
 		_check.call(growth.stats[stat] == prior.stats[stat] + prior.next_gains[stat], "Exact next level " + stat)
 	GameState.set_flag("flag_meadow_home")
-	_check.call(GameState.vitals.raine == {"hp": 65, "sp": 7} and GameState.vitals.hilda == {"hp": 80, "sp": 7}, "Increase vitals once")
+	_check.call(GameState.vitals.raine == {"hp": 65, "sp": 8} and GameState.vitals.hilda == {"hp": 83, "sp": 8}, "Increase vitals once")
 	save = GameState.to_save_dict()
 	save.schema_version = 5
 	GameState.from_save_dict(JSON.parse_string(JSON.stringify(save)))
-	_check.call(GameState.progression("hilda") == growth and GameState.vitals.hilda.sp == 7, "Old quest flags reconstruct without healing")
+	_check.call(GameState.progression("hilda") == growth and GameState.vitals.hilda.sp == 8, "Old quest flags reconstruct without healing")
 	GameState.set_flag("flag_returned_roland_kerchief")
 	_check.call(GameState.progression("raine").exp == 459 and GameState.party_exp == 207, "Handover is not battle EXP")
 
@@ -279,11 +526,11 @@ func _test_ex() -> void:
 	var before: Dictionary = fight.result()
 	_check.call(fight.act(GameConstants.BattleAction.SKILL, -1, "ex_return", 3).is_empty() and before == fight.result(), "Unequipped EX rejected atomically")
 	var event: Dictionary = fight.act(GameConstants.BattleAction.SKILL, -1, "ex_skyline", 3)
-	_check.call(event.effects.size() == 2 and fight.unit(0).bp == 2 and fight.unit(0).sp == 36 and fight.unit(0).ex_used, "EX pays both resources exactly once")
+	_check.call(event.effects.size() == 2 and fight.unit(0).bp == 2 and fight.unit(0).sp == 37 and fight.unit(0).ex_used, "EX pays both resources exactly once")
 	_check.call(fight.unit(2).hp > 180 and fight.unit(2).shield == 2, "No second boost multiplier")
 	fight.enemy_step()
 	fight.act(GameConstants.BattleAction.SKILL, -1, "ex_banquet", 3)
-	_check.call(fight.unit(1).ex_used and fight.unit(1).sp == 17, "Separate EX uses")
+	_check.call(fight.unit(1).ex_used and fight.unit(1).sp == 18, "Separate EX uses")
 	for step: int in 6:
 		if fight.current_actor() == 0 and fight.round_number >= 3:
 			break
@@ -554,7 +801,7 @@ func _test_awakened_weapons() -> void:
 	battle.act(GameConstants.BattleAction.DEFEND)
 	battle.act(GameConstants.BattleAction.ATTACK, 2, "", 1)
 	_check.call("broken_hit" in battle.unit(0).feats and battle.unit(0).bp == 4, "First broken hit returns BP once")
-	_check.call(battle.unit(1).barrier == 25 and "full_heat" in battle.unit(1).feats, "Heat cap grants kiln barrier")
+	_check.call(battle.unit(1).max_hp == 218 and battle.unit(1).barrier == 26 and "full_heat" in battle.unit(1).feats, "Heat cap grants kiln barrier")
 	battle.act(GameConstants.BattleAction.SKILL, 2, "skill_iron_bash")
 	_check.call("ignite" in battle.unit(1).feats, "Spending heat on surviving target")
 	GameState.equip("amber_shield", "hilda")
@@ -582,6 +829,39 @@ func _trial_setup() -> Dictionary:
 	setup.foes[0].spd = 1
 	setup.rules.bp_initial = 3
 	return setup
+
+
+func _test_forge_targets() -> void:
+	GameState.reset_new_game()
+	var service: GameConstants.ShopAction = GameConstants.ShopAction.SERVICE
+	var save: Dictionary = GameState.to_save_dict()
+	save.current_room_id = "room_red_anvil"
+	save.world_minutes = 630
+	save.inventory = {"honey_shield": 1, "iron_sand": 6}
+	save.enhancements = {"honey_shield": 1}
+	save.equipped = {"honey_shield": "hilda"}
+	save.gold = 90
+	for missing: String in ["gold", "iron"]:
+		var poor: Dictionary = save.duplicate(true)
+		if missing == "gold":
+			poor.gold -= 1
+		else:
+			poor.inventory.iron_sand -= 1
+		GameState.from_save_dict(poor)
+		GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+		var before: Dictionary = GameState.to_save_dict()
+		_check.call(not GameState.trade("npc_brann", "honey_shield", service, 0, 3) and before == GameState.to_save_dict(), "No partial upgrades when short on " + missing)
+	GameState.from_save_dict(save)
+	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+	for target: int in [-1, 1, 4]:
+		_check.call(GameState.shop_quote("npc_brann", "honey_shield", service, target).is_empty(), "Reject invalid forge rank %d" % target)
+	_check.call(GameState.shop_quote("npc_brann", "reed_bow", GameConstants.ShopAction.BUY, 3).is_empty(), "Forge targets are exclusive to weapon upgrades")
+	var quote: Dictionary = GameState.shop_quote("npc_brann", "honey_shield", service, 3)
+	_check.call(quote.price == 90 and quote.costs.iron_sand == 6 and quote.target == 3, "Charge only the two remaining ranks")
+	_check.call(GameState.trade("npc_brann", "honey_shield", service, 0, 3) and not GameState.trade("npc_brann", "honey_shield", service, 0, 3), "Only one commit to the requested target")
+	var fighter: Dictionary = GameState.get_battle_setup("windmill_guardian").heroes[1]
+	_check.call(fighter.affixes.plate == 10 and fighter.affixes.furnace == 1 and GameState.gold == 0 and not GameState.inventory.has("iron_sand"), "Both unlocks reach battle in one payment")
+	GameState.reset_new_game()
 
 
 func _test_reforge_limits() -> void:
@@ -723,3 +1003,36 @@ func _curve_setup(index: int, level: int, stage: Dictionary, fresh: bool, awaken
 	setup.foes[0].atk = 1
 	setup.foes[0].weaknesses = ["bow"]
 	return setup
+
+
+func _test_new_courses() -> void:
+	_trained_party()
+	_check.call(not GameState.set_study("raine", {"skill_tailwind": 1}, []), "Tailwind requires level six")
+	_check.call(not GameState.set_study("raine", {"relay": 1}, ["relay"]), "Relay needs familiar roads")
+	_trained_party(2000)
+	var raine: Dictionary = {"skill_tailwind": 1, "familiar": 1, "relay": 2, "skill_fork_arrow": 1, "rangefinder": 1}
+	var hilda: Dictionary = {"skill_stoke": 1, "banked": 2, "skill_pan_flip": 1, "warmth": 2}
+	_check.call(GameState.set_study("raine", raine, ["relay", "rangefinder"]), "Study both arrows and passive branches")
+	_check.call(GameState.set_study("hilda", hilda, ["banked", "warmth"], {"active": ["skill_iron_bash", "skill_skillet_feast", "skill_stoke"]}), "Study both shield branches")
+	GameState.from_save_dict(JSON.parse_string(JSON.stringify(GameState.to_save_dict())))
+	var setup: Dictionary = GameState.get_battle_setup("windmill_guardian")
+	_check.call(setup.heroes[0].bonuses == {"relay": 2, "rangefinder": 6} and setup.heroes[1].bonuses == {"banked": 3, "warmth": 6}, "Passive values survive save and reload")
+	_check.call("skill_stoke" in setup.heroes[1].skills and "skill_tailwind" not in setup.heroes[0].skills, "Keep selected skills when all three slots are full")
+	_check.call(GameState.set_study("hilda", {}, []), "Refund shield training")
+	_check.call(GameState.study_plan("hilda").worn.is_empty() and "skill_stoke" not in GameState.study_plan("hilda").active, "Remove refunded skills and passives")
+	for key: String in DataManager.characters:
+		if DataManager.characters[key].initial_in_party:
+			continue
+		var save: Dictionary = GameState.to_save_dict()
+		save.party_ids = [key]
+		GameState.from_save_dict(save)
+		var hero: Dictionary = DataManager.get_character(key)
+		if not hero.has("talents"):
+			_check.call(false, key + " lacks passives")
+			continue
+		var ranks: Dictionary = {hero.study_skill: 1}
+		for talent: String in hero.talents:
+			ranks[talent] = 2
+		_check.call(GameState.set_study(key, ranks, hero.talents.keys()), "Learn companion courses " + key)
+		var fighter: Dictionary = GameState.get_battle_setup("windmill_guardian").heroes[0]
+		_check.call(fighter.bonuses.size() == 2 and hero.study_skill in fighter.skills, "Companion loadout enters battle " + key)

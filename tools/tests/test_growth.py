@@ -15,6 +15,13 @@ class GrowthContracts(unittest.TestCase):
     def setUp(self):
         self.data = tables.load_tables(ROOT)
 
+    def test_only_hilda_can_cook_in_battle(self):
+        hero = self.data["characters"]["characters"]["raine"]
+        for field, value in (("skills", ["skill_skillet_feast"]), ("study_skill", "skill_share"),
+                             ("advanced", ["skill_soup"]), ("ex_skills", ["ex_banquet"])):
+            with self.subTest(field=field), patch.dict(hero, {field: value}):
+                self.assertIn("cooking", str(validator.growth.check(self.data)))
+
     def test_milestones(self):
         rules = self.data["battle_rules"]["battle_rules"]["growth"]
         row = {"level": 5, "name": "初露锋芒", "stat": "atk", "value": 1}
@@ -24,6 +31,54 @@ class GrowthContracts(unittest.TestCase):
                     [dict(row, value=-1)], [dict(row, bonus=4)], [dict(row, stat=[])]]:
             with self.subTest(bad=bad), patch.dict(rules, milestones=bad):
                 self.assertIn("milestones", str(validator.growth.check(self.data)))
+
+    def test_milestone_points(self):
+        row = self.data["battle_rules"]["battle_rules"]["growth"]["milestones"][0]
+        with patch.dict(row, study_points=2):
+            self.assertEqual(validator.growth.check(self.data), [])
+        for bad in (0, -1, 1.5, True, 100, "2", None):
+            with self.subTest(bad=bad), patch.dict(row, study_points=bad):
+                self.assertIn("milestones", str(validator.growth.check(self.data)))
+
+    def test_exp_curve(self):
+        rules = self.data["battle_rules"]["battle_rules"]["growth"]
+        with patch.dict(rules, exp_factor=0.5, exp_linear=0.5):
+            self.assertEqual(validator.growth.check(self.data), [])
+        for bad in ({"exp_factor": 0.1, "exp_linear": 0.1}, {"exp_power": 300},
+                    {"exp_linear": 1e16}, {"exp_factor": 10 ** 500}):
+            with self.subTest(bad=bad), patch.dict(rules, bad):
+                self.assertIn("exp_", str(validator.growth.check(self.data)))
+
+    def test_automatic_attributes(self):
+        hero = self.data["characters"]["characters"]["noah"]
+        self.assertEqual(validator.growth.check(self.data), [])
+        for bad in ("atk", "vitality", [], None):
+            with self.subTest(bad=bad), patch.dict(hero, attack_attribute=bad):
+                self.assertIn("noah.attack_attribute", str(validator.growth.check(self.data)))
+        for bad in (0, False, -1, 1.25, 1e12, "2"):
+            with self.subTest(bad=bad), patch.dict(hero["per_level"], intelligence=bad):
+                self.assertIn("noah.per_level", str(validator.growth.check(self.data)))
+        with patch.dict(hero["stats"], strength=True):
+            self.assertIn("noah.stats", str(validator.growth.check(self.data)))
+
+    def test_personal_keepsakes(self):
+        heroes = self.data["characters"]["characters"]
+        row = heroes["raine"]["keepsakes"]["dawn_compass"]
+        for bad in ({"element": "dark"}, {"trait": "siphon"}, {"trait": "typo"}, {"trait": "serving"}, {"value": 4}, {"name": ""}, {"typo": 3}):
+            with self.subTest(bad=bad), patch.dict(row, bad):
+                self.assertIn("raine.keepsakes", str(validator.growth.check(self.data)))
+        traits = self.data["battle_rules"]["battle_rules"]["keepsake_traits"]
+        for bad in ({"name": ""}, {"description": "字" * 27}, {"stat": "atk"}):
+            with patch.dict(traits["relay"], bad):
+                self.assertIn("keepsake_traits", str(validator.growth.check(self.data)))
+        with patch.dict(heroes["hilda"], keepsakes=heroes["raine"]["keepsakes"]):
+            self.assertIn("hilda.keepsakes", str(validator.growth.check(self.data)))
+
+    def test_starting_level(self):
+        stats = self.data["characters"]["characters"]["raine"]["stats"]
+        for level in (0, -1, 2.5, True, "3", 81):
+            with self.subTest(level=level), patch.dict(stats, level=level):
+                self.assertIn("raine", str(validator.growth.check(self.data)))
 
     def test_broken_rank_and_flag_budget(self):
         rules = self.data["battle_rules"]["battle_rules"]["growth"]
@@ -54,7 +109,7 @@ class GrowthContracts(unittest.TestCase):
     def test_courses_and_navigation(self):
         hero = self.data["characters"]["characters"]["raine"]
         hero["study_skill"] = "heavy_sweep"
-        hero["per_level"].pop("spd")
+        hero["per_level"].pop("agility")
         hero["talents"]["ink"]["values"] = [1]
         self.data["rooms"]["rooms"]["room_wheat_town"]["hints"].pop()
         messages = str(validator.growth.check(self.data))
@@ -74,9 +129,27 @@ class GrowthContracts(unittest.TestCase):
             validator.check_alchemy(self.data)
             self.assertIn("unordered tier", str(errors))
 
+    def test_elemental_loadouts(self):
+        rules = self.data["battle_rules"]["battle_rules"]
+        with patch.object(validator, "ERRORS", []) as errors:
+            validator.check_battle_data(self.data)
+            self.assertEqual(errors, [])
+        for bad in (None, "1", 0, True, 1, -1):
+            with patch.dict(rules, keepsake_resistance=bad), patch.object(validator, "ERRORS", []) as errors:
+                validator.check_battle_data(self.data)
+                self.assertIn("keepsake_resistance", str(errors))
+        hero = self.data["characters"]["characters"]["raine"]
+        with patch.dict(hero, element="moon", weapon_type="none"), patch.object(validator, "ERRORS", []) as errors:
+            validator.check_battle_data(self.data)
+            self.assertIn("raine.element", str(errors))
+            self.assertIn("raine.weapon_type", str(errors))
+
     def test_forge_costs(self):
         rules = self.data["battle_rules"]["battle_rules"]
-        for costs in [None, [], [{}], [{"price": False, "material": 1}], [{"price": 9, "material": -1}]]:
+        flat = [dict(row, price=10) for row in rules["forge"]]
+        falling = [dict(row, material=3 - i) for i, row in enumerate(rules["forge"])]
+        for costs in [None, [], rules["forge"][:2], rules["forge"] * 2, [{}] * 3, flat, falling,
+                      [{"price": False, "material": 1}] * 3, [{"price": 9, "material": -1}] * 3]:
             with patch.dict(rules, forge=costs), patch.object(validator, "ERRORS", []) as errors:
                 validator.check_battle_data(self.data)
                 self.assertIn("forge", str(errors))
@@ -91,6 +164,7 @@ class GrowthContracts(unittest.TestCase):
     def test_field_loot(self):
         loot = self.data["battle_rules"]["battle_rules"]["field_loot"]
         for change in [{"material": "missing"}, {"chance": True}, {"salvage": -1},
+                       {"guarantee": True}, {"guarantee": 1}, {"guarantee": 2.5},
                        {"grades": []}, {"grades": loot["grades"][:2]}, {"grades": [None, None]}]:
             with patch.dict(loot, change), patch.object(validator, "ERRORS", []) as errors:
                 validator.check_battle_data(self.data)
@@ -101,9 +175,29 @@ class GrowthContracts(unittest.TestCase):
                 validator.check_battle_data(self.data)
                 self.assertIn(fight, str(errors))
 
+    def test_specialties(self):
+        rules = self.data["battle_rules"]["battle_rules"]
+        good = {"stat": "crit", "value": 4}
+        for bad in [None, [], {}, {"reed_bow": good}, {"missing": good},
+                    *({"route_pin": bonus} for bonus in [None, {}, {**good, "extra": 1},
+                      {**good, "stat": "atk"}, {**good, "stat": []}, {**good, "value": True},
+                      {**good, "value": 0}, {**good, "value": 101}])]:
+            with self.subTest(bad=bad), patch.dict(rules, gear_specialties=bad), patch.object(validator, "ERRORS", []) as errors:
+                validator.check_battle_data(self.data)
+                self.assertIn("gear_specialties", str(errors))
+
     def test_equipment_pairs(self):
         rules = self.data["battle_rules"]["battle_rules"]
         bow = rules["gear_pairs"]["reed_bow"]
+        with patch.dict(rules["gear_pairs"]), patch.object(validator, "ERRORS", []) as errors:
+            validator.check_battle_data(self.data)
+            self.assertFalse(errors)
+            del rules["gear_pairs"]["vent_shield"]
+            validator.check_battle_data(self.data)
+            self.assertIn("gear_pairs missing weapon", str(errors))
+        with patch.dict(bow, value=3), patch.object(validator, "ERRORS", []) as errors:
+            validator.check_battle_data(self.data)
+            self.assertIn("gear_pairs combination or bonus", str(errors))
         for bad in [None, [], {"iron_wrist": bow}, {"reed_bow": {}}, {"missing": bow},
                     {"reed_bow": bow, "riveted_shield": bow},
                     *({"reed_bow": {**bow, **change}} for change in [
@@ -132,6 +226,53 @@ class GrowthContracts(unittest.TestCase):
                                    (skills["ex_return"], "line", ""),
                                    (skills["skill_delay"], "learn_level", self.data["battle_rules"]["battle_rules"]["growth"]["cap"] + 1)]:
             with self.subTest(field=field), patch.dict(record, {field: bad}):
+                self.assertTrue(validator.growth.check(self.data))
+
+    def test_active_and_passive_medals(self):
+        theme = (ROOT / "assets/themes/jrpg_theme.tres").read_text(encoding="utf8")
+        self.assertEqual(validator.growth.check_medals(self.data, theme), [])
+        for key in ("skill_tailwind", "relay", "dew", "skill_tack", "skill_rebound", "hive_return"):
+            with self.subTest(key=key):
+                missing = theme.replace(f"Technique/icons/{key} =", "Technique/icons/wrong =")
+                self.assertIn(f"Technique/icons/{key}", str(validator.growth.check_medals(self.data, missing)))
+
+    def test_shared_skill_medals(self):
+        theme = (ROOT / "assets/themes/jrpg_theme.tres").read_text(encoding="utf8")
+        for bad in (theme.replace('SubResource("sig_skill_valve")', 'SubResource("sig_skill_pressure")'),
+                    theme.replace('region = Rect2(96, 0, 96, 96)', 'region = Rect2(0, 0, 96, 96)')):
+            self.assertIn("shared medal", str(validator.growth.check_medals(self.data, bad)))
+
+    def test_command_seals(self):
+        theme = (ROOT / "assets/themes/jrpg_theme.tres").read_text(encoding="utf8")
+        for bad in (theme.replace("Command/icons/SKILL", "Wrong/icons/SKILL"),
+                    theme.replace('SubResource("seal_SKILL")', 'SubResource("seal_ITEM")')):
+            self.assertIn("Command/icons/SKILL", str(validator.growth.check_medals(self.data, bad)))
+
+    def test_quest_seals(self):
+        theme = (ROOT / "assets/themes/jrpg_theme.tres").read_text(encoding="utf8")
+        for bad in (theme.replace("Quest/icons/ready", "Wrong/icons/ready"),
+                    theme.replace('SubResource("wax_ready")', 'SubResource("wax_done")')):
+            self.assertIn("Quest/icons/ready", str(validator.growth.check_medals(self.data, bad)))
+
+    def test_companion_courses(self):
+        heroes = self.data["characters"]["characters"]
+        skills = self.data["skills"]["skills"]
+        self.assertEqual(validator.growth.check(self.data), [])
+        for row, key, bad in [(heroes["noah"], "study_skill", "skill_briar"),
+                              (heroes["amu"], "talents", {}),
+                              (heroes["tov"], "trait", "apiary"),
+                              (heroes["saen"], "skills", heroes["eve"]["skills"]),
+                              (heroes["miye"], "initial_in_party", True),
+                              (skills["skill_captain_shanty"], "technique", "route"),
+                              (skills["skill_pocket_check"], "target", "all_enemies"),
+                              (skills["skill_lullaby_spore"], "target", "single_enemy"),
+                              (skills["skill_valve"], "target", "all_allies"),
+                              (skills["skill_express"], "technique", "handrail"),
+                              (heroes["fina"], "study_paths", []),
+                              (heroes["kasim"], "talents", heroes["noah"].get("talents")),
+                              (skills["skill_tailwind"], "target", "all_enemies"),
+                              (skills["skill_stoke"], "technique", "tailwind")]:
+            with self.subTest(key=key), patch.dict(row, {key: bad}):
                 self.assertTrue(validator.growth.check(self.data))
 
     def test_weapon_affix_contract(self):

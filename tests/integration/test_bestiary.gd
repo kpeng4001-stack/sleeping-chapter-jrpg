@@ -55,6 +55,8 @@ func _test_index() -> void:
 		_press(GameConstants.ACTION_MOVE_UP)
 	_press(GameConstants.ACTION_INTERACT)
 	_check.call(_guide.is_visible_in_tree() and _guide._rows.size() == DataManager.enemies.size(), "One field guide entry per species")
+	var progress: ProgressBar = _guide.get_node_or_null("Collection")
+	_check.call(progress != null and progress.value == 0 and int(progress.max_value) == _guide._rows.size(), "Empty collection uses the entire guide as denominator")
 	_check.call(_guide.get_node("Track").visible and not _guide.get_node("Profile").visible and not _guide.get_node("Pose").visible, "Hidden species has only a clue")
 	_check.call(_guide.get_node("Name").text == DataManager.enemies[_guide._selected].trail_name, "Clue title hides true name")
 	_press(GameConstants.ACTION_INTERACT)
@@ -76,7 +78,7 @@ func _test_details(parent: Node) -> void:
 	GameState.from_save_dict(save)
 	var before: Dictionary = GameState.to_save_dict()
 	_main.book_reader_ui.open_journal(GameConstants.BESTIARY_PAGE)
-	_check.call(_guide._selected == "boiler_crab" and _guide.get_node("Profile/Weak").text == "？    风", "Partial weaknesses stay masked")
+	_check.call(_guide._selected == "boiler_crab" and _guide.get_node("Profile/Weak").get_parsed_text().replace(" ", "").replace("\ufffc", "") == "？风？", "Partial weaknesses stay masked")
 	_check.call("铁砂" in _guide.get_node("Profile/Drops").get_parsed_text(), "Victory reveals loot")
 	_press(GameConstants.ACTION_MOVE_RIGHT)
 	_check.call(_guide._filter == Bestiary.Filter.KNOWN, "Known filter")
@@ -99,7 +101,13 @@ func _test_details(parent: Node) -> void:
 		await parent.get_tree().process_frame
 		var foe: Dictionary = DataManager.get_enemy(row.get_meta("id"))
 		_check.call(_guide.get_node("Name").text == foe.name and not _guide.get_node("Location").text.is_empty(), "Visible name and habitat " + foe.id)
-		for path: String in ["Profile/Moves", "Profile/Drops"]:
+		var location: Label = _guide.get_node("Location")
+		_check.call(location.get_combined_minimum_size().x <= 636, "Habitat fits field guide " + foe.id)
+		if foe.id == "key_owl":
+			_check.call("风铃驿道（夜）" in location.text, "Guide shows nocturnal visitor")
+		for tag: String in foe.weaknesses:
+			_check.call(_guide.has_theme_icon(tag, &"Combat") and GameConstants.BATTLE_TAGS[tag] in _guide.get_node("Profile/Weak").get_parsed_text(), "Known weakness uses battle icon and name " + tag)
+		for path: String in ["Profile/Moves", "Profile/Drops", "Profile/Weak", "Profile/Reward"]:
 			var text: RichTextLabel = _guide.get_node(path)
 			_check.call(text.get_content_height() <= text.size.y, "Single row " + path + " " + foe.id)
 		for frame: int in 4:

@@ -1,39 +1,88 @@
 class_name HeroGrowth
 extends RefCounted
 
-
-static func _cost_at(level: int, rules: Dictionary) -> int:
-	return floori(float(rules.exp_factor) * pow(level, float(rules.exp_power)) + float(rules.exp_linear) * level)
+static var _curve_cache: Dictionary = {}
 
 
-static func progress(hero: Dictionary, rules: Dictionary, exp_total: int, flags: Dictionary) -> Dictionary:
+static func _thresholds(rules: Dictionary) -> Array[int]:
+	var key: Array = [rules.cap, rules.exp_factor, rules.exp_power, rules.exp_linear]
+	var cached: Dictionary = _curve_cache
+	if cached.get("key", []) == key:
+		return cached.thresholds
+	var thresholds: Array[int] = [0, 0]
+	for level: int in range(1, rules.cap):
+		var required: int = floori(float(rules.exp_factor) * pow(level, float(rules.exp_power)) + float(rules.exp_linear) * level)
+		thresholds.append(thresholds[level] + required)
+	thresholds.make_read_only()
+	_curve_cache = {"key": key, "thresholds": thresholds}
+	return thresholds
+
+
+static func exp_to_level(rules: Dictionary, growth: Dictionary, target: int) -> int:
+	if growth.is_empty() or target < 1 or target > rules.cap:
+		return -1
+	var level: int = growth.stats.level
+	if target <= level:
+		return 0
+	var thresholds: Array[int] = _thresholds(rules)
+	return thresholds[target] - thresholds[level] - int(growth.current)
+
+
+static func combat_stats(stats: Dictionary, bonus: Dictionary, rules: Dictionary, meal_crit: int) -> Dictionary:
+	var result := {
+		"spell": int(stats.atk) + floori(maxi(0, stats.intelligence - 10) / 3.0),
+		"ward": int(stats.def) + floori(stats.intelligence / 14.0),
+		"penetration": floori(stats.strength / 20.0),
+		"crit": roundi(100.0 * rules.critical_chance) + mini(25, floori(stats.agility / 6.0)) + meal_crit,
+		"crit_power": roundi(100.0 * rules.critical_multiplier) + mini(50, 3 * floori(stats.strength / 15.0)),
+		"break_bonus": mini(20, 3 * floori(stats.strength / 15.0)),
+		"block": floori(stats.vitality / 6.0),
+		"focus": mini(8, floori(stats.intelligence / 10.0)),
+		"healing": 0,
+	}
+	for stat: String in bonus:
+		result[stat] += int(bonus[stat])
+	result.crit = mini(100, result.crit)
+	return result
+
+
+static func _growth_rates(hero: Dictionary) -> Dictionary:
+	var rates: Dictionary = {}
+	for key: String in GameConstants.ATTRIBUTES:
+		rates[key] = roundi(hero.per_level[key] * 100)
+	rates.max_hp = rates.strength * 3 + rates.vitality * 8
+	rates.max_sp = rates.intelligence * 3
+	rates.atk = rates[hero.attack_attribute]
+	rates.def = rates.vitality
+	rates.spd = roundi(rates.agility * 0.8)
+	return rates
+
+
+static func progress(hero: Dictionary, rules: Dictionary, exp_total: int, flags: Dictionary, implied: Dictionary = {}) -> Dictionary:
 	var stats: Dictionary = hero.stats.duplicate(true)
-	var level: int = int(stats.level)
-	var unlocked: bool = flags.get(rules.unlock_flag, false)
+	var base: int = int(stats.level)
+	var unlocked: bool = flags.get(rules.unlock_flag, false) or implied.has(rules.unlock_flag)
 	var quest_exp: int = 0
 	for key: String in rules.quest_exp:
 		if flags.get(key, false):
 			quest_exp += int(rules.quest_exp[key])
 	var total: int = maxi(0, exp_total) + quest_exp
-	var remaining: int = total
-	var need: int = 0
-	while level < int(rules.cap):
-		need = _cost_at(level, rules)
-		if remaining < need:
-			break
-		remaining -= need
-		level += 1
-		need = 0
-	if need == 0:
-		remaining = 0
-	var gained: int = level - int(stats.level)
+	var thresholds: Array[int] = _thresholds(rules)
+	var cap: int = int(rules.cap)
+	var position: int = thresholds[base] + mini(total, thresholds[cap] - thresholds[base])
+	var level: int = thresholds.bsearch(position, false) - 1
+	var remaining: int = position - thresholds[level]
+	var need: int = thresholds[level + 1] - thresholds[level] if level < cap else 0
+	var gained: int = level - base
 	var gains: Dictionary = {}
-	for stat: String in hero.per_level:
-		var rate: float = hero.per_level[stat]
-		stats[stat] = int(stats[stat]) + floori(rate * gained)
+	var rates: Dictionary = _growth_rates(hero)
+	for stat: String in rates:
+		var rate: int = rates[stat]
+		stats[stat] = int(stats[stat]) + floori(rate * gained / 100.0)
 		if need > 0:
-			gains[stat] = floori(rate * (gained + 1)) - floori(rate * gained)
+			gains[stat] = floori(rate * (gained + 1) / 100.0) - floori(rate * gained / 100.0)
 	stats.level = level
+	var points: int = level - 1
 	var bonuses: Dictionary = {}
 	var next_milestone: Dictionary = {}
 	var milestone_exp: int = 0
@@ -42,11 +91,10 @@ static func progress(hero: Dictionary, rules: Dictionary, exp_total: int, flags:
 		if milestone.level <= level:
 			bonuses[stat] = bonuses.get(stat, 0) + int(milestone.value)
 			stats[stat] += int(milestone.value)
+			points += int(milestone.get("study_points", 0))
 			continue
 		next_milestone = milestone.duplicate()
-		milestone_exp = need - remaining
-		for future: int in range(level + 1, milestone.level):
-			milestone_exp += _cost_at(future, rules)
+		milestone_exp = thresholds[int(milestone.level)] - position
 		if milestone.level == level + 1:
 			gains[stat] += int(milestone.value)
 		break
@@ -54,18 +102,18 @@ static func progress(hero: Dictionary, rules: Dictionary, exp_total: int, flags:
 	var objective: Dictionary = {}
 	if unlocked:
 		for step: Dictionary in hero.get("ex_quest", []):
-			if step.has("requires_flag") and not flags.get(step.requires_flag, false):
+			if step.has("requires_flag") and not flags.get(step.requires_flag, false) and not implied.has(step.requires_flag):
 				objective = {"goal": step.gate_hint}
 				break
 			if not flags.get(step.complete_flag, false):
 				objective = step.duplicate()
 				break
 			completed.append(step.complete_flag)
-	var points: int = level - 1
 	for key: String in rules.point_flags:
 		if flags.get(key, false):
 			points += 1
 	return {
+		"healing_bonus": int(stats.intelligence) - int(hero.stats.intelligence),
 		"completed": completed, "objective": objective, "stats": stats, "exp": total, "battle_exp": maxi(0, exp_total), "quest_exp": quest_exp,
 		"bonuses": bonuses, "next_milestone": next_milestone, "milestone_exp": milestone_exp,
 		"current": remaining, "need": need, "next_gains": gains, "points": points, "unlocked": unlocked,

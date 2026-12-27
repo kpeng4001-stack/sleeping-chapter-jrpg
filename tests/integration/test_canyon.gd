@@ -23,9 +23,15 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_world = _main.world_map
 	await _tree.process_frame
 	_check.call(GameState.quest_log().main.done and "工坊" in GameState.journey_progress().goal, "Old signed saves point to the workshop")
+	var sound: SfxPlayer = _main.sound
+	_check.call(sound.music.current_id == "canyon" and sound.ambience.current_id == "furnace", "Signed save starts in the foundry soundscape")
+	var voice: int = sound.music._active
 	await _move(Vector2(63, 305))
+	_check.call(sound.music._active == voice and sound.ambience.current_id == "pipes", "Shift room keeps the tune and replaces the furnace with distant pipes")
 	_check.call(GameState.current_room_id == "room_red_shift" and _main.dialogue_box.is_dialogue_active(), "Workshop leads to Mia")
+	_expect_stage(false)
 	_read()
+	_expect_field()
 	_check.call(GameState.journey_progress().current == "lunchboxes" and not GameState.quest_log().main.done, "Start chapter at the shift room")
 	await _move(Vector2(70, 258))
 	_check.call(GameState.current_room_id == "room_red_shift" and _main.dialogue_box.is_dialogue_active(), "Count the boxes first")
@@ -33,12 +39,25 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	await _talk("Obj_canyon_boxes", "flag_ch1_boxes")
 	await _move(Vector2(70, 258))
 	_check.call(GameState.current_room_id == "room_iron_pot", "Tavern opens")
+	var pot: Node2D = _world.entities_layer.get_node("Obj_canyon_pot")
+	var glow: Array[Node] = _world.lights_layer.get_children()
+	_check.call(glow.any(func(lamp: PointLight2D) -> bool: return lamp.position.distance_to(pot.position) < 20.0), "Light falls at the soup pot")
 	await _talk("Obj_canyon_valve")
 	await _move(Vector2(70, 258))
 	_check.call(GameState.current_room_id == "room_iron_pot" and _main.dialogue_box.is_dialogue_active(), "No steam vent before hearing the signal")
 	_read()
+	var taps: Array[String] = []
+	var collect: Callable = func(key: String, _db: float) -> void:
+		if key in ["pipe_call", "pipe_last", "lid_reply"]:
+			taps.append(key)
+	EventBus.sfx_requested.connect(collect)
 	await _talk("Obj_canyon_pot", "flag_ch1_signal")
+	EventBus.sfx_requested.disconnect(collect)
+	_check.call(taps == ["pipe_call", "pipe_last", "lid_reply"], "Read through both triples, seventh knock and reply once")
 	_check.call(GameState.vitals.is_empty(), "Soup restores the injured party before going underground")
+	await _move(Vector2(70, 258))
+	_check.call(GameState.current_room_id == "room_iron_pot" and "左下角" in _main.dialogue_box.text_label.get_parsed_text(), "After the signal, direct a blocked player to the valve")
+	_read()
 	var before: int = GameState.get_item_count("roast_skewer")
 	await _talk("Obj_canyon_valve", "flag_ch1_valve")
 	await _talk("Obj_canyon_valve")
@@ -52,6 +71,18 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	GameState.reset_new_game()
 
 
+func _expect_stage(mia_enters: bool) -> void:
+	var scene: Node2D = _world._stage
+	_check.call(scene != null and not _world.player.anim_sprite.visible and not _world.follower.anim_sprite.visible, "Replace both travelers for staging")
+	if scene != null:
+		_check.call(scene.has_node("raine") and scene.has_node("hilda"), "Both travelers appear in the scene")
+		_check.call(scene.has_node("npc_mia") == mia_enters, "Only bring Mia downstairs after the pressure falls")
+
+
+func _expect_field() -> void:
+	_check.call(_world._stage == null and _world.player.anim_sprite.visible and _world.follower.anim_sprite.visible, "Restore both travelers and release the stage")
+
+
 func _move(point: Vector2) -> void:
 	await _tree.create_timer(0.61).timeout
 	_world.player.reset_trail(point)
@@ -59,10 +90,17 @@ func _move(point: Vector2) -> void:
 		await _tree.physics_frame
 
 
-func _read() -> void:
+func _read(expect_loan: bool = false) -> void:
+	var initial: Node2D = _world._stage
+	var loan_pending: bool = expect_loan
 	for i: int in 50:
 		if not _main.dialogue_box.is_dialogue_active():
+			if expect_loan:
+				_check.call(not loan_pending, "The loan follows the seven rescues")
 			return
+		if loan_pending and _world._stage != initial:
+			_expect_stage(true)
+			loan_pending = false
 		_press(GameConstants.ACTION_INTERACT)
 	_check.call(false, "Conversation stalled")
 
@@ -106,23 +144,31 @@ func _rescue(saves: SaveSystem) -> void:
 	for i: int in 64:
 		_check.call(_fight(BattleEngine.new(setup, i)), "Break with bow then boost, seed %d" % i)
 	await _move(Vector2(284, 246))
+	_expect_stage(false)
 	_read()
+	_expect_field()
 	var ui: BattleUI = _main.battle_ui
 	_check.call(ui.visible and GameState.has_flag("flag_ch1_brace"), "Meet the colossus")
+	_check.call(_main.sound.music.current_id == "colossus" and _main.sound.ambience.current_id.is_empty(), "Colossus march replaces the furnace")
 	if not ui.visible:
 		return
-	_check.call(_fight(ui.battle), "Win in the hall")
-	ui._next_turn()
-	_press(GameConstants.ACTION_INTERACT)
+	if not await _retry_colossus(saves, ui):
+		return
 	var checkpoint: Dictionary = saves.read_slot(GameConstants.AUTO_SLOT).data
 	_check.call(checkpoint.flags.get("flag_ch1_giant", false) and not checkpoint.flags.has("flag_ch1_seal_obtained"), "Victory saved before the loan")
-	_read()
+	_expect_stage(false)
+	_read(true)
+	_expect_field()
+	_check.call(_main.sound.music.current_id == "canyon" and _main.sound.ambience.current_id == "furnace", "Restore the hall after the loan")
+	_check.call(_main.sound.music._wanted == 1, "Borrowing the seal unlocks the canyon percussion")
 	_check.call(GameState.has_flag("flag_ch1_seal_obtained") and not GameState.has_flag("flag_ch1_completed"), "Supper remains a separate visit")
 	GameState.from_save_dict(checkpoint)
 	_world.load_room("room_ember_hall")
 	await _tree.process_frame
 	_main._resume_room_story()
-	_read()
+	_expect_stage(false)
+	_read(true)
+	_expect_field()
 	_check.call(GameState.has_flag("flag_ch1_seal_obtained") and GameState.gold == checkpoint.gold and GameState.get_region_progress("red_canyon") == 80, "Reload completes the loan without second payout")
 	await _move(Vector2(506, 258))
 	await _move(Vector2(506, 258))
@@ -164,5 +210,136 @@ func _rescue(saves: SaveSystem) -> void:
 	var patrol: BattleEngine = GameState.begin_battle("canyon_bells", 5)
 	_check.call(patrol != null and patrol.unit(2).shield > 0, "Patrol available after supper")
 	if patrol != null:
-		_check.call(_fight(patrol) and GameState.finish_battle(patrol), "Complete a second fight in the canyon")
+		_test_failed_checkpoint(patrol, saves)
 		_check.call(not GameState.encounter_ready("canyon_bells") and GameState.has_flag("flag_ch1_completed"), "Revisit patrol has its own cooldown")
+
+
+func _play_colossus(ui: BattleUI, defend: bool) -> bool:
+	for i: int in 160:
+		if ui.menu == GameConstants.BattleMenu.RESULT:
+			return ui.battle.outcome == (GameConstants.BattleOutcome.DEFEAT if defend else GameConstants.BattleOutcome.VICTORY)
+		if ui.menu == GameConstants.BattleMenu.RESOLVING:
+			ui._process(0.83)
+			continue
+		if ui.menu != GameConstants.BattleMenu.COMMAND:
+			return false
+		if defend:
+			for row: int in GameConstants.BATTLE_COMMANDS.find(GameConstants.BattleAction.DEFEND):
+				_key(KEY_DOWN)
+			_key(KEY_Z)
+			continue
+		var actor: Dictionary = ui.battle.unit(ui.battle.current_actor())
+		var skill: Dictionary = ui.battle.skill_info(actor.skills.front())
+		if actor.sp >= skill.sp_cost:
+			_key(KEY_DOWN)
+			_key(KEY_Z)
+		_key(KEY_Z)
+		if ui.battle.unit(2).shield == 0:
+			for bp: int in mini(3, actor.bp):
+				_key(KEY_E)
+		_key(KEY_Z)
+	return false
+
+
+func _return_to_hall() -> bool:
+	for destination: String in ["room_windbell_road", "room_west_border_gate", "room_copper_forge", "room_red_shift", "room_iron_pot", "room_ember_hall"]:
+		var room: Dictionary = DataManager.get_room(GameState.current_room_id)
+		for portal: Dictionary in room.portals:
+			if portal.target_room == destination:
+				await _move(Vector2(portal.pos[0], portal.pos[1]))
+				break
+		_check.call(GameState.current_room_id == destination and GameState.can_player_move(), "Resume the rescue route after defeat " + destination)
+		if GameState.current_room_id != destination or not GameState.can_player_move():
+			return false
+	await _move(Vector2(284, 246))
+	return _main.battle_ui.visible and not _main.dialogue_box.is_dialogue_active()
+
+
+func _retry_colossus(saves: SaveSystem, ui: BattleUI) -> bool:
+	var before: int = GameState.gold
+	var fee: int = GameState.defeat_fee()
+	var exp_before: int = GameState.party_exp
+	var loss: BattleEngine = ui.battle
+	_key(KEY_F5)
+	_key(KEY_F9)
+	_check.call(not _main.save_menu.visible and ui.visible and not GameState.finish_battle(loss), "No manual save, load or settlement during the fight")
+	var defeated: bool = _play_colossus(ui, true)
+	_check.call(defeated, "Defending until the party falls reaches a playable result")
+	if not defeated:
+		return false
+	var text: String = ui.get_node("Finish/Panel/Details").text
+	var destination: String = DataManager.get_room(GameConstants.TOWN_ROOM_ID).name
+	var goal: String = GameState.journey_progress().goal
+	_check.call("救援费 %d G" % fee in text and "剩余 %d G" % (before - fee) in text, "Rescue cost and remaining balance match the checkpoint")
+	_check.call(destination in text and not goal.is_empty() and goal in text, "Loss identifies the destination and current retry objective")
+	_check.call(destination in ui.get_node("Finish/Panel/Close").text, "Result button names the return destination")
+	_key(KEY_Z)
+	await _tree.process_frame
+	var revive: Dictionary = saves.read_slot(GameConstants.AUTO_SLOT).data
+	_check.call(revive.current_room_id == GameConstants.TOWN_ROOM_ID and revive.vitals.is_empty() and revive.gold == before - fee and revive.party_exp == exp_before, "Revive autosave charges one fee and awards no experience")
+	_check.call(revive.flags.has("flag_ch1_brace") and not revive.flags.has("flag_ch1_giant") and not GameState.finish_battle(loss), "The rescue intro survives, the undefeated boss remains")
+	_key(KEY_F9)
+	_check.call(_main.save_menu.visible and _main.save_menu.loading and _main.save_menu.selected == GameConstants.AUTO_SLOT, "F9 opens on the rescue autosave")
+	_key(KEY_Z)
+	_key(KEY_RIGHT)
+	_key(KEY_Z)
+	_check.call(_main._restoring and _main.save_menu.busy, "Confirming the checkpoint starts a load")
+	for i: int in 7:
+		await _tree.physics_frame
+	_check.call(not _main.save_menu.visible and GameState.can_player_move() and GameState.gold == before - fee and GameState.current_room_id == GameConstants.TOWN_ROOM_ID, "F9 restores the rescue checkpoint")
+	var ready: bool = await _return_to_hall()
+	_check.call(ready, "Retry skips the rescue intro")
+	if not ready:
+		return false
+	var win: BattleEngine = ui.battle
+	var won: bool = _play_colossus(ui, false)
+	_check.call(won, "Retry with real command input wins in the hall")
+	if not won:
+		return false
+	_check.call(destination not in ui.get_node("Finish/Panel/Close").text, "Victory clears the previous return destination")
+	var reward: Dictionary = win.result().rewards
+	_key(KEY_Z)
+	var settled: Dictionary = saves.read_slot(GameConstants.AUTO_SLOT).data
+	EventBus.battle_finished.emit(win)
+	_check.call(_main.dialogue_box.is_dialogue_active() and GameState.gold == before - fee + reward.gold and GameState.party_exp == exp_before + reward.exp, "Duplicate result leaves the handoff and one payout intact")
+	_check.call(settled == saves.read_slot(GameConstants.AUTO_SLOT).data, "Duplicate settlement leaves the pre-loan checkpoint untouched")
+	return true
+
+
+class BlockedAutoSave extends SaveSystem:
+	var attempts: int = 0
+
+	func write_slot(slot: int, _snapshot: Dictionary) -> Error:
+		if slot == GameConstants.AUTO_SLOT:
+			attempts += 1
+		return ERR_FILE_CANT_WRITE
+
+
+func _test_failed_checkpoint(patrol: BattleEngine, saves: SaveSystem) -> void:
+	var prior: Dictionary = saves.read_slot(GameConstants.AUTO_SLOT).data
+	var gold: int = GameState.gold
+	var experience: int = GameState.party_exp
+	var warnings: Array[String] = []
+	var collect: Callable = func(message: String, _accent: String) -> void:
+		if "自动保存失败" in message:
+			warnings.append(message)
+	var blocked := BlockedAutoSave.new(saves._directory)
+	_main.save_system = blocked
+	var ui: BattleUI = _main.battle_ui
+	ui.open(patrol)
+	_check.call(_fight(patrol), "Win the repeatable canyon battle")
+	ui._next_turn()
+	EventBus.toast_requested.connect(collect)
+	_key(KEY_Z)
+	EventBus.battle_finished.emit(patrol)
+	EventBus.toast_requested.disconnect(collect)
+	_main.save_system = saves
+	var reward: Dictionary = patrol.result().rewards
+	_check.call(warnings.size() == 1 and blocked.attempts == 1 and GameState.can_player_move() and not ui.visible, "Failed autosave explains the issue and releases control once")
+	_check.call(GameState.gold == gold + reward.gold and GameState.party_exp == experience + reward.exp, "A failed checkpoint cannot replay rewards")
+	_check.call(saves.read_slot(GameConstants.AUTO_SLOT).data == prior, "Prior checkpoint remains intact on write failure")
+	_main._autosave()
+	var expected: Dictionary = GameState.inventory.duplicate()
+	var recovered: Dictionary = saves.read_slot(GameConstants.AUTO_SLOT).data
+	GameState.from_save_dict(recovered)
+	_check.call(GameState.gold == gold + reward.gold and GameState.party_exp == experience + reward.exp and GameState.inventory == expected, "The next working save persists exactly one payout")

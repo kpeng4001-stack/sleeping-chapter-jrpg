@@ -3,7 +3,7 @@
 [ext_resource type="Material" path="res://assets/themes/atlas_locket.tres" id="locket"]
 [ext_resource type="Material" path="res://assets/themes/atlas_inlay.tres" id="inlay"]
 [ext_resource type="Script" path="res://scripts/ui/atlas_index.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/greenfield_atlas.png" id="map"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/chart_world.png" id="map"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_wash.svg" id="paper"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_pin.svg" id="pin"]
 
@@ -207,6 +207,29 @@ theme_override_font_sizes/font_size = 20
 mouse_filter = 2
 
 
+[node name="Solo" type="VBoxContainer" parent="."]
+visible = false
+offset_left = 737.0
+offset_top = 805.0
+offset_right = 1039.0
+offset_bottom = 869.0
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="Solo"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_type_variation = &"InkTitle"
+theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
+
+[node name="Ability" type="Label" parent="Solo"]
+custom_minimum_size = Vector2(0, 31)
+layout_mode = 2
+theme_type_variation = &"InkNote"
+theme_override_font_sizes/font_size = 18
+vertical_alignment = 1
+
 [node name="Hero0" type="Control" parent="."]
 offset_left = 390.0
 offset_top = 805.0
@@ -243,7 +266,7 @@ offset_bottom = 61.0
 text = ""
 vertical_alignment = 1
 theme_type_variation = &"InkNote"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 18
 mouse_filter = 2
 
 
@@ -283,18 +306,6 @@ offset_bottom = 61.0
 text = ""
 vertical_alignment = 1
 theme_type_variation = &"InkNote"
-theme_override_font_sizes/font_size = 17
-mouse_filter = 2
-
-
-[node name="Keys" type="Label" parent="."]
-offset_left = 36.0
-offset_top = 893.0
-offset_right = 528.0
-offset_bottom = 936.0
-text = "↑ ↓  选择       Z  打开       Tab  翻页"
-vertical_alignment = 1
-theme_type_variation = &"InkNote"
 theme_override_font_sizes/font_size = 18
 mouse_filter = 2
 
@@ -328,3 +339,14 @@ text = "合上   B"
 focus_mode = 0
 theme_type_variation = &"Order"
 theme_override_font_sizes/font_size = 19
+
+[node name="Lessons" type="Button" parent="."]
+offset_left = 350.0
+offset_top = 895.0
+offset_right = 528.0
+offset_bottom = 937.0
+text = "旅途教学  F1"
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"Order"
+theme_override_font_sizes/font_size = 21

@@ -1,18 +1,18 @@
 class_name SfxPlayer
 extends Node
 
-var music: AudioLayer = AudioLayer.new()
-var ambience: AudioLayer = AudioLayer.new()
+enum Passage { WORLD, OPENING, BRIDGE, EVE }
+
+@onready var music: MusicDirector = MusicDirector.new()
+@onready var ambience: AudioLayer = AudioLayer.new()
 var levels: Dictionary = {}
 var _config: Dictionary = {}
 var _zone: Dictionary = {}
-var _path: String
+var _preferences := PreferenceFile.new()
 var _step: int = 0
-var _battle: String = ""
+var _room_battle: String = ""
+var _battle_track: String = ""
 var _story: String = ""
-var _pending_story: String = ""
-var _resume_id: String = ""
-var _resume_position: float = 0.0
 var _stream_cache: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
 var _next_idx: int = 0
@@ -24,6 +24,10 @@ var _notification_frame: int = -1
 var _cue_frames: Dictionary[String, int] = {}
 var _victory_voice: AudioStreamPlayer
 var _in_dialogue: bool = false
+var _passage: Passage = Passage.WORLD
+var _night: bool = false
+var _tap_wait: float = 0.0
+var _pending_taps: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -36,29 +40,40 @@ func _ready() -> void:
 		voice.finished.connect(_on_voice_finished.bind(voice))
 	EventBus.sfx_requested.connect(_on_sfx_requested)
 	EventBus.dialogue_started.connect(_on_dialogue_started)
-	EventBus.dialogue_requested.connect(_on_dialogue_requested)
 	EventBus.dialogue_finished.connect(_on_dialogue_finished)
 	EventBus.toast_requested.connect(_on_toast_requested.unbind(2))
 	EventBus.item_received.connect(_on_toast_requested.unbind(2))
-	EventBus.path_action_menu_requested.connect(_on_path_action_menu_requested)
-	EventBus.journal_toggle_requested.connect(_on_journal_toggle_requested)
 	EventBus.interaction_target_changed.connect(_on_target_changed)
-	EventBus.room_loaded.connect(_on_room_loaded)
+	EventBus.town_minute_changed.connect(_on_minute_changed)
 	EventBus.footstep.connect(_on_footstep)
 	EventBus.battle_music_changed.connect(_on_battle_music_changed)
 	EventBus.save_completed.connect(_on_save_completed)
 
 
-func configure(config: Dictionary, room: String, path: String = GameConstants.AUDIO_SETTINGS_PATH) -> void:
+func configure(config: Dictionary, room: String, path: String = GameConstants.AUDIO_SETTINGS_PATH, minute: int = -1, on_title: bool = false) -> void:
+	_passage = Passage.OPENING if on_title else Passage.WORLD
+	_stream_cache.clear()
 	_config = config
-	_path = path
-	var prefs: ConfigFile = ConfigFile.new()
-	if FileAccess.file_exists(path) and prefs.load(path) != OK:
-		prefs.clear()
+	var prefs: Dictionary = _preferences.read(path, "volume")
 	for channel: String in GameConstants.AUDIO_CHANNELS:
-		var value: Variant = prefs.get_value("volume", channel, config.levels[channel])
-		set_level(channel, int(value) if value is int or value is float else int(config.levels[channel]))
-	_on_room_loaded(room)
+		var value: Variant = prefs.get(channel)
+		set_level(channel, int(clampf(value, 0, 100)) if value is int or value is float else int(config.levels[channel]))
+	enter_room(room, minute)
+
+
+func set_opening() -> void:
+	_passage = Passage.OPENING
+	_refresh_layers()
+
+
+func set_prelude(active: bool) -> void:
+	_passage = Passage.BRIDGE if active else Passage.WORLD
+	_refresh_layers()
+
+
+func set_sundown() -> void:
+	_passage = Passage.EVE
+	_refresh_layers()
 
 
 func set_level(channel: String, value: int) -> void:
@@ -70,18 +85,26 @@ func set_level(channel: String, value: int) -> void:
 	elif channel == "ambience":
 		ambience.level = levels[channel] / 100.0
 	else:
-		if channel == "effects" and levels[channel] == 0 and _victory_voice != null:
-			_victory_voice.stop()
-			_on_voice_finished(_victory_voice)
+		if channel == "effects" and levels[channel] == 0:
+			_pending_taps.clear()
+			_tap_wait = 0.0
+			if _victory_voice != null:
+				_victory_voice.stop()
+				_on_voice_finished(_victory_voice)
 		for voice: AudioStreamPlayer in _players:
 			if voice.get_meta("channel", "") == channel:
 				voice.volume_linear = levels[channel] / 100.0 * float(voice.get_meta("gain"))
 
 
 func _process(delta: float) -> void:
+	if _tap_wait > 0.0:
+		_tap_wait -= delta
+		if _tap_wait <= 0.0 and not _pending_taps.is_empty():
+			var tap: Dictionary = _pending_taps.pop_front()
+			_play_taps(tap.key, tap.db)
 	if _target_wait > 0.0:
 		_target_wait -= delta
-		if _target_wait <= 0.0 and not _in_dialogue and _battle.is_empty():
+		if _target_wait <= 0.0 and not _in_dialogue and _battle_track.is_empty():
 			play_sfx("cursor", -17.0)
 	if _bridge_wait > 0.0:
 		_bridge_wait -= delta
@@ -89,11 +112,25 @@ func _process(delta: float) -> void:
 			play_sfx("bridge", _bridge_db)
 
 
-func save_levels() -> Error:
-	var prefs: ConfigFile = ConfigFile.new()
-	for channel: String in levels:
-		prefs.set_value("volume", channel, levels[channel])
-	return prefs.save(_path)
+func save_levels(changed: bool = true) -> Error:
+	return _preferences.write(levels, changed)
+
+
+func drain() -> void:
+	process_mode = Node.PROCESS_MODE_DISABLED
+	_config = {}
+	_zone = {}
+	_pending_taps.clear()
+	_stream_cache.clear()
+	var pending: Array[WeakRef] = []
+	for voice: AudioStreamPlayer in find_children("*", "AudioStreamPlayer", true, false):
+		if voice.has_stream_playback():
+			pending.append(weakref(voice.get_stream_playback()))
+		voice.stop()
+		voice.stream = null
+	var deadline: int = Time.get_ticks_msec() + 500
+	while Time.get_ticks_msec() < deadline and pending.any(func(ref: WeakRef) -> bool: return ref.get_ref() != null):
+		await get_tree().process_frame
 
 
 func _exit_tree() -> void:
@@ -103,41 +140,67 @@ func _exit_tree() -> void:
 	_stream_cache.clear()
 
 
-func _on_room_loaded(room: String) -> void:
+func enter_room(room: String, minute: int) -> void:
 	if _config.is_empty():
 		return
+	_night = _is_night(minute)
 	_target_id = ""
 	_target_wait = 0.0
 	_bridge_wait = 0.0
+	_pending_taps.clear()
+	_tap_wait = 0.0
+	_room_battle = _config.battle_rooms.get(room, _config.battle_default)
 	_zone = _config.zones.get(_config.rooms.get(room, ""), {})
 	_step = 0
 	_refresh_layers()
 
 
-func _refresh_layers() -> void:
+func _is_night(minute: int) -> bool:
+	var night: Dictionary = _config.night
+	return minute >= night.start or (minute >= 0 and minute < night.end)
+
+
+func _on_minute_changed(minute: int) -> void:
+	if _config.is_empty():
+		return
+	var night: bool = _is_night(minute)
+	if _night == night:
+		return
+	_night = night
+	_refresh_layers(_config.night.fade_seconds)
+
+
+func _refresh_layers(fade_seconds: float = 0.0) -> void:
 	if _zone.is_empty():
 		return
-	var track: String = _zone.music
-	var environment: String = _zone.ambience
-	if not _battle.is_empty():
-		track = _config.encounters.get(_battle, _config.battle_default)
+	var zone: Dictionary = _zone
+	if _passage == Passage.BRIDGE:
+		zone = _config.zones[_config.prelude_zone]
+	elif _passage == Passage.EVE:
+		zone = _config.zones.get(_config.rooms.get(GameConstants.TOWN_ROOM_ID, ""), _zone)
+	var track: String = zone.music
+	var environment: String = zone.ambience
+	if _passage == Passage.EVE or (_night and _passage == Passage.WORLD):
+		track = _config.night.music.get(track, track)
+		environment = _config.night.ambience.get(environment, environment)
+	if _passage == Passage.OPENING:
+		track = _config.get("opening_track", track)
 		environment = ""
-	elif not _story.is_empty():
-		track = _story
-	var override: bool = not _battle.is_empty() or not _story.is_empty()
-	if override and _resume_id.is_empty():
-		_resume_id = music.current_id
-		_resume_position = music.position_seconds()
-	var resume: bool = not override and _resume_id == track
-	music.switch_to(track, _config.tracks, _config.fade_seconds, _resume_position if resume else 0.0)
-	ambience.switch_to(environment, _config.ambience, _config.fade_seconds)
-	if not override:
-		_resume_id = ""
+	var override: String = _story
+	if not _battle_track.is_empty():
+		override = _battle_track
+		environment = ""
+	var duration: float = fade_seconds if fade_seconds > 0.0 else _config.fade_seconds
+	music.route(track, override, _config, duration)
+	if not ambience.switch_to(environment, _config.ambience, duration):
+		ambience.switch_to("", _config.ambience, duration)
 
 
 func _on_battle_music_changed(encounter_id: String) -> void:
-	_battle = encounter_id
-	if _battle.is_empty() and _victory_voice != null:
+	if _config.is_empty():
+		return
+	_battle_track = "" if encounter_id.is_empty() else _config.encounters.get(encounter_id, _room_battle)
+	if _battle_track.is_empty() and _victory_voice != null:
 		if _victory_voice.playing and _victory_voice.stream == _stream_cache.get("victory"):
 			var fade: Tween = create_tween()
 			fade.tween_method(_fade_victory.bind(_victory_voice), _victory_voice.volume_linear, 0.0, 0.15)
@@ -159,7 +222,7 @@ func _fade_victory(level: float, voice: AudioStreamPlayer) -> void:
 
 
 func _on_footstep() -> void:
-	if _zone.is_empty() or not _battle.is_empty():
+	if _zone.is_empty() or not _battle_track.is_empty():
 		return
 	var steps: Array = _zone.steps
 	play_sfx(steps[_step % steps.size()], -15.0)
@@ -172,18 +235,11 @@ func _on_save_completed(slot: int) -> void:
 		play_sfx("save", -6.0)
 
 
-func _on_dialogue_requested(payload: Dictionary) -> void:
-	if _config.is_empty():
-		return
-	_pending_story = _config.story.get(payload.get("meta", {}).get("dialogue_id", ""), "")
-
-
-func _on_dialogue_started() -> void:
+func _on_dialogue_started(payload: Dictionary) -> void:
 	if _config.is_empty():
 		return
 	_in_dialogue = true
-	_story = _pending_story
-	_pending_story = ""
+	_story = _config.story.get(payload.get("meta", {}).get("dialogue_id", ""), "")
 	_refresh_layers()
 	music.duck = db_to_linear(_config.duck_db)
 	ambience.duck = music.duck
@@ -204,14 +260,6 @@ func _on_toast_requested() -> void:
 	play_sfx("toast", -8.0)
 
 
-func _on_path_action_menu_requested(_target_info: Dictionary) -> void:
-	play_sfx("cursor", -5.0)
-
-
-func _on_journal_toggle_requested(_tab: int) -> void:
-	play_sfx("page_turn", -5.0)
-
-
 func _on_target_changed(target_info: Dictionary) -> void:
 	var id: String = target_info.get("id", "")
 	if _config.is_empty() or _target_id == id:
@@ -224,6 +272,9 @@ func _on_sfx_requested(key: String, volume_db: float) -> void:
 	if _config.is_empty():
 		return
 	match key:
+		"pipe_call", "pipe_last", "lid_reply":
+			_play_taps(key, volume_db)
+			return
 		"bridge":
 			_bridge_wait = _config.bridge_delay
 			_bridge_db = volume_db
@@ -238,17 +289,29 @@ func _on_sfx_requested(key: String, volume_db: float) -> void:
 	play_sfx(key, volume_db)
 
 
+func _play_taps(key: String, volume_db: float) -> void:
+	if levels.effects == 0:
+		return
+	if _tap_wait > 0.0:
+		_pending_taps.append({"key": key, "db": volume_db})
+		return
+	play_sfx(key, volume_db)
+	var stream: AudioStream = _stream_cache.get(key)
+	if stream != null:
+		_tap_wait = stream.get_length()
+
+
 func play_sfx(sfx_key: String, volume_db: float = -4.0) -> void:
-	if _config.is_empty() or _players.is_empty():
+	if _config.is_empty() or _players.is_empty() or not is_finite(volume_db):
 		return
 	var channel: String = "dialogue" if sfx_key.begins_with("type_") else "effects"
 	if levels[channel] == 0:
 		return
 	if not _stream_cache.has(sfx_key):
-		var path: String = _config.sfx.get(sfx_key, "")
-		if path.is_empty() or not ResourceLoader.exists(path):
+		var stream: AudioStream = AudioLayer.read_stream(_config.sfx.get(sfx_key))
+		if stream == null:
 			return
-		_stream_cache[sfx_key] = load(path) as AudioStream
+		_stream_cache[sfx_key] = stream
 	var chosen: int = _next_idx
 	for offset: int in range(_players.size()):
 		var candidate: int = (_next_idx + offset) % _players.size()
@@ -265,7 +328,7 @@ func play_sfx(sfx_key: String, volume_db: float = -4.0) -> void:
 	voice.set_meta("channel", channel)
 	voice.set_meta("gain", db_to_linear(volume_db))
 	voice.volume_linear = db_to_linear(volume_db) * levels[channel] / 100.0
-	if sfx_key == "victory" and not _battle.is_empty():
+	if sfx_key == "victory" and not _battle_track.is_empty():
 		_victory_voice = voice
 		music.duck = db_to_linear(_config.victory_duck_db)
 	if DisplayServer.get_name() != "headless":

@@ -55,14 +55,12 @@ class StaticContracts(unittest.TestCase):
                 self.assertEqual("[Data] invalid characters" in report, not valid)
                 self.assertEqual("Runtime reachability requires valid data" in report, not valid)
 
-    def test_imported_tilesets_match_shipped_collisions(self):
-        for pack in ("lpc", "cainos"):
-            with self.subTest(pack=pack):
-                folder = Path("assets/third_party") / pack / "tilesets"
-                texture = folder / f"greenfield_{pack}_tiles.png"
-                resource = validator.ROOT / folder / f"greenfield_{pack}_tileset.tres"
-                self.assertTrue((validator.ROOT / texture).is_file())
-                self.assertEqual(tileset.greenfield_atlas(texture).encode("utf8"), resource.read_bytes())
+    def test_lpc_atlas_matches_shipped_collisions(self):
+        folder = Path("assets/third_party/lpc/tilesets")
+        texture = folder / "greenfield_lpc_tiles.png"
+        resource = validator.ROOT / folder / "greenfield_lpc_tileset.tres"
+        self.assertTrue((validator.ROOT / texture).is_file())
+        self.assertEqual(tileset.greenfield_atlas(texture).encode("utf8"), resource.read_bytes())
 
     def test_duplicate_nested_key(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -111,6 +109,36 @@ class StaticContracts(unittest.TestCase):
         self.errors.clear()
         validator.check_bridge_survey("redraw", lines[:i + 1])
         self.assertIn("follow-up", str(self.errors))
+
+    def test_spawn_inside_portal(self):
+        data = tables.load_tables(validator.ROOT)
+        room = data["rooms"]["rooms"]["room_raine_living"]
+        door = room["portals"][0]
+        validator.check_field_encounters(data)
+        self.assertFalse(self.errors)
+        room["spawn_points"]["bad_return"] = door["pos"].copy()
+        validator.check_field_encounters(data)
+        self.assertTrue(any("room_raine_living/bad_return" in msg and door["id"] in msg for msg in self.errors))
+
+    def test_interaction_target_bounds(self):
+        data = tables.load_tables(validator.ROOT)
+        town = data["rooms"]["rooms"]["room_wheat_town"]
+        for group, key in (("npcs", "npc_id"), ("interactables", "id")):
+            target = town[group][0]
+            for field, invalid in (("trigger_offset", [10]), ("trigger_size", [48, 0])):
+                self.errors.clear()
+                with patch.dict(target, {field: invalid}):
+                    validator.check_field_encounters(data)
+                self.assertTrue(any(target[key] in msg and field in msg for msg in self.errors))
+
+    def test_invalid_portal_bounds(self):
+        data = tables.load_tables(validator.ROOT)
+        door = data["rooms"]["rooms"]["room_raine_living"]["portals"][0]
+        for size in ([0, 32], [32], ["24", 16]):
+            self.errors.clear()
+            door["size"] = size
+            validator.check_field_encounters(data)
+            self.assertTrue(any("Invalid portal bounds" in msg and door["id"] in msg for msg in self.errors))
 
     def test_nondefault_spawn_outside_map(self):
         rooms = tables.load_table(validator.ROOT, "rooms")
@@ -166,6 +194,24 @@ class StaticContracts(unittest.TestCase):
             self.assertIn("assets/icon.svg", self.errors[0])
             self.assertIn("docs/ui/proof/preview.svg", self.errors[0])
 
+    def test_battlefield_aspect(self):
+        with tempfile.TemporaryDirectory() as td, patch.object(validator, "ROOT", Path(td)):
+            root = Path(td)
+            (root / "data").mkdir()
+            (root / "assets").mkdir()
+            for width, height, valid in ((1672, 941, True), (540, 313, True), (540, 480, False)):
+                self.errors.clear()
+                (root / "assets/stage.svg").write_text(f'<svg width="{width}" height="{height}"/>')
+                entry = {"path": "assets/stage.svg", "expected_size": [width, height], "tier": "procedural",
+                         "category": "battlefield", "region": "greenfield", "protected": False}
+                manifest = {"schema_version": 1, "assets": {"field": entry}}
+                (root / "data/asset_manifest.json").write_text(json.dumps(manifest))
+                validator.check_asset_manifest()
+                if valid:
+                    self.assertEqual(self.errors, [])
+                else:
+                    self.assertIn("assets/stage.svg battlefield", str(self.errors))
+
     def test_manifest_duplicate_paths_and_import_options(self):
         with tempfile.TemporaryDirectory() as td, patch.object(validator, "ROOT", Path(td)):
             root = Path(td)
@@ -193,9 +239,63 @@ class StaticContracts(unittest.TestCase):
         data = tables.load_tables(validator.ROOT)
         validator.check_battle_data(data)
         self.assertEqual(self.errors, [])
-        data["encounters"]["encounters"]["windbell_slimes"]["enemies"].append("wheat_slime")
+        members = data["encounters"]["encounters"]["windbell_slimes"]["enemies"]
+        members.append("lost_ram")
+        validator.check_battle_data(data)
+        self.assertEqual(self.errors, [])
+        members.append("wheat_slime")
         validator.check_battle_data(data)
         self.assertIn("windbell_slimes", str(self.errors))
+
+    def test_enemy_assist(self):
+        data = tables.load_tables(validator.ROOT)
+        foe = data["enemies"]["enemies"]["wheat_slime"]
+        for rule in ({"type": "guard"}, {"type": "mend", "value": 8}, {"type": "rally", "value": 20}):
+            with patch.dict(foe, assist=rule):
+                validator.check_battle_data(data)
+                self.assertEqual(self.errors, [])
+        for rule in (None, [], {}, {"type": "mend"}, {"type": "guard", "value": 5},
+                     {"type": "rally", "value": True}, {"type": "rally", "value": 101},
+                     {"type": "mend", "value": 0}, {"type": "unknown", "value": 1}):
+            with self.subTest(rule=rule), patch.dict(foe, assist=rule):
+                self.errors.clear()
+                validator.check_battle_data(data)
+                self.assertIn("wheat_slime.assist", str(self.errors))
+
+    def test_roaming_modifiers(self):
+        data = tables.load_tables(validator.ROOT)
+        rules = data["battle_rules"]["battle_rules"]
+        original = rules["roaming"]
+        for key, value in (("day", 1), ("night", 0.9), ("night_exp", True), ("extra", 2)):
+            self.errors.clear()
+            rules["roaming"] = original | {key: value}
+            validator.check_battle_data(data)
+            self.assertIn("battle_rules.roaming", str(self.errors))
+
+    def test_patrol_rotations(self):
+        data = tables.load_tables(validator.ROOT)
+        encounters = data["encounters"]["encounters"]
+        road = encounters["road_reeds"]
+        pools = road["rotation"]
+        validator.check_battle_data(data)
+        self.assertEqual(self.errors, [])
+        for invalid in (None, [], {}, {**pools, "extra": []}, {**pools, "night": []},
+                        {"night": [["lily_frog"]], "day": []}):
+            with self.subTest(pools=invalid), patch.dict(road, rotation=invalid):
+                self.errors.clear()
+                validator.check_battle_data(data)
+                self.assertIn("road_reeds.rotation", str(self.errors))
+        for group in (None, [], [[]], ["unknown"], ["lily_frog"] * 4, ["geode"], ["windmill_golem"],
+                      ["moss_stag"], road["enemies"][::-1]):
+            with self.subTest(group=group), patch.dict(pools, day=[group, pools["day"][1]]):
+                self.errors.clear()
+                validator.check_battle_data(data)
+                self.assertIn("road_reeds.rotation", str(self.errors))
+        for key in ("windbell_slimes", "meadow_crown"):
+            with patch.dict(encounters[key], rotation=pools):
+                self.errors.clear()
+                validator.check_battle_data(data)
+                self.assertIn(key + ".rotation", str(self.errors))
 
     def test_patrol_contract(self):
         data = tables.load_tables(validator.ROOT)

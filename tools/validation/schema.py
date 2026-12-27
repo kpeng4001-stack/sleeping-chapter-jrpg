@@ -1,22 +1,24 @@
 """Reject unknown JSON fields before runtime defaults can hide a typo."""
 
 from collections import Counter, defaultdict
+import math
 from pathlib import Path
 import re
 
 # Each pair lists required and optional fields. Dynamic maps keep their own key space.
 RECORDS = {
+    "tutorials": ("id title chapter event pages", "trail cue"),
     "books": ("id title author publisher category pages", ""),
     "characters": ("id name english_name age title region region_name role weapon_type element path_action_id "
-                   "sprite_frames portrait initial_in_party stats skills bio per_level",
+                   "sprite_frames portrait initial_in_party stats skills bio keepsakes attack_attribute per_level",
                    "study_paths study_skill talents trait trait_text quest_title ex_quest advanced ex_skills"),
     "codex": ("id title category description roast_note subtitle", ""),
     "dialogues": ("id lines actions", "staging title"),
-    "encounters": ("id can_escape enemies", "clear_flag story respawn_minutes gear_drop lure"),
+    "encounters": ("id can_escape enemies", "clear_flag story respawn_minutes gear_drop lure rotation"),
     "enemies": ("id name level max_hp atk def spd max_shield weaknesses exp_reward gold_reward drops skills "
-                "sprite_path family trail_name trace codex_note", "codex_id faces_left field_walk"),
+                "sprite_path family trail_name trace codex_note", "codex_id faces_left field_walk assist"),
     "interactables": ("id default display_name room path_actions", "sprite_path sprite_variant wind_dial quest"),
-    "items": ("id name category description roast price initial_qty", "battle_effect passive material catalyst_rate source affix awakening native"),
+    "items": ("id name category description roast price initial_qty", "battle_effect meal_effect passive material catalyst_rate source affix awakening native"),
     "npcs": ("id name title sprite_frames portrait default_facing interactable_id", ""),
     "path_actions": ("id name actor_id description fallback_lines", ""),
     "rooms": ("id name region subtitle tile_size width_tiles height_tiles origin player_spawn spawn_points "
@@ -24,19 +26,19 @@ RECORDS = {
               "tileset legend ambience ambient_color arrival cloud_shadows collision_rects decorations "
               "encounter_stage_offset encounters guide hints lights resume_encounters wind_puzzle "
               "backdrop_path backdrop_scale backdrop_offset"),
-    "shops": ("name caption goods resale rest", "host forge lesson shelves service alchemy"),
+    "shops": ("name caption goods resale rest", "host forge lesson shelves service alchemy wait_only"),
     "skills": ("id name description element hits power sp_cost target weapon_type",
                "heal_hp learn_cost learn_level reveal_weakness self_heal technique unlock_flag line"),
     "skits": ("id title participants lines", "unlock"),
 }
 CONFIGS = {
-    "journey": "prelude inscription address register route milestones quests commissions",
+    "journey": "overture prelude morning inscription address register route milestones quests commissions",
     "audio": "levels fade_seconds duck_db victory_duck_db typing_interval clause_pause target_delay bridge_delay "
-             "step_distance tracks ambience sfx zones rooms battle_default encounters story weapons skills",
-    "battle_rules": "attack_factor defense_factor weakness_multiplier break_multiplier defend_multiplier variance "
+             "step_distance tracks score ambience sfx zones rooms night prelude_zone opening_track battle_default battle_rooms encounters story weapons skills",
+    "battle_rules": "roaming attack_factor defense_factor keepsake_resistance keepsake_traits weakness_multiplier break_multiplier defend_multiplier variance "
                     "critical_chance critical_multiplier tie_jitter bp_initial bp_cap bp_recovery damage_boost "
-                    "heal_boost escape_base escape_speed_factor escape_min escape_max forge reforge field_loot gear_pairs growth defeat",
-    "town_life": "start_minute minutes_per_second wake_times sky indoors residents indoor_tint night_light_gain households",
+                    "heal_boost escape_base escape_speed_factor escape_min escape_max forge reforge field_loot gear_pairs gear_specialties growth defeat",
+    "town_life": "start_minute minutes_per_second day_start night_start outdoors wake_times sky indoors residents indoor_tint night_light_gain households",
 }
 PLACEMENTS = {
     "decorations": ("sprite_path pos layer", "anchor_bottom anchor_pad flip_h keeper rotate_speed solid_rect "
@@ -49,6 +51,15 @@ PLACEMENTS = {
     "encounters": ("id pos size scale", "requires_flag patrol"),
 }
 PREFIX = {"books": "book_", "codex": "codex_", "dialogues": "dlg_", "rooms": "room_", "npcs": "npc_", "skits": "skit_"}
+
+
+def vector(value: object, size: int = 2) -> bool:
+    return (isinstance(value, list) and len(value) == size
+            and all(type(n) in (int, float) and math.isfinite(n) for n in value))
+
+
+def positive_size(value: object) -> bool:
+    return vector(value) and min(value) > 0
 
 
 class Schema:
@@ -93,13 +104,29 @@ class Schema:
         guaranteed = False
         alternatives = defaultdict(set)
         extra = " motion paper" if path.startswith("dialogues.") else ""
-        if path.startswith("journey.quests.") and not choice:
+        if path.startswith(("journey.quests.", "journey.morning.")) and not choice:
             extra = " paper"
-        spec = ("text", "speaker portrait mood sfx sfx_at sfx_db bridge_survey register" + extra + ("" if choice else " condition"))
+        if path.startswith("journey.morning.steps.") and not choice:
+            extra += " sketch"
+        spec = ("text", "speaker portrait mood emphasis sfx sfx_at sfx_db bridge_survey register" + extra + ("" if choice else " condition"))
         for line, where in self.children(obj, path, key, spec):
             for field in ("speaker", "mood", "text"):
                 if field in line and not isinstance(line[field], str):
                     self.fail(where + "." + field, "expected string")
+            text = line["text"]
+            if isinstance(text, str):
+                if "emphasis" in line:
+                    term = line["emphasis"]
+                    if (not isinstance(term, str) or not 1 <= len(term.strip()) <= 14
+                            or term != term.strip() or "\n" in term or text.count(term) != 1):
+                        self.fail(where + ".emphasis", "expected one short phrase that appears exactly once")
+                if len(text) > 55:
+                    self.fail(where + ".text", "dialogue exceeds 55 characters")
+                if text.count("\n") > 2 or any(not row.strip() for row in text.split("\n")):
+                    self.fail(where + ".text", "expected up to three non-empty lines")
+                if line.get("speaker", "旁白") != "旁白" and re.search(
+                        r"按[住下]?\s*(?:Tab|Shift|Esc|F[0-9]{1,2}|[A-Z])(?![A-Za-z0-9])", text):
+                    self.fail(where + ".text", "put key prompts in narration or UI")
             if "register" in line:
                 section = line["register"]
                 if (section not in ("address", "sign", "title", "read") or "condition" in line
@@ -107,6 +134,12 @@ class Schema:
                         or (section == "read" and not path.startswith("interactables.gate_milestone."))
                         or (section != "read" and path != "dialogues.dlg_west_farewell")):
                     self.fail(where + ".register", "invalid passbook section or location")
+            if "sketch" in line:
+                motif = line["sketch"]
+                paper = line.get("paper")
+                if (motif not in ("harbor", "ram", "buns", "home", "roll") or (motif in ("home", "roll")) == ("paper" in line)
+                        or (isinstance(paper, list) and any(isinstance(s, str) and len(s) > 16 for s in paper))):
+                    self.fail(where + ".sketch", "use a short letter for a stamp and no paper for the roll or memory of home")
             if "paper" in line:
                 paper = line["paper"]
                 if (not isinstance(paper, list) or len(paper) != 3
@@ -149,7 +182,7 @@ class Schema:
                 self.fail(name, "missing schema")
         return tables
 
-    def milestones(self, config: dict) -> None:
+    def milestones(self, config: dict, objects: dict) -> None:
         marks, route = config["milestones"], config["route"]
         if (not isinstance(route, list) or len(route) != 8 or not all(isinstance(k, str)
                 and re.fullmatch("[a-z][a-z0-9_]*", k) for k in route) or len(set(route)) != len(route)
@@ -157,6 +190,7 @@ class Schema:
             self.fail("journey.route", "expected eight distinct milestones and a contiguous playable prefix")
             return
         flags, ids = set(), set()
+        visits = {}
         for key, mark in marks.items():
             path = "journey.milestones." + key
             if not self.fields(mark, path, "title start steps", "on_arrival"):
@@ -165,12 +199,14 @@ class Schema:
                 self.fail(path, "on_arrival must be boolean")
             if not all(isinstance(mark[k], str) and mark[k].strip() for k in ("title", "start")) or not mark["steps"]:
                 self.fail(path, "empty title, objective or steps")
-            for step, where in self.children(mark, path, "steps", ("flag goal papers", "")):
+            for step, where in self.children(mark, path, "steps", ("flag goal papers", "first_inspection")):
                 if (not isinstance(step["flag"], str) or step["flag"] in flags or not isinstance(step["goal"], str)
                         or not 1 <= len(step["goal"].strip()) <= 31):
                     self.fail(where, "invalid goal or repeated flag")
                 else:
                     flags.add(step["flag"])
+                    if "first_inspection" in step:
+                        visits[step["flag"]] = (step["first_inspection"], where + ".first_inspection")
                 for paper, loc in self.children(step, where, "papers", ("id title note waiting", "")):
                     if (not all(isinstance(v, str) and v.strip() for v in paper.values())
                             or not re.fullmatch("[a-z][a-z0-9_]*", paper["id"]) or paper["id"] in ids | {"goal"}):
@@ -179,6 +215,28 @@ class Schema:
                         ids.add(paper["id"])
             if isinstance(mark["steps"], list) and mark["steps"] and not self.errors and not mark["steps"][-1]["papers"]:
                 self.fail(path, "final step needs a keepsake")
+        for target, obj in objects.items():
+            entries = obj.get("default")
+            if not isinstance(entries, list):
+                continue
+            for index, entry in enumerate(entries):
+                if not isinstance(entry, dict) or not isinstance(entry.get("actions"), list):
+                    continue
+                cond = entry.get("condition", {})
+                if not isinstance(cond, dict) or not {"inspect_count_eq", "inspect_count_gte"} & cond.keys():
+                    continue
+                for action in entry["actions"]:
+                    if not isinstance(action, dict) or action.get("type") != "set_flag" or action.get("value", True) is not True:
+                        continue
+                    flag = action.get("key")
+                    if not isinstance(flag, str) or flag not in flags:
+                        continue
+                    if index == 0 and cond.get("inspect_count_eq") == 0 and visits.get(flag, (None,))[0] == target:
+                        del visits[flag]
+                    else:
+                        self.fail(f"interactables.{target}.default[{index}]", "counted milestone needs matching first_inspection at visit zero")
+        for _, where in visits.values():
+            self.fail(where, "must refer to the first inspection that sets this flag")
 
     def tale(self, quest, path, tables, used, history):
         actor = quest["companion"]
@@ -260,10 +318,12 @@ class Schema:
                 self.tale(quest, path, tables, tale_flags, history)
                 continue
             seen = set()
-            for step, where in self.children(quest, path, "steps", ("goal", "flag has_item")):
+            for step, where in self.children(quest, path, "steps", ("goal journal", "flag has_item")):
                 goal = step["goal"]
                 test = step.get("flag", step.get("has_item"))
-                if (len(step) != 2 or not isinstance(test, str) or test in seen
+                if not isinstance(step["journal"], str) or not 0 < len(step["journal"].strip()) <= 64:
+                    self.fail(where + ".journal", "expected short journal entry")
+                if (len(step) != 3 or not isinstance(test, str) or test in seen
                         or "has_item" in step and test not in items
                         or not isinstance(goal, str) or not 0 < len(goal.strip()) <= 24):
                     self.fail(where, "invalid quest step")
@@ -303,6 +363,15 @@ class Schema:
             if (not isinstance(job["kind"], str) or not isinstance(job["target"], str)
                     or job["target"] not in targets.get(job["kind"], ())):
                 self.fail(where, "invalid commission target")
+            elif job["kind"] == "delivery" and job["goal"] != tables["items"][job["target"]]["name"]:
+                self.fail(where + ".goal", "expected the delivery item name without a verb or quantity")
+            elif job["kind"] == "hunt":
+                encounter = tables["encounters"][job["target"]]
+                base, pools = encounter.get("enemies"), encounter.get("rotation")
+                if isinstance(base, list) and base and isinstance(pools, dict):
+                    for groups in pools.values():
+                        if isinstance(groups, list) and any(isinstance(g, list) and g.count(base[0]) < base.count(base[0]) for g in groups):
+                            self.fail(where, "patrol must retain the hunt target and its quantity")
             issuer = job["issuer"]
             if (not isinstance(issuer, str) or issuer not in tables["npcs"] or issuer not in tables["interactables"]
                     or tables["npcs"][issuer]["interactable_id"] != issuer):
@@ -313,7 +382,7 @@ class Schema:
                     self.fail(where, "expected inspection scene")
                 else:
                     self.lines(job, where, "scene")
-                    for line, loc in self.children(job, where, "scene", ("speaker portrait mood text",)):
+                    for line, loc in self.children(job, where, "scene", ("speaker portrait mood text", "emphasis")):
                         if not isinstance(line["text"], str) or not 18 <= len(line["text"].strip()) <= 55:
                             self.fail(loc, "invalid investigation text")
                 if type(job.get("replace_flavor", False)) is not bool:
@@ -327,8 +396,148 @@ class Schema:
                 if type(job[field]) is not int or job[field] < 1:
                     self.fail(where, "invalid " + field)
 
-    def journey(self, config: dict) -> None:
-        self.milestones(config)
+    def overture(self, frames):
+        path = "journey.overture"
+        cuts = "wind peach famine instrument release flight exodus course bridge"
+        self.fields(frames, path, cuts)
+        if not isinstance(frames, dict):
+            return
+
+        def fits(text, limit):
+            return (isinstance(text, str) and text.strip() == text and 0 < len(text) <= limit
+                    and all(ch.isprintable() or ch == "　" for ch in text))
+
+        for key in cuts.split():
+            name = path + "." + key
+            if key not in frames or not self.fields(frames[key], name, "legend lines seconds"):
+                continue
+            entry = frames[key]
+            lines = entry["lines"]
+            if not fits(entry["legend"], 18):
+                self.fail(name + ".legend", "expected single-line heading")
+            if (not isinstance(lines, list) or not 1 <= len(lines) <= 2
+                    or (key == "bridge" and len(lines) != 2)
+                    or any(not fits(s, 13 if key == "bridge" else 24) for s in lines)):
+                self.fail(name + ".lines", "expected one or two lines that fit the subtitle area")
+            seconds = entry["seconds"]
+            if (type(seconds) not in (int, float) or not math.isfinite(seconds)
+                    or (seconds != 0 if key == "release" else not 3 <= seconds <= 12)):
+                self.fail(name + ".seconds", "expected 3–12 seconds or zero to wait for release")
+
+    def _companion_lines(self, lines, path, alone=True):
+        if not isinstance(lines, list):
+            return
+        for i, line in enumerate(lines):
+            if not isinstance(line, dict):
+                continue
+            if alone and (line.get("portrait") == "hilda" or line.get("speaker") == "希尔达"):
+                self.fail(f"{path}[{i}]", "an absent companion cannot take part in this scene")
+            if "condition" in line or "bridge_survey" in line:
+                self.fail(f"{path}[{i}]", "morning scenes cannot skip or replace a required line")
+
+    def _morning_cast(self, person, tables):
+        path = "journey.morning.friend"
+        if not self.fields(person, path, "id actor pos collider_size collider_offset trigger_size trigger_offset basket"):
+            return
+        if person["id"] != "morning_hilda" or person["id"] in tables["interactables"] or person["actor"] != "hilda":
+            self.fail(path, "expected the temporary Hilda encounter only")
+        town = tables["rooms"].get("room_wheat_town", {})
+        for field in ("pos", "collider_size", "collider_offset", "trigger_size", "trigger_offset"):
+            pair = person[field]
+            if not vector(pair) or not all(type(n) is int for n in pair):
+                self.fail(path + "." + field, "expected two pixel coordinates")
+                continue
+            if field == "pos":
+                size = town.get("tile_size")
+                dims = [town.get(k) for k in ("width_tiles", "height_tiles")]
+                if not all(type(n) is int for n in [*dims, size]) or not all(0 <= n < d * size for n, d in zip(pair, dims)):
+                    self.fail(path + ".pos", "expected a meeting point in the plaza")
+            elif max(map(abs, pair)) > 96 or (field.endswith("size") and min(pair) <= 0):
+                self.fail(path + "." + field, "invalid trigger or body")
+        basket = person["basket"]
+        if self.fields(basket, path + ".basket", "path offset scale"):
+            self.asset(basket["path"], path + ".basket.path", (".png",))
+            if not vector(basket["offset"]) or any(type(n) is not int or abs(n) > 96 for n in basket["offset"]):
+                self.fail(path + ".basket.offset", "invalid prop offset")
+            if type(basket["scale"]) not in (int, float) or not 0 < basket["scale"] <= 1:
+                self.fail(path + ".basket.scale", "invalid prop scale")
+
+    def _morning_step(self, name, step, target, tables):
+        path = "journey.morning.steps." + name
+        meeting = target == "morning_hilda"
+        if not self.fields(step, path, "target lesson title goal hint heading text near lines" + (" choices" if meeting else "")):
+            return
+        if step["target"] != target:
+            self.fail(path + ".target", f"expected {target}")
+        if not meeting:
+            room = "room_raine_house" if name == "compass" else "room_wheat_town"
+            obj = tables["interactables"].get(target, {})
+            if obj.get("room") != room or not obj.get("default"):
+                self.fail(path + ".target", "expected a local, inspectable object")
+        events = ("start",) if name == "compass" else ("start", "town")
+        if tables["tutorials"].get(str(step["lesson"]), {}).get("event") not in events:
+            self.fail(path + ".lesson", "teach something available at this point")
+        for field, limit in (("hint", 15), ("text", 28), ("near", 28), ("goal", 45), ("heading", 12), ("title", 20)):
+            text = step[field]
+            if (not isinstance(text, str) or not 0 < len(text) <= limit or text != text.strip()
+                    or not text.replace("　", " ").isprintable()):
+                self.fail(path + "." + field, "expected short, single-line guidance")
+        self.lines(step, path)
+        self._companion_lines(step["lines"], path + ".lines", not meeting)
+        if meeting:
+            if not isinstance(step["choices"], list) or len(step["choices"]) != 2:
+                self.fail(path + ".choices", "expected two replies")
+            for branch, where in self.children(step, path, "choices", ("label lines", "")):
+                label = branch["label"]
+                if not isinstance(label, str) or not 0 < len(label.strip()) <= 19 or not label.isprintable():
+                    self.fail(where + ".label", "expected a short reply")
+                self.lines(branch, where, choice=True)
+                self._companion_lines(branch["lines"], where + ".lines", False)
+                if not branch["lines"]:
+                    self.fail(where + ".lines", "empty reply")
+
+    def morning(self, route, tables):
+        path = "journey.morning"
+        if not self.fields(route, path, "friend steps early waiting jar echo asides"):
+            return
+        self._morning_cast(route["friend"], tables)
+        targets = {"compass": "raine_compass", "letter": "town_mailbox", "breakfast": "morning_hilda",
+                   "delivery": "pickle_jar_01", "answer": "morning_hilda"}
+        if self.fields(route["steps"], path + ".steps", " ".join(targets)):
+            for name, target in targets.items():
+                self._morning_step(name, route["steps"][name], target, tables)
+        for key in ("early", "waiting", "jar", "echo"):
+            self.lines(route, path, key)
+            self._companion_lines(route[key], path + "." + key, key in ("jar", "echo"))
+        for key in ("dlg_prologue_wakeup", "dlg_wheat_town_intro"):
+            scene = tables["dialogues"].get(key, {})
+            self._companion_lines(scene.get("lines"), "dialogues." + key + ".lines")
+            stage = scene.get("staging")
+            if isinstance(stage, dict) and isinstance(stage.get("actors"), list):
+                if any(isinstance(a, dict) and a.get("id") == "hilda" for a in stage["actors"]):
+                    self.fail("dialogues." + key + ".staging", "unexpected follower before meeting")
+        if not isinstance(route["asides"], dict):
+            self.fail(path + ".asides", "expected solo alternatives")
+            return
+        rooms = {k for k, r in tables["rooms"].items() if r["region"] == "greenfield" and not r.get("encounters")}
+        for key, obj in tables["interactables"].items():
+            if key == "pickle_jar_01" or obj.get("room") not in rooms or not isinstance(obj.get("default"), list):
+                continue
+            for entry in obj["default"]:
+                if not isinstance(entry, dict) or not isinstance(entry.get("lines"), list):
+                    continue
+                if any(isinstance(line, dict) and line.get("portrait") == "hilda" for line in entry["lines"]):
+                    if key not in route["asides"]:
+                        self.fail(path + ".asides." + key, "supply dialogue for a visit without the companion")
+        for key, lines in route["asides"].items():
+            if key not in tables["interactables"]:
+                self.fail(path + ".asides." + key, "unknown interaction")
+            self.lines(route["asides"], path + ".asides", key)
+            self._companion_lines(lines, path + ".asides." + key)
+
+    def journey(self, config: dict, objects: dict) -> None:
+        self.overture(config["overture"])
+        self.milestones(config, objects)
         book = config["register"]
         if self.fields(book, "journey.register", "home inn town place band year report names columns retry prompts"):
             for name, value in book.items():
@@ -339,12 +548,18 @@ class Schema:
                     self.fail("journey.register." + name, "invalid register text")
             if [book[k] for k in ("band", "town", "place", "names")] != ["风信旅团", "红烟堡", "井口食堂", ["莱恩", "希尔达"]]:
                 self.fail("journey.register", "unexpected signature or destination")
-        beats = "boots back pencil lead wait boot sock paper place wrong look trace turn chase lamp late away promise crease post stove stars copy buns tear"
+        beats = "boots back pencil lead wait boot sock paper place wrong look trace turn chase lamp late away promise crease post stove chimney still stars guard copy buns tear"
         if self.fields(config["prelude"], "journey.prelude", beats):
+            prompts = set("pencil lead wait boot sock place look trace turn chase".split())
+            portraits = set("boots back paper wrong lamp late away promise crease stove chimney still guard copy buns".split())
             for name, lines in config["prelude"].items():
-                if (not isinstance(lines, list) or not 2 <= len(lines) <= 3
-                        or not all(isinstance(s, str) and s.strip() and len(s) <= 34 for s in lines)):
-                    self.fail(f"journey.prelude.{name}", "expected speaker and one or two short lines")
+                header = 10 if name in portraits else 24
+                limit = 26 if name in portraits else 31
+                if (not isinstance(lines, list) or not 2 <= len(lines) <= (2 if name in prompts else 3)
+                        or any(not isinstance(s, str) or not s.strip() or not s.replace("　", " ").isprintable()
+                               or len(s) > (header if i == 0 else limit)
+                               for i, s in enumerate(lines))):
+                    self.fail(f"journey.prelude.{name}", "expected one caption and text that fits the portrait or prompt")
         for key in ("inscription", "address"):
             if not isinstance(config[key], str) or not config[key].strip():
                 self.fail(f"journey.{key}", "empty text")
@@ -368,6 +583,26 @@ class Schema:
                 self.fail(path, "invalid camp story trigger")
 
     def records(self, tables: dict) -> None:
+        for key, item in tables["items"].items():
+            for field in ("initial_qty", "price"):
+                if type(item[field]) is not int or item[field] < 0:
+                    self.fail(f"items.{key}.{field}", "expected a nonnegative integer")
+            meal = item.get("meal_effect")
+            battle = item.get("battle_effect")
+            if "meal_effect" in item or item.get("category") == "料理":
+                if (item.get("category") != "料理" or {"battle_effect", "material", "passive"} & item.keys()
+                        or not isinstance(meal, dict) or set(meal) != {"type", "value", "duration_minutes", "bonuses"}
+                        or meal.get("type") not in ("heal_hp", "heal_sp")
+                        or type(meal.get("value")) is not int or meal["value"] <= 0
+                        or type(meal["duration_minutes"]) is not int or meal["duration_minutes"] <= 0
+                        or not isinstance(meal["bonuses"], dict) or not meal["bonuses"]
+                        or any(stat not in {"atk", "def", "spd", "crit", "haste"}
+                               or type(value) is not int or value <= 0
+                               or (stat in {"crit", "haste"} and value > 100)
+                               for stat, value in meal["bonuses"].items())):
+                    self.fail(f"items.{key}.meal_effect", "invalid exploration meal")
+            if (item.get("category") == "战斗补给") != isinstance(battle, dict):
+                self.fail(f"items.{key}.battle_effect", "battle supplies must have a battle effect")
         for name in ("characters", "npcs"):
             for key, obj in tables[name].items():
                 self.asset(obj["portrait"], f"{name}.{key}.portrait")
@@ -451,12 +686,121 @@ class Schema:
                 if self.fields(spec, where, "actor lines", "actions cost_item"):
                     if spec["actor"] != tables["path_actions"].get(action, {}).get("actor_id"):
                         self.fail(where + ".actor", "does not match registered actor")
+                    if action == "treat" or "cost_item" in spec:
+                        cost = spec.get("cost_item")
+                        item = tables["items"].get(cost, {}) if isinstance(cost, str) else {}
+                        if not item or (action == "treat" and not item.get("meal_effect")):
+                            self.fail(where + ".cost_item", "expected an existing item and a meal for treat")
                     self.lines(spec, where)
+
+    def _dimensions(self, room, path):
+        for key in ("width_tiles", "height_tiles", "tile_size"):
+            if type(room[key]) is not int or room[key] <= 0:
+                self.fail(f"{path}.{key}", "expected a positive integer")
+                return None
+        bounds = (room["width_tiles"] * room["tile_size"], room["height_tiles"] * room["tile_size"])
+        if not vector(room["origin"]):
+            self.fail(path + ".origin", "expected two finite coordinates")
+        spawns = room["spawn_points"]
+        if (not isinstance(spawns, dict) or not vector(room["player_spawn"])
+                or room["player_spawn"] != spawns.get("default")):
+            self.fail(path + ".player_spawn", "player_spawn 与 default 出生点不一致")
+        if "cloud_shadows" in room and type(room["cloud_shadows"]) is not bool:
+            self.fail(path + ".cloud_shadows", "expected a boolean")
+        if "ambient_color" in room and not vector(room["ambient_color"], 3):
+            self.fail(path + ".ambient_color", "expected three color channels")
+        rects = room.get("collision_rects", [])
+        if not isinstance(rects, list):
+            self.fail(path + ".collision_rects", "expected an array of collision rectangles")
+            return bounds
+        for i, rect in enumerate(rects):
+            if (not vector(rect, 4) or min(rect[:2]) < 0 or min(rect[2:]) <= 0
+                    or rect[0] + rect[2] > bounds[0] or rect[1] + rect[3] > bounds[1]):
+                self.fail(f"{path}.collision_rects[{i}]", f"碰撞框越界或无效 {rect}")
+        return bounds
+
+    def _placement(self, group, obj, where, bounds, seen):
+        for key in ("id", "npc_id", "target_room", "target_spawn", "requires_flag", "keeper"):
+            if key in obj and (not isinstance(obj[key], str) or not obj[key].strip()):
+                self.fail(f"{where}.{key}", "expected a nonempty ID")
+        ref = obj.get("npc_id", obj.get("id"))
+        if isinstance(ref, str):
+            if ref in seen:
+                self.fail(where, f"{group} ID 重复 {ref}")
+            seen.add(ref)
+        pos = obj["pos"]
+        if (not vector(pos) or (group not in ("lights", "decorations")
+                                and not all(0 <= n < limit for n, limit in zip(pos, bounds)))):
+            self.fail(where + ".pos", f"{ref} 坐标越界或无效 {pos}")
+        for key in ("collider_offset", "indicator_offset", "trigger_offset"):
+            if key in obj and not vector(obj[key]):
+                self.fail(f"{where}.{key}", "expected two finite coordinates")
+        for key in ("size", "collider_size", "trigger_size"):
+            if key in obj and not positive_size(obj[key]):
+                self.fail(f"{where}.{key}", "expected two positive dimensions")
+        for key in ("solid", "hotspot_only", "gentle_breathe", "flip_h", "anchor_bottom", "window_view", "sway", "show_label"):
+            if key in obj and type(obj[key]) is not bool:
+                self.fail(f"{where}.{key}", "expected a boolean")
+        for key in ("scale", "energy", "sway_speed", "sway_strength", "rotate_speed", "anchor_pad"):
+            if key in obj and (type(obj[key]) not in (int, float) or not math.isfinite(obj[key])
+                               or (key == "scale" and obj[key] <= 0)):
+                self.fail(f"{where}.{key}", "invalid numeric setting")
+        if "z_index" in obj and (type(obj["z_index"]) is not int or not -4096 <= obj["z_index"] <= 4096):
+            self.fail(where + ".z_index", "invalid canvas Z index")
+        if group == "lights" and not vector(obj["color"], 3):
+            self.fail(where + ".color", "expected three color channels")
+        if group == "decorations" and obj["layer"] not in ("back", "front", "ysort"):
+            self.fail(where + ".layer", "expected back, front or ysort")
+        if "solid_rect" in obj and (not vector(obj["solid_rect"], 4) or min(obj["solid_rect"][2:]) <= 0):
+            self.fail(where + ".solid_rect", "expected an offset and two positive dimensions")
+
+    def trails(self, tables: dict) -> None:
+        used = set()
+        for key, lesson in tables["tutorials"].items():
+            if "cue" in lesson:
+                lines = lesson["cue"]
+                if (not isinstance(lines, list) or len(lines) != 2
+                        or any(not isinstance(text, str) or text.strip() != text or not 0 < len(text) <= limit
+                               or not text.replace("　", " ").isprintable() for text, limit in zip(lines, (12, 14)))):
+                    self.fail(f"tutorials.{key}.cue", "expected one short heading and one line of combat help")
+            if "trail" not in lesson:
+                continue
+            path = f"tutorials.{key}.trail"
+            trail = lesson["trail"]
+            if not self.fields(trail, path, "room target heading text", "near via"):
+                continue
+            for field, limit in (("heading", 12), ("text", 28), ("near", 28)):
+                text = trail.get(field, "")
+                if field in trail and (not isinstance(text, str) or not 0 < len(text) <= limit or text != text.strip()
+                                       or not text.replace("　", " ").isprintable()):
+                    self.fail(path + "." + field, "expected short, single-line guidance")
+            room = tables["rooms"].get(str(trail["room"]))
+            if not room:
+                self.fail(path + ".room", "unknown room")
+                continue
+            target = trail["target"]
+            group = "interactables" if "near" in trail else "portals"
+            if not isinstance(target, str) or not any(point["id"] == target for point in room[group]):
+                self.fail(path + ".target", f"expected a local placement in {group}")
+                continue
+            pair = (room["id"], target)
+            if pair in used:
+                self.fail(path + ".target", "duplicate hint for this target")
+            used.add(pair)
+            if "via" in trail:
+                pos = trail["via"]
+                if (group != "portals" or not vector(pos) or min(pos) < 0
+                        or pos[0] >= room["width_tiles"] * room["tile_size"]
+                        or pos[1] >= room["height_tiles"] * room["tile_size"]):
+                    self.fail(path + ".via", "expected a waypoint inside the room on the way to a portal")
 
     def rooms(self, tables: dict) -> None:
         placed = Counter()
         for key, room in tables["rooms"].items():
             path = f"rooms.{key}"
+            bounds = self._dimensions(room, path)
+            if not bounds:
+                continue
             if room["tile_size"] != 32:
                 self.fail(path + ".tile_size", "expected 32")
             if room.get("backdrop_path"):
@@ -481,7 +825,9 @@ class Schema:
                             if unknown:
                                 self.fail(f"{path}.{grid}[{i}]", f"unknown symbols {sorted(unknown)}")
             for name, spec in PLACEMENTS.items():
+                seen = set()
                 for obj, where in self.children(room, path, name, spec):
+                    self._placement(name, obj, where, bounds, seen)
                     if obj.get("sprite_path", "") != "" or name == "decorations":
                         self.asset(obj["sprite_path"], where + ".sprite_path")
                     if name == "encounters" and room["region"] == "greenfield":
@@ -510,7 +856,8 @@ def check(data: dict, root: Path) -> list[str]:
     schema = Schema(root)
     tables = schema.tables(data)
     if not schema.errors:
-        schema.journey(data["journey"]["journey"])
+        schema.journey(data["journey"]["journey"], tables["interactables"])
+        schema.morning(data["journey"]["journey"]["morning"], tables)
         schema.quests(data["journey"]["journey"]["quests"], tables)
         if not schema.errors:
             schema.commissions(data["journey"]["journey"], tables)
@@ -518,4 +865,6 @@ def check(data: dict, root: Path) -> list[str]:
         schema.records(tables)
         schema.interactions(tables)
         schema.rooms(tables)
+        if not schema.errors:
+            schema.trails(tables)
     return schema.errors

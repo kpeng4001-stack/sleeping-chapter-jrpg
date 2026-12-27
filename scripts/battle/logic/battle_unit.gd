@@ -5,6 +5,7 @@ var slot: int
 var enemy: bool
 var data: Dictionary
 var stats: Dictionary
+var combat: Dictionary = {}
 var hp: int
 var sp: int
 var bp: int
@@ -25,6 +26,7 @@ var guards: int = 0
 var discoveries: Array[String] = []
 var ex_used: bool = false
 var route: int = 0
+var charged: bool = false
 var path: bool = false
 var promise: bool = false
 var bulwark: bool = false
@@ -35,6 +37,22 @@ var soup_turns: int = 0
 var soup: int = 0
 var burn_ticks: int = 0
 var burn: int = 0
+var song_until: int = 0
+var asleep: bool = false
+var price_tag: String = ""
+var claimed: String = ""
+var focus: int = -1
+var ready: bool = false
+var valve_cost: int = 0
+var weakened: int = 0
+var braced: int = 0
+var beats: int = 0
+var honey: int = 0
+var mask_turns: int = 0
+var mask_damage: int = 0
+var herbs: Array[String] = []
+var bids: Array[String] = []
+var parcel: String = ""
 
 
 func affix(id: String) -> int:
@@ -42,7 +60,7 @@ func affix(id: String) -> int:
 
 
 func speed() -> int:
-	return int(stats.spd) + (affix("haste") if hp * 10 < stats.max_hp * 3 else 0)
+	return int(stats.spd) + (5 if song_until else 0) + (affix("haste") if hp * 10 < stats.max_hp * 3 else 0)
 
 
 func talent(id: String) -> int:
@@ -115,9 +133,12 @@ func begin_round(turn: int, rules: Dictionary) -> void:
 		return
 	if enemy:
 		if broken_until > 0 and broken_until < turn:
+			price_tag = ""
 			shield = int(stats.max_shield)
 			broken_until = 0
 	else:
+		if turn > song_until:
+			song_until = 0
 		if turn > 1 and not spent_bp:
 			bp = mini(int(rules.bp_cap), bp + int(rules.bp_recovery))
 		spent_bp = false
@@ -143,14 +164,49 @@ func restore(resource: String, amount: int) -> int:
 	return gained_hp
 
 
+func _signature() -> String:
+	if hp <= 0:
+		return ""
+	match data.get("trait"):
+		"valve_watch" when focus >= 0:
+			return "泄压阀"
+		"hound":
+			return "追踪" if focus >= 0 else "雪团在侧"
+		"duelist":
+			return "还礼" if ready else ("挑战" if focus >= 0 else "")
+		"bidding" when focus >= 0:
+			return "跟价 ×%d" % bids.size()
+		"patrol" when focus >= 0:
+			return "示警" if ready else "点名"
+		"bellsmith" when beats:
+			return ("治疗铃" if focus < 0 else "回响") + " · %d 拍" % beats
+		"apiary":
+			return ("蜂群" if focus >= 0 else "归巢") + " · 蜜 ×%d" % honey
+		"porcelain":
+			return "灼烧 · %d 轮" % mask_turns if mask_turns else ("代受火伤" if focus >= 0 else "")
+		"herbalist":
+			return "、".join(herbs)
+		"courier" when parcel:
+			return "急件" if focus < 0 else "投递中"
+		"catbell":
+			return "藏铃" if ready else "露铃"
+	return ""
+
+
 func snapshot() -> Dictionary:
+	var refund: int = 0 if triggers.has(GameConstants.TALENT_BANKED) else talent(GameConstants.TALENT_BANKED)
 	return {
+		"song_until": song_until, "asleep": asleep, "price_tag": price_tag,
+		"signature": _signature(), "focus": focus, "parcel": parcel,
+		"defend_sp": 0 if enemy else mini(int(stats.max_sp) - sp, int(combat.focus) + refund),
+		"basic_element": data.get("basic_element", ""), "combat": combat.duplicate(),
 		"slot": slot, "id": data.id, "enemy": enemy, "hp": hp, "max_hp": int(stats.max_hp),
 		"skills": data.skills.duplicate(), "sp": sp, "max_sp": int(stats.get("max_sp", 0)), "marked": marked_by >= 0, "marked_by": marked_by, "bp": bp, "shield": shield, "broken_until": broken_until,
-		"simmer": talent(GameConstants.TALENT_SIMMER) + affix("broth"), "heat": heat, "guards": guards, "discoveries": discoveries.size(), "awakened": awakened(),
+		"heat": heat, "guards": guards, "discoveries": discoveries.size(), "awakened": awakened(),
 		"trial_weapon": data.get("trial_weapon", ""), "feats": feats.duplicate(), "follow_up": follow_up,
-		"ex_used": ex_used, "barrier": barrier, "cover": cover, "route": route, "path": path,
+		"ex_used": ex_used, "barrier": barrier, "cover": cover, "route": route, "charged": charged, "path": path,
 		"counter": counter, "promise": promise, "bulwark": bulwark, "soup_turns": soup_turns,
 		"burn_ticks": burn_ticks, "banquet_until": banquet_until, "priority_round": priority_round, "resonance_uses": resonance_uses,
 		"defending": defending, "actions_taken": actions_taken,
+		"guard_round": triggers.get(GameConstants.FOE_GUARD, 0),
 	}

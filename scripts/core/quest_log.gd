@@ -7,8 +7,8 @@ static func entries(story: Dictionary, quests: Dictionary, flags: Dictionary, in
 	var result: Dictionary = {}
 	result[GameConstants.MAIN_QUEST] = {
 		"title": story.title, "kind": "主线", "goal": story.goal, "done": main_done,
-		"progress": "已过 %d 个里程碑" % story.completed.size(),
-		"note": "主线手记收录了 %d 张夹页。翻到主线页可以重读沿途留下的字迹。" % story.papers.size(),
+		"progress": "手记夹页 %d 张" % story.papers.size(),
+		"note": story.papers.back().waiting if not story.papers.is_empty() else "",
 		"reward": ""
 	}
 	for key: String in quests:
@@ -20,18 +20,21 @@ static func entries(story: Dictionary, quests: Dictionary, flags: Dictionary, in
 		var steps: Array = quest.steps
 		var done: bool = flags.get(steps.back().flag, false)
 		var goal: String = ""
+		var note: String = quest.note
 		var count: int = 0
 		for step: Dictionary in steps:
 			var reached: bool = flags.get(step.flag, false) if step.has("flag") else inventory.get(step.has_item, 0) > 0
 			if done or reached:
 				count += 1
+				if goal.is_empty():
+					note = step.journal
 			elif goal.is_empty():
 				goal = step.goal
 		if count == 0 and not flags.get(quest.unlock_flag, false):
 			continue
 		result[key] = {
-			"title": quest.title, "kind": "支线", "goal": "已办妥 · " + steps.back().goal if done else goal,
-			"done": done, "progress": "%d / %d 步" % [count, steps.size()], "note": quest.note,
+			"title": quest.title, "kind": "支线", "goal": goal,
+			"done": done, "progress": "%d / %d 步" % [count, steps.size()], "note": note,
 			"reward": quest.reward, "reward_icons": quest.reward_icons.duplicate()
 		}
 	return result

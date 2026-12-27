@@ -5,7 +5,7 @@ func _init() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	root_dir = args[0] + "/"
 	var collection: String = args[1] if args.size() > 1 and args[1] in ["commons", "family", "ridge"] else "guild"
-	raw_dir = "docs/market/source/"
+	raw_dir = _library().path_join("docs/market/source/")
 	layout = JSON.parse_string(FileAccess.get_file_as_string(root_dir + "tools/art/market/" + collection + ".json"))
 	DirAccess.make_dir_recursive_absolute(root_dir + OUT + "market/" + collection)
 	for page: String in layout:

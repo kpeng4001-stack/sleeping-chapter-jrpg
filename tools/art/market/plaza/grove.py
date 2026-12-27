@@ -1,4 +1,4 @@
-"""Sunlit meadow, orchard crowns, hedges and wheat for the town only."""
+"""Sunlit meadow, orchard crowns, hedges and wheat for Greenfield."""
 from math import cos, sin, tau
 from random import Random
 

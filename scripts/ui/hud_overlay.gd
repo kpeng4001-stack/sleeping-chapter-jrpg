@@ -1,19 +1,28 @@
 class_name HudOverlay
 extends Control
 
+signal target_action_requested(action: String, target_id: String)
+signal guide_requested()
+
+@onready var trail: TrailGuide = $TrailGuide
 @onready var room_name_label: Label = $TopBar/RoomPanel/RoomVBox/RoomName
 @onready var room_sub_label: Label = $TopBar/RoomPanel/RoomVBox/RoomSubtitle
 @onready var stats_label: Label = $TopBar/StatsPanel/StatsHBox/StatsLabel
 @onready var journal_btn: Button = $TopBar/StatsPanel/StatsHBox/JournalButton
 @onready var skit_btn: Button = $BottomBar/PartyPanel/SkitButton
 @onready var prompt_panel: PanelContainer = $PromptPanel
-@onready var prompt_label: Label = $PromptPanel/PromptLabel
+@onready var _inspect: Button = $PromptPanel/Actions/Inspect
+@onready var _path: Button = $PromptPanel/Actions/Path
+@onready var _health: ProgressBar = $BottomBar/PartyPanel/Health/Meter
+@onready var _spirit: ProgressBar = $BottomBar/PartyPanel/Spirit/Meter
 @onready var toast_vbox: VBoxContainer = $ToastVBox
 @onready var party_label: Label = $BottomBar/PartyPanel/PartyLabel
 
+var _has_patrols: bool
 var _room_title: String
 var _room_subtitle: String
 var _current_target: Dictionary = {}
+var _pressed_target: String
 var _save_tween: Tween
 var _pending: Array[Dictionary] = []
 var _loot: Dictionary = {}
@@ -22,39 +31,65 @@ var _toast_tween: Tween
 
 
 func _ready() -> void:
+	if DataManager.town == null:
+		return
 	$TopBar/StatsPanel/StatsHBox/Wallet/Coin.texture = get_theme_icon(&"gold", &"Reward")
 	prompt_panel.visible = false
 	$BottomBar/PartyPanel/Settings.pressed.connect(func() -> void: EventBus.audio_menu_requested.emit())
 	$BottomBar/PartyPanel/SaveButton.pressed.connect(func() -> void: EventBus.save_menu_requested.emit(false))
-	journal_btn.focus_mode = Control.FOCUS_NONE
-	skit_btn.focus_mode = Control.FOCUS_NONE
+	$BottomBar/PartyPanel/LoadButton.pressed.connect(func() -> void: EventBus.save_menu_requested.emit(true))
+	$BottomBar/PartyPanel/Guide.pressed.connect(guide_requested.emit)
+	_inspect.gui_input.connect(_remember_target)
+	_path.gui_input.connect(_remember_target)
+	_inspect.pressed.connect(_request_target_action.bind(GameConstants.ACTION_INTERACT))
+	_path.pressed.connect(_request_target_action.bind(GameConstants.ACTION_PATH_ACTION))
 	journal_btn.pressed.connect(func() -> void: EventBus.journal_toggle_requested.emit(-1))
 	skit_btn.pressed.connect(_on_skit_button_pressed)
 
 	EventBus.state_changed.connect(_refresh_all)
 	EventBus.town_minute_changed.connect(_refresh_clock)
-	EventBus.room_loaded.connect(func(_id: String) -> void: _refresh_all())
 	EventBus.interaction_target_changed.connect(_on_target_changed)
-	EventBus.dialogue_started.connect(_on_dialogue_started)
+	EventBus.dialogue_started.connect(_on_dialogue_started.unbind(1))
 	EventBus.dialogue_finished.connect(_on_dialogue_finished)
-	EventBus.path_action_menu_requested.connect(func(_t: Dictionary) -> void: _refresh_prompt_visibility())
 	EventBus.path_action_menu_closed.connect(_refresh_prompt_visibility)
 	EventBus.toast_requested.connect(show_toast)
 	EventBus.party_leveled.connect(_queue_levels)
 	EventBus.item_received.connect(_receive_item)
-	visibility_changed.connect(_toast_visibility)
+	visibility_changed.connect(_on_visibility_changed)
 
 	_refresh_all()
 
 
+func _announce_lessons() -> void:
+	if not is_visible_in_tree() or not $TopBar.visible or not GameState.can_player_move():
+		trail.hide()
+		return
+	var lesson: Dictionary = GameState.field_lesson() if GameState.tracked_goal().is_empty() else {}
+	var covered: bool = _toast_tween != null or not _cards.is_empty() or not _pending.is_empty() or not _loot.is_empty()
+	trail.present(lesson, _current_target.get("id", ""), covered)
+	var first: String = GameState.next_lesson_notice()
+	if not covered and not first.is_empty() and lesson.is_empty():
+		show_toast("手账新页　%s　 F1" % DataManager.tutorials[first].title)
+
+
 func _refresh_all() -> void:
+	_announce_lessons.call_deferred()
 	_refresh_room_info()
 	_refresh_stats()
 	_refresh_party_bar()
 
 
 func _refresh_room_info() -> void:
-	var room: Dictionary = DataManager.get_room(GameState.current_room_id)
+	var room: Dictionary = DataManager.rooms.get(GameState.current_room_id, {})
+	_has_patrols = false
+	for spawn: Dictionary in room.get("encounters", []):
+		if spawn.has("patrol"):
+			_has_patrols = true
+			break
+	if _has_patrols:
+		room_name_label.add_theme_font_size_override("font_size", 19)
+	else:
+		room_name_label.remove_theme_font_size_override("font_size")
 	_room_title = String(room.get("name", "苍环大陆"))
 	var goal: String = GameState.tracked_goal()
 	_room_subtitle = GameState.room_hint() if goal.is_empty() else "◆ " + goal
@@ -62,48 +97,63 @@ func _refresh_room_info() -> void:
 
 
 func _refresh_clock(minute: int) -> void:
+	var bonuses: PackedStringArray = []
+	var timers: PackedStringArray = []
+	for stat: String in GameConstants.MEAL_STATS:
+		var remaining: int = GameState.meal_minutes(stat)
+		if remaining > 0:
+			bonuses.append(PartyPanel.bonus_text(stat, GameState.meal_bonus(stat)))
+			timers.append("剩 " + PartyPanel.duration_text(remaining))
+	$MealBonuses.visible = not bonuses.is_empty()
+	$MealBonuses/Row/Effects.text = "\n".join(bonuses)
+	$MealBonuses/Row/Timer.text = "\n".join(timers)
+	$MealBonuses.reset_size()
 	room_name_label.text = _room_title
 	room_sub_label.text = _room_subtitle
-	if not DataManager.town.applies(GameState.current_room_id):
-		return
-	room_name_label.text += "   %s  %s" % [DataManager.town.sky(minute).label, TownSchedule.clock(minute)]
+	room_sub_label.theme_type_variation = &"AccentLabel" if _room_subtitle.begins_with("◆") else &"MutedLabel"
+	var phase: String = DataManager.town.sky(minute).label
+	if _has_patrols:
+		phase += " · 敌强" if DataManager.town.time_of_day(minute) == "night" else " · 敌弱"
+	room_name_label.text += "   %s  %s" % [phase, TownSchedule.clock(minute)]
 	var keeper: String = DataManager.town.keeper(GameState.current_room_id)
 	if not keeper.is_empty() and not GameState.shop_open(keeper):
-		room_sub_label.text = "已打烊  ·  营业时间 " + DataManager.town.hours(keeper) + "  ·  南门离开"
+		room_sub_label.theme_type_variation = &"WarningLabel"
+		room_sub_label.text = "已打烊　" + DataManager.town.hours(keeper) + " 营业　南门回镇"
 	if not _current_target.is_empty() and DataManager.town.speed(_current_target.id) > 0:
 		var shift: Dictionary = DataManager.town.period(_current_target.id, minute)
 		_on_target_changed(GameState.get_interactable_summary(_current_target.id) if shift.get("room") == GameState.current_room_id else {})
 
 
 func _refresh_stats() -> void:
-	var room: Dictionary = DataManager.get_room(GameState.current_room_id)
+	var room: Dictionary = DataManager.rooms.get(GameState.current_room_id, {})
 	var region_id: String = String(room.get("region", GameConstants.DEFAULT_REGION_ID))
 	var region_pct: int = GameState.get_region_progress(region_id)
 
-	stats_label.text = "探索 %d%%  ·  藏书 %d/%d" % [
-		region_pct,
-		GameState.unlocked_books.size(),
-		DataManager.books.size(),
-	]
+	stats_label.text = "探索 %d%%" % region_pct
 	$TopBar/StatsPanel/StatsHBox/Wallet/Gold.text = "%d G" % GameState.gold
 
-	var unwatched: Array[String] = GameState.get_unwatched_skits()
-	skit_btn.visible = not unwatched.is_empty()
-	if not unwatched.is_empty():
-		skit_btn.text = "[H] 剧场(%d)" % unwatched.size()
+	skit_btn.visible = not GameState.get_unwatched_skits().is_empty()
 
 
 func _refresh_party_bar() -> void:
-	var leader: Dictionary = DataManager.get_character(GameState.get_leader_id())
+	var leader: Dictionary = DataManager.characters.get(GameState.get_leader_id(), {})
 	var stats: Dictionary = GameState.progression(leader.id).stats
 	var leader_name: String = String(leader.get("name", "莱恩"))
 	var lv: int = int(stats.get("level", 1))
 	var hp: int = int(stats.get("max_hp", 100))
 	var sp: int = int(stats.get("max_sp", 30))
 	var current: Dictionary = GameState.vitals.get(GameState.get_leader_id(), {})
-	party_label.text = "%s  Lv.%d      HP  %d/%d      SP  %d/%d" % [
-		leader_name, lv, current.get("hp", hp), hp, current.get("sp", sp), sp
-	]
+	party_label.text = "%s  Lv.%d" % [leader_name, lv]
+	_health.max_value = hp
+	_health.value = current.get("hp", hp)
+	_spirit.max_value = sp
+	_spirit.value = current.get("sp", sp)
+	var critical: bool = _health.value * 4 <= hp
+	_health.theme_type_variation = &"CriticalBar" if critical else &"HealthBar"
+	$BottomBar/PartyPanel/Health/Value.theme_type_variation = &"WarningLabel" if critical else &"HealthValue"
+	$BottomBar/PartyPanel/Spirit/Value.theme_type_variation = &"WarningLabel" if _spirit.value * 4 <= sp else &"SpiritValue"
+	$BottomBar/PartyPanel/Health/Value.text = "HP   %d / %d" % [_health.value, hp]
+	$BottomBar/PartyPanel/Spirit/Value.text = "SP   %d / %d" % [_spirit.value, sp]
 
 
 func _on_skit_button_pressed() -> void:
@@ -113,32 +163,55 @@ func _on_skit_button_pressed() -> void:
 
 
 func _on_target_changed(target_info: Dictionary) -> void:
+	if _current_target.get("id") != target_info.get("id"):
+		_pressed_target = ""
 	_current_target = target_info
+	trail.update_target(target_info.get("id", ""))
 	if not target_info.is_empty():
-		var obj_name: String = String(target_info.get("display_name", ""))
-		var pa_names: Array = target_info.get("path_action_names", [])
-		var pa_hint: String = ""
-		if not pa_names.is_empty():
-			pa_hint = "   |   [Tab] 指令：%s" % "/".join(pa_names)
-
-		prompt_label.text = "[Z] 调查：%s%s" % [obj_name, pa_hint]
+		var id: String = target_info.id
+		var verb: String = "交谈" if DataManager.npcs.has(id) or target_info.get("person", false) else "调查"
+		if DataManager.interactables.get(id, {}).has("wind_dial"):
+			verb = "转动"
+		_inspect.text = "[Z] %s   %s" % [verb, target_info.display_name]
+		var actions: Array = target_info.path_action_names
+		_path.visible = not actions.is_empty()
+		_path.text = "[Tab] " + " · ".join(actions)
 	_refresh_prompt_visibility()
 
 
+func _remember_target(event: InputEvent) -> void:
+	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT or not event.pressed:
+		return
+	_pressed_target = _current_target.get("id", "")
+
+
+func _request_target_action(action: String) -> void:
+	if not _pressed_target.is_empty() and prompt_panel.is_visible_in_tree():
+		target_action_requested.emit(action, _pressed_target)
+	_pressed_target = ""
+
+
 func _on_dialogue_started() -> void:
+	trail.hide()
 	$BottomBar.hide()
 	$TopBar.hide()
+	_clear_autosave()
+	_toast_visibility()
 	_refresh_prompt_visibility()
 
 
 func _on_dialogue_finished(_metadata: Dictionary) -> void:
 	$BottomBar.show()
 	$TopBar.show()
+	_toast_visibility()
+	_announce_lessons.call_deferred()
 	_refresh_prompt_visibility()
 
 
 func _refresh_prompt_visibility() -> void:
-	prompt_panel.visible = (not _current_target.is_empty()) and GameState.can_player_move()
+	prompt_panel.visible = not _current_target.is_empty() and GameState.can_player_move()
+	if not prompt_panel.visible:
+		_pressed_target = ""
 
 
 func _receive_item(id: String, quantity: int) -> void:
@@ -157,7 +230,7 @@ func show_toast(message: String, accent_type: String = GameConstants.TOAST_INFO)
 func _flush_toast() -> void:
 	for id: String in _loot:
 		var icon: Texture2D = get_theme_icon(id, &"Item") if has_theme_icon(id, &"Item") else null
-		var caption: String = "收入行囊    %s  ×%d" % [DataManager.get_item(id).get("name", id), _loot[id]]
+		var caption: String = "放进行囊　%s  ×%d" % [DataManager.get_item(id).get("name", id), _loot[id]]
 		_pending.append({"text": caption, "icon": icon})
 	_loot.clear()
 	for start: int in range(0, _pending.size(), 3):
@@ -166,8 +239,19 @@ func _flush_toast() -> void:
 	_toast_visibility()
 
 
-func _toast_visibility() -> void:
+func _on_visibility_changed() -> void:
+	if is_visible_in_tree():
+		_announce_lessons.call_deferred()
 	if not is_visible_in_tree():
+		_pressed_target = ""
+	_toast_visibility()
+
+
+func _toast_visibility() -> void:
+	if not is_node_ready():
+		return
+	toast_vbox.visible = $TopBar.visible
+	if not is_visible_in_tree() or not toast_vbox.visible:
 		if _toast_tween and _toast_tween.is_valid():
 			_toast_tween.pause()
 	elif _toast_tween and _toast_tween.is_valid():
@@ -183,6 +267,7 @@ func _queue_levels(changes: Array[Dictionary]) -> void:
 
 
 func _show_card(entries: Array) -> void:
+	_announce_lessons.call_deferred()
 	if entries[0].has("growth"):
 		var card := LevelCelebration.new()
 		toast_vbox.add_child(card)
@@ -236,9 +321,11 @@ func _show_card(entries: Array) -> void:
 func _card_finished() -> void:
 	_toast_tween = null
 	_toast_visibility.call_deferred()
+	_announce_lessons.call_deferred()
 
 
 func clear_notifications() -> void:
+	_clear_autosave()
 	_pending.clear()
 	_loot.clear()
 	_cards.clear()
@@ -250,9 +337,15 @@ func clear_notifications() -> void:
 		child.queue_free()
 
 
-func show_autosave() -> void:
+func _clear_autosave() -> void:
 	if _save_tween != null:
 		_save_tween.kill()
+		_save_tween = null
+	$Autosave.hide()
+
+
+func show_autosave() -> void:
+	_clear_autosave()
 	$Autosave.show()
 	$Autosave.modulate.a = 1.0
 	_save_tween = create_tween()

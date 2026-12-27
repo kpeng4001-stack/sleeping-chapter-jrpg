@@ -50,7 +50,16 @@ else
     crash) exit 23 ;;
     timeout) sleep 20 ;;
     script) echo 'SCRIPT ERROR: sample' >&2 ;;
+    unicode) echo 'Unicode parsing error, some characters were replaced with � (U+FFFD)' >&2 ;;
     empty) ASSERTIONS=0 ;;
+    mixed) echo 'SUITE ASSERTIONS: res://tests/test_sample.gd 0' ;;
+    malformed) echo 'SUITE FINISHED: res://tests/test_sample.gd more' ;;
+    repeated) echo 'ALL RUNTIME TESTS PASSED!' ;;
+    isolate)
+      [[ $XDG_DATA_HOME == "$TMPDIR"/game1-check.*/user ]] || exit 9
+      mkdir -p "$XDG_DATA_HOME"
+      echo "probe" > "$XDG_DATA_HOME/fixture"
+      ;;
     no_marker) exit 0 ;;
     skip) echo 'ALL RUNTIME TESTS PASSED!'; exit 0 ;;
   esac
@@ -106,6 +115,21 @@ fi
             fixture.write("    def test_todo(self): pass\n")
         self.assertIn("empty test method", self.run_gate("ok", 1))
 
+    def test_python_empty_loop_even_with_setup_assertion(self):
+        with (self.root / "tools/tests/test_fixture.py").open("a") as fixture:
+            fixture.write("    def setUp(self): self.assertTrue(True)\n"
+                          "    def test_unreached(self):\n"
+                          "        for value in []: self.assertTrue(value)\n")
+        self.assertIn("test_unreached: no unittest assertion executed", self.run_gate("ok", 1))
+
+    def test_python_nested_checks(self):
+        with (self.root / "tools/tests/test_fixture.py").open("a") as fixture:
+            fixture.write("    def verify(self, value): self.assertGreater(value, 0)\n"
+                          "    def test_nested(self): self.verify(len('abc'))\n"
+                          "    def test_context(self):\n"
+                          "        with self.assertRaises(ValueError): int('none')\n")
+        self.run_gate("ok", 0)
+
     def test_expected_failure(self):
         with (self.root / "tools/tests/test_fixture.py").open("a") as fixture:
             fixture.write("    @unittest.expectedFailure\n    def test_future(self): self.fail('later')\n")
@@ -119,6 +143,18 @@ fi
     def test_no_assertions(self):
         self.assertIn("positive assertion count", self.run_gate("empty", 1))
 
+    def test_invalid_result_cannot_be_hidden_by_a_valid_result(self):
+        self.assertIn("positive assertion count", self.run_gate("mixed", 1))
+
+    def test_malformed_completion_marker(self):
+        self.assertIn("Invalid suite marker", self.run_gate("malformed", 1))
+
+    def test_repeated_success_marker(self):
+        self.assertIn("exactly once", self.run_gate("repeated", 1))
+
+    def test_isolated_user_data(self):
+        self.run_gate("isolate", 0)
+
     def test_preload_is_not_registration(self):
         (self.root / "tests/test_runner.gd").write_text('const Demo = preload("res://tests/test_sample.gd")')
         self.assertIn("registered 0 times", self.run_gate("ok", 1))
@@ -131,6 +167,9 @@ fi
 
     def test_error_despite_success_marker(self):
         self.assertIn("SCRIPT ERROR", self.run_gate("script", 1))
+
+    def test_decoding_failure_despite_success_marker(self):
+        self.assertIn("Unicode parsing error", self.run_gate("unicode", 1))
 
     def test_exit_status_and_stderr_preserved(self):
         self.assertIn("runtime fixture", self.run_gate("crash", 23))

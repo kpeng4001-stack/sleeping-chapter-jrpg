@@ -2,11 +2,13 @@ extends Node
 
 var current_room_id: String = GameConstants.DEFAULT_ROOM_ID
 var ui_mode: GameConstants.UIMode = GameConstants.UIMode.EXPLORE
+var ui_revision: int = 0
 
 var party_ids: Array[String] = []
 var inspect_counts: Dictionary = {}
 var path_action_used: Dictionary = {}
 var flags: Dictionary = {}
+var _implied_flags: Dictionary = {}
 var inventory: Dictionary = {}
 var equipped: Dictionary = {}
 var gold: int = GameConstants.DEFAULT_GOLD
@@ -18,37 +20,48 @@ var unlocked_skits: Array[String] = []
 var watched_skits: Array[String] = []
 
 var world_minutes: float = 0.0
+var _meal_until: Dictionary = {}
 var played_seconds: float = 0.0
+var _count_playtime: bool = true
 var player_position: Array = []
 var player_facing: String = GameConstants.DIRECTION_DOWN
 var party_exp: int = 0
 var vitals: Dictionary = {}
 var known_weaknesses: Dictionary = {}
 var secondary: Array[String] = []
+var _tertiary: Array[String] = []
+var _keepsakes: Dictionary = {}
 var training: Dictionary = {}
 var _enhancements: Dictionary = {}
 var _grades: Dictionary = {}
+var _gear_misses: Dictionary = {}
 var _crafts: Array[String] = []
 var _reforged: Dictionary = {}
 var _weapon_trials: Dictionary = {}
 var _tempered: Array[String] = []
 var _bestiary: Dictionary = {}
 var _respawn_at: Dictionary = {}
+var _patrol_picks: Dictionary = {}
+var _patrol_rng := RandomNumberGenerator.new()
 var _lure_counts: Dictionary = {}
+var _morning: MorningRoute
+var _lessons: LessonBook
 var _board: CommissionBoard
 var _commission_source: String = ""
 var _tracked_quest: String = ""
 var _active_battle: BattleEngine
 
 var _emitting_state_changed: bool = false
+var _applying_actions: bool = false
 
 
 func _ready() -> void:
-	reset_new_game()
+	if DataManager.town != null:
+		reset_new_game()
 
 
 func _process(delta: float) -> void:
-	if ui_mode != GameConstants.UIMode.SAVE_MENU:
+	if _count_playtime:
 		played_seconds += delta
 	if can_player_move():
 		var before: int = day_minute()
@@ -70,8 +83,10 @@ func shop_open(id: String) -> bool:
 	return DataManager.get_shop(id).rest or (not shift.is_empty() and not shift.get("home", false))
 
 
-func wake_label(index: int) -> String:
-	var target: int = DataManager.town.wake_times[index]
+func wake_label(index: int, offset: int = 0) -> String:
+	var target: int = DataManager.town.wake_minute(index, offset)
+	if target < 0:
+		return ""
 	return ("明日 " if day_minute() >= target else "今日 ") + TownSchedule.clock(target) + " · " + DataManager.town.sky(target).label
 
 
@@ -80,24 +95,36 @@ func reset_new_game() -> void:
 	_emit_state_changed()
 
 
+func begin_journey() -> void:
+	_reset_state()
+	_morning = MorningRoute.new(DataManager.journey.morning, MorningRoute.STAGES.front())
+	party_ids.resize(1)
+	_emit_state_changed()
+
+
 func _reset_state() -> void:
+	_morning = null
 	world_minutes = DataManager.town.start_minute
+	_meal_until.clear()
 	played_seconds = 0.0
 	player_position = []
 	player_facing = GameConstants.DIRECTION_DOWN
 	current_room_id = GameConstants.DEFAULT_ROOM_ID
-	ui_mode = GameConstants.UIMode.EXPLORE
+	set_ui_mode(GameConstants.UIMode.EXPLORE)
 	party_ids = DataManager.get_initial_party_ids()
 	party_exp = 0
 	_enhancements.clear()
 	_grades.clear()
+	_gear_misses.clear()
 	_tempered.clear()
 	_weapon_trials.clear()
 	_crafts.clear()
 	_reforged.clear()
 	_bestiary.clear()
 	_respawn_at.clear()
+	_patrol_picks.clear()
 	_lure_counts.clear()
+	_lessons = LessonBook.new(DataManager.tutorials, DataManager.journey.morning.steps)
 	_board = CommissionBoard.new(DataManager.journey.commissions)
 	_commission_source = ""
 	_tracked_quest = ""
@@ -107,9 +134,12 @@ func _reset_state() -> void:
 	inspect_counts.clear()
 	path_action_used.clear()
 	flags.clear()
+	_implied_flags.clear()
 	inventory.clear()
 	equipped.clear()
 	secondary.clear()
+	_tertiary.clear()
+	_keepsakes.clear()
 	training.clear()
 	gold = GameConstants.DEFAULT_GOLD
 	region_progress = { GameConstants.DEFAULT_REGION_ID: 10 }
@@ -130,18 +160,28 @@ func can_player_move() -> bool:
 
 
 func set_ui_mode(mode: GameConstants.UIMode) -> void:
+	if ui_mode != mode:
+		ui_revision += 1
 	ui_mode = mode
+	if mode != GameConstants.UIMode.AUDIO:
+		_count_playtime = mode not in [GameConstants.UIMode.TITLE, GameConstants.UIMode.SAVE_MENU, GameConstants.UIMode.REPLAY]
+	if mode == GameConstants.UIMode.TOWN_GUIDE:
+		_lessons.discover("map")
+	elif mode == GameConstants.UIMode.BATTLE:
+		_lessons.discover("battle")
+		_lessons.fold("encounter")
 	if mode == GameConstants.UIMode.EXPLORE:
 		_commission_source = ""
 
 
 func set_current_room(room_id: String) -> void:
 	if current_room_id != room_id:
+		_lessons.fold(field_lesson().get("id", ""))
 		player_position = []
 	current_room_id = room_id
-	var puzzle: Dictionary = DataManager.get_room(room_id).get("wind_puzzle", {})
-	if not puzzle.is_empty() and has_flag(puzzle.bridge.legacy_flag):
-		flags[puzzle.bridge.flag] = true
+	var puzzle: Dictionary = DataManager.rooms.get(room_id, {}).get("wind_puzzle", {})
+	if not puzzle.is_empty() and has_flag(puzzle.bridge.legacy_flag) and not has_flag(puzzle.bridge.flag):
+		_implied_flags[puzzle.bridge.flag] = true
 	_emit_state_changed()
 
 
@@ -162,7 +202,11 @@ func has_explored(interactable_id: String) -> bool:
 
 
 func has_flag(flag_name: String) -> bool:
-	return bool(flags.get(flag_name, false))
+	return flags.get(flag_name, false) or _implied_flags.has(flag_name)
+
+
+func story_flags() -> Dictionary:
+	return flags.merged(_implied_flags, true)
 
 
 func set_flag(flag_name: String, value: bool = true) -> void:
@@ -171,12 +215,18 @@ func set_flag(flag_name: String, value: bool = true) -> void:
 
 
 func _write_flag(key: String, value: bool) -> void:
+	if value and _implied_flags.has(key):
+		return
 	var rules: Dictionary = DataManager.battle_rules.growth
 	var granted: bool = value and not has_flag(key)
 	var reward: int = int(rules.quest_exp.get(key, 0))
 	var before: Dictionary = _growth_snapshot() if reward > 0 and value != has_flag(key) else {}
+	_implied_flags.erase(key)
 	flags[key] = value
 	if granted:
+		var visit: String = DataManager.story_steps.get(key, {}).get("first_inspection", "")
+		if not visit.is_empty() and not has_explored(visit):
+			inspect_counts[visit] = 1
 		_announce_ex(key)
 		_camp_event("flag", key)
 	if not before.is_empty():
@@ -230,6 +280,8 @@ func journey_progress() -> Dictionary:
 			papers.append(copy)
 		if cursor.step.flag == current.steps.back().flag:
 			completed.append(cursor.id)
+	if _morning != null:
+		goal = _morning.step().goal
 	return {"current": cursor.get("id", ""), "title": cursor.get("title", ""),
 		"goal": goal, "completed": completed, "papers": papers}
 
@@ -257,7 +309,10 @@ func open_commissions(id: String) -> bool:
 	EventBus.journal_toggle_requested.emit(GameConstants.QUEST_TAB)
 	if ui_mode != GameConstants.UIMode.JOURNAL:
 		_commission_source = ""
-	return at_commission_board()
+	if not at_commission_board():
+		return false
+	_lessons.discover("board")
+	return true
 
 
 func at_commission_board() -> bool:
@@ -267,6 +322,7 @@ func at_commission_board() -> bool:
 func accept_commission(id: String) -> bool:
 	if _emitting_state_changed or not at_commission_board() or not _board.accept(id, commission_day()):
 		return false
+	_lessons.discover("delivery")
 	if _tracked_quest.is_empty():
 		_tracked_quest = id
 	_emit_state_changed()
@@ -290,7 +346,7 @@ func claim_commission(id: String) -> bool:
 func quest_log(board: bool = false) -> Dictionary:
 	var logbook: Dictionary = {}
 	if not board:
-		logbook = QuestLog.entries(journey_progress(), DataManager.journey.quests, flags, inventory, DataManager.characters)
+		logbook = QuestLog.entries(journey_progress(), DataManager.journey.quests, story_flags(), inventory, DataManager.characters)
 		for actor: String in party_ids:
 			var hero: Dictionary = DataManager.get_character(actor)
 			var growth: Dictionary = progression(actor)
@@ -303,7 +359,7 @@ func quest_log(board: bool = false) -> Dictionary:
 				"title": hero.quest_title, "kind": hero.name + " · EX", "done": growth.objective.is_empty(),
 				"goal": growth.objective.get("goal", "两招 EX 均已习得"),
 				"progress": "%d / %d 步" % [growth.completed.size(), hero.ex_quest.size()],
-				"note": "到达后按 Z 调查。第一招自动装备，第二招可在技艺研习中替换。",
+				"note": "到地方后按 Z 调查。学会第一招就能用，第二招可在「技艺研习」里换上。",
 				"reward": "、".join(abilities), "reward_icons": hero.ex_skills.duplicate(),
 			}
 		if has_flag(GameConstants.SIGNED_PASS):
@@ -346,7 +402,7 @@ func _add_forge_tasks(logbook: Dictionary, region: String) -> void:
 			"title": craft + "第一炉", "kind": "工艺", "done": done,
 			"goal": "已学会%s重铸" % craft if done else goal, "note": shop.caption,
 			"progress": "%d / 2 步" % [2 if done else int(lesson_seen)],
-			"reward": "首炉免费，之后在各地铁匠铺都能使用%s工艺。" % craft,
+			"reward": "头一炉免费。学会后，各地铁匠铺都能用%s工艺重铸。" % craft,
 		}
 
 
@@ -369,8 +425,10 @@ func track_quest(id: String) -> bool:
 
 
 func room_hint() -> String:
-	var room: Dictionary = DataManager.get_room(current_room_id)
+	var room: Dictionary = DataManager.rooms.get(current_room_id, {})
 	for marker: Dictionary in room.get("encounters", []):
+		if marker.has("requires_flag") and not has_flag(marker.requires_flag):
+			continue
 		var lure: Dictionary = DataManager.encounters[marker.id].get("lure", {})
 		if not lure.is_empty():
 			return _lure_hint(marker.id, lure)
@@ -378,15 +436,58 @@ func room_hint() -> String:
 
 
 func room_guidance() -> Dictionary:
-	var room: Dictionary = DataManager.get_room(current_room_id)
+	if _morning != null and _morning.here(current_room_id):
+		var beat: Dictionary = _morning.step()
+		return {"text": beat.hint, "pin": beat.target}
+	var room: Dictionary = DataManager.rooms.get(current_room_id, {})
+	if _morning != null and current_room_id == GameConstants.DEFAULT_ROOM_ID:
+		return {"text": DataManager.rooms[current_room_id].portals[0].label}
 	for hint: Dictionary in room.get("hints", []):
 		if evaluate_condition(hint.condition, ""):
-			return hint
+			return hint.duplicate(true)
 	return {"text": room.get("subtitle", "")}
 
 
+func waiting_friend() -> Dictionary:
+	if _morning == null or current_room_id != GameConstants.TOWN_ROOM_ID:
+		return {}
+	return DataManager.journey.morning.friend.duplicate(true)
+
+
+func departure_reminder(target_room: String) -> String:
+	if _morning == null:
+		return ""
+	if _morning.stage() == "compass" or target_room == "room_windbell_road":
+		return _morning.step().goal
+	return ""
+
+
+func finish_morning_step(id: String, target: String) -> bool:
+	if _morning == null or _morning.stage() != id or not _morning.accepts(target, current_room_id):
+		return false
+	if not can_player_move() or _emitting_state_changed or _applying_actions or _active_battle != null:
+		return false
+	var next: String = _morning.next_stage()
+	var record: String = MorningRoute.SEAL if next.is_empty() else _morning.step().target
+	if next.is_empty():
+		party_ids.append(DataManager.journey.morning.friend.actor)
+		_morning = null
+		var hero: Dictionary = DataManager.characters[get_follower_id()]
+		EventBus.toast_requested.emit("%s　·　%s 同行" % [hero.title, hero.name], GameConstants.TOAST_INFO)
+	else:
+		_morning = MorningRoute.new(DataManager.journey.morning, next)
+	if record != MorningRoute.FRIEND and (record != MorningRoute.SEAL or next.is_empty()):
+		_record_inspection(record)
+		var effects: Array = DataManager.interactables[record].default[0].get("actions", [])
+		if not effects.is_empty():
+			apply_actions_batch(effects)
+			return true
+	_emit_state_changed()
+	return true
+
+
 func wind_direction(dial_id: String) -> int:
-	var dial: Dictionary = DataManager.get_interactable(dial_id).get("wind_dial", {})
+	var dial: Dictionary = DataManager.interactables.get(dial_id, {}).get("wind_dial", {})
 	if dial.is_empty():
 		return -1
 	return (GameConstants.WIND_DIRECTIONS.find(dial.initial) + get_inspect_count(dial_id)) % GameConstants.WIND_DIRECTIONS.size()
@@ -420,6 +521,25 @@ func get_item_count(item_id: String) -> int:
 
 func _is_weapon(id: String) -> bool:
 	return DataManager.get_item(id).get("passive", {}).get("slot") == GameConstants.SLOT_WEAPON
+
+
+func visit_shop_page(keeper: String, action: GameConstants.ShopAction) -> void:
+	var shop: Dictionary = DataManager.shops.get(keeper, {})
+	if ui_mode != GameConstants.UIMode.SHOP or shop.is_empty() or DataManager.interactables[keeper].room != current_room_id:
+		return
+	match action:
+		GameConstants.ShopAction.REST:
+			if shop.rest:
+				_lessons.discover("rest")
+		GameConstants.ShopAction.BUY, GameConstants.ShopAction.SELL:
+			if not shop.rest:
+				_lessons.discover("market")
+		GameConstants.ShopAction.SERVICE, GameConstants.ShopAction.TRANSFER:
+			if shop.get("forge", false):
+				_lessons.discover("smith")
+		GameConstants.ShopAction.ALCHEMY:
+			if shop.has("alchemy"):
+				_lessons.discover("alchemy")
 
 
 func shop_entries(keeper: String, action: GameConstants.ShopAction) -> Array[String]:
@@ -517,28 +637,36 @@ func _reforge_quote(keeper: String, id: String) -> Dictionary:
 	var offer: Dictionary = Reforge.quote(item_info(id), row, row.region not in _crafts)
 	var quote: Dictionary = _offer_quote(offer)
 	if quote.after <= quote.before:
-		quote.reason = "当前工艺无法再提升这件武器。"
+		quote.reason = "换这种工艺，武器也不会更强。"
 	return quote
 
 
-func _forge_quote(id: String) -> Dictionary:
+func _forge_quote(id: String, target: int) -> Dictionary:
 	if not _is_weapon(id):
 		return {}
 	var level: int = _enhancements.get(id, 0)
 	var steps: Array = DataManager.battle_rules.forge
+	if target == 0:
+		target = mini(level + 1, steps.size())
+	elif target <= level or target > steps.size():
+		return {}
 	var material: String = DataManager.battle_rules.field_loot.material
-	var cost: Dictionary = steps[level] if level < steps.size() else {"material": 0, "price": 0}
+	var required: int = 0
+	var price: int = 0
+	for index: int in range(level, target):
+		required += int(steps[index].material)
+		price += int(steps[index].price)
 	var reason: String = ""
 	if not inventory.has(id):
-		reason = "先买入武器，或去野外寻找。"
+		reason = "先买一件武器，或去野外找找。"
 	elif level >= steps.size():
 		reason = "已强化至最高等级。"
-	elif get_item_count(material) < cost.material:
-		reason = "还差 %d 份%s。" % [cost.material - get_item_count(material), DataManager.get_item(material).name]
-	elif gold < cost.price:
-		reason = "还差 %d G。" % (cost.price - gold)
-	return {"reason": reason, "price": int(cost.price), "costs": {material: int(cost.material)},
-		"level": level, "max": steps.size()}
+	elif get_item_count(material) < required:
+		reason = "还差 %d 份%s。" % [required - get_item_count(material), DataManager.get_item(material).name]
+	elif gold < price:
+		reason = "还差 %d G。" % (price - gold)
+	return {"reason": reason, "price": price, "costs": {material: required},
+		"level": level, "target": target, "max": steps.size()}
 
 
 func _offer_quote(offer: Dictionary) -> Dictionary:
@@ -552,7 +680,7 @@ func _offer_quote(offer: Dictionary) -> Dictionary:
 			break
 	for id: String in offer.get("items", {}):
 		if DataManager.get_item(id).has("passive") and inventory.has(id):
-			offer.reason = "这件装备已拥有。"
+			offer.reason = "行囊里已经有这件装备了。"
 	if offer.has("survey"):
 		var known: Array = known_weaknesses.get(offer.survey, [])
 		for tag: String in DataManager.get_enemy(offer.survey).weaknesses:
@@ -560,7 +688,7 @@ func _offer_quote(offer: Dictionary) -> Dictionary:
 				offer["reveal"] = tag
 				break
 		if not offer.has("reveal"):
-			offer.reason = "已经掌握全部弱点。"
+			offer.reason = "这只怪的弱点都记下了。"
 	if offer.has("restore"):
 		offer["recovery"] = {}
 		for actor: String in party_ids:
@@ -596,14 +724,16 @@ func _alchemy_quote(recipe: Dictionary) -> Dictionary:
 		quote.name = "%s·%s" % [grade.name, item.name]
 		quote["value"] = int(item.base_value) + int(grade.bonus) + int(item.enhancement)
 		if prior >= recipe.tier:
-			quote.reason = "已有同等或更高品质。"
+			quote.reason = "已有的那件品质一样或更好。"
 		elif prior + 1 < recipe.tier:
 			quote.reason = "先炼成%s·%s。" % [grades[prior + 1].name, item.name]
 	return quote
 
 
-func shop_quote(keeper: String, item_id: String, action: GameConstants.ShopAction) -> Dictionary:
+func shop_quote(keeper: String, item_id: String, action: GameConstants.ShopAction, forge_target: int = 0) -> Dictionary:
 	var shop: Dictionary = DataManager.get_shop(keeper)
+	if forge_target != 0 and (action != GameConstants.ShopAction.SERVICE or not shop.get("forge", false)):
+		return {}
 	if not shop_open(keeper) or DataManager.get_interactable(keeper).get("room") != current_room_id:
 		return {}
 	if action == GameConstants.ShopAction.REST:
@@ -616,7 +746,7 @@ func shop_quote(keeper: String, item_id: String, action: GameConstants.ShopActio
 		return _alchemy_quote(shop.get("alchemy", {}).get(item_id, {}))
 	if action == GameConstants.ShopAction.SERVICE:
 		if shop.get("forge", false):
-			return _forge_quote(item_id)
+			return _forge_quote(item_id, forge_target)
 		return _offer_quote(shop.service.offers.get(item_id, {})) if shop.has("service") else {}
 	if action not in [GameConstants.ShopAction.BUY, GameConstants.ShopAction.SELL] or item_id not in shop_entries(keeper, action):
 		return {}
@@ -626,37 +756,40 @@ func shop_quote(keeper: String, item_id: String, action: GameConstants.ShopActio
 	if action == GameConstants.ShopAction.SELL:
 		price = floori(price * float(shop.resale))
 		if get_item_count(item_id) < 1:
-			reason = "行囊中没有这件商品。"
+			reason = "行囊里没有这件东西。"
 		elif equipped.has(item_id):
-			reason = "正在佩戴，请先在行囊中卸下。"
+			reason = "有人正用着。先去行囊里卸下。"
 	elif item.has("passive") and get_item_count(item_id) > 0:
-		reason = "这件装备已拥有。"
+		reason = "行囊里已经有这件装备了。"
 	elif gold < price:
 		reason = "还差 %d G。" % (price - gold)
 	return {"price": price, "reason": reason}
 
 
-func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wake_index: int = 0) -> bool:
+func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wake_index: int = 0, forge_target: int = 0, wake_offset: int = 0) -> bool:
 	if ui_mode != GameConstants.UIMode.SHOP or _active_battle != null or _emitting_state_changed:
 		return false
-	var quote: Dictionary = shop_quote(keeper, item_id, action)
+	var quote: Dictionary = shop_quote(keeper, item_id, action, forge_target)
 	if quote.is_empty() or not String(quote.reason).is_empty():
 		return false
 	var cue: String = "coin"
 	match action:
 		GameConstants.ShopAction.REST:
-			if wake_index < 0 or wake_index >= DataManager.town.wake_times.size():
+			var target: int = DataManager.town.wake_minute(wake_index, wake_offset)
+			if target < 0:
 				return false
-			cue = "heal"
-			var target: int = DataManager.town.wake_times[wake_index]
 			var advance: int = target - day_minute()
 			if advance <= 0:
 				advance += GameConstants.DAY_MINUTES
 			world_minutes = floorf(world_minutes) + advance
-			_camp_event("trade", "rest")
-			for actor: String in party_ids:
-				var stats: Dictionary = progression(actor).stats
-				vitals[actor] = {"hp": int(stats.max_hp), "sp": int(stats.max_sp)}
+			if DataManager.shops[keeper].get("wait_only", false):
+				cue = "confirm"
+			else:
+				cue = "heal"
+				_camp_event("trade", "rest")
+				for actor: String in party_ids:
+					var stats: Dictionary = progression(actor).stats
+					vitals[actor] = {"hp": int(stats.max_hp), "sp": int(stats.max_sp)}
 		GameConstants.ShopAction.SERVICE, GameConstants.ShopAction.ALCHEMY, GameConstants.ShopAction.REFORGE:
 			for material: String in quote.costs:
 				_take_item(material, quote.costs[material])
@@ -673,23 +806,24 @@ func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wa
 					_board.record(CommissionBoard.CRAFT, id)
 				if quote.has("tier"):
 					inventory[id] = 1
+					_gear_misses.erase(id)
 					if quote.tier > 0:
 						_grades[id] = int(quote.tier)
 				else:
-					inventory[id] = get_item_count(id) + 1
+					_receive_item(id, 1)
 			elif quote.has("level"):
 				cue = "forge"
-				_enhancements[item_id] = quote.level + 1
+				_enhancements[item_id] = quote.target
 			elif quote.has("reveal"):
 				known_weaknesses.get_or_add(quote.survey, []).append(quote.reveal)
 			elif quote.has("recovery"):
 				vitals.merge(quote.recovery, true)
 			else:
 				for id: String in quote.items:
-					inventory[id] = get_item_count(id) + int(quote.items[id])
+					_receive_item(id, int(quote.items[id]))
 		GameConstants.ShopAction.BUY:
 			gold -= int(quote.price)
-			inventory[item_id] = get_item_count(item_id) + 1
+			_receive_item(item_id, 1)
 			if inventory[item_id] >= 2 and DataManager.items[item_id].category == "料理":
 				_camp_event("trade", "food_pair")
 		GameConstants.ShopAction.SELL:
@@ -704,10 +838,10 @@ func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wa
 
 
 func progression(actor: String, additional_exp: int = 0) -> Dictionary:
-	var hero: Dictionary = DataManager.get_character(actor)
+	var hero: Dictionary = DataManager.characters.get(actor, {})
 	if hero.is_empty():
 		return {}
-	return HeroGrowth.progress(hero, DataManager.battle_rules.growth, party_exp + additional_exp, flags)
+	return HeroGrowth.progress(hero, DataManager.battle_rules.growth, party_exp + additional_exp, flags, _implied_flags)
 
 
 func study_plan(actor: String) -> Dictionary:
@@ -759,44 +893,118 @@ func switch_temper(item_id: String) -> bool:
 	return true
 
 
-func equip(item_id: String, wearer_id: String, second: bool = false) -> bool:
+func equip(item_id: String, wearer_id: String, index: Variant = 0) -> bool:
 	if ui_mode not in [GameConstants.UIMode.JOURNAL, GameConstants.UIMode.EXPLORE]:
 		return false
-	if not _assign_equipment(item_id, wearer_id, true, second):
+	if not _assign_equipment(item_id, wearer_id, true, _slot_index(index)):
 		return false
 	EventBus.sfx_requested.emit("equip", -6.0)
 	_emit_state_changed()
 	return true
 
 
-func _assign_equipment(item_id: String, wearer_id: String, replace: bool = true, second: bool = false) -> bool:
+func _assign_equipment(item_id: String, wearer_id: String, replace: bool = true, index: int = 0) -> bool:
 	var passive: Dictionary = DataManager.get_item(item_id).get("passive", {})
 	if passive.is_empty() or get_item_count(item_id) <= 0:
 		return false
 	if wearer_id.is_empty():
-		equipped.erase(item_id)
-		secondary.erase(item_id)
+		_unwear(item_id)
 		return true
-	if not _fits(wearer_id, passive, second):
+	if not _fits(wearer_id, passive, index):
 		return false
-	var other: String = equipped_item(wearer_id, passive.slot, second)
+	var other: String = equipped_item(wearer_id, passive.slot, index)
 	if other:
 		if not replace:
 			return false
-		equipped.erase(other)
-		secondary.erase(other)
-	secondary.erase(item_id)
-	if second:
+		_unwear(other)
+	_unwear(item_id)
+	if index == 1:
 		secondary.append(item_id)
+	elif index == 2:
+		_tertiary.append(item_id)
 	equipped[item_id] = wearer_id
 	return true
 
 
+func _meal_effect(id: String) -> Dictionary:
+	if id == "legacy_haste":
+		return GameConstants.LEGACY_HASTE
+	return DataManager.items[id].meal_effect
+
+
+func _best_meal(stat: String, minimum_minutes: int = 1) -> String:
+	var best: String = ""
+	var highest: int = 0
+	var deadline: float = floorf(world_minutes) + maxi(1, minimum_minutes)
+	for id: String in _meal_until:
+		if _meal_until[id] < deadline:
+			continue
+		var value: int = _meal_effect(id).bonuses.get(stat, 0)
+		if value > highest or (value > 0 and value == highest and _meal_until[id] > _meal_until[best]):
+			best = id
+			highest = value
+	return best
+
+
+func meal_bonus(stat: String, minimum_minutes: int = 1) -> int:
+	var id: String = _best_meal(stat, minimum_minutes)
+	return 0 if id.is_empty() else int(_meal_effect(id).bonuses[stat])
+
+
+func meal_minutes(stat: String) -> int:
+	var id: String = _best_meal(stat)
+	return 0 if id.is_empty() else ceili(_meal_until[id] - world_minutes)
+
+
+func _improves_meal(effect: Dictionary) -> bool:
+	for stat: String in effect.bonuses:
+		if meal_bonus(stat, effect.duration_minutes) < effect.bonuses[stat]:
+			return true
+	return false
+
+
+func meal_preview(id: String, actor: String) -> Dictionary:
+	if actor not in party_ids or get_item_count(id) <= 0:
+		return {}
+	var effect: Dictionary = DataManager.get_item(id).get("meal_effect", {})
+	if effect.is_empty():
+		return {}
+	var stats: Dictionary = progression(actor).stats
+	var hp: bool = effect.type == GameConstants.HEAL_HP
+	var key: String = "hp" if hp else "sp"
+	var limit: int = stats.max_hp if hp else stats.max_sp
+	var current: int = vitals.get(actor, {}).get(key, limit)
+	var after: int = mini(limit, current + effect.value)
+	return {"resource": key, "before": current, "after": after, "limit": limit,
+		"duration_minutes": effect.duration_minutes, "usable": after > current or _improves_meal(effect)}
+
+
+func eat_meal(id: String, actor: String) -> bool:
+	if ui_mode != GameConstants.UIMode.JOURNAL or _active_battle != null or _emitting_state_changed or at_commission_board():
+		return false
+	var preview: Dictionary = meal_preview(id, actor)
+	if not preview.get("usable", false) or not _take_item(id, 1):
+		return false
+	if preview.after > preview.before:
+		vitals[actor][preview.resource] = preview.after
+	_meal_until[id] = floorf(world_minutes) + preview.duration_minutes
+	_emit_state_changed()
+	EventBus.sfx_requested.emit("heal", 0.0)
+	return true
+
+
 func consume_item(item_id: String, qty: int = 1) -> bool:
-	if not _take_item(item_id, qty):
+	if _applying_actions or _emitting_state_changed or _active_battle != null or not _take_item(item_id, qty):
 		return false
 	_emit_state_changed()
 	return true
+
+
+func _receive_item(item_id: String, qty: int) -> void:
+	if DataManager.items.get(item_id, {}).has("passive"):
+		_lessons.discover("gear")
+	inventory[item_id] = get_item_count(item_id) + qty
+	_gear_misses.erase(item_id)
 
 
 func _take_item(item_id: String, qty: int) -> bool:
@@ -806,8 +1014,7 @@ func _take_item(item_id: String, qty: int) -> bool:
 	var remaining: int = current - qty
 	if remaining <= 0:
 		inventory.erase(item_id)
-		equipped.erase(item_id)
-		secondary.erase(item_id)
+		_unwear(item_id)
 		_grades.erase(item_id)
 		_enhancements.erase(item_id)
 		_tempered.erase(item_id)
@@ -832,7 +1039,7 @@ func _unlock_skit(id: String, quiet: bool = false) -> void:
 	if not DataManager.skits.has(id) or id in unlocked_skits:
 		return
 	unlocked_skits.append(id)
-	if not quiet:
+	if not quiet and can_play_skit(id):
 		EventBus.toast_requested.emit("营火剧场解锁   [H] 观看\n《%s》" % DataManager.skits[id].title, GameConstants.TOAST_SKIT)
 
 
@@ -850,29 +1057,38 @@ func _camp_event(kind: String, value: String = "") -> void:
 			_unlock_skit(id)
 
 
+func can_play_skit(id: String) -> bool:
+	return _morning == null and id in unlocked_skits
+
+
 func get_unwatched_skits() -> Array[String]:
 	var result: Array[String] = []
 	for sid in unlocked_skits:
-		if sid not in watched_skits:
+		if sid not in watched_skits and can_play_skit(sid):
 			result.append(sid)
 	return result
 
 
 func mark_skit_watched(skit_id: String) -> void:
-	if skit_id != "" and skit_id not in watched_skits:
+	if skit_id in unlocked_skits and skit_id not in watched_skits:
 		watched_skits.append(skit_id)
 		_emit_state_changed()
 
 
-func get_party_path_actions() -> Array[Dictionary]:
+func get_party_path_actions(interactable_id: String = "") -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
+	var responses: Dictionary = DataManager.interactables.get(interactable_id, {}).get("path_actions", {})
 	for char_id: String in party_ids:
-		var ch: Dictionary = DataManager.get_character(char_id)
+		var ch: Dictionary = DataManager.characters.get(char_id, {})
 		var pa_id: String = String(ch.get("path_action_id", ""))
 		if pa_id == "":
 			continue
 		var pa: Dictionary = DataManager.get_path_action(pa_id)
-		if not pa.is_empty():
+		if pa.get("actor_id") == char_id:
+			if not interactable_id.is_empty():
+				pa.has_reaction = responses.has(pa_id)
+				pa.cost_item = responses.get(pa_id, {}).get("cost_item", "")
+				pa.used = path_action_used.get(_path_key(interactable_id, pa_id), false)
 			pa["portrait"] = ch.portrait
 			pa["actor_name"] = String(ch.get("name", char_id))
 			result.append(pa)
@@ -891,7 +1107,7 @@ func _tale_here(target: String) -> String:
 		var quest: Dictionary = DataManager.journey.quests[id]
 		if not quest.has("companion") or not has_flag(quest.unlock_flag) or quest.companion not in party_ids:
 			continue
-		var index: int = QuestLog.tale_index(quest, flags)
+		var index: int = QuestLog.tale_index(quest, story_flags())
 		if index < quest.steps.size() and quest.steps[index].object == target:
 			return id
 	return ""
@@ -899,7 +1115,7 @@ func _tale_here(target: String) -> String:
 
 func _tale_dialogue(id: String, target: String) -> Dictionary:
 	var quest: Dictionary = DataManager.journey.quests[id]
-	var index: int = QuestLog.tale_index(quest, flags)
+	var index: int = QuestLog.tale_index(quest, story_flags())
 	var step: Dictionary = quest.steps[index]
 	var choices: Array = []
 	for branch: Dictionary in step.get("choices", []):
@@ -920,15 +1136,19 @@ func _milestone_title(entry: Dictionary) -> String:
 	for effect: Dictionary in entry.get("actions", []):
 		if effect.type != GameConstants.EFFECT_SET_FLAG or has_flag(effect.key):
 			continue
-		for mark: Dictionary in DataManager.journey.milestones.values():
-			for step: Dictionary in mark.steps:
-				if step.flag == effect.key:
-					return mark.title
+		if DataManager.story_steps.has(effect.key):
+			return DataManager.story_steps[effect.key].title
 	return ""
 
 
 func get_interactable_summary(interactable_id: String) -> Dictionary:
-	var data: Dictionary = DataManager.get_interactable(interactable_id)
+	if interactable_id == MorningRoute.FRIEND and _morning != null and current_room_id == GameConstants.TOWN_ROOM_ID:
+		return {"id": interactable_id, "display_name": DataManager.characters[DataManager.journey.morning.friend.actor].name,
+			"inspect_count": 0, "total_stages": 1, "has_explored": false, "is_exhausted": not _morning.accepts(interactable_id, current_room_id),
+			"chapter": "", "tale": "", "person": true, "path_action_names": []}
+	var data: Dictionary = DataManager.interactables.get(interactable_id, {})
+	if data.is_empty():
+		return {}
 	var entries: Array = data.get("default", [])
 	var total: int = maxi(entries.size(), 1)
 	var count: int = get_inspect_count(interactable_id)
@@ -951,7 +1171,7 @@ func get_interactable_summary(interactable_id: String) -> Dictionary:
 	if not variant.is_empty() and has_flag(variant.flag):
 		display_name = variant.get("display_name", display_name)
 	if data.has("wind_dial"):
-		var puzzle: Dictionary = DataManager.get_room(data.room).wind_puzzle
+		var puzzle: Dictionary = DataManager.rooms[data.room].wind_puzzle
 		display_name += " · 朝%s（顺时针旋转）" % puzzle.labels[wind_direction(interactable_id)]
 		exhausted = has_flag(puzzle.bridge.flag)
 	var tale: String = ""
@@ -966,14 +1186,17 @@ func get_interactable_summary(interactable_id: String) -> Dictionary:
 		if not tale.is_empty():
 			exhausted = false
 			display_name += " · " + String(DataManager.characters[DataManager.journey.quests[tale].companion].name)
+	if _morning != null and _morning.accepts(interactable_id, current_room_id):
+		exhausted = false
+		chapter = _morning.step().title
 	var pa_dict: Dictionary = data.get("path_actions", {})
 	var available_actions: Array[String] = []
 	if is_commission_contact(interactable_id):
 		available_actions.append(CommissionBoard.MENU_NAME)
-	for pa in get_party_path_actions():
-		var pa_id: String = String(pa.get("id", ""))
-		if pa_dict.has(pa_id):
-			available_actions.append(String(pa.get("name", pa_id)))
+	if not pa_dict.is_empty():
+		for pa: Dictionary in get_party_path_actions():
+			if pa_dict.has(pa.id):
+				available_actions.append(pa.name)
 	return {
 		"id": interactable_id,
 		"display_name": display_name,
@@ -990,21 +1213,9 @@ func get_interactable_summary(interactable_id: String) -> Dictionary:
 func evaluate_condition(condition: Dictionary, interactable_id: String) -> bool:
 	if condition.is_empty():
 		return true
-	var count: int = get_inspect_count(interactable_id)
-	if condition.has("inspect_count_eq") and count != int(condition["inspect_count_eq"]):
-		return false
-	if condition.has("inspect_count_gte") and count < int(condition["inspect_count_gte"]):
-		return false
-	if condition.has("flag"):
-		var expected: bool = bool(condition.get("equals", true))
-		if has_flag(String(condition["flag"])) != expected:
-			return false
-	if condition.has("has_item") and get_item_count(condition.has_item) < 1:
-		return false
-	if condition.has("min_explored_objects"):
-		if get_explored_count_in_room(current_room_id) < int(condition["min_explored_objects"]):
-			return false
-	return true
+	var explored: int = get_explored_count_in_room(current_room_id) if condition.has("min_explored_objects") else 0
+	var time_of_day: String = DataManager.town.time_of_day(day_minute()) if condition.has("time_of_day") else ""
+	return InteractionRules.matches(condition, story_flags(), inventory, get_inspect_count(interactable_id), explored, time_of_day)
 
 
 func _default_stage(entries: Array, interactable_id: String) -> int:
@@ -1016,6 +1227,10 @@ func _default_stage(entries: Array, interactable_id: String) -> int:
 
 
 func resolve_default_interaction(interactable_id: String) -> Dictionary:
+	if _morning != null:
+		var cue: Dictionary = _morning.prompt(interactable_id, current_room_id)
+		if not cue.is_empty():
+			return cue
 	var data: Dictionary = DataManager.get_interactable(interactable_id)
 	if data.is_empty():
 		return {}
@@ -1027,16 +1242,18 @@ func resolve_default_interaction(interactable_id: String) -> Dictionary:
 		return _tale_dialogue(summary.tale, interactable_id)
 	var matched_idx: int = _default_stage(entries, interactable_id)
 	var matched_entry: Dictionary = {} if entries.is_empty() else entries[matched_idx]
+	if _morning != null:
+		matched_entry = _morning.alone(interactable_id, matched_entry)
 	var shift: Dictionary = DataManager.town.period(interactable_id, day_minute())
 	var visit: Dictionary = DataManager.town.visit(interactable_id, day_minute())
 	if not visit.is_empty():
 		matched_entry = matched_entry.duplicate(true)
-		var hint: String = "暂不接待。%s%s 再来敲门吧。" % ["明日 " if visit.tomorrow else "", TownSchedule.clock(visit.next)]
+		var hint: String = "门还关着。%s%s 再来敲门吧。" % ["明日 " if visit.tomorrow else "", TownSchedule.clock(visit.next)]
 		if not visit.hosts.is_empty():
 			var names: PackedStringArray = []
 			for host: String in visit.hosts:
 				names.append(String(DataManager.get_npc(host).name).split("·")[-1])
-			hint = "、".join(names) + "在家。朝门口往前走，就可以进屋拜访。"
+			hint = "、".join(names) + "在家。走到门前，往里走就能进屋。"
 		matched_entry.lines.append({"speaker": "旁白", "portrait": "narrator", "mood": GameConstants.MOOD_NEUTRAL, "text": hint})
 	if shift.has("remark") and shift.room == current_room_id:
 		var npc: Dictionary = DataManager.get_npc(interactable_id)
@@ -1071,69 +1288,53 @@ func _commission_dialogue(target: String, entry: Dictionary) -> Dictionary:
 	return result
 
 
+func _path_key(interactable_id: String, action_id: String) -> String:
+	return "%s::%s" % [interactable_id, action_id]
+
+
 func resolve_path_action(interactable_id: String, action_id: String) -> Dictionary:
 	var data: Dictionary = DataManager.get_interactable(interactable_id)
-	var pa_meta: Dictionary = DataManager.get_path_action(action_id)
-	var pa_map: Dictionary = data.get("path_actions", {})
-	var display_name: String = String(data.get("display_name", interactable_id))
-	var action_name: String = String(pa_meta.get("name", action_id))
-
-	if not pa_map.has(action_id):
-		return {
-			"success": false,
-			"lines": pa_meta.get("fallback_lines", []),
-			"actions": [],
-			"display_name": display_name,
-			"action_name": action_name,
-		}
-
-	var spec: Dictionary = pa_map[action_id]
-	var used_key: String = "%s::%s" % [interactable_id, action_id]
-	if bool(path_action_used.get(used_key, false)):
-		return {
-			"success": false,
-			"lines": [
-				{
-					"speaker": "旁白",
-					"portrait": "narrator",
-					"mood": GameConstants.MOOD_NEUTRAL,
-					"text": "已经对『%s』执行过【%s】了，这里没有更多新发现了。" % [display_name, action_name],
-				}
-			],
-			"actions": [],
-			"display_name": display_name,
-			"action_name": action_name,
-		}
-
-	var cost_item: String = String(spec.get("cost_item", ""))
-	if cost_item != "":
-		if get_item_count(cost_item) <= 0:
-			var cost_info: Dictionary = DataManager.get_item(cost_item)
-			var item_name: String = String(cost_info.get("name", cost_item))
-			return {
-				"success": false,
-				"lines": [
-					{
-						"speaker": "希尔达",
-						"portrait": "hilda",
-						"mood": GameConstants.MOOD_SWEAT,
-						"text": "想用【%s】需要消耗 1 份『%s』，不过背包里已经吃光啦！" % [action_name, item_name],
-					}
-				],
-				"actions": [],
-				"display_name": display_name,
-				"action_name": action_name,
-			}
-		consume_item(cost_item, 1)
-
-	path_action_used[used_key] = true
-	return {
-		"success": true,
-		"lines": spec.get("lines", []),
-		"actions": spec.get("actions", []),
-		"display_name": display_name,
-		"action_name": action_name,
+	var action: Dictionary = DataManager.get_path_action(action_id)
+	var result: Dictionary = {
+		"success": false,
+		"lines": [],
+		"actions": [],
+		"display_name": data.get("display_name", interactable_id),
+		"action_name": action.get("name", action_id),
 	}
+	if data.is_empty() or action.get("actor_id", "") not in party_ids or _active_battle != null or _emitting_state_changed or _applying_actions or not can_player_move():
+		return result
+	var spec: Dictionary = data.get("path_actions", {}).get(action_id, {})
+	if spec.is_empty():
+		result.lines = action.fallback_lines
+		return result
+	if spec.get("actor") != action.actor_id or not _valid_actions(spec.get("actions", [])):
+		return result
+	var key: String = _path_key(interactable_id, action_id)
+	if path_action_used.get(key, false):
+		result.lines = [{"speaker": "旁白", "portrait": "narrator", "mood": GameConstants.MOOD_NEUTRAL, "text": "这儿的事，手账上已经记过了。"}]
+		return result
+	var lines: Array = []
+	for line: Dictionary in spec.get("lines", []):
+		if evaluate_condition(line.get("condition", {}), interactable_id):
+			line.erase("condition")
+			lines.append(line)
+	if lines.is_empty():
+		return result
+	var cost: String = spec.get("cost_item", "")
+	if not cost.is_empty() and not _take_item(cost, 1):
+		var item_name: String = DataManager.get_item(cost).get("name", cost)
+		result.lines = [{
+			"speaker": "希尔达", "portrait": "hilda", "mood": GameConstants.MOOD_SWEAT,
+			"text": "咦，最后一份%s也吃完了？得再带一份来。" % item_name, "emphasis": item_name,
+		}]
+		return result
+	path_action_used[key] = true
+	result.success = true
+	result.lines = lines
+	result.actions = spec.get("actions", [])
+	_emit_state_changed()
+	return result
 
 
 func _inspection_weapon(source: String) -> String:
@@ -1163,112 +1364,204 @@ func _advance_weapon(id: String, feats: Array, source: String) -> void:
 
 
 func record_default_inspection(interactable_id: String) -> void:
+	if not DataManager.interactables.has(interactable_id) or _active_battle != null or _emitting_state_changed or _applying_actions:
+		return
 	for shop: Dictionary in DataManager.shops.values():
-		if shop.get("lesson") == interactable_id and (DataManager.interactables[interactable_id].room != current_room_id or not has_flag(GameConstants.SIGNED_PASS) or _active_battle != null):
-			return
+		if shop.get("lesson") == interactable_id:
+			if DataManager.interactables[interactable_id].room != current_room_id or not has_flag(GameConstants.SIGNED_PASS):
+				return
+			_lessons.discover("rework")
 	if DataManager.get_interactable(interactable_id).has("quest") and _quest_here(interactable_id):
 		return
 	var shift: Dictionary = DataManager.town.period(interactable_id, day_minute())
 	if shift.get("home", false) and shift.room == current_room_id:
 		return
+	if _morning != null and (interactable_id == MorningRoute.SEAL or _morning.accepts(interactable_id, current_room_id)):
+		return
+	_record_inspection(interactable_id)
+	_emit_state_changed()
+
+
+func _record_inspection(interactable_id: String) -> void:
 	inspect_counts[interactable_id] = get_inspect_count(interactable_id) + 1
 	_board.record(CommissionBoard.INSPECT, interactable_id)
 	var weapon: String = _inspection_weapon(interactable_id)
 	if weapon:
 		_advance_weapon(weapon, ["inspect"], interactable_id)
 	_camp_event("inspect", interactable_id)
-	_emit_state_changed()
+
+
+func _valid_actions(actions: Variant) -> bool:
+	return InteractionRules.valid_actions(actions, {
+		"items": DataManager.items, "books": DataManager.books, "regions": DataManager.REGION_DIRS,
+		"codex": DataManager.codex_entries, "skits": DataManager.skits,
+	})
 
 
 func apply_actions_batch(actions: Array) -> void:
-	if actions.is_empty():
+	if actions.is_empty() or _active_battle != null or _applying_actions or _emitting_state_changed or not _valid_actions(actions):
 		return
-	for raw: Variant in actions:
-		if typeof(raw) != TYPE_DICTIONARY:
-			continue
-		_apply_single_action(raw as Dictionary)
+	_applying_actions = true
+	for action: Dictionary in actions:
+		_apply_single_action(action)
+	_applying_actions = false
 	_emit_state_changed()
 
 
 func _handover(action: Dictionary) -> void:
-	var required: String = action.get("requires_flag", "")
-	var completed: String = action.get("key", "")
-	var item_id: String = action.get("id", "")
-	if completed.is_empty() or has_flag(completed) or not has_flag(required):
+	if has_flag(action.key) or not has_flag(action.requires_flag) or not _take_item(action.id, 1):
 		return
-	var rewards: Array = action.get("rewards", [])
-	if rewards.is_empty() or not _take_item(item_id, 1):
-		return
-	_write_flag(completed, true)
-	for reward: Dictionary in rewards:
+	_write_flag(action.key, true)
+	for reward: Dictionary in action.rewards:
 		_apply_single_action(reward)
 
 
 func _apply_single_action(action: Dictionary) -> void:
-	var eff_type: String = String(action.get("type", ""))
-	match eff_type:
+	match action.type:
 		GameConstants.EFFECT_HANDOVER:
 			_handover(action)
 		GameConstants.EFFECT_ADD_ITEM:
-			var item_id: String = String(action.get("id", ""))
+			var item_id: String = action.id
 			var qty: int = int(action.get("qty", 1))
-			if item_id != "" and qty > 0:
-				inventory[item_id] = get_item_count(item_id) + qty
-				var item_data: Dictionary = DataManager.get_item(item_id)
-				if item_data.has("passive"):
-					_assign_equipment(item_id, get_leader_id(), false)
-				EventBus.item_received.emit(item_id, qty)
+			_receive_item(item_id, qty)
+			if DataManager.items[item_id].has("passive"):
+				_assign_equipment(item_id, get_leader_id(), false)
+			EventBus.item_received.emit(item_id, qty)
 		GameConstants.EFFECT_ADD_GOLD:
-			var amount: int = int(action.get("amount", 0))
-			if amount != 0:
-				gold = maxi(0, gold + amount)
-				EventBus.toast_requested.emit("获得铜币：+%d G" % amount, GameConstants.TOAST_GOLD)
+			gold += int(action.amount)
+			EventBus.toast_requested.emit("铜币　+%d G" % action.amount, GameConstants.TOAST_GOLD)
 		GameConstants.EFFECT_UNLOCK_BOOK:
-			var book_id: String = String(action.get("id", ""))
-			if book_id != "" and book_id not in unlocked_books:
+			var book_id: String = action.id
+			if book_id not in unlocked_books:
 				unlocked_books.append(book_id)
 				var book_data: Dictionary = DataManager.get_book(book_id)
 				EventBus.toast_requested.emit(
-					"收录藏书：《%s》（按 B 阅读）" % String(book_data.get("title", book_id)),
+					"新藏书　《%s》　[B] 阅读" % String(book_data.get("title", book_id)),
 					GameConstants.TOAST_BOOK
 				)
 		GameConstants.EFFECT_UNLOCK_CODEX:
-			var codex_id: String = String(action.get("id", ""))
-			if codex_id != "" and codex_id not in unlocked_codex:
+			var codex_id: String = action.id
+			if codex_id not in unlocked_codex:
 				unlocked_codex.append(codex_id)
 				var entry: Dictionary = DataManager.get_codex_entry(codex_id)
 				EventBus.toast_requested.emit(
-					"解锁见闻录：%s" % String(entry.get("title", codex_id)),
+					"记入见闻录　%s" % String(entry.get("title", codex_id)),
 					GameConstants.TOAST_CODEX
 				)
 		GameConstants.EFFECT_UNLOCK_SKIT:
-			_unlock_skit(String(action.get("id", "")))
+			_unlock_skit(action.id)
 		GameConstants.EFFECT_ADD_MAP_PROGRESS:
 			var region_id: String = String(action.get("region", GameConstants.DEFAULT_REGION_ID))
-			var delta_val: int = int(action.get("amount", 0))
+			var delta_val: int = int(action.amount)
 			var current: int = get_region_progress(region_id)
-			if delta_val > 0 and current < 100:
+			if current < 100:
 				var next_val: int = mini(current + delta_val, 100)
 				region_progress[region_id] = next_val
 				EventBus.toast_requested.emit(
-					"区域探索度 +%d%%（当前 %d%%）" % [next_val - current, next_val],
+					"探索度 +%d%%　合计 %d%%" % [next_val - current, next_val],
 					GameConstants.TOAST_INFO
 				)
 		GameConstants.EFFECT_RECOVER_PARTY:
-			if _active_battle == null:
-				for actor: String in party_ids:
-					vitals.erase(actor)
-				EventBus.toast_requested.emit("全队 HP、SP 恢复", GameConstants.TOAST_INFO)
+			for actor: String in party_ids:
+				vitals.erase(actor)
+			EventBus.toast_requested.emit("全队 HP、SP 恢复", GameConstants.TOAST_INFO)
 		GameConstants.EFFECT_SET_FLAG:
-			var key: String = String(action.get("key", ""))
-			if key != "":
-				_write_flag(key, bool(action.get("value", true)))
+			_write_flag(action.key, action.get("value", true))
 		GameConstants.EFFECT_TOAST:
-			var msg: String = String(action.get("text", ""))
-			if msg != "":
-				EventBus.toast_requested.emit(msg, GameConstants.TOAST_INFO)
-		_:
-			push_error("[GameState] Unknown action type: %s" % eff_type)
+			EventBus.toast_requested.emit(action.text, GameConstants.TOAST_INFO)
+
+
+func _discover_lessons() -> void:
+	if has_flag(GameConstants.INTRO_DONE_FLAG) or current_room_id != GameConstants.DEFAULT_ROOM_ID:
+		_lessons.discover("start")
+	if has_flag(GameConstants.TOWN_INTRO_DONE_FLAG) or current_room_id == GameConstants.TOWN_ROOM_ID:
+		_lessons.discover("town")
+		if party_ids.size() > 1:
+			_lessons.discover("company")
+	if has_flag("flag_seen_pickle_seal") or current_room_id == "room_windbell_road":
+		_lessons.discover("road")
+	if not _bestiary.is_empty() or party_exp > 0:
+		_lessons.discover("battle")
+	if current_room_id == "room_old_windmill_ruin" or has_flag("flag_ruin_wind_puzzle_solved"):
+		_lessons.discover("ruin")
+	if has_flag(DataManager.battle_rules.growth.unlock_flag):
+		_lessons.discover("growth")
+	if has_flag(GameConstants.SIGNED_PASS):
+		for event: String in ["start", "town", "company", "map", "road", "battle", "ruin", "growth", "signed"]:
+			_lessons.discover(event)
+		if not _crafts.is_empty():
+			_lessons.discover("rework")
+	if not unlocked_books.is_empty():
+		_lessons.discover("book")
+	if _morning == null and not unlocked_skits.is_empty():
+		_lessons.discover("skit")
+	if not unlocked_codex.is_empty():
+		_lessons.discover("codex")
+
+
+func _past_guardian() -> bool:
+	return has_flag(GameConstants.SIGNED_PASS) or has_flag("flag_prologue_seal_obtained")
+
+
+func take_battle_lessons(engine: BattleEngine) -> Dictionary:
+	if engine == null or engine != _active_battle or ui_mode != GameConstants.UIMode.BATTLE:
+		return {}
+	if _past_guardian() or not _lessons.available_tip("commands"):
+		return {}
+	var result: Dictionary = {}
+	for id: String in DataManager.tutorials:
+		var page: Dictionary = DataManager.tutorials[id]
+		if page.has("cue") and _lessons.available_tip(id):
+			result[id] = page.cue
+	_lessons.fold("commands")
+	return result
+
+
+func field_lesson() -> Dictionary:
+	if not has_flag(GameConstants.INTRO_DONE_FLAG) or _past_guardian():
+		return {}
+	if _morning != null and _morning.here(current_room_id):
+		if not _lessons.available_tip(_morning.step().lesson):
+			return {}
+		return _morning.lesson(DataManager.rooms[current_room_id])
+	var ids: Array[String] = _lessons.trails(current_room_id)
+	if ids.is_empty():
+		return {}
+	var pin: String = room_guidance().get("pin", "")
+	var room: Dictionary = DataManager.rooms.get(current_room_id, {})
+	for id: String in ids:
+		var tip: Dictionary = DataManager.tutorials[id].trail
+		if not pin.is_empty() and pin != tip.target:
+			continue
+		if tip.has("near") and pin.is_empty() and get_inspect_count(tip.target) > 0:
+			continue
+		for point: Dictionary in room.get("interactables" if tip.has("near") else "portals", []):
+			if point.id == tip.target and (not point.has("requires_flag") or has_flag(point.requires_flag)):
+				return {"id": id, "tip": tip, "position": Vector2(point.pos[0], point.pos[1])}
+	return {}
+
+
+func dismiss_field_lesson(id: String) -> bool:
+	if not can_player_move() or id.is_empty() or id != field_lesson().get("id", ""):
+		return false
+	_lessons.fold(id)
+	return true
+
+
+func lesson_index() -> Dictionary:
+	var record: Dictionary = _lessons.snapshot()
+	record.entries = _lessons.entries()
+	return record
+
+
+func next_lesson_notice() -> String:
+	if not can_player_move() or not has_flag(GameConstants.INTRO_DONE_FLAG):
+		return ""
+	return _lessons.first_notice()
+
+
+func read_lesson(id: String, page: int) -> bool:
+	return ui_mode == GameConstants.UIMode.JOURNAL and not at_commission_board() and _lessons.visit(id, page)
 
 
 func _emit_state_changed() -> void:
@@ -1276,6 +1569,7 @@ func _emit_state_changed() -> void:
 		return
 	if not _tracked_quest.is_empty() and tracked_goal().is_empty():
 		_tracked_quest = ""
+	_discover_lessons()
 	_emitting_state_changed = true
 	EventBus.state_changed.emit()
 	_emitting_state_changed = false
@@ -1287,14 +1581,35 @@ func capture_save(position: Vector2, facing: String) -> Dictionary:
 	return to_save_dict()
 
 
+func _saved_meals() -> Dictionary:
+	var active: Dictionary = {}
+	for id: String in _meal_until:
+		if _meal_until[id] > world_minutes:
+			active[id] = _meal_until[id]
+	return active
+
+
+func _restore_meals(data: Dictionary) -> void:
+	var saved: Variant = data.get("meal_until", {"legacy_haste": data.get("haste_until")})
+	if not saved is Dictionary:
+		return
+	for id: Variant in saved:
+		if not id is String or (id != "legacy_haste" and not DataManager.items.get(id, {}).has("meal_effect")):
+			continue
+		var until: Variant = saved[id]
+		if (until is float or until is int) and is_finite(until) and world_minutes < until and until <= world_minutes + _meal_effect(id).duration_minutes:
+			_meal_until[id] = floorf(world_minutes) + ceili(until - world_minutes)
+
+
 func to_save_dict() -> Dictionary:
-	return {
+	var snapshot: Dictionary = {
 		"schema_version": GameConstants.SAVE_SCHEMA_VERSION,
 		"current_room_id": current_room_id,
 		"player_position": player_position.duplicate(),
 		"player_facing": player_facing,
 		"played_seconds": floori(played_seconds),
 		"world_minutes": world_minutes,
+		"meal_until": _saved_meals(),
 		"party_ids": party_ids.duplicate(),
 		"inspect_counts": inspect_counts.duplicate(true),
 		"path_action_used": path_action_used.duplicate(true),
@@ -1302,19 +1617,24 @@ func to_save_dict() -> Dictionary:
 		"inventory": inventory.duplicate(true),
 		"equipped": equipped.duplicate(),
 		"secondary": secondary.duplicate(),
+		"tertiary": _tertiary.duplicate(),
+		"keepsakes": _keepsakes.duplicate(),
 		"training": training.duplicate(true),
 		"gold": gold,
 		"party_exp": party_exp,
 		"enhancements": _enhancements.duplicate(),
 		"grades": _grades.duplicate(),
+		"gear_misses": _gear_misses.duplicate(),
 		"reforged": _reforged.duplicate(),
 		"crafts": _crafts.duplicate(),
 		"weapon_trials": _weapon_trials.duplicate(),
 		"tempered": _tempered.duplicate(),
 		"bestiary": _bestiary.duplicate(),
 		"respawn_at": _respawn_at.duplicate(),
+		"patrol_picks": _patrol_picks.duplicate(),
 		"lure_counts": _lure_counts.duplicate(),
 		"tracked_quest": _tracked_quest,
+		"tutorials": _lessons.snapshot(),
 		"commissions": _board.snapshot(commission_day()),
 		"vitals": vitals.duplicate(true),
 		"known_weaknesses": known_weaknesses.duplicate(true),
@@ -1324,17 +1644,24 @@ func to_save_dict() -> Dictionary:
 		"unlocked_skits": unlocked_skits.duplicate(),
 		"watched_skits": watched_skits.duplicate(),
 	}
+	if _morning != null:
+		snapshot.morning = _morning.stage()
+	return snapshot
 
 
-func from_save_dict(data: Dictionary) -> void:
+func from_save_dict(data: Dictionary, keep_menu: bool = false) -> void:
 	_reset_state()
+	if keep_menu:
+		set_ui_mode(GameConstants.UIMode.SAVE_MENU)
 	var room_id: String = str(data.get("current_room_id", GameConstants.DEFAULT_ROOM_ID))
 	current_room_id = room_id if DataManager.rooms.has(room_id) else GameConstants.DEFAULT_ROOM_ID
-	gold = maxi(0, _read_stat(data.get("gold"), GameConstants.DEFAULT_GOLD))
-	played_seconds = maxf(0.0, _read_stat(data.get("played_seconds"), 0))
+	gold = maxi(0, SaveRecord.integer(data.get("gold"), GameConstants.DEFAULT_GOLD))
+	played_seconds = SaveRecord.played_seconds(data)
+	var version: int = SaveRecord.integer(data.get("schema_version"))
 	var elapsed: Variant = data.get("world_minutes")
 	if (elapsed is float or elapsed is int) and is_finite(elapsed) and elapsed >= 0.0 and elapsed < 1e12:
 		world_minutes = float(elapsed)
+		_restore_meals(data)
 	_board.restore(data.get("commissions"), commission_day())
 	if data.get("tracked_quest") is String:
 		_tracked_quest = data.tracked_quest
@@ -1344,33 +1671,28 @@ func from_save_dict(data: Dictionary) -> void:
 			var count: Variant = data.lure_counts[id]
 			if not lure.is_empty() and (count is int or count is float) and is_finite(count) and count > 0:
 				_lure_counts[id] = int(minf(count, lure.wins))
+	if data.get("patrol_picks") is Dictionary:
+		for id: Variant in data.patrol_picks:
+			if not id is String:
+				continue
+			var pick: Variant = data.patrol_picks[id]
+			var rotation: Dictionary = DataManager.encounters.get(id, {}).get("rotation", {})
+			if not rotation.is_empty() and (pick is int or pick is float) and pick > 0 and pick < rotation.night.size() and pick == floor(pick):
+				_patrol_picks[id] = int(pick)
 	if data.get("respawn_at") is Dictionary:
 		for id: String in data.respawn_at:
 			var deadline: Variant = data.respawn_at[id]
 			var delay: float = DataManager.get_encounter(id).get("respawn_minutes", 0)
 			if (deadline is int or deadline is float) and is_finite(deadline) and delay > 0 and deadline > world_minutes:
 				_respawn_at[id] = minf(deadline, world_minutes + delay)
-	var xy: Variant = data.get("player_position")
-	if room_id == current_room_id and xy is Array and xy.size() == 2:
-		if (xy[0] is float or xy[0] is int) and (xy[1] is float or xy[1] is int):
-			player_position = xy.duplicate()
-	var facing: String = str(data.get("player_facing", ""))
-	if GameConstants.FACING_VECTORS.has(facing):
-		player_facing = facing
-
-	var raw_party: Variant = data.get("party_ids", [])
-	if typeof(raw_party) == TYPE_ARRAY and not (raw_party as Array).is_empty():
-		party_ids.clear()
-		for cid: Variant in raw_party as Array:
-			if cid is String and DataManager.characters.has(cid) and cid not in party_ids:
-				party_ids.append(cid)
-	if party_ids.is_empty():
-		party_ids = DataManager.get_initial_party_ids()
+	if version >= GameConstants.POSITION_SAVE_VERSION and room_id == current_room_id:
+		_restore_position(data)
+	party_ids = SaveRecord.party(data, DataManager.characters, party_ids)
 
 	if data.get("inspect_counts") is Dictionary:
 		for k: String in (data["inspect_counts"] as Dictionary).keys():
 			if DataManager.interactables.has(k):
-				inspect_counts[k] = maxi(0, _read_stat(data.inspect_counts[k], 0))
+				inspect_counts[k] = maxi(0, SaveRecord.integer(data.inspect_counts[k], 0))
 
 	if data.get("path_action_used") is Dictionary:
 		for key: String in data.path_action_used:
@@ -1382,8 +1704,9 @@ func from_save_dict(data: Dictionary) -> void:
 		for flag: String in data.flags:
 			if data.flags[flag] is bool:
 				flags[flag] = data.flags[flag]
+	_restore_story_progress()
+	_restore_morning(data)
 
-	var version: int = _read_stat(data.get("schema_version"), 0)
 	if version >= GameConstants.BATTLE_SAVE_VERSION:
 		_restore_battle_data(data)
 	if version >= GameConstants.SAVE_SCHEMA_VERSION and data.get("training") is Dictionary:
@@ -1395,7 +1718,7 @@ func from_save_dict(data: Dictionary) -> void:
 	if data.get("inventory") is Dictionary:
 		inventory.clear()
 		for item_id: String in (data["inventory"] as Dictionary).keys():
-			var qty: int = _read_stat(data.inventory[item_id], 0)
+			var qty: int = SaveRecord.integer(data.inventory[item_id], 0)
 			if DataManager.items.has(item_id) and qty > 0:
 				inventory[item_id] = qty
 
@@ -1403,12 +1726,20 @@ func from_save_dict(data: Dictionary) -> void:
 		_restore_reforge(data)
 	if has_flag(GameConstants.SIGNED_PASS) and data.get("weapon_trials") is Dictionary:
 		for id: String in data.weapon_trials:
-			var count: int = _read_stat(data.weapon_trials[id], 0)
+			var count: int = SaveRecord.integer(data.weapon_trials[id], 0)
 			if count > 0 and count == data.weapon_trials[id] and DataManager.items.get(id, {}).has("awakening") and count <= DataManager.items[id].awakening.steps.size():
 				_weapon_trials[id] = count
+	if data.get("gear_misses") is Dictionary:
+		for encounter: Dictionary in DataManager.encounters.values():
+			var drop: String = encounter.get("gear_drop", "")
+			var misses: Variant = data.gear_misses.get(drop)
+			if not drop or inventory.has(drop) or not (misses is int or misses is float):
+				continue
+			if misses > 0 and misses < DataManager.battle_rules.field_loot.guarantee and int(misses) == misses:
+				_gear_misses[drop] = int(misses)
 	if data.get("enhancements") is Dictionary:
 		for id: String in data.enhancements:
-			var level: int = _read_stat(data.enhancements[id], 0)
+			var level: int = SaveRecord.integer(data.enhancements[id], 0)
 			if inventory.has(id) and level > 0 and level <= DataManager.battle_rules.forge.size() and _is_weapon(id):
 				_enhancements[id] = level
 	for id: String in _filter_valid_ids(data.get("tempered"), _enhancements):
@@ -1416,27 +1747,92 @@ func from_save_dict(data: Dictionary) -> void:
 			_tempered.append(id)
 	if data.get("grades") is Dictionary:
 		for id: String in data.grades:
-			var tier: int = _read_stat(data.grades[id], 0)
+			var tier: int = SaveRecord.integer(data.grades[id], 0)
 			if inventory.has(id) and tier > 0 and tier < DataManager.battle_rules.field_loot.grades.size() and DataManager.items[id].get("passive", {}).has("stat"):
 				_grades[id] = tier
 
 	var second: Array = data.secondary if version >= GameConstants.SAVE_SCHEMA_VERSION and data.get("secondary") is Array else []
+	var third: Array = data.tertiary if version >= GameConstants.SAVE_SCHEMA_VERSION and data.get("tertiary") is Array else []
+	if version >= GameConstants.SAVE_SCHEMA_VERSION and data.get("keepsakes") is Dictionary:
+		for actor: String in party_ids:
+			var id: Variant = data.keepsakes.get(actor)
+			if id is String and DataManager.characters[actor].keepsakes.has(id):
+				_keepsakes[actor] = id
 	if version >= GameConstants.EQUIPMENT_SAVE_VERSION and data.get("equipped") is Dictionary:
 		for item_id: String in data.equipped:
 			if data.equipped[item_id] is String:
-				_assign_equipment(item_id, data.equipped[item_id], false, item_id in second)
+				var index: int = 1 if item_id in second else (2 if item_id in third else 0)
+				_assign_equipment(item_id, data.equipped[item_id], false, index)
 
 	if data.get("region_progress") is Dictionary:
 		for region: String in data.region_progress:
-			region_progress[region] = clampi(_read_stat(data.region_progress[region], 0), 0, 100)
+			region_progress[region] = clampi(SaveRecord.integer(data.region_progress[region], 0), 0, 100)
 
 	unlocked_books = _filter_valid_ids(data.get("unlocked_books", []), DataManager.books)
 	unlocked_codex = _filter_valid_ids(data.get("unlocked_codex", []), DataManager.codex_entries)
 	unlocked_skits = _filter_valid_ids(data.get("unlocked_skits", []), DataManager.skits)
-	watched_skits = _filter_valid_ids(data.get("watched_skits", []), DataManager.skits)
 	_restore_bestiary(data)
 	_camp_event("restore")
+	for story: String in _filter_valid_ids(data.get("watched_skits", []), DataManager.skits):
+		if story in unlocked_skits:
+			watched_skits.append(story)
+	_discover_lessons()
+	_restore_lesson_access(data)
+	_lessons.restore(data.get("tutorials"))
 	_emit_state_changed()
+
+
+func _restore_lesson_access(data: Dictionary) -> void:
+	if has_flag(GameConstants.SIGNED_PASS):
+		for shop: Dictionary in DataManager.shops.values():
+			if shop.has("lesson") and get_inspect_count(shop.lesson) > 0:
+				_lessons.discover("rework")
+				break
+	for id: String in inventory:
+		if DataManager.items[id].has("passive"):
+			_lessons.discover("gear")
+			break
+	if not _enhancements.is_empty() or not _reforged.is_empty():
+		_lessons.discover("smith")
+	var jobs: Dictionary = _board.snapshot(commission_day())
+	if not jobs.active.is_empty() or not jobs.claimed.is_empty():
+		_lessons.discover("board")
+		_lessons.discover("delivery")
+	if not data.has("tutorials") and has_flag(GameConstants.SIGNED_PASS):
+		for event: String in ["market", "smith", "alchemy", "rest", "board", "delivery", "gear"]:
+			_lessons.discover(event)
+
+
+func _restore_morning(data: Dictionary) -> void:
+	if not data.has("morning") or party_ids != ["raine"]:
+		return
+	var id: Variant = data.morning
+	var town: Dictionary = DataManager.rooms[current_room_id]
+	if not id is String or id not in MorningRoute.STAGES or has_flag("flag_seen_pickle_seal") or town.region != GameConstants.DEFAULT_REGION_ID or town.has("encounters"):
+		party_ids = DataManager.get_initial_party_ids()
+		return
+	if id == "compass" and current_room_id != GameConstants.DEFAULT_ROOM_ID:
+		id = "letter"
+	_morning = MorningRoute.new(DataManager.journey.morning, id)
+
+
+func _restore_story_progress() -> void:
+	var steps: Array = DataManager.story_steps.keys()
+	steps.reverse()
+	var reached: bool = false
+	for key: String in steps:
+		var target: String = DataManager.story_steps[key].first_inspection
+		reached = reached or has_flag(key) or (not target.is_empty() and has_explored(target))
+		if not reached:
+			continue
+		if not has_flag(key):
+			_implied_flags[key] = true
+		if not target.is_empty():
+			inspect_counts[target] = maxi(1, get_inspect_count(target))
+	for encounter: Dictionary in DataManager.encounters.values():
+		var story: Dictionary = encounter.get("story", {})
+		if story.get("roadside", false) and has_flag(encounter.clear_flag) and not has_flag(story.outro_flag):
+			_implied_flags.erase(story.intro_flag)
 
 
 func _filter_valid_ids(raw_list: Variant, registry: Dictionary) -> Array[String]:
@@ -1491,7 +1887,7 @@ func item_info(id: String) -> Dictionary:
 		if item.weapon_ex:
 			if level == 3:
 				item.name += " EX"
-			item["trial_hint"] = "已觉醒" if level == 3 else "已觉醒，恢复 +3 后生效"
+			item["trial_hint"] = "已觉醒" if level == 3 else "已觉醒。重新强化到 +3 即可生效"
 		elif not has_flag(GameConstants.SIGNED_PASS):
 			item["trial_hint"] = "西境关口署名后，将武器强化至 +3"
 		else:
@@ -1505,17 +1901,69 @@ func item_info(id: String) -> Dictionary:
 	return item
 
 
-func _fits(actor: String, passive: Dictionary, second: bool) -> bool:
-	if actor not in party_ids or passive.is_empty() or (second and passive.slot != GameConstants.SLOT_ACCESSORY):
+func _unwear(id: String) -> void:
+	equipped.erase(id)
+	secondary.erase(id)
+	_tertiary.erase(id)
+
+
+func _slot_index(value: Variant) -> int:
+	return int(value) if value is int or value is bool else -1
+
+
+func _fits(actor: String, passive: Dictionary, index: int) -> bool:
+	if actor not in party_ids or passive.is_empty() or index < 0 or index >= GameConstants.ACCESSORY_NUMERALS.size():
 		return false
-	return passive.slot != GameConstants.SLOT_WEAPON or passive.weapon_type == DataManager.get_character(actor).weapon_type
+	if index > 0 and passive.slot != GameConstants.SLOT_ACCESSORY:
+		return false
+	return passive.slot != GameConstants.SLOT_WEAPON or passive.weapon_type == DataManager.characters[actor].weapon_type
 
 
-func equipped_item(actor: String, slot: String, second: bool = false) -> String:
+func accessory_index(id: String) -> int:
+	return 1 if id in secondary else (2 if id in _tertiary else 0)
+
+
+func equipped_item(actor: String, slot: String, index: Variant = 0) -> String:
+	var position: int = _slot_index(index)
+	if slot == GameConstants.SLOT_KEEPSAKE and position == 0:
+		return _keepsakes.get(actor, "")
 	for id: String in equipped:
-		if equipped[id] == actor and (id in secondary) == second and DataManager.items[id].passive.slot == slot:
+		if equipped[id] == actor and accessory_index(id) == position and DataManager.items[id].passive.slot == slot:
 			return id
 	return ""
+
+
+func prefers_secondary(actor: String, item_id: String) -> bool:
+	return preferred_accessory_index(actor, item_id) == 1
+
+
+func preferred_accessory_index(actor: String, item_id: String) -> int:
+	if actor not in party_ids or DataManager.items.get(item_id, {}).get("passive", {}).get("slot") != GameConstants.SLOT_ACCESSORY:
+		return 0
+	if equipped.get(item_id) == actor:
+		return accessory_index(item_id)
+	for index: int in GameConstants.ACCESSORY_NUMERALS.size():
+		if equipped_item(actor, GameConstants.SLOT_ACCESSORY, index).is_empty():
+			return index
+	var weapon: String = equipped_item(actor, GameConstants.SLOT_WEAPON)
+	var first: String = equipped_item(actor, GameConstants.SLOT_ACCESSORY)
+	return int(DataManager.battle_rules.gear_pairs.get(weapon, {}).get("accessory") == first)
+
+
+func set_keepsake(actor: String, id: String) -> bool:
+	if actor not in party_ids or ui_mode not in [GameConstants.UIMode.JOURNAL, GameConstants.UIMode.EXPLORE]:
+		return false
+	if id == _keepsakes.get(actor, ""):
+		return false
+	if id.is_empty():
+		_keepsakes.erase(actor)
+	elif DataManager.characters[actor].keepsakes.has(id):
+		_keepsakes[actor] = id
+	else:
+		return false
+	EventBus.sfx_requested.emit("equip", -6.0)
+	_emit_state_changed()
+	return true
 
 
 func _worn(actor: String) -> Array[String]:
@@ -1526,8 +1974,11 @@ func _worn(actor: String) -> Array[String]:
 	return ids
 
 
-func _outfit(actor: String, ids: Array[String], battle: bool = false) -> Dictionary:
-	var stats: Dictionary = progression(actor).stats
+func _outfit(growth: Dictionary, ids: Array[String], battle: bool = false) -> Dictionary:
+	var stats: Dictionary = growth.stats.duplicate()
+	var specialties := {"healing": growth.healing_bonus}
+	for stat: String in ["atk", "def", "spd"]:
+		stats[stat] += meal_bonus(stat)
 	var passives: Dictionary = {}
 	var pair: String = ""
 	var affixes: Dictionary = {}
@@ -1548,43 +1999,77 @@ func _outfit(actor: String, ids: Array[String], battle: bool = false) -> Diction
 			passives[passive.type] = passive
 			if not battle and passive.type == GameConstants.PASSIVE_SWIFT_START:
 				stats.spd += int(passive.spd)
+		var extra: Dictionary = DataManager.battle_rules.gear_specialties.get(id, {})
+		if not extra.is_empty():
+			specialties[extra.stat] = specialties.get(extra.stat, 0) + int(extra.value)
 		var bonus: Dictionary = DataManager.battle_rules.gear_pairs.get(id, {})
 		if not bonus.is_empty() and bonus.accessory in ids:
 			stats[bonus.stat] += int(bonus.value)
 			pair = id
-	return {"stats": stats, "passives": passives, "pair": pair, "affixes": affixes}
+	return {"stats": stats, "passives": passives, "pair": pair, "affixes": affixes, "specialties": specialties}
+
+
+func _combat(outfit: Dictionary) -> Dictionary:
+	return HeroGrowth.combat_stats(outfit.stats, outfit.specialties, DataManager.battle_rules, meal_bonus("crit"))
+
+
+func combat_stats(actor: String) -> Dictionary:
+	if actor not in party_ids:
+		return {}
+	return _combat(_outfit(progression(actor), _worn(actor)))
 
 
 func equipped_stats(actor: String) -> Dictionary:
-	return _outfit(actor, _worn(actor)).stats if actor in party_ids else {}
-
-
-func equipment_preview(actor: String, item_id: String, second: bool = false) -> Dictionary:
-	var passive: Dictionary = DataManager.get_item(item_id).get("passive", {})
-	if not _fits(actor, passive, second):
+	if actor not in party_ids:
 		return {}
+	return _outfit(progression(actor), _worn(actor)).stats
+
+
+func equipment_preview(actor: String, item_id: String, index: Variant = 0) -> Dictionary:
+	var passive: Dictionary = DataManager.get_item(item_id).get("passive", {})
+	if not _fits(actor, passive, _slot_index(index)):
+		return {}
+	var replaced: String = equipped_item(actor, passive.slot, index)
+	var preview: Dictionary = _outfit_change(actor, replaced, item_id)
+	var wearer: String = equipped.get(item_id, "")
+	preview["source"] = _outfit_change(wearer, item_id, "") if wearer and wearer != actor else {}
+	return preview
+
+
+func _outfit_change(actor: String, removed: String, added: String) -> Dictionary:
 	var ids: Array[String] = _worn(actor)
-	var before: Dictionary = _outfit(actor, ids)
-	var replaced: String = equipped_item(actor, passive.slot, second)
-	ids.erase(replaced)
-	if item_id not in ids:
-		ids.append(item_id)
-	var after: Dictionary = _outfit(actor, ids)
-	return {"before": before.stats, "after": after.stats, "replaced": replaced,
+	var growth: Dictionary = progression(actor)
+	var before: Dictionary = _outfit(growth, ids)
+	ids.erase(removed)
+	if added and added not in ids:
+		ids.append(added)
+	var after: Dictionary = _outfit(growth, ids)
+	return {"actor": actor, "before": before.stats, "after": after.stats, "replaced": removed,
+		"combat_before": _combat(before), "combat_after": _combat(after),
 		"pair": after.pair, "lost_pair": before.pair if before.pair != after.pair else ""}
 
 
 func get_battle_setup(encounter_id: String) -> Dictionary:
-	var setup: Dictionary = DataManager.get_battle_setup(encounter_id, party_ids)
+	var period: String = DataManager.town.time_of_day(day_minute())
+	var setup: Dictionary = DataManager.get_battle_setup(encounter_id, party_ids, period, _patrol_picks.get(encounter_id, 0))
 	if not setup.is_empty():
+		if DataManager.encounters[encounter_id].has("respawn_minutes"):
+			_apply_roaming_time(setup, period)
 		setup["grades"] = _grades.duplicate()
+		setup["gear_misses"] = _gear_misses.get(setup.gear_drop, 0)
 		setup["inventory"] = inventory.duplicate(true)
 		setup["known_weaknesses"] = known_weaknesses.duplicate(true)
 		for hero: Dictionary in setup.heroes:
 			var growth: Dictionary = progression(hero.id)
 			var build: Dictionary = study_plan(hero.id)
-			var outfit: Dictionary = _outfit(hero.id, _worn(hero.id), true)
+			var outfit: Dictionary = _outfit(growth, _worn(hero.id), true)
+			var keepsake_id: String = _keepsakes.get(hero.id, "")
+			var token: Dictionary = hero.keepsakes.get(keepsake_id, {})
 			hero.stats = outfit.stats
+			hero["basic_element"] = token.get("element", "")
+			hero["keepsake_trait"] = token.get("trait", "")
+			hero["specialties"] = outfit.specialties
+			hero["meal_crit"] = meal_bonus("crit")
 			hero["passives"] = outfit.passives
 			hero["affixes"] = outfit.affixes
 			var weapon: String = equipped_item(hero.id, GameConstants.SLOT_WEAPON)
@@ -1600,17 +2085,37 @@ func get_battle_setup(encounter_id: String) -> Dictionary:
 				setup.skills[id] = HeroGrowth.upgraded(setup.skills[id], build.ranks.get(id, 1), setup.rules.growth, id in build.alternate)
 			if build.ex:
 				hero.skills.append(build.ex)
+			for id: String in hero.skills:
+				if setup.skills[id].has("heal_hp"):
+					setup.skills[id].heal_hp += int(outfit.specialties.healing)
 			if vitals.has(hero.id):
 				hero["vitals"] = vitals[hero.id].duplicate(true)
 	return setup
 
 
-func _read_stat(value: Variant, fallback: int) -> int:
-	return int(value) if value is int or value is float else fallback
+func _apply_roaming_time(setup: Dictionary, period: String) -> void:
+	var rule: Dictionary = setup.rules.roaming
+	var factor: float = rule[period]
+	for foe: Dictionary in setup.foes:
+		foe.max_hp = maxi(1, roundi(foe.max_hp * factor))
+		foe.atk = maxi(1, roundi(foe.atk * factor))
+		if period == "night":
+			foe.exp_reward = roundi(foe.exp_reward * rule.night_exp)
+
+
+func _restore_position(data: Dictionary) -> void:
+	var xy: Variant = data.get("player_position")
+	if xy is Array and xy.size() == 2:
+		var numeric: bool = (xy[0] is float or xy[0] is int) and (xy[1] is float or xy[1] is int)
+		if numeric and Vector2(xy[0], xy[1]).is_finite():
+			player_position = xy.duplicate()
+	var facing: Variant = data.get("player_facing")
+	if facing is String and GameConstants.FACING_VECTORS.has(facing):
+		player_facing = facing
 
 
 func _restore_battle_data(data: Dictionary) -> void:
-	party_exp = maxi(0, _read_stat(data.get("party_exp"), 0))
+	party_exp = SaveRecord.experience(data)
 	if data.get("vitals") is Dictionary:
 		for hero_id: String in party_ids:
 			var raw: Variant = data.vitals.get(hero_id)
@@ -1618,8 +2123,8 @@ func _restore_battle_data(data: Dictionary) -> void:
 				continue
 			var stats: Dictionary = progression(hero_id).stats
 			vitals[hero_id] = {
-				"hp": clampi(_read_stat(raw.get("hp"), int(stats.max_hp)), 1, int(stats.max_hp)),
-				"sp": clampi(_read_stat(raw.get("sp"), int(stats.max_sp)), 0, int(stats.max_sp)),
+				"hp": clampi(SaveRecord.integer(raw.get("hp"), int(stats.max_hp)), 1, int(stats.max_hp)),
+				"sp": clampi(SaveRecord.integer(raw.get("sp"), int(stats.max_sp)), 0, int(stats.max_sp)),
 			}
 	if data.get("known_weaknesses") is Dictionary:
 		for key: Variant in data.known_weaknesses:
@@ -1655,18 +2160,18 @@ func _restore_bestiary(data: Dictionary) -> void:
 				_bestiary[id] = int(count)
 		return
 	for encounter: Dictionary in DataManager.encounters.values():
-		if _respawn_at.has(encounter.id) or (encounter.has("clear_flag") and has_flag(encounter.clear_flag)):
+		if _respawn_at.has(encounter.id) or (encounter.has("clear_flag") and flags.get(encounter.clear_flag, false)):
 			for id: String in encounter.enemies:
 				_bestiary[id] = _bestiary.get(id, 0) + 1
 
 
 func current_encounter(encounter_id: String) -> Dictionary:
-	var room: Dictionary = DataManager.get_room(current_room_id)
+	var room: Dictionary = DataManager.rooms.get(current_room_id, {})
 	for spawn: Dictionary in room.get("encounters", []):
 		if spawn.id == encounter_id:
 			if spawn.has("requires_flag") and not has_flag(spawn.requires_flag):
 				return {}
-			return DataManager.get_encounter(encounter_id)
+			return DataManager.get_encounter(encounter_id, DataManager.town.time_of_day(day_minute()), _patrol_picks.get(encounter_id, 0))
 	return {}
 
 
@@ -1690,6 +2195,7 @@ func begin_battle(encounter_id: String, battle_seed: int) -> BattleEngine:
 	var setup: Dictionary = get_battle_setup(encounter_id)
 	if setup.is_empty():
 		return null
+	_patrol_rng.seed = battle_seed ^ encounter_id.hash()
 	_active_battle = BattleEngine.new(setup, battle_seed)
 	set_ui_mode(GameConstants.UIMode.BATTLE)
 	return _active_battle
@@ -1768,6 +2274,13 @@ func finish_battle(battle: BattleEngine) -> bool:
 		_board.record(CommissionBoard.HUNT, report.encounter_id)
 		var encounter: Dictionary = DataManager.get_encounter(report.encounter_id)
 		if encounter.has("respawn_minutes"):
+			var count: int = encounter.rotation.night.size()
+			var previous: int = _patrol_picks.get(encounter.id, 0)
+			var next: int = (previous + _patrol_rng.randi_range(1, count - 1)) % count
+			if next == 0:
+				_patrol_picks.erase(encounter.id)
+			else:
+				_patrol_picks[encounter.id] = next
 			_record_lures(report.encounter_id)
 			_respawn_at[report.encounter_id] = world_minutes + float(encounter.respawn_minutes)
 		else:
@@ -1776,14 +2289,18 @@ func finish_battle(battle: BattleEngine) -> bool:
 		var before: Dictionary = _growth_snapshot()
 		party_exp += int(report.rewards.exp)
 		_apply_levels(before)
+		if report.rewards.has("gear_remaining"):
+			_gear_misses[encounter.gear_drop] = int(DataManager.battle_rules.field_loot.guarantee) - int(report.rewards.gear_remaining)
 		if report.rewards.has("gear"):
 			var gear: Dictionary = report.rewards.gear
 			if gear.tier > 0 and (not gear.owned or gear.upgrade):
 				_grades[gear.id] = gear.tier
 		for item_id: String in report.rewards.drops:
-			inventory[item_id] = get_item_count(item_id) + int(report.rewards.drops[item_id])
-		for foe_id: String in encounter.enemies:
-			var entry: String = DataManager.get_enemy(foe_id).get("codex_id", "")
+			_receive_item(item_id, int(report.rewards.drops[item_id]))
+		for unit: Dictionary in report.units:
+			if not unit.enemy:
+				continue
+			var entry: String = DataManager.get_enemy(unit.id).get("codex_id", "")
 			if entry != "" and entry not in unlocked_codex:
 				unlocked_codex.append(entry)
 	elif battle.outcome == GameConstants.BattleOutcome.DEFEAT:

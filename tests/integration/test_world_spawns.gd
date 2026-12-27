@@ -5,6 +5,8 @@ func run(parent: Node, check: Callable) -> void:
 	check.call(MapGeometry.vector([12.5, -4]) == Vector2(12.5, -4), "Fractional room coordinates")
 	check.call(MapGeometry.vector(null) == Vector2.ZERO, "Missing room offset")
 	check.call(MapGeometry.vector([1], Vector2.INF) == Vector2.INF, "Incomplete room coordinates")
+	for invalid: Array in [[0, 0, 1], [NAN, 1], [0, INF], ["23", 4], [true, 20]]:
+		check.call(MapGeometry.vector(invalid, Vector2.INF) == Vector2.INF, "Invalid map coordinate pair " + str(invalid))
 	GameState.reset_new_game()
 	var save: Dictionary = GameState.to_save_dict()
 	for id: String in DataManager.encounters:
@@ -15,16 +17,30 @@ func run(parent: Node, check: Callable) -> void:
 	GameState.set_ui_mode(GameConstants.UIMode.SAVE_MENU)
 	var tree: SceneTree = parent.get_tree()
 	var world: WorldMap = preload("res://scenes/world/world_map.tscn").instantiate() as WorldMap
+	check.call(not world.landing_error(Vector2(0, 0), true).is_empty(), "Cannot land before a room is built")
 	parent.add_child(world)
+	await _check_resident_assets(world, tree, check)
+	await _check_revisit(world, tree, check)
+	await _check_collision_handoff(world, tree, check)
+	_check_arrival_work(world, check)
+	_check_party(world, check)
 	var tested: int = 0
 	for room_id: String in DataManager.rooms:
 		var room: Dictionary = DataManager.get_room(room_id)
+		if room.region == "red_canyon":
+			GameState.set_flag("flag_ch1_completed")
 		world.load_room(room_id)
 		await tree.physics_frame
 		await tree.physics_frame
 		check.call(GameState.current_room_id == room_id, "Room loaded: " + room_id)
 		check.call(world.portals_layer.get_child_count() == room.portals.size(), "Portal count: " + room_id)
+		for i: int in room.portals.size():
+			_check_waypost(world.portals_layer.get_child(i), room.portals[i], check)
+			var before: Vector2 = world.player.position
+			check.call(not world.restore_player(room.portals[i].pos, "down") and world.player.position == before, "No restore inside portal " + room.portals[i].id)
 		if room.get("backdrop_path", "") == "":
+			if room_id in ["room_windbell_road", "room_bell_meadow", "room_west_border_gate"]:
+				_check_countryside(world.wall_layer, room, check)
 			_check_tiles(world.ground_layer, room, "ground_grid", check)
 			_check_tiles(world.wall_layer, room, "wall_grid", check)
 			_check_tiles(world.overhead_layer, room, "overhead_grid", check)
@@ -32,7 +48,10 @@ func run(parent: Node, check: Callable) -> void:
 			var enemy: FieldEnemy = world.entities_layer.get_node_or_null("Enemy_" + marker.id)
 			if enemy != null:
 				_check_formation(enemy, marker, check)
-				if room.region == "greenfield":
+				if marker.id == "road_reeds":
+					_check_contact(enemy, world.player, check)
+					_check_rotation(enemy, marker, check)
+				if room.region == "greenfield" or marker.id in ["canyon_shell", "canyon_nest", "canyon_roost"]:
 					_check_walk(enemy, marker, check)
 			if marker.has("patrol"):
 				var start: Vector2 = MapGeometry.vector(marker.pos)
@@ -52,13 +71,62 @@ func run(parent: Node, check: Callable) -> void:
 			for portal: MapPortal in world.portals_layer.get_children():
 				check.call(not portal.overlaps_body(world.player), "Spawn overlaps portal: " + label)
 			for entity: Node in world.entities_layer.get_children():
+				if entity is Interactable and entity.anim_sprite.visible:
+					check.call(entity.anim_sprite.scale == world.player.anim_sprite.scale and entity.indicator.position.y <= -68, "Resident scale and overhead cue: " + entity.name)
 				if entity is FieldEnemy:
 					check.call(not entity.overlaps_body(world.player), "Spawn overlaps enemy: " + label)
 			tested += 1
+	save.flags.flag_ch1_completed = true
+	GameState.from_save_dict(save)
+	GameState.set_ui_mode(GameConstants.UIMode.SAVE_MENU)
+	var ridge: Dictionary = DataManager.get_room("room_old_windmill_ruin")
+	world.load_room(ridge.id)
+	await tree.physics_frame
+	await tree.physics_frame
+	var bridge: Array = ridge.wind_puzzle.bridge.rect
+	for y: int in range(bridge[1], bridge[1] + bridge[3]):
+		for x: int in range(bridge[0], bridge[0] + bridge[2]):
+			check.call(world.wall_layer.get_cell_source_id(Vector2i(x, y)) == -1, "Restored bridge removes obstruction at %d,%d" % [x, y])
+	check.call(not world.entities_layer.has_node("Enemy_windmill_guardian"), "No guard in recovered chapter")
+	var draft: Dictionary = DataManager.get_room(GameConstants.DEFAULT_ROOM_ID)
+	draft.width_tiles = 2
+	world.build_layout(draft, "default")
+	await tree.physics_frame
+	await tree.physics_frame
+	check.call(world.landing_error(MapGeometry.vector(draft.player_spawn), true) == "超出地图范围", "Validate actual draft dimensions")
 	world.queue_free()
 	await tree.process_frame
 	GameState.reset_new_game()
 	print("World: %d rooms and %d spawn points checked" % [DataManager.rooms.size(), tested])
+
+
+func _check_waypost(portal: MapPortal, door: Dictionary, check: Callable) -> void:
+	var waypost := portal.get_node_or_null("Waypost") as Label
+	var visible: bool = door.get("show_label", false)
+	check.call((waypost != null and waypost.visible) == visible, "Exit marker visibility " + door.id)
+	if not visible or waypost == null:
+		return
+	check.call(waypost.text == door.label and waypost.size == waypost.get_combined_minimum_size(), "Fit exit name " + door.id)
+	check.call(absf(waypost.get_rect().get_center().x) <= 0.5 and waypost.get_rect().end.y < 0, "Center above exit " + door.id)
+	check.call(waypost.material is CanvasItemMaterial and waypost.material.light_mode == CanvasItemMaterial.LIGHT_MODE_UNSHADED, "Keep exit contrast at night " + door.id)
+
+
+func _check_countryside(layer: TileMapLayer, room: Dictionary, check: Callable) -> void:
+	var town: Dictionary = DataManager.get_room(GameConstants.TOWN_ROOM_ID)
+	check.call(layer.tile_set.resource_path == town.tileset, "Shared outdoor terrain " + room.id)
+	var atlas := layer.tile_set.get_source(0) as TileSetAtlasSource
+	for symbol: String in room.legend:
+		var coords: Variant = room.legend[symbol]
+		if coords == null:
+			continue
+		var tile := Vector2i(coords[0], coords[1])
+		check.call(town.legend.get(symbol) == coords and atlas.has_tile(tile), "Town brush %s in %s" % [symbol, room.id])
+		if not atlas.has_tile(tile):
+			continue
+		var data: TileData = atlas.get_tile_data(tile, 0)
+		check.call(data.get_collision_polygons_count(0) == (1 if tile.y >= 4 else 0), "Terrain collision %s in %s" % [symbol, room.id])
+		if tile.y == 5 and tile.x < 10:
+			check.call(atlas.get_tile_animation_frames_count(tile) == 4, "Four-frame river " + room.id)
 
 
 func _check_tiles(layer: TileMapLayer, room: Dictionary, key: String, check: Callable) -> void:
@@ -98,6 +166,9 @@ func _check_formation(enemy: FieldEnemy, marker: Dictionary, check: Callable) ->
 	if marker.has("patrol"):
 		enemy.advance(0.1, start + Vector2(128, 0))
 		check.call(enemy.visible, "Patrol visible after clearing spawn " + marker.id)
+	if enemy._members.size() == 2:
+		var spacing: float = enemy._members[1].ground.x - enemy._members[0].ground.x
+		check.call(spacing >= enemy.hitbox.shape.size.x * 0.88, "Readable paired patrol " + marker.id)
 	var positions: Array[Vector2] = []
 	for i: int in mini(foes.size(), sprites.size()):
 		var sprite: Sprite2D = sprites[i]
@@ -109,6 +180,41 @@ func _check_formation(enemy: FieldEnemy, marker: Dictionary, check: Callable) ->
 		if not is_equal_approx(start.x, enemy.position.x):
 			check.call((sprite.flip_h != foe.get("faces_left", false)) == (enemy.position.x < start.x), "Face direction of travel " + marker.id)
 	check.call(enemy.hitbox.shape.size == MapGeometry.vector(marker.size), "One unchanged contact area " + marker.id)
+
+
+func _check_rotation(enemy: FieldEnemy, marker: Dictionary, check: Callable) -> void:
+	var original: Dictionary = GameState.to_save_dict()
+	var night: Dictionary = original.duplicate(true)
+	night.world_minutes = 1140
+	night.patrol_picks = {marker.id: 2}
+	var start: Vector2 = MapGeometry.vector(marker.pos)
+	for save: Dictionary in [night, original]:
+		GameState.from_save_dict(save)
+		GameState.set_ui_mode(GameConstants.UIMode.SAVE_MENU)
+		enemy.advance(0.1, start)
+		check.call(not enemy.visible, "Shift change waits for player to clear spawn")
+		enemy.advance(0.1, start + Vector2(128, 0))
+		var pack: Array = GameState.current_encounter(marker.id).enemies
+		check.call(enemy.visible and enemy._lineup == pack and enemy._members.size() == pack.size(), "Field roster changes with the clock")
+		for i: int in pack.size():
+			var foe: Dictionary = DataManager.get_enemy(pack[i])
+			check.call(enemy._members[i].texture == DataManager.load_texture(foe.get("field_walk", {}).get("sheet", foe.sprite_path)), "Matching patrol gait " + pack[i])
+
+
+func _check_contact(enemy: FieldEnemy, player: Player, check: Callable) -> void:
+	var fights: Array[String] = []
+	var capture: Callable = func(id: String) -> void: fights.append(id)
+	EventBus.battle_requested.connect(capture)
+	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
+	enemy._on_enter(player)
+	check.call(fights.is_empty(), "Ignore a late overlap from the previous room after teleport")
+	var start: Vector2 = player.position
+	player.position = enemy.position
+	enemy._on_enter(player)
+	check.call(fights == [enemy.encounter_id], "Actual patrol contact starts exactly one fight")
+	player.position = start
+	GameState.set_ui_mode(GameConstants.UIMode.SAVE_MENU)
+	EventBus.battle_requested.disconnect(capture)
 
 
 func _check_walk(enemy: FieldEnemy, marker: Dictionary, check: Callable) -> void:
@@ -155,3 +261,153 @@ func _check_sheet(member: FieldGait, label: String, check: Callable) -> void:
 		check.call(member.frame == (first + 4) % 16, "Stride follows distance " + label)
 		member.advance(0.01, Vector2.ZERO)
 		check.call(member.frame_coords.y == member.vframes - 1, "Stopped pose " + label)
+
+
+func _check_resident_assets(world: WorldMap, tree: SceneTree, check: Callable) -> void:
+	var start: Dictionary = DataManager.rooms[GameConstants.DEFAULT_ROOM_ID]
+	var town: Dictionary = DataManager.rooms[GameConstants.TOWN_ROOM_ID]
+	var door: Dictionary = start.portals.front()
+	var next: Dictionary = DataManager.rooms[door.target_room]
+	var indoors: WeakRef = weakref(world.wall_layer.tile_set)
+	var sprites: String = DataManager.npcs[town.npcs.front().npc_id].sprite_frames
+	var target: String = next.decorations.back().sprite_path
+	for i: int in 90:
+		if ResourceLoader.has_cached(town.tileset) and ResourceLoader.has_cached(sprites) and ResourceLoader.has_cached(target):
+			break
+		await tree.process_frame
+	check.call(ResourceLoader.has_cached(town.tileset), "Prepare the outdoor atlas beyond the stairs")
+	check.call(ResourceLoader.has_cached(sprites), "Prepare resident animations ahead of the town entrance")
+	check.call(ResourceLoader.has_cached(target), "Prepare the other side of the nearest door")
+	check.call(GameState.current_room_id == start.id, "Preparation cannot publish an arrival")
+	world.load_room(GameConstants.TOWN_ROOM_ID)
+	await tree.process_frame
+	world.load_room("room_windbell_road")
+	await tree.process_frame
+	world.load_room("room_bell_meadow")
+	await tree.process_frame
+	check.call(indoors.get_ref() != null, "Keep the other terrain atlas while outdoors")
+	world.load_room(start.id)
+	check.call(world.wall_layer.tile_set == indoors.get_ref(), "Reuse the exact indoor terrain on return")
+
+
+func _check_revisit(world: WorldMap, tree: SceneTree, check: Callable) -> void:
+	world.load_room(GameConstants.TOWN_ROOM_ID)
+	var jar: Interactable = world.entities_layer.get_node("Obj_pickle_jar_01")
+	var ground: TileMapLayer = world.ground_layer
+	var walls: TileMapLayer = world.wall_layer
+	var base: Texture2D = jar.prop_sprite.texture
+	var offset: Vector2 = jar.prop_sprite.offset
+	var snapshot: Dictionary = GameState.to_save_dict()
+	var flag: String = DataManager.interactables.pickle_jar_01.sprite_variant.flag
+	GameState.set_flag(flag)
+	check.call(jar.prop_sprite.texture != base, "Reflect the new jar clue")
+	GameState.from_save_dict(snapshot)
+	check.call(jar.prop_sprite.texture == base and jar.prop_sprite.offset == offset, "Earlier saves restore the original object image and anchor")
+	GameState.set_flag(flag)
+	jar.set_targeted(true)
+	world.load_room("room_windbell_road")
+	check.call(not jar.is_inside_tree() and not EventBus.state_changed.is_connected(jar._refresh_indicator_texture), "Dormant props cannot react to events")
+	check.call(ground.visibility_layer == 0 and not walls.collision_enabled, "Dormant terrain cannot render or collide")
+	await tree.physics_frame
+	GameState.from_save_dict(snapshot)
+	GameState.set_ui_mode(GameConstants.UIMode.SAVE_MENU)
+	world.load_room(GameConstants.TOWN_ROOM_ID)
+	var again: Interactable = world.entities_layer.get_node("Obj_pickle_jar_01")
+	check.call(is_instance_valid(jar) and again == jar and ground == world.ground_layer, "Reuse town scenery on return")
+	check.call(not again.is_targeted() and again.prop_sprite.texture == base, "Rebind only the current save on return")
+	check.call(world.ground_layer.visibility_layer == 1 and world.wall_layer.collision_enabled, "Restore terrain and collision together")
+	var draft: Dictionary = DataManager.get_room(GameConstants.TOWN_ROOM_ID)
+	draft.decorations.clear()
+	world.build_layout(draft, "default")
+	check.call(world.decor_back_layer.get_child_count() == 0, "Do not restore town scenery into the map editor")
+	world.load_room(GameConstants.TOWN_ROOM_ID)
+	check.call(world.decor_back_layer.get_child_count() > 0, "Do not keep draft changes after leaving the editor")
+
+
+func _check_collision_handoff(world: WorldMap, tree: SceneTree, check: Callable) -> void:
+	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
+	world.load_room("room_inn_upstairs")
+	await tree.physics_frame
+	await tree.physics_frame
+	world.load_room("room_raine_house")
+	var spawn: Vector2 = MapGeometry.vector(DataManager.rooms.room_raine_house.spawn_points.default)
+	check.call(world.landing_error(spawn, true).is_empty(), "Previous walls cannot push the player on the first physics step")
+	for id: String in DataManager.rooms:
+		var room: Dictionary = DataManager.rooms[id]
+		world.load_room(id)
+		var expected: int = room.get("collision_rects", []).size()
+		for prop: Dictionary in room.get("decorations", []):
+			expected += int(prop.has("solid_rect"))
+		check.call(world.collision_bodies.get_child_count() == expected, "No stale collision bodies on arrival " + id)
+		check.call(world.portals_layer.get_child_count() == room.portals.size(), "No stale portals on arrival " + id)
+		check.call(world.lights_layer.get_child_count() == room.get("lights", []).size(), "No stale light sources on arrival " + id)
+		check.call(world.landing_error(world.player.position, false).is_empty(), "Ready for physics on arrival " + id)
+		await tree.physics_frame
+		check.call(world.player.position == MapGeometry.vector(room.spawn_points.default), "Hold the new spawn through the first step " + id)
+	GameState.set_ui_mode(GameConstants.UIMode.SAVE_MENU)
+
+
+func _check_arrival_work(world: WorldMap, check: Callable) -> void:
+	var missing: PackedStringArray = []
+	var actors: Array[Node] = []
+	var watch: Callable = func(child: Node) -> void:
+		if child is Interactable:
+			actors.append(child)
+			if child.interactable_id.is_empty():
+				missing.append(child.name)
+	world.entities_layer.child_entered_tree.connect(watch)
+	for id: String in [GameConstants.TOWN_ROOM_ID, "room_windbell_road", "room_raine_living", GameConstants.TOWN_ROOM_ID]:
+		var former: Array[Node] = []
+		for actor: Node in world.entities_layer.get_children():
+			if actor is Interactable or actor is FieldEnemy:
+				former.append(actor)
+		world.load_room(id)
+		var dangling: PackedStringArray = []
+		for entry: Dictionary in EventBus.state_changed.get_connections():
+			var listener: Object = entry.callable.get_object()
+			if listener in former:
+				dangling.append(listener.name)
+		check.call(dangling.is_empty(), "Discard previous room listeners before publishing " + id)
+		var hint: Dictionary = GameState.room_guidance()
+		check.call(not hint.is_read_only(), "Guidance is a standalone result for " + id)
+		if not hint.is_read_only():
+			hint.text = "修改副本"
+			check.call(GameState.room_guidance().text != hint.text, "Room hints cannot change the table")
+	world.entities_layer.child_entered_tree.disconnect(watch)
+	check.call(actors.size() > 20 and missing.is_empty(), "Prepare each object and resident before tree entry")
+
+
+func _check_party(world: WorldMap, check: Callable) -> void:
+	var player: Player = world.player
+	var follower: Follower = world.follower
+	player.reset_trail(Vector2.ZERO)
+	follower.configure_character("hilda", player)
+	for sprite: AnimatedSprite2D in [player.anim_sprite, follower.anim_sprite]:
+		check.call(sprite.scale == Vector2.ONE and sprite.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame).get_size() == Vector2(80, 80), "Field hero height fits door and counter")
+		check.call(sprite.to_global(sprite.offset + Vector2(0, 33)) == sprite.get_parent().global_position, "Feet anchored to map")
+	check.call(follower.position.distance_to(player.position) >= 32.0, "Separate party silhouettes at spawn")
+	var spawn: Vector2 = follower.position
+	player.path_points.assign([Vector2(4, 0), Vector2.ZERO])
+	player.position = Vector2(4, 0)
+	follower._physics_process(1.0 / 60.0)
+	check.call(follower.position == spawn, "Keep initial spacing while trail is short")
+	player.path_points.assign([Vector2(60, 0), Vector2.ZERO])
+	player.position = Vector2(61.5, 0)
+	follower.position = Vector2(60 - follower.follow_distance, 0)
+	follower._physics_process(1.0 / 60.0)
+	check.call(is_equal_approx(follower.position.x, player.position.x - follower.follow_distance) and follower.anim_sprite.animation == &"walk_right", "Follow sub-sample steps without dropping to idle")
+	check.call(not follower.anim_sprite.is_playing(), "Foot pose follows travel instead of elapsed time")
+	for i: int in 5:
+		player.position.x += 1.5
+		follower._physics_process(1.0 / 60.0)
+	check.call(follower.anim_sprite.frame == 2, "Quarter stride after nine pixels")
+	player.is_sprinting = true
+	player.position.x += 2.5
+	follower._physics_process(1.0 / 60.0)
+	check.call(follower.anim_sprite.animation == &"run_right" and follower.anim_sprite.frame == 2, "Changing pace keeps the supporting foot")
+	for i: int in 3:
+		player.position.x += 2.5
+		follower._physics_process(1.0 / 60.0)
+	check.call(follower.anim_sprite.position.y < 0.0, "Lift between sprint contacts")
+	follower._physics_process(1.0 / 60.0)
+	check.call(follower.anim_sprite.position == Vector2.ZERO and follower.anim_sprite.animation == &"idle_right", "Stop grounded")

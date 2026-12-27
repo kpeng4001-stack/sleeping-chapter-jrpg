@@ -34,6 +34,10 @@ func run(parent: Node, check: Callable) -> void:
 		var problem: String = _editor.physics_error()
 		check.call(problem == "", "Map editor physics %s %s" % [id, problem])
 		if id == "room_windbell_road":
+			var start: Array = _canvas.room.spawn_points.default
+			_canvas.room.spawn_points.default = _canvas.room.encounters[0].pos
+			check.call(_editor.physics_error().contains("怪物"), "Do not place a new spawn in an enemy")
+			_canvas.room.spawn_points.default = start
 			_tool("encounters")
 			_canvas.begin()
 			_canvas.move_entry(Vector2(442, 333))
@@ -55,6 +59,14 @@ func _frames() -> void:
 
 func _round_trip(town: Dictionary) -> void:
 	var file: String = "user://town_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	_check.call(not _editor.files.process(_canvas.room, "sav").ok, "Unknown mode cannot look like a successful save")
+	_check.call(not _editor.files.process(_canvas.room, "export").ok, "Export needs a destination")
+	var unopened := Editor.EditorIO.new()
+	_check.call(not unopened.process(_canvas.room, "check").ok, "Validate an opened source only")
+	unopened.open_region("red_canyon")
+	_check.call(not unopened.revision.is_empty() and not unopened.process(_canvas.room, "check").ok, "Reject a mismatched region")
+	unopened.open_region("missing")
+	_check.call(unopened.revision.is_empty() and unopened.source.is_empty(), "Unknown region cannot retain the old revision")
 	var result: Dictionary = _editor.files.process(_canvas.room, "export", file)
 	_check.call(result.ok, "Export via editor: " + result.message)
 	if not result.ok:

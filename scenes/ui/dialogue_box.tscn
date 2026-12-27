@@ -1,9 +1,30 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/portraits/narrator.png" id="compass"]
 [ext_resource type="Script" path="res://scripts/ui/bridge_survey.gd" id="survey"]
 [ext_resource type="Material" path="res://assets/themes/atlas_inlay.tres" id="inlay"]
 [ext_resource type="Script" path="res://scripts/ui/dialogue_box.gd" id="1_dlg"]
+[ext_resource type="Shader" path="res://assets/shaders/atlas_locket.gdshader" id="locket"]
+[ext_resource type="Shader" path="res://assets/shaders/portrait.gdshader" id="edge"]
+
+[sub_resource type="ShaderMaterial" id="dial"]
+shader = ExtResource("locket")
+shader_parameter/sample_center = Vector2(0.5, 0.5)
+shader_parameter/sample_radius = 0.47
+
+[sub_resource type="ShaderMaterial" id="paper"]
+shader = ExtResource("edge")
+
+[sub_resource type="Gradient" id="Shade"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.08, 0.035, 0.016, 0, 0.08, 0.035, 0.016, 0.42, 0.08, 0.035, 0.016, 0.69)
+
+[sub_resource type="GradientTexture2D" id="Fade"]
+gradient = SubResource("Shade")
+width = 2
+height = 256
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
 
 [node name="DialogueBox" type="Control"]
 layout_mode = 3
@@ -14,6 +35,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_dlg")
+
+[node name="Footlight" type="TextureRect" parent="."]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -480.0
+mouse_filter = 2
+texture = SubResource("Fade")
+expand_mode = 1
 
 [node name="BridgeSurvey" type="Control" parent="."]
 visible = false
@@ -45,13 +76,14 @@ theme_type_variation = &"Postcard"
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="PortraitPanel" type="PanelContainer" parent="BoxPanel/ContentHBox"]
+[node name="PortraitPanel" type="CenterContainer" parent="BoxPanel/ContentHBox"]
 custom_minimum_size = Vector2(172, 172)
 layout_mode = 2
 size_flags_vertical = 4
-theme_type_variation = &"PortraitPanel"
 
 [node name="PortraitTexture" type="TextureRect" parent="BoxPanel/ContentHBox/PortraitPanel"]
+material = SubResource("dial")
+custom_minimum_size = Vector2(172, 172)
 texture_filter = 2
 layout_mode = 2
 texture = ExtResource("compass")
@@ -66,28 +98,39 @@ layout_mode = 2
 [node name="TextVBox" type="VBoxContainer" parent="BoxPanel/ContentHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 8
+theme_override_constants/separation = 5
 
 [node name="HeaderRow" type="HBoxContainer" parent="BoxPanel/ContentHBox/TextVBox"]
 layout_mode = 2
 
-[node name="Spacer" type="Control" parent="BoxPanel/ContentHBox/TextVBox/HeaderRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-
 [node name="StageBadge" type="Label" parent="BoxPanel/ContentHBox/TextVBox/HeaderRow"]
 layout_mode = 2
-theme_type_variation = &"InkNote"
+theme_type_variation = &"SceneTag"
 
-[node name="DialogueText" type="RichTextLabel" parent="BoxPanel/ContentHBox/TextVBox"]
+[node name="Body" type="Control" parent="BoxPanel/ContentHBox/TextVBox"]
 layout_mode = 2
 size_flags_vertical = 3
+
+[node name="DialogueText" type="RichTextLabel" parent="BoxPanel/ContentHBox/TextVBox/Body"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_type_variation = &"DialogueBodyText"
+theme_override_constants/line_separation = 4
+visible_characters_behavior = 1
 bbcode_enabled = true
 scroll_active = false
 
 [node name="FooterRow" type="HBoxContainer" parent="BoxPanel/ContentHBox/TextVBox"]
 layout_mode = 2
+
+[node name="Page" type="Label" parent="BoxPanel/ContentHBox/TextVBox/FooterRow"]
+layout_mode = 2
+theme_type_variation = &"PostHint"
+mouse_filter = 2
 
 [node name="Spacer" type="Control" parent="BoxPanel/ContentHBox/TextVBox/FooterRow"]
 layout_mode = 2
@@ -96,7 +139,7 @@ size_flags_horizontal = 3
 [node name="ContinueHint" type="Label" parent="BoxPanel/ContentHBox/TextVBox/FooterRow"]
 layout_mode = 2
 theme_type_variation = &"PostHint"
-text = "▼ [Z / Enter] 继续"
+text = ""
 
 [node name="RightMargin" type="Control" parent="BoxPanel/ContentHBox"]
 visible = false
@@ -104,6 +147,7 @@ custom_minimum_size = Vector2(244, 0)
 layout_mode = 2
 
 [node name="Bust" type="TextureRect" parent="."]
+material = SubResource("paper")
 visible = false
 texture_filter = 2
 layout_mode = 1
@@ -161,6 +205,7 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
+theme_type_variation = &"BookPagePanel"
 offset_left = -568.0
 offset_top = -458.0
 offset_right = -56.0
@@ -171,3 +216,4 @@ grow_vertical = 0
 [node name="ChoicesVBox" type="VBoxContainer" parent="ChoicesPanel"]
 layout_mode = 2
 theme_override_constants/separation = 8
+alignment = 1

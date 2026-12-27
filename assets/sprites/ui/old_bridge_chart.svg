@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="880" height="460" viewBox="0 0 880 460">
+<defs>
+ <linearGradient id="land" x2=".18" y2="1"><stop stop-color="#b8be79"/><stop offset=".64" stop-color="#fcdea0"/><stop offset="1" stop-color="#edcd88"/></linearGradient>
+ <linearGradient id="water" x2=".1" y2="1"><stop stop-color="#356e74"/><stop offset=".5" stop-color="#70b9ae"/><stop offset="1" stop-color="#378281"/></linearGradient>
+ <g id="tree" stroke="#61472c" stroke-width="2" stroke-linejoin="round">
+  <ellipse rx="18" ry="4" fill="#95693c" opacity=".35" stroke="none"/>
+  <path fill="#ab6a3d" d="M-6 0L-4-14H3L6 0Z"/>
+  <path fill="#70924f" d="M-9-10Q-23-17-14-29Q-15-39-4-39Q2-49 12-37Q22-31 17-22Q20-13 13-10Q0-6-9-10Z"/>
+  <path fill="#b3c263" stroke="none" d="M-15-25Q-14-36-7-35Q2-44 8-35Q12-28 3-29Q-3-22-8-24Q-13-18-15-25Z"/>
+  <path stroke="#f7ce74" stroke-width="4" stroke-linecap="round" d="M-11-29H-10M6-16H7"/>
+ </g>
+ <g id="row"><use xlink:href="#tree" x="12"/><use xlink:href="#tree" x="39" y="-5"/><use xlink:href="#tree" x="66" y="4"/><use xlink:href="#tree" x="28" y="14"/></g>
+ <g id="rush" fill="none" stroke="#817041" stroke-width="3" stroke-linecap="round"><path d="M0 1L-5-12M-8 0L-20-6M0 0L3-17M5 0L14-9"/></g>
+ <g id="wave" fill="none" stroke="#fff4ba" stroke-width="2" stroke-linecap="round" opacity=".82"><path d="M0 0Q10-6 20 0T40 0M18 8H28M54 0H69"/></g>
+ <g id="farm" stroke="#bc8844" stroke-width="1.5"><path fill="#f5c86b" d="M0 0L92-12L130 14L17 38Z"/><path stroke="#a97336" fill="none" d="M12 0L29 32M28-1L47 28M44-4L67 24M60-6L86 21M76-8L103 16M91-9L118 13"/></g>
+</defs>
+<rect width="880" height="460" fill="url(#land)" opacity=".72"/>
+<g fill="none" stroke="#8f6734" opacity=".32">
+ <path d="M0 55Q62-6 85 41T220 44T344 29T523 33T703 18T880 30M0 243Q150 270 224 234T354 252T605 241T880 242"/>
+ <circle cx="440" cy="165" r="154"/><circle cx="440" cy="165" r="149" stroke-dasharray="2 7"/>
+ <path d="M440 0V460M0 165H880M306 14L584 302M583 14L295 314"/>
+</g>
+<use xlink:href="#farm" transform="translate(210 106) rotate(-8)"/>
+<use xlink:href="#farm" transform="translate(662 65) rotate(7) scale(-.81 .81)"/>
+<use xlink:href="#farm" transform="translate(292 314) scale(.73)"/>
+<use xlink:href="#farm" transform="translate(672 280) scale(.84)"/>
+<g fill="none" stroke-linecap="round">
+ <path stroke="#b78547" stroke-width="23" d="M88 195Q205 220 331 201T555 199T791 188M440 185V460"/>
+ <path stroke="#ffe6ab" stroke-width="18" d="M88 195Q205 220 331 201T555 199T791 188M440 185V460"/>
+ <path stroke="#ad7335" stroke-width="2" stroke-dasharray="8 7" d="M88 195Q205 220 331 201T555 199T791 188"/>
+</g>
+<use xlink:href="#row" x="241" y="170"/><use xlink:href="#row" x="564" y="148"/>
+<use xlink:href="#row" x="21" y="267"/><use xlink:href="#row" x="769" y="303"/>
+<use xlink:href="#row" x="574" y="277"/><use xlink:href="#row" x="185" y="289"/>
+<path d="M0 328C145 292 249 393 415 341S707 364 880 334V409C744 450 571 381 447 406S222 428 0 391Z" fill="url(#water)" stroke="#645635" stroke-width="3"/>
+<path d="M0 335C145 299 249 400 415 348S707 371 880 341M0 385C222 422 275 419 447 400S744 444 880 403" fill="none" stroke="#c5e4c5" stroke-width="3"/>
+<use xlink:href="#wave" x="30" y="353"/><use xlink:href="#wave" x="155" y="381"/><use xlink:href="#wave" x="288" y="391"/><use xlink:href="#wave" x="530" y="357"/><use xlink:href="#wave" x="670" y="382"/><use xlink:href="#wave" x="786" y="365"/>
+<use xlink:href="#rush" x="42" y="315"/><use xlink:href="#rush" x="278" y="350"/><use xlink:href="#rush" x="570" y="319"/><use xlink:href="#rush" x="774" y="340"/>
+<g transform="translate(33 36) scale(.72)" stroke="#7a4a27" stroke-width="1.5"><circle r="25" fill="#f8ecc1"/><circle r="29" fill="none"/><path d="M0-38L7-7L39 0L7 7L0 38L-7 7L-39 0L-7-7Z" fill="#fff4ca"/><path d="M0-38L7-7L0 0L-7-7Z" fill="#b6351c"/><path d="M0 0L39 0L7 7ZM0 0L0 38L-7 7ZM0 0L-39 0L-7-7Z" fill="#805838"/><circle r="4" fill="#ffd969"/></g>
+<rect x="1" y="1" width="878" height="458" fill="none" stroke="#8c5b32" stroke-width="2"/>
+</svg>

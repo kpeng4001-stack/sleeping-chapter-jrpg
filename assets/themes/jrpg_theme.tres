@@ -1,5 +1,11 @@
-[gd_resource type="Theme" load_steps=198 format=3]
+[gd_resource type="Theme" load_steps=325 format=3]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_keepsakes.svg" id="keepsakes"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/quest_seals.svg" id="sealing_wax"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/command_seals.svg" id="seals"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_signatures.png" id="signatures"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_courses.png" id="courses"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/habitat_moves.svg" id="habitat_moves"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/kiln_moves.svg" id="kiln_moves"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_grade.svg" id="atlas_grade"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_mastery.png" id="bindery_mastery"]
@@ -11,7 +17,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/greenfield_meadow.png" id="meadow"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/greenfield_ruin.png" id="ruin"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/greenfield_cellar.png" id="cellar"]
-[ext_resource type="Texture2D" path="res://assets/sprites/red_canyon/boiler.png" id="boiler"]
+[ext_resource type="Texture2D" path="res://assets/sprites/red_canyon/ember_hall.png" id="ember_hall"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_marks.svg" id="atlas_marks"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_supplies.png" id="bindery_supplies"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_feast.png" id="bindery_feast"]
@@ -31,8 +37,76 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_route.svg" id="route"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_ribbon.svg" id="ribbon"]
 
+[sub_resource type="AtlasTexture" id="wax_active"]
+atlas = ExtResource("sealing_wax")
+region = Rect2(0, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="wax_tracked"]
+atlas = ExtResource("sealing_wax")
+region = Rect2(80, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="wax_done"]
+atlas = ExtResource("sealing_wax")
+region = Rect2(160, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="wax_offered"]
+atlas = ExtResource("sealing_wax")
+region = Rect2(240, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="wax_ready"]
+atlas = ExtResource("sealing_wax")
+region = Rect2(320, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="StyleBoxFlat" id="stats_band"]
+bg_color = Color(0.30, 0.128, 0.059, 0.93)
+border_color = Color(0.78, 0.51, 0.22, 1)
+border_width_top = 2
+border_width_bottom = 2
+corner_radius_top_left = 14
+corner_radius_bottom_right = 14
+
+[sub_resource type="StyleBoxFlat" id="marginalia"]
+bg_color = Color(0.43, 0.21, 0.08, 0.085)
+border_color = Color(0.54, 0.23, 0.09, 0.63)
+border_width_left = 3
+content_margin_left = 14
+content_margin_right = 12
+content_margin_top = 3
+content_margin_bottom = 3
+
+[sub_resource type="AtlasTexture" id="seal_ATTACK"]
+atlas = ExtResource("seals")
+region = Rect2(0, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="seal_SKILL"]
+atlas = ExtResource("seals")
+region = Rect2(64, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="seal_DEFEND"]
+atlas = ExtResource("seals")
+region = Rect2(128, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="seal_ITEM"]
+atlas = ExtResource("seals")
+region = Rect2(192, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="seal_ESCAPE"]
+atlas = ExtResource("seals")
+region = Rect2(256, 0, 64, 64)
+filter_clip = true
+
 [sub_resource type="SystemFont" id="SystemFont_regular"]
 font_names = PackedStringArray("Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC", "Noto Serif CJK SC", "Sans-Serif")
+font_weight = 500
 subpixel_positioning = 1
 
 [sub_resource type="SystemFont" id="SystemFont_bold"]
@@ -62,7 +136,7 @@ texture_margin_right = 88.0
 texture_margin_bottom = 0.0
 content_margin_left = 106.0
 content_margin_top = 13.0
-content_margin_right = 80.0
+content_margin_right = 98.0
 content_margin_bottom = 14.0
 
 [sub_resource type="StyleBoxTexture" id="hud_strip"]
@@ -74,16 +148,9 @@ content_margin_right = 36.0
 content_margin_top = 10.0
 content_margin_bottom = 10.0
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_portrait"]
-texture = ExtResource("1_wood")
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-
 [sub_resource type="Gradient" id="MeterBase_dye"]
 offsets = PackedFloat32Array(0, 0.19, 0.37, 0.81, 1)
-colors = PackedColorArray(0.36, 0.21, 0.11, 1, 0.14, 0.078, 0.037, 1, 0.15, 0.07, 0.03, 1, 0.22, 0.11, 0.07, 1, 0.56, 0.36, 0.15, 1)
+colors = PackedColorArray(0.7412, 0.549, 0.2863, 1, 0.098, 0.0549, 0.0863, 1, 0.098, 0.0588, 0.0745, 1, 0.1804, 0.098, 0.0902, 1, 0.7255, 0.5216, 0.2784, 1)
 
 [sub_resource type="GradientTexture2D" id="MeterBase_tube"]
 gradient = SubResource("MeterBase_dye")
@@ -94,10 +161,14 @@ fill_to = Vector2(0, 1)
 
 [sub_resource type="StyleBoxTexture" id="MeterBase"]
 texture = SubResource("MeterBase_tube")
+expand_margin_left = 1.0
+expand_margin_right = 1.0
+expand_margin_top = 2.0
+expand_margin_bottom = 2.0
 
 [sub_resource type="Gradient" id="MeterHealth_dye"]
 offsets = PackedFloat32Array(0, 0.19, 0.37, 0.81, 1)
-colors = PackedColorArray(0.25, 0.35, 0.10, 1, 0.88, 0.97, 0.60, 1, 0.64, 0.82, 0.31, 1, 0.39, 0.59, 0.18, 1, 0.26, 0.36, 0.09, 1)
+colors = PackedColorArray(0.2196, 0.3922, 0.2706, 1, 0.7373, 0.9765, 0.7137, 1, 0.4392, 0.8902, 0.6353, 1, 0.1922, 0.6706, 0.4941, 1, 0.0784, 0.3765, 0.2941, 1)
 
 [sub_resource type="GradientTexture2D" id="MeterHealth_tube"]
 gradient = SubResource("MeterHealth_dye")
@@ -111,7 +182,7 @@ texture = SubResource("MeterHealth_tube")
 
 [sub_resource type="Gradient" id="MeterSpirit_dye"]
 offsets = PackedFloat32Array(0, 0.19, 0.37, 0.81, 1)
-colors = PackedColorArray(0.52, 0.29, 0.06, 1, 1, 0.93, 0.62, 1, 1, 0.73, 0.29, 1, 0.90, 0.49, 0.1, 1, 0.5, 0.23, 0.02, 1)
+colors = PackedColorArray(0.1451, 0.2706, 0.4392, 1, 0.7686, 0.9333, 1.0, 1, 0.4431, 0.8118, 1.0, 1, 0.251, 0.5412, 0.8706, 1, 0.1412, 0.2784, 0.4784, 1)
 
 [sub_resource type="GradientTexture2D" id="MeterSpirit_tube"]
 gradient = SubResource("MeterSpirit_dye")
@@ -122,6 +193,34 @@ fill_to = Vector2(0, 1)
 
 [sub_resource type="StyleBoxTexture" id="MeterSpirit"]
 texture = SubResource("MeterSpirit_tube")
+
+[sub_resource type="Gradient" id="MeterShield_dye"]
+offsets = PackedFloat32Array(0, 0.19, 0.37, 0.81, 1)
+colors = PackedColorArray(0.10, 0.33, 0.43, 1, 0.77, 0.99, 1, 1, 0.35, 0.84, 0.9, 1, 0.13, 0.57, 0.77, 1, 0.09, 0.28, 0.44, 1)
+
+[sub_resource type="GradientTexture2D" id="MeterShield_tube"]
+gradient = SubResource("MeterShield_dye")
+width = 4
+height = 24
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxTexture" id="MeterShield"]
+texture = SubResource("MeterShield_tube")
+
+[sub_resource type="Gradient" id="MeterExperience_dye"]
+offsets = PackedFloat32Array(0, 0.19, 0.37, 0.81, 1)
+colors = PackedColorArray(0.53, 0.23, 0.06, 1, 1, 0.94, 0.61, 1, 1, 0.77, 0.32, 1, 0.91, 0.49, 0.09, 1, 0.48, 0.18, 0.03, 1)
+
+[sub_resource type="GradientTexture2D" id="MeterExperience_tube"]
+gradient = SubResource("MeterExperience_dye")
+width = 4
+height = 24
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxTexture" id="MeterExperience"]
+texture = SubResource("MeterExperience_tube")
 
 [sub_resource type="StyleBoxFlat" id="Surface"]
 bg_color = Color(0, 0, 0, 0)
@@ -176,7 +275,7 @@ content_margin_top = 5.0
 content_margin_bottom = 5.0
 
 [sub_resource type="StyleBoxFlat" id="LockedFocus"]
-bg_color = Color(0.3, 0.1, 0.05, 0.33)
+bg_color = Color(0.3, 0.15, 0.095, 0.94)
 border_color = Color(0.77, 0.49, 0.32, 1)
 border_width_bottom = 1
 content_margin_left = 12.0
@@ -185,7 +284,11 @@ content_margin_top = 5.0
 content_margin_bottom = 5.0
 
 [sub_resource type="StyleBoxFlat" id="EnemyPlaque"]
-bg_color = Color(0.16, 0.088, 0.044, 0.96)
+bg_color = Color(0.184, 0.081, 0.049, 0.96)
+border_width_left = 1
+border_width_right = 1
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
 border_color = Color(0.84, 0.58, 0.31, 0.85)
 border_width_top = 2
 border_width_bottom = 2
@@ -229,7 +332,7 @@ content_margin_bottom = 5.0
 
 [sub_resource type="Gradient" id="EnemyMeter_dye"]
 offsets = PackedFloat32Array(0, 0.19, 0.37, 0.81, 1)
-colors = PackedColorArray(0.48, 0.13, 0.06, 1, 1, 0.74, 0.52, 1, 1, 0.48, 0.31, 1, 0.86, 0.23, 0.14, 1, 0.57, 0.12, 0.05, 1)
+colors = PackedColorArray(0.5098, 0.149, 0.1333, 1, 1.0, 0.8588, 0.5961, 1, 1.0, 0.5765, 0.3922, 1, 0.898, 0.2863, 0.1922, 1, 0.5804, 0.1294, 0.1333, 1)
 
 [sub_resource type="GradientTexture2D" id="EnemyMeter_tube"]
 gradient = SubResource("EnemyMeter_dye")
@@ -279,6 +382,38 @@ content_margin_right = 39.0
 texture_margin_top = 0.0
 content_margin_top = 5.0
 texture_margin_bottom = 0.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="LockedIcon"]
+bg_color = Color(0.3, 0.15, 0.095, 0.94)
+content_margin_left = 43.0
+content_margin_right = 39.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="icon_pressed"]
+bg_color = Color(1, 0.833, 0.478, 1)
+content_margin_left = 43.0
+content_margin_right = 39.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="inventory_row"]
+bg_color = Color(0.345, 0.151, 0.055, 0.24)
+border_width_bottom = 1
+border_color = Color(0.78, 0.52, 0.24, 0.42)
+content_margin_left = 43.0
+content_margin_right = 39.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="caption_plate"]
+bg_color = Color(0.08, 0.031, 0.015, 0.55)
+border_color = Color(0.89, 0.62, 0.29, 0.85)
+border_width_left = 3
+content_margin_left = 15.0
+content_margin_right = 10.0
+content_margin_top = 5.0
 content_margin_bottom = 5.0
 
 [sub_resource type="StyleBoxFlat" id="icon_clear"]
@@ -653,6 +788,46 @@ atlas = ExtResource("bindery_supplies")
 region = Rect2(288, 192, 96, 96)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="pendant_empty"]
+atlas = ExtResource("keepsakes")
+region = Rect2(0, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pendant_light"]
+atlas = ExtResource("keepsakes")
+region = Rect2(64, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pendant_dark"]
+atlas = ExtResource("keepsakes")
+region = Rect2(128, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pendant_wind"]
+atlas = ExtResource("keepsakes")
+region = Rect2(192, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pendant_fire"]
+atlas = ExtResource("keepsakes")
+region = Rect2(256, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pendant_ice"]
+atlas = ExtResource("keepsakes")
+region = Rect2(320, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pendant_lightning"]
+atlas = ExtResource("keepsakes")
+region = Rect2(384, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pendant_leaf"]
+atlas = ExtResource("keepsakes")
+region = Rect2(448, 0, 64, 64)
+filter_clip = true
+
 [sub_resource type="AtlasTexture" id="combat_bow"]
 atlas = ExtResource("atlas_marks")
 region = Rect2(0, 0, 48, 48)
@@ -676,6 +851,16 @@ filter_clip = true
 [sub_resource type="AtlasTexture" id="combat_fire"]
 atlas = ExtResource("atlas_marks")
 region = Rect2(192, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="combat_ice"]
+atlas = ExtResource("atlas_marks")
+region = Rect2(240, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="combat_dagger"]
+atlas = ExtResource("atlas_marks")
+region = Rect2(240, 48, 48, 48)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="combat_unknown"]
@@ -806,6 +991,81 @@ filter_clip = true
 [sub_resource type="AtlasTexture" id="technique_pollen_shower"]
 atlas = ExtResource("bindery_encounters")
 region = Rect2(288, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dew_arc"]
+atlas = ExtResource("habitat_moves")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="reed_peck"]
+atlas = ExtResource("habitat_moves")
+region = Rect2(96, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="petal_fan"]
+atlas = ExtResource("habitat_moves")
+region = Rect2(192, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="crown_charge"]
+atlas = ExtResource("habitat_moves")
+region = Rect2(288, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cap_punch"]
+atlas = ExtResource("habitat_moves")
+region = Rect2(0, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="horn_lift"]
+atlas = ExtResource("habitat_moves")
+region = Rect2(96, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="moon_dust"]
+atlas = ExtResource("habitat_moves")
+region = Rect2(192, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="lock_bite"]
+atlas = ExtResource("habitat_moves")
+region = Rect2(288, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="coal_puff"]
+atlas = ExtResource("habitat_moves")
+region = Rect2(0, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gauge_ray"]
+atlas = ExtResource("habitat_moves")
+region = Rect2(96, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="crust_quake"]
+atlas = ExtResource("habitat_moves")
+region = Rect2(192, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="kiln_breath"]
+atlas = ExtResource("habitat_moves")
+region = Rect2(288, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="reed_whistle"]
+atlas = ExtResource("copper")
+region = Rect2(192, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="antler_bell"]
+atlas = ExtResource("copper")
+region = Rect2(288, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="kiln_scale"]
+atlas = ExtResource("copper")
+region = Rect2(384, 0, 96, 96)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="technique_valve_snap"]
@@ -1005,6 +1265,393 @@ border_width_bottom = 3
 content_margin_top = 10.0
 content_margin_bottom = 10.0
 
+[sub_resource type="StyleBoxFlat" id="Waypost"]
+content_margin_left = 6.0
+content_margin_top = 0.0
+content_margin_right = 6.0
+content_margin_bottom = 1.0
+bg_color = Color(0.176, 0.094, 0.082, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.929, 0.726, 0.365, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+anti_aliasing = false
+shadow_color = Color(0.11, 0.07, 0.09, 0.78)
+shadow_size = 1
+shadow_offset = Vector2(0, 1)
+
+[sub_resource type="AtlasTexture" id="course_skill_tailwind"]
+atlas = ExtResource("courses")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="course_rangefinder"]
+atlas = ExtResource("courses")
+region = Rect2(96, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="course_relay"]
+atlas = ExtResource("courses")
+region = Rect2(192, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="course_skill_stoke"]
+atlas = ExtResource("courses")
+region = Rect2(288, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="course_warmth"]
+atlas = ExtResource("courses")
+region = Rect2(384, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="course_banked"]
+atlas = ExtResource("courses")
+region = Rect2(480, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="course_skill_comet"]
+atlas = ExtResource("courses")
+region = Rect2(0, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="course_zenith"]
+atlas = ExtResource("courses")
+region = Rect2(96, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="course_chart"]
+atlas = ExtResource("courses")
+region = Rect2(192, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="course_skill_silk"]
+atlas = ExtResource("courses")
+region = Rect2(288, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="course_bid"]
+atlas = ExtResource("courses")
+region = Rect2(384, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="course_change"]
+atlas = ExtResource("courses")
+region = Rect2(480, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="course_skill_briar"]
+atlas = ExtResource("courses")
+region = Rect2(0, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="course_poultice"]
+atlas = ExtResource("courses")
+region = Rect2(96, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="course_dew"]
+atlas = ExtResource("courses")
+region = Rect2(192, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="course_skill_tack"]
+atlas = ExtResource("courses")
+region = Rect2(288, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="course_ballast"]
+atlas = ExtResource("courses")
+region = Rect2(384, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="course_squall"]
+atlas = ExtResource("courses")
+region = Rect2(480, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_pressure"]
+atlas = ExtResource("signatures")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_valve"]
+atlas = ExtResource("signatures")
+region = Rect2(96, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_spikes"]
+atlas = ExtResource("signatures")
+region = Rect2(192, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_spares"]
+atlas = ExtResource("signatures")
+region = Rect2(288, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_siding"]
+atlas = ExtResource("signatures")
+region = Rect2(384, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_snowtrail"]
+atlas = ExtResource("signatures")
+region = Rect2(0, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_volley_track"]
+atlas = ExtResource("signatures")
+region = Rect2(96, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_homing"]
+atlas = ExtResource("signatures")
+region = Rect2(192, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_den"]
+atlas = ExtResource("signatures")
+region = Rect2(288, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_heel"]
+atlas = ExtResource("signatures")
+region = Rect2(384, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_glove"]
+atlas = ExtResource("signatures")
+region = Rect2(0, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_salute"]
+atlas = ExtResource("signatures")
+region = Rect2(96, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_scabbard"]
+atlas = ExtResource("signatures")
+region = Rect2(192, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_barehand"]
+atlas = ExtResource("signatures")
+region = Rect2(288, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_courtesy"]
+atlas = ExtResource("signatures")
+region = Rect2(384, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_auction"]
+atlas = ExtResource("signatures")
+region = Rect2(0, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_sold"]
+atlas = ExtResource("signatures")
+region = Rect2(96, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_bad_lot"]
+atlas = ExtResource("signatures")
+region = Rect2(192, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_reserve"]
+atlas = ExtResource("signatures")
+region = Rect2(288, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_grand_guest"]
+atlas = ExtResource("signatures")
+region = Rect2(384, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_rollcall"]
+atlas = ExtResource("signatures")
+region = Rect2(0, 384, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_whistle"]
+atlas = ExtResource("signatures")
+region = Rect2(96, 384, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_relief"]
+atlas = ExtResource("signatures")
+region = Rect2(192, 384, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_sentry_meal"]
+atlas = ExtResource("signatures")
+region = Rect2(288, 384, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_alley"]
+atlas = ExtResource("signatures")
+region = Rect2(384, 384, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_chime"]
+atlas = ExtResource("signatures")
+region = Rect2(0, 480, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_handrail"]
+atlas = ExtResource("signatures")
+region = Rect2(96, 480, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_redirect_chime"]
+atlas = ExtResource("signatures")
+region = Rect2(192, 480, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_overtone"]
+atlas = ExtResource("signatures")
+region = Rect2(288, 480, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_hush"]
+atlas = ExtResource("signatures")
+region = Rect2(384, 480, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_swarm"]
+atlas = ExtResource("signatures")
+region = Rect2(0, 576, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_migrate"]
+atlas = ExtResource("signatures")
+region = Rect2(96, 576, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_nectar"]
+atlas = ExtResource("signatures")
+region = Rect2(192, 576, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_bloom"]
+atlas = ExtResource("signatures")
+region = Rect2(288, 576, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_hive_return"]
+atlas = ExtResource("signatures")
+region = Rect2(384, 576, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_inhale"]
+atlas = ExtResource("signatures")
+region = Rect2(0, 672, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_exhale"]
+atlas = ExtResource("signatures")
+region = Rect2(96, 672, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_fissure"]
+atlas = ExtResource("signatures")
+region = Rect2(192, 672, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_compress"]
+atlas = ExtResource("signatures")
+region = Rect2(288, 672, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_untie"]
+atlas = ExtResource("signatures")
+region = Rect2(384, 672, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_gather"]
+atlas = ExtResource("signatures")
+region = Rect2(0, 768, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_roast"]
+atlas = ExtResource("signatures")
+region = Rect2(96, 768, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_grind"]
+atlas = ExtResource("signatures")
+region = Rect2(192, 768, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_basket"]
+atlas = ExtResource("signatures")
+region = Rect2(288, 768, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_paper"]
+atlas = ExtResource("signatures")
+region = Rect2(384, 768, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_post"]
+atlas = ExtResource("signatures")
+region = Rect2(0, 864, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_express"]
+atlas = ExtResource("signatures")
+region = Rect2(96, 864, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_last_run"]
+atlas = ExtResource("signatures")
+region = Rect2(192, 864, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_empty_bag"]
+atlas = ExtResource("signatures")
+region = Rect2(288, 864, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_return_post"]
+atlas = ExtResource("signatures")
+region = Rect2(384, 864, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_pounce"]
+atlas = ExtResource("signatures")
+region = Rect2(0, 960, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_rebound"]
+atlas = ExtResource("signatures")
+region = Rect2(96, 960, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_skill_prowl"]
+atlas = ExtResource("signatures")
+region = Rect2(192, 960, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_sunbath"]
+atlas = ExtResource("signatures")
+region = Rect2(288, 960, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sig_velvet"]
+atlas = ExtResource("signatures")
+region = Rect2(384, 960, 96, 96)
+filter_clip = true
+
+[sub_resource type="StyleBoxEmpty" id="OpeningClear"]
+
 [resource]
 VScrollBar/styles/scroll = SubResource("scroll_track")
 VScrollBar/styles/grabber = SubResource("scroll_key")
@@ -1058,19 +1705,116 @@ Item/icons/honey_wax = SubResource("item_honey_wax")
 Item/icons/old_copper_coin = SubResource("item_old_copper_coin")
 Item/icons/roland_kerchief = SubResource("item_roland_kerchief")
 Battlefield/icons/room_bell_meadow = ExtResource("meadow")
-Battlefield/icons/room_ember_hall = ExtResource("boiler")
+Battlefield/icons/room_ember_hall = ExtResource("ember_hall")
 Battlefield/icons/room_old_windmill_ruin = ExtResource("ruin")
 Battlefield/icons/room_wind_cellar = ExtResource("cellar")
+Element/icons/empty = SubResource("pendant_empty")
+Element/icons/light = SubResource("pendant_light")
+Element/icons/dark = SubResource("pendant_dark")
+Element/icons/wind = SubResource("pendant_wind")
+Element/icons/fire = SubResource("pendant_fire")
+Element/icons/ice = SubResource("pendant_ice")
+Element/icons/lightning = SubResource("pendant_lightning")
+Element/icons/leaf = SubResource("pendant_leaf")
+Quest/icons/active = SubResource("wax_active")
+Quest/icons/tracked = SubResource("wax_tracked")
+Quest/icons/done = SubResource("wax_done")
+Quest/icons/offered = SubResource("wax_offered")
+Quest/icons/ready = SubResource("wax_ready")
+Command/icons/ATTACK = SubResource("seal_ATTACK")
+Command/icons/SKILL = SubResource("seal_SKILL")
+Command/icons/DEFEND = SubResource("seal_DEFEND")
+Command/icons/ITEM = SubResource("seal_ITEM")
+Command/icons/ESCAPE = SubResource("seal_ESCAPE")
 Combat/icons/bow = SubResource("combat_bow")
 Combat/icons/shield = SubResource("combat_shield")
 Combat/icons/axe = SubResource("combat_axe")
 Combat/icons/wind = SubResource("combat_wind")
 Combat/icons/fire = SubResource("combat_fire")
+Combat/icons/ice = SubResource("combat_ice")
+Combat/icons/dagger = SubResource("combat_dagger")
+Combat/icons/light = SubResource("pendant_light")
+Combat/icons/dark = SubResource("pendant_dark")
+Combat/icons/lightning = SubResource("pendant_lightning")
+Combat/icons/leaf = SubResource("pendant_leaf")
 Combat/icons/unknown = SubResource("combat_unknown")
 Combat/icons/guard = SubResource("combat_guard")
 Combat/icons/broken = SubResource("combat_broken")
 Combat/icons/bp = SubResource("combat_bp")
 Combat/icons/boost = SubResource("combat_boost")
+Technique/icons/skill_pressure = SubResource("sig_skill_pressure")
+Technique/icons/skill_valve = SubResource("sig_skill_valve")
+Technique/icons/skill_spikes = SubResource("sig_skill_spikes")
+Technique/icons/spares = SubResource("sig_spares")
+Technique/icons/siding = SubResource("sig_siding")
+Technique/icons/skill_snowtrail = SubResource("sig_skill_snowtrail")
+Technique/icons/skill_volley_track = SubResource("sig_skill_volley_track")
+Technique/icons/skill_homing = SubResource("sig_skill_homing")
+Technique/icons/den = SubResource("sig_den")
+Technique/icons/heel = SubResource("sig_heel")
+Technique/icons/skill_glove = SubResource("sig_skill_glove")
+Technique/icons/skill_salute = SubResource("sig_skill_salute")
+Technique/icons/skill_scabbard = SubResource("sig_skill_scabbard")
+Technique/icons/barehand = SubResource("sig_barehand")
+Technique/icons/courtesy = SubResource("sig_courtesy")
+Technique/icons/skill_auction = SubResource("sig_skill_auction")
+Technique/icons/skill_sold = SubResource("sig_skill_sold")
+Technique/icons/skill_bad_lot = SubResource("sig_skill_bad_lot")
+Technique/icons/reserve = SubResource("sig_reserve")
+Technique/icons/grand_guest = SubResource("sig_grand_guest")
+Technique/icons/skill_rollcall = SubResource("sig_skill_rollcall")
+Technique/icons/skill_whistle = SubResource("sig_skill_whistle")
+Technique/icons/skill_relief = SubResource("sig_skill_relief")
+Technique/icons/sentry_meal = SubResource("sig_sentry_meal")
+Technique/icons/alley = SubResource("sig_alley")
+Technique/icons/skill_chime = SubResource("sig_skill_chime")
+Technique/icons/skill_handrail = SubResource("sig_skill_handrail")
+Technique/icons/skill_redirect_chime = SubResource("sig_skill_redirect_chime")
+Technique/icons/overtone = SubResource("sig_overtone")
+Technique/icons/hush = SubResource("sig_hush")
+Technique/icons/skill_swarm = SubResource("sig_skill_swarm")
+Technique/icons/skill_migrate = SubResource("sig_skill_migrate")
+Technique/icons/skill_nectar = SubResource("sig_skill_nectar")
+Technique/icons/bloom = SubResource("sig_bloom")
+Technique/icons/hive_return = SubResource("sig_hive_return")
+Technique/icons/skill_inhale = SubResource("sig_skill_inhale")
+Technique/icons/skill_exhale = SubResource("sig_skill_exhale")
+Technique/icons/skill_fissure = SubResource("sig_skill_fissure")
+Technique/icons/compress = SubResource("sig_compress")
+Technique/icons/untie = SubResource("sig_untie")
+Technique/icons/skill_gather = SubResource("sig_skill_gather")
+Technique/icons/skill_roast = SubResource("sig_skill_roast")
+Technique/icons/skill_grind = SubResource("sig_skill_grind")
+Technique/icons/basket = SubResource("sig_basket")
+Technique/icons/paper = SubResource("sig_paper")
+Technique/icons/skill_post = SubResource("sig_skill_post")
+Technique/icons/skill_express = SubResource("sig_skill_express")
+Technique/icons/skill_last_run = SubResource("sig_skill_last_run")
+Technique/icons/empty_bag = SubResource("sig_empty_bag")
+Technique/icons/return_post = SubResource("sig_return_post")
+Technique/icons/skill_pounce = SubResource("sig_skill_pounce")
+Technique/icons/skill_rebound = SubResource("sig_skill_rebound")
+Technique/icons/skill_prowl = SubResource("sig_skill_prowl")
+Technique/icons/sunbath = SubResource("sig_sunbath")
+Technique/icons/velvet = SubResource("sig_velvet")
+Technique/icons/skill_tailwind = SubResource("course_skill_tailwind")
+Technique/icons/rangefinder = SubResource("course_rangefinder")
+Technique/icons/relay = SubResource("course_relay")
+Technique/icons/skill_stoke = SubResource("course_skill_stoke")
+Technique/icons/warmth = SubResource("course_warmth")
+Technique/icons/banked = SubResource("course_banked")
+Technique/icons/skill_comet = SubResource("course_skill_comet")
+Technique/icons/zenith = SubResource("course_zenith")
+Technique/icons/chart = SubResource("course_chart")
+Technique/icons/skill_silk = SubResource("course_skill_silk")
+Technique/icons/bid = SubResource("course_bid")
+Technique/icons/change = SubResource("course_change")
+Technique/icons/skill_briar = SubResource("course_skill_briar")
+Technique/icons/poultice = SubResource("course_poultice")
+Technique/icons/dew = SubResource("course_dew")
+Technique/icons/skill_tack = SubResource("course_skill_tack")
+Technique/icons/ballast = SubResource("course_ballast")
+Technique/icons/squall = SubResource("course_squall")
 Technique/icons/skill_star_frost = SubResource("technique_skill_star_frost")
 Technique/icons/skill_arc_spark = SubResource("technique_skill_arc_spark")
 Technique/icons/skill_double_nick = SubResource("technique_skill_double_nick")
@@ -1090,6 +1834,21 @@ Technique/icons/grain_sweep = SubResource("technique_grain_sweep")
 Technique/icons/ram_dash = SubResource("technique_ram_dash")
 Technique/icons/straw_fork = SubResource("technique_straw_fork")
 Technique/icons/pollen_shower = SubResource("technique_pollen_shower")
+Technique/icons/dew_arc = SubResource("dew_arc")
+Technique/icons/reed_peck = SubResource("reed_peck")
+Technique/icons/petal_fan = SubResource("petal_fan")
+Technique/icons/crown_charge = SubResource("crown_charge")
+Technique/icons/cap_punch = SubResource("cap_punch")
+Technique/icons/horn_lift = SubResource("horn_lift")
+Technique/icons/moon_dust = SubResource("moon_dust")
+Technique/icons/lock_bite = SubResource("lock_bite")
+Technique/icons/coal_puff = SubResource("coal_puff")
+Technique/icons/gauge_ray = SubResource("gauge_ray")
+Technique/icons/crust_quake = SubResource("crust_quake")
+Technique/icons/kiln_breath = SubResource("kiln_breath")
+Item/icons/reed_whistle = SubResource("reed_whistle")
+Item/icons/antler_bell = SubResource("antler_bell")
+Item/icons/kiln_scale = SubResource("kiln_scale")
 Technique/icons/valve_snap = SubResource("technique_valve_snap")
 Technique/icons/crystal_roll = SubResource("technique_crystal_roll")
 Technique/icons/slag_splash = SubResource("technique_slag_splash")
@@ -1182,11 +1941,9 @@ HudRibbonRight/styles/panel = SubResource("hud_strip")
 Label/colors/font_color = Color(0.960784, 0.94902, 0.909804, 1)
 Label/font_sizes/font_size = 19
 MutedLabel/base_type = &"Label"
-MutedLabel/colors/font_color = Color(0.884, 0.804, 0.69, 1)
-MutedLabel/font_sizes/font_size = 16
+MutedLabel/colors/font_color = Color(0.96, 0.87, 0.74, 1)
+MutedLabel/font_sizes/font_size = 17
 PanelContainer/styles/panel = SubResource("StyleBoxTexture_panel")
-PortraitPanel/base_type = &"PanelContainer"
-PortraitPanel/styles/panel = SubResource("StyleBoxTexture_portrait")
 PromptPanel/base_type = &"PanelContainer"
 PromptPanel/styles/panel = SubResource("ribbon")
 RichTextLabel/colors/default_color = Color(0.960784, 0.94902, 0.909804, 1)
@@ -1208,15 +1965,30 @@ TitleLabel/constants/shadow_offset_x = 1
 TitleLabel/constants/shadow_offset_y = 2
 ToastPanel/base_type = &"PanelContainer"
 ToastPanel/styles/panel = SubResource("reward_ribbon")
+WaypostLabel/base_type = &"Label"
+WaypostLabel/colors/font_color = Color(1, 0.957, 0.784, 1)
+WaypostLabel/font_sizes/font_size = 14
+WaypostLabel/fonts/font = SubResource("SystemFont_regular")
+WaypostLabel/styles/normal = SubResource("Waypost")
 ExitLabel/base_type = &"Label"
 ExitLabel/colors/font_color = Color(1, 0.94, 0.71, 1)
 ExitLabel/colors/font_outline_color = Color(0.07, 0.08, 0.17, 1)
 ExitLabel/constants/outline_size = 5
 ExitLabel/font_sizes/font_size = 13
 ExitLabel/fonts/font = SubResource("SystemFont_bold")
+CriticalBar/base_type = &"ProgressBar"
+CriticalBar/styles/background = SubResource("MeterBase")
+CriticalBar/styles/fill = SubResource("EnemyMeter")
+HealthValue/base_type = &"Label"
+HealthValue/colors/font_color = Color(0.79, 1, 0.83, 1)
+SpiritValue/base_type = &"Label"
+SpiritValue/colors/font_color = Color(0.77, 0.93, 1, 1)
 HealthBar/base_type = &"ProgressBar"
 HealthBar/styles/background = SubResource("MeterBase")
 HealthBar/styles/fill = SubResource("MeterHealth")
+ExperienceBar/base_type = &"ProgressBar"
+ExperienceBar/styles/background = SubResource("MeterBase")
+ExperienceBar/styles/fill = SubResource("MeterExperience")
 SpiritBar/base_type = &"ProgressBar"
 SpiritBar/styles/background = SubResource("MeterBase")
 SpiritBar/styles/fill = SubResource("MeterSpirit")
@@ -1243,6 +2015,9 @@ BattleTarget/base_type = &"Panel"
 BattleTarget/styles/panel = SubResource("BattleTarget")
 ActorRow/base_type = &"Panel"
 ActorRow/styles/panel = SubResource("ActorRow")
+ShieldBar/base_type = &"ProgressBar"
+ShieldBar/styles/background = SubResource("MeterBase")
+ShieldBar/styles/fill = SubResource("MeterShield")
 EnemyBar/base_type = &"ProgressBar"
 EnemyBar/styles/background = SubResource("MeterBase")
 EnemyBar/styles/fill = SubResource("EnemyMeter")
@@ -1255,7 +2030,32 @@ Folio/base_type = &"PanelContainer"
 Folio/styles/panel = SubResource("folio")
 Postcard/base_type = &"PanelContainer"
 Postcard/styles/panel = SubResource("post")
+InventoryRow/base_type = &"GearEntry"
+InventoryRow/styles/normal = SubResource("inventory_row")
+InventoryRow/styles/hover = SubResource("inventory_row")
+BuildCaption/base_type = &"Label"
+BuildCaption/styles/normal = SubResource("caption_plate")
+BuildCaption/colors/font_color = Color(1, 0.918, 0.78, 1)
+KeeperPlate/base_type = &"TitleLabel"
+KeeperPlate/styles/normal = SubResource("ribbon")
+FieldStats/base_type = &"InkTitle"
+FieldStats/styles/normal = SubResource("stats_band")
+FieldStats/colors/font_color = Color(1, 0.932, 0.74, 1)
+MarginNote/base_type = &"InkNote"
+MarginNote/styles/normal = SubResource("marginalia")
+MarginNote/colors/font_color = Color(0.315, 0.169, 0.087, 1)
+SceneTag/base_type = &"InkNote"
+SceneTag/styles/normal = SubResource("marginalia")
+SceneTag/colors/font_color = Color(0.44, 0.164, 0.08, 1)
+SceneTag/font_sizes/font_size = 17
+ItemNotes/base_type = &"RichTextLabel"
+ItemNotes/colors/default_color = Color(0.245, 0.144, 0.08, 1)
+ItemTitle/base_type = &"InkTitle"
+ItemTitle/font_sizes/font_size = 29
+ItemTag/base_type = &"InkNote"
+ItemTag/font_sizes/font_size = 19
 InkNote/base_type = &"Label"
+InkNote/fonts/font = SubResource("SystemFont_regular")
 InkNote/colors/font_color = Color(0.4, 0.243, 0.164, 1)
 InkNote/font_sizes/font_size = 16
 InkTitle/base_type = &"Label"
@@ -1285,14 +2085,21 @@ Order/styles/disabled = SubResource("PaperRow")
 Order/styles/normal = SubResource("PaperRow")
 Order/styles/hover = SubResource("PaperRow")
 Order/styles/pressed = SubResource("brush")
+PrimaryAction/base_type = &"Button"
+PrimaryAction/colors/font_color = Color(0.063, 0.091, 0.157, 1)
+PrimaryAction/colors/font_hover_color = Color(0.62, 0.155, 0.106, 1)
+PrimaryAction/colors/font_pressed_color = Color(1, 0.965, 0.843, 1)
+PrimaryAction/styles/normal = SubResource("BattlePicked")
+PrimaryAction/styles/hover = SubResource("BattlePicked")
+PrimaryAction/styles/pressed = SubResource("brush")
 OrderChosen/base_type = &"Button"
 OrderChosen/colors/font_color = Color(1, 0.965, 0.843, 1)
-OrderChosen/colors/font_hover_color = Color(1, 0.965, 0.843, 1)
-OrderChosen/colors/font_pressed_color = Color(1, 0.965, 0.843, 1)
+OrderChosen/colors/font_hover_color = Color(1, 0.833, 0.478, 1)
+OrderChosen/colors/font_pressed_color = Color(0.063, 0.091, 0.157, 1)
 OrderChosen/colors/font_disabled_color = Color(1, 0.83, 0.746, 1)
 OrderChosen/styles/normal = SubResource("brush")
 OrderChosen/styles/hover = SubResource("brush")
-OrderChosen/styles/pressed = SubResource("brush")
+OrderChosen/styles/pressed = SubResource("BattlePicked")
 OrderChosen/styles/disabled = SubResource("LockedFocus")
 
 IndexEntry/base_type = &"Button"
@@ -1316,8 +2123,9 @@ BlankPanel/styles/panel = SubResource("PaperRow")
 
 IconChosen/base_type = &"OrderChosen"
 IconChosen/styles/normal = SubResource("icon_ribbon")
+IconChosen/styles/disabled = SubResource("LockedIcon")
 IconChosen/styles/hover = SubResource("icon_ribbon")
-IconChosen/styles/pressed = SubResource("icon_ribbon")
+IconChosen/styles/pressed = SubResource("icon_pressed")
 IconOrder/base_type = &"Order"
 IconOrder/styles/normal = SubResource("icon_clear")
 IconOrder/styles/hover = SubResource("icon_clear")
@@ -1327,3 +2135,32 @@ GearEntry/base_type = &"LedgerEntry"
 GearEntry/styles/normal = SubResource("icon_clear")
 GearEntry/styles/hover = SubResource("icon_clear")
 GearEntry/styles/pressed = SubResource("icon_ribbon")
+
+OpeningNote/base_type = &"Label"
+OpeningNote/fonts/font = SubResource("SystemFont_regular")
+OpeningNote/font_sizes/font_size = 18
+OpeningNote/colors/font_color = Color(1, 0.929, 0.795, 1)
+OpeningNote/colors/font_outline_color = Color(0.025, 0.052, 0.107, 0.94)
+OpeningNote/constants/outline_size = 5
+OpeningEntry/base_type = &"Button"
+OpeningEntry/fonts/font = SubResource("SystemFont_bold")
+OpeningEntry/font_sizes/font_size = 28
+OpeningEntry/colors/font_color = Color(0.97, 0.956, 0.89, 1)
+OpeningEntry/colors/font_hover_color = Color(0.97, 0.956, 0.89, 1)
+OpeningEntry/colors/font_pressed_color = Color(1, 0.83, 0.51, 1)
+OpeningEntry/colors/font_outline_color = Color(0.027, 0.054, 0.136, 0.88)
+OpeningEntry/constants/outline_size = 5
+OpeningEntry/styles/normal = SubResource("OpeningClear")
+OpeningEntry/styles/hover = SubResource("OpeningClear")
+OpeningEntry/styles/pressed = SubResource("OpeningClear")
+OpeningChosen/base_type = &"Button"
+OpeningChosen/fonts/font = SubResource("SystemFont_bold")
+OpeningChosen/font_sizes/font_size = 31
+OpeningChosen/colors/font_color = Color(1, 0.836, 0.519, 1)
+OpeningChosen/colors/font_hover_color = Color(1, 0.836, 0.519, 1)
+OpeningChosen/colors/font_pressed_color = Color(1, 0.83, 0.51, 1)
+OpeningChosen/colors/font_outline_color = Color(0.027, 0.054, 0.136, 0.88)
+OpeningChosen/constants/outline_size = 5
+OpeningChosen/styles/normal = SubResource("OpeningClear")
+OpeningChosen/styles/hover = SubResource("OpeningClear")
+OpeningChosen/styles/pressed = SubResource("OpeningClear")

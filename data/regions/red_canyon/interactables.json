@@ -1,5 +1,36 @@
 {
   "interactables": {
+    "tavern_table": {
+      "id": "tavern_table",
+      "room": "room_iron_pot",
+      "display_name": "铁砧酒馆 · 餐桌 · 等候",
+      "path_actions": {},
+      "default": [
+        {
+          "condition": {
+            "time_of_day": "night"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "晚班炉工们把空汤碗倒扣在桌上，拿汤匙轻敲换班的节拍，最后两下全屋人一块儿敲响。"
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "几个刚下班的炉工把空碗叠到一旁，热心地给你们腾出两张长凳。"
+            }
+          ]
+        }
+      ]
+    },
     "copper_bellows": {
       "id": "copper_bellows",
       "room": "room_copper_forge",
@@ -15,7 +46,11 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "照着把手上的刻痕，长拉两下，短推一下。炉底的赤铜亮了，够把一件旧武器重新打过。去中央的铁砧试试吧。"
+              "text": "长拉两下、短推一下，炉膛里的赤铜立刻从外沿亮到了芯。火候正旺，去中央铁砧试试吧。",
+              "emphasis": "中央铁砧",
+              "sfx": "vent",
+              "sfx_at": "短推",
+              "sfx_db": -11
             }
           ]
         },
@@ -26,7 +61,8 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "火候正好。拿上旧武器，到中央铁砧试锤。"
+              "text": "炉火正旺，带上旧武器去中央铁砧试锤吧。",
+              "emphasis": "旧武器"
             }
           ]
         }
@@ -48,7 +84,8 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "布兰留了张字条。『左手边是风箱。头一炉炭算我的，打过一次，回镇上我也能接着做。架上的新货照价投币。』"
+              "text": "铁砧边压着布兰留的条子：「风箱在左手边。头一炉炭算我的，以后回镇也能找我重铸。新货照价投币。」",
+              "emphasis": "风箱在左手边"
             }
           ]
         },
@@ -59,7 +96,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "砧边的投币盒上刻着半枚麦穗，是布兰的记号。"
+              "text": "砧边摆着只结实的投币木盒，盖子上刻着半枚麦穗——那是布兰的记号。"
             }
           ]
         }
@@ -82,7 +119,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "早班挂左，夜班挂右。空钩上夹了张纸条：去睡觉了，不许来敲。"
+              "text": "早班挂左、夜班挂右。小满那只倒扣着，底下压了张歪歪扭扭的字条：「补觉呢，谁都不许敲管子！」"
             }
           ]
         },
@@ -94,8 +131,23 @@
             {
               "speaker": "希尔达",
               "portrait": "hilda",
+              "mood": "serious",
+              "text": "整整七只没摘走。快，去西边的铁砧酒馆，得听听井底还有没有回音。",
+              "emphasis": "铁砧酒馆",
+              "condition": {
+                "flag": "flag_ch1_signal",
+                "equals": false
+              }
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
               "mood": "neutral",
-              "text": "七只，都在等人。走，西边酒馆有条管子通井下。"
+              "text": "铁砧酒馆左下角那只阀轮还没拧开，等白汽散了，西边的旧矿轨就能通下去了。",
+              "emphasis": "左下角",
+              "condition": {
+                "flag": "flag_ch1_signal"
+              }
             }
           ]
         },
@@ -106,55 +158,68 @@
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "neutral",
-              "text": "阿葵，老石，双胞胎一人一个。这个捆铁丝的是小钳，他拿盒盖给女儿做了个铃。"
+              "text": "我数数……阿葵、老石、双胞胎兄弟各一只。缠铁丝这个肯定是小钳的，盒盖又拆去给闺女打铃铛了？"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "neutral",
-              "text": "五。蓝的底下刻着舟，六。最上面还有……"
+              "text": "这就五只了。蓝色这只刻着个「舟」，六只。最高那层好像还有一只，用不用我搬张凳子过来？"
             },
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "希尔达踮了踮脚。第七只已经递到她手里了。"
+              "text": "希尔达刚踮起脚，米娅伸手把最上面那第七只饭盒稳稳摘了下来，递到她手里。",
+              "emphasis": "第七只",
+              "sfx": "lunchbox",
+              "sfx_at": "第七只",
+              "sfx_db": -6
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
-              "mood": "neutral",
-              "text": "小满。他今年才转正，怎么也划掉了？"
+              "mood": "surprise",
+              "text": "这是小满的吧？那孩子才刚转正没多久……哎，换班册上谁把他们七个的名字全划掉了？！"
             },
             {
               "speaker": "米娅",
               "portrait": "mia",
-              "mood": "neutral",
-              "text": "「借调修缮」。一笔划过去，七个人全不算当班。收印官说，等炉压退了，再下去取印。"
+              "mood": "serious",
+              "text": "你看旁边批的那四个字——「借调修缮」。七个大活人，上头笔尖轻轻一划，井底下就算没人了。",
+              "emphasis": "借调"
+            },
+            {
+              "speaker": "米娅",
+              "portrait": "mia",
+              "mood": "serious",
+              "text": "我去找过收印官理论。人家倒淡定，说等炉压自然退了，先下炉心把炽风之印拿出来，人的事回头再谈。",
+              "emphasis": "炽风之印"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "sad",
-              "text": "我这回回来得有点晚。你要骂就趁现在，一会儿底下吵。"
+              "text": "……米娅，我回来得太晚了。你要骂我就趁现在骂两句吧，等下井以后机器太吵，我怕听不清。"
             },
             {
               "speaker": "米娅",
               "portrait": "mia",
-              "mood": "neutral",
-              "text": "骂完了。现在缺一个敢站在放气口前头举盾的人。"
+              "mood": "serious",
+              "text": "早骂完了，现在哪有工夫跟你翻旧账。放气口那扇门只有你这面盾撑得住，跟我救人去。"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
-              "mood": "neutral",
-              "text": "还缺个画图的吗？你这张救援图，放气口画到西边酒馆的灶台上了。"
+              "mood": "surprise",
+              "text": "等一下，墙上这条线路图是不是画反了？按这上面标的方向走，去放气口得直接钻进酒馆灶膛里啊。"
             },
             {
               "speaker": "米娅",
               "portrait": "mia",
               "mood": "happy",
-              "text": "没画错。走后厨。老板娘说，谁把汤吹凉了，谁站那儿给她烧火。"
+              "text": "没画反，往西借道酒馆后厨最近。老板娘已经打过招呼了——谁把她汤吹凉了，救完人留下烧火。",
+              "emphasis": "后厨"
             }
           ],
           "actions": [
@@ -191,7 +256,7 @@
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "neutral",
-              "text": "开饭！……等一下。楼上的人换下来没有？"
+              "text": "开饭啦！……哎等等，楼上值班的弟兄换下来没有？先给人家留一锅热的。"
             }
           ]
         },
@@ -201,10 +266,25 @@
           },
           "lines": [
             {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "serious",
+              "text": "井下听见暗号了！快去拧左下角那只阀轮，别直接拿手碰，垫块布省得烫起泡。",
+              "emphasis": "阀轮",
+              "condition": {
+                "flag": "flag_ch1_valve",
+                "equals": false
+              }
+            },
+            {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "锅盖扣得严严实实。锅沿上凝了一圈褐色的汤花。"
+              "text": "锅盖靠在灶台边微微发颤，西边旧矿轨上已经传来矿车车轮辘辘滚动的声响。",
+              "emphasis": "旧矿轨",
+              "condition": {
+                "flag": "flag_ch1_valve"
+              }
             }
           ]
         },
@@ -215,54 +295,66 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "锅盖跳了三下。汤没开。又跳三下。"
+              "text": "希尔达正要盖锅，锅盖突然在手里跳了三下。灶膛里明明只剩一点余火，停了一瞬，锅盖又跳三下。",
+              "emphasis": "又跳三下",
+              "sfx": "pipe_call",
+              "sfx_at": "跳了",
+              "sfx_db": -6
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
-              "mood": "neutral",
-              "text": "嘘。别掀。"
+              "mood": "serious",
+              "text": "嘘，别出声，还差最后一下。"
             },
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "……当。"
+              "text": "……当。",
+              "sfx": "pipe_last",
+              "sfx_at": "当",
+              "sfx_db": -5
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
-              "mood": "neutral",
-              "text": "七下。井下有人拿扳手敲管子！听着，当、当。这叫「接着你了」。"
+              "mood": "serious",
+              "text": "七下！全活着！莱恩帮我把锅盖按在传声管上——当、当！小子们听见没？我们来接你们了！",
+              "emphasis": "当、当",
+              "sfx": "lid_reply",
+              "sfx_at": "当、当",
+              "sfx_db": -6
             },
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "一阵静。接着，一声长长的欢呼从锅底钻出来。"
+              "text": "铁管静了几秒，紧接着井底爆发出一阵乱哄哄的欢呼声。"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "happy",
-              "text": "来，焦面包蘸热汤，一人一碗。别急着烫舌头，吃饱了才有力气抬人。"
+              "text": "太好了！快把灶火拨旺点，焦面包掰碎泡热汤，一人先喝一碗垫垫——待会儿下去抬担架费力气。"
             },
             {
               "speaker": "米娅",
               "portrait": "mia",
               "mood": "neutral",
-              "text": "你还记得最后得空一拍。"
+              "text": "副队长，你还记得回敲前要空那一拍啊。"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "happy",
-              "text": "你教我的。得给底下那小子留点工夫，把耳朵从管子上挪开。"
+              "text": "你当年教我的嘛，得给井下听响的小伙子留点工夫，把耳朵从铁管子上挪开，不然震得慌。"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
-              "text": "这张图也得蹲下来读。看，灶脚刻的那条鱼，尾巴朝着旧矿轨。",
+              "text": "哎，蹲下来看——灶脚底下也铸着条铁鱼，跟麦穗镇沟盖上那条一模一样，鱼尾巴朝西指呢。",
+              "emphasis": "铁鱼",
               "mood": "neutral",
               "condition": {
                 "flag": "flag_tale_raine_fish"
@@ -271,7 +363,8 @@
             {
               "speaker": "莱恩",
               "portrait": "raine",
-              "text": "瞧这两道车辙。跟麦穗镇那条一样，到了墙根才拐。墙后有旧矿轨。",
+              "text": "你看地上这两道车辙，跟麦穗镇那条一样，到了墙根才拐弯——墙后头肯定还有条老路。",
+              "emphasis": "车辙",
               "mood": "neutral",
               "condition": {
                 "flag": "flag_tale_raine_ruts"
@@ -280,8 +373,9 @@
             {
               "speaker": "莱恩",
               "portrait": "raine",
-              "mood": "neutral",
-              "text": "把传声管的图蒙在旧矿轨上……有段轨拆了，但接煤车能滑下去。左下角的阀一开，汽就绕过去了。"
+              "mood": "surprise",
+              "text": "西边旧矿轨上那辆接煤车够宽，放七副担架没问题……哎哟好烫！左手边靠下的阀，谁来帮我拧一下？",
+              "emphasis": "左手边靠下的阀"
             }
           ],
           "actions": [
@@ -317,7 +411,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "两把闸钥匙，一把交给井下。值班簿上多了一栏「谁喊停」。"
+              "text": "新打的两把闸钥匙，一把留在了井下。值班簿上头一回多出一栏：「谁喊停」。"
             }
           ]
         },
@@ -329,8 +423,9 @@
             {
               "speaker": "米娅",
               "portrait": "mia",
-              "mood": "neutral",
-              "text": "轨道通了。别抢我的拍子。"
+              "mood": "serious",
+              "text": "矿轨在西边。你们俩坐稳了，听我敲两下再松手发车。",
+              "emphasis": "西边"
             }
           ]
         },
@@ -343,42 +438,46 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "阀轮只转了半圈。有人用斧柄卡住了它。"
+              "text": "希尔达刚使劲把阀轮拧了半圈，一截战斧柄横着伸过来，稳稳卡住了轮辐。",
+              "sfx": "latch",
+              "sfx_at": "半圈",
+              "sfx_db": -7
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
-              "mood": "neutral",
-              "text": "我在上面守阀，你带车……"
+              "mood": "serious",
+              "text": "你干吗？我留在这儿守阀，米娅你带着车下去接人——"
             },
             {
               "speaker": "米娅",
               "portrait": "mia",
-              "mood": "neutral",
-              "text": "上回你说「我守」，然后一口锅扣在元老头上。剩下的三十六班，谁排的？"
+              "mood": "angry",
+              "text": "凭什么又是你说了算？三年前你一锅扣在元老头上，拍拍屁股说走就走，剩下三十六班是谁扛下来的？！"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
-              "mood": "neutral",
-              "text": "……你排的。米娅队长，我听令。"
+              "mood": "serious",
+              "text": "……是你扛下来的。行，米娅队长，今天我听你的。"
             },
             {
               "speaker": "米娅",
               "portrait": "mia",
-              "mood": "neutral",
-              "text": "好。你掌刹，莱恩盯轨岔，我在上头扳阀。听见两下才松手。"
+              "mood": "serious",
+              "text": "你掌车闸，莱恩帮着盯道岔，这只阀轮由我来守。记清楚了，听我敲两下再松手。",
+              "emphasis": "敲两下"
             },
             {
               "speaker": "米娅",
               "portrait": "mia",
               "mood": "happy",
-              "text": "还有五串肉，揣上。谁敢空着肚子下去，我就把他也写成借调。"
+              "text": "对了，这五串烤肉塞兜里带着。以前老是你查我饭盒，今天换我查你的。"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
-              "text": "我拿厚纸给肉串折个耳朵。等车滑下去，拇指一勾就能吃。",
+              "text": "给我张厚油纸，折个纸耳朵——看，拇指一勾就开，另一只手还能稳稳扶住车。",
               "mood": "neutral",
               "condition": {
                 "flag": "flag_tale_hilda_tab"
@@ -387,7 +486,7 @@
             {
               "speaker": "希尔达",
               "portrait": "hilda",
-              "text": "给肉串裹层薄纸。横缝一撕就开，省得你松手去解绳。",
+              "text": "拿薄纸裹好留道横缝，这样一撕就开，另一只手照样能扶稳车厢。",
               "mood": "neutral",
               "condition": {
                 "flag": "flag_tale_hilda_seam"
@@ -397,7 +496,11 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "斧柄一抽，阀轮转到底。西边白雾散开，露出一线铁轨。"
+              "text": "米娅利落抽出斧柄，咬着牙把阀轮转到底。西边滚滚白雾一散，两条锈迹斑斑的旧铁轨露了出来。",
+              "emphasis": "西边",
+              "sfx": "vent",
+              "sfx_at": "转到底",
+              "sfx_db": -8
             }
           ],
           "actions": [
@@ -423,8 +526,8 @@
             {
               "speaker": "希尔达",
               "portrait": "hilda",
-              "mood": "neutral",
-              "text": "先听听锅里那个动静。万一这头放汽，那头还趴着人呢？"
+              "mood": "serious",
+              "text": "快松手，烫！……小哥你听，灶上那口大汤锅好像一直在响呢，先去瞧瞧！"
             }
           ]
         }
@@ -444,7 +547,29 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "neutral",
-              "text": "同一根针，有时指着三，有时指着七。两圈刻度，谁拿面粉把外圈糊住了？"
+              "text": "一根指针一会儿指三、一会儿指七……这两圈刻度怎么被人拿面粉把外圈糊住了？",
+              "condition": {
+                "flag": "flag_tale_raine_levels",
+                "equals": false
+              }
+            },
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "刻度盘下沿新贴着张小纸条：「上七层别探头，下三层走后门。」",
+              "condition": {
+                "flag": "flag_tale_raine_levels"
+              }
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "happy",
+              "text": "还漏了半句，笔借我一下……补上「早饭别忘了趁热吃」。",
+              "condition": {
+                "flag": "flag_tale_raine_levels"
+              }
             }
           ]
         }
@@ -464,7 +589,29 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "一张从中间折起来的送货图。下半张比上半张油。"
+              "text": "桌上摊着张从中间对折的送货图，下半张被翻得满是油印子。",
+              "condition": {
+                "flag": "flag_tale_raine_levels",
+                "equals": false
+              }
+            },
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "两颗图钉钉在折痕左边，纸角还特地折起个小三角，轻轻一拨就能翻到背面。",
+              "condition": {
+                "flag": "flag_tale_raine_levels"
+              }
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "happy",
+              "text": "小葵的签名写得比我的还大气，下回干脆请他替我代签算了。",
+              "condition": {
+                "flag": "flag_tale_raine_levels"
+              }
             }
           ]
         }
@@ -478,13 +625,32 @@
       "path_actions": {},
       "default": [
         {
+          "condition": {
+            "flag": "flag_ch1_seal_obtained"
+          },
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "surprise",
+              "text": "这儿买烤串付钱撕左角、领肉撕右角。奇怪，矿车上捡那三张票，右边怎么全都好好的？"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "neutral",
+              "text": "那是付了钱还没顾上取肉就跑啦。收好吧，下回碰见那戴面具的记得还人家，饿着肚子哪爬得上山坡。"
+            }
+          ]
+        },
+        {
           "condition": {},
           "lines": [
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "neutral",
-              "text": "烤焦的切薄点，泡进汤里也好吃。你可别跟老板娘说是我教的。"
+              "text": "烤焦的面包其实切薄片泡进热汤里特别香——千万别跟老板娘说是我教你的啊。"
             }
           ]
         }
@@ -504,7 +670,29 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "提手磨得发白。最底下压着一截系过又拆的棉绳。"
+              "text": "竹筐提手早磨得发白，筐底压着一截系了又拆的旧棉绳。",
+              "condition": {
+                "flag": "flag_tale_hilda_supper",
+                "equals": false
+              }
+            },
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "筐里留着两截系过又拆的绳头，磨旧的提手上新缠了一圈厚实的软布。",
+              "condition": {
+                "flag": "flag_tale_hilda_supper"
+              }
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "一看就知道是米娅缝的，你瞧连针脚都整整齐齐跟排队似的。",
+              "condition": {
+                "flag": "flag_tale_hilda_supper"
+              }
             }
           ]
         }
@@ -525,19 +713,19 @@
               "speaker": "米娅",
               "portrait": "mia",
               "mood": "happy",
-              "text": "听。上头一声，底下一声。今天小满试闸，停了我八回。"
+              "text": "听见没，上头一声、底下一声。小满今儿试新闸，愣是叫停我八回，第九回才不好意思地请我下去喝汤。"
             },
             {
               "speaker": "米娅",
               "portrait": "mia",
-              "text": "小钳给女儿做的铃铛引来了两只喜鹊。在锻炉南边，正挑铜片呢。你们练弓的话，替我吓唬一下。",
+              "text": "对了，小钳给闺女打的铃铛引来两只衔铃喜鹊，就在锻炉南边挑铜片呢。你们要练弓的话顺手帮我赶赶。",
               "mood": "neutral"
             },
             {
               "speaker": "米娅",
               "portrait": "mia",
               "mood": "happy",
-              "text": "三层的小学徒给我送了份带箭头的早饭。箭头指着自己，说，给我尝一口。",
+              "text": "三层的小学徒今早特意给我送了份早饭，纸袋上画个大箭头直指他自己嘴，我笑着分了他半块。",
               "condition": {
                 "flag": "flag_tale_raine_levels"
               }
@@ -546,7 +734,7 @@
               "speaker": "米娅",
               "portrait": "mia",
               "mood": "embarrassed",
-              "text": "今天我的麦包是第一只。吃完才来的。……我自己排的班。",
+              "text": "我的麦包？吃完才来接班的——放心吧，是我自己给自己排的班。",
               "condition": {
                 "flag": "flag_tale_hilda_supper"
               }
@@ -562,97 +750,117 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "铁板嗞了一声。最后一串辣椒肉躺进那只凹角饭盒，盖子迟迟没扣上。"
+              "text": "铁板嗞啦一响，最后一串辣椒肉串落进那只瘪了一角的饭盒里，谁也没急着扣上盖子。"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "sad",
-              "text": "那晚我拿锅砸了元老，连锅也带走了。后来你们吃了几天霉干粮？"
+              "text": "米娅，有件事我憋了三年了。当年元老吃鲜肉、弟兄们啃霉干粮，我一怒扣了锅就走，你们后来又啃了几天？"
             },
             {
               "speaker": "米娅",
               "portrait": "mia",
               "mood": "neutral",
-              "text": "半顿。第二天我挨家敲门，借到七口锅。"
+              "text": "半顿。天一亮我就挨家敲门，从街坊手里借了七口锅回来。"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
-              "mood": "neutral",
-              "text": "七口！你们那小灶放得下？"
+              "mood": "surprise",
+              "text": "七口锅？！咱们那个巴掌大的小灶台哪放得下啊？"
             },
             {
               "speaker": "米娅",
               "portrait": "mia",
               "mood": "embarrassed",
-              "text": "放不下。我第一次带队，领着三十六个人，端着碗挨家吃的。"
+              "text": "本来就放不下。所以我头一回带队，就领着三十六个人端着空碗，挨家挨户蹭饭去了。"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
-              "mood": "neutral",
-              "text": "哈哈……米娅，我一直以为你生气，是因为那口锅。"
+              "mood": "embarrassed",
+              "text": "……我还老琢磨，那天要是把锅留下来就好了，这三年在外面翻来覆去想了不知多少遍。"
             },
             {
               "speaker": "米娅",
               "portrait": "mia",
               "mood": "sad",
-              "text": "你走的时候说，吃完我回来洗。那天我把后门留到天亮。"
+              "text": "我哪是在气那口锅。你走的时候随口说吃完就回来洗，我傻乎乎把后门一直留到天亮。"
             },
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "希尔达把袖子卷到胳膊肘。米娅没松手，饭盒夹在两人中间。"
+              "text": "希尔达刚卷到一半的袖子停在了半空，两个人还一人托着饭盒的一边。"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
-              "mood": "neutral",
-              "text": "今天我洗。明早要走。去北边，到了给你寄信。"
+              "mood": "sad",
+              "text": "米娅，对不起。那时候是我糊涂，留你一个人扛下那么大个摊子。这回我一定把锅洗完再走。"
             },
             {
               "speaker": "米娅",
               "portrait": "mia",
               "mood": "neutral",
-              "text": "好。把这张守阀记录带去。每次先听见寒钟，隔一摆，炉压才倒转。阀里这片白瓷，内侧刻着修道院的器材号。"
+              "text": "……副队……希尔达。那等你把锅洗完了，能帮我去趟北边吗？"
             },
             {
               "speaker": "米娅",
               "portrait": "mia",
-              "text": "副队……希尔达，把手借我。你还得帮我把这七口锅摞稳了。",
-              "mood": "neutral"
+              "mood": "serious",
+              "text": "你看这本守阀记录——每次北边的寒钟一响，刚过一摆，咱们这儿炉压就往回倒灌。帮我查查怎么回事。",
+              "emphasis": "守阀记录"
+            },
+            {
+              "speaker": "米娅",
+              "portrait": "mia",
+              "mood": "neutral",
+              "text": "还有这块白瓷碎片，是我从支管阀缝里抠出来的。制图师，翻过来帮我认认上头的字。"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "sweat",
-              "text": "霜镜高地，寒钟修道院。新支管和放气时刻都画上了……哎，辣油！"
-            },
-            {
-              "speaker": "米娅",
-              "portrait": "mia",
-              "mood": "neutral",
-              "text": "别把我的份盛满，楼上值夜的还没吃。"
+              "text": "这是学徒器材编号……霜镜高地的寒钟修道院！米娅借张纸，我把新支管画下来——哎，笔上怎么全是辣油？",
+              "emphasis": "寒钟修道院"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
-              "mood": "neutral",
-              "text": "给他留了。这个是你的。"
+              "mood": "serious",
+              "text": "行，等北边的山路一通，咱们就去寒钟修道院问个明白。米娅，到了头一站我就给你写信。"
             },
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "米娅把饭盒挪到膝头，挑了根肉最厚的。"
+              "text": "希尔达把温热的饭盒往米娅那边推了推，记录纸边上又不小心蹭了一圈红辣油。"
+            },
+            {
+              "speaker": "米娅",
+              "portrait": "mia",
+              "mood": "neutral",
+              "text": "楼上值夜的还没吃呢，别把我的盛这么满，给他留点……"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "早给他留出一大份啦，这一盒全是你的。"
+            },
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "米娅接过饭盒搁在膝头，低头挑起块最厚的肉咬了一口。"
             },
             {
               "speaker": "米娅",
               "portrait": "mia",
               "mood": "happy",
-              "text": "……那我坐这儿等你洗完。"
+              "text": "……那我坐这儿等你洗完锅。"
             }
           ],
           "actions": [
@@ -679,7 +887,7 @@
               "speaker": "米娅",
               "portrait": "mia",
               "mood": "neutral",
-              "text": "七副担架，两个刹把。两声再松手。记住，你在下面也能喊停。"
+              "text": "七副担架、两根刹把都备好了。听见我敲两下再松手，记住，你在井下一样能喊停。"
             }
           ]
         },
@@ -691,8 +899,23 @@
             {
               "speaker": "米娅",
               "portrait": "mia",
-              "mood": "neutral",
-              "text": "铁砧酒馆在西边。我听见管子里有人敲，锅里听得更清楚。"
+              "mood": "serious",
+              "text": "铁砧酒馆就在西边，过去把耳朵贴在灶台边听，比在我这儿听得清楚多了。",
+              "emphasis": "铁砧酒馆",
+              "condition": {
+                "flag": "flag_ch1_signal",
+                "equals": false
+              }
+            },
+            {
+              "speaker": "米娅",
+              "portrait": "mia",
+              "mood": "serious",
+              "text": "听见井下回音了吧？回铁砧酒馆找左下角那只阀轮，先往左拧半圈，我拿上斧子马上到。",
+              "emphasis": "阀轮",
+              "condition": {
+                "flag": "flag_ch1_signal"
+              }
             }
           ]
         },
@@ -703,7 +926,8 @@
               "speaker": "米娅",
               "portrait": "mia",
               "mood": "neutral",
-              "text": "北墙挂钩，打左边数。别把退役那栏也算进去。"
+              "text": "北墙挂钩从左边开始数，别把最边上退役那栏也算进去了。",
+              "emphasis": "北墙挂钩"
             }
           ]
         }

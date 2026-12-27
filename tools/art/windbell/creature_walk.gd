@@ -3,6 +3,13 @@ extends SceneTree
 const FRAMES := 16
 const ART := "assets/sprites/gaits/"
 const OUTLINE := Color("402334")
+const LEGS := {
+	"reed_duck": [[0, 98, 240], [67, 125], 206, "e68531"],
+	"cap_courier": [[0, 110, 240], [83, 143], 205, "f5c793"],
+	"moss_stag": [[38, 84, 120, 160, 215], [68, 102, 142, 185], 201, "976350"],
+	"bronze_beetle": [[0, 83, 121, 155, 205, 240], [58, 106, 135, 183, 216], 196, "324353"],
+	"basalt_tortoise": [[0, 75, 105, 174, 240], [45, 90, 140, 202], 205, "645063"],
+}
 var _parts: Dictionary = {}
 var _body: Image
 var _board: Image
@@ -57,7 +64,30 @@ func _cut(key: String, points: Array) -> void:
 
 
 func _split(id: String) -> void:
+	if LEGS.has(id):
+		var rig: Array = LEGS[id]
+		var edges: Array = rig[0]
+		for i: int in rig[1].size():
+			_cut(str(i), [edges[i], rig[2], edges[i + 1], rig[2], edges[i + 1], 240, edges[i], 240])
+		_parts["body"] = _body
+		return
 	match id:
+		"lily_frog":
+			_cut("flower", [128, 0, 240, 0, 240, 87, 204, 99, 150, 81, 128, 50])
+		"soot_drake":
+			_cut("tail", [173, 164, 179, 71, 240, 70, 240, 240, 182, 240])
+		"mimic":
+			_cut("lid", [0, 0, 240, 0, 240, 118, 189, 121, 133, 111, 88, 111, 0, 121])
+		"peach_fairy":
+			_cut("wing", [116, 126, 155, 89, 150, 40, 181, 0, 240, 0, 240, 216, 174, 197, 156, 140])
+		"moon_moth":
+			_cut("wing", [91, 108, 127, 42, 240, 21, 240, 240, 174, 235, 146, 178, 95, 143])
+		"kiln_wyvern":
+			_cut("wing", [132, 0, 240, 0, 240, 130, 194, 154, 163, 138, 133, 133, 112, 117, 133, 83])
+		"gauge_jelly":
+			_cut("left", [0, 128, 86, 128, 91, 240, 0, 240])
+			_cut("right", [143, 126, 240, 126, 240, 240, 147, 240])
+			_cut("core", [0, 140, 240, 140, 240, 240, 0, 240])
 		"wheat_boar", "clock_lion":
 			var edges: Array = [22, 75, 119, 164, 209] if id == "wheat_boar" else [16, 78, 129, 184, 238]
 			for i: int in 4:
@@ -142,7 +172,37 @@ func _draw_pose(id: String, phase: float) -> void:
 	var bounce: float = absf(wave)
 	var arc: float = maxf(0.0, sin(phase * 0.5) - 0.25) / 0.75
 	var up := Vector2.UP
+	if LEGS.has(id):
+		var rig: Array = LEGS[id]
+		var small: bool = rig[1].size() == 2
+		for i: int in rig[1].size():
+			var opposite: bool = i % 2 == 1 if small or id == "bronze_beetle" else i in [0, 3]
+			var lift: int = 9 if id == "basalt_tortoise" else 13
+			var reach: int = 17 if id == "moss_stag" else 11
+			_foot(str(i), Vector2(rig[1][i], rig[2]), phase + (PI if opposite else 0.0), reach, lift, 8, Color(rig[3]))
+		_place("body", Vector2(120, 179), up * bounce * (6 if small else 3), wave * (0.055 if small else 0.02))
+		return
 	match id:
+		"lily_frog", "soot_drake", "mimic":
+			var jump: Vector2 = up * arc * (43 if id == "lily_frog" else 22)
+			var tilt: float = -0.068 * wave
+			if id == "soot_drake":
+				_place("tail", Vector2(179, 192), jump + Vector2(-7, 0), 0.21 * cos(phase))
+			_place("body", Vector2(120, 202), jump, tilt)
+			if id == "lily_frog":
+				_place("flower", Vector2(178, 76), jump + Vector2(143 * tilt, 4), 0.16 * sin(phase - 0.8))
+			if id == "mimic":
+				_place("lid", Vector2(189, 115), jump + Vector2(85 * tilt, 3), tilt + 0.14 * arc)
+		"peach_fairy", "moon_moth", "kiln_wyvern":
+			var pivot := Vector2(124, 129) if id == "peach_fairy" else Vector2(103, 132)
+			var strength: float = 0.29 if id == "kiln_wyvern" else 0.42
+			_place("wing", pivot, Vector2(-6, 0), strength * wave, Vector2(0.86 + 0.14 * cos(phase), 1))
+			_place("body", pivot, Vector2.ZERO, -0.055 * cos(phase))
+		"gauge_jelly":
+			_place("left", Vector2(80, 129), up * 6, 0.18 * wave)
+			_place("right", Vector2(159, 129), up * 7, -0.18 * wave)
+			_place("core", Vector2(121, 144), up * 6, 0.14 * cos(phase))
+			_place("body", Vector2(120, 105), Vector2.ZERO, 0.052 * wave)
 		"wheat_boar", "clock_lion":
 			var boar: bool = id == "wheat_boar"
 			var paws: Array = [54, 94, 138, 182] if boar else [50, 98, 161, 202]

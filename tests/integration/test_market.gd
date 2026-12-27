@@ -32,11 +32,24 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_press(GameConstants.ACTION_CANCEL)
 	_check.call(not _main.town_guide.visible and GameState.can_player_move() and not turn.is_processing(), "Closing guide cancels the highlight")
 	await _test_hud_width()
+	await _test_first_codex()
 	await _check_routes()
 	await _test_homes()
+	await _test_stair_return()
 	await _test_floors()
+	_test_meals()
 	await _test_trade()
+	await _test_solo_gear()
+	await _test_sale_preview()
+	await _test_mixed_confirmations()
+	await _test_journal_lesson_return()
+	await _test_long_inventory_selection()
+	await _test_quick_equip()
+	_test_personal_equipment()
+	_test_transfer_preview()
+	_test_pair_selection()
 	await _test_forge()
+	_test_batch_forge()
 	await _test_transfers()
 	await _test_reforge()
 	await _test_counters()
@@ -45,6 +58,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	await _test_letter_revisit()
 	await _test_kerchief()
 	await _test_party_pages()
+	_test_late_milestones()
 	await _test_personal_quests()
 	_main.queue_free()
 	await _tree.process_frame
@@ -155,7 +169,6 @@ func _test_letter_revisit() -> void:
 
 
 func _travel(point: Vector2, destination: String) -> void:
-	await _tree.create_timer(0.55).timeout
 	_world.player.reset_trail(point)
 	for i: int in range(5):
 		await _tree.physics_frame
@@ -174,14 +187,56 @@ func _visit(pos: Array, id: String) -> void:
 	_check.call(_main.shop_menu.visible and _main.shop_menu.keeper == id, "Service after dialogue at " + id)
 
 
-func _read_fixture(id: String) -> String:
+func _approach_fixture(id: String) -> void:
 	var fixture: Interactable = _world.entities_layer.get_node("Obj_" + id) as Interactable
 	_check.call(_world.restore_player([fixture.position.x, fixture.position.y + 32], "up"), "Approach " + id)
 	for i: int in range(4):
 		await _tree.physics_frame
 	_check.call(_world.player.get_current_target_summary().get("id") == id, "Target the correct fixture " + id)
+
+
+func _read_fixture(id: String) -> String:
+	await _approach_fixture(id)
 	_press(GameConstants.ACTION_INTERACT)
 	return _finish_dialogue(id)
+
+
+func _test_first_codex() -> void:
+	var original: Dictionary = GameState.to_save_dict()
+	var snapshot: Dictionary = original.duplicate(true)
+	snapshot.party_ids = ["raine"]
+	snapshot.unlocked_codex = []
+	snapshot.inventory = {"baked_small_fish": 2}
+	GameState.from_save_dict(snapshot)
+	var book: BookReaderUI = _main.book_reader_ui
+	_key(KEY_B)
+	var solo: Control = book.atlas.get_node_or_null("Solo")
+	_check.call(solo != null and solo.is_visible_in_tree() and "旅行制图师" in solo.get_node("Title").text and "勘察" in solo.get_node("Ability").text, "The first journal introduces Raine and his map action")
+	_check.call(not book.atlas.get_node("Hero1").visible, "Nobody else appears before joining")
+	book.open_journal(1)
+	var clue: String = book._empty.get_parsed_text()
+	_check.call("告示牌" in clue and "勘察" in clue and "请客" not in clue and "橘猫" not in clue, "Solo codex points to an entry Raine can actually collect")
+	_key(KEY_B)
+	await _approach_fixture("notice_board_01")
+	_key(KEY_TAB)
+	_key(KEY_Z)
+	_finish_dialogue("notice_board_01")
+	_check.call("codex_windmill_golem" in GameState.unlocked_codex and GameState.get_item_count("baked_small_fish") == 2, "Inspecting the notice board records the golem at no cost")
+	snapshot.party_ids = ["raine", "hilda"]
+	GameState.from_save_dict(snapshot)
+	_key(KEY_B)
+	_check.call(solo != null and not solo.visible and book.atlas.get_node("Hero1").is_visible_in_tree(), "The second member replaces the solo introduction")
+	book.open_journal(1)
+	clue = book._empty.get_parsed_text()
+	_check.call("告示牌" in clue and "面团" in clue and "请客" in clue and "香烤小鱼" in clue, "The party can also follow the cat clue with the right meal")
+	_key(KEY_B)
+	await _approach_fixture("cat_dough")
+	_key(KEY_TAB)
+	_key(KEY_DOWN)
+	_key(KEY_Z)
+	_finish_dialogue("cat_dough")
+	_check.call("codex_cat_dough" in GameState.unlocked_codex and GameState.get_item_count("baked_small_fish") == 1, "Treating the cat uses one fish and records the cat")
+	GameState.from_save_dict(original)
 
 
 func _test_stove() -> void:
@@ -240,6 +295,20 @@ func _test_homes() -> void:
 	await _tree.physics_frame
 
 
+func _test_stair_return() -> void:
+	_world.load_room("room_raine_living", "from_attic")
+	Input.action_press(GameConstants.ACTION_MOVE_UP)
+	for frame: int in 36:
+		await _tree.physics_frame
+		if GameState.current_room_id != "room_raine_living":
+			break
+	Input.action_release(GameConstants.ACTION_MOVE_UP)
+	for frame: int in 6:
+		await _tree.physics_frame
+	_check.call(GameState.current_room_id == "room_raine_house", "Turning back immediately on the stairs returns to the attic")
+	_world.load_room(GameConstants.TOWN_ROOM_ID)
+
+
 func _test_floors() -> void:
 	await _travel(Vector2(288, 256), "room_raine_living")
 	await _travel(Vector2(460, 166), "room_raine_house")
@@ -283,46 +352,133 @@ func _confirm_trade(cue: String) -> void:
 	_check.call(cues == [cue], "One completion sound for " + cue)
 
 
+func _test_meals() -> void:
+	var original: Dictionary = GameState.to_save_dict()
+	var save: Dictionary = original.duplicate(true)
+	save.world_minutes = 1430.0
+	save.inventory = {"roast_skewer": 2, "baked_small_fish": 1, "orchard_apple": 2, "sage_tea": 1}
+	save.vitals = {"raine": {"hp": 100, "sp": 0}}
+	GameState.from_save_dict(save)
+	var book: BookReaderUI = _main.book_reader_ui
+	_check.call(not GameState.eat_meal("roast_skewer", "raine"), "Meals require the bag")
+	book.open_journal(2)
+	_key(KEY_E)
+	_check.call(book.list_vbox.get_child_count() == 3 and GameState.get_item_count("roast_skewer") == 2, "E filters meals without eating")
+	book._show_item_detail("roast_skewer")
+	_check.call("100 → 120" in book.detail_body.get_parsed_text(), "Show recovery capped at maximum HP")
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_check.call(not book.action_btn.disabled and "希尔达" in book._diner.text, "New bonuses can benefit a full companion")
+	_check.call("攻击 +2" in book.detail_body.get_parsed_text() and "12小时" in book.detail_body.get_parsed_text(), "Preview the recipe's strength and duration")
+	book._diner.pressed.emit()
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(GameState.vitals.raine.hp == 120 and GameState.get_item_count("roast_skewer") == 1, "One serving affects only the selected diner")
+	_check.call(not GameState.eat_meal("sage_tea", "raine") and not GameState.eat_meal("baked_small_fish", "unknown"), "Reject medicine and absent diners")
+	_check.call(GameState.eat_meal("baked_small_fish", "raine") and GameState.vitals.raine.sp == 25, "Restore SP between battles")
+	_check.call(GameState.eat_meal("orchard_apple", "raine") and GameState.meal_minutes("haste") == 1440, "Speed meal works at full HP")
+	_check.call(not GameState.eat_meal("orchard_apple", "raine"), "No second charge with full day remaining")
+	_key(KEY_E)
+	_check.call(book.list_vbox.get_child_count() == 1 and not book.action_btn.visible and "战斗中" in book.detail_body.get_parsed_text(), "Battle supply is read-only")
+	book.close_journal()
+	var active: Dictionary = GameState.to_save_dict()
+	active.world_minutes += 20.0
+	GameState.from_save_dict(active)
+	_check.call(GameState.meal_minutes("haste") == 1420 and _main.hud.get_node("MealBonuses").visible, "Carry speed through midnight and a save")
+	book.open_journal(2)
+	_check.call(GameState.eat_meal("orchard_apple", "raine") and GameState.meal_minutes("haste") == 1440, "Refresh rather than stack")
+	book.close_journal()
+	active.world_minutes = active.meal_until.roast_skewer
+	GameState.from_save_dict(active)
+	_check.call(GameState.meal_bonus("atk") == 0 and GameState.meal_bonus("crit") == 0 and GameState.meal_minutes("haste") == 720, "Half-day meals end independently")
+	active.world_minutes = active.meal_until.orchard_apple
+	GameState.from_save_dict(active)
+	_check.call(GameState.meal_minutes("haste") == 0 and not _main.hud.get_node("MealBonuses").visible, "Expire on the next day")
+	active.meal_until = {"roast_skewer": active.world_minutes + 721, "sage_tea": active.world_minutes + 1, "unknown": 3000, "apple_loaf": "bad"}
+	GameState.from_save_dict(active)
+	_check.call(GameState.to_save_dict().meal_until.is_empty(), "Reject invalid and out-of-range meal timers")
+	active.erase("meal_until")
+	active["haste_until"] = active.world_minutes + 30
+	GameState.from_save_dict(active)
+	GameState.from_save_dict(GameState.to_save_dict())
+	_check.call(GameState.meal_bonus("haste") == 20 and GameState.meal_minutes("haste") == 30, "Preserve old speed saves without awarding combat bonuses")
+	_test_meal_overlap(save)
+	GameState.from_save_dict(original)
+
+
+func _test_meal_overlap(save: Dictionary) -> void:
+	save.inventory = {"coal_platter": 1, "wind_pickle": 1, "apple_loaf": 1, "baked_small_fish": 1, "roast_skewer": 1}
+	GameState.from_save_dict(save)
+	var base: Dictionary = GameState.get_battle_setup("windbell_slimes")
+	var book: BookReaderUI = _main.book_reader_ui
+	book.open_journal(2)
+	for id: String in ["wind_pickle", "coal_platter", "baked_small_fish", "apple_loaf"]:
+		_check.call(GameState.eat_meal(id, "raine"), "Eat distinct recipes " + id)
+	_check.call(not GameState.eat_meal("roast_skewer", "raine") and GameState.get_item_count("roast_skewer") == 1, "Keep redundant weaker food")
+	book.close_journal()
+	var battle: Dictionary = GameState.get_battle_setup("windbell_slimes")
+	for i: int in battle.heroes.size():
+		var stats: Dictionary = battle.heroes[i].stats
+		var before: Dictionary = base.heroes[i].stats
+		_check.call(stats.atk == before.atk + 3 and stats.def == before.def + 3 and stats.spd == before.spd + 3, "Party combat stats use the highest value in each category")
+		_check.call(battle.heroes[i].meal_crit == 8 and GameState.equipped_stats(battle.heroes[i].id) == stats, "Combat and character sheet agree")
+	var active: Dictionary = GameState.to_save_dict()
+	active.world_minutes += 1440
+	GameState.from_save_dict(active)
+	_check.call(GameState.meal_bonus("def") == 2 and GameState.meal_minutes("def") == 1440, "Longer defense remains when stronger food expires")
+	_check.call(GameState.meal_bonus("crit") == 6 and GameState.meal_minutes("crit") == 720, "Longer critical bonus resumes across a save")
+	active.world_minutes += 1440
+	GameState.from_save_dict(active)
+	_check.call(GameState.get_battle_setup("windbell_slimes").heroes[0].stats == base.heroes[0].stats and GameState.meal_bonus("crit") == 0, "Food never changes permanent stats")
+
+
 func _test_trade() -> void:
 	_check.call(GameState.shop_quote("npc_brann", "iron_wrist", GameConstants.ShopAction.BUY).is_empty(), "Remote shop denied")
 	await _travel(Vector2(208, 1632), "room_red_anvil")
 	var gold: int = GameState.gold
 	_check.call(not GameState.trade("npc_brann", "iron_wrist", GameConstants.ShopAction.BUY), "No transaction outside shop")
 	await _visit([216, 271], "npc_brann")
-	var detail: Label = _main.shop_menu.get_node("Board/Detail")
+	_check.call("buy" in GameState.lesson_index().entries and "forge" not in GameState.lesson_index().entries, "A shop visit does not automatically teach the smith's other services")
+	var detail: RichTextLabel = _main.shop_menu.get_node("Board/Detail")
 	var caption: Label = _main.shop_menu.get_node("Board/Caption")
 	var message: Label = _main.shop_menu.get_node("Board/Message")
 	var before: Dictionary = GameState.to_save_dict()
 	await _tree.process_frame
 	_check.call("铆钉" in caption.text and caption.get_rect().end.y <= 600, "Accessory affix fits the shop caption")
-	_check.call("莱恩试穿Ⅰ　攻 18→19" in detail.text and "希尔达试穿Ⅰ　攻 16→17" in detail.text and "铆铜锅盾" in caption.text, "Shop previews both wearers and the matching weapon")
+	_check.call("莱恩试穿Ⅰ　攻 18→19" in detail.get_parsed_text() and "希尔达试穿Ⅰ　攻 16→17" in detail.get_parsed_text() and "铆铜锅盾" in caption.text, "Shop previews both wearers and the matching weapon")
 	for i: int in range(3):
-		_check.call(detail.get_rect().end.y <= message.position.y, "Equipment preview fits above the trade prompt")
+		_check.call(detail.get_content_height() <= detail.size.y and detail.get_rect().end.y <= message.position.y, "Equipment preview fits above the trade prompt")
 		_press(GameConstants.ACTION_MOVE_DOWN)
 		await _tree.process_frame
 		if i == 0:
-			_check.call("莱恩试穿" in detail.text and "希尔达试穿" not in detail.text and "夹棉护带" in caption.text, "Only show eligible weapon users")
+			_check.call("莱恩试穿" in detail.get_parsed_text() and "希尔达试穿" not in detail.get_parsed_text() and "夹棉护带" in caption.text, "Only show eligible weapon users")
 	_check.call(GameState.to_save_dict() == before, "Browsing gear neither spends gold nor equips items")
 	_check.call(not GameState.trade("npc_brann", "wheat_roll", GameConstants.ShopAction.BUY), "Reject foreign merchandise")
 	_press(GameConstants.ACTION_INTERACT)
 	_check.call(GameState.gold == gold, "First press previews cost")
+	var trade: Button = _main.shop_menu.get_node("Board/Trade")
+	_check.call("%d → %d G" % [gold, gold - 38] in trade.text and "确认" in trade.text, "Confirmation shows balance after purchase")
 	_press(GameConstants.ACTION_INTERACT)
 	var auto: Dictionary = _main.save_system.read_slot(0).get("data", {})
 	_check.call(auto.get("gold") == gold - 38 and auto.get("inventory", {}).get("iron_wrist") == 1, "Save purchased equipment")
 	_check.call(not GameState.trade("npc_brann", "iron_wrist", GameConstants.ShopAction.BUY), "No duplicate equipment")
+	_check.call(message.theme_type_variation == &"AccentLabel" and "已买入" in message.text, "Success survives a disabled next purchase")
+	_check.call(trade.disabled and "已经有" in trade.text and "[Z]" not in trade.text, "Disabled action explains why without offering confirmation")
 	_press(GameConstants.ACTION_CANCEL)
+	_check.call("wear" in GameState.lesson_index().entries and "transfer" in GameState.lesson_index().entries, "Receiving gear teaches equipment and a party transfer")
 	_check.call(GameState.equip("iron_wrist", "raine"), "Equip a purchase")
 	var base: int = DataManager.get_character("raine").stats.atk
 	for i: int in range(2):
 		_check.call(GameState.get_battle_setup("windbell_slimes").heroes[0].stats.atk == base + 1, "Apply one craft bonus per battle")
 	_check.call(DataManager.get_character("raine").stats.atk == base, "Unchanged character template")
 	await _visit([216, 271], "npc_brann")
-	_check.call("莱恩正在使用" in detail.text, "Shop shows equipped owner")
+	_check.call("莱恩正在使用" in detail.get_parsed_text(), "Shop shows equipped owner")
 	_check.call(not GameState.trade("npc_brann", "iron_wrist", GameConstants.ShopAction.SELL), "Reject sale while equipped")
 	_press(GameConstants.ACTION_CANCEL)
 	_check.call(GameState.equip("iron_wrist", ""), "Unequip before selling")
 	await _visit([216, 271], "npc_brann")
 	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call("%d → %d G" % [gold - 38, gold - 19] in trade.text, "Selling previews credit")
+	_press(GameConstants.ACTION_CANCEL)
 	_confirm_trade("coin")
 	_check.call(GameState.gold == gold - 19 and GameState.get_item_count("iron_wrist") == 0, "Sell once for half price")
 	_check.call(not GameState.trade("npc_brann", "iron_wrist", GameConstants.ShopAction.SELL), "Cannot sell missing stock")
@@ -330,11 +486,437 @@ func _test_trade() -> void:
 	_press(GameConstants.ACTION_CANCEL)
 
 
+func _test_solo_gear() -> void:
+	var original: Dictionary = GameState.to_save_dict()
+	var save: Dictionary = original.duplicate(true)
+	save.party_ids = ["raine"]
+	save.inventory = {}
+	save.gold = 125
+	save.flags.erase("flag_prologue_seal_obtained")
+	GameState.from_save_dict(save)
+	var book: BookReaderUI = _main.book_reader_ui
+	var panel: PartyPanel = book.party_panel
+	var menu: ShopMenu = _main.shop_menu
+	menu.open("npc_brann")
+	_key(KEY_UP)
+	await _tree.process_frame
+	var details: RichTextLabel = menu.get_node("Board/Detail")
+	var trade: Button = menu.get_node("Board/Trade")
+	_check.call("能用盾" in details.get_parsed_text() and not trade.disabled, "Solo shoppers can buy a shield but see the missing wearer before paying")
+	_key(KEY_Z)
+	_check.call("能用盾" in details.get_parsed_text() and "73 G" in trade.text, "The warning survives the wallet preview")
+	_pointer_button(MOUSE_BUTTON_LEFT, trade.get_global_rect().get_center())
+	_check.call(GameState.get_item_count("riveted_shield") == 1 and GameState.gold == 73, "Buy once for a future companion")
+	_key(KEY_X)
+	book.open_journal(2)
+	_check.call("能用盾" in book.detail_meta.text and not book.action_btn.visible, "An unworn shield offers no false removal when Raine is alone")
+	_key(KEY_Z)
+	_check.call(GameState.equipped.is_empty(), "Reading shield details leaves Raine's hands empty")
+	book.open_journal(GameConstants.STATUS_PAGE)
+	_check.call(not book._status.get_node("Prev").visible and not book._status.get_node("Next").visible, "A lone hero has no cycling controls")
+	book.open_journal(4)
+	_check.call(panel._rows.get_child(0).icon == panel.get_theme_icon("bow", &"Combat"), "Raine's default weapon slot uses the bow symbol")
+	_key(KEY_DOWN)
+	_key(KEY_RIGHT)
+	_check.call(panel._cursor == 1, "Horizontal input cannot reset the solo gear slot")
+	_key(KEY_UP)
+	_key(KEY_Z)
+	_check.call(panel._ids.is_empty() and panel._empty.visible and "弓" in panel._column.get_node("Text").text, "Empty weapon selection explains what Raine can use")
+	_key(KEY_RIGHT)
+	_check.call(panel._picking == 0, "A lone hero stays in the candidate list")
+	book.open_journal(5)
+	_check.call(not panel._wear.visible and not panel._other.visible and not panel._accept.visible, "Study before the seal is read-only")
+	_key(KEY_DOWN)
+	_key(KEY_H)
+	_check.call(not panel._wear.visible and panel._turn.visible, "Locked study can still be browsed without a false unequip prompt")
+	_key(KEY_M)
+	_key(KEY_M)
+	_check.call(not panel._empty.visible and panel._page == 2 and not panel._accept.visible, "Locked EX skills remain visible without replacing the empty state with a false action")
+	book.close_journal()
+	var joined: Dictionary = GameState.to_save_dict()
+	joined.party_ids.append("hilda")
+	GameState.from_save_dict(joined)
+	book.open_journal(2)
+	_check.call(book.action_btn.visible and "希尔达" in book.action_btn.text, "Recruiting the shield user enables the same inventory entry")
+	_key(KEY_Z)
+	_check.call(GameState.equipped.get("riveted_shield") == "hilda" and "卸下" in book.action_btn.text, "The shield can be removed after it is worn")
+	_key(KEY_Z)
+	book.open_journal(GameConstants.STATUS_PAGE)
+	_check.call(book._status.get_node("Next").visible and book._status.get_node("Prev").visible, "The status page restores both arrows after recruitment")
+	book.close_journal()
+	GameState.from_save_dict(original)
+
+
+func _test_sale_preview() -> void:
+	var original: Dictionary = GameState.to_save_dict()
+	var save: Dictionary = original.duplicate(true)
+	save.gold = 150
+	save.inventory = {"iron_wrist": 1, "reed_bow": 1, "riveted_shield": 1}
+	save.grades = {"iron_wrist": 1, "reed_bow": 2}
+	save.enhancements = {"reed_bow": 3}
+	save.tempered = ["reed_bow"]
+	GameState.from_save_dict(save)
+	var menu: ShopMenu = _main.shop_menu
+	menu.open("npc_brann")
+	_key(KEY_RIGHT)
+	var note: Label = menu.get_node("Board/Message")
+	var trade: Button = menu.get_node("Board/Trade")
+	var before: Dictionary = GameState.to_save_dict()
+	_key(KEY_Z)
+	_check.call("精良" in note.text and "强化" not in note.text, "Sale confirmation names a valuable accessory's lost quality")
+	_key(KEY_X)
+	_key(KEY_DOWN)
+	_key(KEY_Z)
+	await _tree.process_frame
+	_check.call("稀有" in note.text and "+3" in note.text and "锻法" in note.text, "Sale shows all lost upgrades before accepting the coins")
+	_check.call(note.get_visible_line_count() == note.get_line_count() and note.get_rect().end.y <= trade.position.y, "Even the longest sale warning fits above the confirmation")
+	_key(KEY_X)
+	_key(KEY_DOWN)
+	_key(KEY_Z)
+	_check.call("铆铜锅盾" in note.text and "失去" not in note.text, "Ordinary equipment keeps the regular quantity preview")
+	_key(KEY_X)
+	_key(KEY_X)
+	_check.call(GameState.to_save_dict() == before, "Cancelling previews preserves quality, upgrades, temper and balance")
+	GameState.from_save_dict(original)
+
+
+func _hold_button(button: Button, down: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = button.get_global_rect().get_center()
+	event.pressed = down
+	_main.get_viewport().push_input(event, true)
+
+
+func _drag_button(point: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = point
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	_main.get_viewport().push_input(motion, true)
+
+
+func _test_mixed_confirmations() -> void:
+	var before: Dictionary = GameState.to_save_dict()
+	var save: Dictionary = before.duplicate(true)
+	save.inventory = {"reed_bow": 1, "riveted_shield": 1, "roast_skewer": 2}
+	save.meals = {}
+	save.vitals = {"raine": {"hp": 1, "sp": 1}, "hilda": {"hp": 1, "sp": 1}}
+	save.gold = 125
+	save.party_exp = 75000
+	save.flags.flag_prologue_seal_obtained = true
+	GameState.from_save_dict(save)
+	var menu: ShopMenu = _main.shop_menu
+	var book: BookReaderUI = _main.book_reader_ui
+	var panel: PartyPanel = book.party_panel
+	var trade: Button = menu.get_node("Board/Trade")
+	for drag: bool in [false, true]:
+		menu.open("npc_brann")
+		await _tree.process_frame
+		_hold_button(trade, true)
+		if drag:
+			_drag_button(Vector2(8, 8))
+		_key(KEY_Z)
+		if drag:
+			_drag_button(trade.get_global_rect().get_center())
+		_hold_button(trade, false)
+		_check.call(menu._pending and GameState.gold == 125 and GameState.get_item_count("iron_wrist") == 0, "Releasing the original preview cannot pay after keyboard confirmation or a drag")
+		_key(KEY_X)
+		if menu.visible:
+			_key(KEY_X)
+		GameState.from_save_dict(save)
+	book.open_journal(2)
+	book._show_item_detail("reed_bow")
+	await _tree.process_frame
+	_hold_button(book.action_btn, true)
+	_key(KEY_F6)
+	_check.call(_main.audio_menu.visible, "F6 opens sound settings above the held equipment button")
+	_key(KEY_X)
+	_hold_button(book.action_btn, false)
+	_check.call(GameState.equipped.is_empty() and book.visible, "Releasing after settings cannot equip the bow")
+	_hold_button(book.action_btn, true)
+	_key(KEY_DOWN)
+	_hold_button(book.action_btn, false)
+	_check.call(book._selected_item_id == "riveted_shield" and GameState.equipped.is_empty(), "A held bow button cannot equip a shield after moving to another item")
+	book._show_item_detail("roast_skewer")
+	await _tree.process_frame
+	_check.call(not book.action_btn.disabled, "The meal is usable before changing diners")
+	_hold_button(book.action_btn, true)
+	_key(KEY_RIGHT)
+	_hold_button(book.action_btn, false)
+	_check.call(book._diner_index == 1 and GameState.get_item_count("roast_skewer") == 2, "A stale click cannot feed a different companion")
+	book.open_journal(4)
+	await _tree.process_frame
+	_hold_button(panel._accept, true)
+	_key(KEY_Z)
+	await _tree.process_frame
+	_hold_button(panel._accept, false)
+	_check.call(panel._picking == 0 and not GameState.equipped.has("reed_bow"), "Opening gear candidates cannot equip the first candidate on mouse release")
+	book.open_journal(5)
+	await _tree.process_frame
+	_hold_button(panel._accept, true)
+	_key(KEY_DOWN)
+	_hold_button(panel._accept, false)
+	_check.call(GameState.study_plan("raine").ranks.is_empty(), "A held study action cannot spend points on a different node")
+	_key(KEY_Z)
+	await _tree.process_frame
+	var studied: Dictionary = GameState.study_plan("raine").ranks
+	_check.call(not studied.is_empty() and panel._reset.visible, "A fresh confirmation still spends the selected node's points")
+	_hold_button(panel._reset, true)
+	_key(KEY_R)
+	await _tree.process_frame
+	_hold_button(panel._reset, false)
+	_check.call(panel._confirm and GameState.study_plan("raine").ranks == studied, "A click begun before the reset preview cannot confirm it")
+	_key(KEY_X)
+	book.close_journal()
+	GameState.from_save_dict(before)
+
+
+func _test_journal_lesson_return() -> void:
+	var before: Dictionary = GameState.to_save_dict()
+	var save: Dictionary = before.duplicate(true)
+	save.inventory = {"reed_bow": 1, "roast_skewer": 2, "baked_small_fish": 2}
+	save.unlocked_books.assign(DataManager.books.keys())
+	save.tutorials.last = "buy"
+	save.tutorials.pages.buy = 1
+	GameState.from_save_dict(save)
+	var book: BookReaderUI = _main.book_reader_ui
+	var panel: PartyPanel = book.party_panel
+	book.open_journal(2)
+	_key(KEY_E)
+	_key(KEY_DOWN)
+	_key(KEY_RIGHT)
+	await _tree.process_frame
+	var item: String = book._selected_item_id
+	var list_id: int = book.list_vbox.get_child(0).get_instance_id()
+	var point: Vector2 = book.action_btn.get_global_rect().get_center()
+	_key(KEY_F1)
+	_check.call(book.lessons.is_visible_in_tree() and book.lessons._id == "buy" and book.lessons._page == 1, "F1 keeps the illustrated page bookmark from the bag")
+	_check.call(book.lessons._image.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR, "Shrinking a large shop illustration preserves the strokes in prices and warnings")
+	_pointer_button(MOUSE_BUTTON_LEFT, point)
+	_check.call(GameState.get_item_count(item) == 2, "The illustration cannot activate the meal button underneath")
+	_key(KEY_LEFT)
+	_key(KEY_F1)
+	_key(KEY_X)
+	_check.call(book._active_tab == 2 and book._bag_filter == 1 and book._selected_item_id == item and book._diner_index == 1, "Repeated F1 and back preserve the filtered item and recipient")
+	_check.call(book.list_vbox.get_child_count() == 2 and book.list_vbox.get_child(0).get_instance_id() == list_id, "Reading instructions does not reconstruct the bag")
+	book.open_journal(4)
+	_key(KEY_Z)
+	await _tree.process_frame
+	var rows: int = panel._rows.get_child(0).get_instance_id()
+	_hold_button(panel._accept, true)
+	_key(KEY_F1)
+	_hold_button(panel._accept, false)
+	_check.call(book.lessons.visible and book.lessons._id == "buy" and book.lessons._page == 0 and GameState.equipped.is_empty(), "Teaching consumes the mouse release while retaining its own page")
+	_pointer_button(MOUSE_BUTTON_RIGHT)
+	_check.call(panel.is_visible_in_tree() and panel._picking == 0 and panel._rows.get_child(0).get_instance_id() == rows, "Right-click restores the same gear candidate without leaving the list")
+	_key(KEY_X)
+	_check.call(panel.is_visible_in_tree() and panel._picking == -1, "The next back input returns from candidates to gear")
+	book.open_journal(5)
+	_key(KEY_DOWN)
+	var course: int = panel._cursor
+	_key(KEY_F1)
+	_pointer_button(MOUSE_BUTTON_WHEEL_DOWN)
+	_pointer_button(MOUSE_BUTTON_RIGHT)
+	_check.call(panel.is_visible_in_tree() and panel._page == 0 and panel._cursor == course, "A lesson wheel event cannot change the underlying training selection")
+	book.open_journal(GameConstants.STATUS_PAGE)
+	_key(KEY_RIGHT)
+	_key(KEY_Z)
+	_key(KEY_F1)
+	var back: Button
+	for node: Node in book.lessons.get_children():
+		if node is Button and "返回" in node.text:
+			back = node
+	if back:
+		_pointer_button(MOUSE_BUTTON_LEFT, back.get_global_rect().get_center())
+	_check.call(book._status.is_visible_in_tree() and book._status._index == 1 and book._status._page > 0, "The on-page return restores Hilda's milestone table")
+	book.open_journal(0)
+	_key(KEY_DOWN)
+	var title: String = book._selected_book_id
+	_key(KEY_F1)
+	_key(KEY_ESCAPE)
+	_check.call(book.book_spread.is_visible_in_tree() and book._selected_book_id == title, "Escape restores the open book")
+	_key(KEY_F1)
+	_key(KEY_B)
+	_key(KEY_B)
+	_check.call(book.atlas.is_visible_in_tree() and not book.lessons.visible, "Closing a help overlay with B does not leave a return target for the next opening")
+	book.close_journal()
+	GameState.from_save_dict(before)
+
+
+func _test_long_inventory_selection() -> void:
+	var original: Dictionary = GameState.to_save_dict()
+	var save: Dictionary = original.duplicate(true)
+	save.inventory = {}
+	for id: String in DataManager.items:
+		save.inventory[id] = 1 if DataManager.items[id].has("passive") else 99
+	GameState.from_save_dict(save)
+	var book: BookReaderUI = _main.book_reader_ui
+	var panel: PartyPanel = book.party_panel
+	book.open_journal(2)
+	book._show_item_detail("roast_skewer")
+	_key(KEY_UP)
+	await _tree.process_frame
+	await _tree.process_frame
+	var bag: ScrollContainer = book.list_vbox.get_parent()
+	_check.call(book._row == book.list_vbox.get_child_count() - 1 and bag.get_global_rect().encloses(book.list_vbox.get_child(book._row).get_global_rect()), "Fast wrap on an opening full bag keeps the chosen item in view")
+	book.open_journal(4)
+	await _tree.process_frame
+	await _tree.process_frame
+	_key(KEY_DOWN)
+	_key(KEY_Z)
+	_key(KEY_UP)
+	await _tree.process_frame
+	await _tree.process_frame
+	var scroll: ScrollContainer = panel._rows.get_parent()
+	_check.call(panel._cursor == panel._ids.size() - 1 and scroll.get_global_rect().encloses(panel._rows.get_child(panel._cursor).get_global_rect()), "Entering accessories and wrapping immediately scrolls all the way to the chosen row")
+	_key(KEY_F1)
+	_key(KEY_X)
+	_check.call(scroll.get_global_rect().encloses(panel._rows.get_child(panel._cursor).get_global_rect()), "Reading help cannot lose the selected accessory near the end of a long list")
+	_key(KEY_DOWN)
+	await _tree.process_frame
+	_check.call(panel._cursor == 0 and scroll.get_global_rect().encloses(panel._rows.get_child(0).get_global_rect()), "The first accessory remains reachable after wrapping back")
+	_key(KEY_X)
+	_key(KEY_UP)
+	book.close_journal()
+	GameState.from_save_dict(original)
+
+
+func _test_quick_equip() -> void:
+	var original: Dictionary = GameState.to_save_dict()
+	var save: Dictionary = original.duplicate(true)
+	save.inventory = {"reed_bow": 1, "quilt_band": 1, "windmill_badge": 1, "cartographer_goggles": 1}
+	save.equipped = {"reed_bow": "raine", "quilt_band": "raine", "windmill_badge": "raine", "cartographer_goggles": "hilda"}
+	save.secondary = ["windmill_badge"]
+	save.inventory.flower_crown = 1
+	save.equipped.flower_crown = "raine"
+	save.tertiary = ["flower_crown"]
+	save.gold = 100
+	GameState.from_save_dict(save)
+	await _visit([216, 271], "npc_brann")
+	var detail: RichTextLabel = _main.shop_menu.get_node("Board/Detail")
+	_check.call("莱恩试穿Ⅱ　攻 21→22  速 23→19" in detail.get_parsed_text() and "希尔达试穿Ⅱ" in detail.get_parsed_text(), "Try on the wrist without breaking the bow pair")
+	_confirm_trade("coin")
+	_press(GameConstants.ACTION_CANCEL)
+	var book: BookReaderUI = _main.book_reader_ui
+	book.open_journal(2)
+	book._show_item_detail("iron_wrist")
+	_check.call("饰品Ⅱ" in book.action_btn.text and "旧风车铜徽" in book.action_btn.text, "Quick equip names the full slot and displaced accessory")
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call("iron_wrist" in GameState.secondary and not GameState.equipped.has("windmill_badge") and GameState.equipped.has("quilt_band"), "Bag follows the shop forecast and preserves the pair")
+	_check.call("希尔达" in book.action_btn.text and "饰品Ⅱ" in book.action_btn.text, "Offer the empty second slot on transfer")
+	book.action_btn.pressed.emit()
+	_check.call(GameState.equipped.get("iron_wrist") == "hilda" and "iron_wrist" in GameState.secondary and GameState.equipped.has("cartographer_goggles"), "Keep the first accessory during quick transfer")
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(not GameState.equipped.has("iron_wrist") and GameState.secondary.is_empty(), "Quick removal clears secondary assignment")
+	book.close_journal()
+	GameState.from_save_dict(original)
+
+
+func _test_personal_equipment() -> void:
+	var saved: Dictionary = GameState.to_save_dict()
+	var demo: Dictionary = saved.duplicate(true)
+	demo.inventory = {"reed_bow": 1, "windmill_badge": 1, "route_pin": 1, "quilt_band": 1}
+	demo.equipped = {"reed_bow": "raine", "windmill_badge": "raine", "route_pin": "raine"}
+	demo.secondary = ["route_pin"]
+	GameState.from_save_dict(demo)
+	var book: BookReaderUI = _main.book_reader_ui
+	book.open_journal(2)
+	book._show_item_detail("quilt_band")
+	_check.call("饰品Ⅲ" in book.action_btn.text and "替换" not in book.action_btn.text, "Third slot available in bag")
+	book.action_btn.pressed.emit()
+	_check.call(GameState.equipped_item("raine", "accessory", 2) == "quilt_band" and GameState.equipped_stats("raine").def == 12, "Quick equip activates a third-slot pair")
+	book.close_journal()
+	book.open_journal(4)
+	var panel: PartyPanel = book.party_panel
+	var detail: Label = panel.get_node("Build/Column/Text")
+	_press(GameConstants.ACTION_MOVE_UP)
+	_press(GameConstants.ACTION_INTERACT)
+	var seals: Array[Texture2D] = []
+	for row: Button in panel._rows.get_children():
+		_check.call(row.icon is AtlasTexture and row.icon not in seals, "Each element has its own pendant")
+		seals.append(row.icon)
+	_check.call(panel._ids.size() == 7 and "破盾接力" in detail.text and "同伴" in detail.text and "光属性" in detail.text and "15%" in detail.text, "Seven personal elemental options")
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(GameState.equipped_item("raine", "keepsake") == "night_ink" and "3 SP" in detail.text and "暗属性" in detail.text, "Equip the selected dark keepsake")
+	_press(GameConstants.ACTION_BOOST_DEC)
+	var empty_slot: Button = panel._rows.get_child(panel._cursor)
+	_check.call(empty_slot.icon == panel.get_theme_icon("empty", &"Element") and empty_slot.icon not in seals, "Use the star pendant for empty keepsake slots")
+	_check.call(GameState.equipped_item("raine", "keepsake").is_empty(), "Unequip without removing the main weapon")
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_MOVE_UP)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call("sun_ladle" in panel._ids and "night_ink" not in panel._ids, "Partner has independent choices")
+	_press(GameConstants.ACTION_CANCEL)
+	_press(GameConstants.ACTION_MOVE_LEFT)
+	book.close_journal()
+	GameState.from_save_dict(saved)
+
+
+func _test_transfer_preview() -> void:
+	var original: Dictionary = GameState.to_save_dict()
+	var save: Dictionary = original.duplicate(true)
+	save.inventory = {"iron_wrist": 1, "reed_bow": 1, "quilt_band": 1, "riveted_shield": 1, "windmill_badge": 1}
+	save.equipped = {"iron_wrist": "hilda", "reed_bow": "raine", "quilt_band": "raine", "riveted_shield": "hilda"}
+	save.secondary = ["iron_wrist"]
+	GameState.from_save_dict(save)
+	var book: BookReaderUI = _main.book_reader_ui
+	book.open_journal(4)
+	var before: Dictionary = GameState.to_save_dict()
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_press(GameConstants.ACTION_INTERACT)
+	var detail: Label = book.party_panel.get_node("Build/Column/Text")
+	_check.call("芦羽短弓" in detail.text and "铆铜锅盾" in detail.text and "希尔达" in detail.text and "攻 19→16" in detail.text, "Show both broken pairs and the donor's total loss")
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_check.call("希尔达" not in detail.text and "铆铜锅盾" not in detail.text, "An item in the bag clears the donor line")
+	_press(GameConstants.ACTION_CANCEL)
+	_check.call(before == GameState.to_save_dict(), "Browsing a transfer leaves both loadouts unchanged")
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(GameState.equipped.get("iron_wrist") == "raine" and GameState.secondary.is_empty() and GameState.equipped_stats("hilda").atk == 16, "Confirming removes only the donor's second accessory")
+	_press(GameConstants.ACTION_MOVE_UP)
+	book.close_journal()
+	book.open_journal(2)
+	book._show_item_detail("iron_wrist")
+	var notes: String = book.detail_body.get_parsed_text()
+	_check.call("莱恩" in notes and "攻 22→21" in notes and "希尔达" in notes and "攻 16→19" in notes, "Bag transfer compares the current wearer with the next")
+	book.close_journal()
+	GameState.from_save_dict(original)
+
+
+func _test_pair_selection() -> void:
+	var saved: Dictionary = GameState.to_save_dict()
+	var demo: Dictionary = saved.duplicate(true)
+	demo.inventory = {"iron_wrist": 1, "quilt_band": 1, "reed_bow": 1, "gale_bow": 1, "thorn_bow": 1, "wheat_pendant": 1}
+	demo.equipped = {"reed_bow": "raine", "quilt_band": "raine", "wheat_pendant": "raine"}
+	demo.secondary = ["wheat_pendant"]
+	GameState.from_save_dict(demo)
+	var book: BookReaderUI = _main.book_reader_ui
+	book.open_journal(4)
+	_press(GameConstants.ACTION_INTERACT)
+	var panel: PartyPanel = book.party_panel
+	var label: Label = panel.get_node("Build/Column/Text")
+	_check.call(panel._ids.front() == "thorn_bow" and "麦穗坠" in label.text and "芦羽短弓" in label.text, "Recommend matching weapon and show both pair changes")
+	_check.call(GameState.equipped.has("reed_bow"), "Suggested pair stays a preview")
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(GameState.equipped.has("thorn_bow") and "已搭配麦穗坠" in label.text, "Confirm the new pair")
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_press(GameConstants.ACTION_BOOST_DEC)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(panel._ids.front() == "wheat_pendant" and "麦穗坠" in panel._rows.get_child(0).text, "Prioritize matching accessory from the bag")
+	_press(GameConstants.ACTION_CANCEL)
+	_press(GameConstants.ACTION_MOVE_UP)
+	_press(GameConstants.ACTION_MOVE_UP)
+	book.close_journal()
+	GameState.from_save_dict(saved)
+
+
 func _test_forge() -> void:
 	var before: Dictionary = GameState.to_save_dict()
 	var save: Dictionary = GameState.to_save_dict()
-	save.gold = 130
-	save.inventory = {"thorn_bow": 1, "reed_bow": 1, "riveted_shield": 1, "honey_shield": 1, "iron_sand": 12}
+	save.gold = 100
+	save.inventory = {"thorn_bow": 1, "reed_bow": 1, "riveted_shield": 1, "honey_shield": 1, "iron_sand": 7}
 	save.equipped = {"thorn_bow": "raine"}
 	save.grades = {"thorn_bow": 2}
 	GameState.from_save_dict(save)
@@ -343,13 +925,28 @@ func _test_forge() -> void:
 	await _visit([216, 271], "npc_brann")
 	_press(GameConstants.ACTION_MOVE_LEFT)
 	var menu: ShopMenu = _main.shop_menu
+	_check.call("forge" in GameState.lesson_index().entries and "forge_move" in GameState.lesson_index().entries, "The smith's service unlocks both illustrated pages")
 	_check.call(menu.action == service and menu.goods.size() == 4, "Smith offers all owned weapons")
+	await _tree.process_frame
+	var next: Button = menu.get_node("Board/Ledger/Next")
+	var prev: Button = menu.get_node("Board/Ledger/Previous")
+	_check.call(next.visible and prev.visible, "Point to another shelf without a wheel")
+	_press(GameConstants.ACTION_INTERACT)
+	for pressed: bool in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.position = next.get_global_rect().get_center()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = pressed
+		_main.get_viewport().push_input(click, true)
+	_check.call(menu.selected == 3 and menu.get_node("Board/Ledger/Columns").text == "强化    2 / 2" and not menu._pending and not menu._rows[1].visible, "Page change cancels preview and hides trailing rows")
+	prev.pressed.emit()
+	_check.call(menu.selected == 0 and menu.get_node("Board/Ledger/Columns").text == "强化    1 / 2", "Previous page restores the first row")
 	_check_wallet(menu.get_node("Board/Wallet"))
-	var detail: Label = menu.get_node("Board/Detail")
-	_check.call("攻 +5 → +6" in detail.text and "持有 12 / 需要 2" in detail.text, "Grade and forging cost preview")
+	var detail: RichTextLabel = menu.get_node("Board/Detail")
+	_check.call("攻 +5 → +6" in detail.get_parsed_text() and "持有 7 / 需要 1" in detail.get_parsed_text(), "Grade and forging cost preview")
 	_press(GameConstants.ACTION_INTERACT)
 	_press(GameConstants.ACTION_CANCEL)
-	_check.call(GameState.gold == 130 and GameState.get_item_count("iron_sand") == 12, "Cancel forge before spending")
+	_check.call(GameState.gold == 100 and GameState.get_item_count("iron_sand") == 7, "Cancel forge before spending")
 	_press(GameConstants.ACTION_MOVE_UP)
 	_check.call(menu.selected == 3 and "蜂蜡圆盾" in menu._rows[0].text, "Fourth weapon reachable")
 	_press(GameConstants.ACTION_MOVE_DOWN)
@@ -368,13 +965,18 @@ func _test_forge() -> void:
 	panel.render(false)
 	_check.call(panel._wear.visible and "追风" in panel._wear.text, "Forged weapon offers alternate path")
 	panel._wear.pressed.emit()
+	_check.call(GameState.item_info("thorn_bow").temper != "pursuit", "A hidden gear panel cannot switch the weapon path")
+	_main.book_reader_ui.open_journal(4)
+	await _tree.process_frame
+	_pointer_button(MOUSE_BUTTON_LEFT, panel._wear.get_global_rect().get_center())
 	_check.call(GameState.item_info("thorn_bow").temper == "pursuit" and GameState.gold == 0, "Retemper equipped weapon for free")
+	_main.book_reader_ui.close_journal()
 	save.enhancements = {"reed_bow": 1, "iron_sand": 1, "thorn_bow": 5}
-	save.inventory.iron_sand = 1
+	save.inventory.erase("iron_sand")
 	GameState.from_save_dict(save)
 	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
 	_check.call(GameState.to_save_dict().enhancements == {"reed_bow": 1}, "Ignore invalid saved enhancements")
-	_check.call(not GameState.trade("npc_brann", "reed_bow", service) and GameState.gold == 130, "No gold loss without materials")
+	_check.call(not GameState.trade("npc_brann", "reed_bow", service) and GameState.gold == 100, "No gold loss without materials")
 	_check.call(GameState.trade("npc_brann", "reed_bow", GameConstants.ShopAction.SELL) and GameState.trade("npc_brann", "reed_bow", GameConstants.ShopAction.BUY), "Sell and replace a weapon")
 	_check.call(GameState.item_info("reed_bow").enhancement == 0, "Repurchase clears old rank")
 	save.gold = 0
@@ -383,6 +985,58 @@ func _test_forge() -> void:
 	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
 	_check.call(not GameState.trade("npc_brann", "reed_bow", service) and GameState.get_item_count("iron_sand") == 4, "No material loss without gold")
 	GameState.from_save_dict(before)
+
+
+func _test_batch_forge() -> void:
+	var original: Dictionary = GameState.to_save_dict()
+	var save: Dictionary = original.duplicate(true)
+	save.gold = 100
+	save.inventory = {"thorn_bow": 1, "reed_bow": 1, "iron_sand": 7}
+	save.equipped = {"thorn_bow": "raine"}
+	save.grades = {"thorn_bow": 2}
+	GameState.from_save_dict(save)
+	var menu: ShopMenu = _main.shop_menu
+	menu.open("npc_brann")
+	_press(GameConstants.ACTION_MOVE_LEFT)
+	var detail: RichTextLabel = menu.get_node("Board/Detail")
+	var caption: Label = menu.get_node("Board/Caption")
+	var button: Button = menu.get_node("Board/Trade")
+	var before: Dictionary = GameState.to_save_dict()
+	var lower: Button = menu.get_node("Board/Lower")
+	var higher: Button = menu.get_node("Board/Higher")
+	_check.call(not menu.has_node("Board/Help") and lower.position.x == button.position.x and higher.get_rect().end.x == button.get_rect().end.x and lower.get_rect().end.y <= button.position.y, "Rank controls flank the preview above the purchase")
+	_key(KEY_E)
+	_check.call(not menu._pending and menu._forge_target == 2 and before == GameState.to_save_dict(), "Physical E adjusts the forge target without confirming")
+	_check.call("攻 +5 → +7" in detail.get_parsed_text() and "40 G" in button.text and "12%" in caption.text, "Preview two ranks including the stronger affix")
+	_press(GameConstants.ACTION_INTERACT)
+	_press(GameConstants.ACTION_BOOST_INC)
+	_check.call(not menu._pending and "攻 +5 → +8" in detail.get_parsed_text() and "100 G" in button.text and "追风" in caption.text, "Changing target cancels the old confirmation")
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call("强化至 +3" in button.text and "%d → 0 G" % save.gold in button.text and "铁砂 %d → 0" % save.inventory.iron_sand in detail.get_parsed_text() and "持有" not in detail.get_parsed_text(), "Confirm the actual batch target, cost and remaining materials")
+	_press(GameConstants.ACTION_CANCEL)
+	_check.call(before == GameState.to_save_dict() and "10 G" in button.text, "Cancelling clears the batch without spending")
+	_press(GameConstants.ACTION_BOOST_INC)
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_check.call("10 G" in button.text, "Selecting a weapon resets the target")
+	_press(GameConstants.ACTION_MOVE_UP)
+	menu.get_node("Board/Higher").pressed.emit()
+	menu.get_node("Board/Lower").pressed.emit()
+	_check.call("10 G" in button.text and menu.get_node("Board/Lower").disabled, "Mouse controls stop at the next rank")
+	_press(GameConstants.ACTION_BOOST_INC)
+	_press(GameConstants.ACTION_BOOST_INC)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(GameState.trade("npc_brann", "thorn_bow", menu.action), "Single upgrade changes pending batch price")
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(not menu._pending and "30 G" in button.text and GameState.gold == 90, "Requote after the weapon changes without charging again")
+	_press(GameConstants.ACTION_BOOST_INC)
+	_confirm_trade("forge")
+	var auto: Dictionary = _main.save_system.read_slot(0).data
+	_check.call(auto.enhancements.get("thorn_bow") == 3 and auto.gold == 0 and not auto.inventory.has("iron_sand"), "Remaining ranks in one saved payment")
+	_check.call(button.disabled and "攻 +8" in detail.get_parsed_text(), "Maximum rank stops further upgrades")
+	_press(GameConstants.ACTION_MOVE_LEFT)
+	_check.call("攻 +8 → +5" in detail.get_parsed_text() and "攻 +3 → +6" in detail.get_parsed_text(), "Transfer compares real values including quality")
+	_press(GameConstants.ACTION_CANCEL)
+	GameState.from_save_dict(original)
 
 
 func _test_counters() -> void:
@@ -439,8 +1093,8 @@ func _test_services() -> void:
 				_check.call(row.icon == menu.get_theme_icon(products.front(), &"Item"), "Show the product of " + key)
 			else:
 				_check.call(row.icon == null, "No arbitrary item icon for " + key)
-			var detail: Label = menu.get_node("Board/Detail")
-			_check.call(detail.get_rect().end.y <= menu.get_node("Board/Message").position.y, "Trade preview fits " + key)
+			var detail: RichTextLabel = menu.get_node("Board/Detail")
+			_check.call(detail.get_content_height() <= detail.size.y and detail.get_rect().end.y <= menu.get_node("Board/Message").position.y, "Trade preview fits " + key)
 			var prior: Dictionary = GameState.to_save_dict()
 			_press(GameConstants.ACTION_INTERACT)
 			_press(GameConstants.ACTION_CANCEL)
@@ -470,12 +1124,17 @@ func _test_services() -> void:
 
 
 func _test_shelves(menu: ShopMenu) -> void:
+	var first: Button = menu._rows[0]
+	var price: Label = first.get_node_or_null("Price")
+	var count: Label = first.get_node_or_null("Quantity")
+	_check.call(price != null and count != null and price.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT and count.get_rect().end.x <= price.position.x, "Separate stock and price columns")
 	_check.call(menu.goods.size() == 9, "Grocer has three full shelves")
 	for i: int in range(3):
 		_press(GameConstants.ACTION_MOVE_DOWN)
 	_check.call(menu.goods[menu.selected] == "iron_sand" and "铁砂" in menu._rows[0].text, "Buy material from second shelf")
 	_press(GameConstants.ACTION_INTERACT)
 	_press(GameConstants.ACTION_INTERACT)
+	_check.call(price != null and count != null and price.text == "14 G" and count.text == "持有 1", "Refresh the material count without shifting price")
 	_check.call(GameState.get_item_count("iron_sand") == 1 and GameState.gold == 186, "Material purchase")
 	_press(GameConstants.ACTION_MOVE_RIGHT)
 	_press(GameConstants.ACTION_INTERACT)
@@ -524,6 +1183,7 @@ func _test_alchemy() -> void:
 	menu.open("npc_orio")
 	_press(GameConstants.ACTION_MOVE_RIGHT)
 	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_check.call("alchemy" in GameState.lesson_index().entries, "The recipe page unlocks the illustrated recipe guide")
 	_check.call(menu.action == brew and menu.goods.size() == 9, "Three pages of alchemy at the pharmacy")
 	var prior: Dictionary = GameState.to_save_dict()
 	_check.call(not GameState.trade("npc_orio", "gale_bow_4", brew) and not GameState.trade("npc_orio", "wind_draught_4", brew), "No skipping tiers or levels")
@@ -537,7 +1197,7 @@ func _test_alchemy() -> void:
 		if i in [3, 6]:
 			_press(GameConstants.ACTION_CANCEL)
 			save = GameState.to_save_dict()
-			save.party_exp = 167 if i == 3 else 423
+			save.party_exp = 167 if i == 3 else 401
 			GameState.from_save_dict(save)
 			if i == 3:
 				_check.call(GameState.equip("gale_bow", "raine") and GameState.equip("amber_shield", "hilda"), "Equip both crafted weapons")
@@ -565,8 +1225,8 @@ func _test_alchemy() -> void:
 			_check.call(frame != null and frame.visible and frame.texture == menu.get_theme_icon("tier_%d" % quote.tier, &"Quality"), "Crafting previews the result tier " + key)
 		else:
 			_check.call(frame == null or not frame.visible, "Potions have no equipment grade")
-		var detail: Label = menu.get_node("Board/Detail")
-		_check.call(detail.get_rect().end.y <= menu.get_node("Board/Message").position.y and "材料" in detail.text, "Recipe fits above confirmation " + key)
+		var detail: RichTextLabel = menu.get_node("Board/Detail")
+		_check.call(detail.get_content_height() <= detail.size.y and detail.get_rect().end.y <= menu.get_node("Board/Message").position.y and "材料" in detail.get_parsed_text(), "Recipe fits above confirmation " + key)
 		prior = GameState.to_save_dict()
 		for ingredient: String in quote.costs:
 			_check.call(DataManager.get_item(ingredient).source in menu.get_node("Board/Caption").text, "Show material source " + ingredient)
@@ -584,7 +1244,7 @@ func _test_alchemy() -> void:
 	save = _main.save_system.read_slot(0).data
 	GameState.from_save_dict(save)
 	var setup: Dictionary = GameState.get_battle_setup("windmill_guardian")
-	_check.call(GameState.get_item_count("old_gear") == 1 and setup.heroes[0].stats.atk == 32 and setup.heroes[1].stats.def == 30, "Keep catalyst, owner, grade and enhancement through reload")
+	_check.call(GameState.get_item_count("old_gear") == 1 and setup.heroes[0].stats.atk == 33 and setup.heroes[1].stats.def == 31, "Keep catalyst, owner, grade and enhancement through reload")
 	_check.call(GameState.item_info("gale_bow").enhancement == 1 and GameState.item_info("amber_shield").quality == "稀有", "Alchemy keeps forging and quality")
 	setup.heroes[0].vitals = {"hp": 1, "sp": 0}
 	for potion: String in ["gel_salve", "wind_draught", "amber_elixir"]:
@@ -720,8 +1380,14 @@ func _check_inventory_rows(book: BookReaderUI) -> void:
 		width += row.get_theme_constant("icon_max_width") + row.get_theme_constant("h_separation")
 		_check.call(row.icon == book.get_theme_icon(id, &"Item") and width <= row.size.x, "Icon, name and quantity fit " + id)
 		book._show_item_detail(id)
+		var art: TextureRect = book.generic_detail.get_node_or_null("Heading/Illustration")
+		_check.call(art != null and art.visible and art.texture == row.icon, "Detail illustration follows each inventory selection " + id)
 		var detail: String = book.detail_body.get_parsed_text()
 		_check.call(item.description in detail and item.roast in detail, "Item keeps its effect and flavor " + id)
+		if item.get("battle_effect") is Dictionary:
+			var stat: String = "HP" if item.battle_effect.type == GameConstants.HEAL_HP else "SP"
+			var value: String = "%d %s" % [item.battle_effect.value, stat]
+			_check.call(value in detail and detail.find(value) < detail.find(item.description), "Show actual recovery first " + id)
 		if item.has("quality"):
 			_check.call(item.quality in detail and (PartyPanel.STATS[item.passive.stat] + " +%d" % item.passive.value) in detail, "Inspect the actual quality bonus " + id)
 		if item.get("craft", ""):
@@ -743,12 +1409,32 @@ func _test_status(book: BookReaderUI) -> void:
 	_press(GameConstants.ACTION_INTERACT)
 	var status: HeroStatus = book.get_node("HeroStatus")
 	_check.call(status.is_visible_in_tree() and status._hero.id == "raine" and status._page == 0, "Open status from atlas")
-	_check.call(status._stats == GameState.equipped_stats("raine") and status._growth.milestone_exp == 226, "Status uses actual combat stats and EXP")
+	_check.call(status._combat == GameState.combat_stats("raine") and status._combat.crit == 8, "Status includes agility in critical chance")
+	_check.call(status._stats == GameState.equipped_stats("raine") and status._growth.milestone_exp == 204, "Status uses actual combat stats and EXP")
 	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_check.call(status._stats.vitality == 21 and status._growth.next_gains.intelligence == 2, "Partner status follows her own attribute progression")
 	_check.call(status._hero.id == "hilda" and "分锅" in status._learning(10), "Switch to partner and see her study thresholds")
 	_press(GameConstants.ACTION_INTERACT)
 	_check.call(status._page == 1 and "3 阶" in status._learning(5), "Show stat bonuses beside rank thresholds")
+	_check.call(status._target == 0 and status._forecast.stats.level == 5 and status._forecast.exp == 401, "Default to next milestone including quest credit")
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_check.call(status._target == 1 and status._forecast.exp == 1536 and status._forecast.stats.max_sp - status._growth.stats.max_sp == 22, "Preview includes natural gains and every crossed milestone")
+	_pointer_button(MOUSE_BUTTON_WHEEL_UP)
+	_check.call(status._target == 0, "Wheel selects a milestone")
+	_pointer_button(MOUSE_BUTTON_WHEEL_DOWN)
 	status.get_node("Prev").pressed.emit()
+	_check.call(status._target == 1 and status._forecast.stats.max_sp - status._growth.stats.max_sp == 28, "Switch heroes without losing the target")
+	_press(GameConstants.ACTION_MOVE_UP)
+	_press(GameConstants.ACTION_MOVE_UP)
+	_check.call(status._page == 3 and status._forecast.stats.level == 80 and status._forecast.need == 0, "Wrap to the cap forecast")
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	for pressed: bool in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.position = status.get_global_transform() * Vector2(542, 401)
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = pressed
+		_main.get_viewport().push_input(click, true)
+	_check.call(status._target == 2 and status._forecast.stats.level == 10 and status._forecast.points - status._growth.points == 10, "Click a row to compare points without spending")
 	_check.call(status._page == 1 and status._hero.id == "raine" and "牵制射击" in status._learning(10), "Same milestone page when comparing heroes")
 	var pages: int = ceili(float(DataManager.battle_rules.growth.milestones.size()) / HeroStatus.PAGE_SIZE)
 	for i: int in pages:
@@ -783,11 +1469,20 @@ func _test_party_pages() -> void:
 	_check.call(book.party_panel.is_visible_in_tree(), "Open equipment tab")
 	var level: HBoxContainer = book.party_panel.get_node("Profile/Column/Level")
 	_check.call(level.get_node("Book").texture == book.get_theme_icon("exp", &"Reward") and "EXP" in level.get_node("Progress").text, "Character level pairs the journey book with EXP")
-	var summary: String = book.party_panel.get_node("Build/Column/Trait").text
-	_check.call("战斗 45 EXP" in summary and "任务 152 EXP" in summary and "距升级 226 EXP" in summary and "HP +20" in summary, "Show quest and combat credit with next level gains")
+	_check.call("Z" in book.party_panel._accept.text and not book.atlas.has_node("Keys"), "Journal shows the shortcut on the action only")
+	var status_page: HeroStatus = book.get_node("HeroStatus")
+	status_page.refresh()
+	var growth: Dictionary = status_page._growth
+	_check.call(growth.battle_exp == 45 and growth.quest_exp == 152 and growth.need - growth.current == 204 and growth.next_gains.max_hp == 20, "Keep experience sources and level gains in character status")
+	_check.call(not book.party_panel.get_node("Build/Column/Trait").visible, "Equipment omits unrelated experience breakdown")
+	var meter: ProgressBar = book.party_panel.get_node("Profile/Column/Meter")
+	_check.call(meter.theme_type_variation == &"ExperienceBar" and meter.get_theme_stylebox("fill") != book.get_theme_stylebox("fill", "SpiritBar"), "EXP has a distinct fill from SP")
 	var rows: VBoxContainer = book.party_panel._rows
+	for slot: Button in rows.get_children():
+		_check.call(slot.get_node("Note").text == PartyPanel.LABELS[slot.get_index()], "Every slot retains its right-hand label")
 	var first: Button = rows.get_child(0)
 	var second: Button = rows.get_child(1)
+	_check.call(first.get_node("Note").get_global_rect().end.x == second.get_node("Note").get_global_rect().end.x, "Equipment values share a right edge")
 	var rect: Rect2 = second.get_global_rect()
 	var hover: InputEventMouseMotion = InputEventMouseMotion.new()
 	hover.position = rect.get_center()
@@ -798,8 +1493,12 @@ func _test_party_pages() -> void:
 	_check.call(first == rows.get_child(0) and book.party_panel._cursor == 0, "Keyboard takes over without rebuilding equipment slots")
 	_press(GameConstants.ACTION_INTERACT)
 	var gear_text: Label = book.party_panel.get_node("Build/Column/Text")
-	_check.call("搭配夹棉护带" in gear_text.text and "攻  21 → 23" in gear_text.text, "Journal previews paired gear and actual post-level attack")
+	_check.call("搭配夹棉护带" in gear_text.text and "攻 21→24" in gear_text.text and "速  18 → 18" not in gear_text.text, "Journal previews paired gear and actual post-level attack")
+	_check.call("术攻 22→25" in book.party_panel._column.get_node("Trait").text and book.party_panel._column.get_node("Trait").visible and book.party_panel._combat_grid.visible, "Preview the elemental effect of weapon attack")
 	_check.call(book.party_panel._ids == ["reed_bow"] and GameState.equipped.is_empty(), "Weapon slot filters compatible candidates and previews before equip")
+	book.close_btn.pressed.emit()
+	_check.call(book.party_panel._picking == -1 and not book.atlas.visible, "Pointer back returns to slots like X")
+	_press(GameConstants.ACTION_INTERACT)
 	_press(GameConstants.ACTION_CANCEL)
 	_check.call(book.party_panel._picking == -1 and not book.atlas.visible, "Cancel returns to slots")
 	_press(GameConstants.ACTION_INTERACT)
@@ -828,6 +1527,11 @@ func _test_party_pages() -> void:
 	_check.call(GameState.study_plan("raine").worn == ["familiar"], "Automatically equip first passive")
 	_press(GameConstants.ACTION_OPEN_SKIT)
 	_check.call(GameState.study_plan("raine").worn.is_empty(), "H toggles learned passive in journal")
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(GameState.study_plan("raine").worn == ["relay"], "Reach relay from familiar and equip it")
+	_press(GameConstants.ACTION_BOOST_DEC)
+	_press(GameConstants.ACTION_MOVE_LEFT)
 	_press(GameConstants.ACTION_MOVE_DOWN)
 	_press(GameConstants.ACTION_MOVE_RIGHT)
 	_press(GameConstants.ACTION_INTERACT)
@@ -844,14 +1548,37 @@ func _test_party_pages() -> void:
 	_press(GameConstants.ACTION_BOOST_DEC)
 	_press(GameConstants.ACTION_MOVE_LEFT)
 	_press(GameConstants.ACTION_BOOST_DEC)
-	_press(GameConstants.ACTION_BOOST_INC)
+	_key(KEY_E)
+	_check.call(book.party_panel._member == 1 and GameState.study_plan("hilda").ranks.is_empty(), "Physical E changes student without learning")
 	_press(GameConstants.ACTION_INTERACT)
 	_check.call(GameState.study_plan("hilda").ranks.get("skill_iron_bash") == 2, "Switch actor before upgrade")
+	book.party_panel._select(book.party_panel._ids.find("skill_skillet_feast"))
+	_check.call("回复 58 HP" in gear_text.text, "Rank II preview includes the Lv.4 intelligence gain")
+	book.party_panel._select(0)
 	var reset: Button = book.party_panel.get_node("Build/Column/Actions/Reset")
-	reset.pressed.emit()
+	_key(KEY_R)
+	_check.call(book.party_panel._confirm and not GameState.study_plan("hilda").ranks.is_empty(), "Keyboard reset first asks for confirmation")
+	_pointer_button(MOUSE_BUTTON_RIGHT)
+	_check.call(not book.party_panel._confirm and book.party_panel.is_visible_in_tree(), "Back cancels reset before leaving study")
+	_key(KEY_R)
 	_check.call(not GameState.study_plan("hilda").ranks.is_empty(), "Reset asks for confirmation")
+	_check.call("重置" in reset.text and "希尔达" in reset.text and not book.party_panel._column.has_node("Help"), "Reset identifies the affected hero on the button")
+	_press(GameConstants.ACTION_CANCEL)
+	_check.call(book.party_panel.is_visible_in_tree() and not book.party_panel._confirm and reset.text == "重置 R", "Cancel disarms reset without leaving study")
+	reset.pressed.emit()
+	var cancel: Button = book.party_panel._column.get_node("Actions/Cancel")
+	_check.call(cancel.visible and not book.party_panel._accept.visible, "Only reset and cancel actions remain during confirmation")
+	cancel.pressed.emit()
+	_check.call(not cancel.visible and book.party_panel._accept.visible and not book.party_panel._confirm, "Clicking cancel restores study controls")
+	reset.pressed.emit()
 	reset.pressed.emit()
 	_check.call(GameState.study_plan("hilda").ranks.is_empty() and GameState.study_plan("raine").ranks == {"familiar": 1}, "Reset only this actor")
+	_pointer_button(MOUSE_BUTTON_WHEEL_UP)
+	var selected: Label = book.party_panel._column.get_node("Title/Selected")
+	_check.call(selected.is_visible_in_tree() and selected.text == DataManager.get_skill(book.party_panel._tree._focus).name, "Study heading follows the focused EX skill")
+	_check.call(book.party_panel._page == 2 and book.party_panel._column.get_node("Title").text == "EX 与被动", "Study title excludes counters after scrolling")
+	_pointer_button(MOUSE_BUTTON_WHEEL_DOWN)
+	_check.call(book.party_panel._page == 0, "Scroll to next study page")
 	_press(GameConstants.ACTION_TOWN_GUIDE)
 	_press(GameConstants.ACTION_INTERACT)
 	var tree: StudyTree = book.party_panel._tree
@@ -859,9 +1586,14 @@ func _test_party_pages() -> void:
 	_check.call("skill_cover" in GameState.study_plan("hilda").active, "Learn cover on advanced page")
 	_press(GameConstants.ACTION_OPEN_SKIT)
 	_check.call("skill_cover" not in GameState.study_plan("hilda").active, "Unequip without refund")
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_press(GameConstants.ACTION_MOVE_DOWN)
+	_check.call(tree._focus == "skill_stoke" and tree._blocked("skill_stoke") and book.party_panel._accept.text == "需 Lv.6", "Reach locked sixth medal by keyboard")
 	_press(GameConstants.ACTION_TOWN_GUIDE)
 	_check.call(tree._blocked("ex_banquet") and tree._blocked("rescue"), "Unavailable EX and high-level passive show a lock")
 	_check.call(book.party_panel._accept.disabled and "大铁灶" in book.party_panel._column.get_node("Trait").text, "Locked EX shows a destination")
+	_check.call("Z" not in book.party_panel._accept.text and not book.party_panel._other.visible and not book.party_panel._wear.visible, "Unavailable EX offers only valid controls")
 	_press(GameConstants.ACTION_CANCEL)
 	_check.call(book.atlas.is_visible_in_tree() and not accent.is_processing(), "Return to index cancels skill effects")
 	_press(GameConstants.ACTION_CANCEL)
@@ -871,6 +1603,31 @@ func _test_party_pages() -> void:
 	var restored: Dictionary = _main.save_system.read_slot(2).get("data", {})
 	GameState.from_save_dict(restored)
 	_check.call(GameState.study_plan("raine").ranks == {"familiar": 1} and GameState.secondary == ["iron_wrist"] and GameState.equipped.get("reed_bow") == "raine", "Read back study and gear")
+
+
+func _test_late_milestones() -> void:
+	var original: Dictionary = GameState.to_save_dict()
+	var save: Dictionary = original.duplicate(true)
+	var book: BookReaderUI = _main.book_reader_ui
+	var status: HeroStatus = book.get_node("HeroStatus")
+	save.party_exp = 115938
+	GameState.from_save_dict(save)
+	book.open_journal(GameConstants.STATUS_PAGE)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(status._page == 3 and status._forecast.stats.level == 55, "Open at the first unearned milestone after Lv.50")
+	_press(GameConstants.ACTION_MOVE_UP)
+	_check.call(status._page == 2 and status._forecast.is_empty() and status._remaining[status._target] == 0, "Earned milestones clear the future preview")
+	book.close_journal()
+	save.party_exp = 346874
+	GameState.from_save_dict(save)
+	book.open_journal(GameConstants.STATUS_PAGE)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(status._target == 17 and status._forecast.is_empty() and status._remaining.max() == 0, "Open the final reward at cap")
+	for page: int in [1, 2, 0]:
+		_press(GameConstants.ACTION_INTERACT)
+		_check.call(status._page == page, "Read all pages from the cap before returning to attributes")
+	book.close_journal()
+	GameState.from_save_dict(original)
 
 
 func _test_personal_quests() -> void:
@@ -932,7 +1689,7 @@ func _test_transfers() -> void:
 	menu.open("npc_brann")
 	_press(GameConstants.ACTION_MOVE_RIGHT)
 	_press(GameConstants.ACTION_MOVE_RIGHT)
-	_check.call(menu.action == GameConstants.ShopAction.TRANSFER and "→" in menu.get_node("Board/Detail").text, "Transfer tab previews both changes")
+	_check.call(menu.action == GameConstants.ShopAction.TRANSFER and "→" in menu.get_node("Board/Detail").get_parsed_text(), "Transfer tab previews both changes")
 	var frame: TextureRect = menu._rows[0].get_node_or_null("Quality")
 	_check.call(frame != null and frame.visible and frame.texture == menu.get_theme_icon("tier_0", &"Quality") and menu._rows[0].icon == menu.get_theme_icon(pair.left, &"Item"), "Transfer reuses the first weapon's own quality")
 	var before: Dictionary = GameState.to_save_dict()
@@ -994,14 +1751,16 @@ func _test_reforge() -> void:
 	_check.call(GameState.shop_entries("copper_anvil", action).is_empty(), "Read bellows instructions first")
 	var tasks: Dictionary = GameState.quest_log()
 	_check.call("weapon_reed_bow" in tasks and "风箱" in tasks.forge_red_canyon.goal, "Canyon combat opens the bow trial alongside the workshop")
+	_check.call("rework" not in GameState.lesson_index().entries, "Do not reveal reforge training before the bellows")
 	await _read_fixture("copper_bellows")
+	_check.call("rework" in GameState.lesson_index().entries, "The local bellows unlock reforge help")
 	_check.call("旧武器" in GameState.quest_log().forge_red_canyon.goal, "First heat asks for an old weapon")
 	await _visit([288, 257], "copper_anvil")
 	var menu: ShopMenu = _main.shop_menu
 	_check.call(menu.get_node("Board/Tabs/Reforge").visible, "Unlock reforge only at copper workshop")
 	_press(GameConstants.ACTION_MOVE_LEFT)
 	_check.call(menu.action == action and menu.goods == ["reed_bow", "honey_shield"], "Reforge owned weapons only")
-	_check.call("攻击 +7 → +12" in menu.get_node("Board/Detail").text and "免费" in menu.get_node("Board/Trade").text, "First reforge preview includes quality and enhancement")
+	_check.call("攻击 +8 → +12" in menu.get_node("Board/Detail").get_parsed_text() and "免费" in menu.get_node("Board/Trade").text, "First reforge preview includes quality and enhancement")
 	var before: Dictionary = GameState.to_save_dict()
 	_press(GameConstants.ACTION_INTERACT)
 	_press(GameConstants.ACTION_CANCEL)

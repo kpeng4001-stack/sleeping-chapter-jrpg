@@ -1,6 +1,10 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/portal.gd" id="1_portal"]
+[ext_resource type="Theme" path="res://assets/themes/jrpg_theme.tres" id="2_theme"]
+
+[sub_resource type="CanvasItemMaterial" id="Waypost"]
+light_mode = 1
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_portal"]
 size = Vector2(24, 16)
@@ -17,3 +21,11 @@ texture_filter = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_portal")
+
+[node name="Waypost" type="Label" parent="."]
+visible = false
+material = SubResource("Waypost")
+z_index = 21
+mouse_filter = 2
+theme = ExtResource("2_theme")
+theme_type_variation = &"WaypostLabel"

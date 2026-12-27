@@ -46,11 +46,13 @@ func begin(engine: BattleEngine, event: Dictionary) -> void:
 	_plan(event.effects)
 	BattlePoses.act(_sprites[_actor], unit, event)
 	var style: String = event.id if _enemy else weapon
-	if weapon == "staff" and DataManager.get_character(unit.id).element == "leaf":
+	if weapon == "staff" and element != "fire" and DataManager.get_character(unit.id).element == "leaf":
 		style = "leaf"
 		element = "leaf"
 	var distance: Vector2 = _distance()
 	_path = BattleFootwork.new(_sprites[_actor], _shadows[_actor], style, distance, _beats.size(), _boost)
+	if event.action == GameConstants.BattleAction.ATTACK and unit.basic_element:
+		element = unit.basic_element
 	if _enemy and not distance.is_zero_approx():
 		_warning = BattleWarning.new()
 		_warning.prepare(_sprites[_actor], _path.first, element == "wind")

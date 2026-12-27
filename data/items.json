@@ -4,47 +4,59 @@
       "id": "roast_skewer",
       "name": "赤铜烤肉串",
       "category": "料理",
-      "description": "希尔达用大盾背面煎烤的招牌肉串，恢复 45 点 HP，也可用于【请客】地图指令。",
-      "roast": "香气能穿透三条街，对饿肚子骑士和老乡亲均有奇效。",
+      "description": "希尔达把秘银大盾翻过来架在火上，刚好能烤满一整圈滋滋冒油的肉串！留一串还能请客套近乎。",
+      "roast": "罗兰嘴上说着执勤期间严禁进食，刚走过烤摊十步，又鬼鬼祟祟巡回来了。",
       "price": 18,
       "initial_qty": 3,
-      "battle_effect": {
+      "meal_effect": {
         "type": "heal_hp",
-        "value": 45
+        "value": 45,
+        "duration_minutes": 720,
+        "bonuses": {
+          "atk": 2
+        }
       }
     },
     "baked_small_fish": {
       "id": "baked_small_fish",
       "name": "香烤小鱼",
       "category": "料理",
-      "description": "酥脆焦香的河鲜小鱼，恢复 25 点 SP，更是橘猫“面团”的指定通行证。",
-      "roast": "在麦穗镇广场拿出来超过三秒，就会被两只琥珀色猫眼锁定。",
+      "description": "外皮烤得金黄酥脆、连鱼尾都嚼得嘎嘣响，广场橘猫面团闻见味儿能追半条街。",
+      "roast": "油纸刚拆开一条缝，靴子面上就啪地搭上来一只毛茸茸的橘猫爪。",
       "price": 15,
       "initial_qty": 2,
-      "battle_effect": {
+      "meal_effect": {
         "type": "heal_sp",
-        "value": 25
+        "value": 25,
+        "duration_minutes": 720,
+        "bonuses": {
+          "crit": 8
+        }
       }
     },
     "wind_pickle": {
       "id": "wind_pickle",
       "name": "清风酸萝卜干",
       "category": "料理",
-      "description": "用青风之印压出来的爽口小菜，战斗中为一名伙伴恢复 60 点 HP。",
-      "roast": "咬下去的瞬间，耳边仿佛响起了五百年前索尔王朝的庄严钟声。",
+      "description": "老巴叔拿古代圣物压出来的绝世酸萝卜，月桂叶垫底、干红椒提香，酸辣爽脆得直冲天灵盖。",
+      "roast": "夹进热麦包里咔嚓一口，隔着两张桌子都能听见那股爽脆劲儿！",
       "price": 35,
       "initial_qty": 0,
-      "battle_effect": {
+      "meal_effect": {
         "type": "heal_hp",
-        "value": 60
+        "value": 60,
+        "duration_minutes": 1440,
+        "bonuses": {
+          "def": 3
+        }
       }
     },
     "old_copper_coin": {
       "id": "old_copper_coin",
       "name": "生锈的古铜币",
       "category": "关键物品",
-      "description": "橘猫“面团”珍藏的旧帝国时期流通硬币，隐约刻着风车与星盘图案。",
-      "roast": "比现在的铜币值钱，但前提是别在面团面前拿它去换小鱼干。",
+      "description": "大橘猫面团私藏的古代帝国铜币。拿衣角擦亮一看，风车浮雕后头竟藏着半座古老星盘。",
+      "roast": "边缘这道小牙印越看越眼熟……怎么跟我手背上被面团啃的那道一模一样宽？",
       "price": 50,
       "initial_qty": 0,
       "battle_effect": null
@@ -53,8 +65,8 @@
       "id": "roland_kerchief",
       "name": "白风骑士丝绸手帕",
       "category": "关键物品",
-      "description": "罗兰团长栽进干草堆时遗落的金线手帕，闻起来有一股精致的桂花香水味。",
-      "roast": "归还给他的话，他大概会红着脸否认这是自己的。",
+      "description": "罗兰团长栽进东门草垛时落下的真丝手帕，金线绣着昂首白鸽，还带着一股浓浓的桂花香。",
+      "roast": "夹在里头的麦粒全挑干净啦，就是草屑到底要不要帮团长掸掉呢？",
       "price": 0,
       "initial_qty": 0,
       "battle_effect": null
@@ -65,8 +77,8 @@
       "name": "古代星仪齿轮",
       "category": "材料",
       "material": true,
-      "description": "守卫掉落的炼金触媒。五级配方费用减半，齿轮不会被消耗。",
-      "roast": "五百年了齿牙依然严丝合缝，比阁楼那只老闹钟靠谱多了。",
+      "description": "从失控铜卫身上拆下的精密古齿轮。拿去药房炼制五级配方能省一半工费，而且能反复用！",
+      "roast": "齿缝里全塞满了雪白面粉，铁匠布兰拿细毛刷足足扫了半个钟头。",
       "price": 40,
       "initial_qty": 0
     },
@@ -74,8 +86,8 @@
       "id": "green_wind_seal",
       "name": "青风之印",
       "category": "风信印",
-      "description": "佩戴者击破护盾时立即回复 1 BP，下回合优先行动。每战最多触发两次。",
-      "roast": "借据写着十二斤半。希尔达坚持其中半斤是萝卜汁。",
+      "description": "佩戴者破盾时回复 1 BP，下一回合抢先出手（每场战斗最多触发两次）。",
+      "roast": "借据上白纸黑字写着十二斤半，希尔达死活咬定其中半斤是老巴叔的萝卜卤汁！",
       "initial_qty": 0,
       "price": 0,
       "battle_effect": null,
@@ -90,8 +102,8 @@
       "id": "cartographer_goggles",
       "name": "制图师护目镜",
       "category": "饰品",
-      "description": "战斗开始时，随机揭露一名敌人的一个未知弱点。全队共享记录。",
-      "roast": "左边镜片看得见风向，右边镜片还留着团长的面粉指印。",
+      "description": "开战时自动看破敌人一项未知弱点，且同类敌人共享这条记录。",
+      "roast": "左镜片迎风清晰无比，右镜片边上还留着罗兰团长抓面粉时按上的白指印。",
       "initial_qty": 0,
       "price": 0,
       "battle_effect": null,
@@ -104,8 +116,8 @@
       "id": "hawk_dividers",
       "name": "鹰嘴分规",
       "category": "饰品",
-      "description": "两脚一张，正好量出剑尖够得着的距离。",
-      "roast": "父亲教我用它量山有多远。希尔达拿去量两块肉切得一不一样厚。",
+      "description": "两脚轻轻一撑，就能在战场上精准量出弓箭与剑锋够得着的距离。",
+      "roast": "爹教我拿它量山川里程，希尔达倒顺手拿去量两块排骨切得均不均匀！",
       "price": 0,
       "initial_qty": 0,
       "battle_effect": null,
@@ -120,8 +132,8 @@
       "id": "windmill_badge",
       "name": "旧风车铜徽",
       "category": "饰品",
-      "description": "速度 +4，首回合优先行动。占用一个饰品槽。",
-      "roast": "守桥人要比风起得早。希尔达建议把它挂在闹钟上。",
+      "description": "速度 +4，首回合优先行动，占用一个饰品栏位。",
+      "roast": "老守桥人讲究比清晨头阵风起得更早——希尔达强烈建议把它挂在床头闹钟上。",
       "price": 0,
       "initial_qty": 0,
       "battle_effect": null,
@@ -136,24 +148,50 @@
       "name": "矿索弓",
       "native": "red_canyon",
       "category": "主武器",
-      "description": "升降台的余索绞成弓弦，头一箭来得最急。",
-      "roast": "莱恩拉弓时，旁边等升降台的人都站直了。",
+      "description": "拿红烟堡升降台退役钢索绞成的硬弓，第一箭拉满脱弦又快又狠！",
+      "roast": "莱恩每次拉响弓弦，旁边候着坐升降台的矿工都条件反射站直了身子。",
       "price": 115,
       "initial_qty": 0,
-      "affix": {"type": "opening", "values": [12, 20], "text": "首轮攻击伤害 +%d%%"},
-      "passive": {"slot": "weapon", "type": "weapon", "weapon_type": "bow", "stat": "atk", "value": 8}
+      "affix": {
+        "type": "opening",
+        "values": [
+          12,
+          20
+        ],
+        "text": "第一轮攻击伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "bow",
+        "stat": "atk",
+        "value": 8
+      }
     },
     "vent_shield": {
       "id": "vent_shield",
       "name": "泄压盾",
       "native": "red_canyon",
       "category": "主武器",
-      "description": "第一下顶开气阀，后续的冲力顺着盾沿卸走。",
-      "roast": "打完一场，盾边刚好能蒸熟两个蛋。",
+      "description": "第一下顶开盾面气阀，后续袭来的连击冲力便顺着盾沿哗啦卸开。",
+      "roast": "打完一场硬仗，趁盾边余温还没散，顺手都能蒸熟俩流心蛋！",
       "price": 110,
       "initial_qty": 0,
-      "affix": {"type": "vent", "values": [20, 35], "text": "受连击时第二段起减伤 %d%%"},
-      "passive": {"slot": "weapon", "type": "weapon", "weapon_type": "shield", "stat": "def", "value": 9}
+      "affix": {
+        "type": "vent",
+        "values": [
+          20,
+          35
+        ],
+        "text": "连挨数下时，从第二击起减伤 %d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "shield",
+        "stat": "def",
+        "value": 9
+      }
     },
     "reed_bow": {
       "id": "reed_bow",
@@ -162,7 +200,7 @@
         "name": "风之信使",
         "effect": "messenger",
         "description": "疾风二连矢命中红记目标，追加一箭。",
-        "note": "矿轨旁的细钢丝能替换松弛的弓弦。等到寒气让钢丝收紧，试着朝昨天留下的红点再射一箭。",
+        "note": "矿轨旁的细钢丝能换弦。到了冷地方，等弦绷紧，再朝红点补一箭。",
         "steps": [
           {
             "region": "red_canyon",
@@ -176,11 +214,18 @@
           }
         ]
       },
-      "affix": {"type": "volley", "values": [8, 16], "text": "连击末段伤害 +%d%%"},
+      "affix": {
+        "type": "volley",
+        "values": [
+          8,
+          16
+        ],
+        "text": "连击末段伤害 +%d%%"
+      },
       "name": "芦羽短弓",
       "category": "主武器",
-      "description": "莱恩专用。弓梢缠着驿道边的芦苇叶。",
-      "roast": "放箭前先听风声。要是听见口哨，那是希尔达喊你吃饭。",
+      "description": "莱恩专用短弓，弓梢细细缠着风铃驿道边柔韧的青芦苇叶。",
+      "roast": "拉弓放箭前先听风声——要是听见嘹亮口哨，别紧张，那是希尔达喊你开饭！",
       "price": 54,
       "initial_qty": 0,
       "battle_effect": null,
@@ -189,7 +234,7 @@
         "type": "weapon",
         "weapon_type": "bow",
         "stat": "atk",
-        "value": 2
+        "value": 3
       }
     },
     "riveted_shield": {
@@ -198,7 +243,7 @@
         "title": "炉边的末班岗",
         "name": "不灭炉心",
         "effect": "kiln",
-        "description": "留火攒满时获得 12% 体力护盾，每轮一次。",
+        "description": "留火攒满时获得相当于体力 12% 的护盾。每轮一次。",
         "note": "换班工把烧红的铆钉夹进盾沿。把火压在锅底，才能替后来的人多挡一阵热浪。",
         "steps": [
           {
@@ -213,11 +258,18 @@
           }
         ]
       },
-      "affix": {"type": "hearth", "values": [1, 2], "text": "代挡额外留火 +%d"},
+      "affix": {
+        "type": "hearth",
+        "values": [
+          1,
+          2
+        ],
+        "text": "代挡额外留火 +%d"
+      },
       "name": "铆铜锅盾",
       "category": "主武器",
-      "description": "希尔达专用。厚铜边替锅底挡住了最重的那一击。",
-      "roast": "布兰在交货单上写着：若再拿它烙饼，请自备锅铲。",
+      "description": "希尔达专用锅盾，加厚锻铜边能替锅底硬扛下最沉重的一记重击。",
+      "roast": "布兰在交货单背面特地留了行忠告：若再拿它烙葱油饼，锅铲请自备！",
       "price": 52,
       "initial_qty": 0,
       "battle_effect": null,
@@ -226,16 +278,22 @@
         "type": "weapon",
         "weapon_type": "shield",
         "stat": "def",
-        "value": 3
+        "value": 4
       }
     },
     "iron_wrist": {
       "id": "iron_wrist",
-      "affix": {"type": "rivet", "values": [1], "text": "旧矿轨铆钉 · 非弱点追击消耗红记削 %d 盾"},
+      "affix": {
+        "type": "rivet",
+        "values": [
+          1
+        ],
+        "text": "旧矿轨铆钉 · 追击未中弱点时消耗红记，削 %d 盾"
+      },
       "name": "锻铁腕扣",
       "category": "饰品",
-      "description": "可装入任一饰品槽。",
-      "roast": "上面留了道锤印。师傅说这是签名。",
+      "description": "红砧铁匠铺出品的结实腕扣，可装入任一饰品槽。",
+      "roast": "内侧留着一道漂亮锤印，布兰大叔拍着胸脯说这就是他的防伪签名！",
       "price": 38,
       "initial_qty": 0,
       "battle_effect": null,
@@ -250,8 +308,8 @@
       "id": "quilt_band",
       "name": "夹棉护带",
       "category": "饰品",
-      "description": "可装入任一饰品槽。",
-      "roast": "希尔达摸了摸，说很适合隔热。",
+      "description": "蓝线裁缝铺缝制的夹棉护带，可装入任一饰品槽。",
+      "roast": "希尔达上手捏了捏直夸厚实，说拿来端滚烫的铁锅肯定超隔热。",
       "price": 34,
       "initial_qty": 0,
       "battle_effect": null,
@@ -264,11 +322,17 @@
     },
     "route_pin": {
       "id": "route_pin",
-      "affix": {"type": "echo", "values": [1], "text": "回声 · 施放 EX 返 %d BP"},
+      "affix": {
+        "type": "echo",
+        "values": [
+          1
+        ],
+        "text": "回声 · 施放 EX 返 %d BP"
+      },
       "name": "黄铜路针",
       "category": "饰品",
-      "description": "可装入任一饰品槽。",
-      "roast": "方向找对了，人自然走得快。",
+      "description": "北辰地图店特制的黄铜路针，可装入任一饰品槽。",
+      "roast": "正面工整刻着个北字，翻到背面一看，居然还偷偷刻了个浅浅的南字！",
       "price": 32,
       "initial_qty": 0,
       "battle_effect": null,
@@ -283,36 +347,45 @@
       "id": "wheat_roll",
       "name": "盐花麦包",
       "category": "料理",
-      "description": "战斗中为一名伙伴恢复 18 点 HP。",
-      "roast": "掰开还留着炉膛的热气。",
+      "description": "金穗面包坊趁麦包出炉还烫手时撒上粗盐粒，外酥里软满口麦香。",
+      "roast": "掰开瞬间冒出一股热腾腾的白汽，光闻味儿肚子就开始咕噜叫啦。",
       "price": 8,
       "initial_qty": 0,
-      "battle_effect": {
+      "meal_effect": {
         "type": "heal_hp",
-        "value": 18
+        "value": 18,
+        "duration_minutes": 480,
+        "bonuses": {
+          "def": 1
+        }
       }
     },
     "berry_tart": {
       "id": "berry_tart",
       "name": "蓝莓塔",
       "category": "料理",
-      "description": "战斗中为一名伙伴恢复 16 点 SP。",
-      "roast": "吃完记得把嘴角的蓝色擦掉。",
+      "description": "咬破酥脆金黄的塔皮，酸酸甜甜的蓝莓果酱立刻在嘴里爆开。",
+      "roast": "吃完千万记得擦嘴角，不然满嘴蓝紫活像刚偷吃过墨水！",
       "price": 12,
       "initial_qty": 0,
-      "battle_effect": {
+      "meal_effect": {
         "type": "heal_sp",
-        "value": 16
+        "value": 16,
+        "duration_minutes": 1440,
+        "bonuses": {
+          "crit": 4,
+          "haste": 20
+        }
       }
     },
     "herb_broth": {
       "id": "herb_broth",
       "name": "薄荷药汤",
-      "category": "料理",
-      "description": "战斗中为一名伙伴恢复 54 点 HP。",
-      "roast": "闻着像一整片刚割过的草地。",
+      "category": "战斗补给",
+      "description": "药汤面上浮着三片翠绿薄荷叶，喝到碗底才尝出那股提神醒脑的真苦味。",
+      "roast": "凑近一闻，活像一头栽进刚割过草的夏日牧场！",
       "price": 22,
-      "initial_qty": 0,
+      "initial_qty": 2,
       "battle_effect": {
         "type": "heal_hp",
         "value": 54
@@ -321,11 +394,11 @@
     "sage_tea": {
       "id": "sage_tea",
       "name": "鼠尾草茶",
-      "category": "料理",
-      "description": "战斗中为一名伙伴恢复 24 点 SP。",
-      "roast": "药师坚持一杯只能放三片叶子。",
+      "category": "战斗补给",
+      "description": "刚泡好时略带草木涩味，等放凉几分，舌尖便会泛起清冽甘甜。",
+      "roast": "薄荷药房奥里老板极其固执，死活规定每杯只能精准放三片叶子。",
       "price": 16,
-      "initial_qty": 0,
+      "initial_qty": 2,
       "battle_effect": {
         "type": "heal_sp",
         "value": 24
@@ -335,34 +408,43 @@
       "id": "smoked_trout",
       "name": "熏香鳟鱼",
       "category": "料理",
-      "description": "战斗中为一名伙伴恢复 48 点 HP。",
-      "roast": "这次用的是苹果木。",
+      "description": "鲜嫩河鳟拿细绳扎成小束慢火熏透，旅途中随手拆开就能大快朵颐。",
+      "roast": "卖鱼韦德得意扬扬透露：这回换了果园苹果木熏的，香着呢！",
       "price": 20,
       "initial_qty": 0,
-      "battle_effect": {
+      "meal_effect": {
         "type": "heal_hp",
-        "value": 48
+        "value": 48,
+        "duration_minutes": 1440,
+        "bonuses": {
+          "atk": 1,
+          "def": 2
+        }
       }
     },
     "orchard_apple": {
       "id": "orchard_apple",
       "name": "脆红苹果",
       "category": "料理",
-      "description": "战斗中为一名伙伴恢复 11 点 HP。",
-      "roast": "越嚼越响，埋伏的时候最好别吃。",
+      "description": "果皮红彤彤绷得发亮，拿袖子随便蹭两下就能照出人影。",
+      "roast": "咬起来咔嚓咔嚓巨响——潜行埋伏时千万别嘴馋啃这个！",
       "price": 5,
       "initial_qty": 0,
-      "battle_effect": {
+      "meal_effect": {
         "type": "heal_hp",
-        "value": 11
+        "value": 11,
+        "duration_minutes": 1440,
+        "bonuses": {
+          "haste": 20
+        }
       }
     },
     "daisy_dew": {
       "id": "daisy_dew",
       "name": "雏菊露",
-      "category": "料理",
-      "description": "战斗中为一名伙伴恢复 9 点 SP。",
-      "roast": "瓶口粘着一片小花瓣。",
+      "category": "战斗补给",
+      "description": "花婆婆紫罗清早走遍半片花田才攒满一小瓶的雏菊晨露。",
+      "roast": "透亮的玻璃瓶口还俏皮粘着半片雪白小花瓣呢。",
       "price": 7,
       "initial_qty": 0,
       "battle_effect": {
@@ -374,8 +456,8 @@
       "id": "wheat_pendant",
       "name": "麦穗坠",
       "category": "饰品",
-      "description": "驿道西南的草丛里偶尔能找到。",
-      "roast": "这一粒怎么嚼不动？还好没咽下去。",
+      "description": "偶尔能在风铃驿道草丛里捡到的金色麦穗吊坠。",
+      "roast": "刚才顺嘴咬了一口发现硬得硌牙——幸好没真咽下去！",
       "price": 0,
       "initial_qty": 0,
       "passive": {
@@ -406,11 +488,18 @@
           }
         ]
       },
-      "affix": {"type": "pierce", "values": [6, 12], "text": "破防目标伤害 +%d%%"},
+      "affix": {
+        "type": "pierce",
+        "values": [
+          6,
+          12
+        ],
+        "text": "破防目标伤害 +%d%%"
+      },
       "name": "荆枝猎弓",
       "category": "主武器",
-      "description": "驿道东南，稻草人背着的弓。",
-      "roast": "稻草人没用过这把弓。两只手忙着赶鸟呢。",
+      "description": "驿道东南那伙暴躁稻草人背在身后的结实荆枝猎弓。",
+      "roast": "稻草人大概压根没拉过弦，两只手整天忙着挥草叉撵鸟呢！",
       "price": 0,
       "initial_qty": 0,
       "passive": {
@@ -425,8 +514,8 @@
       "id": "fluff_knot",
       "name": "风绒结",
       "category": "饰品",
-      "description": "牧场西侧的风灵把绒毛编成了结。",
-      "roast": "打个喷嚏的工夫，它已经先到前面去了。",
+      "description": "牧场西侧蒲公英风灵把轻盈绒毛细细编成的护身风结。",
+      "roast": "刚打个喷嚏的工夫，这轻飘飘的小玩意儿已经乘风飘出三步远了！",
       "price": 0,
       "initial_qty": 0,
       "passive": {
@@ -459,11 +548,18 @@
           }
         ]
       },
-      "affix": {"type": "plate", "values": [5, 10], "text": "每轮首次受击减伤 %d%%"},
+      "affix": {
+        "type": "plate",
+        "values": [
+          5,
+          10
+        ],
+        "text": "每轮首次受击减伤 %d%%"
+      },
       "name": "蜂蜡圆盾",
       "category": "主武器",
-      "description": "牧场东侧的蜂巢层层压成的盾。",
-      "roast": "烤肉时千万别拿它当锅。",
+      "description": "响铃牧场护蜜蜂用金黄蜂蜡层层压实的坚韧圆盾。",
+      "roast": "温馨提示：就算再馋烤肉，也千万别拿蜂蜡盾架火上当煎锅！",
       "price": 0,
       "initial_qty": 0,
       "passive": {
@@ -479,8 +575,8 @@
       "material": true,
       "name": "铁砂",
       "category": "材料",
-      "description": "在红砧铁匠铺强化武器。击败游荡怪必得，重复装备也能拆出铁砂。",
-      "roast": "希尔达说，今晚的麦包里最好一粒也别有。",
+      "description": "带去红砧铁匠铺强化武器的好料。打赢游荡怪必得，拆解多余装备也能攒到。",
+      "roast": "希尔达严肃警告：今晚烤麦包时，灶台上最好一粒铁砂都别见着！",
       "price": 14,
       "initial_qty": 0
     },
@@ -488,8 +584,8 @@
       "id": "linen",
       "name": "亚麻布",
       "category": "材料",
-      "description": "裁缝铺缝制披肩，鲜花摊编花冠。",
-      "roast": "十字路口的风把它吹成了帆。",
+      "description": "结实透气的上等亚麻布，裁缝铺用来缝披肩，花摊拿来编花冠。",
+      "roast": "挂在十字路口一迎风，鼓起来简直像面扬帆起航的小风帆。",
       "price": 8,
       "initial_qty": 0,
       "material": true
@@ -498,8 +594,8 @@
       "id": "charcoal",
       "name": "硬木炭",
       "category": "材料",
-      "description": "交给鲜鱼摊或炭烤摊，现场熏鱼、烤肉。",
-      "roast": "手指黑了。正好给地图添一条小路。",
+      "description": "耐烧少烟的优质硬木炭，熏鱼摊和炭烤摊离了它可都开不了张。",
+      "roast": "摸完手指乌漆麻黑的——嘿，正好顺手给地图补画一条乡间小道！",
       "price": 5,
       "initial_qty": 0,
       "material": true
@@ -508,8 +604,8 @@
       "id": "mint_leaf",
       "name": "嫩薄荷",
       "category": "材料",
-      "description": "在薄荷药房调配浓缩药剂。",
-      "roast": "莱恩嚼了一片，连呼吸都带着北风。",
+      "description": "刚摘下来的清凉嫩薄荷，带去薄荷药房能跟药汤合熬成浓薄荷剂。",
+      "roast": "莱恩随手摘了一片嚼进嘴里，连呼出来的气都带着北境凉风！",
       "price": 4,
       "initial_qty": 0,
       "material": true
@@ -517,9 +613,9 @@
     "mint_tonic": {
       "id": "mint_tonic",
       "name": "浓薄荷剂",
-      "category": "料理",
-      "description": "战斗中为一名伙伴恢复 90 点 HP。",
-      "roast": "奥里说只喝一口。希尔达问能不能用汤勺。",
+      "category": "战斗补给",
+      "description": "整整一大锅薄荷药汤慢火浓缩而成的救命良药。",
+      "roast": "奥里叮嘱每次只喝一小口，希尔达却认真追问能不能改用大汤勺喝。",
       "price": 0,
       "initial_qty": 0,
       "battle_effect": {
@@ -531,48 +627,69 @@
       "id": "apple_loaf",
       "name": "苹果麦饼",
       "category": "料理",
-      "description": "战斗中为一名伙伴恢复 34 点 SP。",
-      "roast": "沿着烤纹掰开，苹果馅正好一人一半。",
+      "description": "两面烤得焦香酥脆的麦饼，裂纹边还挂着晶莹剔透的苹果糖浆。",
+      "roast": "顺着烤纹轻轻一掰，滚烫香甜的苹果馅正好一人分一半！",
       "price": 0,
       "initial_qty": 0,
-      "battle_effect": {
+      "meal_effect": {
         "type": "heal_sp",
-        "value": 34
+        "value": 34,
+        "duration_minutes": 2160,
+        "bonuses": {
+          "spd": 3,
+          "crit": 6
+        }
       }
     },
     "apple_juice": {
       "id": "apple_juice",
       "name": "鲜榨苹果汁",
       "category": "料理",
-      "description": "战斗中为一名伙伴恢复 32 点 HP。",
-      "roast": "萝文说杯底的果肉也得吃完。",
+      "description": "两颗脆红苹果连皮现榨，晃一晃杯壁便挂满细腻清甜的果沫。",
+      "roast": "果农萝文笑着嘱咐：沉在杯底的鲜果肉才是精华，一口都别浪费！",
       "price": 0,
       "initial_qty": 0,
-      "battle_effect": {
+      "meal_effect": {
         "type": "heal_hp",
-        "value": 32
+        "value": 32,
+        "duration_minutes": 1440,
+        "bonuses": {
+          "spd": 2,
+          "haste": 25
+        }
       }
     },
     "coal_platter": {
       "id": "coal_platter",
       "name": "炭火拼盘",
       "category": "料理",
-      "description": "战斗中为一名伙伴恢复 88 点 HP。",
-      "roast": "你要问哪一半是我的，得在希尔达动筷之前问。",
+      "description": "香熏烤鱼垫底、滋滋冒油的烤肉串架顶，揭开油纸瞬间香飘整条街！",
+      "roast": "想搞清楚拼盘哪一半归你？趁希尔达还没动筷子之前赶紧问清楚！",
       "price": 0,
       "initial_qty": 0,
-      "battle_effect": {
+      "meal_effect": {
         "type": "heal_hp",
-        "value": 88
+        "value": 88,
+        "duration_minutes": 2880,
+        "bonuses": {
+          "atk": 3,
+          "def": 2
+        }
       }
     },
     "linen_cape": {
       "id": "linen_cape",
-      "affix": {"type": "haste", "values": [4], "text": "HP 低于三成时速度 +%d"},
+      "affix": {
+        "type": "haste",
+        "values": [
+          4
+        ],
+        "text": "HP 低于三成时速度 +%d"
+      },
       "name": "双层披肩",
       "category": "饰品",
-      "description": "伊里丝在里层密密缝了三道线。",
-      "roast": "衬里还有一个刚好放得下麦包的口袋。",
+      "description": "蓝线裁缝伊里丝在里层密密压了三道防风暗线的暖和双层披肩。",
+      "roast": "最贴心的是内衬居然藏着个暗袋，大小刚好塞进一只热麦包！",
       "price": 0,
       "initial_qty": 0,
       "passive": {
@@ -586,8 +703,8 @@
       "id": "flower_crown",
       "name": "雏菊花冠",
       "category": "饰品",
-      "description": "紫罗将花枝编进了亚麻细绳。",
-      "roast": "戴上后，蜜蜂一路送我到了牧场。",
+      "description": "花婆婆紫罗亲手将新鲜雏菊编进亚麻细绳的俏皮花冠。",
+      "roast": "戴在头上刚走出镇门，一群热情小蜜蜂愣是嗡嗡护送了我们一路！",
       "price": 0,
       "initial_qty": 0,
       "passive": {
@@ -602,8 +719,8 @@
       "source": "驿道史莱姆",
       "name": "麦胶",
       "category": "材料",
-      "description": "炼金原料。来自风铃驿道的麦田史莱姆。",
-      "roast": "只碰了一下，食指和拇指就分不开了。",
+      "description": "薄荷药房炼金必备的弹性麦胶，风铃驿道的麦田史莱姆身上就能打到。",
+      "roast": "好奇用指尖沾了一点点，结果食指和拇指愣是黏在一起半天分不开！",
       "price": 0,
       "initial_qty": 0,
       "material": true
@@ -613,8 +730,8 @@
       "source": "驿道稻草人",
       "name": "韧纤维",
       "category": "材料",
-      "description": "炼金原料。来自驿道稻草人、牧场角羊和邮袋鼹、旧风车岭麦穗松鼠。",
-      "roast": "扯不断，拴好地图应该够牢了。",
+      "description": "韧性十足的炼金纤维，驿道稻草人、牧场角羊邮袋鼹及旧风车松鼠都会掉落。",
+      "roast": "使出吃奶劲都扯不断，拿来捆地图筒绝对稳当得很！",
       "price": 0,
       "initial_qty": 0,
       "material": true
@@ -624,8 +741,8 @@
       "source": "牧场风灵",
       "name": "青风粉",
       "category": "材料",
-      "description": "炼金原料。来自响铃牧场的蒲公英风灵、衔铃喜鹊和旧风车岭的发条鸮。",
-      "roast": "一开瓶，风就往外跑。",
+      "description": "装在玻璃小瓶里泛着微光的青风粉，找牧场风灵、喜鹊或旧风车发条鸮可得。",
+      "roast": "拔开木塞的瞬间，里头憋着的一小股清风差点直接溜走！",
       "price": 0,
       "initial_qty": 0,
       "material": true
@@ -635,8 +752,8 @@
       "source": "牧场护蜜蜂",
       "name": "六角蜂蜡",
       "category": "材料",
-      "description": "炼金原料。来自响铃牧场东侧的六角护蜜蜂。",
-      "roast": "每一块都有六条边，希尔达说正好分六口。",
+      "description": "香气四溢的六角蜂蜡，响铃牧场东边那群护蜜蜂正严防死守着蜂巢呢。",
+      "roast": "每块都整整齐齐带六条边，希尔达笑说刚好方便大家按边咬六口！",
       "price": 0,
       "initial_qty": 0,
       "material": true
@@ -647,7 +764,7 @@
         "title": "沙海的第二声铃",
         "name": "长空回响",
         "effect": "echo_arrow",
-        "description": "苍环巡线后，同伴下次攻击追加一次追击。",
+        "description": "使出苍环巡线后，同伴下次出手会多追击一次。",
         "note": "船首的铃先响，船尾的铃总要等一会儿。莱恩想知道，要把弦绷到多紧，第二声才会恰好落在同伴出手的时候。",
         "steps": [
           {
@@ -662,11 +779,18 @@
           }
         ]
       },
-      "affix": {"type": "chime", "values": [1, 2], "text": "同伴消耗红记时回复自身 %d SP"},
+      "affix": {
+        "type": "chime",
+        "values": [
+          1,
+          2
+        ],
+        "text": "同伴消耗红记时回复自身 %d SP"
+      },
       "name": "鸣风弓",
       "category": "主武器",
-      "description": "莱恩专用。拉满弓弦，能听见两声风铃。",
-      "roast": "我按着地图走，弓却总朝有风的地方响。",
+      "description": "莱恩专用炼金良弓，每次拉满弓弦都会响起两声清越风铃。",
+      "roast": "我老老实实照着地图走，这把弓却总爱朝着起风的远方嗡嗡轻鸣。",
       "price": 0,
       "initial_qty": 0,
       "passive": {
@@ -683,7 +807,7 @@
         "title": "潮声里的晚饭",
         "name": "昨日的晚餐",
         "effect": "supper",
-        "description": "热餐溢出量的一半转为护盾，上限 15% 体力。",
+        "description": "热餐多出的治疗量有一半变成护盾，最多抵挡 15% 体力的伤害。",
         "note": "码头的夜班结束时，最后一锅汤早就凉了。把一层琥珀贴在锅盖底下，试着留住那一点热气。",
         "steps": [
           {
@@ -698,11 +822,18 @@
           }
         ]
       },
-      "affix": {"type": "broth", "values": [6, 12], "text": "热餐和分锅回复 +%d"},
+      "affix": {
+        "type": "broth",
+        "values": [
+          6,
+          12
+        ],
+        "text": "热餐和分锅回复 +%d"
+      },
       "name": "琥珀盾",
       "category": "主武器",
-      "description": "希尔达专用。盾面封着一朵蒲公英。",
-      "roast": "炖汤时别让我拿它盖锅。花会醒的。",
+      "description": "希尔达专用琥珀圆盾，澄澈盾面正中封印着一朵永不凋谢的蒲公英。",
+      "roast": "炖汤时可千万别顺手拿它盖锅盖——热气一熏，里头的小花怕是要醒过来！",
       "price": 0,
       "initial_qty": 0,
       "passive": {
@@ -716,9 +847,9 @@
     "gel_salve": {
       "id": "gel_salve",
       "name": "麦胶软膏",
-      "category": "炼金药剂",
-      "description": "战斗中为一名伙伴恢复 65 点 HP。",
-      "roast": "涂得太厚，揭下来还能看见伤口的地图。",
+      "category": "战斗补给",
+      "description": "抹在伤口上透着浅浅金光，居然散发着刚出炉麦包的温暖香气。",
+      "roast": "涂太厚的话，等干透揭下来还能清清楚楚看见一张伤口地形图！",
       "price": 0,
       "initial_qty": 0,
       "battle_effect": {
@@ -729,9 +860,9 @@
     "wind_draught": {
       "id": "wind_draught",
       "name": "青风灵露",
-      "category": "炼金药剂",
-      "description": "战斗中为一名伙伴恢复 40 点 SP。",
-      "roast": "得捏紧瓶口，不然一转眼就只剩瓶子。",
+      "category": "战斗补给",
+      "description": "瓶底永远旋转着一缕活泼小旋风，哪怕木塞压紧也不肯安分。",
+      "roast": "拔塞喝药时一定要捏稳瓶口，不然眨眼工夫风就跑光只剩空瓶子！",
       "price": 0,
       "initial_qty": 0,
       "battle_effect": {
@@ -742,14 +873,59 @@
     "amber_elixir": {
       "id": "amber_elixir",
       "name": "琥珀灵药",
-      "category": "炼金药剂",
-      "description": "战斗中为一名伙伴恢复 150 点 HP。",
-      "roast": "这一滴在瓶底滚来滚去，怎么也不肯化。",
+      "category": "战斗补给",
+      "description": "举到阳光下仔细一瞧，澄澈琥珀药液里正悬浮着一粒闪亮花粉。",
+      "roast": "那粒倔强的金色花粉在瓶底骨碌碌打转，怎么晃都不肯化开。",
       "price": 0,
       "initial_qty": 0,
       "battle_effect": {
         "type": "heal_hp",
         "value": 150
+      }
+    },
+    "reed_whistle": {
+      "id": "reed_whistle",
+      "name": "芦苇哨",
+      "category": "饰品",
+      "description": "河湾青芦苇削成的小风哨，吹口边还留着几道可爱的小鸭喙印。",
+      "roast": "随手试吹了一声，结果把河湾一整队背篓鸭浩浩荡荡招回了驿站！",
+      "price": 0,
+      "initial_qty": 0,
+      "passive": {
+        "slot": "accessory",
+        "type": "town_craft",
+        "stat": "spd",
+        "value": 2
+      }
+    },
+    "antler_bell": {
+      "id": "antler_bell",
+      "name": "鹿角铃",
+      "category": "饰品",
+      "description": "缠在古老鹿角上的清雅铜铃，无论怎么摇晃都只肯响起独一无二的澄澈单音。",
+      "roast": "奇怪的是每逢下起小雨，铜铃里头总会悄悄飘出一瓣粉嫩桃花。",
+      "price": 0,
+      "initial_qty": 0,
+      "passive": {
+        "slot": "accessory",
+        "type": "town_craft",
+        "stat": "def",
+        "value": 2
+      }
+    },
+    "kiln_scale": {
+      "id": "kiln_scale",
+      "name": "赤窑逆鳞",
+      "category": "饰品",
+      "description": "赤窑翼龙换班时蜕下的火红逆鳞，自带的温润余温甚至能把皱地图熨平。",
+      "roast": "就是千万别聊着天忘了翻面——我那张峡谷图上现在凭空多出一座焦黑大山！",
+      "price": 0,
+      "initial_qty": 0,
+      "passive": {
+        "slot": "accessory",
+        "type": "town_craft",
+        "stat": "atk",
+        "value": 3
       }
     }
   }

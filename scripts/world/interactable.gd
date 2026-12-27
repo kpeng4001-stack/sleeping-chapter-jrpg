@@ -22,6 +22,7 @@ const WIND_POINTER: PackedScene = preload("res://scenes/entities/wind_pointer.ts
 var _needle: Sprite2D
 var _turn: Tween
 var _direction: int = -1
+var _original_path: String
 var _variant_path: String
 var _variant_flag: String
 var _targeted: bool = false
@@ -33,10 +34,23 @@ var _anchor_bottom: bool = true
 var _default_facing: String = GameConstants.DIRECTION_DOWN
 
 
+func _enter_tree() -> void:
+	EventBus.state_changed.connect(_refresh_indicator_texture)
+
+
+func _exit_tree() -> void:
+	EventBus.state_changed.disconnect(_refresh_indicator_texture)
+	_targeted = false
+	_time = 0.0
+	if indicator != null:
+		indicator.visible = false
+		indicator.position = indicator_offset
+		prop_sprite.scale = Vector2.ONE
+		sparkle_hint.modulate.a = 1.0
+
+
 func _ready() -> void:
 	indicator.visible = false
-	if not EventBus.state_changed.is_connected(_refresh_indicator_texture):
-		EventBus.state_changed.connect(_refresh_indicator_texture)
 	_apply_visual_and_physics()
 	_refresh_indicator_texture()
 
@@ -67,6 +81,8 @@ func setup_from_room_config(cfg: Dictionary, npc_data: Dictionary = {}) -> void:
 	_override_sprite_path = String(cfg.get("sprite_path", ""))
 	z_index = int(cfg.get("z_index", 0))
 	_sprite_frames_path = String(npc_data.get("sprite_frames", ""))
+	if _sprite_frames_path != "":
+		indicator_offset.y = minf(-56.0, indicator_offset.y) * MapGeometry.PERSON_SCALE
 	_default_facing = String(npc_data.get("default_facing", GameConstants.DIRECTION_DOWN))
 	if is_node_ready():
 		_apply_visual_and_physics()
@@ -84,16 +100,17 @@ func _apply_visual_and_physics() -> void:
 	if _sprite_frames_path != "":
 		anim_sprite.visible = true
 		anim_sprite.sprite_frames = DataManager.load_sprite_frames(_sprite_frames_path)
-		anim_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		MapGeometry.fit_person(anim_sprite)
 		var idle_name: String = "idle_%s" % _default_facing
 		if anim_sprite.sprite_frames != null and anim_sprite.sprite_frames.has_animation(idle_name):
 			anim_sprite.play(idle_name)
 	elif not _hotspot_only:
 		prop_sprite.visible = true
-		var data: Dictionary = DataManager.get_interactable(interactable_id)
+		var data: Dictionary = DataManager.interactables.get(interactable_id, {})
 		var sprite_path: String = _override_sprite_path if _override_sprite_path != "" else String(data.get("sprite_path", ""))
 		var variant: Dictionary = data.get("sprite_variant", {})
 		if not variant.is_empty():
+			_original_path = sprite_path
 			_variant_flag = variant.flag
 			_variant_path = variant.path
 		if data.has("wind_dial"):
@@ -142,6 +159,7 @@ func face_towards(world_pos: Vector2) -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	if _targeted:
+		indicator.visible = GameState.ui_mode != GameConstants.UIMode.DIALOGUE
 		indicator.position = indicator_offset + Vector2(0.0, sin(_time * 6.0) * 2.2)
 	if gentle_breathe and prop_sprite.visible:
 		var breath: float = 1.0 + sin(_time * 2.6) * 0.03
@@ -161,13 +179,14 @@ func set_targeted(active: bool) -> void:
 
 
 func _refresh_indicator_texture() -> void:
-	if interactable_id == "":
+	if interactable_id.is_empty() or not is_inside_tree() or is_queued_for_deletion():
 		return
 	if _needle != null:
 		_point_dial(GameState.wind_direction(interactable_id))
-	if not _variant_flag.is_empty() and GameState.has_flag(_variant_flag):
-		if prop_sprite.texture.resource_path != _variant_path:
-			prop_sprite.texture = DataManager.load_texture(_variant_path)
+	if not _variant_flag.is_empty():
+		var desired: String = _variant_path if GameState.has_flag(_variant_flag) else _original_path
+		if prop_sprite.texture.resource_path != desired:
+			prop_sprite.texture = DataManager.load_texture(desired)
 			if _anchor_bottom:
 				prop_sprite.offset.y = -prop_sprite.texture.get_height() * 0.5 + 8.0
 	var summary: Dictionary = GameState.get_interactable_summary(interactable_id)
@@ -214,7 +233,10 @@ func interact() -> void:
 			"total_stages": int(resolved.get("total_stages", 1)),
 		},
 	}
-	if not String(resolved.get("chapter", "")).is_empty():
+	if resolved.has("morning"):
+		payload.meta = {"type": GameConstants.META_TYPE_DIALOGUE, "morning": resolved.morning,
+			"interactable_id": interactable_id, "title": resolved.get("chapter", "")}
+	elif not String(resolved.get("chapter", "")).is_empty():
 		payload.meta = {"type": GameConstants.META_TYPE_DIALOGUE, "milestone": true, "title": resolved.chapter}
 	elif resolved.has("tale"):
 		payload.meta = {

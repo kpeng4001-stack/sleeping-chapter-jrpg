@@ -78,12 +78,14 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="Speed" type="Button" parent="Center/Panel/Column/Options"]
+mouse_default_cursor_shape = 2
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 custom_minimum_size = Vector2(0, 48)
 
 [node name="Run" type="Button" parent="Center/Panel/Column/Options"]
+mouse_default_cursor_shape = 2
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
@@ -93,22 +95,18 @@ layout_mode = 2
 theme_override_constants/separation = 14
 
 [node name="Reset" type="Button" parent="Center/Panel/Column/Buttons"]
+mouse_default_cursor_shape = 2
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
-text = "恢复默认  Q"
+text = "恢复默认  [Q]"
 
 [node name="Close" type="Button" parent="Center/Panel/Column/Buttons"]
+mouse_default_cursor_shape = 2
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
-text = "保存并返回  X"
-
-[node name="Hint" type="Label" parent="."]
-offset_left = 77.0
-offset_top = 891.0
-offset_right = 1003.0
-offset_bottom = 953.0
-theme_type_variation = &"InkNote"
-theme_override_font_sizes/font_size = 19
-horizontal_alignment = 1
+theme_type_variation = &"PrimaryAction"
+text = "保存并返回  [X]"

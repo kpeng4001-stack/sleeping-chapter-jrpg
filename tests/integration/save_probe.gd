@@ -8,19 +8,22 @@ func _ready() -> void:
 		return
 	var main: Node = preload("res://scenes/main.tscn").instantiate()
 	main.save_system = SaveSystem.new(args[0])
+	main.audio_path = args[0].path_join("audio.cfg")
 	add_child(main)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var menu: SaveMenu = main.save_menu
-	var ok: bool = menu.visible and menu.startup and menu.loading and menu.selected == 1
+	var ok: bool = main.title_screen.visible and not menu.visible
 	var event: InputEventAction = InputEventAction.new()
 	event.action = GameConstants.ACTION_INTERACT
 	event.pressed = true
 	get_viewport().push_input(event, true)
+	ok = ok and menu.visible and menu.startup and menu.loading and menu.selected == 1
+	get_viewport().push_input(event, true)
 	for i: int in range(7):
 		await get_tree().physics_frame
 	var world: WorldMap = main.world_map
-	ok = ok and GameState.can_player_move() and not menu.visible and not main.dialogue_box.is_dialogue_active()
+	ok = ok and GameState.can_player_move() and not menu.visible and not main.title_screen.visible and not main.dialogue_box.is_dialogue_active()
 	ok = ok and GameState.current_room_id == "room_windbell_road" and GameState.gold == 123
 	ok = ok and world.player.position.is_equal_approx(Vector2(345.25, 301.5))
 	ok = ok and world.player.facing_vector == Vector2.LEFT and world.player.facing_dir == GameConstants.DIRECTION_LEFT

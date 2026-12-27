@@ -1,0 +1,192 @@
+"""Read the same route variants as a player arriving with or without optional clues."""
+
+from itertools import product
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from validation import tables
+
+
+def pages(scene, *flags):
+    result = []
+    for line in scene["lines"]:
+        cond = line.get("condition", {})
+        if not cond or (cond["flag"] in flags) == cond.get("equals", True):
+            result.append(line)
+    return result
+
+
+def text(lines, portrait=None):
+    return "".join(line["text"] for line in lines if portrait is None or line["portrait"] == portrait)
+
+
+class JourneyContinuity(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        data = tables.load_tables(ROOT)
+        cls.scenes = data["dialogues"]["dialogues"]
+        cls.props = data["interactables"]["interactables"]
+        cls.journey = data["journey"]["journey"]
+        cls.book = cls.journey["register"]
+        cls.skits = data["skits"]["skits"]
+
+    def test_convoy_and_return_cart_survive_missing_intro_or_survey_clue(self):
+        for intro, inspected in product((True, False), repeat=2):
+            flags = [k for k, on in (("flag_roland_headed_to_ruin", intro),
+                                     ("flag_compass_inspected", inspected)) if on]
+            redraw = pages(self.scenes["dlg_redraw_bridge"], *flags)
+            loan = pages(self.scenes["dlg_borrow_seal"], *flags)
+            with self.subTest(intro=intro, inspected=inspected):
+                self.assertEqual("星纹" in text(redraw), inspected)
+                self.assertEqual(sum("bridge_survey" in line for line in redraw), 1)
+                self.assertIn("南坡", text(redraw, "roland"))
+                self.assertIn("麦包", text(redraw, "roland"))
+                self.assertIn("牙印", text(redraw, "roland"))
+                self.assertIn("井边", text(redraw, "roland"))
+                self.assertIn("回程车", text(loan))
+                self.assertIn("十二斤半", text(loan, "uncle_ba"))
+                self.assertIn(self.book["place"], text(loan, "hilda"))
+                self.assertIn("敲门", text(loan, "hilda"))
+                self.assertNotIn("升井", text(loan))
+                self.assertEqual(len(redraw + loan), 10 + int(inspected))
+                seconds = sum(max(1.6, len(line["text"]) / 7 + 0.45) for line in redraw + loan)
+                self.assertLessEqual(seconds, 55 if inspected else 50)
+
+    def test_the_friends_decide_to_go_together_before_turning_the_slip(self):
+        lines = pages(self.scenes["dlg_west_farewell"])
+        address = next(i for i, line in enumerate(lines) if line.get("register") == "address")
+        before = lines[:address]
+        self.assertIn("南坡", text(before, "uncle_ba"))
+        self.assertIn("焦边", text(before))
+        self.assertIn(self.book["town"], text(before, "hilda"))
+        self.assertIn("敲", text(before, "raine"))
+        self.assertIn("画", text(before, "raine"))
+        self.assertIn("背地图筒", text(lines[address + 1:], "raine"))
+
+    def test_recognition_and_promises_pay_off_in_order(self):
+        morning = self.journey["morning"]
+        breakfast = text(morning["steps"]["breakfast"]["lines"])
+        self.assertIn("小羊", breakfast)
+        self.assertIn("小羊", text(morning["steps"]["letter"]["lines"]))
+        self.assertNotIn("鱼干", text(morning["asides"]["inn_display"]))
+        first = text(pages(self.scenes["dlg_borrow_seal"]))
+        self.assertIn("平底锅", first)
+        self.assertIn("钩", first)
+        arrival = text(pages(self.scenes["dlg_shift_start"]))
+        self.assertIn("钩", arrival)
+        self.assertIn("封井钟", arrival)
+        self.assertIn("七天假条", arrival)
+
+    def test_optional_shared_route_ends_at_the_well(self):
+        route = text(pages(self.skits["skit_menu"]))
+        self.assertIn("石井", route)
+        self.assertNotIn("我家", route)
+        self.assertIn("面团", route)
+
+    def test_old_signed_save_reaches_mia_with_no_extras(self):
+        door = pages(self.scenes["dlg_shift_start"])
+        self.assertIn("敲门", text(door, "narrator"))
+        self.assertIn(self.book["place"], "".join(p for line in door for p in line.get("paper", ())))
+        self.assertIn("全员升井", text(door, "raine"))
+        self.assertNotIn("借调", text(door))
+        rack = pages(self.props["canyon_boxes"]["default"][-1])
+        for worker in ("阿葵", "老石", "双胞胎", "小钳", "舟", "小满"):
+            self.assertIn(worker, text(rack))
+        self.assertIn("借调", text(rack, "mia"))
+        self.assertIn("炽风之印", text(rack, "mia"))
+        self.assertIn("盾", text(rack, "mia"))
+        self.assertIn("灶膛", text(rack, "raine"))
+        self.assertEqual(text(rack).count("灶膛"), 1)
+
+    def test_detours_before_and_after_the_signal(self):
+        door = self.scenes["dlg_valve_first"]
+        self.assertIn("锅", text(pages(door)))
+        tapped = ["flag_ch1_signal"]
+        self.assertIn("左下角", text(pages(door, *tapped)))
+        for key in ("canyon_boxes", "npc_mia"):
+            entry = self.props[key]["default"]
+            repeat = next(row for row in entry if row.get("condition", {}).get("flag") == "flag_ch1_boxes")
+            self.assertIn("铁砧酒馆", text(pages(repeat)))
+            self.assertIn("阀", text(pages(repeat, *tapped)))
+        pot = self.props["canyon_pot"]["default"][1]
+        self.assertIn("阀", text(pages(pot, *tapped)))
+        self.assertIn("矿轨", text(pages(pot, *tapped, "flag_ch1_valve")))
+
+    def test_tale_callbacks_never_gate_the_rescue(self):
+        for choice in ("", "fish", "ruts"):
+            pot = pages(self.props["canyon_pot"]["default"][-1], "flag_tale_raine_" + choice)
+            self.assertEqual([line["sfx"] for line in pot if "sfx" in line],
+                             ["pipe_call", "pipe_last", "lid_reply"])
+            self.assertIn("旧矿轨", text(pot))
+            self.assertIn("阀", text(pot))
+            self.assertEqual("鱼" in text(pot), choice == "fish")
+            self.assertEqual("车辙" in text(pot), choice == "ruts")
+        for choice in ("", "tab", "seam"):
+            valve = pages(self.props["canyon_valve"]["default"][2], "flag_tale_hilda_" + choice)
+            self.assertIn("五串", text(valve, "mia"))
+            self.assertEqual("纸耳" in text(valve), choice == "tab")
+            self.assertEqual("横缝" in text(valve), choice == "seam")
+
+    def test_crew_and_captain_each_get_an_answer(self):
+        rescue = pages(self.scenes["dlg_rescue"])
+        loan = pages(self.scenes["dlg_loan"])
+        self.assertIn("第七副", text(rescue))
+        self.assertIn("停", text(rescue))
+        self.assertIn("封井钟", text(loan))
+        self.assertIn("全员升井", text(loan, "mia"))
+        self.assertIn("炉心", text(loan, "raine"))
+        self.assertIn("新支管", text(loan, "raine"))
+        self.assertIn("七个", text(loan))
+        self.assertIn("换班房", text(loan, "mia"))
+        supper = pages(self.props["npc_mia"]["default"][1])
+        order = ("后门", "对不起", "副队……希尔达", "守阀记录", "写信", "洗完")
+        positions = [text(supper).rindex(word) for word in order]
+        self.assertEqual(positions, sorted(positions))
+        self.assertNotIn("明早往北", text(supper))
+        self.assertIn("寒钟修道院", text(supper, "raine"))
+        self.assertIn("辣油", text(supper))
+
+    def test_return_to_the_attic_is_after_the_departure(self):
+        lamp = self.skits["skit_lamp"]
+        self.assertEqual(lamp["unlock"]["requires_flag"], "flag_prologue_completed")
+        scene = text(pages(lamp))
+        self.assertNotIn("早上看你", scene)
+        self.assertIn("黄窗", scene)
+
+    def test_revisits_wait_for_the_matching_tale(self):
+        for name, flag, after in (("canyon_lift", "flag_tale_raine_levels", "后门"),
+                                  ("canyon_route", "flag_tale_raine_levels", "小葵"),
+                                  ("canyon_basket", "flag_tale_hilda_supper", "针脚")):
+            room = self.props[name]["default"][-1]
+            before = pages(room, "flag_ch1_completed")
+            later = pages(room, "flag_ch1_completed", flag)
+            with self.subTest(name=name):
+                self.assertTrue(before)
+                self.assertNotIn(after, text(before))
+                self.assertIn(after, text(later))
+                self.assertNotIn(before[0], later)
+
+    def test_early_skits_share_the_inn_history_without_a_home_visit(self):
+        eggs = text(pages(self.skits["skit_shield_egg"]))
+        self.assertIn("三个月", eggs)
+        self.assertIn("要是", eggs)
+        book = text(pages(self.skits["skit_noah_lost"]))
+        self.assertNotIn("你家", book)
+        self.assertIn("四个月", book)
+        self.assertIn("红笔", book)
+
+    def test_neighbors_distinguish_the_morning_from_the_return(self):
+        mayor = text(pages(self.props["npc_mayor_barton"]["default"][2]))
+        self.assertIn("划掉", mayor)
+        self.assertIn("添回来", mayor)
+        rider = text(pages(self.props["npc_roland"]["default"][-1]))
+        self.assertIn("路钟", rider)
+        self.assertNotIn("我去请", rider)
+        for key, after in (("npc_bess", "南坡"), ("npc_postman_joe", "红袜子")):
+            visit = self.props[key]["default"][-1]
+            with self.subTest(person=key):
+                self.assertNotIn(after, text(pages(visit)))
+                self.assertIn(after, text(pages(visit, "flag_prologue_completed")))

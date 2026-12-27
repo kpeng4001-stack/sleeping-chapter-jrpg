@@ -1,7 +1,7 @@
 class_name PathActionMenu
 extends Control
 
-@onready var target_label: Label = $MenuPanel/MenuVBox/TargetLabel
+@onready var target_label: Label = $MenuPanel/MenuVBox/Header/TargetLabel
 @onready var buttons_vbox: VBoxContainer = $MenuPanel/MenuVBox/ButtonsVBox
 @onready var desc_label: Label = $MenuPanel/MenuVBox/DescLabel
 
@@ -14,6 +14,7 @@ var _selected_idx: int = 0
 
 func _ready() -> void:
 	visible = false
+	$MenuPanel/MenuVBox/Header/Close.pressed.connect(close_menu)
 	EventBus.path_action_menu_requested.connect(open_for_target)
 
 
@@ -23,19 +24,19 @@ func is_menu_open() -> bool:
 
 func open_for_target(target_info: Dictionary) -> void:
 	var tid: String = String(target_info.get("id", ""))
-	if tid == "":
+	if _open or not GameState.can_player_move() or not DataManager.interactables.has(tid):
 		return
 	_target_id = tid
-	_actions = GameState.get_party_path_actions()
+	_actions = GameState.get_party_path_actions(tid)
 	if GameState.is_commission_contact(tid):
 		_actions.append({
 			"id": CommissionBoard.MENU_ID, "name": CommissionBoard.MENU_NAME, "actor_name": "代办",
-			"portrait": GameConstants.DEFAULT_PORTRAIT_PATH, "description": "接取委托或领取报酬。每日换新，已接的委托一直保留。"
+			"portrait": GameConstants.DEFAULT_PORTRAIT_PATH, "description": "每天换新委托，接下的委托不过期。"
 		})
 	if _actions.is_empty():
 		return
 
-	target_label.text = "%s   /   地图指令" % String(target_info.get("display_name", tid))
+	target_label.text = "%s　·　地图指令" % String(target_info.get("display_name", tid))
 	_rebuild_buttons()
 	_selected_idx = 0
 	_update_selection()
@@ -43,6 +44,7 @@ func open_for_target(target_info: Dictionary) -> void:
 	_open = true
 	visible = true
 	GameState.set_ui_mode(GameConstants.UIMode.PATH_ACTION)
+	EventBus.sfx_requested.emit("cursor", -5.0)
 
 
 func close_menu() -> void:
@@ -56,18 +58,16 @@ func close_menu() -> void:
 
 func _rebuild_buttons() -> void:
 	for child in buttons_vbox.get_children():
+		buttons_vbox.remove_child(child)
 		child.queue_free()
 	_buttons.clear()
 
-	var interact_data: Dictionary = DataManager.get_interactable(_target_id)
-	var pa_map: Dictionary = interact_data.get("path_actions", {})
-
 	for i in range(_actions.size()):
 		var pa: Dictionary = _actions[i]
-		var pa_id: String = String(pa.get("id", ""))
 		var btn := Button.new()
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.focus_mode = Control.FOCUS_NONE
+		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		btn.custom_minimum_size = Vector2(360.0, 60.0)
 		btn.icon = DataManager.load_texture(pa.portrait)
 		btn.expand_icon = true
@@ -79,8 +79,6 @@ func _rebuild_buttons() -> void:
 				_select(idx_copy)
 		)
 		btn.pressed.connect(func() -> void: _execute_action(idx_copy))
-		btn.set_meta("has_reaction", pa_map.has(pa_id))
-		btn.set_meta("cost_item", String((pa_map.get(pa_id, {}) as Dictionary).get("cost_item", "")))
 		buttons_vbox.add_child(btn)
 		_buttons.append(btn)
 
@@ -99,13 +97,14 @@ func _update_selection() -> void:
 		var pa: Dictionary = _actions[i]
 		var actor_name: String = String(pa.get("actor_name", ""))
 		var action_name: String = String(pa.get("name", ""))
-		var has_reaction: bool = bool(btn.get_meta("has_reaction", false))
-		var cost_item: String = String(btn.get_meta("cost_item", ""))
-		var tag: String = "  ·  有线索" if has_reaction and cost_item.is_empty() else ""
-		if cost_item != "":
+		var cost_item: String = pa.get("cost_item", "")
+		var tag: String = "  ·  有线索" if pa.get("has_reaction", false) else ""
+		if pa.get("used", false):
+			tag = "  ·  已记下"
+		elif not cost_item.is_empty():
 			var item_info: Dictionary = DataManager.get_item(cost_item)
 			var item_name: String = String(item_info.get("name", cost_item))
-			tag += "  /  需%s×1，持有%d" % [item_name, GameState.get_item_count(cost_item)]
+			tag = "　%s ×1　持有 %d" % [item_name, GameState.get_item_count(cost_item)]
 		btn.text = "  %s    %s%s" % [actor_name, action_name, tag]
 		btn.theme_type_variation = &"IconChosen" if i == _selected_idx else &"IconOrder"
 

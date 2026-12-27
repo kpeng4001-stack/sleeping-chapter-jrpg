@@ -65,8 +65,9 @@ func _test_level_cards() -> void:
 	_check.call(card != null and card._changes.size() == 2, "Both upgraded members share a single card")
 	if card:
 		var change: Dictionary = card._changes[0]
-		_check.call(change.after.stats.atk - change.before.stats.atk == 4 and "初露锋芒" in card._caption, "Milestone included in displayed growth")
-		_check.call(change.after.current == 6 and card.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Carry EXP and allow continued exploration")
+		_check.call(change.after.stats.atk - change.before.stats.atk == 5 and "初露锋芒" in card._caption, "Milestone included in displayed growth")
+		_check.call(change.after.current == 28 and card.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Carry EXP and allow continued exploration")
+		_check.call(change.after.points - change.before.points == 2 and "技艺点 +1" in card._caption, "Show both level and milestone credit")
 		hud.hide()
 		_check.call(not hud._toast_tween.is_running(), "Pause upgrade animation with the HUD")
 		hud.show()
@@ -75,7 +76,7 @@ func _test_level_cards() -> void:
 		await _tree.process_frame
 		_check.call(hud.toast_vbox.get_child_count() == 1 and hud._cards.is_empty(), "Next receipt follows the level animation")
 	hud.clear_notifications()
-	near.party_exp = 867098
+	near.party_exp = 346873
 	GameState.from_save_dict(near)
 	GameState.set_flag("flag_meadow_home")
 	await _tree.process_frame
@@ -110,6 +111,8 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	await _tree.process_frame
 	_check.call("乔" in GameState.tracked_goal() and "35 G" in _book.detail_body.get_parsed_text() and "追踪中" in _book.detail_meta.text, "Keyboard tracking and rewards")
 	_check.call(_book.detail_body.get_parsed_text().count("任务报酬") == 1, "Tracking refresh does not append a second receipt")
+	var pinned: Button = _book.list_vbox.get_child(_book._row)
+	_check.call(pinned.icon != null and pinned.icon == _book._illustration.texture and pinned.icon == _book.get_theme_icon("tracked", "Quest"), "List and paper share the tracking seal")
 	var tasks: Dictionary = GameState.quest_log()
 	_book._show_task("kerchief", tasks.kerchief)
 	var receipt: String = _book.detail_body.get_parsed_text()
@@ -136,6 +139,8 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_check.call(GameState.tracked_goal().is_empty(), "Mouse untrack")
 	_book.action_btn.pressed.emit()
 	GameState.set_flag("flag_joe_letter_01_started")
+	var letter: Dictionary = GameState.quest_log().letter
+	_check.call(letter.note != DataManager.journey.quests.letter.note, "After pickup the letter has a new journal entry")
 	_check.call("巴顿" in GameState.tracked_goal(), "Objective advances without repinning")
 	GameState.set_flag("flag_joe_letter_01_done")
 	_check.call(not _book.action_btn.visible and "已完成" in _book.detail_meta.text and GameState.tracked_goal().is_empty(), "Completion clears tracker")
@@ -184,6 +189,8 @@ func _test_progress(saves: SaveSystem) -> void:
 	var tasks: Dictionary = GameState.quest_log()
 	_check.call(tasks.main.done and tasks.kerchief.done and tasks.seventh_bell.progress == "1 / 8 步", "Consumed item, old clear and out-of-order victory")
 	_check.call(tasks.seventh_bell.goal.contains("角羊"), "First unmet step wins")
+	_check.call(tasks.kerchief.goal.is_empty() and "罗兰" in tasks.kerchief.note, "A returned handkerchief has a record instead of another handoff")
+	_check.call(tasks.seventh_bell.note == DataManager.journey.quests.seventh_bell.note, "A later victory does not skip the unanswered questions")
 	tasks.kerchief.reward_icons.clear()
 	_check.call(GameState.quest_log().kerchief.reward_icons == ["roast_skewer", "gold", "exp"], "Receipt icons do not alias the source table")
 	tasks.kerchief.reward = "changed"
@@ -202,10 +209,12 @@ func _test_board(saves: SaveSystem) -> void:
 	_check.call(not GameState.open_commissions("inn_display") and not GameState.open_commissions("town_well"), "Only local contacts")
 	_read_object("town_well")
 	_read_object("notice_board_01")
+	_check.call("jobs" in GameState.lesson_index().entries and "pay" not in GameState.lesson_index().entries, "Reading the board opens the acceptance page before hand-in")
 	_check.call(GameState.at_commission_board() and "skit_noah_lost" in GameState.unlocked_skits, "Board follows original skit")
-	_check.call(_book.list_vbox.get_child_count() == 4 and _book.action_btn.text == "接取委托", "Three offers plus the chain")
+	_check.call(_book.list_vbox.get_child_count() == 4 and _book.action_btn.text == "接取委托  [Z]", "Three offers plus the chain")
 	_check.call("朵莉" in _book.detail_body.get_parsed_text() and "交差后的回信" not in _book.detail_body.get_parsed_text(), "Signed notice hides the reply")
 	_press(GameConstants.ACTION_INTERACT)
+	_check.call("pay" in GameState.lesson_index().entries, "An accepted job opens the hand-in lesson")
 	_check.call(GameState.quest_log().daily_well.tracked and not GameState.quest_log().daily_well.ready, "First acceptance pins, no retroactive credit")
 	_check.call(not GameState.accept_commission("daily_well") and not GameState.accept_commission("daily_mill"), "Reject duplicate and later offers")
 	_press(GameConstants.ACTION_MOVE_DOWN)
@@ -218,6 +227,7 @@ func _test_board(saves: SaveSystem) -> void:
 	_check.call("委托" in GameState.get_interactable_summary("town_well").display_name and "眨眼" in _dialogue("town_well"), "Reopen an exhausted object for the scene")
 	_read_object("town_well")
 	_check.call(GameState.quest_log().daily_well.ready and "领取" in GameState.tracked_goal(), "Normal inspection changes goal")
+	_check.call("乔" in GameState.tracked_goal() and "驿站" in GameState.tracked_goal(), "Collection goal also names both alternate contacts")
 	_check.call("委托" not in GameState.get_interactable_summary("town_well").display_name and "眨眼" not in _dialogue("town_well"), "Read the well scene just once")
 	_book.open_journal(GameConstants.QUEST_TAB)
 	_check.call(_book._tabs.visible and not GameState.claim_commission("daily_well") and not GameState.accept_commission("daily_grass"), "No remote board actions")
@@ -225,11 +235,12 @@ func _test_board(saves: SaveSystem) -> void:
 	_main.path_action_menu.open_for_target(GameState.get_interactable_summary("npc_postman_joe"))
 	_press(GameConstants.ACTION_MOVE_UP)
 	_press(GameConstants.ACTION_INTERACT)
-	_check.call(GameState.at_commission_board() and _book.action_btn.text == "领取报酬", "Joe offers local claim")
+	_check.call(GameState.at_commission_board() and _book.action_btn.text == "领取报酬  [Z]", "Joe offers local claim")
 	var prior: int = GameState.gold
 	_press(GameConstants.ACTION_INTERACT)
 	_check.call(GameState.gold == prior + 9 and GameState.tracked_goal().is_empty() and not GameState.claim_commission("daily_well"), "Pay once and clear pin")
 	_check.call(saves.read_slot(GameConstants.AUTO_SLOT).data.commissions.claimed.has("daily_well"), "Receipt autosaved")
+	_check.call(_book._illustration.visible and _book._illustration.texture == _book.get_theme_icon("done", "Quest"), "Claim replaces the offer seal with a completion mark")
 	_check.call("交差后的回信" in _book.detail_body.get_parsed_text() and "布鸟" in _book.detail_body.get_parsed_text() and _book.detail_body.get_parsed_text().count("9 G") == 1, "Show reply and reward once at claim")
 	_check.call("天黑一次" in _dialogue("npc_dolly"), "Personal thanks the same day")
 	_test_delivery()
@@ -238,6 +249,10 @@ func _test_board(saves: SaveSystem) -> void:
 func _test_delivery() -> void:
 	GameState.apply_actions_batch([{"type": "add_item", "id": "wheat_roll", "qty": 2}])
 	_check.call(GameState.quest_log().daily_bread.ready, "Delivery checks bag")
+	var task: Dictionary = GameState.quest_log(true).daily_bread
+	_book._show_task("daily_bread", task)
+	var body: String = _book.detail_body.get_parsed_text()
+	_check.call("交付盐花麦包 × 2" in body and body.find(task.goal) < body.find(task.note), "Show the item and quantity above the letter")
 	GameState.consume_item("wheat_roll")
 	_check.call(not GameState.claim_commission("daily_bread") and GameState.get_item_count("wheat_roll") == 1, "Recheck stock at handoff")
 	_book.close_journal()
@@ -294,6 +309,14 @@ func _test_story_followups() -> void:
 	save.world_minutes = 600 + GameConstants.DAY_MINUTES
 	GameState.from_save_dict(save)
 	_check.call("六次" not in _dialogue("npc_piper") and "一捺" in GameState.quest_log().forge_road.reply, "Chain letters remain in the journal")
+	GameState.record_default_inspection("npc_postman_joe")
+	GameState.set_flag("flag_joe_letter_01_started")
+	_check.call("红袜子" in _dialogue("npc_postman_joe"), "Joe can take the drawing while the letter is on its way")
+	GameState.set_flag("flag_joe_letter_01_done")
+	var reply: String = _dialogue("npc_postman_joe")
+	_check.call("红袜子" in reply and "巴顿" in reply and "还转" in reply, "A completed delivery keeps both replies")
+	GameState.set_flag(GameConstants.SIGNED_PASS, false)
+	_check.call("红袜子" not in _dialogue("npc_postman_joe"), "The reply waits until the friends sign at the pass")
 
 
 func _test_rotation() -> void:
@@ -377,7 +400,11 @@ func _test_camp() -> void:
 	GameState.from_save_dict(GameState.to_save_dict())
 	_check.call("skit_watch" in GameState.unlocked_skits and GameState.watched_skits == ["skit_lost"], "Preserve watched and queued stories")
 	_book.open_journal(3)
-	_book.list_vbox.get_child(DataManager.skits.keys().find("skit_lost")).pressed.emit()
+	for row: Button in _book.list_vbox.get_children():
+		if row.get_meta("id") == "skit_lost":
+			row.pressed.emit()
+			break
+	_check.call(_book._selected_skit_id == "skit_lost" and "重温" in _book.action_btn.text, "Pick watched skit in unlocked list")
 	_press(GameConstants.ACTION_INTERACT)
 	_check.call(_main.dialogue_box.is_dialogue_active(), "Replay watched camp story from journal")
 	for i: int in 18:

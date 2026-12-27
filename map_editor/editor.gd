@@ -5,29 +5,29 @@ const EditorIO := preload("res://map_editor/editor_io.gd")
 const ACCENT := Color("fbd486")
 const MUTED := Color("9fbfbe")
 
-var canvas := Canvas.new()
+@onready var canvas := Canvas.new()
 var files := EditorIO.new()
 var world: WorldMap
-var viewport := SubViewport.new()
-var inspector := VBoxContainer.new()
-var rooms := OptionButton.new()
-var tools := OptionButton.new()
-var status := Label.new()
-var coordinates := Label.new()
-var notice := AcceptDialog.new()
-var preview := Button.new()
-var undo := Button.new()
-var redo := Button.new()
-var save := Button.new()
-var toolbar := HBoxContainer.new()
-var sidebar := VBoxContainer.new()
+@onready var viewport := SubViewport.new()
+@onready var inspector := VBoxContainer.new()
+@onready var rooms := OptionButton.new()
+@onready var tools := OptionButton.new()
+@onready var status := Label.new()
+@onready var coordinates := Label.new()
+@onready var notice := AcceptDialog.new()
+@onready var preview := Button.new()
+@onready var undo := Button.new()
+@onready var redo := Button.new()
+@onready var save := Button.new()
+@onready var toolbar := HBoxContainer.new()
+@onready var sidebar := VBoxContainer.new()
 var _previewing: bool
 var _solo: bool
 var _busy: bool
 var _standalone: bool
 var _view_room: String
 var _revisions: Dictionary
-var _choice := ConfirmationDialog.new()
+@onready var _choice := ConfirmationDialog.new()
 
 
 func _ready() -> void:
@@ -37,8 +37,10 @@ func _ready() -> void:
 		get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 		get_window().min_size = Vector2i(980, 680)
 		get_window().title = "%s · 地图编辑器" % ProjectSettings.get_setting("application/config/name")
-	GameState.set_ui_mode(GameConstants.UIMode.SAVE_MENU)
 	_build_ui()
+	if DataManager.town == null:
+		return
+	GameState.set_ui_mode(GameConstants.UIMode.SAVE_MENU)
 	world = preload("res://scenes/world/world_map.tscn").instantiate()
 	viewport.add_child(world)
 	(world.get_node("Backdrop") as ColorRect).hide()
@@ -89,27 +91,27 @@ func _row(parent: Control) -> HBoxContainer:
 
 func _label(parent: Control, text: String, color: Color = MUTED) -> Label:
 	var label := Label.new()
-	label.text = text
 	label.add_theme_color_override("font_color", color)
 	parent.add_child(label)
+	label.text = text
 	return label
 
 
 func _action(parent: Control, title: String, callback: Callable, button: Button = Button.new()) -> Button:
-	button.text = title
 	button.focus_mode = Control.FOCUS_NONE
 	button.pressed.connect(callback)
 	parent.add_child(button)
+	button.text = title
 	return button
 
 
 func _toggle(parent: Control, title: String, callback: Callable) -> Button:
 	var button := Button.new()
-	button.text = title
 	button.focus_mode = Control.FOCUS_NONE
 	button.toggle_mode = true
 	button.toggled.connect(callback)
 	parent.add_child(button)
+	button.text = title
 	return button
 
 
@@ -552,22 +554,11 @@ func _process(_delta: float) -> void:
 
 
 func physics_error() -> String:
-	var player: Player = world.player
-	var body := player.get_node("CollisionShape2D") as CollisionShape2D
-	var areas: Array[CollisionShape2D] = []
-	for door: MapPortal in world.portals_layer.get_children():
-		areas.append(door.shape_node)
-	for entity: Node in world.entities_layer.get_children():
-		if entity is FieldEnemy:
-			areas.append(entity.hitbox)
 	for key: String in canvas.room.spawn_points:
-		var pose: Transform2D = player.global_transform
-		pose.origin = world.map_root.to_global(MapGeometry.vector(canvas.room.spawn_points[key]))
-		if player.test_move(pose, Vector2.ZERO, null, 0.001, true):
-			return "出生点 %s 与实体或墙体重叠" % key
-		for area: CollisionShape2D in areas:
-			if body.shape.collide(pose * body.transform, area.shape, area.global_transform):
-				return "出生点 %s 与传送门或怪物重叠" % key
+		var point: Vector2 = MapGeometry.vector(canvas.room.spawn_points[key], Vector2.INF)
+		var issue: String = world.landing_error(point, true)
+		if not issue.is_empty():
+			return "出生点 %s %s" % [key, issue]
 	return ""
 
 
@@ -591,7 +582,7 @@ func _perform(mode: String) -> void:
 	var dest: String = "user://%s_%d_rooms.json" % [current.region, Time.get_ticks_usec()]
 	var result: Dictionary = files.process(current, mode, dest)
 	if not result.ok:
-		status.text = "地图检查失败"
+		status.text = "已保存，重载失败" if result.get("written", false) else "地图检查失败"
 		_report(status.text, result.message)
 		return
 	status.text = result.message

@@ -57,20 +57,32 @@ func _dismiss_dialogue() -> void:
 
 func _test_gate_and_road() -> void:
 	_check.call(GameState.begin_battle("windbell_slimes", 1) == null, "Encounter outside current room must fail")
-	await _tree.create_timer(0.52).timeout
 	await _move_to(Vector2(1378, 624))
 	_check.call(_main.dialogue_box.is_dialogue_active() and GameState.current_room_id == GameConstants.TOWN_ROOM_ID, "Locked exit gives a hint")
+	_dismiss_dialogue()
+	await _move_to(Vector2(1378, 624))
+	_check.call(GameState.can_player_move(), "Standing in a locked gate does not repeat the hint")
+	await _move_to(Vector2(1320, 624))
+	await _move_to(Vector2(1378, 624))
+	_check.call(_main.dialogue_box.is_dialogue_active(), "Immediate re-entry gives the locked gate hint again")
 	_dismiss_dialogue()
 	await _move_to(Vector2(1174, 312))
 	_world.entities_layer.get_node("Obj_pickle_jar_01").interact()
 	_dismiss_dialogue()
 	_check.call(GameState.has_flag("flag_seen_pickle_seal"), "Actual pickle jar dialogue unlocks east gate")
+	var checkpoint: Dictionary = _main.save_system.read_slot(GameConstants.AUTO_SLOT)
+	_check.call(checkpoint.get("data", {}).get("inspect_counts", {}).get("pickle_jar_01") == 1, "Milestone autosave includes the visit that found the seal")
+	_check.call(GameState.resolve_default_interaction("pickle_jar_01").stage_index == 1, "Return to the jar without replaying the first clue")
+	var pages: int = GameState.journey_progress().papers.size()
+	_world.entities_layer.get_node("Obj_pickle_jar_01").interact()
+	_check.call(_main.dialogue_box.text_label.get_parsed_text() == DataManager.interactables.pickle_jar_01.default[1].lines[0].text, "Second visit plays the short follow-up")
+	_dismiss_dialogue()
+	_check.call(GameState.get_inspect_count("pickle_jar_01") == 2 and GameState.journey_progress().papers.size() == pages, "Revisits advance ordinary dialogue only")
 	_check.call(GameState.room_guidance().get("pin") == "portal_to_windbell_road" and "石阶" in GameState.room_hint(), "East road marked after jar")
 	var pose: Transform2D = _world.player.global_transform
 	for x: int in [1072, 1104]:
 		pose.origin = Vector2(x, 368)
 		_check.call(not _world.player.test_move(pose, Vector2(0, 256)), "Both stair lanes connect to the east road")
-	await _tree.create_timer(0.65).timeout
 	await _move_to(Vector2(1378, 624))
 	_check.call(GameState.current_room_id == "room_windbell_road", "Enter Windbell Road through town exit")
 	_check.call(_world.ground_layer.get_used_cells().size() == 540, "Complete 30 by 18 field")
@@ -105,9 +117,14 @@ func _test_roaming() -> void:
 		_press(GameConstants.ACTION_INTERACT)
 		_press(GameConstants.ACTION_INTERACT)
 		await _wait_for_input()
+	var missed: bool = not battle.result().rewards.has("gear")
+	if missed:
+		var details: Label = _ui.get_node("Finish/Panel/Details")
+		_check.call("麦穗坠" in details.text and "再赢 4 场必得" in details.text, "First missed drop shows the remaining win limit")
 	_press(GameConstants.ACTION_INTERACT)
 	await _tree.physics_frame
 	var save: Dictionary = _main.save_system.read_slot(0).data
+	_check.call(save.gear_misses.get("wheat_pendant", 0) == int(missed), "Autosave includes only earned miss progress")
 	_check.call(not enemy.visible and save.party_exp == 14 and save.gold == prior.gold + 16, "Patrol rewards saved")
 	_check.call(not GameState.finish_battle(battle) and save.flags == prior.flags, "No double payment or story flag")
 	_check.call(save.respawn_at.has("road_grass") and not GameState.encounter_ready("road_grass"), "Cooldown saved")
@@ -121,6 +138,13 @@ func _test_roaming() -> void:
 	_check.call(not enemy.visible and GameState.can_player_move(), "No respawn on player")
 	await _move_to(Vector2(180, 305))
 	_check.call(enemy.visible and GameState.encounter_ready("road_grass"), "Returns when safe")
+	_check.call(save.patrol_picks.has("road_grass") and enemy._lineup.size() == 2, "Saved roll replaces solo slime")
+	_check.call(enemy._lineup == GameState.current_encounter("road_grass").enemies, "Respawn shows saved party")
+	var roster: Array = enemy._lineup.duplicate()
+	var picks: Dictionary = GameState.to_save_dict().patrol_picks
+	_check.call(picks.road_grass == save.patrol_picks.road_grass, "Restore saved patrol index")
+	var prior_misses: Dictionary = GameState.to_save_dict().gear_misses
+	_check.call(prior_misses.get("wheat_pendant", 0) == int(missed), "Restore progress from the autosave before retreat")
 	seed(170)
 	await _move_to(enemy.position)
 	start = enemy.position
@@ -135,6 +159,8 @@ func _test_roaming() -> void:
 	await _move_to(start + Vector2(35, 0))
 	_check.call(GameState.can_player_move() and enemy.visible and enemy.position == start, "Retreat leaves room to walk away")
 	_check.call(GameState.party_exp == 14 and GameState.gold == save.gold, "Retreat gives no loot")
+	_check.call(GameState.to_save_dict().patrol_picks == picks and enemy._lineup == roster and GameState.current_encounter("road_grass").enemies == roster, "Retreat preserves roster")
+	_check.call(GameState.to_save_dict().gear_misses == prior_misses, "Retreat preserves gear progress")
 	await _move_to(Vector2(180, 305))
 	_check.call(enemy.position != start, "Patrol resumes when player moves away")
 	GameState.from_save_dict(prior)
@@ -169,7 +195,7 @@ func _test_victory() -> void:
 		_press(GameConstants.ACTION_INTERACT)
 		_check.call(_ui.menu == GameConstants.BattleMenu.TARGET, "Single skill opens target picker")
 		if turn == 2:
-			_check.call("预计削盾 2" in _ui.hint.text, "Revealed weakness previews shield damage")
+			_check.call("预计削盾 2" in _ui.hint.text and _ui.hint.theme_type_variation == &"AccentLabel", "Revealed weakness previews shield damage")
 		_press(GameConstants.ACTION_INTERACT)
 		await _wait_for_input()
 	_check.call(_ui.menu == GameConstants.BattleMenu.RESULT and original.outcome == GameConstants.BattleOutcome.VICTORY, "Victory summary after four commands")
@@ -262,7 +288,6 @@ func _test_save_and_escape() -> void:
 
 
 func _portal(point: Vector2, destination: String) -> void:
-	await _tree.create_timer(0.51).timeout
 	await _move_to(point)
 	_check.call(GameState.current_room_id == destination, "Portal to " + destination)
 
@@ -493,6 +518,7 @@ func _test_guardian_retry() -> void:
 	if not _ui.visible:
 		return
 	var before: int = GameState.gold
+	var drums: bool = false
 	for i: int in range(12):
 		if _ui.menu == GameConstants.BattleMenu.RESULT:
 			break
@@ -504,6 +530,8 @@ func _test_guardian_retry() -> void:
 		_press(GameConstants.ACTION_INTERACT)
 		_press(GameConstants.ACTION_INTERACT)
 		await _wait_for_input()
+		drums = drums or _main.sound.music._wanted > 0
+	_check.call(drums and _main.sound.music._wanted == 0, "Guardian impacts request percussion until the results screen")
 	_check.call(_ui.battle.outcome == GameConstants.BattleOutcome.VICTORY, "Retry wins against guardian")
 	_press(GameConstants.ACTION_INTERACT)
 	var settled: Dictionary = _main.save_system.read_slot(0).data
@@ -525,7 +553,7 @@ func _test_guardian_retry() -> void:
 	var saved: Dictionary = _main.save_system.read_slot(0).data
 	_check.call(saved.flags.has("flag_prologue_seal_obtained") and saved.equipped.size() == 2 and saved.gold == before + 80, "Seal and gear commit after handoff")
 	_check.call(GameState.progression("raine").exp == int(saved.party_exp) + 122 and GameState.progression("hilda").stats.level == 4, "Real handoff applies level and story EXP")
-	_check.call("南返驿道" in _main.hud.room_sub_label.text and "Lv.4" in _main.hud.party_label.text, "HUD points back after handoff")
+	_check.call("往南回驿道" in _main.hud.room_sub_label.text and "Lv.4" in _main.hud.party_label.text, "HUD points back after handoff")
 	await _portal(Vector2(416, 151), "room_wind_cellar")
 	_check.call(not _world.entities_layer.get_node("Enemy_cellar_star").visible, "No hare before three wins")
 	for side: int in [-1, 1]:
@@ -565,6 +593,14 @@ func _sign_register() -> void:
 			if book.page in [GameConstants.Register.TOWN, GameConstants.Register.KITCHEN]:
 				_press(GameConstants.ACTION_INTERACT)
 				_check.call(book.wrong and book.visible, "Home address cannot sign the party")
+				var y: int = 260 if book.page == GameConstants.Register.TOWN else 340
+				var hover := InputEventMouseMotion.new()
+				hover.position = Vector2(390, y)
+				hover.relative = Vector2.RIGHT
+				_main.get_viewport().push_input(hover, true)
+				_check.call(book.choice == 1 and not book.wrong, "Hover previews the second address")
+				book.pick(Vector2(300, y))
+				_check.call(book.choice == 1 and not book.wrong, "Gap between addresses does not submit")
 				_press(GameConstants.ACTION_MOVE_RIGHT)
 			if book.page == GameConstants.Register.TITLE:
 				_press(GameConstants.ACTION_INTERACT)
@@ -587,9 +623,9 @@ func _test_farewell() -> void:
 	_press(GameConstants.ACTION_OPEN_JOURNAL)
 	var book: BookReaderUI = _main.book_reader_ui
 	book.journey_btn.pressed.emit()
-	_check.call(book.list_vbox.get_child_count() == 10 and "回访" in book.detail_body.text, "Goal and nine papers at the gate")
+	_check.call(book.list_vbox.get_child_count() == 10 and "回访" in book.detail_body.get_parsed_text(), "Goal and nine papers at the gate")
 	_press(GameConstants.ACTION_MOVE_DOWN)
-	_check.call("第一条风信" in book.detail_title.text and "背地图筒" in book.detail_body.text, "Signed page can be read in the journal")
+	_check.call("第一条风信" in book.detail_title.text and "背地图筒" in book.detail_body.get_parsed_text(), "Signed page can be read in the journal")
 	_press(GameConstants.ACTION_OPEN_JOURNAL)
 	_check.call(saved.flags.has("flag_prologue_completed") and GameState.inventory == inventory and GameState.can_player_move(), "Farewell saves without spending food")
 	await _portal(Vector2(384, 490), "room_windbell_road")
@@ -625,6 +661,8 @@ func _test_farewell() -> void:
 	parent.add_child(_main)
 	await _tree.process_frame
 	await _tree.process_frame
+	_check.call(_main.title_screen.visible and not _main.save_menu.visible, "Gate checkpoint opens at the title")
+	_press(GameConstants.ACTION_INTERACT)
 	_check.call(_main.save_menu.visible and _main.save_menu.selected == 0, "Gate auto slot available on startup")
 	_press(GameConstants.ACTION_INTERACT)
 	for frame: int in range(6):

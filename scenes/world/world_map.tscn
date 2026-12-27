@@ -7,6 +7,7 @@
 [ext_resource type="Shader" path="res://assets/shaders/cloud_shadows.gdshader" id="5_cloud"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_cloud"]
+resource_local_to_scene = true
 shader = ExtResource("5_cloud")
 
 [node name="WorldMap" type="Node2D"]

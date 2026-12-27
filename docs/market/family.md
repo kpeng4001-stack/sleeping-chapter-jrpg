@@ -2,7 +2,7 @@
 
 在麦穗镇室外按 **M**，再按 **←** 打开街坊人家。地图编号对应本页住址。按 **→** 回到镇内导览，再按一次查看居民行踪。门前朝上按 **Z / Enter** 可读见闻，接待中的四户还会告诉你谁在家。走近门口继续向上即可进屋，南门原路返回。拜访不收钱，也不影响主线进度。
 
-[早上看开门时间](proof/family/closed.png) · [夜间找住家](proof/family/home.png) · [查居民行踪](proof/family/roster.png) · [查店铺营业时间](proof/family/market.png)
+[早上看开门时间](gallery.html#family/closed.png) · [夜间找住家](gallery.html#family/home.png) · [查居民行踪](gallery.html#family/roster.png) · [查店铺营业时间](gallery.html#family/market.png)
 
 ## 哪家现在能去
 
@@ -10,10 +10,10 @@
 
 | 住处与实机图 | 关系和接待时段 | 可以发现什么 |
 | --- | --- | --- |
-| [红邮筒小屋](proof/family/post.png) | 爷爷乔 18:45–22:15，孙女派珀 21:35–22:30 | 分信桌上有一封没写地址的信。[信柜](proof/family/letters.png)最下层有一张旧签条，向巴顿交信后可看到[新回信](proof/family/reply.png) |
-| [河湾渔家](proof/family/fisher.png) | 哥哥韦德 14:15–21:15，妹妹奈拉 20:40–21:50 | 北边补网用的绳子和杂货店的糖包有关系。隔断后的旧桨记着两人比身高的秘密 |
-| [麦秆小院](proof/family/farm.png) | 姐姐萝文 18:15–21:45，弟弟吉普 19:15–21:40，父亲伯特 20:35–22:00 | 秤盘底下藏着少掉的两只苹果的去向，门边的三双泥靴透露了谁去收菜 |
-| [蓝雀小屋](proof/family/bird.png) | 母亲伊里丝 06:45–08:20、19:15–22:15，女儿朵莉 07:00–08:20、19:35–21:00 | 窗边针线台和隔断后的[玩具架](proof/family/toy.png)分别讲了那只布鸟缺一片翅膀和补好后的故事 |
+| [红邮筒小屋](gallery.html#family/post.png) | 爷爷乔 18:45–22:15，孙女派珀 21:35–22:30 | 分信桌上有一封没写地址的信。[信柜](gallery.html#family/letters.png)最下层有一张旧签条，向巴顿交信后可看到[新回信](gallery.html#family/reply.png) |
+| [河湾渔家](gallery.html#family/fisher.png) | 哥哥韦德 14:15–21:15，妹妹奈拉 20:40–21:50 | 北边补网用的绳子和杂货店的糖包有关系。隔断后的旧桨记着两人比身高的秘密 |
+| [麦秆小院](gallery.html#family/farm.png) | 姐姐萝文 18:15–21:45，弟弟吉普 19:15–21:40，父亲伯特 20:35–22:00 | 秤盘底下藏着少掉的两只苹果的去向，门边的三双泥靴透露了谁去收菜 |
+| [蓝雀小屋](gallery.html#family/bird.png) | 母亲伊里丝 06:45–08:20、19:15–22:15，女儿朵莉 07:00–08:20、19:35–21:00 | 窗边针线台和隔断后的[玩具架](gallery.html#family/toy.png)分别讲了那只布鸟缺一片翅膀和补好后的故事 |
 
 家中交谈使用当班短对白，不推进街上的首次调查次数。乔仍在 06:00–18:30 接信，巴顿在 07:00–20:30 收信。摊主和店员在家时不交易。客床休整仍在风铃驿站二楼。
 
@@ -34,7 +34,7 @@
 ## 制作和回归
 
 - [住所、亲属与时段](../../data/town_life.json)统一供地图、门口、房间和导览使用。[数据回归](../../tools/tests/test_town_life.py)检查成员、出入口与商人工作地点。[出入户和家具](../../tests/integration/test_market.gd)、[昼夜和巡游](../../tests/integration/test_town_life.gd)使用主场景运行。
-- 内置 ImageGen 制作[透明原图](source/family_keepsakes.png)。[提示词及风格参考](prompts.json)见 `family_keepsakes`。[分格文件](../../tools/art/market/family.json)用于裁切十二件物品。四张地面依照碰撞底座烘焙阴影，窗景随时间调色，炉火使用局部光。移动家具后重建地面。
+- 内置 ImageGen 制作透明原图（`family_keepsakes.png`）。[提示词及风格参考](prompts.json)见 `family_keepsakes`。[分格文件](../../tools/art/market/family.json)用于裁切十二件物品。四张地面依照碰撞底座烘焙阴影，窗景随时间调色，炉火使用局部光。移动家具后重建地面。
 - [游戏成品](../../assets/sprites/market/family/)共十六张。游戏不读取原图。以下命令在项目根目录执行，独立空项目只用于裁切素材。
 
 ```bash

@@ -4,7 +4,7 @@
 - **Source**: https://cainos.itch.io/pixel-art-top-down-basic (v1.2.3)
 - **Author**: Cainos
 - **License**: Free for both free and commercial projects; modification allowed; credit appreciated; **no raw redistribution or reselling** (if publishing this repository publicly in the future, exclude `assets/third_party/cainos/` from public source redistribution).
-- **Included Assets**: 32×32 sunlit meadow grass, cracked mossy cobble roads, weathered stone plaza tiles, 2.5D beveled stone terrace walls & mossy stone stairs, painterly trees & shrubs with feathered cast shadows, ancient stone altar, rune monolith, lanterns, pillars, benches, crates, barrels, signposts, and boulders.
+- **Included Assets**: ancient stone altar, rune monolith, lanterns, pillars, benches, crates, barrels, signposts, and boulders.
 
 ## 2. LPC Revised Collection (`assets/third_party/lpc/`)
 - **Source**: https://github.com/ElizaWy/LPC (Liberated Pixel Cup Revised)
@@ -29,7 +29,7 @@
 
 ## 4. Windbell Road crops and flowers
 
-The three grain patches in `assets/sprites/windbell/road/` use two sheets from [LPC Revised](https://github.com/ElizaWy/LPC) under [OGA-BY 3.0](https://opengameart.org/content/oga-by-30-faq). The original sheets are in `docs/windbell/lpc/`. The patches crop, resize, mirror and rearrange the source sprites.
+The three grain patches in `assets/sprites/windbell/road/` use two sheets from [LPC Revised](https://github.com/ElizaWy/LPC) under [OGA-BY 3.0](https://opengameart.org/content/oga-by-30-faq). The original sheets are stored under `docs/windbell/lpc/` in the external art library described in [the art guide](docs/art_bible.md). The patches crop, resize, mirror and rearrange the source sprites.
 
 - [Grains, Grasses](https://opengameart.org/content/lpc-food) by BlueCarrot16 and Eliza Wyatt (DeathsDarling).
 - [Wildflowers](https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles) and [winter stems](https://opengameart.org/content/lpc-winter-tiles) by Lanea Zimmerman (Sharm), Demetrius and Eliza Wyatt (DeathsDarling).
@@ -81,6 +81,38 @@ Short effects were trimmed, faded, level adjusted and converted to mono 22.05 kH
 | `victory` | `01_ui_interface/victory_48kHz_16bit_2.4s_02_s29.wav` | [Pixel-boy (Sparklin Labs)](https://opengameart.org/content/superpowers-assets-sound-effects) |
 | `water` | `14_water_mud_slime/loop_water_loop_48kHz_16bit_8.73s_02_s49.wav` | [rubberduck](https://opengameart.org/content/100-cc0-sfx-2) |
 | `wind` | `15_nature_weather/wind_48kHz_16bit_60s_01_s20.wav` | [Luke.RUSTLTD](https://opengameart.org/content/wind1) |
+
+### Additional effects for the bridge and Red Canyon
+
+Kenney released [Impact Sounds](https://kenney.nl/assets/impact-sounds) and [RPG Audio](https://kenney.nl/assets/rpg-audio) under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The files came from the [Open Game SFX Index mirror](https://github.com/Mcamento8/open-game-sfx-index/blob/main/ATTRIBUTION.md). The source Ogg files were checked against its [SHA-256 index](https://github.com/Mcamento8/open-game-sfx-index/blob/main/index.json). The game uses trimmed, pitch-adjusted, layered or sequenced mono 22.05 kHz PCM edits.
+
+| Cue | Source files from Impact Sounds unless specified |
+| --- | --- |
+| `knock` | `impactPlank_medium_000.ogg`, `impactPlank_medium_001.ogg`, `impactPlank_medium_002.ogg` |
+| `lift` | `impactMining_000.ogg`, `impactPlate_heavy_000.ogg`, RPG Audio `metalPot3.ogg` |
+| `latch`, `rail` | `impactPlate_heavy_000.ogg`, `impactPlate_light_000.ogg` |
+| `lunchbox` | RPG Audio `metalPot1.ogg` |
+| `bell_peck` | `impactBell_heavy_002.ogg` |
+| `vent` | `impactPlate_light_000.ogg` with a steam release generated with Sound |
+
+The CC0 statement applies only to Kenney's samples. See the [audio guide](docs/audio.md#原创循环与拟音) for the original score, furnace loop and pot-lid signals.
+
+### Town ambience
+
+- `hearth` uses [Fire Crackle.wav](https://commons.wikimedia.org/wiki/File:Fire_Crackle.wav) by Dma62, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The edit cuts a 16-second loop, filters wind rumble, softens sharp peaks and crossfades the seam.
+- `crickets` combines a filtered excerpt of the CC0 `wind` recording credited above to Luke.RUSTLTD with insects generated with Sound. The CC0 dedication applies to the wind recording. The night theme `lamplight` is original music generated with Sound.
+
+The title theme `overture.ogg` is an original Sound composition generated for this project and edited into a 65.6-second loop.
+
+### Adaptive score and regional ambience
+
+The ten regional alternates, six percussion stems and two ambience loops (`mill` and `pipes`) were generated for this project with Sound. The [audio guide](docs/audio.md#地区轮播与编曲) lists the keys, arrangements and edits. These recordings are separate from the CC0 collections above.
+
+The [regional battle themes](docs/audio.md#地区战斗与首领) for the meadow, windmill ridge, cellar and foundry, the star hare theme and four boss percussion stems were generated with Sound and edited into metered loops. The road and windmill guardian retain the HydroGene tracks listed above. The colossus retains its original project theme.
+
+## Opening artwork
+
+The star island title illustration (`star_isle.png`) and the overture paintings (`sol_palace.png`, `ice_fleet.png`, `star_chamber.png`, `moving_south.png`, `windbell_night.png`) were generated for this game with OpenAI image generation. The title lettering, light particles and menu are rendered by the game.
 
 ## Greenfield interface art
 

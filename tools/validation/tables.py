@@ -2,16 +2,20 @@
 
 from collections.abc import Iterable
 import json
+import math
 import re
 from pathlib import Path
 
 TABLES = (
-    "journey",
+    "journey", "tutorials",
     "characters", "shops", "audio", "town_life", "path_actions", "npcs",
     "rooms", "interactables", "dialogues", "books", "skits", "codex",
     "items", "skills", "enemies", "battle_rules", "encounters",
 )
 REGIONAL = ("rooms", "interactables", "dialogues")
+MAX_EXACT_INTEGER = (1 << 53) - 1
+MAX_JSON_DEPTH = 512
+INVALID_TEXT = re.compile(r"[\x00\ud800-\udfff]")
 
 
 def region_dirs(root: Path) -> dict[str, str]:
@@ -35,10 +39,50 @@ def _unique_fields(pairs: list[tuple[str, object]]) -> dict:
     return record
 
 
+def _integer(token: str) -> int:
+    value = int(token)
+    if abs(value) > MAX_EXACT_INTEGER:
+        raise ValueError("integer outside the exact Godot JSON range")
+    return value
+
+
+def _decimal(token: str) -> float:
+    value = float(token)
+    if not math.isfinite(value) or abs(value) > MAX_EXACT_INTEGER:
+        raise ValueError("non-finite or out-of-range JSON number")
+    if value == 0 and re.search("[1-9]", token.lower().partition("e")[0]):
+        raise ValueError("JSON number underflows to zero")
+    return value
+
+
+def _check_tree(root: object, escapes: bool) -> None:
+    pending = [(root, 1)]
+    while pending:
+        value, depth = pending.pop()
+        if depth > MAX_JSON_DEPTH:
+            raise ValueError("JSON exceeds the nesting limit")
+        if isinstance(value, dict):
+            if escapes and any(map(INVALID_TEXT.search, value)):
+                raise ValueError("NUL or unpaired surrogate in JSON key")
+            value = value.values()
+        elif not isinstance(value, list):
+            value = (value,)
+        for child in value:
+            if isinstance(child, (dict, list)):
+                pending.append((child, depth + 1))
+            elif escapes and isinstance(child, str) and INVALID_TEXT.search(child):
+                raise ValueError("NUL or unpaired surrogate in JSON string")
+
+
 def read_json(path: Path) -> dict:
     try:
-        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_fields)
-    except (OSError, ValueError) as exc:
+        source = path.read_text(encoding="utf-8")
+        data = json.loads(source, object_pairs_hook=_unique_fields,
+                          parse_int=_integer, parse_float=_decimal, parse_constant=_decimal)
+        # Strict UTF-8 and JSON already reject raw surrogates and NUL. Escapes need a decoded check.
+        _check_tree(data, r"\u" in source)
+        return data
+    except (OSError, ValueError, RecursionError) as exc:
         raise ValueError(f"{path}: {exc}") from exc
 
 

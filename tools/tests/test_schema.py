@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from validation import tables
 import validate_project as validator
-from validation import schema
+from validation import contracts, schema
 
 
 class SchemaTests(unittest.TestCase):
@@ -23,6 +23,49 @@ class SchemaTests(unittest.TestCase):
         errors = schema.check(self.data, ROOT)
         for message in messages:
             self.assertTrue(any(message in e for e in errors), (message, errors[:5]))
+
+    def test_field_meals_and_battle_supplies_are_exclusive(self):
+        items = self.data["items"]["items"]
+        items["roast_skewer"]["battle_effect"] = items["herb_broth"]["battle_effect"]
+        items["orchard_apple"]["meal_effect"]["haste"] = 1
+        items["wheat_roll"]["meal_effect"]["value"] = 0
+        del items["mint_tonic"]["battle_effect"]
+        self.assert_rejected("roast_skewer.meal_effect", "orchard_apple.meal_effect",
+                             "wheat_roll.meal_effect", "mint_tonic.battle_effect")
+
+    def test_meals_require_valid_durations_and_bonuses(self):
+        items = self.data["items"]["items"]
+        del items["roast_skewer"]["meal_effect"]["duration_minutes"]
+        items["wheat_roll"]["meal_effect"]["duration_minutes"] = True
+        items["apple_loaf"]["meal_effect"]["duration_minutes"] = 0
+        items["wind_pickle"]["meal_effect"]["bonuses"] = {}
+        items["baked_small_fish"]["meal_effect"]["bonuses"] = {"crit": 101}
+        items["orchard_apple"]["meal_effect"]["bonuses"] = {"haste": False}
+        items["berry_tart"]["meal_effect"]["bonuses"] = {"attack": 2}
+        items["smoked_trout"]["meal_effect"]["bonuses"] = {"atk": 1, "def": -2}
+        self.assert_rejected(*(key + ".meal_effect" for key in (
+            "roast_skewer", "wheat_roll", "apple_loaf", "wind_pickle", "baked_small_fish",
+            "orchard_apple", "berry_tart", "smoked_trout")))
+
+    def test_dialogue_keeps_controls_in_narration_and_fits_one_page(self):
+        self.assertEqual(schema.check(self.data, ROOT), [])
+        line = self.jar["default"][0]["lines"][0]
+        line.update(speaker="旁白", text="按 B 翻书。", emphasis="翻书")
+        skit = self.data["skits"]["skits"]["skit_watch"]["lines"][0]
+        skit["text"] = "按住我的地图。" + "风" * 48
+        self.assertEqual(schema.check(self.data, ROOT), [])
+        skit["text"] += "风"
+        line.update(speaker="莱恩", text="按 B 键翻书。")
+        self.assert_rejected("skits.skit_watch.lines[0].text", "interactables.pickle_jar_01.default[0].lines[0].text")
+
+    def test_explicit_dialogue_breaks_must_fit_the_postcard(self):
+        line = self.jar["default"][0]["lines"][0]
+        line.pop("emphasis", None)
+        line.update(text="收信人\n关口七号车\n车夫亲启")
+        self.assertEqual(schema.check(self.data, ROOT), [])
+        for caption in ("天\n地\n风\n火", "天\n \n地", "天\n", "\n地"):
+            line.update(text=caption)
+            self.assert_rejected("interactables.pickle_jar_01.default[0].lines[0].text")
 
     def test_reward_illustrations_have_one_known_key_per_caption(self):
         quests = self.data["journey"]["journey"]["quests"]
@@ -88,6 +131,12 @@ class SchemaTests(unittest.TestCase):
         jobs["forge_fire"]["gold"] = 0
         self.assert_rejected("each job", "contacts", "daily_bread", "daily_grass", "daily_salve", "daily_well", "forge_fire")
 
+    def test_patrol_hunt_target(self):
+        encounters = self.data["encounters"]["encounters"]
+        encounters["meadow_swarm"]["rotation"]["night"][0] = ["honey_guard", "mail_mole"]
+        encounters["road_grass"]["rotation"]["day"][0] = ["lily_frog"]
+        self.assert_rejected("patrol must retain", "daily_grass", "daily_swarm")
+
     def test_commission_stories(self):
         jobs = self.data["journey"]["journey"]["commissions"]["jobs"]
         jobs["daily_well"]["scene"] = []
@@ -125,6 +174,25 @@ class SchemaTests(unittest.TestCase):
         quests["badge"]["steps"][0]["has_item"] = "roast_skewer"
         self.assert_rejected("quests.kerchief.steps", "quests.letter", "quests.badge.steps")
 
+    def test_emphasis_matches_one_phrase(self):
+        line = self.jar["default"][0]["lines"][0]
+        line.update(text="沿着旧桥去找新桥。", emphasis="新桥")
+        self.assertEqual(schema.check(self.data, ROOT), [])
+        for term in ("桥", "石桥", "", 2, " 新桥"):
+            line["emphasis"] = term
+            self.assert_rejected("lines[0].emphasis")
+
+    def test_delivery_uses_item_name(self):
+        self.data["journey"]["journey"]["commissions"]["jobs"]["daily_bread"]["goal"] = "交付麦包 × 2"
+        self.assert_rejected("daily_bread.goal")
+
+    def test_side_quest_journal(self):
+        quests = self.data["journey"]["journey"]["quests"]
+        quests["letter"]["steps"][0]["journal"] = " "
+        quests["kerchief"]["steps"][1]["journal"] = "风" * 65
+        del quests["badge"]["steps"][0]["journal"]
+        self.assert_rejected("letter.steps[0].journal", "kerchief.steps[1].journal", "badge.steps[0]")
+
     def test_regional_callbacks(self):
         journey = self.data["journey"]["journey"]
         journey["milestones"]["lunchboxes"]["on_arrival"] = 1
@@ -145,6 +213,53 @@ class SchemaTests(unittest.TestCase):
         cfg["route"].pop()
         self.assert_rejected("journey.route")
 
+    def test_morning_illustration_and_letter_width(self):
+        steps = self.data["journey"]["journey"]["morning"]["steps"]
+        roll = steps["breakfast"]["lines"][3]
+        roll["sketch"] = "roll"
+        self.assertEqual(schema.check(self.data, ROOT), [])
+        roll["paper"] = ["井边", "咬了一口", "留给爹"]
+        self.assert_rejected("breakfast.lines[3].sketch")
+        steps["compass"]["lines"][3]["sketch"] = "bad"
+        steps["letter"]["lines"][1]["paper"][0] = "信" * 17
+        steps["answer"]["lines"][8]["sketch"] = "buns"
+        self.assert_rejected("compass.lines[3].sketch", "letter.lines[1].sketch", "answer.lines[8].sketch")
+
+    def test_morning_targets_choices_and_solo_visits(self):
+        route = self.data["journey"]["journey"]["morning"]
+        route["steps"]["letter"]["target"] = "pickle_jar_01"
+        route["steps"]["delivery"]["lines"].pop()
+        route["steps"]["breakfast"]["choices"][1]["actions"] = [{"type": "add_gold", "amount": 50}]
+        route["steps"]["answer"]["lesson"] = "encounter"
+        route["steps"]["compass"]["text"] = "长" * 29
+        route["friend"]["pos"] = [9999, 300]
+        route["asides"].pop("raine_wardrobe")
+        self.assert_rejected("morning.steps.letter.target", "breakfast.choices[1]", "morning.steps.answer.lesson",
+                             "morning.steps.compass.text", "morning.friend.pos", "morning.asides.raine_wardrobe")
+
+    def test_morning_cannot_show_the_companion_in_the_bedroom(self):
+        route = self.data["journey"]["journey"]["morning"]
+        route["steps"]["compass"]["lines"][0]["portrait"] = "hilda"
+        route["asides"]["raine_desk"][0]["speaker"] = "希尔达"
+        route["steps"]["delivery"]["lines"] = []
+        route["steps"]["answer"]["choices"].clear()
+        route["friend"]["collider_size"] = [0, 23]
+        self.data["dialogues"]["dialogues"]["dlg_prologue_wakeup"]["lines"][0]["portrait"] = "hilda"
+        self.assert_rejected("morning.steps.compass.lines", "morning.asides.raine_desk", "morning.steps.delivery.lines",
+                             "morning.steps.answer.choices", "morning.friend.collider_size", "dlg_prologue_wakeup.lines")
+
+    def test_milestone_first_inspection(self):
+        stage = self.data["journey"]["journey"]["milestones"]["signature"]["steps"][1]
+        self.assertEqual(schema.check(self.data, ROOT), [])
+        stage.pop("first_inspection", None)
+        self.assert_rejected("pickle_jar_01.default[0]", "first_inspection")
+        for wrong in ("raine_desk", "unknown", []):
+            stage["first_inspection"] = wrong
+            self.assert_rejected("signature.steps[1].first_inspection")
+        stage["first_inspection"] = "pickle_jar_01"
+        self.jar["default"][0]["condition"]["inspect_count_eq"] = 2
+        self.assert_rejected("signature.steps[1].first_inspection")
+
     def test_register(self):
         self.data["journey"]["journey"]["register"]["names"].pop()
         self.data["dialogues"]["dialogues"]["dlg_west_farewell"]["lines"].pop()
@@ -153,6 +268,55 @@ class SchemaTests(unittest.TestCase):
     def test_receipt(self):
         self.data["dialogues"]["dialogues"]["dlg_borrow_seal"]["lines"][0]["paper"] = ["x", "", "x"]
         self.assert_rejected("dlg_borrow_seal.lines[0].paper")
+
+    def test_overture_order_timing_and_legibility(self):
+        cfg = self.data["journey"]["journey"]
+        self.assertIn("overture", cfg)
+        frames = cfg["overture"]
+        self.assertEqual(list(frames), "wind peach famine instrument release flight exodus course bridge".split())
+        del frames["famine"]
+        frames["release"]["seconds"] = 5
+        frames["wind"]["seconds"] = False
+        frames["course"]["seconds"] = 0
+        frames["peach"]["lines"] = [" ", "桂" * 32]
+        frames["exodus"]["legend"] = "霜鏡\n高地"
+        frames["bridge"]["unlisted"] = "tech"
+        self.assert_rejected("overture", "overture.release.seconds", "overture.wind.seconds",
+                             "overture.course.seconds", "overture.peach.lines", "overture.exodus.legend",
+                             "overture.bridge")
+
+    def test_memory_text_fits_the_portrait_and_direction_strip(self):
+        lines = self.data["journey"]["journey"]["prelude"]
+        lines["guard"][1] = "瓦" * 28
+        lines["paper"][1] = "两行\n台词"
+        lines["turn"][0] = "标" * 33
+        lines["chase"][1] = "走\t路"
+        lines["wait"].append("第三行会压住下沿")
+        self.assert_rejected("journey.prelude.guard", "journey.prelude.paper",
+                             "journey.prelude.turn", "journey.prelude.wait", "journey.prelude.chase")
+
+    def test_field_guidance_requires_a_local_target_and_fitting_text(self):
+        lessons = self.data["tutorials"]["tutorials"]
+        self.assertEqual({k for k, v in lessons.items() if "trail" in v},
+                         {"walk", "doors", "talk", "run", "encounter", "dial"})
+        lessons["walk"]["trail"]["target"] = "living_to_town"
+        lessons["doors"]["trail"]["room"] = "missing"
+        lessons["talk"]["trail"]["near"] = "分行\n不会显示"
+        lessons["run"]["trail"]["via"] = [9999, -7]
+        lessons["encounter"]["trail"]["text"] = "长" * 33
+        lessons["dial"]["trail"]["heading"] = " "
+        self.assert_rejected(*(f"tutorials.{key}.trail" for key in ("walk", "doors", "talk", "run", "encounter", "dial")))
+
+    def test_battle_instruction_fits_one_header_and_one_line(self):
+        entries = self.data["tutorials"]["tutorials"]
+        self.assertEqual({k for k, v in entries.items() if "cue" in v},
+                         {"commands", "target", "skills", "items", "weakness", "break", "boost"})
+        entries["commands"]["cue"][0] = "字" * 15
+        entries["weakness"]["cue"].append("多一行")
+        entries["target"]["cue"][1] = "提示\n多了一行"
+        entries["items"]["cue"] = None
+        entries["boost"]["cue"] = ["标题", 1]
+        self.assert_rejected(*(f"tutorials.{key}.cue" for key in ("commands", "weakness", "target", "items", "boost")))
 
     def test_prelude(self):
         script = self.data["journey"]["journey"]
@@ -176,6 +340,16 @@ class SchemaTests(unittest.TestCase):
         self.assert_rejected("pickle_jar_01.path_actions.inspect.lines: dialogue may have no visible lines")
         lines.clear()
         self.assert_rejected("inspect.lines: dialogue may have no visible lines")
+
+    def test_path_action_costs(self):
+        spec = self.jar["path_actions"]["treat"]
+        self.assertEqual(schema.check(self.data, ROOT), [])
+        for cost in ("", "green_wind_seal", "missing", False, []):
+            with self.subTest(cost=cost):
+                spec["cost_item"] = cost
+                self.assert_rejected("pickle_jar_01.path_actions.treat.cost_item")
+        del spec["cost_item"]
+        self.assert_rejected("pickle_jar_01.path_actions.treat.cost_item")
 
     def test_nested_typos_and_actor(self):
         entry = self.jar["default"][0]
@@ -212,6 +386,11 @@ class SchemaTests(unittest.TestCase):
             self.assertIsNotNone(body)
             self.assertCountEqual(re.findall(r"\w+", body[1]), declarations.keys())
             self.assertCountEqual(declarations.values(), expected)
+        rules = (ROOT / "scripts/core/interaction_rules.gd").read_text(encoding="utf8")
+        kinds = dict(re.findall(r'^const (EFFECT_\w+) := "(\w+)"', constants, re.M))
+        fields = {kinds[key]: set(re.findall(r'"(\w+)"', values))
+                  for key, values in re.findall(r"GameConstants\.(EFFECT_\w+): \[(.*?)\]", rules)}
+        self.assertEqual(fields, contracts.ACTION_FIELDS)
         state = (ROOT / "autoload/game_state.gd").read_text(encoding="utf8")
         self.assertCountEqual(re.findall(r"^\s*GameConstants\.(EFFECT_\w+):", state, re.M),
                               re.findall(r"^const (EFFECT_\w+) :=", constants, re.M))

@@ -150,6 +150,14 @@ def check_sources(files: dict[str, str]) -> list[str]:
 
         for match in STRING.finditer(raw):
             ref = match[0][1:-1]
+            if source == "ui" and ref in {"party_exp", "played_seconds", "party_ids"}:
+                before = raw[:match.start()].rstrip()
+                if re.search(r"(?:[\w)\]]\[|\.get\s*\()$", before):
+                    number = raw.count("\n", 0, match.start()) + 1
+                    errors.append(f"[Save] {path}:{number}: use SaveRecord for versioned {ref} previews")
+            if source in {"ui", "battle"} and re.match(r"(?:↑\s*↓|←\s*→|方向键)\s*(?:[或/]\s*滚轮\s*)?(?:选择|选取|翻页|筛选)", ref):
+                number = raw.count("\n", 0, match.start()) + 1
+                errors.append(f"[Layout] {path}:{number}: place menu commands on their controls instead of repeating navigation keys")
             if ref in AUTOLOAD_PATHS:
                 errors.append(f"[API] {path}: reference the autoload directly instead of {ref}")
             if ref.endswith((".gd", ".tscn")) and ref.startswith(("res://", "./", "../")):
@@ -159,6 +167,7 @@ def check_sources(files: dict[str, str]) -> list[str]:
             continue
         code = clean[path]
         errors.extend(check_alias_writes(path, code))
+        confirms = set()
         for match in MUTATION.finditer(code):
             if path != AUTOLOADS[match[1]]:
                 number = code.count("\n", 0, match.start()) + 1
@@ -175,9 +184,29 @@ def check_sources(files: dict[str, str]) -> list[str]:
                 continue
             if re.search(r"\b(?:GameState|EventBus|DataManager)\s*\.\s*_\w+", line):
                 errors.append(f"[API] {path}:{number}: private autoload member, see docs/api.md")
+            if source in {"ui", "battle"} and line.strip():
+                branch = line.lstrip()
+                depth = len(line) - len(branch)
+                confirms = {i for i in confirms if i <= depth}
+                if not branch.startswith("elif "):
+                    confirms.discard(depth)
+                if depth in confirms and "GameConstants.ACTION_BOOST_INC" in branch:
+                    errors.append(f"[Input] {path}:{number}: handle contextual E before ACTION_INTERACT")
+                if branch.startswith(("if ", "elif ")) and "GameConstants.ACTION_INTERACT" in branch:
+                    confirms.add(depth)
+            if source == "battle" and re.search(r"\.\s*heal_boost\s*\[", line):
+                errors.append(f"[Layer] {path}:{number}: preview healing through BattleEngine.recovery_preview")
+            if path == "scripts/battle/battle_ui.gd" and re.search(
+                    r"\bpressed\s*\.\s*connect\(\s*_(?:click|confirm|cancel|change_boost|page)\b", line):
+                errors.append(f"[Input] {path}:{number}: bind recycled battle controls through _bind_command to verify the original press")
+            if source in {"ui", "battle"} and re.search(r"\bmouse_entered\s*\.\s*connect\(\s*(?:func\b|_?(?:select|focus|hover|pick|choose)(?:_\w+)?\b)", line):
+                errors.append(f"[Input] {path}:{number}: use gui_input with nonzero mouse motion for selection")
+            if source in {"main", "ui", "world", "battle"} and re.search(
+                    r'(?<![.\w])(?:ResourceLoader\.)?load\(\s*(?!""\s*[,)]|\s)|\bResourceLoader\.load_threaded_request\(', line):
+                errors.append(f"[IO] {path}:{number}: use DataManager for dynamic visual resources to join pending loads")
             if source != "main" and INPUT_HANDLER.search(line):
                 errors.append(f"[Input] {path}:{number}: route global input through scripts/main.gd")
-            if source not in {"DataManager", "systems", "editor_io"} and re.search(r"\b(FileAccess|DirAccess)\b", line):
+            if source not in {"DataManager", "systems", "editor_io"} and re.search(r"\b(FileAccess|DirAccess|ConfigFile)\b", line):
                 errors.append(f"[IO] {path}:{number}: file access belongs in DataManager, systems or editor_io")
             if source in {"core", "combat"} and PURE_FORBIDDEN.search(line):
                 errors.append(f"[Pure] {path}:{number}: keep rules independent of scenes, time and global random state")

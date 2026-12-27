@@ -4,6 +4,45 @@ extends Control
 const PIN: Texture2D = preload("res://assets/sprites/ui/atlas_pin.svg")
 const BRUSH: Texture2D = preload("res://assets/sprites/ui/atlas_brush.svg")
 
+const WORLD: Texture2D = preload("res://assets/sprites/ui/chart_world.png")
+const REGION: Texture2D = preload("res://assets/sprites/ui/chart_valley.png")
+const TOWN: Texture2D = preload("res://assets/sprites/ui/chart_town.png")
+const INK := Color("402619")
+const RUST := Color("972d1b")
+const GOLD := Color("ffdf93")
+const CREAM := Color("fff2cd")
+const TEAL := Color("125749")
+const TOWN_FRAME := Rect2(83, 121, 436, 702)
+const ZOOM_NAMES := ["世界", "区域", "镇内"]
+const LANDS := {
+	"greenfield": ["风车绿野", Vector2(0.158, 0.698)],
+	"red_canyon": ["赤铜峡谷", Vector2(0.165, 0.367)],
+	"frost_mirror": ["霜镜高地", Vector2(0.52, 0.176)],
+	"emerald_forest": ["翠影古林", Vector2(0.835, 0.438)],
+	"coral_port": ["珊瑚商都", Vector2(0.797, 0.768)],
+	"white_sand": ["白沙古国", Vector2(0.476, 0.878)],
+	"star_island": ["中央星岛", Vector2(0.50, 0.578)]
+}
+const SITES := {
+	"room_wheat_town": ["麦穗镇", Vector2(0.163, 0.638)],
+	"room_windbell_road": ["风铃驿道", Vector2(0.527, 0.634)],
+	"room_bell_meadow": ["响铃牧场", Vector2(0.552, 0.902)],
+	"room_old_windmill_ruin": ["旧风车岭", Vector2(0.844, 0.582)],
+	"room_wind_cellar": ["回风地窖", Vector2(0.807, 0.704)],
+	"room_west_border_gate": ["西境关口", Vector2(0.494, 0.348)],
+	"room_copper_forge": ["山口工坊", Vector2(0.865, 0.266)],
+	"room_red_shift": ["换班房", Vector2(0.689, 0.108)],
+	"room_iron_pot": ["铁砧酒馆", Vector2(0.486, 0.108)],
+	"room_ember_hall": ["锻炉大厅", Vector2(0.283, 0.108)]
+}
+
+enum Zoom { WORLD, REGION, TOWN }
+
+var _zoom: Zoom
+var _current: Dictionary
+var _site: String
+
+
 var destination: String = ""
 enum Page { MAP, ROSTER, HOMES }
 
@@ -23,11 +62,12 @@ func toggle(player: Vector2) -> void:
 		return
 	if not GameState.can_player_move():
 		return
-	_room = DataManager.get_room(GameState.current_room_id)
-	if not _room.has("guide"):
-		return
+	_current = DataManager.get_room(GameState.current_room_id)
+	_room = DataManager.get_room(GameConstants.TOWN_ROOM_ID)
+	_zoom = Zoom.TOWN if _current.has("guide") else Zoom.REGION
+	_site = _current.id if SITES.has(_current.id) else GameConstants.TOWN_ROOM_ID
 	_page = Page.MAP
-	destination = GameState.room_guidance().get("pin", "")
+	destination = GameState.room_guidance().get("pin", "") if _current.has("guide") else ""
 	_pins.clear()
 	var stores: Dictionary = {}
 	var locations: Dictionary = {}
@@ -38,17 +78,37 @@ func toggle(player: Vector2) -> void:
 		locations[person.npc_id] = person.pos
 	for prop: Dictionary in _room.interactables:
 		locations[prop.id] = prop.pos
-	for id: String in _room.guide.pins:
-		var pos: Array = locations[id]
+	var person: Dictionary = GameState.waiting_friend()
+	for key: String in _room.guide.pins:
+		var id: String = key
+		var label: String = _room.guide.pins[key]
+		var pos: Array = locations[key]
+		if destination == "town_mailbox" and key == "portal_to_raine_house":
+			id = destination
+			pos = locations[id]
+			label = DataManager.interactables[id].display_name
+		elif not person.is_empty() and key == "town_well":
+			id = person.id
+			pos = person.pos
+			label = "石井 · " + String(DataManager.characters[person.actor].name)
 		var id_shop: String = stores.get(id, id if DataManager.shops.has(id) else "")
-		_pins.append({"id": id, "name": _room.guide.pins[id], "pos": Vector2(pos[0], pos[1]), "shop": id_shop})
-	_point = player
+		_pins.append({"id": id, "name": label, "pos": Vector2(pos[0], pos[1]), "shop": id_shop})
+	_point = player if _current.has("guide") else Vector2.INF
+	if _site == GameConstants.TOWN_ROOM_ID and not _current.has("guide"):
+		for entry: Dictionary in _room.portals:
+			if entry.target_room == _current.id or _current.portals.any(func(exit: Dictionary) -> bool: return exit.target_room == entry.target_room):
+				_point = Vector2(entry.pos[0], entry.pos[1])
+				break
 	GameState.set_ui_mode(GameConstants.UIMode.TOWN_GUIDE)
 	show()
 	queue_redraw()
 
 
 func click_at(point: Vector2) -> void:
+	for i: int in Zoom.size():
+		if _map_tab(i).has_point(point):
+			change_zoom(i - _zoom)
+			return
 	if Rect2(86, 836, 196, 60).has_point(point):
 		switch_page(-1)
 	elif Rect2(282, 836, 196, 60).has_point(point):
@@ -58,106 +118,168 @@ func click_at(point: Vector2) -> void:
 
 
 func switch_page(direction: int = 1) -> void:
-	if visible:
+	if visible and _zoom != Zoom.TOWN:
+		change_zoom(direction)
+	elif visible:
 		_page = posmod(_page + direction, Page.size()) as Page
 		AtlasMotion.on(self).play(AtlasMotion.Cue.FOCUS, direction < 0, Vector2(120, 71))
 		queue_redraw()
 
 
+func _map_tab(index: int) -> Rect2:
+	return Rect2(557 + index * 137, 56, 127, 47)
+
+
+func change_zoom(direction: int) -> void:
+	_zoom = posmod(_zoom + direction, Zoom.size()) as Zoom
+	_page = Page.MAP
+	queue_redraw()
+
+
+func _write(at: Vector2, label: String, width: int, pixels: int, ink: Color, heading: bool = false, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	var font: Font = get_theme_font("font", "InkTitle" if heading else "Label")
+	draw_string(font, at, label, align, width, pixels, ink)
+
+
+func _frame(area: Rect2, picture: Texture2D) -> void:
+	draw_rect(area.grow(6), INK)
+	draw_rect(area.grow(4), Color("ad7836"), false, 2)
+	draw_texture_rect(picture, area, false)
+
+
 func _draw() -> void:
 	if _room.is_empty():
 		return
-	draw_rect(get_rect(), Color("22150ebf"))
-	draw_style_box(get_theme_stylebox("panel", "PanelContainer"), Rect2(41, 31, 998, 900))
-	var font: Font = get_theme_font("font", "Label")
-	var gold: Color = Color("f5d697")
+	draw_rect(get_rect(), Color("20170dcc"))
+	draw_style_box(get_theme_stylebox("panel", "Folio"), Rect2(25, 18, 1030, 924))
 	var titles: PackedStringArray = ["镇内导览", "居民行踪", "街坊人家"]
-	var title: String = titles[_page]
-	draw_string(font, Vector2(126, 125), _room.name + "   /   " + title, HORIZONTAL_ALIGNMENT_LEFT, -1, 33, gold)
+	var title: String = ["苍环大陆", "绿野与赤铜", "麦穗镇 · " + titles[_page]][_zoom]
+	_write(Vector2(88, 92), title, 440, 34, INK, true)
+	for i: int in Zoom.size():
+		var tab: Rect2 = _map_tab(i)
+		if i == _zoom:
+			draw_texture_rect(BRUSH, tab.grow(4), false)
+		_write(tab.position + Vector2(0, 32), ZOOM_NAMES[i], int(tab.size.x), 23, CREAM if i == _zoom else INK, true, HORIZONTAL_ALIGNMENT_CENTER)
 	var minute: int = GameState.day_minute()
-	draw_string(font, Vector2(818, 121), "%s  %s" % [DataManager.town.sky(minute).label, TownSchedule.clock(minute)], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, gold)
-	draw_string(font, Vector2(120, 875), "←  " + titles[_page - 1], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, gold)
-	draw_string(font, Vector2(310, 875), titles[(_page + 1) % Page.size()] + "  →", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, gold)
-	draw_string(font, Vector2(779, 875), "[M] / [X]  返回", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, gold)
-	if roster:
+	var font: Font = get_theme_font("font", "Label")
+	if _zoom == Zoom.WORLD:
+		_draw_world()
+	elif _zoom == Zoom.REGION:
+		_draw_region()
+	elif roster:
 		_draw_roster(font, minute)
-		return
-	var origin: Vector2 = Vector2(127, 168)
-	var scale_px: int = floori(minf(506.0 / _room.width_tiles, 606.0 / _room.height_tiles))
-	var extent: Vector2 = Vector2(_room.width_tiles, _room.height_tiles) * scale_px
-	origin.x += floorf((460.0 - extent.x) * 0.5)
-	draw_style_box(get_theme_stylebox("panel", "Folio"), Rect2(origin, extent).grow(17))
-	draw_rect(Rect2(origin, extent), Color("839052aa"))
-	for y: int in range(_room.height_tiles):
-		for x: int in range(_room.width_tiles):
-			var glyph: String = _room.ground_grid[y][x]
-			var ink: Color = Color.TRANSPARENT
-			if glyph in _room.guide.roads:
-				ink = Color("ffe3a0bc")
-			elif glyph in _room.guide.water:
-				ink = Color("377566d8")
-			elif _room.wall_grid[y][x] != ".":
-				ink = Color("424a22c0")
-			if ink.a > 0:
-				draw_rect(Rect2(origin + Vector2(x, y) * scale_px, Vector2.ONE * scale_px), ink)
-	for x: int in range(5, _room.width_tiles, 5):
-		var top: Vector2 = origin + Vector2(x * scale_px, 0)
-		draw_line(top, top + Vector2(0, extent.y), Color("5a341428"))
-	for y: int in range(5, _room.height_tiles, 5):
-		var left: Vector2 = origin + Vector2(0, y * scale_px)
-		draw_line(left, left + Vector2(extent.x, 0), Color("5a341428"))
-	draw_rect(Rect2(origin, extent), Color("654317"), false, 2)
-	var factor: float = float(scale_px) / float(_room.tile_size)
-	if _page == Page.HOMES:
-		_draw_families(font, minute, origin, factor)
-		return
-	_draw_home(Vector2(493, 113))
-	draw_string(font, Vector2(511, 121), "民宅", HORIZONTAL_ALIGNMENT_LEFT, -1, 21, gold)
-	for prop: Dictionary in _room.interactables:
-		if prop.id.begins_with("home_"):
-			_draw_home((origin + Vector2(prop.pos[0], prop.pos[1] - 54) * factor).round())
-	for i: int in range(_pins.size()):
-		var point: Vector2 = origin + _pins[i].pos * factor
-		var row: Vector2 = Vector2(671, 191 + 43 * i)
-		if _pins[i].id == destination:
-			draw_texture_rect(BRUSH, Rect2(row - Vector2(21, 21), Vector2(332, 42)), false)
-			draw_texture_rect(PIN, Rect2(point - Vector2(20, 60), Vector2(40, 48)), false)
+	else:
+		_frame(TOWN_FRAME, TOWN)
+		var factor: float = TOWN_FRAME.size.x / float(_room.width_tiles * _room.tile_size)
+		if _page == Page.HOMES:
+			_draw_families(font, minute, TOWN_FRAME.position, factor)
+		else:
+			_draw_street(minute, factor)
+		if _point.is_finite():
+			_compass(TOWN_FRAME.position + _point * factor)
+	var local: bool = _zoom == Zoom.TOWN
+	_write(Vector2(90, 881), "←  " + (titles[_page - 1] if local else ZOOM_NAMES[_zoom - 1]), 178, 21, INK, true)
+	_write(Vector2(285, 881), (titles[(_page + 1) % Page.size()] if local else ZOOM_NAMES[(_zoom + 1) % Zoom.size()]) + "  →", 180, 21, INK, true)
+	_write(Vector2(782, 881), "收图  X", 190, 21, RUST, true, HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+func _stamp(at: Vector2, label: String, current: bool, faded: bool = false) -> void:
+	var area := Rect2(at - Vector2(65, 19), Vector2(130, 38))
+	draw_rect(area.grow(2), Color("321e19"))
+	draw_rect(area, RUST if current else (Color("594635") if faded else Color("273c37")))
+	draw_rect(area.grow(-3), Color("d8ab68"), false, 1)
+	_write(at + Vector2(-65, 8), label, 130, 22, CREAM, true, HORIZONTAL_ALIGNMENT_CENTER)
+	if current:
+		draw_texture_rect(PIN, Rect2(at - Vector2(17, 58), Vector2(34, 41)), false)
+
+
+func _draw_world() -> void:
+	var area := Rect2(102, 122, 876, 701)
+	_frame(area, WORLD)
+	for id: String in LANDS:
+		var land: Array = LANDS[id]
+		_stamp(area.position + area.size * Vector2(land[1]), land[0], id == _current.region, id not in ["greenfield", "red_canyon"])
+	_write(Vector2(422, 343), "星　镜　海", 236, 26, CREAM, true, HORIZONTAL_ALIGNMENT_CENTER)
+	draw_rect(Rect2(125, 764, 352, 43), Color("362217ed"))
+	_write(Vector2(140, 793), "朱印  当前位置    棕签  尚未开放", 332, 20, GOLD)
+
+
+func _draw_region() -> void:
+	var area := Rect2(79, 122, 700, 700)
+	_frame(area, REGION)
+	for id: String in SITES:
+		var start: Vector2 = area.position + area.size * Vector2(SITES[id][1])
+		var site_room: Dictionary = DataManager.get_room(id)
+		for door: Dictionary in site_room.portals:
+			var next: String = door.target_room
+			if not SITES.has(next) or id >= next:
+				continue
+			if site_room.region == "red_canyon" or next == "room_wind_cellar":
+				var end: Vector2 = area.position + area.size * Vector2(SITES[next][1])
+				draw_line(start, end, INK, 5, true)
+				draw_dashed_line(start, end, GOLD, 3, 7)
+	var index: int = 0
+	for id: String in SITES:
+		var site: Array = SITES[id]
+		var current: bool = id == _site
+		var point: Vector2 = area.position + area.size * Vector2(site[1])
+		_stamp(point, site[0], current)
+		if index == 0 or index == 6:
+			var land: String = "greenfield" if index == 0 else "red_canyon"
+			var line: int = 156 if index == 0 else 537
+			_write(Vector2(806, line), LANDS[land][0], 126, 25, INK, true)
+			_write(Vector2(918, line), "%d%%" % GameState.get_region_progress(land), 77, 20, TEAL, true, HORIZONTAL_ALIGNMENT_RIGHT)
+			draw_line(Vector2(806, line + 12), Vector2(996, line + 12), Color("ac7648"), 2)
+		var y: int = 207 + 49 * index + (87 if index >= 6 else 0)
+		if current:
+			draw_texture_rect(BRUSH, Rect2(792, y - 32, 209, 45), false)
+		_write(Vector2(811, y), ("◆  " if current else "·   ") + String(site[0]), 182, 21, CREAM if current else INK, current)
+		index += 1
+	_write(Vector2(798, 788), "◆  当前所在地", 205, 20, RUST, true, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _compass(at: Vector2) -> void:
+	draw_circle(at, 13, Color("3d241b"))
+	draw_circle(at, 11, CREAM)
+	draw_circle(at, 9, Color("007375"))
+	draw_circle(at, 4, Color("aaffee"))
+
+
+func _number(at: Vector2, number: int, color: Color) -> void:
+	draw_circle(at, 17, INK)
+	draw_circle(at, 16, GOLD)
+	draw_circle(at, 14, color)
+	_write(at + Vector2(-15, 6), str(number), 30, 18, CREAM, true, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _draw_street(minute: int, factor: float) -> void:
+	if _point.is_finite():
+		_compass(Vector2(573, 142))
+	_write(Vector2(599, 149), "我的位置" if _point.is_finite() else "镇内地标", 156, 20, TEAL, true)
+	_write(Vector2(768, 149), DataManager.town.sky(minute).label + "  " + TownSchedule.clock(minute), 218, 21, INK, true, HORIZONTAL_ALIGNMENT_RIGHT)
+	for i: int in _pins.size():
+		var pin: Dictionary = _pins[i]
+		var point: Vector2 = TOWN_FRAME.position + pin.pos * factor - Vector2(0, 22)
+		var row := Vector2(574, 191 + 40 * i)
+		var active: bool = pin.id == destination
+		if active:
+			draw_texture_rect(BRUSH, Rect2(row - Vector2(28, 20), Vector2(455, 40)), false)
+			draw_texture_rect(PIN, Rect2(point - Vector2(15, 50), Vector2(30, 36)), false)
+		elif i % 2 == 0:
+			draw_rect(Rect2(row - Vector2(24, 19), Vector2(440, 38)), Color("85452013"))
 		for center: Vector2 in [point, row]:
-			draw_circle(center, 16, Color("462d32"))
-			draw_circle(center, 16, gold, false, 2)
-			draw_string(font, center + Vector2(-15, 6), str(i + 1), HORIZONTAL_ALIGNMENT_CENTER, 30, 18, gold)
-		var shop: String = _pins[i].shop
-		var color: Color = Color("fff2d7")
+			_number(center, i + 1, RUST if active else Color("3e2b21"))
+		var shop: String = pin.shop
 		if not shop.is_empty():
-			var opened: bool = GameState.shop_open(shop)
-			var status: String = DataManager.town.hours(shop)
-			if not opened:
-				color = Color("d2b294")
-			draw_string(font, row + Vector2(189, 7), status, HORIZONTAL_ALIGNMENT_RIGHT, 127, 18, Color("c2e592") if opened else Color("f19982"))
-		draw_string(font, row + Vector2(29, 7), _pins[i].name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, color)
+			var color: Color = TEAL if GameState.shop_open(shop) else RUST
+			_write(row + Vector2(263, 7), DataManager.town.hours(shop), 145, 19, CREAM if active else color, true, HORIZONTAL_ALIGNMENT_RIGHT)
+		_write(row + Vector2(28, 7), pin.name, 235, 21, CREAM if active else INK, true)
+	_write(Vector2(560, 796), "青字营业　朱字打烊", 428, 18, INK)
 	if not destination.is_empty():
-		draw_texture_rect(PIN, Rect2(106, 786, 32, 38), false)
-		draw_string(font, Vector2(146, 814), GameState.room_hint(), HORIZONTAL_ALIGNMENT_LEFT, 475, 20, gold)
-	var here: Vector2 = origin + _point * factor
-	for dot: Vector2 in [here, Vector2(662, 113)]:
-		draw_circle(dot, 10, Color("382314"))
-		draw_circle(dot, 7, Color("bfff70"))
-	draw_string(font, Vector2(684, 122), "我的位置", HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color("c2e592"))
-	draw_string(font, Vector2(653, 842), "绿色营业中   ·   橙色已打烊", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("ded7c6"))
-
-
-func _draw_home(at: Vector2) -> void:
-	draw_rect(Rect2(at - Vector2(7, 2), Vector2(14, 10)), Color("482b27"))
-	draw_rect(Rect2(at - Vector2(5, 1), Vector2(10, 7)), Color("ffe2a2"))
-	draw_rect(Rect2(at + Vector2(-2, 2), Vector2(4, 5)), Color("68422a"))
-	var roof: PackedVector2Array = PackedVector2Array([at + Vector2(-9, 0), at + Vector2(0, -8), at + Vector2(9, 0)])
-	draw_colored_polygon(roof, Color("e58247"))
-	roof.append(roof[0])
-	draw_polyline(roof, Color("482b27"), 2)
+		_write(Vector2(560, 824), GameState.room_hint(), 432, 19, RUST, true)
 
 
 func _draw_families(font: Font, minute: int, origin: Vector2, factor: float) -> void:
-	var gold: Color = Color("f5d697")
 	var mint: Color = Color("c2e592")
 	var families: Dictionary = DataManager.town.households()
 	var entries: Array = _room.interactables.duplicate()
@@ -169,7 +291,7 @@ func _draw_families(font: Font, minute: int, origin: Vector2, factor: float) -> 
 		var family: Dictionary = families[entry.id]
 		var visit: Dictionary = DataManager.town.visit(entry.id, minute)
 		var available: bool = not visit.is_empty() and not visit.hosts.is_empty()
-		var mark: Color = mint if available else gold
+		var mark: Color = mint if available else GOLD
 		var label: String = entry.get("label", DataManager.get_interactable(entry.id).get("display_name", ""))
 		var status: String = family.area
 		if available:
@@ -181,18 +303,17 @@ func _draw_families(font: Font, minute: int, origin: Vector2, factor: float) -> 
 			var who: String = String(DataManager.get_npc(id).name).split("·")[-1]
 			names.append(who + "·" + family.members[id])
 		var point: Vector2 = origin + Vector2(entry.pos[0], entry.pos[1] - 35) * factor
-		var row: Vector2 = Vector2(608, 181 + index * 60)
-		draw_rect(Rect2(row - Vector2(22, 25), Vector2(390, 56)), Color("46301fcc"))
+		var row: Vector2 = Vector2(573, 151 + index * 60)
+		draw_rect(Rect2(row - Vector2(22, 25), Vector2(441, 56)), Color("46301ff2"))
 		index += 1
 		for dot: Vector2 in [point, row]:
 			draw_circle(dot, 15, Color("28442e") if available else Color("462d32"))
 			draw_circle(dot, 15, mark, false, 2)
 			draw_string(font, dot + Vector2(-15, 6), str(index), HORIZONTAL_ALIGNMENT_CENTER, 30, 17, mark)
-		draw_string(font, row + Vector2(25, -2), label, HORIZONTAL_ALIGNMENT_LEFT, 180, 20, gold)
-		draw_string(font, row + Vector2(176, -2), status, HORIZONTAL_ALIGNMENT_RIGHT, 180, 17, mark)
-		draw_string(font, row + Vector2(25, 22), "　".join(names), HORIZONTAL_ALIGNMENT_LEFT, 338, 17, Color("fff0d6"))
-	draw_string(font, Vector2(154, 810), "绿色可进屋　·　走到门前按 ↑ 拜访", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, mint)
-	draw_circle(origin + _point * factor, 6, Color("bfff70"))
+		draw_string(font, row + Vector2(25, -2), label, HORIZONTAL_ALIGNMENT_LEFT, 180, 20, GOLD)
+		draw_string(font, row + Vector2(228, -2), status, HORIZONTAL_ALIGNMENT_RIGHT, 180, 19, mark)
+		draw_string(font, row + Vector2(25, 22), "　".join(names), HORIZONTAL_ALIGNMENT_LEFT, 375, 18, Color("fff0d6"))
+	draw_string(font, Vector2(562, 818), "绿签处有人在家", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, TEAL)
 
 
 func _draw_roster(font: Font, minute: int) -> void:
@@ -202,7 +323,7 @@ func _draw_roster(font: Font, minute: int) -> void:
 		var npc: Dictionary = DataManager.get_npc(id)
 		var cfg: Dictionary = DataManager.town.placement(id)
 		var shift: Dictionary = DataManager.town.period(id, minute)
-		var point: Vector2 = Vector2(90 + (i / 10) * 463, 158 + (i % 10) * 68)
+		var point: Vector2 = Vector2(85 + (i / 10) * 464, 125 + (i % 10) * 70)
 		var name_text: String = String(npc.name).get_slice("·", 1) if "·" in npc.name else npc.name
 		var task: String = "休息中"
 		var door: String = DataManager.town.address(id)
@@ -216,8 +337,8 @@ func _draw_roster(font: Font, minute: int) -> void:
 				place = shift.area
 			else:
 				place = String(DataManager.get_room(shift.room).name).trim_prefix(_room.name + " · ")
-		draw_rect(Rect2(point, Vector2(438, 61)), Color("4a3020"))
+		draw_rect(Rect2(point, Vector2(449, 64)), Color("4a3020"))
 		draw_texture_rect(DataManager.load_texture(npc.portrait), Rect2(point + Vector2(5, 4), Vector2(53, 53)), false)
 		draw_string(font, point + Vector2(71, 26), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color("f5d697"))
-		draw_string(font, point + Vector2(71, 51), place, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("f3dbbb"))
+		draw_string(font, point + Vector2(71, 51), place, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("f3dbbb"))
 		draw_string(font, point + Vector2(285, 36), task, HORIZONTAL_ALIGNMENT_RIGHT, 136, 20, Color("c2e592") if not shift.is_empty() else Color("c2b5a3"))

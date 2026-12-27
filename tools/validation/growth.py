@@ -9,7 +9,9 @@ def _valid_milestones(rows: object, cap: int) -> bool:
         return False
     previous = 1
     for row in rows:
-        if not isinstance(row, dict) or set(row) != {"name", "stat", "level", "value"}:
+        if not isinstance(row, dict) or set(row) - {"study_points"} != {"name", "stat", "level", "value"}:
+            return False
+        if "study_points" in row and (type(row["study_points"]) is not int or not 1 <= row["study_points"] <= 99):
             return False
         if (type(row["level"]) is not int or not previous < row["level"] <= cap
                 or not isinstance(row["name"], str) or not 1 <= len(row["name"].strip()) <= 6
@@ -20,6 +22,50 @@ def _valid_milestones(rows: object, cap: int) -> bool:
     return True
 
 
+def _valid_curve(rules: dict) -> bool:
+    total = 0
+    for level in range(1, rules["cap"]):
+        try:
+            cost = math.floor(float(rules["exp_factor"]) * math.pow(level, rules["exp_power"])
+                              + float(rules["exp_linear"]) * level)
+        except (OverflowError, ValueError):
+            return False
+        total += cost
+        if cost < 1 or total > 2**53 - 1:
+            return False
+    return True
+
+
+def check_medals(data: dict, theme: str) -> list[str]:
+    expected = set(data["skills"]["skills"])
+    for hero in data["characters"]["characters"].values():
+        talents = hero.get("talents")
+        if isinstance(talents, dict):
+            expected.update(talents)
+    bound = dict(re.findall(r'^Technique/icons/(\w+)\s*=\s*SubResource\("(.+?)"\)', theme, re.M))
+    regions = {key: (sheet, rect) for key, sheet, rect in re.findall(
+        r'^\[sub_resource type="AtlasTexture" id="(\w+)"\]\natlas = ExtResource\("(\w+)"\)\nregion = Rect2\(([^)]+)\)',
+        theme, re.M)}
+    errors = []
+    used = {}
+    for key in sorted(expected):
+        cell = regions.get(bound.get(key))
+        if cell is None:
+            errors.append(f"[Growth] jrpg_theme.tres missing Technique/icons/{key}")
+        elif cell in used:
+            errors.append(f"[Growth] shared medal for Technique/icons/{key} and {used[cell]}")
+        else:
+            used[cell] = key
+    seals = {"Command": ("ATTACK", "SKILL", "ITEM", "DEFEND", "ESCAPE"),
+             "Quest": ("active", "tracked", "done", "offered", "ready")}
+    for group, keys in seals.items():
+        icons = dict(re.findall(rf'^{group}/icons/(\w+)\s*=\s*SubResource\("(.+?)"\)', theme, re.M))
+        for key in keys:
+            if key not in icons or list(icons.values()).count(icons[key]) != 1:
+                errors.append(f"[Growth] jrpg_theme.tres missing or shared {group}/icons/{key}")
+    return errors
+
+
 def check(data: dict) -> list[str]:
     errors = _weapon_trials(data) + _reforge(data)
     rules = data["battle_rules"]["battle_rules"].get("growth")
@@ -27,7 +73,7 @@ def check(data: dict) -> list[str]:
         return ["[Growth] Missing growth rules"]
 
     def positive(value):
-        return type(value) in (int, float) and math.isfinite(value) and value > 0
+        return (type(value) is int and 0 < value < 2**63) or (type(value) is float and math.isfinite(value) and value > 0)
 
     def integer(value):
         return type(value) is int and value > 0
@@ -58,6 +104,8 @@ def check(data: dict) -> list[str]:
         errors.append("[Growth] Invalid milestones")
     if rules["cap"] > 1000 or rules["rank_levels"][-1] > rules["cap"]:
         errors.append("[Growth] Invalid level bounds")
+    elif not _valid_curve(rules):
+        errors.append("[Growth] Invalid exp_curve: each level must cost at least 1 EXP and total must fit JSON integer precision")
 
     if rules.get("active_slots") != 3 or rules["passive_slots"] != 2:
         errors.append("[Growth] Invalid loadout capacity")
@@ -66,33 +114,119 @@ def check(data: dict) -> list[str]:
         if "self_heal" in skill and (not integer(skill["self_heal"]) or not skill.get("hits")):
             errors.append(f"[Growth] Invalid {key}.self_heal")
     objectives = set()
-    techniques = {
-        "raine": ["redirect", "ambush", "delay", "promise", "path", "skyline", "route"],
-        "hilda": ["cover", "share", "flare", "soup", "counter", "banquet", "bulwark"],
+    companion_courses = {"noah": "skill_comet", "fina": "skill_silk", "amu": "skill_briar", "kasim": "skill_tack"}
+    talents_by_hero = {
+        "raine": {"ink", "co_draw", "familiar", "draw", "focus", "trail", "rangefinder", "relay"},
+        "hilda": {"apron", "extra", "ember", "simmer", "wall", "rescue", "banked", "warmth"},
+        "noah": {"zenith", "chart"}, "fina": {"bid", "change"},
+        "amu": {"poultice", "dew"}, "kasim": {"ballast", "squall"},
     }
-    targets = {"single_enemy": {"redirect", "ambush", "delay", "bash"},
+    signatures = {
+        "mia": ("valve_watch", "pressure valve spikes", "spares siding"),
+        "eve": ("hound", "snowtrail volley_track homing", "den heel"),
+        "roland": ("duelist", "glove salute scabbard", "barehand courtesy"),
+        "viola": ("bidding", "auction sold bad_lot", "reserve grand_guest"),
+        "finn": ("patrol", "rollcall whistle relief", "sentry_meal alley"),
+        "tov": ("bellsmith", "chime handrail redirect_chime", "overtone hush"),
+        "mira": ("apiary", "swarm migrate nectar", "bloom hive_return"),
+        "saen": ("porcelain", "inhale exhale fissure", "compress untie"),
+        "moss": ("herbalist", "gather roast grind", "basket paper"),
+        "postman_joe": ("courier", "post express last_run", "empty_bag return_post"),
+        "miye": ("catbell", "pounce rebound prowl", "sunbath velvet"),
+    }
+    cast = data["characters"]["characters"]
+    if set(cast) != set(talents_by_hero) | set(signatures):
+        errors.append("[Growth] Missing or unexpected party member")
+    for actor, (trait, moves, talents) in signatures.items():
+        ids = ["skill_" + move for move in moves.split()]
+        profile = cast.get(actor, {})
+        if (profile.get("trait") != trait or profile.get("skills") != ids[:2]
+                or not isinstance(profile.get("trait_text"), str) or not profile["trait_text"].strip()
+                or profile.get("initial_in_party") is not False):
+            errors.append(f"[Growth] Invalid signature for {actor}")
+        companion_courses[actor] = ids[2]
+        talents_by_hero[actor] = set(talents.split())
+        for sid in ids:
+            if skills.get(sid, {}).get("technique") != sid[6:]:
+                errors.append(f"[Growth] Invalid signature move {sid}")
+    techniques = {
+        "raine": ["redirect", "ambush", "delay", "promise", "path", "tailwind", "skyline", "route"],
+        "hilda": ["cover", "share", "flare", "soup", "counter", "stoke", "banquet", "bulwark"],
+    }
+    targets = {"single_enemy": {"redirect", "ambush", "delay", "bash", "tailwind", "stoke"},
                "all_enemies": {"flare", "skyline"}, "single_ally": {"promise", "path", "share", "soup", "cover"},
                "all_allies": {"counter", "route", "bulwark", "banquet", "meal"}}
+    for move, group in (("pocket_check", "single_enemy"), ("lullaby_spore", "all_enemies"), ("captain_shanty", "all_allies")):
+        targets[group].add(move)
+        if skills.get("skill_" + move, {}).get("technique") != move:
+            errors.append(f"[Growth] Invalid technique for {move}")
+    supports = {"valve", "whistle", "handrail", "inhale", "post", "express"}
+    targets["single_ally"].update({"inhale", "post"})
+    targets["all_allies"].update({"handrail", "express"})
+    for _, moves, _ in signatures.values():
+        targets["single_enemy"].update(set(moves.split()) - targets["single_ally"] - targets["all_allies"])
+    cooking = ("meal", "share", "soup", "banquet")
     for sid, skill in skills.items():
         kind = skill.get("technique")
         if kind is not None and (not isinstance(kind, str) or kind not in targets.get(skill.get("target"), set())
-                                 or bool(skill["hits"]) != (skill["target"] in {"single_enemy", "all_enemies"})
-                                 or ("heal_hp" in skill) != (kind in {"meal", "share", "soup", "banquet"})):
+                                 or bool(skill["hits"]) != (kind not in supports and skill["target"] in {"single_enemy", "all_enemies"})
+                                 or ("heal_hp" in skill) != (kind in cooking)):
             errors.append(f"[Growth] Invalid technique {sid}")
         if ("line" in skill) != sid.startswith("ex_") or ("line" in skill and not str(skill["line"] or "").strip()):
             errors.append(f"[Growth] Invalid EX line {sid}")
+    elements = {"light", "dark", "wind", "fire", "ice", "lightning", "leaf"}
+    traits = data["battle_rules"]["battle_rules"].get("keepsake_traits")
+    effects = {"relay", "siphon", "tailwind", "kindle", "frost", "charge", "herb", "guide", "serving", "stoke"}
+    if (not isinstance(traits, dict) or set(traits) != effects
+            or not all(isinstance(row, dict) and set(row) == {"name", "description"}
+                       and isinstance(row["name"], str) and 1 <= len(row["name"].strip()) <= 5
+                       and isinstance(row["description"], str) and 1 <= len(row["description"].strip()) <= 26
+                       for row in traits.values())):
+        errors.append("[Growth] Invalid keepsake_traits")
+    special = {"guide": "raine", "serving": "hilda", "stoke": "hilda"}
+    owned = set(data["items"]["items"])
     for key, hero in data["characters"]["characters"].items():
+        keepsakes = hero.get("keepsakes")
+        if (not isinstance(keepsakes, dict) or len(keepsakes) != len(elements) or owned.intersection(keepsakes)
+                or not all(isinstance(k, str) and re.fullmatch(r"[a-z][a-z0-9_]*", k) for k in keepsakes)
+                or not all(isinstance(row, dict) and set(row) == {"name", "element", "trait"}
+                           and isinstance(row["name"], str) and 1 <= len(row["name"].strip()) <= 6
+                           and isinstance(row["element"], str) and isinstance(row["trait"], str)
+                           and row["trait"] in effects and special.get(row["trait"], key) == key
+                           for row in keepsakes.values())
+                or len({row["trait"] for row in keepsakes.values()}) != len(elements)
+                or {row["element"] for row in keepsakes.values()} != elements):
+            errors.append(f"[Growth] Invalid {key}.keepsakes")
+        else:
+            owned.update(keepsakes)
+        stats = hero.get("stats")
+        level = stats.get("level") if isinstance(stats, dict) else None
         rates = hero.get("per_level")
-        if (not isinstance(rates, dict) or set(rates) != {"max_hp", "max_sp", "atk", "def", "spd"}
-                or not all(positive(v) for v in rates.values()) or hero["stats"]["level"] > rules["cap"]):
+        attributes = {"strength", "agility", "vitality", "intelligence"}
+        if hero.get("attack_attribute") not in ("strength", "agility", "intelligence"):
+            errors.append(f"[Growth] Invalid {key}.attack_attribute")
+        if (not isinstance(stats, dict) or set(stats) != attributes | {"level", "max_hp", "max_sp", "atk", "def", "spd"}
+                or not all(integer(stats[a]) and stats[a] <= 999 for a in attributes)):
+            errors.append(f"[Growth] Invalid {key}.stats")
+        if (not isinstance(rates, dict) or set(rates) != attributes
+                or not all(positive(v) and v <= 99 and round(v, 1) == v for v in rates.values()) or not integer(level) or level > rules["cap"]):
             errors.append(f"[Growth] Invalid {key}.per_level or level")
-        if "trait" in hero and (hero["trait"] not in ("red_mark", "embers") or not isinstance(hero.get("trait_text"), str)
+        if key not in signatures and "trait" in hero and (hero["trait"] not in ("red_mark", "embers") or not isinstance(hero.get("trait_text"), str)
                                 or not hero["trait_text"].strip()):
             errors.append(f"[Growth] Invalid {key}.trait")
+        if key != "hilda":
+            for field in ("skills", "study_skill", "advanced", "ex_skills"):
+                entries = hero.get(field, [])
+                ids = entries if isinstance(entries, list) else [entries]
+                if any(skills.get(s, {}).get("technique") in cooking for s in ids if isinstance(s, str)):
+                    errors.append(f"[Growth] Only Hilda can learn cooking skills: {key}.{field}")
+        if key in companion_courses and (hero.get("study_skill") != companion_courses[key]
+                                          or "advanced" in hero or "ex_skills" in hero):
+            errors.append(f"[Growth] Invalid {key}.study_skill or unsupported additional pages")
         if "study_skill" in hero or hero.get("initial_in_party"):
             sid = hero.get("study_skill")
             skill = skills.get(sid, {}) if isinstance(sid, str) else {}
-            if (sid in hero["skills"] or not integer(skill.get("learn_level")) or skill["learn_level"] > rules["cap"]
+            if (sid in hero["skills"] or "unlock_flag" in skill or not integer(skill.get("learn_level")) or skill["learn_level"] > rules["cap"]
                     or not integer(skill.get("learn_cost")) or skill.get("target") not in ("single_enemy", "all_enemies")
                     or not skill.get("hits") or skill.get("weapon_type") != hero["weapon_type"]):
                 errors.append(f"[Growth] Invalid {key}.study_skill")
@@ -115,17 +249,19 @@ def check(data: dict) -> list[str]:
                         or [c["actions"] for c in choices if "actions" in c] != [[{"type": "set_flag", "key": step["complete_flag"], "value": True}]]):
                     errors.append(f"[Growth] Invalid {key}.ex_quest at {obj}")
                 objectives.add(obj)
-            if (not isinstance(advanced, list) or len(advanced) != 5 or not isinstance(ex, list) or len(ex) != 2
+            if (not isinstance(advanced, list) or len(advanced) != 6 or not isinstance(ex, list) or len(ex) != 2
                     or not all(isinstance(i, str) and i in skills for i in advanced + ex)
                     or [skills[i].get("technique") for i in advanced + ex] != techniques[key]
                     or any(not integer(skills[i].get("learn_level")) or skills[i]["learn_level"] > rules["cap"]
                            or not integer(skills[i].get("learn_cost")) for i in advanced)
-                    or [skills[i].get("unlock_flag") for i in advanced + ex] != [None] * 3 + [flags[0], flags[2], flags[1], flags[3]]):
+                    or [skills[i].get("unlock_flag") for i in advanced + ex] != [None] * 3 + [flags[0], flags[2], None, flags[1], flags[3]]):
                 errors.append(f"[Growth] Invalid {key}.advanced or ex_skills")
         talents = hero.get("talents", {})
         if not isinstance(talents, dict):
             errors.append(f"[Growth] Invalid {key}.talents")
             continue
+        if set(talents) != talents_by_hero.get(key, set()):
+            errors.append(f"[Growth] Invalid {key}.talents roster")
         if "study_skill" in hero:
             paths = hero.get("study_paths")
             valid = (isinstance(paths, list) and bool(paths)
@@ -138,7 +274,7 @@ def check(data: dict) -> list[str]:
                 errors.append(f"[Growth] Invalid {key}.study_paths")
         for name, talent in talents.items():
             values = talent.get("values") if isinstance(talent, dict) else None
-            if (name not in {"ink", "co_draw", "familiar", "apron", "extra", "draw", "focus", "trail", "ember", "simmer", "wall", "rescue"} or name in skills
+            if (name in skills
                     or not isinstance(values, list) or len(values) != 2
                     or not integer(talent.get("learn_level", 1)) or talent.get("learn_level", 1) > rules["cap"]
                     or not all(integer(v) for v in values) or not isinstance(talent.get("name"), str)

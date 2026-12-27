@@ -4,13 +4,13 @@
       "id": "inspect",
       "name": "勘察",
       "actor_id": "raine",
-      "description": "透视场景与物件隐藏细节，记录地理冷知识并提升区域探索度。",
+      "description": "顺着磨痕与地形细细勘察，挖出隐藏线索并推进探索度。",
       "fallback_lines": [
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "neutral",
-          "text": "拿着放大镜仔仔细细端详了一圈……好吧，这里确实只是个普通的角落，没有暗门。"
+          "text": "换两个角度仔细端详了一遍……嗯，地图上这儿不用改，挺稳当的。"
         }
       ]
     },
@@ -18,13 +18,13 @@
       "id": "treat",
       "name": "请客",
       "actor_id": "hilda",
-      "description": "递出随身携带的当地美味小吃，套取隐藏情报或与小动物交朋友。",
+      "description": "分一份热乎料理套近乎、打听消息，碰见馋嘴小动物也能投喂！",
       "fallback_lines": [
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "sweat",
-          "text": "就算我的手艺再好，也不好意思硬把烤串塞给家具或者不饿的人呀！"
+          "text": "哈哈看来人家眼下不饿，这份我先包好，留着碰上个饿肚子的再请客！"
         }
       ]
     },
@@ -32,13 +32,13 @@
       "id": "research",
       "name": "考据",
       "actor_id": "noah",
-      "description": "盘问地方野史或破译古代文献，将珍贵藏书收入《风物书架》。",
+      "description": "向当地人核实旧事、辨读古老碑文，顺手收录稀有藏书。",
       "fallback_lines": [
         {
           "speaker": "诺亚",
           "portrait": "noah",
           "mood": "neutral",
-          "text": "此处未检测到可供考据的旧帝国铭文。"
+          "text": "唔，既没有落款又找不到纪年……先记进草稿本里，回头再查原始档案吧。"
         }
       ]
     },
@@ -46,13 +46,13 @@
       "id": "bargain",
       "name": "议价",
       "actor_id": "fina",
-      "description": "低价淘走稀奇道具或摸出藏起来的吐槽便条。",
+      "description": "三言两语砍出好价，顺手瞄一眼可疑人物兜里的便条与日程。",
       "fallback_lines": [
         {
           "speaker": "菲娜",
           "portrait": "fina",
           "mood": "neutral",
-          "text": "这里没有能换铜币的宝贝，跳过！"
+          "text": "这回就当陪你免费逛街啦——连件像样的货都没有，你让我给空气估价呀？"
         }
       ]
     },
@@ -60,13 +60,13 @@
       "id": "soothe",
       "name": "安抚",
       "actor_id": "amu",
-      "description": "与动物植物对话或让狂躁对象冷静下来。",
+      "description": "倾听草木与鸟兽的细语，安抚受惊的心神。",
       "fallback_lines": [
         {
           "speaker": "阿木",
           "portrait": "amu",
           "mood": "neutral",
-          "text": "它又不是活物，我可懒得浪费草药香。"
+          "text": "嘘——我竖着耳朵听了半天，除了你踩碎枯叶的动静啥也没有，走吧走吧。"
         }
       ]
     },
@@ -74,13 +74,167 @@
       "id": "duel",
       "name": "切磋",
       "actor_id": "kasim",
-      "description": "与武人以武会友或在酒馆讲古吸引秘密线人。",
+      "description": "与挡路豪杰以武会友，或在酒馆讲古套出知情人的秘密。",
       "fallback_lines": [
         {
           "speaker": "卡西姆",
           "portrait": "kasim",
           "mood": "neutral",
-          "text": "哈哈，这儿可不适合拔刀切磋。"
+          "text": "哎哟在这儿拔弯刀，打坏坛坛罐罐可赔不起！走，找个宽敞地儿喝茶去。"
+        }
+      ]
+    },
+    "service": {
+      "id": "service",
+      "name": "检修",
+      "actor_id": "mia",
+      "description": "井下盾卫队长的专业检修。",
+      "fallback_lines": [
+        {
+          "speaker": "米娅",
+          "portrait": "mia",
+          "mood": "neutral",
+          "text": "敲了两下听着挺瓷实，螺帽一颗没松，放心用吧！"
+        }
+      ]
+    },
+    "trail_sign": {
+      "id": "trail_sign",
+      "name": "循迹",
+      "actor_id": "eve",
+      "description": "雪原猎人的敏锐循迹。",
+      "fallback_lines": [
+        {
+          "speaker": "伊芙",
+          "portrait": "eve",
+          "mood": "neutral",
+          "text": "雪团转了一圈直摇头——风太大，旧脚印早吹没影儿了。"
+        }
+      ]
+    },
+    "salute_flag": {
+      "id": "salute_flag",
+      "name": "致礼",
+      "actor_id": "roland",
+      "description": "白风骑士团长的堂堂致礼。",
+      "fallback_lines": [
+        {
+          "speaker": "罗兰",
+          "portrait": "roland",
+          "mood": "neutral",
+          "text": "哈！完美标准的一记骑士礼——而且这回总算没踩到自己的披风！"
+        }
+      ]
+    },
+    "appraise": {
+      "id": "appraise",
+      "name": "鉴价",
+      "actor_id": "viola",
+      "description": "潮汐拍卖阁继承人的精准鉴价。",
+      "fallback_lines": [
+        {
+          "speaker": "维奥拉",
+          "portrait": "viola",
+          "mood": "neutral",
+          "text": "抱歉，没亲眼见到实物样品之前，拍卖阁从不开空头价。"
+        }
+      ]
+    },
+    "patrol_round": {
+      "id": "patrol_round",
+      "name": "巡查",
+      "actor_id": "finn",
+      "description": "见习哨兵的认真巡查。",
+      "fallback_lines": [
+        {
+          "speaker": "芬恩",
+          "portrait": "finn",
+          "mood": "neutral",
+          "text": "报告，四周一切正常！小七你别啃路边野花啦，快跟上巡逻队！"
+        }
+      ]
+    },
+    "listen_bell": {
+      "id": "listen_bell",
+      "name": "听振",
+      "actor_id": "tov",
+      "description": "老铸铃匠的掌心听振。",
+      "fallback_lines": [
+        {
+          "speaker": "托夫",
+          "portrait": "tov",
+          "mood": "neutral",
+          "text": "嗯，震动稳稳当当的，半点杂音也没有。"
+        }
+      ]
+    },
+    "pollinate": {
+      "id": "pollinate",
+      "name": "寻花",
+      "actor_id": "mira",
+      "description": "养蜂人的寻花采蜜。",
+      "fallback_lines": [
+        {
+          "speaker": "米拉",
+          "portrait": "mira",
+          "mood": "neutral",
+          "text": "花苞还攥得紧紧的呢，得再等一场春雨才肯开。"
+        }
+      ]
+    },
+    "prayer": {
+      "id": "prayer",
+      "name": "祈愿",
+      "actor_id": "saen",
+      "description": "白面具修士的静默祈愿。",
+      "fallback_lines": [
+        {
+          "speaker": "塞恩",
+          "portrait": "saen",
+          "mood": "neutral",
+          "text": "但愿下一阵顺风，能把平安的消息吹到想见的人耳边。"
+        }
+      ]
+    },
+    "identify": {
+      "id": "identify",
+      "name": "辨药",
+      "actor_id": "moss",
+      "description": "古林药师的辨草识药。",
+      "fallback_lines": [
+        {
+          "speaker": "苔婆婆",
+          "portrait": "moss",
+          "mood": "neutral",
+          "text": "别看这野草闻着清香，真熬成汤药能苦得阿木皱三天眉头呢！"
+        }
+      ]
+    },
+    "postmark": {
+      "id": "postmark",
+      "name": "验戳",
+      "actor_id": "postman_joe",
+      "description": "环陆老邮差的验戳寻址。",
+      "fallback_lines": [
+        {
+          "speaker": "乔",
+          "portrait": "postman_joe",
+          "mood": "neutral",
+          "text": "地址核对无误，邮戳清清楚楚——就是收件人眼下出门溜达去啦！"
+        }
+      ]
+    },
+    "night_watch": {
+      "id": "night_watch",
+      "name": "探夜",
+      "actor_id": "miye",
+      "description": "灯塔夜巡少女的探夜。",
+      "fallback_lines": [
+        {
+          "speaker": "弥夜",
+          "portrait": "miye",
+          "mood": "neutral",
+          "text": "铃声回音干干净净的——小白，别把你自己在墙上的大影子也算成可疑分子呀。"
         }
       ]
     }

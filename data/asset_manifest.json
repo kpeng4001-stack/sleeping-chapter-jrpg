@@ -8,6 +8,41 @@
       "tier": "final",
       "protected": true
     },
+    "ambience_crickets": {
+      "path": "assets/audio/ambience/crickets.ogg",
+      "category": "ambience",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "ambience_furnace": {
+      "path": "assets/audio/ambience/furnace.ogg",
+      "category": "ambience",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "ambience_hearth": {
+      "path": "assets/audio/ambience/hearth.ogg",
+      "category": "ambience",
+      "region": "greenfield",
+      "tier": "final",
+      "protected": true
+    },
+    "ambience_mill": {
+      "path": "assets/audio/ambience/mill.ogg",
+      "category": "ambience",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "ambience_pipes": {
+      "path": "assets/audio/ambience/pipes.ogg",
+      "category": "ambience",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "protected": true
+    },
     "ambience_water": {
       "path": "assets/audio/ambience/water.ogg",
       "category": "ambience",
@@ -29,6 +64,76 @@
       "tier": "final",
       "protected": true
     },
+    "bgm_canyon": {
+      "path": "assets/audio/bgm/canyon.ogg",
+      "category": "bgm",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_cellar_skirmish": {
+      "path": "assets/audio/bgm/cellar_skirmish.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_charge": {
+      "path": "assets/audio/bgm/charge.ogg",
+      "category": "bgm",
+      "region": "common",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_colossus": {
+      "path": "assets/audio/bgm/colossus.ogg",
+      "category": "bgm",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_copper": {
+      "path": "assets/audio/bgm/copper.ogg",
+      "category": "bgm",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_drums": {
+      "path": "assets/audio/bgm/drums.ogg",
+      "category": "bgm",
+      "region": "common",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_dust": {
+      "path": "assets/audio/bgm/dust.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_embers": {
+      "path": "assets/audio/bgm/embers.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_escapement": {
+      "path": "assets/audio/bgm/escapement.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_forge_skirmish": {
+      "path": "assets/audio/bgm/forge_skirmish.ogg",
+      "category": "bgm",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "protected": true
+    },
     "bgm_guardian": {
       "path": "assets/audio/bgm/guardian.ogg",
       "category": "bgm",
@@ -36,11 +141,116 @@
       "tier": "final",
       "protected": true
     },
+    "bgm_kites": {
+      "path": "assets/audio/bgm/kites.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_lamplight": {
+      "path": "assets/audio/bgm/lamplight.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_loaves": {
+      "path": "assets/audio/bgm/loaves.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_march": {
+      "path": "assets/audio/bgm/march.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_market": {
+      "path": "assets/audio/bgm/market.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_meadow_skirmish": {
+      "path": "assets/audio/bgm/meadow_skirmish.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_memory": {
+      "path": "assets/audio/bgm/memory.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_overheat": {
+      "path": "assets/audio/bgm/overheat.ogg",
+      "category": "bgm",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_overture": {
+      "path": "assets/audio/bgm/overture.ogg",
+      "category": "bgm",
+      "region": "global",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_piston": {
+      "path": "assets/audio/bgm/piston.ogg",
+      "category": "bgm",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_relic": {
+      "path": "assets/audio/bgm/relic.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_ridge": {
+      "path": "assets/audio/bgm/ridge.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_ridge_skirmish": {
+      "path": "assets/audio/bgm/ridge_skirmish.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_rivets": {
+      "path": "assets/audio/bgm/rivets.ogg",
+      "category": "bgm",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "protected": true
+    },
     "bgm_road": {
       "path": "assets/audio/bgm/road.ogg",
       "category": "bgm",
       "region": "greenfield",
       "tier": "final",
+      "protected": true
+    },
+    "bgm_rotor": {
+      "path": "assets/audio/bgm/rotor.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "ai_processed",
       "protected": true
     },
     "bgm_ruin": {
@@ -57,11 +267,46 @@
       "tier": "final",
       "protected": true
     },
+    "bgm_sparks": {
+      "path": "assets/audio/bgm/sparks.ogg",
+      "category": "bgm",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_star_chase": {
+      "path": "assets/audio/bgm/star_chase.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true
+    },
     "bgm_town": {
       "path": "assets/audio/bgm/town.ogg",
       "category": "bgm",
       "region": "greenfield",
       "tier": "final",
+      "protected": true
+    },
+    "bgm_vault": {
+      "path": "assets/audio/bgm/vault.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_waltz": {
+      "path": "assets/audio/bgm/waltz.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "bgm_window": {
+      "path": "assets/audio/bgm/window.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "ai_processed",
       "protected": true
     },
     "chimes_character_finn": {
@@ -70,8 +315,8 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ],
       "protected": true
     },
@@ -81,8 +326,8 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ],
       "protected": true
     },
@@ -92,8 +337,8 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ],
       "protected": true
     },
@@ -103,8 +348,8 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ],
       "protected": true
     },
@@ -361,50 +606,6 @@
         58
       ]
     },
-    "other_cainos_bush_1": {
-      "path": "assets/third_party/cainos/props/cainos_bush_1.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        42,
-        36
-      ]
-    },
-    "other_cainos_bush_2": {
-      "path": "assets/third_party/cainos/props/cainos_bush_2.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        48,
-        44
-      ]
-    },
-    "other_cainos_bush_3": {
-      "path": "assets/third_party/cainos/props/cainos_bush_3.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        54,
-        52
-      ]
-    },
-    "other_cainos_bush_4": {
-      "path": "assets/third_party/cainos/props/cainos_bush_4.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        48,
-        44
-      ]
-    },
     "other_cainos_crate": {
       "path": "assets/third_party/cainos/props/cainos_crate.png",
       "category": "other",
@@ -469,50 +670,6 @@
       "expected_size": [
         34,
         52
-      ]
-    },
-    "other_cainos_tree_1": {
-      "path": "assets/third_party/cainos/props/cainos_tree_1.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        128,
-        160
-      ]
-    },
-    "other_cainos_tree_2": {
-      "path": "assets/third_party/cainos/props/cainos_tree_2.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        112,
-        160
-      ]
-    },
-    "other_cainos_tree_3": {
-      "path": "assets/third_party/cainos/props/cainos_tree_3.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        104,
-        144
-      ]
-    },
-    "other_greenfield_cainos_tiles": {
-      "path": "assets/third_party/cainos/tilesets/greenfield_cainos_tiles.png",
-      "category": "other",
-      "region": "greenfield",
-      "tier": "procedural",
-      "protected": false,
-      "expected_size": [
-        512,
-        256
       ]
     },
     "other_greenfield_lpc_tiles": {
@@ -834,6 +991,17 @@
       ],
       "protected": true
     },
+    "portrait_father": {
+      "path": "assets/sprites/portraits/father.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
     "portrait_fina": {
       "path": "assets/sprites/portraits/fina.png",
       "category": "portrait",
@@ -1076,6 +1244,17 @@
       ],
       "protected": true
     },
+    "portrait_young_raine": {
+      "path": "assets/sprites/portraits/young_raine.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
     "portrait_violet": {
       "path": "assets/sprites/portraits/violet.png",
       "category": "portrait",
@@ -1154,8 +1333,8 @@
       ]
     },
     "prop_west_overlook": {
-      "path": "assets/sprites/props/west_overlook.svg",
-      "tier": "procedural",
+      "path": "assets/sprites/props/west_overlook.png",
+      "tier": "ai_processed",
       "category": "prop",
       "region": "greenfield",
       "protected": false,
@@ -1192,6 +1371,13 @@
       "region": "common",
       "tier": "procedural",
       "protected": false
+    },
+    "sfx_sfx_bell_peck": {
+      "path": "assets/audio/sfx/sfx_bell_peck.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
     },
     "sfx_sfx_boost_up": {
       "path": "assets/audio/sfx/sfx_boost_up.wav",
@@ -1312,6 +1498,41 @@
       "tier": "final",
       "protected": true
     },
+    "sfx_sfx_knock": {
+      "path": "assets/audio/sfx/sfx_knock.wav",
+      "category": "sfx",
+      "region": "greenfield",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_latch": {
+      "path": "assets/audio/sfx/sfx_latch.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_lid_reply": {
+      "path": "assets/audio/sfx/sfx_lid_reply.wav",
+      "category": "sfx",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "sfx_sfx_lift": {
+      "path": "assets/audio/sfx/sfx_lift.wav",
+      "category": "sfx",
+      "region": "red_canyon",
+      "tier": "final",
+      "protected": true
+    },
+    "sfx_sfx_lunchbox": {
+      "path": "assets/audio/sfx/sfx_lunchbox.wav",
+      "category": "sfx",
+      "region": "red_canyon",
+      "tier": "final",
+      "protected": true
+    },
     "sfx_sfx_page_turn": {
       "path": "assets/audio/sfx/sfx_page_turn.wav",
       "category": "sfx",
@@ -1319,12 +1540,33 @@
       "tier": "procedural",
       "protected": false
     },
+    "sfx_sfx_pipe_call": {
+      "path": "assets/audio/sfx/sfx_pipe_call.wav",
+      "category": "sfx",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "protected": true
+    },
+    "sfx_sfx_pipe_last": {
+      "path": "assets/audio/sfx/sfx_pipe_last.wav",
+      "category": "sfx",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "protected": true
+    },
     "sfx_sfx_quill": {
       "path": "assets/audio/sfx/sfx_quill.wav",
       "category": "sfx",
       "region": "common",
       "tier": "procedural",
       "protected": false
+    },
+    "sfx_sfx_rail": {
+      "path": "assets/audio/sfx/sfx_rail.wav",
+      "category": "sfx",
+      "region": "red_canyon",
+      "tier": "final",
+      "protected": true
     },
     "sfx_sfx_save": {
       "path": "assets/audio/sfx/sfx_save.wav",
@@ -1452,6 +1694,13 @@
       "tier": "procedural",
       "protected": false
     },
+    "sfx_sfx_vent": {
+      "path": "assets/audio/sfx/sfx_vent.wav",
+      "category": "sfx",
+      "region": "common",
+      "tier": "ai_processed",
+      "protected": true
+    },
     "sfx_sfx_victory": {
       "path": "assets/audio/sfx/sfx_victory.wav",
       "category": "sfx",
@@ -1530,6 +1779,17 @@
       "expected_size": [
         176,
         44
+      ]
+    },
+    "ui_atlas_keepsakes": {
+      "path": "assets/sprites/ui/atlas_keepsakes.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        512,
+        64
       ]
     },
     "ui_bridge_survey": {
@@ -1620,6 +1880,17 @@
         960
       ]
     },
+    "ui_bindery_courses": {
+      "path": "assets/sprites/ui/bindery_courses.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        576,
+        288
+      ]
+    },
     "ui_ridge_moves": {
       "path": "assets/sprites/ui/ridge_moves.svg",
       "category": "ui",
@@ -1638,7 +1909,7 @@
       "tier": "procedural",
       "protected": false,
       "expected_size": [
-        192,
+        480,
         96
       ]
     },
@@ -1664,6 +1935,17 @@
         1122
       ]
     },
+    "ui_old_bridge_chart": {
+      "path": "assets/sprites/ui/old_bridge_chart.svg",
+      "category": "ui",
+      "region": "greenfield",
+      "tier": "final",
+      "protected": true,
+      "expected_size": [
+        880,
+        460
+      ]
+    },
     "ui_bindery_paper": {
       "path": "assets/sprites/ui/bindery_paper.png",
       "category": "ui",
@@ -1686,6 +1968,116 @@
         1086
       ]
     },
+    "ui_chart_valley": {
+      "path": "assets/sprites/ui/chart_valley.png",
+      "category": "ui",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        1254,
+        1254
+      ]
+    },
+    "ui_chart_world": {
+      "path": "assets/sprites/ui/chart_world.png",
+      "category": "ui",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        1402,
+        1122
+      ]
+    },
+    "ui_chart_town": {
+      "path": "assets/sprites/ui/chart_town.png",
+      "category": "ui",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        988,
+        1591
+      ]
+    },
+    "ui_kept_roll": {
+      "path": "assets/sprites/ui/kept_roll.png",
+      "category": "ui",
+      "region": "global",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        1536,
+        1024
+      ]
+    },
+    "ui_star_isle": {
+      "path": "assets/sprites/ui/star_isle.png",
+      "category": "ui",
+      "region": "global",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        1330,
+        1182
+      ]
+    },
+    "ui_sol_palace": {
+      "path": "assets/sprites/ui/sol_palace.png",
+      "category": "ui",
+      "region": "global",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        1330,
+        1182
+      ]
+    },
+    "ui_ice_fleet": {
+      "path": "assets/sprites/ui/ice_fleet.png",
+      "category": "ui",
+      "region": "global",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        1330,
+        1182
+      ]
+    },
+    "ui_star_chamber": {
+      "path": "assets/sprites/ui/star_chamber.png",
+      "category": "ui",
+      "region": "global",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        1330,
+        1182
+      ]
+    },
+    "ui_moving_south": {
+      "path": "assets/sprites/ui/moving_south.png",
+      "category": "ui",
+      "region": "global",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        1330,
+        1182
+      ]
+    },
+    "ui_windbell_night": {
+      "path": "assets/sprites/ui/windbell_night.png",
+      "category": "ui",
+      "region": "global",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        1330,
+        1182
+      ]
+    },
     "ui_greenfield_atlas": {
       "path": "assets/sprites/ui/greenfield_atlas.png",
       "category": "ui",
@@ -1699,7 +2091,7 @@
     },
     "ui_greenfield_field": {
       "path": "assets/sprites/ui/greenfield_field.png",
-      "category": "ui",
+      "category": "battlefield",
       "region": "greenfield",
       "tier": "ai_processed",
       "protected": false,
@@ -1924,7 +2316,7 @@
       "tier": "ai_processed",
       "expected_size": [
         768,
-        576
+        2496
       ],
       "protected": true
     },
@@ -3050,14 +3442,25 @@
         360
       ]
     },
+    "windbell_field_father": {
+      "path": "assets/sprites/windbell/field/father.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        480,
+        640
+      ],
+      "protected": true
+    },
     "windbell_field_amu": {
       "path": "assets/sprites/windbell/field/amu.png",
       "category": "character",
       "region": "emerald_forest",
       "tier": "ai_processed",
       "expected_size": [
-        384,
-        256
+        480,
+        320
       ],
       "protected": true
     },
@@ -3068,8 +3471,8 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ]
     },
     "windbell_field_bess": {
@@ -3079,8 +3482,8 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ]
     },
     "windbell_field_brann": {
@@ -3090,8 +3493,8 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ]
     },
     "windbell_field_dolly": {
@@ -3101,8 +3504,8 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ]
     },
     "windbell_field_eve": {
@@ -3111,8 +3514,8 @@
       "region": "frost_mirror",
       "tier": "ai_processed",
       "expected_size": [
-        384,
-        256
+        480,
+        320
       ],
       "protected": true
     },
@@ -3122,8 +3525,8 @@
       "region": "coral_port",
       "tier": "ai_processed",
       "expected_size": [
-        384,
-        256
+        480,
+        320
       ],
       "protected": true
     },
@@ -3133,8 +3536,8 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        384,
-        256
+        480,
+        320
       ],
       "protected": true
     },
@@ -3145,8 +3548,8 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ]
     },
     "windbell_field_kasim": {
@@ -3155,8 +3558,8 @@
       "region": "white_sand",
       "tier": "ai_processed",
       "expected_size": [
-        384,
-        256
+        480,
+        320
       ],
       "protected": true
     },
@@ -3167,8 +3570,8 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ]
     },
     "windbell_field_lew": {
@@ -3178,8 +3581,8 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ]
     },
     "windbell_field_maud": {
@@ -3189,8 +3592,8 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ]
     },
     "windbell_field_mayor_barton": {
@@ -3199,8 +3602,8 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ],
       "protected": true
     },
@@ -3210,8 +3613,8 @@
       "region": "red_canyon",
       "tier": "ai_processed",
       "expected_size": [
-        384,
-        256
+        480,
+        320
       ],
       "protected": true
     },
@@ -3221,8 +3624,8 @@
       "region": "common",
       "tier": "ai_processed",
       "expected_size": [
-        384,
-        256
+        480,
+        320
       ],
       "protected": true
     },
@@ -3233,8 +3636,8 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ]
     },
     "windbell_field_noah": {
@@ -3243,8 +3646,8 @@
       "region": "frost_mirror",
       "tier": "ai_processed",
       "expected_size": [
-        384,
-        256
+        480,
+        320
       ],
       "protected": true
     },
@@ -3255,8 +3658,8 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ]
     },
     "windbell_field_piper": {
@@ -3266,8 +3669,8 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ]
     },
     "windbell_field_postman_joe": {
@@ -3276,8 +3679,8 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ],
       "protected": true
     },
@@ -3287,8 +3690,8 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        384,
-        256
+        480,
+        320
       ],
       "protected": true
     },
@@ -3298,8 +3701,8 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ],
       "protected": true
     },
@@ -3310,8 +3713,8 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ]
     },
     "windbell_field_soren": {
@@ -3321,8 +3724,8 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ]
     },
     "windbell_field_tarek": {
@@ -3332,8 +3735,8 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ]
     },
     "windbell_field_uncle_ba": {
@@ -3342,8 +3745,8 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ],
       "protected": true
     },
@@ -3354,8 +3757,8 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ]
     },
     "windbell_field_wade": {
@@ -3365,8 +3768,8 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        832,
-        256
+        1040,
+        320
       ]
     },
     "windbell_field_xiaobai": {
@@ -3375,8 +3778,8 @@
       "region": "common",
       "tier": "ai_processed",
       "expected_size": [
-        384,
-        256
+        480,
+        320
       ],
       "protected": true
     },
@@ -3386,8 +3789,19 @@
       "region": "frost_mirror",
       "tier": "ai_processed",
       "expected_size": [
-        384,
-        256
+        480,
+        320
+      ],
+      "protected": true
+    },
+    "windbell_field_young_raine": {
+      "path": "assets/sprites/windbell/field/young_raine.png",
+      "category": "character",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        480,
+        320
       ],
       "protected": true
     },
@@ -5558,6 +5972,28 @@
         288
       ]
     },
+    "ui_quest_seals": {
+      "path": "assets/sprites/ui/quest_seals.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        400,
+        80
+      ]
+    },
+    "ui_command_seals": {
+      "path": "assets/sprites/ui/command_seals.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        320,
+        64
+      ]
+    },
     "ui_atlas_marks": {
       "path": "assets/sprites/ui/atlas_marks.svg",
       "category": "ui",
@@ -5565,13 +6001,13 @@
       "tier": "final",
       "protected": false,
       "expected_size": [
-        240,
+        288,
         96
       ]
     },
     "ui_greenfield_meadow": {
       "path": "assets/sprites/ui/greenfield_meadow.png",
-      "category": "ui",
+      "category": "battlefield",
       "region": "greenfield",
       "tier": "ai_processed",
       "protected": false,
@@ -5582,7 +6018,7 @@
     },
     "ui_greenfield_ruin": {
       "path": "assets/sprites/ui/greenfield_ruin.png",
-      "category": "ui",
+      "category": "battlefield",
       "region": "greenfield",
       "tier": "ai_processed",
       "protected": false,
@@ -5668,15 +6104,37 @@
         480
       ]
     },
-    "canyon_boiler": {
-      "path": "assets/sprites/red_canyon/boiler.png",
-      "category": "background",
+    "canyon_ember_hall": {
+      "path": "assets/sprites/red_canyon/ember_hall.png",
+      "category": "battlefield",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        1672,
+        941
+      ]
+    },
+    "canyon_hearth_rose": {
+      "path": "assets/sprites/red_canyon/hearth_rose.svg",
+      "category": "prop",
       "region": "red_canyon",
       "tier": "procedural",
       "protected": false,
       "expected_size": [
-        540,
-        480
+        144,
+        120
+      ]
+    },
+    "canyon_window_dust": {
+      "path": "assets/sprites/red_canyon/window_dust.svg",
+      "category": "prop",
+      "region": "red_canyon",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        160,
+        240
       ]
     },
     "canyon_lunchboxes": {
@@ -6088,13 +6546,2048 @@
     },
     "ui_greenfield_cellar": {
       "path": "assets/sprites/ui/greenfield_cellar.png",
-      "category": "ui",
+      "category": "battlefield",
       "region": "greenfield",
       "tier": "ai_processed",
       "protected": false,
       "expected_size": [
         1672,
         941
+      ]
+    },
+    "enemy_lily_frog": {
+      "path": "assets/sprites/enemies/lily_frog.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "enemy_reed_duck": {
+      "path": "assets/sprites/enemies/reed_duck.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "enemy_peach_fairy": {
+      "path": "assets/sprites/enemies/peach_fairy.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "enemy_moss_stag": {
+      "path": "assets/sprites/enemies/moss_stag.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "enemy_cap_courier": {
+      "path": "assets/sprites/enemies/cap_courier.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "enemy_bronze_beetle": {
+      "path": "assets/sprites/enemies/bronze_beetle.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "enemy_moon_moth": {
+      "path": "assets/sprites/enemies/moon_moth.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "enemy_mimic": {
+      "path": "assets/sprites/enemies/mimic.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "enemy_soot_drake": {
+      "path": "assets/sprites/enemies/soot_drake.png",
+      "category": "enemy",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "enemy_gauge_jelly": {
+      "path": "assets/sprites/enemies/gauge_jelly.png",
+      "category": "enemy",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "enemy_basalt_tortoise": {
+      "path": "assets/sprites/enemies/basalt_tortoise.png",
+      "category": "enemy",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "enemy_kiln_wyvern": {
+      "path": "assets/sprites/enemies/kiln_wyvern.png",
+      "category": "enemy",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        240,
+        240
+      ],
+      "protected": true
+    },
+    "gait_lily_frog": {
+      "path": "assets/sprites/gaits/lily_frog.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        128
+      ],
+      "protected": true
+    },
+    "gait_reed_duck": {
+      "path": "assets/sprites/gaits/reed_duck.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        256
+      ],
+      "protected": true
+    },
+    "gait_peach_fairy": {
+      "path": "assets/sprites/gaits/peach_fairy.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        128
+      ],
+      "protected": true
+    },
+    "gait_moss_stag": {
+      "path": "assets/sprites/gaits/moss_stag.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        256
+      ],
+      "protected": true
+    },
+    "gait_cap_courier": {
+      "path": "assets/sprites/gaits/cap_courier.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        256
+      ],
+      "protected": true
+    },
+    "gait_bronze_beetle": {
+      "path": "assets/sprites/gaits/bronze_beetle.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        256
+      ],
+      "protected": true
+    },
+    "gait_moon_moth": {
+      "path": "assets/sprites/gaits/moon_moth.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        128
+      ],
+      "protected": true
+    },
+    "gait_mimic": {
+      "path": "assets/sprites/gaits/mimic.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        128
+      ],
+      "protected": true
+    },
+    "gait_soot_drake": {
+      "path": "assets/sprites/gaits/soot_drake.png",
+      "category": "enemy",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        128
+      ],
+      "protected": true
+    },
+    "gait_gauge_jelly": {
+      "path": "assets/sprites/gaits/gauge_jelly.png",
+      "category": "enemy",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        128
+      ],
+      "protected": true
+    },
+    "gait_basalt_tortoise": {
+      "path": "assets/sprites/gaits/basalt_tortoise.png",
+      "category": "enemy",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        256
+      ],
+      "protected": true
+    },
+    "gait_kiln_wyvern": {
+      "path": "assets/sprites/gaits/kiln_wyvern.png",
+      "category": "enemy",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        128
+      ],
+      "protected": true
+    },
+    "windbell_battle_basalt_tortoise": {
+      "path": "assets/sprites/windbell/battle/basalt_tortoise.png",
+      "category": "battle",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
+    "windbell_battle_bronze_beetle": {
+      "path": "assets/sprites/windbell/battle/bronze_beetle.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
+    "windbell_battle_cap_courier": {
+      "path": "assets/sprites/windbell/battle/cap_courier.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
+    "windbell_battle_gauge_jelly": {
+      "path": "assets/sprites/windbell/battle/gauge_jelly.png",
+      "category": "battle",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
+    "windbell_battle_kiln_wyvern": {
+      "path": "assets/sprites/windbell/battle/kiln_wyvern.png",
+      "category": "battle",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
+    "windbell_battle_lily_frog": {
+      "path": "assets/sprites/windbell/battle/lily_frog.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
+    "windbell_battle_mimic": {
+      "path": "assets/sprites/windbell/battle/mimic.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
+    "windbell_battle_moon_moth": {
+      "path": "assets/sprites/windbell/battle/moon_moth.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
+    "windbell_battle_moss_stag": {
+      "path": "assets/sprites/windbell/battle/moss_stag.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
+    "windbell_battle_peach_fairy": {
+      "path": "assets/sprites/windbell/battle/peach_fairy.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
+    "windbell_battle_reed_duck": {
+      "path": "assets/sprites/windbell/battle/reed_duck.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
+    "windbell_battle_soot_drake": {
+      "path": "assets/sprites/windbell/battle/soot_drake.png",
+      "category": "battle",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        720,
+        240
+      ],
+      "protected": true
+    },
+    "ui_habitat_moves": {
+      "path": "assets/sprites/ui/habitat_moves.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "final",
+      "protected": true,
+      "expected_size": [
+        384,
+        288
+      ]
+    },
+    "ui_bindery_signatures": {
+      "path": "assets/sprites/ui/bindery_signatures.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        480,
+        1056
+      ]
+    },
+    "portrait_viola": {
+      "path": "assets/sprites/portraits/viola.png",
+      "category": "portrait",
+      "region": "coral_port",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "portrait_saen": {
+      "path": "assets/sprites/portraits/saen.png",
+      "category": "portrait",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "portrait_moss": {
+      "path": "assets/sprites/portraits/moss.png",
+      "category": "portrait",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_battle_finn": {
+      "path": "assets/sprites/windbell/battle/finn.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        768,
+        384
+      ],
+      "protected": true
+    },
+    "windbell_battle_mira": {
+      "path": "assets/sprites/windbell/battle/mira.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        768,
+        384
+      ],
+      "protected": true
+    },
+    "windbell_battle_moss": {
+      "path": "assets/sprites/windbell/battle/moss.png",
+      "category": "battle",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        768,
+        384
+      ],
+      "protected": true
+    },
+    "windbell_battle_postman_joe": {
+      "path": "assets/sprites/windbell/battle/postman_joe.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        768,
+        384
+      ],
+      "protected": true
+    },
+    "windbell_battle_roland": {
+      "path": "assets/sprites/windbell/battle/roland.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        768,
+        384
+      ],
+      "protected": true
+    },
+    "windbell_battle_saen": {
+      "path": "assets/sprites/windbell/battle/saen.png",
+      "category": "battle",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        768,
+        384
+      ],
+      "protected": true
+    },
+    "windbell_battle_tov": {
+      "path": "assets/sprites/windbell/battle/tov.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        768,
+        384
+      ],
+      "protected": true
+    },
+    "windbell_battle_viola": {
+      "path": "assets/sprites/windbell/battle/viola.png",
+      "category": "battle",
+      "region": "coral_port",
+      "tier": "ai_processed",
+      "expected_size": [
+        768,
+        384
+      ],
+      "protected": true
+    },
+    "windbell_faces_finn_angry": {
+      "path": "assets/sprites/windbell/faces/finn_angry.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_finn_embarrassed": {
+      "path": "assets/sprites/windbell/faces/finn_embarrassed.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_finn_sad": {
+      "path": "assets/sprites/windbell/faces/finn_sad.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_finn_serious": {
+      "path": "assets/sprites/windbell/faces/finn_serious.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_finn_surprise": {
+      "path": "assets/sprites/windbell/faces/finn_surprise.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_finn_sweat": {
+      "path": "assets/sprites/windbell/faces/finn_sweat.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_mira_angry": {
+      "path": "assets/sprites/windbell/faces/mira_angry.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_mira_embarrassed": {
+      "path": "assets/sprites/windbell/faces/mira_embarrassed.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_mira_sad": {
+      "path": "assets/sprites/windbell/faces/mira_sad.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_mira_serious": {
+      "path": "assets/sprites/windbell/faces/mira_serious.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_mira_surprise": {
+      "path": "assets/sprites/windbell/faces/mira_surprise.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_mira_sweat": {
+      "path": "assets/sprites/windbell/faces/mira_sweat.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_moss_angry": {
+      "path": "assets/sprites/windbell/faces/moss_angry.png",
+      "category": "portrait",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_moss_embarrassed": {
+      "path": "assets/sprites/windbell/faces/moss_embarrassed.png",
+      "category": "portrait",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_moss_happy": {
+      "path": "assets/sprites/windbell/faces/moss_happy.png",
+      "category": "portrait",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_moss_sad": {
+      "path": "assets/sprites/windbell/faces/moss_sad.png",
+      "category": "portrait",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_moss_serious": {
+      "path": "assets/sprites/windbell/faces/moss_serious.png",
+      "category": "portrait",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_moss_surprise": {
+      "path": "assets/sprites/windbell/faces/moss_surprise.png",
+      "category": "portrait",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_moss_sweat": {
+      "path": "assets/sprites/windbell/faces/moss_sweat.png",
+      "category": "portrait",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_postman_joe_angry": {
+      "path": "assets/sprites/windbell/faces/postman_joe_angry.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_postman_joe_embarrassed": {
+      "path": "assets/sprites/windbell/faces/postman_joe_embarrassed.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_postman_joe_sad": {
+      "path": "assets/sprites/windbell/faces/postman_joe_sad.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_postman_joe_surprise": {
+      "path": "assets/sprites/windbell/faces/postman_joe_surprise.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_postman_joe_sweat": {
+      "path": "assets/sprites/windbell/faces/postman_joe_sweat.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_saen_angry": {
+      "path": "assets/sprites/windbell/faces/saen_angry.png",
+      "category": "portrait",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_saen_embarrassed": {
+      "path": "assets/sprites/windbell/faces/saen_embarrassed.png",
+      "category": "portrait",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_saen_happy": {
+      "path": "assets/sprites/windbell/faces/saen_happy.png",
+      "category": "portrait",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_saen_sad": {
+      "path": "assets/sprites/windbell/faces/saen_sad.png",
+      "category": "portrait",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_saen_serious": {
+      "path": "assets/sprites/windbell/faces/saen_serious.png",
+      "category": "portrait",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_saen_surprise": {
+      "path": "assets/sprites/windbell/faces/saen_surprise.png",
+      "category": "portrait",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_saen_sweat": {
+      "path": "assets/sprites/windbell/faces/saen_sweat.png",
+      "category": "portrait",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_tov_angry": {
+      "path": "assets/sprites/windbell/faces/tov_angry.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_tov_embarrassed": {
+      "path": "assets/sprites/windbell/faces/tov_embarrassed.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_tov_sad": {
+      "path": "assets/sprites/windbell/faces/tov_sad.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_tov_serious": {
+      "path": "assets/sprites/windbell/faces/tov_serious.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_tov_surprise": {
+      "path": "assets/sprites/windbell/faces/tov_surprise.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_tov_sweat": {
+      "path": "assets/sprites/windbell/faces/tov_sweat.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_viola_angry": {
+      "path": "assets/sprites/windbell/faces/viola_angry.png",
+      "category": "portrait",
+      "region": "coral_port",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_viola_embarrassed": {
+      "path": "assets/sprites/windbell/faces/viola_embarrassed.png",
+      "category": "portrait",
+      "region": "coral_port",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_viola_happy": {
+      "path": "assets/sprites/windbell/faces/viola_happy.png",
+      "category": "portrait",
+      "region": "coral_port",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_viola_sad": {
+      "path": "assets/sprites/windbell/faces/viola_sad.png",
+      "category": "portrait",
+      "region": "coral_port",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_viola_serious": {
+      "path": "assets/sprites/windbell/faces/viola_serious.png",
+      "category": "portrait",
+      "region": "coral_port",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_viola_surprise": {
+      "path": "assets/sprites/windbell/faces/viola_surprise.png",
+      "category": "portrait",
+      "region": "coral_port",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_viola_sweat": {
+      "path": "assets/sprites/windbell/faces/viola_sweat.png",
+      "category": "portrait",
+      "region": "coral_port",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_field_moss": {
+      "path": "assets/sprites/windbell/field/moss.png",
+      "category": "character",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        1040,
+        320
+      ],
+      "protected": true
+    },
+    "windbell_field_saen": {
+      "path": "assets/sprites/windbell/field/saen.png",
+      "category": "character",
+      "region": "emerald_forest",
+      "tier": "ai_processed",
+      "expected_size": [
+        1040,
+        320
+      ],
+      "protected": true
+    },
+    "windbell_field_viola": {
+      "path": "assets/sprites/windbell/field/viola.png",
+      "category": "character",
+      "region": "coral_port",
+      "tier": "ai_processed",
+      "expected_size": [
+        1040,
+        320
+      ],
+      "protected": true
+    },
+    "tutorial_alchemy1": {
+      "path": "assets/tutorials/alchemy1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        629,
+        576
+      ]
+    },
+    "tutorial_audio1": {
+      "path": "assets/tutorials/audio1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        703,
+        358
+      ]
+    },
+    "tutorial_auto1": {
+      "path": "assets/tutorials/auto1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        650,
+        190
+      ]
+    },
+    "tutorial_bag1": {
+      "path": "assets/tutorials/bag1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        935,
+        305
+      ]
+    },
+    "tutorial_books1": {
+      "path": "assets/tutorials/books1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        622,
+        475
+      ]
+    },
+    "tutorial_boost1": {
+      "path": "assets/tutorials/boost1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        653,
+        316
+      ]
+    },
+    "tutorial_boost2": {
+      "path": "assets/tutorials/boost2.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        681,
+        312
+      ]
+    },
+    "tutorial_break1": {
+      "path": "assets/tutorials/break1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        620,
+        400
+      ]
+    },
+    "tutorial_break2": {
+      "path": "assets/tutorials/break2.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        603,
+        331
+      ]
+    },
+    "tutorial_break3": {
+      "path": "assets/tutorials/break3.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        534,
+        370
+      ]
+    },
+    "tutorial_buy1": {
+      "path": "assets/tutorials/buy1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        534,
+        558
+      ]
+    },
+    "tutorial_buy2": {
+      "path": "assets/tutorials/buy2.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        534,
+        558
+      ]
+    },
+    "tutorial_camp1": {
+      "path": "assets/tutorials/camp1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        601,
+        501
+      ]
+    },
+    "tutorial_choose1": {
+      "path": "assets/tutorials/choose1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        620,
+        337
+      ]
+    },
+    "tutorial_codex1": {
+      "path": "assets/tutorials/codex1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        574,
+        365
+      ]
+    },
+    "tutorial_commands1": {
+      "path": "assets/tutorials/commands1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        620,
+        402
+      ]
+    },
+    "tutorial_commands2": {
+      "path": "assets/tutorials/commands2.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        664,
+        358
+      ]
+    },
+    "tutorial_compare1": {
+      "path": "assets/tutorials/compare1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        579,
+        413
+      ]
+    },
+    "tutorial_defeat1": {
+      "path": "assets/tutorials/defeat1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        644,
+        532
+      ]
+    },
+    "tutorial_dial1": {
+      "path": "assets/tutorials/dial1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        620,
+        444
+      ]
+    },
+    "tutorial_dial2": {
+      "path": "assets/tutorials/dial2.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        620,
+        420
+      ]
+    },
+    "tutorial_dialogue1": {
+      "path": "assets/tutorials/dialogue1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        1010,
+        370
+      ]
+    },
+    "tutorial_doors1": {
+      "path": "assets/tutorials/doors1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        620,
+        347
+      ]
+    },
+    "tutorial_encounter1": {
+      "path": "assets/tutorials/encounter1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        670,
+        405
+      ]
+    },
+    "tutorial_escape1": {
+      "path": "assets/tutorials/escape1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        386,
+        346
+      ]
+    },
+    "tutorial_forge1": {
+      "path": "assets/tutorials/forge1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        603,
+        584
+      ]
+    },
+    "tutorial_forge2": {
+      "path": "assets/tutorials/forge2.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        601,
+        534
+      ]
+    },
+    "tutorial_forge_move1": {
+      "path": "assets/tutorials/forge_move1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        601,
+        592
+      ]
+    },
+    "tutorial_formation1": {
+      "path": "assets/tutorials/formation1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        662,
+        408
+      ]
+    },
+    "tutorial_guard1": {
+      "path": "assets/tutorials/guard1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        659,
+        407
+      ]
+    },
+    "tutorial_hours1": {
+      "path": "assets/tutorials/hours1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        896,
+        473
+      ]
+    },
+    "tutorial_hours_shop1": {
+      "path": "assets/tutorials/hours_shop1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        497,
+        653
+      ]
+    },
+    "tutorial_inspect1": {
+      "path": "assets/tutorials/inspect1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        716,
+        333
+      ]
+    },
+    "tutorial_items1": {
+      "path": "assets/tutorials/items1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        603,
+        460
+      ]
+    },
+    "tutorial_jobs1": {
+      "path": "assets/tutorials/jobs1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        604,
+        429
+      ]
+    },
+    "tutorial_jobs2": {
+      "path": "assets/tutorials/jobs2.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        599,
+        460
+      ]
+    },
+    "tutorial_journal1": {
+      "path": "assets/tutorials/journal1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        426,
+        600
+      ]
+    },
+    "tutorial_journal2": {
+      "path": "assets/tutorials/journal2.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        680,
+        153
+      ]
+    },
+    "tutorial_level1": {
+      "path": "assets/tutorials/level1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        727,
+        378
+      ]
+    },
+    "tutorial_load1": {
+      "path": "assets/tutorials/load1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        792,
+        544
+      ]
+    },
+    "tutorial_loot1": {
+      "path": "assets/tutorials/loot1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        685,
+        458
+      ]
+    },
+    "tutorial_map1": {
+      "path": "assets/tutorials/map1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        766,
+        608
+      ]
+    },
+    "tutorial_map2": {
+      "path": "assets/tutorials/map2.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        773,
+        561
+      ]
+    },
+    "tutorial_match1": {
+      "path": "assets/tutorials/match1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        579,
+        254
+      ]
+    },
+    "tutorial_meal1": {
+      "path": "assets/tutorials/meal1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        550,
+        620
+      ]
+    },
+    "tutorial_meal2": {
+      "path": "assets/tutorials/meal2.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        591,
+        403
+      ]
+    },
+    "tutorial_milestones1": {
+      "path": "assets/tutorials/milestones1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        668,
+        610
+      ]
+    },
+    "tutorial_mouse1": {
+      "path": "assets/tutorials/mouse1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        620,
+        420
+      ]
+    },
+    "tutorial_order1": {
+      "path": "assets/tutorials/order1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        624,
+        158
+      ]
+    },
+    "tutorial_order2": {
+      "path": "assets/tutorials/order2.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        636,
+        424
+      ]
+    },
+    "tutorial_pair1": {
+      "path": "assets/tutorials/pair1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        521,
+        412
+      ]
+    },
+    "tutorial_paper1": {
+      "path": "assets/tutorials/paper1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        620,
+        420
+      ]
+    },
+    "tutorial_paper2": {
+      "path": "assets/tutorials/paper2.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        715,
+        440
+      ]
+    },
+    "tutorial_patrol1": {
+      "path": "assets/tutorials/patrol1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        620,
+        342
+      ]
+    },
+    "tutorial_patrol2": {
+      "path": "assets/tutorials/patrol2.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        674,
+        433
+      ]
+    },
+    "tutorial_pay1": {
+      "path": "assets/tutorials/pay1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        610,
+        400
+      ]
+    },
+    "tutorial_personal1": {
+      "path": "assets/tutorials/personal1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        570,
+        405
+      ]
+    },
+    "tutorial_prefs1": {
+      "path": "assets/tutorials/prefs1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        713,
+        268
+      ]
+    },
+    "tutorial_record1": {
+      "path": "assets/tutorials/record1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        682,
+        529
+      ]
+    },
+    "tutorial_refund1": {
+      "path": "assets/tutorials/refund1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        579,
+        186
+      ]
+    },
+    "tutorial_return1": {
+      "path": "assets/tutorials/return1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        607,
+        488
+      ]
+    },
+    "tutorial_rework1": {
+      "path": "assets/tutorials/rework1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        642,
+        465
+      ]
+    },
+    "tutorial_run1": {
+      "path": "assets/tutorials/run1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        620,
+        420
+      ]
+    },
+    "tutorial_save1": {
+      "path": "assets/tutorials/save1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        678,
+        466
+      ]
+    },
+    "tutorial_save2": {
+      "path": "assets/tutorials/save2.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        736,
+        386
+      ]
+    },
+    "tutorial_seal1": {
+      "path": "assets/tutorials/seal1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        612,
+        544
+      ]
+    },
+    "tutorial_skills1": {
+      "path": "assets/tutorials/skills1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        691,
+        378
+      ]
+    },
+    "tutorial_slots1": {
+      "path": "assets/tutorials/slots1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        579,
+        405
+      ]
+    },
+    "tutorial_stats1": {
+      "path": "assets/tutorials/stats1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        678,
+        430
+      ]
+    },
+    "tutorial_status_effect1": {
+      "path": "assets/tutorials/status_effect1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        670,
+        327
+      ]
+    },
+    "tutorial_story1": {
+      "path": "assets/tutorials/story1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        608,
+        463
+      ]
+    },
+    "tutorial_study1": {
+      "path": "assets/tutorials/study1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        579,
+        492
+      ]
+    },
+    "tutorial_study2": {
+      "path": "assets/tutorials/study2.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        579,
+        395
+      ]
+    },
+    "tutorial_survey1": {
+      "path": "assets/tutorials/survey1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        438,
+        196
+      ]
+    },
+    "tutorial_talent1": {
+      "path": "assets/tutorials/talent1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        614,
+        509
+      ]
+    },
+    "tutorial_talk1": {
+      "path": "assets/tutorials/talk1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        620,
+        337
+      ]
+    },
+    "tutorial_target1": {
+      "path": "assets/tutorials/target1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        612,
+        459
+      ]
+    },
+    "tutorial_townmap1": {
+      "path": "assets/tutorials/townmap1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        878,
+        530
+      ]
+    },
+    "tutorial_track1": {
+      "path": "assets/tutorials/track1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        611,
+        600
+      ]
+    },
+    "tutorial_tracks1": {
+      "path": "assets/tutorials/tracks1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        565,
+        535
+      ]
+    },
+    "tutorial_transfer1": {
+      "path": "assets/tutorials/transfer1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        579,
+        224
+      ]
+    },
+    "tutorial_treat1": {
+      "path": "assets/tutorials/treat1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        716,
+        554
+      ]
+    },
+    "tutorial_treat2": {
+      "path": "assets/tutorials/treat2.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        716,
+        333
+      ]
+    },
+    "tutorial_victory1": {
+      "path": "assets/tutorials/victory1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        638,
+        534
+      ]
+    },
+    "tutorial_wait1": {
+      "path": "assets/tutorials/wait1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        582,
+        490
+      ]
+    },
+    "tutorial_walk1": {
+      "path": "assets/tutorials/walk1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        620,
+        420
+      ]
+    },
+    "tutorial_weakness1": {
+      "path": "assets/tutorials/weakness1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        631,
+        300
+      ]
+    },
+    "tutorial_weakness2": {
+      "path": "assets/tutorials/weakness2.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        626,
+        341
+      ]
+    },
+    "tutorial_wear1": {
+      "path": "assets/tutorials/wear1.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        579,
+        447
       ]
     }
   }

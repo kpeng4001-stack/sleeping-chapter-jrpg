@@ -7,6 +7,8 @@ import sys
 import unittest
 
 TESTS = Path(__file__).resolve().parent / "tests"
+ASSERTIONS = {method.__code__ for name, method in vars(unittest.TestCase).items()
+              if name.startswith("assert") and hasattr(method, "__code__")}
 
 
 class Result(unittest.TextTestResult):
@@ -17,6 +19,32 @@ class Result(unittest.TextTestResult):
     def startTest(self, test):
         super().startTest(test)
         self.executed[test.id()] += 1
+        self.checked = False
+        self.previous_profile = sys.getprofile()
+        method = getattr(test, test._testMethodName, None)
+        code = getattr(method, "__code__", None)
+        active = False
+
+        def record_check(frame, event, arg):
+            nonlocal active
+            if frame.f_code is code and event in ("call", "return"):
+                active = event == "call"
+            elif active and event == "call" and frame.f_code in ASSERTIONS and frame.f_locals.get("self") is test:
+                self.checked = True
+                sys.setprofile(self.previous_profile)
+
+        sys.setprofile(record_check)
+
+    def stopTest(self, test):
+        sys.setprofile(self.previous_profile)
+        super().stopTest(test)
+
+    def addSuccess(self, test):
+        if self.checked:
+            super().addSuccess(test)
+        else:
+            error = AssertionError(f"{test.id()}: no unittest assertion executed")
+            self.addFailure(test, (type(error), error, None))
 
 
 def main() -> int:

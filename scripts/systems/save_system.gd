@@ -43,17 +43,21 @@ func read_slot(slot: int) -> Dictionary:
 
 func _read_pair(path: String) -> Dictionary:
 	var primary: Dictionary = _read_file(path)
-	if primary.status in [GameConstants.SlotStatus.EMPTY, GameConstants.SlotStatus.DAMAGED]:
-		var backup: Dictionary = _read_file(path + ".bak")
-		if backup.status == GameConstants.SlotStatus.READY:
-			backup["recovered"] = true
-			return backup
-		if backup.status != GameConstants.SlotStatus.EMPTY:
-			return backup
-	return primary
+	if SaveRecord.write_protected(primary):
+		return primary
+	var backup: Dictionary = _read_file(path + ".bak")
+	if primary.status == GameConstants.SlotStatus.READY:
+		if SaveRecord.write_protected(backup):
+			primary["protected_backup"] = true
+		return primary
+	if backup.status == GameConstants.SlotStatus.READY:
+		backup["recovered"] = true
+	return primary if backup.status == GameConstants.SlotStatus.EMPTY else backup
 
 
 func _read_file(path: String) -> Dictionary:
+	if DirAccess.dir_exists_absolute(path):
+		return {"status": GameConstants.SlotStatus.UNREADABLE}
 	if not FileAccess.file_exists(path):
 		return {"status": GameConstants.SlotStatus.EMPTY}
 	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
@@ -66,17 +70,15 @@ func _read_file(path: String) -> Dictionary:
 		return {"status": GameConstants.SlotStatus.DAMAGED}
 	var data: Dictionary = parsed.data
 	var version: Variant = data.get("schema_version")
-	if not _whole(version) or version < 1:
-		return {"status": GameConstants.SlotStatus.DAMAGED}
-	if version > GameConstants.SAVE_SCHEMA_VERSION:
+	if (version is int or version is float) and version > GameConstants.SAVE_SCHEMA_VERSION and version == floor(version):
 		return {"status": GameConstants.SlotStatus.FUTURE}
-	if not _valid_snapshot(data):
+	if not _whole(version) or version < 1 or not _valid_snapshot(data):
 		return {"status": GameConstants.SlotStatus.DAMAGED}
 	return {"status": GameConstants.SlotStatus.READY, "data": data}
 
 
 func _whole(value: Variant) -> bool:
-	return (value is int or value is float) and is_finite(value) and value >= 0 and value == floor(value)
+	return SaveRecord.integer(value, -1) >= 0
 
 
 func _string_list(value: Variant) -> bool:
@@ -94,6 +96,8 @@ func _valid_snapshot(data: Dictionary) -> bool:
 	for key: String in ["party_ids", "unlocked_books", "unlocked_codex", "unlocked_skits", "watched_skits"]:
 		if not _string_list(data.get(key)):
 			return false
+	if data.has("morning") and (not data.morning is String or data.morning not in MorningRoute.STAGES or data.party_ids != ["raine"]):
+		return false
 	if data.party_ids.is_empty():
 		return false
 	for key: String in ["inspect_counts", "inventory", "region_progress", "flags", "path_action_used"]:
@@ -105,13 +109,13 @@ func _valid_snapshot(data: Dictionary) -> bool:
 					return false
 			elif not _whole(value):
 				return false
-	for key: String in ["tempered", "crafts"]:
+	for key: String in ["tempered", "crafts", "tertiary"]:
 		if data.has(key) and not _string_list(data[key]):
 			return false
-	if data.has("reforged"):
-		if not data.reforged is Dictionary or not _string_list(data.reforged.values()):
+	for key: String in ["reforged", "keepsakes"]:
+		if data.has(key) and (not data[key] is Dictionary or not _string_list(data[key].values())):
 			return false
-	for key: String in ["grades", "enhancements", "weapon_trials", "bestiary", "lure_counts"]:
+	for key: String in ["grades", "enhancements", "weapon_trials", "bestiary", "lure_counts", "patrol_picks", "gear_misses"]:
 		if data.has(key):
 			if not data[key] is Dictionary:
 				return false
@@ -177,27 +181,45 @@ func write_slot(slot: int, snapshot: Dictionary) -> Error:
 	if err != OK:
 		return err
 	var existing: Dictionary = read_slot(slot)
-	if existing.status in [GameConstants.SlotStatus.FUTURE, GameConstants.SlotStatus.UNREADABLE]:
+	if SaveRecord.write_protected(existing):
 		return ERR_UNAVAILABLE
 	var pending: String = path + ".tmp"
 	var json: String = JSON.stringify(data, "\t", true, true)
 	if json.to_utf8_buffer().size() > GameConstants.MAX_SAVE_BYTES:
 		return ERR_INVALID_DATA
+	err = _stage(pending, json)
+	if err == OK and existing.status == GameConstants.SlotStatus.READY and not existing.get("recovered", false):
+		var source: String = _legacy_directory.path_join(path.get_file()) if existing.get("legacy_directory", false) else path
+		err = _backup(source, path + ".bak")
+	if err == OK:
+		err = DirAccess.rename_absolute(pending, path)
+	if err != OK and FileAccess.file_exists(pending):
+		DirAccess.remove_absolute(pending)
+	return err
+
+
+func _stage(pending: String, json: String) -> Error:
 	var file: FileAccess = FileAccess.open(pending, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
 	var written: bool = file.store_string(json)
 	file.flush()
-	err = file.get_error()
+	var err: Error = file.get_error()
 	file.close()
 	if not written or err != OK or FileAccess.get_file_as_string(pending) != json:
 		return ERR_FILE_CANT_WRITE
-	if existing.status == GameConstants.SlotStatus.READY and not existing.get("recovered", false):
-		var source: String = _legacy_directory.path_join(path.get_file()) if existing.get("legacy_directory", false) else path
-		err = DirAccess.copy_absolute(source, path + ".bak.tmp")
-		if err != OK:
-			return err
-		err = DirAccess.rename_absolute(path + ".bak.tmp", path + ".bak")
-		if err != OK:
-			return err
-	return DirAccess.rename_absolute(pending, path)
+	return OK
+
+
+func _backup(source: String, destination: String) -> Error:
+	var pending: String = destination + ".tmp"
+	if DirAccess.dir_exists_absolute(pending):
+		return ERR_FILE_CANT_WRITE
+	var err: Error = DirAccess.copy_absolute(source, pending)
+	if err == OK and _read_file(pending).status != GameConstants.SlotStatus.READY:
+		err = ERR_FILE_CANT_WRITE
+	if err == OK:
+		err = DirAccess.rename_absolute(pending, destination)
+	if err != OK and FileAccess.file_exists(pending):
+		DirAccess.remove_absolute(pending)
+	return err

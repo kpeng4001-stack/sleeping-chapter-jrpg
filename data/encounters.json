@@ -6,6 +6,10 @@
       "enemies": [
         "wheat_boar"
       ],
+      "rotation": {
+        "day": [["wheat_boar", "lost_ram"], ["wheat_boar", "lily_frog"]],
+        "night": [["wheat_boar", "mail_mole"], ["wheat_boar", "dandelion_sprite"], ["wheat_boar", "bell_magpie"]]
+      },
       "can_escape": true,
       "respawn_minutes": 24
     },
@@ -16,6 +20,10 @@
         "wheat_boar",
         "wheat_squirrel"
       ],
+      "rotation": {
+        "day": [["wheat_boar", "cap_courier"], ["wheat_boar", "wheat_squirrel", "wheat_squirrel"]],
+        "night": [["mimic", "wheat_squirrel"], ["wheat_boar", "moon_moth"], ["mimic", "cap_courier"]]
+      },
       "can_escape": true,
       "respawn_minutes": 16
     },
@@ -26,6 +34,10 @@
         "key_owl",
         "wheat_boar"
       ],
+      "rotation": {
+        "day": [["key_owl", "bronze_beetle"], ["key_owl", "wheat_squirrel", "wheat_boar"]],
+        "night": [["key_owl", "mimic"], ["key_owl", "moon_moth", "wheat_squirrel"], ["key_owl", "key_owl", "moon_moth"]]
+      },
       "can_escape": true,
       "respawn_minutes": 16
     },
@@ -35,6 +47,10 @@
       "enemies": [
         "clock_lion"
       ],
+      "rotation": {
+        "day": [["clock_lion", "wheat_squirrel"], ["clock_lion", "cap_courier"]],
+        "night": [["clock_lion", "key_owl"], ["clock_lion", "moon_moth"], ["clock_lion", "mail_mole"]]
+      },
       "can_escape": true,
       "respawn_minutes": 18
     },
@@ -44,6 +60,10 @@
       "enemies": [
         "star_hare"
       ],
+      "rotation": {
+        "day": [["star_hare", "wheat_squirrel"], ["star_hare", "cap_courier"]],
+        "night": [["star_hare", "moon_moth"], ["star_hare", "key_owl"], ["star_hare", "mimic"]]
+      },
       "can_escape": true,
       "respawn_minutes": 1,
       "lure": {
@@ -62,6 +82,10 @@
       "enemies": [
         "key_owl"
       ],
+      "rotation": {
+        "day": [["key_owl", "wheat_squirrel"], ["key_owl", "honey_guard"]],
+        "night": [["key_owl", "key_owl"], ["key_owl", "cap_courier"], ["key_owl", "moon_moth", "mail_mole"]]
+      },
       "can_escape": true,
       "respawn_minutes": 36
     },
@@ -71,6 +95,10 @@
       "enemies": [
         "wheat_squirrel"
       ],
+      "rotation": {
+        "day": [["wheat_squirrel", "wheat_squirrel"], ["wheat_squirrel", "cap_courier"]],
+        "night": [["mail_mole", "wheat_squirrel"], ["mail_mole", "cap_courier"], ["wheat_squirrel", "moon_moth", "mail_mole"]]
+      },
       "can_escape": true,
       "respawn_minutes": 30
     },
@@ -142,6 +170,10 @@
       "enemies": [
         "wheat_slime"
       ],
+      "rotation": {
+        "day": [["wheat_slime", "honey_guard"], ["wheat_slime", "lily_frog"]],
+        "night": [["wheat_slime", "mail_mole"], ["wheat_slime", "lily_frog", "mail_mole"], ["wheat_slime", "key_owl"]]
+      },
       "can_escape": true,
       "respawn_minutes": 24
     },
@@ -152,6 +184,10 @@
         "grumpy_scarecrow",
         "wheat_slime"
       ],
+      "rotation": {
+        "day": [["grumpy_scarecrow", "lily_frog"], ["grumpy_scarecrow", "honey_guard"]],
+        "night": [["grumpy_scarecrow", "mail_mole"], ["grumpy_scarecrow", "reed_duck"], ["grumpy_scarecrow", "key_owl"]]
+      },
       "can_escape": true,
       "respawn_minutes": 36
     },
@@ -161,6 +197,10 @@
       "enemies": [
         "dandelion_sprite"
       ],
+      "rotation": {
+        "day": [["dandelion_sprite", "lily_frog"], ["dandelion_sprite", "lost_ram"]],
+        "night": [["dandelion_sprite", "mail_mole"], ["dandelion_sprite", "peach_fairy"], ["dandelion_sprite", "bell_magpie"]]
+      },
       "can_escape": true,
       "respawn_minutes": 30
     },
@@ -171,6 +211,10 @@
         "honey_guard",
         "honey_guard"
       ],
+      "rotation": {
+        "day": [["honey_guard", "honey_guard", "dandelion_sprite"], ["honey_guard", "honey_guard", "lost_ram"]],
+        "night": [["honey_guard", "honey_guard", "mail_mole"], ["honey_guard", "honey_guard", "lily_frog"], ["honey_guard", "honey_guard", "peach_fairy"]]
+      },
       "can_escape": true,
       "respawn_minutes": 36
     },
@@ -195,6 +239,10 @@
     "canyon_bells": {
       "id": "canyon_bells",
       "enemies": ["bell_magpie", "bell_magpie"],
+      "rotation": {
+        "day": [["bell_magpie", "geode"], ["bell_magpie", "ore_cart"]],
+        "night": [["bell_magpie", "slag_slime"], ["bell_magpie", "boiler_crab"], ["bell_magpie", "soot_drake"]]
+      },
       "can_escape": true,
       "respawn_minutes": 36
     },
@@ -204,6 +252,10 @@
         "boiler_crab",
         "slag_slime"
       ],
+      "rotation": {
+        "day": [["boiler_crab", "boiler_crab"], ["slag_slime", "slag_slime"]],
+        "night": [["geode", "slag_slime"], ["boiler_crab", "soot_drake"], ["slag_slime", "gauge_jelly"]]
+      },
       "can_escape": true,
       "respawn_minutes": 32
     },
@@ -213,8 +265,157 @@
         "ore_cart",
         "geode"
       ],
+      "rotation": {
+        "day": [["ore_cart", "slag_slime"], ["geode", "geode"]],
+        "night": [["geode", "soot_drake"], ["geode", "gauge_jelly"], ["ore_cart", "soot_drake"]]
+      },
       "can_escape": true,
       "respawn_minutes": 40
+    },
+    "road_reeds": {
+      "id": "road_reeds",
+      "enemies": [
+        "reed_duck",
+        "lily_frog"
+      ],
+      "gear_drop": "reed_whistle",
+      "rotation": {
+        "day": [["reed_duck", "wheat_slime"], ["reed_duck", "lily_frog", "lily_frog"]],
+        "night": [["lily_frog", "lily_frog"], ["reed_duck", "mail_mole"], ["reed_duck", "lily_frog", "mail_mole"]]
+      },
+      "can_escape": true,
+      "respawn_minutes": 26
+    },
+    "meadow_petals": {
+      "id": "meadow_petals",
+      "enemies": [
+        "peach_fairy",
+        "lily_frog",
+        "honey_guard"
+      ],
+      "gear_drop": "fluff_knot",
+      "rotation": {
+        "day": [["peach_fairy", "lost_ram", "honey_guard"], ["peach_fairy", "dandelion_sprite", "honey_guard"]],
+        "night": [["peach_fairy", "bell_magpie"], ["peach_fairy", "mail_mole", "lily_frog"], ["peach_fairy", "lost_ram", "mail_mole"]]
+      },
+      "can_escape": true,
+      "respawn_minutes": 32
+    },
+    "meadow_crown": {
+      "id": "meadow_crown",
+      "enemies": [
+        "moss_stag",
+        "peach_fairy"
+      ],
+      "gear_drop": "antler_bell",
+      "rotation": {
+        "day": [["moss_stag", "honey_guard"], ["moss_stag", "lost_ram"]],
+        "night": [["moss_stag", "bell_magpie"], ["moss_stag", "dandelion_sprite"], ["moss_stag", "peach_fairy", "lily_frog"]]
+      },
+      "can_escape": true,
+      "respawn_minutes": 1,
+      "lure": {
+        "sources": [
+          "meadow_petals",
+          "meadow_swarm"
+        ],
+        "wins": 2,
+        "hint": "西北的树冠动了，鹿铃响了两声"
+      }
+    },
+    "ridge_post": {
+      "id": "ridge_post",
+      "enemies": [
+        "bronze_beetle",
+        "cap_courier"
+      ],
+      "gear_drop": "honey_shield",
+      "rotation": {
+        "day": [["bronze_beetle", "wheat_squirrel"], ["bronze_beetle", "honey_guard"]],
+        "night": [["bronze_beetle", "key_owl", "cap_courier"], ["bronze_beetle", "moon_moth", "wheat_squirrel"], ["bronze_beetle", "mail_mole"]]
+      },
+      "can_escape": true,
+      "respawn_minutes": 34
+    },
+    "cellar_parcel": {
+      "id": "cellar_parcel",
+      "enemies": [
+        "mimic",
+        "cap_courier",
+        "moon_moth"
+      ],
+      "gear_drop": "thorn_bow",
+      "rotation": {
+        "day": [["mimic", "cap_courier", "wheat_squirrel"], ["mimic", "cap_courier", "key_owl"]],
+        "night": [["mimic", "moon_moth"], ["mimic", "key_owl", "moon_moth"], ["mimic", "mimic"]]
+      },
+      "can_escape": true,
+      "respawn_minutes": 28
+    },
+    "cellar_moon": {
+      "id": "cellar_moon",
+      "enemies": [
+        "moon_moth",
+        "key_owl"
+      ],
+      "gear_drop": "route_pin",
+      "rotation": {
+        "day": [["moon_moth", "wheat_squirrel"], ["moon_moth", "cap_courier"]],
+        "night": [["moon_moth", "moon_moth"], ["moon_moth", "bronze_beetle"], ["moon_moth", "key_owl", "cap_courier"]]
+      },
+      "can_escape": true,
+      "respawn_minutes": 22
+    },
+    "canyon_nest": {
+      "id": "canyon_nest",
+      "enemies": [
+        "soot_drake",
+        "gauge_jelly"
+      ],
+      "gear_drop": "linen_cape",
+      "rotation": {
+        "day": [["soot_drake", "slag_slime"], ["soot_drake", "soot_drake"]],
+        "night": [["soot_drake", "soot_drake", "gauge_jelly"], ["soot_drake", "slag_slime", "gauge_jelly"], ["soot_drake", "boiler_crab", "slag_slime"]]
+      },
+      "can_escape": true,
+      "respawn_minutes": 28
+    },
+    "canyon_shell": {
+      "id": "canyon_shell",
+      "enemies": [
+        "basalt_tortoise",
+        "soot_drake",
+        "gauge_jelly"
+      ],
+      "gear_drop": "vent_shield",
+      "rotation": {
+        "day": [["basalt_tortoise", "boiler_crab"], ["basalt_tortoise", "geode", "slag_slime"]],
+        "night": [["basalt_tortoise", "gauge_jelly"], ["basalt_tortoise", "ore_cart", "soot_drake"], ["basalt_tortoise", "slag_slime", "gauge_jelly"]]
+      },
+      "can_escape": true,
+      "respawn_minutes": 42
+    },
+    "canyon_roost": {
+      "id": "canyon_roost",
+      "enemies": [
+        "kiln_wyvern",
+        "soot_drake"
+      ],
+      "gear_drop": "kiln_scale",
+      "rotation": {
+        "day": [["kiln_wyvern", "slag_slime"], ["kiln_wyvern", "soot_drake", "slag_slime"]],
+        "night": [["kiln_wyvern", "gauge_jelly"], ["kiln_wyvern", "soot_drake", "soot_drake"], ["kiln_wyvern", "boiler_crab", "soot_drake"]]
+      },
+      "can_escape": true,
+      "respawn_minutes": 1,
+      "lure": {
+        "sources": [
+          "canyon_nest",
+          "canyon_shell"
+        ],
+        "wins": 2,
+        "hint": "炉心上方传来巨翼拍风声"
+      }
     }
   }
 }

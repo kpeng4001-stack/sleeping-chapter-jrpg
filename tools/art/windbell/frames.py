@@ -6,16 +6,18 @@ import struct
 
 ROOT = Path(__file__).resolve().parents[3]
 ASSETS = ROOT / "assets/sprites/windbell"
+SHEET_CATEGORIES = {"field": "character", "battle": "battle", "road": "prop", "faces": "portrait"}
 HEROES = ("raine", "hilda", "noah", "fina", "amu", "kasim")
 RECRUITS = {"mia": "red_canyon", "eve": "frost_mirror", "miye": "common"}
+GUESTS = ("roland", "finn", "tov", "mira", "postman_joe", "viola", "saen", "moss")
 PETS = {"xiaobai": "common", "xuetuan": "frost_mirror"}
 SUPPLEMENTS = {"raine": "raine_chart", "hilda": "hilda_cover"}
 NPCS = ("uncle_ba", "roland", "mayor_barton", "postman_joe")
 
 
-def make_frames(name, size, columns, tracks, techniques=False, supplement=None):
+def make_frames(name, size, columns, tracks, techniques=False, supplement=None, source=None):
     texture = (ASSETS / name).with_suffix(".png")
-    path = texture.relative_to(ROOT).as_posix()
+    path = source or texture.relative_to(ROOT).as_posix()
     parts = []
     animations = []
     used = {}
@@ -49,7 +51,7 @@ def resident_frames(name):
         start = row * 13
         tracks.append(("idle_" + direction, [start], 1, True))
         tracks.append(("walk_" + direction, range(start + 1, start + 13), 16, True))
-    make_frames(name, 64, 13, tracks)
+    make_frames(name, 80, 13, tracks)
 
 
 def companion_frames():
@@ -85,9 +87,20 @@ def build(heroes_only=False):
             steps = [start + n for n in (0, 1, 1, 2, 3, 4, 4, 5)]
             tracks.append(("walk_" + direction, steps, 12, True))
             tracks.append(("run_" + direction, [start + n for n in (2, 1, 1, 2, 5, 4, 4, 5)], 18, True))
-        make_frames("field/" + hero, 64, columns, tracks)
+        make_frames("field/" + hero, 80, columns, tracks)
+    if not heroes_only:
+        for hero in GUESTS:
+            tracks = []
+            for row, direction in enumerate(("down", "left", "up", "right")):
+                start = row * 13
+                tracks.append(("idle_" + direction, [start], 1, True))
+                for gait, fps, order in (("walk_", 12, (1, 3, 3, 5, 7, 9, 9, 11)), ("run_", 18, (2, 4, 4, 6, 8, 10, 10, 12))):
+                    tracks.append((gait + direction, [start + n for n in order], fps, True))
+            folder = "chimes" if hero in ("finn", "mira", "tov") else "windbell/field"
+            suffix = "" if hero in ("viola", "saen", "moss") else "_party"
+            make_frames("field/" + hero + suffix, 80, 13, tracks, source=f"assets/sprites/{folder}/{hero}.png")
     cues = json.loads(Path(__file__).with_name("techniques.json").read_text())
-    for hero in (HEROES if heroes_only else HEROES + tuple(RECRUITS)):
+    for hero in (HEROES if heroes_only else HEROES + tuple(RECRUITS) + GUESTS):
         actions = []
         for index, (actor, skill, _, sequence) in enumerate(cues):
             if actor != hero:
@@ -102,7 +115,7 @@ def build(heroes_only=False):
             ("idle_left", [0], 1, True), ("attack", [1, 2, 3 if hero in ("raine", "eve") else 2, 0], 9, False),
             ("skill", [1, 2, 3, 3, 0], 10, False), ("guard", [4], 1, True),
             ("hurt", [5, 0], 6, False), ("support", [6, 0], 3, False), ("victory", [7], 1, True)
-        ] + actions, techniques=hero in HEROES, supplement=SUPPLEMENTS.get(hero))
+        ] + actions, techniques=True, supplement=SUPPLEMENTS.get(hero))
     if heroes_only:
         return
     companion_frames()
@@ -111,7 +124,8 @@ def build(heroes_only=False):
     characters = json.loads((ROOT / "data/characters.json").read_text())["characters"]
     regions = {key: value["region"] for key, value in characters.items()}
     layout = json.loads(Path(__file__).with_name("layout.json").read_text())
-    for page, region in (("ridge", "greenfield"), ("depths", "greenfield"), ("copper", "red_canyon")):
+    for page, region in (("ridge", "greenfield"), ("depths", "greenfield"), ("copper", "red_canyon"),
+                         ("brook", "greenfield"), ("granary", "greenfield"), ("furnace", "red_canyon")):
         for key in layout["foes"][page]:
             spec = layout["monsters"][key]
             size = spec["size_px"]
@@ -122,7 +136,9 @@ def build(heroes_only=False):
             }
     regions["steam_colossus"] = "red_canyon"
     regions.update(RECRUITS | PETS | {"party_signals": "common", "hilda_cover": "red_canyon"})
-    for hero in HEROES + tuple(RECRUITS):
+    for hero in HEROES + tuple(RECRUITS) + GUESTS:
+        if any(entry["path"] == f"assets/sprites/portraits/{hero}.png" for entry in contents["assets"].values()):
+            continue
         contents["assets"].setdefault("portrait_" + hero, {
             "path": f"assets/sprites/portraits/{hero}.png", "category": "portrait",
             "region": regions[hero], "tier": "ai_processed", "expected_size": [360, 360], "protected": True
@@ -138,17 +154,17 @@ def build(heroes_only=False):
             path = foe["field_walk"]["sheet"].removeprefix("res://")
             size = struct.unpack(">II", (ROOT / path).read_bytes()[16:24])
             contents["assets"]["gait_" + key] = {
-                "path": path, "category": "enemy", "region": "greenfield", "tier": "ai_processed",
+                "path": path, "category": "enemy", "region": regions.get(key, "greenfield"), "tier": "ai_processed",
                 "expected_size": list(size), "protected": True
             }
-    for image in sorted(ASSETS.rglob("*.png")):
+    for image in sorted(ASSETS.glob("*/*.png")):
         section = image.parent.name
         key = "windbell_" + section + "_" + image.stem
         size = struct.unpack(">II", image.read_bytes()[16:24])
         actor = image.stem.rsplit("_", 1)[0] if section == "faces" else image.stem
         region = contents["assets"].get(key, {}).get("region", regions.get(actor, "greenfield"))
         contents["assets"][key] = {"path": image.relative_to(ROOT).as_posix(),
-            "category": {"field": "character", "battle": "battle", "road": "prop", "faces": "portrait"}[section],
+            "category": SHEET_CATEGORIES[section],
             "region": region, "tier": "final" if image.stem.startswith("grain_") else "ai_processed",
             "expected_size": list(size), "protected": True}
     contents["assets"]["windbell_battle_party_signals"].update(category="effect", tier="final")

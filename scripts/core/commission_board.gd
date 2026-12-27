@@ -98,10 +98,13 @@ func entries(day: int, inventory: Dictionary, board: bool) -> Dictionary:
 		var offered: bool = not done and not _active.has(id)
 		var count: int = int(job.qty) if done else _count(id, inventory)
 		var ready: bool = not done and not offered and count >= job.qty
-		var target: String = job.goal + (" × %d" % job.qty if job.qty > 1 else "")
-		var goal: String = "回麦穗镇告示牌领取报酬" if ready else target
-		if job.kind == DELIVERY and ready:
-			goal = "回麦穗镇告示牌" + target
+		var goal: String = job.goal + (" × %d" % job.qty if job.qty > 1 else "")
+		if done:
+			goal = ""
+		elif job.kind == DELIVERY:
+			goal = ("交付" if ready else "备好") + "%s × %d" % [job.goal, job.qty]
+		elif ready:
+			goal = "" if board else "到告示牌、驿站或乔那里领取报酬"
 		result[id] = {
 			"title": job.title, "kind": "连续委托" if id in _rules.chain else "日常委托",
 			"goal": goal, "note": job.note, "done": done, "offered": offered, "ready": ready,

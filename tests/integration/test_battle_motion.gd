@@ -13,11 +13,13 @@ func run(parent: Node, check: Callable) -> void:
 	_ui.theme = preload("res://assets/themes/jrpg_theme.tres")
 	parent.add_child(_ui)
 	EventBus.sfx_requested.connect(_listen)
+	_test_meters()
 	_test_fields()
 	_test_double_shot()
 	_test_charged_attack()
 	_test_sweep()
 	_test_footwork()
+	_test_course_moves()
 	_test_enemy_moves()
 	_test_support()
 	_test_ex_commands()
@@ -46,6 +48,15 @@ func _test_fading_impact(parent: Node) -> void:
 	await parent.get_tree().process_frame
 	ink.sample(0.36)
 	_check.call(ink._critical_flash() == 0.0, "No lingering critical glare")
+	var hues: Dictionary = {}
+	for effect: Dictionary in [{"heal_hp": 10}, {"heal_sp": 2}, {"status": "守约"}]:
+		ink.prepare(Vector2.ZERO, Vector2(190, 240), effect, "", "", 0, false, 0, 0.13)
+		ink.sample(0.32)
+		hues[ink._support_color()] = true
+		await parent.get_tree().process_frame
+		ink.sample(0.62)
+		_check.call(not ink.visible, "Support clears before next command")
+	_check.call(hues.size() == 3, "Separate health, skill points and status hues")
 	ink.queue_free()
 
 
@@ -63,14 +74,30 @@ func _start(id: String, bp: int = 1) -> BattleEngine:
 	return fight
 
 
+func _test_meters() -> void:
+	var setup: Dictionary = GameState.get_battle_setup("windbell_slimes")
+	setup.heroes[0].vitals = {"hp": 1, "sp": 0}
+	var fight := BattleEngine.new(setup, 3, true)
+	_ui.open(fight)
+	var row: BattleUI.PartyRow = _ui._party_rows[0]
+	_check.call(row.health.value == 1 and row.health.max_value == fight.unit(0).max_hp and row.health.theme_type_variation == &"CriticalBar", "Last health point is not rounded away")
+	_check.call(row.spirit.value == 0 and row.sp.theme_type_variation == &"WarningLabel", "Empty spirit readout")
+	_start("windbell_slimes")
+	_check.call(row.health.theme_type_variation == &"HealthBar" and row.hp.theme_type_variation == &"HealthValue" and row.sp.theme_type_variation == &"SpiritValue", "Party colors recover between battles")
+
+
 func _test_fields() -> void:
 	var fields: Dictionary = {
 		"room_bell_meadow": preload("res://assets/sprites/ui/greenfield_meadow.png"),
 		"room_old_windmill_ruin": preload("res://assets/sprites/ui/greenfield_ruin.png"),
 		"room_wind_cellar": preload("res://assets/sprites/ui/greenfield_cellar.png"),
 		"room_windbell_road": preload("res://assets/sprites/ui/greenfield_field.png"),
+		"room_ember_hall": preload("res://assets/sprites/red_canyon/ember_hall.png"),
 	}
 	for room: String in fields:
+		var field: Texture2D = fields[room]
+		var ratio: float = field.get_size().aspect() / _ui._field.size.aspect()
+		_check.call(absf(ratio - 1.0) < 0.05, "Battlefield fits the stage without visible stretching " + room)
 		for marker: Dictionary in DataManager.get_room(room).encounters:
 			_start(marker.id)
 			_check.call(_ui._field.texture == fields[room], "Battlefield for " + marker.id)
@@ -82,8 +109,12 @@ func _test_double_shot() -> void:
 	var cast: BattleCast = _ui.cast
 	var bar: ProgressBar = cast._cards[2].get_node("HP")
 	var shield: TextureRect = cast._cards[2].get_node("Shield/Symbol")
+	var gauge: ProgressBar = cast._cards[2].get_node_or_null("ShieldBar")
+	_check.call(gauge != null and gauge.value == 2 and gauge.get_child_count() == 1, "Two intact shield segments before impact")
+	_check.call(gauge != null and bar.get_rect().end.y < gauge.position.y and gauge.get_rect().end.y < cast._tags[2][0].position.y, "HP, shield bar and weaknesses occupy separate rows")
+	_check.call(cast._cards[3].get_node("Intent").get_global_rect().end.y < _ui.get_node("Log").position.y, "Intent clear of the battle log")
 	_check.call(shield.texture == _ui.get_theme_icon(&"guard", &"Combat"), "Shield before contact")
-	_check.call(cast._tags[2][1].get_node("Symbol").texture == _ui.get_theme_icon(&"unknown", &"Combat"), "Unseen weakness concealed")
+	_check.call(cast._tags[2][1].texture == _ui.get_theme_icon(&"unknown", &"Combat"), "Unseen weakness concealed")
 	var origin: Vector2 = cast._sprites[2].position
 	var event: Dictionary = fight.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot")
 	var settled: Dictionary = fight.result()
@@ -93,15 +124,15 @@ func _test_double_shot() -> void:
 	_ui._process(0.12)
 	_check.call(bar.value == fight.unit(2).max_hp and _cues == ["gust"], "One launch sound and no premature impact")
 	_ui._process(0.06)
-	_check.call(bar.value == first.hp and cast.displayed_unit(2).shield == 1, "First arrow shows intermediate HP and shield")
+	_check.call(bar.value == first.hp and cast.displayed_unit(2).shield == 1 and gauge != null and gauge.value == 1, "First arrow shows intermediate HP and shield")
 	_check.call(_cues == ["gust", "shield_hit"] and cast._sprites[2].position.x > origin.x, "Weakness sound and directional recoil")
 	_check.call(cast._sprites[0].frame == 1, "Second arrow nocked in the gap")
 	_ui._process(0.05)
 	_check.call(cast._sprites[0].frame == 2 and bar.value == first.hp, "Second release precedes its impact")
 	_ui._process(0.06)
-	_check.call(bar.value == fight.unit(2).hp and cast.displayed_unit(2).shield == 0, "Second arrow breaks the shield")
+	_check.call(bar.value == fight.unit(2).hp and cast.displayed_unit(2).shield == 0 and gauge != null and gauge.value == 0, "Second arrow breaks the shield")
 	_check.call(shield.texture == _ui.get_theme_icon(&"broken", &"Combat"), "Broken shield on impact")
-	_check.call(cast._tags[2][1].get_node("Symbol").texture == _ui.get_theme_icon(&"wind", &"Combat"), "Wind appears on impact")
+	_check.call(cast._tags[2][1].texture == _ui.get_theme_icon(&"wind", &"Combat"), "Wind appears on impact")
 	_check.call(_cues == ["gust", "shield_hit", "shield_break"], "Break replaces contact sound on that beat only")
 	var number: Dictionary = cast.motion._numbers["2/damage"]
 	_check.call(number.count == 2 and number.total == fight.unit(2).max_hp - bar.value, "Multi-hit callout sums actual damage")
@@ -155,6 +186,9 @@ func _test_sweep() -> void:
 	_ui._process(0.045)
 	_check.call(not warning.visible, "Warning ends on contact")
 	_check.call(_ui._damage.size() == 2 and _cues.count("guard") == 2, "Sweep hits both heroes in one beat with one guard contact")
+	var blocked: BattleInk = _ui.cast.motion._ink[0]
+	_check.call(blocked._guard and blocked._impact_center().x > blocked._ward_center().x and blocked._ward_center().x > left.x, "Guard catches sparks outside the shield, away from the face")
+	_check.call(not _ui.cast.motion._ink[1]._guard, "Guard trim belongs to the defender alone")
 	var block: float = left.x - _ui.cast._sprites[0].position.x
 	var hurt: float = right.x - _ui.cast._sprites[1].position.x
 	_check.call(hurt > block and block > 0, "Blocking reduces knockback")
@@ -169,8 +203,8 @@ func _test_support() -> void:
 	var fight: BattleEngine = _start("windbell_slimes")
 	_ui._resolve(fight.act(GameConstants.BattleAction.SKILL, 2, "skill_survey_eye"))
 	_ui._process(0.15)
-	_check.call(_ui.cast._tags[3][0].get_node("Symbol").texture == _ui.get_theme_icon(&"fire", &"Combat"), "Survey updates the matching enemy symbol")
-	_check.call(_cues == ["scan"] and _ui.cast._tags[2][0].text != "?" and _ui.cast._tags[3][0].text != "?", "Survey reveals all matching enemies without impact")
+	_check.call(_ui.cast._tags[3][0].texture == _ui.get_theme_icon(&"fire", &"Combat"), "Survey updates the matching enemy symbol")
+	_check.call(_cues == ["scan"] and _ui.cast._tags[2][0].texture == _ui.cast._tags[3][0].texture and _ui.cast._tags[2][0].accessibility_name == "火", "Survey reveals all matching enemies without impact")
 	_ui._process(0.68)
 	_ui._resolve(fight.act(GameConstants.BattleAction.SKILL, -1, "skill_skillet_feast"))
 	_ui._process(0.16)
@@ -226,6 +260,7 @@ func _test_enemy_moves() -> void:
 			setup.foes[0].skills = [skill]
 			setup.foes[0].spd = 50
 			var fight: BattleEngine = BattleEngine.new(setup, 7, true)
+			_cues.clear()
 			_ui.open(fight)
 			_ui.set_process(false)
 			var motion: BattleMotion = _ui.cast.motion
@@ -233,6 +268,7 @@ func _test_enemy_moves() -> void:
 			var info: Dictionary = fight.skill_info(skill)
 			var count: int = 2 if info.target == GameConstants.TARGET_ALL_ALLIES else 1
 			_ui._process(0.25)
+			_check.call(_cues == [DataManager.audio.skills.get(skill, "impact")], skill + " plays one launch sound before contact")
 			_check.call(warning.visible and warning.targets.size() == count and _ui._damage.is_empty(), skill + " warns once per target")
 			_ui._process(0.17)
 			_check.call(not warning.visible and _ui._damage.size() == count, skill + " all contacts by 415 ms")
@@ -266,3 +302,29 @@ func _test_ex_commands() -> void:
 	_ui._process(1.1)
 	_ui._process(0.9)
 	_check.call(_ui._ex_event.is_empty() and _ui.menu != GameConstants.BattleMenu.RESOLVING, "EX rejoins the normal battle clock")
+
+
+func _test_course_moves() -> void:
+	for actor: String in DataManager.characters:
+		var party: Array[String] = [actor, "hilda" if actor != "hilda" else "raine"]
+		var setup: Dictionary = DataManager.get_battle_setup("windmill_guardian", party)
+		var hero: Dictionary = setup.heroes[0]
+		var skill: String = hero.advanced.back() if hero.has("advanced") else hero.study_skill
+		hero.stats.spd = 100
+		setup.heroes[1].stats.spd = 60
+		hero.skills.append(skill)
+		var fight: BattleEngine = BattleEngine.new(setup, 5, true)
+		if actor == "mira":
+			fight._units[0].honey = 1
+		elif actor == "moss":
+			fight._units[0].herbs.append("青叶")
+		_ui.open(fight)
+		_ui.set_process(false)
+		_cues.clear()
+		_ui._resolve(fight.act(GameConstants.BattleAction.SKILL, 2, skill))
+		_check.call(_cues == [DataManager.audio.skills[skill]], skill + " plays its launch cue once")
+		_check.call(_ui.cast._sprites[0].animation == StringName(skill), skill + " selects its own clip")
+		_ui._process(0.55)
+		_check.call(_ui._damage.has(2), skill + " reaches its target")
+		_ui._process(0.28)
+		_check.call(_ui.menu != GameConstants.BattleMenu.RESOLVING, skill + " returns control")

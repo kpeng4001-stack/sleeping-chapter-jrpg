@@ -1,24 +1,104 @@
 extends RefCounted
 
+class ReplacedFiles extends "res://autoload/data_manager.gd":
+	var broken: String
+
+	func _read_document(path: String) -> Dictionary:
+		var data: Dictionary = super._read_document(path)
+		if broken == "":
+			return data
+		if path.ends_with("greenfield/rooms.json"):
+			data.rooms[GameConstants.TOWN_ROOM_ID].name = "新草稿"
+		match broken:
+			"items":
+				if data.has("items"):
+					return {"items": {}}
+			"skills":
+				if data.has("skills"):
+					data.skills[data.skills.keys()[0]].id = "wrong"
+			"town_life":
+				if data.has("town_life"):
+					data.town_life.erase("residents")
+			"town_life/sky":
+				if data.has("town_life"):
+					data.town_life.sky[0].erase("label")
+			"journey":
+				if data.has("journey"):
+					data.journey.milestones = {"incomplete": {}}
+			"journey/board":
+				if data.has("journey"):
+					data.journey.erase("commissions")
+			"audio":
+				if data.has("audio"):
+					data.audio.levels.erase("music")
+			"battle_rules":
+				if data.has("battle_rules"):
+					data.battle_rules.erase("growth")
+			"encounters":
+				if data.has("encounters"):
+					data.extra = {}
+			"rooms":
+				if path.ends_with("red_canyon/rooms.json"):
+					return {}
+		return data
+
 var _assert_true: Callable
 
 
 func run(check: Callable) -> void:
 	_assert_true = check
 	_test_region_merge()
-	DataManager.reload_all()
+	_test_failed_reload()
+	_assert_true.call(DataManager.reload_all().is_empty(), "Reload production data")
 	_test_read_only_tables()
 	_test_record_queries()
+	_test_visual_requests()
 	var icon_path: String = ProjectSettings.get_setting("application/config/icon")
 	var icon: Texture2D = load(icon_path) as Texture2D
 	_assert_true.call(icon_path == GameConstants.DEFAULT_PORTRAIT_PATH and icon != null and icon.get_width() == icon.get_height(), "Project icon shares the narrator compass")
 	_test_input_actions()
 	_test_journey()
+	_test_story_visits()
+	_test_story_checkpoints()
+	_test_sky()
 	_test_batch_notifications()
+	_test_path_commit()
+	_test_path_catalog()
 	_test_handover()
 	_test_invalid_inputs()
+	_test_invalid_interactions()
+	_test_invalid_effects()
+	for group: String in ["interactables", "dialogues", "rooms", "skits"]:
+		_check_effects(DataManager.get(group), group)
 	_test_enemy_codex()
 	_test_exploration_feedback()
+
+
+func _test_visual_requests() -> void:
+	var loader := ReplacedFiles.new()
+	var town: Dictionary = DataManager.rooms[GameConstants.TOWN_ROOM_ID]
+	var sheet: String = DataManager.npcs[town.npcs.front().npc_id].sprite_frames
+	var texture: String = town.decorations.front().sprite_path
+	var absent: String = texture.get_basename() + "_missing.png"
+	var batch: PackedStringArray = [town.tileset, sheet, texture, sheet, "", absent]
+	for npc: Dictionary in DataManager.npcs.values():
+		batch.append(npc.sprite_frames)
+	loader.prepare_visuals(batch)
+	loader._process(0.0)
+	_assert_true.call(loader._loading.size() <= loader.MAX_ART_REQUESTS and loader._upcoming.size() < batch.size(), "Limit concurrent preparations and drop duplicates")
+	_assert_true.call(absent not in loader._loading and loader.load_tileset("") == null, "Do not schedule a missing file")
+	var terrain: TileSet = loader.load_tileset(town.tileset)
+	var frames: SpriteFrames = loader.load_sprite_frames(sheet)
+	var icon: Texture2D = loader.load_texture(texture)
+	_assert_true.call(terrain != null and terrain == loader.load_tileset(town.tileset), "Join and reuse the pending terrain")
+	_assert_true.call(frames != null and frames == loader.load_sprite_frames(sheet), "Join and reuse pending sprite animation")
+	_assert_true.call(icon != null and icon == loader.load_texture(texture), "Join and reuse a pending texture")
+	loader.prepare_visuals(PackedStringArray([texture]))
+	loader._process(0.0)
+	_assert_true.call(loader._upcoming.keys() == [texture] and loader._pending.is_empty(), "New route replaces waiting work")
+	loader._exit_tree()
+	_assert_true.call(loader._loading.is_empty() and loader._upcoming.is_empty(), "Release completed and outstanding work on exit")
+	loader.free()
 
 
 func _test_journey() -> void:
@@ -49,6 +129,85 @@ func _test_journey() -> void:
 	GameState.reset_new_game()
 
 
+func _test_story_visits() -> void:
+	GameState.reset_new_game()
+	var blank: Dictionary = GameState.to_save_dict()
+	for flag: String in ["flag_seen_pickle_seal", "flag_prologue_seal_obtained", "flag_ch1_completed"]:
+		var save: Dictionary = blank.duplicate(true)
+		save.flags[flag] = true
+		GameState.from_save_dict(save)
+		_assert_true.call(GameState.has_flag("flag_seen_pickle_seal") and GameState.get_inspect_count("pickle_jar_01") == 1, "Recover a missing gate visit from " + flag)
+		_assert_true.call(GameState.flags == save.flags and GameState.to_save_dict().flags == save.flags, "Implied visits do not backfill story flags")
+		_assert_true.call(GameState.evaluate_condition({"flag": "flag_seen_pickle_seal"}, "") and GameState.quest_log().has("seventh_bell"), "Gate, route hints and quest visibility agree")
+		_assert_true.call(GameState.get_item_count("green_wind_seal") == 0 and GameState.gold == blank.gold, "No replayed rewards on recovery")
+		var repaired: Dictionary = GameState.to_save_dict()
+		GameState.from_save_dict(repaired)
+		_assert_true.call(GameState.to_save_dict() == repaired, "Restoring a gate visit is idempotent")
+	blank.inspect_counts.pickle_jar_01 = 4
+	GameState.from_save_dict(blank)
+	_assert_true.call(GameState.has_flag("flag_seen_pickle_seal") and GameState.get_inspect_count("pickle_jar_01") == 4, "Keep existing counts and restore the east gate on earlier saves")
+	_assert_true.call(GameState.to_save_dict().flags.is_empty(), "An old visit leaves the original flag map unchanged")
+	GameState.reset_new_game()
+	GameState.resolve_path_action("pickle_jar_01", "inspect")
+	GameState.from_save_dict(GameState.to_save_dict())
+	_assert_true.call(not GameState.has_flag("flag_seen_pickle_seal") and not GameState.has_explored("pickle_jar_01"), "A path inspection never substitutes for the story visit")
+	GameState.set_flag("flag_ch1_boxes")
+	_assert_true.call(not GameState.has_explored("canyon_boxes"), "Standalone chapter scenes still preserve ordinary visits")
+	GameState.reset_new_game()
+
+
+func _test_story_checkpoints() -> void:
+	var route: Array[String] = [
+		GameConstants.INTRO_DONE_FLAG, GameConstants.TOWN_INTRO_DONE_FLAG, "flag_seen_pickle_seal",
+		"flag_ruin_wind_puzzle_solved", "flag_roland_headed_to_ruin", "flag_boss_windmill_defeated",
+		"flag_prologue_seal_obtained", GameConstants.SIGNED_PASS, "flag_ch1_arrived", "flag_ch1_boxes",
+		"flag_ch1_signal", "flag_ch1_valve", "flag_ch1_track", "flag_ch1_brace", "flag_ch1_giant",
+		"flag_ch1_seal_obtained", "flag_ch1_completed"
+	]
+	GameState.reset_new_game()
+	var save: Dictionary = GameState.to_save_dict()
+	var guard: int = route.find("flag_boss_windmill_defeated")
+	var giant: int = route.find("flag_ch1_giant")
+	for i: int in route.size():
+		var key: String = route[i]
+		save.flags = {key: true}
+		GameState.from_save_dict(save)
+		for j: int in route.size():
+			var recap: bool = i == guard and route[j] == "flag_roland_headed_to_ruin"
+			_assert_true.call(GameState.has_flag(route[j]) == (j <= i and not recap), "Recover %s at %s" % [route[j], key])
+		_assert_true.call(GameState.encounter_ready("windmill_guardian") == (i < guard), "Guardian at " + key)
+		_assert_true.call(GameState.encounter_ready("ember_colossus") == (i < giant), "Colossus at " + key)
+		var growth: Dictionary = GameState.progression("raine")
+		_assert_true.call(growth.unlocked == (i > guard) and growth.quest_exp == (122 if i == guard + 1 else 0), "Restore access without replaying experience at " + key)
+		_assert_true.call(not GameState.has_flag("flag_joe_letter_01_done") and not GameState.has_flag("flag_meadow_home"), "No implied side quest")
+		GameState.set_current_room("room_old_windmill_ruin")
+		if i == guard:
+			_assert_true.call("原图" in GameState.room_hint(), "Bridge hint after defeating the guardian")
+		if i == giant:
+			GameState.set_current_room("room_ember_hall")
+			_assert_true.call("卸煤口" in GameState.room_hint(), "Hall hint after defeating the colossus")
+		var migrated: Dictionary = GameState.to_save_dict()
+		_assert_true.call(migrated.flags == save.flags and migrated.inventory == save.inventory and migrated.bestiary == save.bestiary, "Unchanged records at " + key)
+		GameState.from_save_dict(migrated)
+		_assert_true.call(GameState.to_save_dict() == migrated, "Stable checkpoint " + key)
+	_assert_true.call(GameState.journey_progress().completed == ["home", "signature", "lunchboxes"], "Completed chapter cannot point back to town")
+	var final: Dictionary = GameState.to_save_dict()
+	var copy: Dictionary = GameState.story_flags()
+	_assert_true.call(copy.get("flag_ch1_valve", false) and copy.get("flag_ch1_completed", false), "Return both explicit and inferred gates")
+	copy.clear()
+	_assert_true.call(GameState.story_flags().size() == route.size(), "Story flag snapshot is isolated")
+	GameState.set_flag("flag_prologue_seal_obtained")
+	_assert_true.call(GameState.to_save_dict() == final and GameState.progression("raine").quest_exp == 0, "Rewriting an implied completion must not grant retroactive EXP")
+	save.erase("bestiary")
+	GameState.from_save_dict(save)
+	_assert_true.call(GameState.to_save_dict().bestiary.is_empty(), "No invented defeat count for a missing clear marker")
+	save.flags = {"flag_ch1_valve": true, "flag_ch1_completed": false}
+	GameState.from_save_dict(save)
+	_assert_true.call(not GameState.has_flag("flag_ch1_track") and not GameState.has_flag("flag_ch1_completed"), "False flags are not checkpoints")
+	_assert_true.call(not GameState.resolve_default_interaction("canyon_valve").entry.has("actions"), "No second ration on return")
+	GameState.reset_new_game()
+
+
 func _test_region_merge() -> void:
 	var regions: RegionTables = RegionTables.new()
 	var first: Dictionary = {"rooms": {"west": {"id": "west", "region": "plain", "target": "east"}}}
@@ -65,7 +224,37 @@ func _test_region_merge() -> void:
 	_assert_true.call(regions.add_shard("ridge", "dialogues", {"dialogues": {}}).is_empty(), "Empty dialogue section")
 
 
+func _test_failed_reload() -> void:
+	var database := ReplacedFiles.new()
+	database.broken = "items"
+	_assert_true.call(not database.reload_all().is_empty() and database.rooms.is_empty() and database.town == null, "Bad initial data publishes no partial configuration")
+	database.broken = ""
+	_assert_true.call(database.reload_all().is_empty(), "Valid initial data")
+	var rooms: Dictionary = database.rooms
+	var items: Dictionary = database.items
+	var steps: Dictionary = database.story_steps
+	var town: TownSchedule = database.town
+	for section: String in ["items", "skills", "town_life", "town_life/sky", "journey", "journey/board", "encounters", "rooms", "audio", "battle_rules"]:
+		database.broken = section
+		_assert_true.call(section.get_slice("/", 0) + ".json" in database.reload_all(), "Locate invalid " + section)
+		_assert_true.call(is_same(database.rooms, rooms) and is_same(database.items, items), "Keep old records after bad " + section)
+		_assert_true.call(is_same(database.story_steps, steps) and database.town == town, "Keep old indices after bad " + section)
+	database.broken = "valid"
+	_assert_true.call(database.reload_all().is_empty(), "Allow corrected files")
+	_assert_true.call(database.rooms[GameConstants.TOWN_ROOM_ID].name == "新草稿" and not database.items.is_empty(), "Retry publishes all valid data")
+	_assert_true.call(not is_same(database.story_steps, steps) and database.town != town, "New indices follow successful reload")
+	database.free()
+	_assert_true.call(DataManager.town.placement("missing").is_empty() and DataManager.town.periods("missing").is_empty(), "Unknown schedule queries are empty")
+
+
 func _test_read_only_tables() -> void:
+	var ordered: Array[String] = []
+	for chapter: Dictionary in DataManager.journey.milestones.values():
+		for step: Dictionary in chapter.steps:
+			ordered.append(step.flag)
+			_assert_true.call(DataManager.story_steps[step.flag].title == chapter.title, "Match each story title")
+	_assert_true.call(ordered == DataManager.story_steps.keys(), "Steps in route order")
+	_check_read_only(DataManager.story_steps, "story_steps", true)
 	for table: String in ["rooms", "interactables", "dialogues"]:
 		var expected: Dictionary = {}
 		for directory: String in DataManager.REGION_DIRS.values():
@@ -92,6 +281,7 @@ func _test_read_only_tables() -> void:
 	copy.skills.clear()
 	_assert_true.call(original.stats.atk > 0 and not original.skills.is_empty(), "Working copies remain writable and isolated")
 	var shifts: Array = DataManager.town.periods("npc_postman_joe")
+	_assert_true.call(DataManager.town.wake_times.is_read_only(), "Sleep choices stay read-only")
 	shifts[0].stops.clear()
 	_assert_true.call(not DataManager.town.periods("npc_postman_joe")[0].stops.is_empty(), "Schedule queries isolate stops")
 
@@ -141,7 +331,8 @@ func _test_input_actions() -> void:
 		_assert_true.call(not actions.has(action), "Duplicate input action " + action)
 		actions.append(action)
 		_assert_true.call(InputMap.has_action(action) and not InputMap.action_get_events(action).is_empty(), "Missing binding " + action)
-	_assert_true.call(actions.size() == 17, "Expected 17 registered player actions")
+	_assert_true.call(actions.size() == 20, "Expected 20 registered player actions")
+	_assert_true.call(InputMap.action_get_events(GameConstants.ACTION_RETURN_TITLE).any(func(key: InputEvent) -> bool: return key is InputEventKey and key.physical_keycode == KEY_T), "Title shortcut matches the in-game menu")
 
 
 func _check_read_only(value: Variant, path: String, frozen: bool) -> void:
@@ -171,6 +362,74 @@ func _test_batch_notifications() -> void:
 	])
 	EventBus.state_changed.disconnect(listener)
 	_assert_true.call(observed == [GameConstants.DEFAULT_GOLD + 5], "One notification after batch, no recursive notification")
+	GameState.reset_new_game()
+
+
+func _test_path_commit() -> void:
+	GameState.reset_new_game()
+	var target: String = "pickle_jar_01"
+	var key: String = target + "::treat"
+	var stock: int = GameState.get_item_count("roast_skewer")
+	var observations: Array[Array] = []
+	var repeats: Array[bool] = []
+	var listener: Callable = func() -> void:
+		observations.append([GameState.path_action_used.get(key, false), GameState.get_item_count("roast_skewer")])
+		if observations.size() == 1:
+			repeats.append(GameState.resolve_path_action(target, "treat").success)
+	EventBus.state_changed.connect(listener)
+	var paid: Dictionary = GameState.resolve_path_action(target, "treat")
+	var survey: Dictionary = GameState.resolve_path_action(target, "inspect")
+	var repeat: Dictionary = GameState.resolve_path_action(target, "inspect")
+	EventBus.state_changed.disconnect(listener)
+	_assert_true.call(paid.success and survey.success and not repeat.success and repeat.actions.is_empty(), "One successful response for each independent action")
+	_assert_true.call(observations == [[true, stock - 1], [true, stock - 1]], "Each success publishes a complete path action once, including free inspections")
+	_assert_true.call(repeats == [false] and GameState.get_item_count("roast_skewer") == stock - 1, "A state listener cannot double-charge a treat")
+	_assert_true.call(GameState.get_item_count("wind_pickle") == 0, "Dialogue completes before the gift")
+	GameState.apply_actions_batch(paid.actions)
+	GameState.from_save_dict(GameState.to_save_dict())
+	var replayed: Dictionary = GameState.resolve_path_action(target, "treat")
+	_assert_true.call(not replayed.success and replayed.actions.is_empty() and GameState.get_item_count("wind_pickle") == 1, "Reload cannot repeat the exchange")
+	GameState.reset_new_game()
+	var alone: Dictionary = GameState.to_save_dict()
+	alone.party_ids = ["raine"]
+	GameState.from_save_dict(alone)
+	_assert_true.call(not GameState.resolve_path_action(target, "treat").success and GameState.get_item_count("roast_skewer") == stock, "Missing party member cannot spend items")
+	GameState.reset_new_game()
+	GameState.consume_item("roast_skewer", stock)
+	var empty: Dictionary = GameState.resolve_path_action(target, "treat")
+	_assert_true.call(not empty.success and not empty.lines.is_empty() and not GameState.path_action_used.has(key), "No food leaves the chance open")
+	GameState.reset_new_game()
+	GameState.set_current_room("room_windbell_road")
+	var battle: BattleEngine = GameState.begin_battle("windbell_slimes", 3)
+	_assert_true.call(battle != null and not GameState.resolve_path_action(target, "treat").success and not GameState.path_action_used.has(key), "Battle snapshot excludes competing path actions")
+	GameState.reset_new_game()
+
+
+func _test_path_catalog() -> void:
+	var paid: int = 0
+	var free: int = 0
+	for target: String in DataManager.interactables:
+		var specs: Dictionary = DataManager.interactables[target].path_actions
+		for id: String in specs:
+			GameState.reset_new_game()
+			var spec: Dictionary = specs[id]
+			var cost: String = spec.get("cost_item", "")
+			var stock: int = GameState.get_item_count(cost)
+			if cost.is_empty():
+				free += 1
+			else:
+				paid += 1
+				if stock == 0:
+					GameState.apply_actions_batch([{"type": GameConstants.EFFECT_ADD_ITEM, "id": cost}])
+					stock = 1
+			var result: Dictionary = GameState.resolve_path_action(target, id)
+			var label: String = target + " / " + id
+			_assert_true.call(result.success and not result.lines.is_empty() and result.actions == spec.get("actions", []), "Action response " + label)
+			_assert_true.call(not GameState.resolve_path_action(target, id).success, "Action cannot repeat " + label)
+			_assert_true.call(cost.is_empty() or GameState.get_item_count(cost) == stock - 1, "Pay once " + label)
+			for action: Dictionary in GameState.get_party_path_actions(target):
+				_assert_true.call(action.used == (action.id == id) and action.has_reaction == specs.has(action.id), "Live menu " + label)
+	_assert_true.call(free > 0 and paid > 0, "Exercise paid and free paths")
 	GameState.reset_new_game()
 
 
@@ -216,6 +475,78 @@ func _test_handover() -> void:
 	GameState.apply_actions_batch(actions)
 	_assert_true.call(not GameState.resolve_default_interaction("npc_roland").entry.has("choices"), "Completed quest wins over duplicate inventory")
 	_assert_true.call(GameState.inventory == claimed.inventory and GameState.gold == claimed.gold, "Stale handover cannot spend or award twice")
+	GameState.reset_new_game()
+
+
+func _test_invalid_interactions() -> void:
+	GameState.reset_new_game()
+	var target: String = "raine_desk"
+	for condition: Dictionary in [{"flga": "flag_seen"}, {"equals": true}, {"inspect_count_eq": false}, {"inspect_count_gte": -2}, {"min_explored_objects": -1}, {"flag": " ", "equals": false}, {"inspect_count_eq": 0.5}]:
+		_assert_true.call(not GameState.evaluate_condition(condition, target), "Do not show lines behind invalid conditions " + str(condition))
+	_assert_true.call(GameState.evaluate_condition({"inspect_count_eq": 0, "has_item": "roast_skewer"}, target), "Combine valid conditions")
+	_assert_true.call(not GameState.evaluate_condition({"flag": "flag_seen", "equals": []}, target) and not GameState.evaluate_condition({"time_of_day": []}, target), "Malformed condition values are never coerced")
+	GameState.record_default_inspection("unknown")
+	GameState.mark_skit_watched("skit_cat")
+	GameState.mark_skit_watched("unknown")
+	_assert_true.call(GameState.watched_skits.is_empty(), "Only available camp stories can be marked as seen")
+	_assert_true.call(not GameState.has_explored("unknown") and GameState.get_interactable_summary("unknown").is_empty(), "Unknown targets never become visits")
+	var old: Dictionary = GameState.to_save_dict()
+	old.watched_skits = ["skit_lamp", "skit_cat", "skit_cat"]
+	old.inspect_counts.cat_dough = 1
+	GameState.from_save_dict(old)
+	_assert_true.call(GameState.watched_skits == ["skit_cat"] and GameState.get_unwatched_skits().is_empty(), "Recover old unlocks before reconciling watched stories")
+	GameState.reset_new_game()
+
+
+func _check_effects(value: Variant, path: String) -> void:
+	if value is Dictionary:
+		for key: String in value:
+			if key == "actions":
+				_assert_true.call(GameState._valid_actions(value[key]), "Accept shipped actions " + path)
+			else:
+				_check_effects(value[key], path + "." + key)
+	elif value is Array:
+		for i: int in value.size():
+			_check_effects(value[i], "%s[%d]" % [path, i])
+
+
+func _test_invalid_effects() -> void:
+	GameState.reset_new_game()
+	var initial: Dictionary = GameState.to_save_dict()
+	var received: Array[String] = []
+	var listener: Callable = func(id: String, _qty: int) -> void:
+		received.append(id)
+		if received.size() == 1:
+			GameState.apply_actions_batch([{"type": GameConstants.EFFECT_ADD_ITEM, "id": id}])
+	EventBus.item_received.connect(listener)
+	GameState.apply_actions_batch([{"type": GameConstants.EFFECT_ADD_ITEM, "id": "roland_kerchief"}])
+	EventBus.item_received.disconnect(listener)
+	_assert_true.call(received == ["roland_kerchief"] and GameState.get_item_count("roland_kerchief") == 1, "Reward listeners cannot grant a nested batch")
+	initial.inventory.roland_kerchief = 1
+	initial.flags.flag_prologue_seal_obtained = true
+	for bad: Variant in [
+		false, {"type": "add_item", "id": "missing"}, {"type": "add_item", "id": "linen", "qty": 1.5},
+		{"type": "add_item", "id": "linen", "qyt": 2}, {"type": "add_gold", "amount": -4},
+		{"type": "unlock_book", "id": "missing"}, {"type": "unlock_codex", "id": "missing"},
+		{"type": "add_map_progress", "region": "missing", "amount": 50},
+		{"type": "set_flag", "key": " ", "value": true}, {"type": "set_flag", "key": "flag_seen", "value": "false"}
+	]:
+		GameState.from_save_dict(initial)
+		var before: Dictionary = GameState.to_save_dict()
+		GameState.apply_actions_batch([{"type": GameConstants.EFFECT_ADD_GOLD, "amount": 3}, bad])
+		_assert_true.call(before == GameState.to_save_dict(), "Reject an invalid batch before applying its first effect " + str(bad))
+	for reward: Dictionary in [{"type": "add_item", "id": "missing"}, {"type": "add_gold", "amount": -7}, {"type": "set_flag", "key": "other"}]:
+		GameState.from_save_dict(initial)
+		var before: Dictionary = GameState.to_save_dict()
+		var action: Dictionary = GameState.resolve_default_interaction("npc_roland").entry.choices[0].actions[0]
+		action.rewards.append(reward)
+		GameState.apply_actions_batch([action])
+		_assert_true.call(before == GameState.to_save_dict(), "Reject all malformed rewards before taking the kerchief")
+	GameState.set_current_room("room_windbell_road")
+	var battle: BattleEngine = GameState.begin_battle("windbell_slimes", 9)
+	var stock: int = GameState.get_item_count("roast_skewer")
+	GameState.apply_actions_batch([{"type": GameConstants.EFFECT_ADD_ITEM, "id": "roast_skewer"}])
+	_assert_true.call(battle != null and GameState.get_item_count("roast_skewer") == stock and not GameState.consume_item("roast_skewer"), "Story effects and consumption cannot change an active battle bag")
 	GameState.reset_new_game()
 
 
@@ -272,10 +603,26 @@ func _test_exploration_feedback() -> void:
 		var current: int = GameState.get_region_progress(region)
 		_assert_true.call(current == mini(total, 100), "Exploration total for " + id)
 		if current > before:
-			_assert_true.call("区域探索度 +%d%%（当前 %d%%）" % [current - before, current] in notices, "Actual progress gain for " + id)
+			_assert_true.call("探索度 +%d%%　合计 %d%%" % [current - before, current] in notices, "Actual progress gain for " + id)
 	_assert_true.call(total >= 100, "Greenfield exploration can reach 100%")
 	notices.clear()
 	GameState.apply_actions_batch([{"type": GameConstants.EFFECT_ADD_MAP_PROGRESS, "amount": 1}])
 	_assert_true.call(notices.is_empty(), "No phantom gain at cap")
 	EventBus.toast_requested.disconnect(capture)
 	GameState.reset_new_game()
+
+
+func _test_sky() -> void:
+	var schedule: TownSchedule = DataManager.town
+	var expected: Dictionary = {0: "深夜", 240: "拂晓", 300: "黎明", 390: "清晨", 480: "早晨", 600: "上午", 720: "正午", 810: "午后", 930: "下午", 1020: "傍晚", 1080: "黄昏", 1140: "入夜", 1230: "夜晚", 1350: "夜深"}
+	for minute: int in expected:
+		var here: Dictionary = schedule.sky(minute)
+		var before: Dictionary = schedule.sky(minute - 0.01)
+		var after: Dictionary = schedule.sky(minute + 0.01)
+		_assert_true.call(here.label == expected[minute] and here == schedule.sky(minute + 1440), "Sky phase repeats at %d" % minute)
+		_assert_true.call(before.color.is_equal_approx(after.color) and before.sun.is_equal_approx(after.sun), "No jump at %d" % minute)
+	var dawn: Dictionary = schedule.sky(420)
+	var dusk: Dictionary = schedule.sky(1080)
+	_assert_true.call(dawn.sun.y < 0.0 and dusk.sun.y > 0.0, "Light comes from opposite sides at dawn and dusk")
+	_assert_true.call(schedule.sky(720).sun.x > dusk.sun.x and dusk.sun.x > schedule.sky(0).sun.x, "Noon is brighter than dusk and night")
+	_assert_true.call(dawn.color != schedule.sky(420.25).color, "Sub-minute lighting")

@@ -40,6 +40,10 @@ func prepare(origin: Vector2, target: Vector2, effect: Dictionary, weapon: Strin
 			_color = Color("b0f7ff")
 		"leaf":
 			_color = Color("b4f45c")
+		"light":
+			_color = Color("fff7bd")
+		"lightning":
+			_color = Color("c5baff")
 		"dark":
 			_color = Color("df95fc")
 	sample(0)
@@ -53,6 +57,8 @@ func sample(time: float) -> void:
 
 
 func _draw() -> void:
+	if _guard:
+		_ward()
 	if _hit.has("revealed"):
 		_survey()
 	elif _hit.has("damage"):
@@ -71,9 +77,7 @@ func _draw() -> void:
 			if _hit["break"]:
 				_break()
 	elif not _guard:
-		_restore()
-	if _guard:
-		_ward()
+		_support()
 
 
 func _glow(at: Vector2, radius: float, color: Color) -> void:
@@ -228,13 +232,19 @@ func _critical_flash() -> float:
 	return 1.0 - smoothstep(0.025, 0.17, _age) if _age >= 0 and _hit.get("critical", false) else 0.0
 
 
+func _impact_center() -> Vector2:
+	if _guard:
+		return _ward_center() + Vector2(23, 0)
+	return _point + Vector2(-20 if _point.x > _source.x else 24, 0)
+
+
 func _impact() -> void:
 	var t: float = clampf(_age / 0.26, 0, 1)
 	if t >= 1:
 		return
 	var force: float = (1.16 if _hit.weak else 0.88) + _boost * 0.1 + (0.3 if _hit.critical else 0.0)
 	var alpha: float = 1 - t
-	var center: Vector2 = _point + Vector2(-20 if _point.x > _source.x else 24, 0)
+	var center: Vector2 = _impact_center()
 	_glow(center, 108 * force, Color(_color, 0.84 * alpha * alpha))
 	var spark: float = 1 - smoothstep(0.015, 0.128, _age)
 	for i: int in 12:
@@ -283,33 +293,102 @@ func _break() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
+func _ward_center() -> Vector2:
+	var rise: float = 1.0 - smoothstep(-0.06, 0.07, _age)
+	return _point + Vector2(66 - rise * 13, rise * 14)
+
+
 func _ward() -> void:
 	var t: float = clampf((_age + 0.06) / 0.4, 0, 1)
 	if t <= 0 or t >= 1:
 		return
-	var alpha: float = sin(t * PI)
-	var center: Vector2 = _point + Vector2(50, 0)
-	var rim: PackedVector2Array = PackedVector2Array([Vector2(0, -56), Vector2(32, -40), Vector2(26, 16), Vector2(0, 54), Vector2(-26, 16), Vector2(-32, -40), Vector2(0, -56)])
-	draw_set_transform(center)
-	draw_colored_polygon(rim.slice(0, 6), Color(GOLD, alpha * 0.24))
-	draw_polyline(rim, Color(CORE, alpha), 3, true)
-
-
-func _restore() -> void:
-	var t: float = clampf((_age + 0.08) / 0.52, 0, 1)
-	var alpha: float = sin(PI * t)
-	_glow(_point, 102, Color("ade865", alpha * 0.55))
+	var alpha: float = smoothstep(0, 0.18, t) * (1 - smoothstep(0.55, 1, t))
+	var center: Vector2 = _ward_center()
+	_glow(center, 92, Color("81fff4", alpha * 0.48))
+	var rim := PackedVector2Array([Vector2(0, -56), Vector2(35, -40), Vector2(31, 10), Vector2(21, 31), Vector2(0, 51), Vector2(-21, 31), Vector2(-31, 10), Vector2(-35, -40), Vector2(0, -56)])
+	draw_set_transform(center, 0, Vector2(0.78 + 0.22 * alpha, 1))
+	draw_colored_polygon(rim.slice(0, 8), Color("103047", alpha * 0.83))
+	draw_polyline(rim, Color("532b1f", alpha), 8, true)
+	draw_polyline(rim, Color(GOLD, alpha), 4, true)
+	draw_line(rim[7], rim[0], Color(CORE, alpha), 2, true)
+	var inner: PackedVector2Array = Transform2D.IDENTITY.scaled(Vector2.ONE * 0.82) * rim
+	var hub := Vector2(0, -9)
 	for i: int in 8:
-		var p: Vector2 = _point + Vector2(cos(i * 2.4) * 52, 62 - t * 128 - i % 3 * 16)
-		draw_line(p - Vector2(0, 8), p + Vector2(0, 8), Color(CORE, alpha), 3, true)
-		draw_line(p - Vector2(5, 0), p + Vector2(5, 0), Color("d8ff95", alpha), 3, true)
+		var shade: Color = Color("4edbd2") if i in [0, 3, 6, 7] else Color("126482")
+		draw_colored_polygon(PackedVector2Array([hub, inner[i], inner[i + 1]]), Color(shade, alpha * (0.75 if i % 2 else 0.47)))
+	draw_polyline(inner, Color("c2fff1", alpha), 1.5, true)
+	draw_arc(hub, 15, 0, TAU, 32, Color(GOLD, alpha), 2.4, true)
+	glint(self, hub, 28, -PI * 0.5, alpha)
+	glint(self, rim[0].lerp(rim[1], smoothstep(0.1, 0.68, t)), 17 * sin(t * PI), 0, alpha)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _support_color() -> Color:
+	if _hit.has(GameConstants.HEAL_HP):
+		return Color("83ffc0")
+	if _hit.has(GameConstants.HEAL_SP):
+		return Color("88deff")
+	return GOLD
+
+
+func _support() -> void:
+	var t: float = clampf((_age + 0.08) / 0.52, 0, 1)
+	if t <= 0 or t >= 1:
+		return
+	var alpha: float = sin(PI * t)
+	var tint: Color = _support_color()
+	var base := _point + Vector2(0, 72)
+	_glow(_point, 108, Color(tint, alpha * 0.38))
+	draw_set_transform(base, 0, Vector2(1, 0.24))
+	var radius: float = 40 + 31 * smoothstep(0, 0.7, t)
+	draw_circle(Vector2.ZERO, radius, Color(tint.darkened(0.48), alpha * 0.32))
+	draw_arc(Vector2.ZERO, radius, 0, TAU, 56, Color(tint, alpha), 4, true)
+	for i: int in 3:
+		var angle: float = TAU * (t + i / 3.0)
+		draw_arc(Vector2.ZERO, radius - 8, angle, angle + 1.3, 18, Color(CORE, alpha), 5, true)
+	draw_set_transform(Vector2.ZERO)
+	for i: int in 8:
+		var u: float = fposmod(t + i * 0.31, 1.0)
+		var fade: float = alpha * sin(PI * u)
+		var side: float = -1.0 if i % 2 else 1.0
+		var p: Vector2 = base + Vector2(side * (53 + 14 * sin(u * TAU + i)), -u * 153)
+		if not _hit.has(GameConstants.HEAL_HP):
+			_ray(p - Vector2(0, 12), p + Vector2(0, 13), 5, Color(tint, fade))
+			_ray(p - Vector2(0, 9), p + Vector2(0, 8), 2, Color(CORE, fade))
+		elif i % 4 in [0, 3]:
+			_glow(p, 22, Color(tint, fade * 0.8))
+			for direction: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
+				draw_line(p - direction * 9, p + direction * 9, Color("145549", fade), 7, true)
+			for direction: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
+				draw_line(p - direction * 8, p + direction * 8, Color("dbffb0", fade), 4, true)
+		else:
+			var leaf: Vector2 = Vector2.from_angle(u * PI + i) * 11
+			var vein: Vector2 = leaf.orthogonal() * 0.43
+			draw_colored_polygon(PackedVector2Array([p - leaf, p - vein, p + leaf, p + vein]), Color(tint, fade))
+			draw_colored_polygon(PackedVector2Array([p - leaf, p + vein, p + leaf]), Color(CORE, fade))
 
 
 func _survey() -> void:
 	var t: float = clampf((_age + 0.11) / 0.52, 0, 1)
+	if t <= 0 or t >= 1:
+		return
 	var alpha: float = sin(PI * t)
-	var radius: float = 50 + 44 * pow(1 - t, 3)
-	draw_arc(_point, radius, 0, TAU, 64, Color(GOLD, alpha), 2, true)
-	for i: int in 12:
-		var direction: Vector2 = Vector2.from_angle(i * TAU / 12 + t * 0.53)
-		draw_line(_point + direction * (radius - (14 if i % 3 == 0 else 4)), _point + direction * (radius + 8), Color(CORE, alpha), 2, true)
+	var radius: float = 57 + 21 * pow(1 - t, 3)
+	var turn: float = (1 - smoothstep(0, 0.56, t)) * 0.76
+	draw_arc(_point, radius, 0, TAU, 72, Color("462c20", alpha), 6, true)
+	draw_arc(_point, radius, 0, TAU, 72, Color(GOLD, alpha), 2.5, true)
+	for i: int in 24:
+		var angle: float = i * TAU / 24 + turn
+		var direction: Vector2 = Vector2.from_angle(angle)
+		var tip: Vector2 = _point + direction * radius
+		if i % 6 == 0:
+			_ray(tip - direction * 17, tip + direction * 19, 10, Color("4e2c15", alpha))
+			_ray(tip - direction * 14, tip + direction * 16, 7, Color(GOLD, alpha))
+			_ray(tip - direction * 10, tip + direction * 10, 3, Color(CORE, alpha))
+		else:
+			draw_line(tip, tip + direction * (8 if i % 3 == 0 else 4), Color(CORE, alpha), 2, true)
+	var sweep: float = t * TAU - PI
+	for angle: float in [sweep, sweep + PI]:
+		draw_arc(_point, radius - 7, angle - 1.45, angle, 22, Color("83ffed", alpha), 3, true)
+		var p: Vector2 = _point + Vector2.from_angle(angle) * (radius - 7)
+		glint(self, p, 13, 0, alpha)

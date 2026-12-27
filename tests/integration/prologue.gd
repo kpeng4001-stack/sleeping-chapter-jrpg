@@ -1,5 +1,6 @@
-extends Node
+extends "res://tests/integration/replay.gd"
 
+const RouteProbe := preload("res://tests/integration/route_probe.gd")
 const MixRecorder := preload("res://tests/integration/mix_recorder.gd")
 
 var recorder: MixRecorder
@@ -10,31 +11,48 @@ var start: int
 var pages: int
 var chars: int
 var survey_ruin: bool = "--survey-ruin" in OS.get_cmdline_user_args()
+var avoid_slimes: bool = "--avoid-slimes" in OS.get_cmdline_user_args()
+var retry: bool = "--retry" in OS.get_cmdline_user_args()
 var fast: bool = "--quick" in OS.get_cmdline_user_args()
 var out: String = OS.get_environment("WALK_OUT")
 var corrections: int
+var _idle: float
 var keys: Array[String] = [GameConstants.ACTION_MOVE_LEFT, GameConstants.ACTION_MOVE_RIGHT, GameConstants.ACTION_MOVE_UP, GameConstants.ACTION_MOVE_DOWN]
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if start > 0 and is_instance_valid(main):
+		_idle += delta
+		if _idle > 45.0:
+			fail("No new input or dialogue in " + GameState.current_room_id)
+			return
 	if recorder != null and is_instance_valid(main):
 		recorder.sample(main.sound)
 
 
 func _exit_tree() -> void:
+	release()
 	if recorder != null:
 		recorder.finish()
+	super()
 
 
 func log_event(msg: String) -> void:
+	_idle = 0.0
 	print("%.2fs  " % ((Time.get_ticks_msec() - start) / 1000.0), msg, "   ", GameState.current_room_id, " ", player.position, " pages=", pages, " chars=", chars)
 
 
 func photo(tag: String) -> void:
 	if recorder == null and out != "" and not fast and DisplayServer.get_name() != "headless":
-		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(out + "/" + tag + ".png")
+		var frame: int = Engine.get_frames_drawn()
 		await get_tree().process_frame
+		if Engine.get_frames_drawn() == frame:
+			RenderingServer.force_draw(false)
+			if main.prelude.visible:
+				RenderingServer.force_draw(false)
+		var path: String = out.path_join(tag + ".png")
+		if get_viewport().get_texture().get_image().save_png(path) != OK:
+			fail("cannot save " + path)
 
 
 func pause(sec: float) -> void:
@@ -42,6 +60,7 @@ func pause(sec: float) -> void:
 
 
 func press(action: String = "interact") -> void:
+	_idle = 0.0
 	var e: InputEventAction = InputEventAction.new()
 	e.action = action
 	e.pressed = true
@@ -54,6 +73,22 @@ func play_memory() -> void:
 		press("cancel")
 		press()
 		return
+	for key: String in WindChronicle.CUTS:
+		var story: WindChronicle = memory.chronicle
+		if not story.visible or story.current() != key:
+			fail("Out of order opening " + key)
+			return
+		print("Overture ", key)
+		if fast:
+			press()
+			continue
+		await pause(2.3)
+		await photo("opening_" + key)
+		if key == "release":
+			press()
+		else:
+			while story.visible and story.current() == key:
+				await get_tree().process_frame
 	const Beat = GameConstants.Memory
 	for i: int in 40:
 		if not memory.visible:
@@ -61,12 +96,16 @@ func play_memory() -> void:
 		var current: int = memory.beat
 		var key: String = Beat.keys()[current].to_lower()
 		print("Prelude ", key)
+		if current == Beat.STARS:
+			await pause(0.59)
+			await photo("meteors")
+			await pause(Starfall.READY - 0.53)
 		await pause(0.04 if fast else 2.5)
 		await photo(key)
 		match current:
 			Beat.LEAD:
 				Input.action_press(keys[2])
-				await pause(1.7)
+				await pause((Prelude.START.y - Prelude.MILL.y) / Prelude.SPEED)
 				Input.action_release(keys[2])
 			Beat.WAIT:
 				Input.action_press(keys[3])
@@ -81,16 +120,13 @@ func play_memory() -> void:
 			Beat.TURN:
 				press(keys[1])
 			Beat.CHASE:
-				Input.action_press(keys[2])
-				await pause(0.62)
-				Input.action_release(keys[2])
 				Input.action_press(keys[1])
 				await pause(1.8)
+				await photo("orchard")
+				await pause((Prelude.HOME.x - Prelude.MILL.x) / Prelude.SPEED - 1.1)
 				Input.action_release(keys[1])
 				await pause(0.25)
-				press()
-			Beat.STARS:
-				await pause(1.8)
+				await photo("window")
 				press()
 			_:
 				press()
@@ -102,7 +138,7 @@ func read_pages(tag: String) -> void:
 	var n: int = 0
 	var previous: String = ""
 	while box.is_dialogue_active():
-		var line: String = box.text_label.text
+		var line: String = box.text_label.get_parsed_text()
 		var fresh: bool = line != previous
 		if fresh:
 			pages += 1
@@ -111,7 +147,7 @@ func read_pages(tag: String) -> void:
 			previous = line
 		if not fast:
 			await pause(maxf(1.6, line.length() / 7.0 + 0.45) if fresh else 1.0)
-			if n == 0 or line.length() > 48:
+			if n == 0 or line.length() > 48 or box._lines[box._line_index].has("paper") or not box._sketch.is_empty() or (tag == "wake" and n == 3):
 				await photo(tag + str(n))
 		if box.register.visible:
 			var page: int = box.register.page
@@ -120,6 +156,12 @@ func read_pages(tag: String) -> void:
 			if page == GameConstants.Register.TITLE:
 				await pause(2.6)
 			await photo("register" + str(page))
+			press()
+		elif tag in ["breakfast", "answer"] and box.choices_panel.visible:
+			await photo(tag + "_choice")
+			if survey_ruin:
+				press(GameConstants.ACTION_MOVE_DOWN)
+			await pause(0.05 if fast else 1.0)
 			press()
 		elif tag == "ruin_survey_plate" and n == 0:
 			if box.text_label.visible_characters >= 0:
@@ -147,7 +189,8 @@ func read_pages(tag: String) -> void:
 				await photo("survey_inked" if box.survey.drawing else "tracing" + str(box.survey.tracing))
 			if box.text_label.visible_characters >= 0:
 				press()
-			press()
+			if not box.choices_panel.visible:
+				press()
 		n += 1
 		if n > 35:
 			fail("dialogue")
@@ -161,30 +204,6 @@ func fail(msg: String) -> void:
 	get_tree().quit(1)
 
 
-func path_to(dest: Vector2) -> Array[Vector2]:
-	var start_point: Vector2 = player.position
-	var frontier: Array[Vector2] = [start_point]
-	var parent: Dictionary = {start_point: start_point}
-	var pose: Transform2D = player.global_transform
-	var path: Array[Vector2] = []
-	var i: int = 0
-	while i < frontier.size() and i < 44000:
-		var p: Vector2 = frontier[i]
-		i += 1
-		if p.distance_to(dest) <= 7.0:
-			while p != start_point:
-				path.push_front(p)
-				p = parent[p]
-			return path
-		pose.origin = main.world_map.map_root.to_global(p)
-		for step: Vector2 in [Vector2.RIGHT, Vector2.UP, Vector2.DOWN, Vector2.LEFT]:
-			var next: Vector2 = p + step * 10
-			if not parent.has(next) and not player.test_move(pose, step * 10):
-				parent[next] = p
-				frontier.append(next)
-	return path
-
-
 func release() -> void:
 	for key: String in keys:
 		Input.action_release(key)
@@ -193,7 +212,7 @@ func release() -> void:
 func walk(x: int, y: int) -> void:
 	var dest: Vector2 = Vector2(x, y)
 	var room: String = GameState.current_room_id
-	var path: Array[Vector2] = path_to(dest)
+	var path: Array[Vector2] = RouteProbe.new(main.world_map).trace(dest)
 	var last: Vector2 = player.position
 	var stuck: int = 0
 	log_event("go " + str(dest) + " steps " + str(path.size()))
@@ -221,7 +240,7 @@ func walk(x: int, y: int) -> void:
 				corrections += 1
 				log_event("adjust " + str(dest))
 			stuck = 0
-			path = path_to(dest)
+			path = RouteProbe.new(main.world_map).trace(dest)
 		if i == 1899:
 			fail("stuck " + str(dest))
 	release()
@@ -229,9 +248,10 @@ func walk(x: int, y: int) -> void:
 	log_event("arrived " + str(player.get_current_target_summary().get("id", "")))
 
 
-func inspect_at(id: String, x: int, y: int, times: int = 1) -> void:
+func inspect_at(id: String, x: int, y: int, times: int = 1, tag: String = "") -> void:
 	await walk(x, y)
-	Input.action_press("move_up")
+	Input.action_press(GameConstants.ACTION_MOVE_UP)
+	await get_tree().physics_frame
 	await get_tree().physics_frame
 	release()
 	await pause(0.14)
@@ -240,9 +260,9 @@ func inspect_at(id: String, x: int, y: int, times: int = 1) -> void:
 		fail("target " + id)
 		return
 	for i: int in range(times):
-		await photo(id + str(i))
+		await photo(tag + "_near" if not tag.is_empty() else id + str(i))
 		press()
-		await read_pages(id)
+		await read_pages(id if tag.is_empty() else tag)
 		await pause(0.7)
 
 
@@ -312,6 +332,7 @@ func lose_and_return() -> void:
 	var gold: int = GameState.gold
 	var exp_before: int = GameState.party_exp
 	for i: int in 120:
+		_idle = 0.0
 		while ui.menu == GameConstants.BattleMenu.RESOLVING:
 			await get_tree().process_frame
 		if ui.menu == GameConstants.BattleMenu.RESULT:
@@ -331,6 +352,8 @@ func lose_and_return() -> void:
 		return
 	log_event("revived")
 	await walk(1378, 624)
+	if avoid_slimes:
+		await bypass_slimes()
 	await walk(816, 190)
 	await walk(416, 390)
 	await walk(512, 202)
@@ -340,34 +363,93 @@ func lose_and_return() -> void:
 	log_event("retry OK")
 
 
+func bypass_slimes() -> void:
+	await walk(320, 260)
+	await walk(492, 260)
+	if not GameState.can_player_move() or GameState.party_exp != 0:
+		fail("unexpected battle on the north path")
+		return
+	log_event("slimes bypassed")
+	await photo("bypass")
+
+
+func check_rewards(saved: Dictionary) -> bool:
+	var gold: int = (130 if avoid_slimes else 162) - (10 if retry else 0)
+	var battle_exp: int = 45 if avoid_slimes else 73
+	if saved.gold != gold or saved.party_exp != battle_exp or saved.flags.get("flag_road_slimes_defeated", false) == avoid_slimes:
+		return false
+	for actor: String in GameState.party_ids:
+		var growth: Dictionary = GameState.progression(actor)
+		if growth.exp != battle_exp + 122 or growth.stats.level != 4 or growth.points != 4:
+			return false
+	log_event("rewards %d G, %d battle EXP, %d total EXP, Lv.4, 4 points each" % [gold, battle_exp, battle_exp + 122])
+	return true
+
+
+func play_morning() -> void:
+	await read_pages("wake")
+	await photo("first_steps")
+	if GameState.party_ids != ["raine"] or main.world_map.follower.visible:
+		fail("A companion appeared before breakfast")
+		return
+	await inspect_at("raine_compass", 154, 186, 1, "compass")
+	if not fast:
+		await pause(2.45)
+	await photo("stairs")
+	await walk(248, 396)
+	await photo("living")
+	await walk(288, 428)
+	await read_pages("town")
+	await photo("postbox")
+	await inspect_at("town_mailbox", 388, 301, 1, "letter")
+	press("town_guide")
+	await pause(0.2 if fast else 4.0)
+	await photo("map")
+	press("cancel")
+	await photo("find_friend")
+	await inspect_at("morning_hilda", 668, 542, 1, "breakfast")
+	await photo("errand")
+	await inspect_at("pickle_jar_01", 1174, 326, 1, "delivery")
+	await photo("bell")
+	if GameState.party_ids != ["raine"] or GameState.has_flag("flag_seen_pickle_seal"):
+		fail("Leaving town before the invitation")
+		return
+	await inspect_at("morning_hilda", 668, 542, 1, "answer")
+	if not fast:
+		await pause(0.68)
+		await photo("joining")
+	await pause(0.4 if fast else 3.2)
+	await photo("together")
+	if GameState.party_ids != ["raine", "hilda"] or not main.world_map.follower.visible or not GameState.has_flag("flag_seen_pickle_seal"):
+		fail("The two friends did not set out together")
+		return
+	log_event("friends joined")
+
+
 func _ready() -> void:
 	if "--record-mix" in OS.get_cmdline_user_args():
 		recorder = MixRecorder.new()
 		if not recorder.begin(out):
 			fail("recording requires graphics and a writable WALK_OUT without prologue.wav")
 			return
-	get_tree().create_timer(600.0).timeout.connect(fail.bind("timeout"))
-	main = preload("res://scenes/main.tscn").instantiate()
-	var folder: String = "user://walk_" + str(Time.get_ticks_usec())
-	main.save_system = SaveSystem.new(folder)
-	main.audio_path = folder.path_join("audio.cfg")
+	get_tree().create_timer(600.0 if fast else 900.0).timeout.connect(fail.bind("timeout"))
+	main = _make_main()
 	add_child(main)
 	player = main.world_map.player
-	while not main.prelude.visible:
-		await get_tree().process_frame
+	if not main.title_screen.visible:
+		fail("Title missing")
+		return
+	await pause(0.05 if fast else 2.5)
+	await photo("title")
+	press()
+	if not main.prelude.visible:
+		fail("Prelude missing")
+		return
 	await play_memory()
 	while not main.dialogue_box.is_dialogue_active():
 		await get_tree().process_frame
 	start = Time.get_ticks_msec()
-	await read_pages("wake")
-	await walk(248, 396)
-	await walk(288, 428)
-	await read_pages("town")
-	press("town_guide")
-	await pause(0.2 if fast else 4.0)
-	await photo("map")
-	press("cancel")
-	await inspect_at("pickle_jar_01", 1174, 326)
+	await play_morning()
 	await walk(1378, 624)
 	await inspect_at("road_signpost_01", 178, 283)
 	if "--meadow" in OS.get_cmdline_user_args():
@@ -380,8 +462,11 @@ func _ready() -> void:
 			fail("meadow visit")
 			return
 		log_event("meadow visit OK")
-	await walk(420, 332)
-	await fight("slimes")
+	if avoid_slimes:
+		await bypass_slimes()
+	else:
+		await walk(420, 332)
+		await fight("slimes")
 	await inspect_at("road_stone_pillar", 632, 250)
 	await walk(816, 190)
 	await inspect_at("ruin_mural_01", 416, 554)
@@ -398,7 +483,7 @@ func _ready() -> void:
 	await walk(416, 390)
 	await walk(512, 202)
 	await read_pages("guard")
-	if "--retry" in OS.get_cmdline_user_args():
+	if retry:
 		await lose_and_return()
 	await fight("guardian")
 	await read_pages("seal")
@@ -430,6 +515,9 @@ func _ready() -> void:
 	if not saved.flags.get("flag_prologue_completed", false) or saved.current_room_id != GameState.current_room_id or GameState.journey_progress().papers.size() != 9:
 		fail("gate save or pages")
 		return
+	if not check_rewards(saved):
+		fail("unexpected gate rewards")
+		return
 	log_event("END " + str(GameState.flags) + " corrections " + str(corrections) + " game " + str(GameState.played_seconds))
 	await pause(0.1 if fast else 3.3)
 	if recorder != null:
@@ -438,12 +526,5 @@ func _ready() -> void:
 		if not valid:
 			fail("master capture silent, clipped, incomplete or unwritable")
 			return
-	main.queue_free()
-	await get_tree().process_frame
-	await get_tree().process_frame
-	if DisplayServer.get_name() != "headless":
-		var audio_drain_until: int = Time.get_ticks_msec() + 400
-		while Time.get_ticks_msec() < audio_drain_until:
-			await get_tree().process_frame
 	var finished: bool = GameState.has_flag("flag_prologue_completed") and GameState.current_room_id == "room_west_border_gate"
-	get_tree().quit(0 if finished and GameState.progression("raine").stats.level == 4 else 1)
+	await _finish_replay(main, 0 if finished and GameState.progression("raine").stats.level == 4 else 1)

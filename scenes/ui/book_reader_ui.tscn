@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/hero_status.tscn" id="status"]
 [ext_resource type="PackedScene" path="res://scenes/ui/bestiary.tscn" id="guide"]
@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/atlas_index.tscn" id="3_atlas"]
 
 [ext_resource type="Script" path="res://scripts/ui/study_tree.gd" id="branches"]
+
+[ext_resource type="Script" path="res://scripts/ui/lesson_reader.gd" id="lessons"]
 
 [node name="BookReaderUI" type="Control"]
 layout_mode = 3
@@ -79,17 +81,22 @@ theme_override_font_sizes/font_size = 22
 [node name="AudioButton" type="Button" parent="CenterContainer/ModalPanel/MainVBox/HeaderHBox"]
 layout_mode = 2
 focus_mode = 0
-text = "设置 [F6]"
+text = "设置"
+tooltip_text = "系统设置  F6"
+mouse_default_cursor_shape = 2
 
 [node name="SaveButton" type="Button" parent="CenterContainer/ModalPanel/MainVBox/HeaderHBox"]
 layout_mode = 2
 focus_mode = 0
-text = "存读档 [F5]"
+text = "存读档"
+tooltip_text = "存档  F5　读档  F9"
+mouse_default_cursor_shape = 2
 
 [node name="CloseButton" type="Button" parent="CenterContainer/ModalPanel/MainVBox/HeaderHBox"]
 layout_mode = 2
 focus_mode = 0
-text = "目录 [X]"
+text = "返回 [X]"
+mouse_default_cursor_shape = 2
 
 [node name="TabHBox" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox"]
 layout_mode = 2
@@ -143,6 +150,47 @@ size_flags_horizontal = 3
 focus_mode = 0
 text = "任务"
 
+[node name="BagFilters" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Keys" type="Label" parent="CenterContainer/ModalPanel/MainVBox/BagFilters"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "分类"
+tooltip_text = "切换分类  Q / E"
+
+[node name="All" type="Button" parent="CenterContainer/ModalPanel/MainVBox/BagFilters"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "全部"
+
+[node name="Meals" type="Button" parent="CenterContainer/ModalPanel/MainVBox/BagFilters"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "料理"
+
+[node name="Supplies" type="Button" parent="CenterContainer/ModalPanel/MainVBox/BagFilters"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "战斗补给"
+
+[node name="Gear" type="Button" parent="CenterContainer/ModalPanel/MainVBox/BagFilters"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "装备"
+
+[node name="Other" type="Button" parent="CenterContainer/ModalPanel/MainVBox/BagFilters"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "其他"
+
 [node name="BodyHBox" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -170,6 +218,15 @@ theme_type_variation = &"SubPanel"
 [node name="DetailVBox" type="VBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel"]
 layout_mode = 2
 theme_override_constants/separation = 10
+
+[node name="Empty" type="RichTextLabel" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+horizontal_alignment = 1
+vertical_alignment = 1
+scroll_active = false
 
 [node name="BookSpread" type="VBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox"]
 layout_mode = 2
@@ -208,6 +265,7 @@ theme_override_constants/separation = 8
 layout_mode = 2
 size_flags_vertical = 3
 theme_type_variation = &"BookBodyText"
+theme_override_constants/line_separation = 5
 bbcode_enabled = true
 
 [node name="LeftFootnote" type="Label" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/LeftPage/LeftVBox"]
@@ -228,6 +286,7 @@ theme_override_constants/separation = 8
 layout_mode = 2
 size_flags_vertical = 3
 theme_type_variation = &"BookBodyText"
+theme_override_constants/line_separation = 5
 bbcode_enabled = true
 
 [node name="RightFootnote" type="Label" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/RightPage/RightVBox"]
@@ -245,7 +304,7 @@ theme_override_constants/separation = 14
 [node name="PrevPageButton" type="Button" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PageBar"]
 layout_mode = 2
 focus_mode = 0
-text = "◀ 上一跨页"
+text = "◀ 上一页"
 
 [node name="PageLabel" type="Label" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PageBar"]
 layout_mode = 2
@@ -257,7 +316,7 @@ vertical_alignment = 1
 [node name="NextPageButton" type="Button" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PageBar"]
 layout_mode = 2
 focus_mode = 0
-text = "下一跨页 ▶"
+text = "下一页 ▶"
 
 [node name="GenericDetail" type="VBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox"]
 visible = false
@@ -265,12 +324,31 @@ layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 10
 
-[node name="DetailTitle" type="Label" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/GenericDetail"]
+[node name="Heading" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/GenericDetail"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Illustration" type="TextureRect" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/GenericDetail/Heading"]
+visible = false
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+texture_filter = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Caption" type="VBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/GenericDetail/Heading"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="DetailTitle" type="Label" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/GenericDetail/Heading/Caption"]
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
 text = "标题"
 
-[node name="DetailMeta" type="Label" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/GenericDetail"]
+[node name="DetailMeta" type="Label" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/GenericDetail/Heading/Caption"]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 text = "副标题"
@@ -281,13 +359,23 @@ layout_mode = 2
 [node name="DetailBody" type="RichTextLabel" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/GenericDetail"]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_constants/line_separation = 4
 bbcode_enabled = true
+
+[node name="Diner" type="Button" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/GenericDetail"]
+visible = false
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Order"
+text = "←  换人  →"
 
 [node name="ActionButton" type="Button" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/GenericDetail"]
 visible = false
 layout_mode = 2
 focus_mode = 0
-text = "▶ 播放"
+custom_minimum_size = Vector2(0, 48)
+theme_type_variation = &"PrimaryAction"
+mouse_default_cursor_shape = 2
 
 [node name="Party" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox"]
 layout_mode = 2
@@ -354,7 +442,7 @@ theme_override_font_sizes/font_size = 20
 [node name="Meter" type="ProgressBar" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 10)
-theme_type_variation = &"SpiritBar"
+theme_type_variation = &"ExperienceBar"
 show_percentage = false
 
 [node name="Info" type="Label" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column"]
@@ -378,6 +466,16 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
 
+[node name="Selected" type="Label" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column/Title"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_type_variation = &"TurnLabel"
+horizontal_alignment = 2
+vertical_alignment = 1
+
 [node name="Trait" type="Label" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column"]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
@@ -400,21 +498,35 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
+[node name="Empty" type="RichTextLabel" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+horizontal_alignment = 1
+vertical_alignment = 1
+scroll_active = false
+
 [node name="Sep" type="HSeparator" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column"]
 layout_mode = 2
 
 
 [node name="Text" type="Label" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column"]
 layout_mode = 2
+theme_type_variation = &"BuildCaption"
 custom_minimum_size = Vector2(0, 92)
+theme_override_constants/line_spacing = 4
 autowrap_mode = 2
 vertical_alignment = 1
 
 [node name="Actions" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column"]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="Accept" type="Button" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column/Actions"]
+theme_type_variation = &"PrimaryAction"
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 focus_mode = 0
 size_flags_horizontal = 3
@@ -429,15 +541,19 @@ layout_mode = 2
 focus_mode = 0
 size_flags_horizontal = 3
 
-[node name="Reset" type="Button" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column/Actions"]
+[node name="Cancel" type="Button" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column/Actions"]
+visible = false
 layout_mode = 2
 focus_mode = 0
 size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+text = "取消  X"
 
-[node name="Help" type="Label" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column"]
+[node name="Reset" type="Button" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column/Actions"]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_type_variation = &"MutedLabel"
-text = "Tab 换页    ← → 换人    ↑ ↓ 选择    Z 确定    Q 次操作    H 被动"
+focus_mode = 0
+size_flags_horizontal = 3
 
 [node name="Atlas" parent="." instance=ExtResource("3_atlas")]
 visible = false
@@ -447,3 +563,11 @@ visible = false
 
 [node name="Bestiary" parent="." instance=ExtResource("guide")]
 visible = false
+
+[node name="Lessons" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("lessons")

@@ -7,8 +7,8 @@
   ],
   "工作类型": {
     "原画": "单角色正面、持械侧面、背面，全身等高，展示结构拆解小图和惯用手。标出背包开口、武器收纳和披风内外配色。伙伴动物另起透明画布。",
-    "表情": "深青渐变背景，肩部以上，头顶留完整发饰。全套四列两行，各格正方形，平静、开心、心虚、惊讶、生气、尴尬、伤心、认真。用眉眼、嘴角、肩颈改变情绪，保持光源与镜位。补件只画缺少的表情，逐格导出 360×360。",
-    "地图": "透明六列三行像素图，自上而下正面、左侧、背面。左右脚各有触地、承重、经过。身体约 32×48，脚底齐帧内 y=59，最终透明格 64×64。右向先镜像，有单侧配件则单独校正。靠发形、外衣和背挂识人，不把机制 UI 缩进衣服。",
+    "表情": "透明背景，胸部以上，头顶留完整发饰。全套四列两行，各格正方形，平静、开心、心虚、惊讶、生气、尴尬、伤心、认真。用眉眼、嘴角、肩颈改变情绪，保持光源与镜位。补件只画缺少的表情，逐格导出 360×360。",
+    "地图": "透明六列三行像素图，自上而下正面、左侧、背面。左右脚各有触地、承重、经过。身体约 40×60，脚底齐帧内 y=74，最终透明格 80×80。右向先镜像，有单侧配件则单独校正。靠发形、外衣和背挂识人，不把机制 UI 缩进衣服。",
     "战斗": "朝左的等高像素全身，透明四列两行，逐格 192×192。待机、起手、普攻接触、招牌释放、防守、受击、支援、胜利。脚底同基线，兵器全长入格。另出蓄力短循环、绝技预备与收势，武器弧光和召唤物拆透明层。",
     "特性与成长": "逐招附加 skill_art.md 对应行。固定人物，第一至四阶依次给出方向、接触点、触发图案、延长轨迹；五阶甲乙各画一个形状不同的收尾，灰度缩图也能识别。被动仅做触发图案、四格外刻度和甲乙结尾。状态分层导出预告、实际生效、取消、免疫四态。绝不靠加击或换衣服区分。"
   },
@@ -119,7 +119,7 @@
       "美术键": "mia",
       "优先级": "P1",
       "分册": "docs/skills/mia.md",
-      "状态": "可招募伙伴美术就绪，待玩法接入",
+      "状态": "伙伴基础版，招募待接入",
       "沿用": [
         "docs/windbell/source/mia_model.png",
         "assets/sprites/portraits/mia.png",
@@ -136,7 +136,7 @@
       "美术键": "eve",
       "优先级": "P1",
       "分册": "docs/skills/eve.md",
-      "状态": "可招募伙伴美术就绪，待玩法接入",
+      "状态": "伙伴基础版，招募待接入",
       "沿用": [
         "docs/windbell/source/eve_model.png",
         "assets/sprites/portraits/eve.png",
@@ -159,10 +159,11 @@
       "美术键": "roland",
       "优先级": "P1",
       "分册": "docs/skills/roland.md",
-      "状态": "居民待扩展",
+      "状态": "伙伴基础版，招募待接入",
       "沿用": [
         "assets/sprites/portraits/roland.png",
-        "assets/sprites/windbell/field/roland.png"
+        "assets/sprites/windbell/field/roland.png",
+        "assets/sprites/windbell/battle/roland.png"
       ],
       "缺少表情": [],
       "造型": "沿用金发骑士团长的方下颌、白长披风和金边银甲，白手套、礼剑。",
@@ -174,18 +175,12 @@
       "美术键": "viola",
       "优先级": "P1",
       "分册": "docs/skills/viola.md",
-      "状态": "规划提案",
-      "沿用": [],
-      "缺少表情": [
-        "neutral",
-        "happy",
-        "sweat",
-        "surprise",
-        "angry",
-        "embarrassed",
-        "sad",
-        "serious"
+      "状态": "伙伴基础版，招募待接入",
+      "沿用": [
+        "assets/sprites/portraits/viola.png",
+        "assets/sprites/windbell/battle/viola.png"
       ],
+      "缺少表情": [],
       "造型": "珊瑚红卷发、象牙色蕾丝洋装、孔雀色羽扇，扇骨藏短刃，随身小算盘与拍卖槌。",
       "动作与独立层": "扬扇开价，拨珠计数，合扇叩台。三个独立武器轮廓格，不用元素色充数。撤拍反扣价牌。"
     },
@@ -195,19 +190,13 @@
       "美术键": "finn",
       "优先级": "P1",
       "分册": "docs/skills/finn.md",
-      "状态": "居民待扩展",
+      "状态": "伙伴基础版，招募待接入",
       "沿用": [
         "assets/sprites/portraits/finn.png",
-        "assets/sprites/chimes/finn.png"
+        "assets/sprites/chimes/finn.png",
+        "assets/sprites/windbell/battle/finn.png"
       ],
-      "缺少表情": [
-        "sweat",
-        "surprise",
-        "angry",
-        "embarrassed",
-        "sad",
-        "serious"
-      ],
+      "缺少表情": [],
       "造型": "蓝黑短发、白羽、青色围巾和轻银甲，短剑、黄铜哨、靛蓝巡逻簿。",
       "动作与独立层": "一手护簿，抬头点名，急转身吹哨。单束和扇形灯影表达单体群体，划销预告独立一帧。"
     },
@@ -217,19 +206,13 @@
       "美术键": "tov",
       "优先级": "P2",
       "分册": "docs/skills/tov.md",
-      "状态": "居民待扩展",
+      "状态": "伙伴基础版，招募待接入",
       "沿用": [
         "assets/sprites/portraits/tov.png",
-        "assets/sprites/chimes/tov.png"
+        "assets/sprites/chimes/tov.png",
+        "assets/sprites/windbell/battle/tov.png"
       ],
-      "缺少表情": [
-        "sweat",
-        "surprise",
-        "angry",
-        "embarrassed",
-        "sad",
-        "serious"
-      ],
+      "缺少表情": [],
       "造型": "秃顶、白色翘髭、听筒、蓝袖与棕革围裙。铜铃镶盾中央，短锤随身。",
       "动作与独立层": "侧耳贴盾，叩铃再按住铃舌，脚底感振。分一拍、两拍、取消、催响，主动武器始终为盾。"
     },
@@ -239,19 +222,13 @@
       "美术键": "mira",
       "优先级": "P1",
       "分册": "docs/skills/mira.md",
-      "状态": "居民待扩展",
+      "状态": "伙伴基础版，招募待接入",
       "沿用": [
         "assets/sprites/portraits/mira.png",
-        "assets/sprites/chimes/mira.png"
+        "assets/sprites/chimes/mira.png",
+        "assets/sprites/windbell/battle/mira.png"
       ],
-      "缺少表情": [
-        "sweat",
-        "surprise",
-        "angry",
-        "embarrassed",
-        "sad",
-        "serious"
-      ],
+      "缺少表情": [],
       "造型": "宽大花草帽、深色长辫、蜂蜜黄罩衣、绿围巾、方蜂箱和开花短杖。",
       "动作与独立层": "绕腕引蜂，提箱迁移，揽臂分蜜。蜂群与三滴蜜分层，蜂群回巢时蜜滴可以单独留下。"
     },
@@ -261,18 +238,12 @@
       "美术键": "saen",
       "优先级": "P2",
       "分册": "docs/skills/saen.md",
-      "状态": "规划提案",
-      "沿用": [],
-      "缺少表情": [
-        "neutral",
-        "happy",
-        "sweat",
-        "surprise",
-        "angry",
-        "embarrassed",
-        "sad",
-        "serious"
+      "状态": "伙伴基础版，招募待接入",
+      "沿用": [
+        "assets/sprites/portraits/saen.png",
+        "assets/sprites/windbell/battle/saen.png"
       ],
+      "缺少表情": [],
       "造型": "无表情白瓷面具、烟紫直长修士袍、细长冰杖。固定面具下真实面容，摘下面具时露出同一人。",
       "动作与独立层": "侧头接病、拇指抚面、杖尖反吹、双手摘面具。毒滴、灼痕、闭眼三种内衬互斥，双刻痕消退。"
     },
@@ -282,18 +253,12 @@
       "美术键": "moss",
       "优先级": "P2",
       "分册": "docs/skills/moss.md",
-      "状态": "规划提案",
-      "沿用": [],
-      "缺少表情": [
-        "neutral",
-        "happy",
-        "sweat",
-        "surprise",
-        "angry",
-        "embarrassed",
-        "sad",
-        "serious"
+      "状态": "伙伴基础版，招募待接入",
+      "沿用": [
+        "assets/sprites/portraits/moss.png",
+        "assets/sprites/windbell/battle/moss.png"
       ],
+      "缺少表情": [],
       "造型": "低银髻、弯背、苔褐围裙、曲柄药杖、方形双格药篓。青叶可见叶脉，红根有分叉。",
       "动作与独立层": "慢步杵地，研磨、翻药、开方、摆摊。两格按先后替换，药材独立于背篓底图。避免少年尖耳外形。"
     },
@@ -303,18 +268,13 @@
       "美术键": "postman_joe",
       "优先级": "P2",
       "分册": "docs/skills/postman_joe.md",
-      "状态": "居民待扩展",
+      "状态": "伙伴基础版，招募待接入",
       "沿用": [
         "assets/sprites/portraits/postman_joe.png",
-        "assets/sprites/windbell/field/postman_joe.png"
+        "assets/sprites/windbell/field/postman_joe.png",
+        "assets/sprites/windbell/battle/postman_joe.png"
       ],
-      "缺少表情": [
-        "sweat",
-        "surprise",
-        "angry",
-        "embarrassed",
-        "sad"
-      ],
+      "缺少表情": [],
       "造型": "保留圆笑脸、藏蓝邮帽、黄褐外套与鼓鼓的皮邮包，增步杖、蜡封和折角信。",
       "动作与独立层": "压帽逆风行，挥杖发件，翻签改投，回身接退件。只画一件在途邮包，收件签、触发条件和开封动作分层。"
     },
@@ -326,7 +286,7 @@
       "分册": "docs/skills/miye.md",
       "造型": "弥夜黑色短发，金月发夹、墨黑短斗篷、青绿领结。小白是薄荷绿眼的黑猫，梅紫项圈与金月坠。",
       "动作与独立层": "原地抬手发令，合掌藏铃，松手摇铃唤回。普攻和攻击技只让黑猫小白命中，弥夜留在原地。两者分别导出，月牙爪痕只用于小白。",
-      "状态": "可招募伙伴美术就绪，待玩法接入",
+      "状态": "伙伴基础版，招募待接入",
       "缺少表情": [],
       "沿用": [
         "docs/windbell/source/miye_model.png",

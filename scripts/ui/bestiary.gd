@@ -26,19 +26,37 @@ func _ready() -> void:
 		for spawn: Dictionary in room.get("encounters", []):
 			var encounter: Dictionary = DataManager.encounters[spawn.id]
 			for id: String in encounter.enemies:
-				var places: Array = _habitats.get_or_add(id, [])
-				if room.name not in places:
-					places.append(room.name)
+				_habitats.get_or_add(id, [])
+	for room: Dictionary in DataManager.rooms.values():
+		_index_room(room)
 	for id: String in _habitats:
 		var entry := Button.new()
 		entry.custom_minimum_size = Vector2(0, 44)
 		entry.clip_text = true
 		entry.focus_mode = Control.FOCUS_NONE
-		entry.add_theme_font_size_override("font_size", 21)
 		entry.set_meta("id", id)
 		entry.pressed.connect(_choose.bind(id))
 		$Scroll/Rows.add_child(entry)
 		_rows.append(entry)
+
+
+func _index_room(room: Dictionary) -> void:
+	var day: Array = []
+	var night: Array = []
+	for spawn: Dictionary in room.get("encounters", []):
+		var encounter: Dictionary = DataManager.encounters[spawn.id]
+		day.append_array(encounter.enemies)
+		if not encounter.has("rotation"):
+			night.append_array(encounter.enemies)
+			continue
+		for group: Array in encounter.rotation.day:
+			day.append_array(group)
+		for group: Array in encounter.rotation.night:
+			night.append_array(group)
+	for id: String in _habitats:
+		if id in day or id in night:
+			var period: String = "（夜）" if id not in day else ("（昼）" if id not in night else "")
+			_habitats[id].append(room.name + period)
 
 
 func refresh() -> void:
@@ -51,6 +69,8 @@ func refresh() -> void:
 			found += 1
 			if first.is_empty():
 				first = id
+	$Collection.max_value = _rows.size()
+	$Collection.value = found
 	$Progress.text = "收录   %d / %d" % [found, _rows.size()]
 	if not _records.has(_selected) or not _records[_selected].known:
 		_selected = first
@@ -84,6 +104,7 @@ func _populate() -> bool:
 		var known: bool = _records[id].known
 		var title: String = foe.name if known else "？" + foe.trail_name
 		row.text = "%02d   %s" % [row.get_index() + 1, title]
+		row.add_theme_font_size_override("font_size", 19 if title.length() >= 7 else 21)
 		row.tooltip_text = title
 	if first.is_empty():
 		return false
@@ -138,21 +159,37 @@ func _choose(id: String) -> void:
 	$Pose.visible = known
 	$Pose.text = "待机  [Z]"
 	$Name.text = foe.name if known else foe.trail_name
-	$Location.text = "　/　".join(_habitats[id])
+	var places: Array = _habitats[id].duplicate()
+	if places.size() > 1:
+		for i: int in places.size():
+			places[i] = String(places[i]).split(" · ")[-1]
+	$Location.text = " / ".join(places)
+	$Profile/Weak.clear()
+	$Profile/Reward.clear()
 	$Profile.visible = known
 	$Track.visible = not known
 	if not known:
 		$Track/Trace.text = foe.trace
 		return
 	$Profile/Kind.text = "%s　Lv.%d" % [foe.family, foe.level]
+	if foe.has("assist"):
+		$Profile/Kind.text += "　" + GameConstants.FOE_ASSISTS[foe.assist.type]
 	$Profile/Stats.text = "HP  %d      盾  %d      攻  %d      防  %d      速  %d" % [foe.max_hp, foe.max_shield, foe.atk, foe.def, foe.spd]
-	var tags: PackedStringArray = []
+	var weak: RichTextLabel = $Profile/Weak
 	for tag: String in foe.weaknesses:
-		tags.append(GameConstants.BATTLE_TAGS[tag] if tag in record.weaknesses else "？")
-	$Profile/Weak.text = "    ".join(tags)
+		var revealed: bool = tag in record.weaknesses
+		weak.add_image(get_theme_icon(tag, &"Combat") if revealed else get_theme_icon(&"locked", &"Technique"), 32, 32)
+		weak.add_text(" %s   " % (GameConstants.BATTLE_TAGS[tag] if revealed else "？"))
 	$Profile/Count.text = "讨伐 %d 只" % record.defeated
 	$Profile/Note.text = foe.codex_note
-	$Profile/Reward.text = "%d EXP    %d G" % [foe.exp_reward, foe.gold_reward] if record.defeated > 0 else "尚未讨伐"
+	var reward: RichTextLabel = $Profile/Reward
+	if record.defeated > 0:
+		reward.add_image(get_theme_icon(&"exp", &"Reward"), 34, 34)
+		reward.add_text(" %d EXP    " % foe.exp_reward)
+		reward.add_image(get_theme_icon(&"gold", &"Reward"), 34, 34)
+		reward.add_text(" %d G" % foe.gold_reward)
+	else:
+		reward.add_text("尚未讨伐")
 	_show_moves(foe)
 	_show_drops(foe, record.defeated > 0)
 
@@ -164,7 +201,8 @@ func _show_moves(foe: Dictionary) -> void:
 		var skill: Dictionary = DataManager.skills[id]
 		moves.add_image(get_theme_icon(id, &"Technique"), 38, 38)
 		var target: String = "全体" if skill.target == "all_allies" else "单体"
-		moves.add_text(" %s  %s×%d   " % [skill.name, target, skill.hits])
+		var element: String = GameConstants.BATTLE_TAGS.get(skill.element, "")
+		moves.add_text(" %s  %s%s×%d   " % [skill.name, element, target, skill.hits])
 
 
 func _show_drops(foe: Dictionary, defeated: bool) -> void:

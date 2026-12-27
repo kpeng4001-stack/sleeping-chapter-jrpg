@@ -18,6 +18,7 @@ func _ready() -> void:
 		_entries.append(entry)
 	visibility_changed.connect(_stop_marker)
 	$Close.pressed.connect(closed.emit)
+	$Lessons.pressed.connect(page_chosen.emit.bind(GameConstants.LESSON_PAGE))
 	$Audio.pressed.connect(func() -> void: EventBus.audio_menu_requested.emit())
 	$Save.pressed.connect(func() -> void: EventBus.save_menu_requested.emit(false))
 
@@ -63,6 +64,9 @@ func handle_input(event: InputEvent) -> void:
 
 
 func refresh() -> void:
+	var lessons: Dictionary = GameState.lesson_index()
+	$Lessons.visible = not lessons.entries.is_empty()
+	$Lessons.text = "◆ 教学  F1" if lessons.read.size() < lessons.entries.size() else "旅途教学  F1"
 	_select(_selected)
 	var room: Dictionary = DataManager.get_room(GameState.current_room_id)
 	$Location.text = room.name
@@ -71,6 +75,7 @@ func refresh() -> void:
 	$Clock/Time.text = TownSchedule.clock(GameState.day_minute())
 	$Clock/Wallet/Gold.text = "%d G" % GameState.gold
 	$Clock/Region.text = "探索 %d%%" % GameState.get_region_progress(room.region)
+	$Solo.visible = GameState.party_ids.size() == 1
 	for i: int in range(2):
 		var row: Control = get_node("Hero%d" % i) as Control
 		row.visible = i < GameState.party_ids.size()
@@ -83,3 +88,7 @@ func refresh() -> void:
 			row.get_node("Face").texture = DataManager.get_portrait_texture(hero.portrait)
 			row.get_node("Name").text = "%s   Lv.%d" % [hero.name, stats.level]
 			row.get_node("Body").text = "HP %d/%d    SP %d/%d" % [vitals.get("hp", stats.max_hp), stats.max_hp, vitals.get("sp", stats.max_sp), stats.max_sp]
+			if $Solo.visible:
+				var action: Dictionary = DataManager.get_path_action(hero.path_action_id)
+				$Solo/Title.text = hero.title
+				$Solo/Ability.text = "%s / %s属性　　地图指令 · %s" % [GameConstants.BATTLE_TAGS[hero.weapon_type], GameConstants.BATTLE_TAGS[hero.element], action.name]

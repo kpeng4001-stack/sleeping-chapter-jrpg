@@ -10,21 +10,33 @@ func run(check: Callable) -> void:
 	var original: Dictionary = GameState.to_save_dict()
 	_slimes = GameState.get_battle_setup("windbell_slimes")
 	_boss = GameState.get_battle_setup("windmill_guardian")
-	_boss.inventory = {"roast_skewer": 2}
+	_boss.inventory = {"herb_broth": 2, "roast_skewer": 1}
 	_check.call(GameState.get_battle_setup("unknown").is_empty(), "Reject unknown encounter")
+	_test_assists()
+	_test_elements()
+	_test_keepsake_traits()
+	_test_time_of_day()
 	_test_isolation()
+	_test_drop_limit()
 	_test_intent()
 	_test_break_and_order()
 	_test_boost_and_guard()
 	_test_late_break_and_dead_targets()
 	_test_invalid_commands()
 	_test_healing_and_items()
+	_test_recovery_preview()
 	_test_damage_edges()
+	_test_meal_critical()
+	_test_combat_stats()
 	_test_defeat_and_escape()
 	_test_encounters()
 	_test_direct_route()
 	_test_survey_opening()
 	_test_passives()
+	_test_course_actions()
+	_test_course_talents()
+	_test_signatures()
+	_test_companion_effects()
 	var equipped: Dictionary = _slimes.duplicate(true)
 	equipped.heroes[1].passives = {GameConstants.PASSIVE_SWIFT_START: DataManager.get_item("windmill_badge").passive}
 	var badge: BattleEngine = BattleEngine.new(equipped, 9, true)
@@ -33,6 +45,170 @@ func run(check: Callable) -> void:
 	badge = BattleEngine.new(equipped, 9, true)
 	_check.call(badge.current_actor() == 1 and badge.next_order().front() == 0, "Badge priority lasts only one round")
 	_check.call(original == GameState.to_save_dict(), "Simulations must leave GameState untouched")
+
+
+func _test_assists() -> void:
+	var setup: Dictionary = _slimes.duplicate(true)
+	setup.foes.append(_slimes.foes[0].duplicate(true))
+	setup.foes[0].assist = {"type": "guard"}
+	setup.foes[0].max_shield = 4
+	setup.foes[1].assist = {"type": "mend", "value": 12}
+	setup.foes[1].spd = 3
+	setup.heroes[1].stats.spd = 10
+	setup.foes[2].assist = {"type": "rally", "value": 20}
+	setup.known_weaknesses = {"wheat_slime": ["wind"]}
+	var fight := BattleEngine.new(setup, 7, true)
+	var preview: Dictionary = fight.shield_preview(3, "skill_gale_shot")
+	_check.call(preview.get("guard") == 2 and preview == fight.shield_preview(3, "skill_gale_shot"), "Interception preview is repeatable")
+	var shot: Dictionary = fight.act(GameConstants.BattleAction.SKILL, 3, "skill_gale_shot")
+	_check.call(shot.effects[0].target == 2 and shot.effects[1].target == 2 and fight.unit(3).hp == 68, "Guardian takes the whole volley")
+	_check.call(not fight.shield_preview(3).has("guard"), "Guard has one interception per round")
+	fight.act(GameConstants.BattleAction.ATTACK, 4)
+	_check.call(fight.unit(4).hp < 68, "Second attack reaches the third enemy")
+	var hp: int = fight.unit(2).hp
+	for step: int in 3:
+		if fight.round_number != 1:
+			break
+		fight.enemy_step()
+	_check.call(fight.unit(2).hp == hp + 12 and fight.shield_preview(4).get("guard") == 2, "Mend the most injured companion, reset guard")
+	setup.foes[0].max_shield = 2
+	fight = BattleEngine.new(setup, 7, true)
+	fight.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot")
+	_check.call(not fight.shield_preview(3).has("guard"), "Break switches off protection")
+	fight.act(GameConstants.BattleAction.ATTACK, 2)
+	for step: int in 3:
+		if fight.round_number != 1:
+			break
+		fight.enemy_step()
+	_check.call(fight.unit(2).hp == 0, "Healing never revives a defeated companion")
+	setup.heroes[0].skills.append("skill_fork_arrow")
+	fight = BattleEngine.new(setup, 7, true)
+	fight.act(GameConstants.BattleAction.SKILL, -1, "skill_fork_arrow")
+	_check.call(fight.unit(2).hp < 68 and fight.unit(3).hp < 68 and fight.unit(4).hp < 68, "Group attacks bypass interception")
+	setup.foes[0].spd = 100
+	fight = BattleEngine.new(setup, 7, true)
+	var boosted: int = fight.enemy_step().effects[0].damage
+	var broken := BattleEngine.new(setup, 7, true)
+	broken._units[4].broken_until = 2
+	setup.foes[2].erase("assist")
+	var plain := BattleEngine.new(setup, 7, true)
+	var normal: int = plain.enemy_step().effects[0].damage
+	_check.call(boosted > normal and broken.enemy_step().effects[0].damage == normal, "Rally depends on an unbroken supporter")
+
+
+func _test_drop_limit() -> void:
+	var setup: Dictionary = GameState.get_battle_setup("road_grass")
+	setup.foes[0].max_hp = 1
+	setup.rules.field_loot.chance = 0.0
+	for misses: int in range(5):
+		setup.gear_misses = misses
+		var battle: BattleEngine = BattleEngine.new(setup, 8, true)
+		battle.act(GameConstants.BattleAction.ATTACK, 2)
+		var rewards: Dictionary = battle.result().rewards
+		if misses < 4:
+			_check.call(not rewards.has("gear") and rewards.get("gear_remaining") == 4 - misses, "Show wins until a guaranteed drop")
+		else:
+			_check.call(rewards.drops.get("wheat_pendant") == 1 and rewards.drops.iron_sand == 1 and not rewards.has("gear_remaining"), "A fifth win grants gear and the usual iron")
+	setup.inventory.wheat_pendant = 1
+	var owned: BattleEngine = BattleEngine.new(setup, 8, true)
+	owned.act(GameConstants.BattleAction.ATTACK, 2)
+	_check.call(not owned.result().rewards.has("gear") and not owned.result().rewards.has("gear_remaining"), "Owned gear has no guaranteed salvage")
+
+
+func _test_elements() -> void:
+	var source: Dictionary = GameState.get_battle_setup("ridge_watch")
+	source.heroes[0].basic_element = "light"
+	var battle: BattleEngine = BattleEngine.new(source, 3, true)
+	_check.call(battle.shield_preview(2).points == 0, "Unknown light weakness stays hidden")
+	var event: Dictionary = battle.act(GameConstants.BattleAction.ATTACK, 2)
+	_check.call(event.effects[0].damage == 32 and battle.result().known_weaknesses.key_owl == ["light"], "Light discovers and breaks without a bow weakness")
+	source.known_weaknesses = {"key_owl": ["light"]}
+	battle = BattleEngine.new(source, 3, true)
+	_check.call(battle.shield_preview(2, "", 1).points == 2, "Known elemental weakness previews boosted basic hits")
+	source.heroes[0].basic_element = "dark"
+	source.foes[0].weaknesses = ["bow", "dark"]
+	battle = BattleEngine.new(source, 3, true)
+	event = battle.act(GameConstants.BattleAction.ATTACK, 2)
+	_check.call(event.effects[0].damage == 32 and battle.unit(2).shield == 2, "Bow and dark share one multiplier and one shield loss")
+	source.foes[0].weaknesses = ["dark"]
+	battle = BattleEngine.new(source, 3, true)
+	event = battle.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot")
+	_check.call(not event.effects[0].weak and battle.unit(2).shield == 3, "Wind skill keeps its own element")
+	source.foes[0].spd = 99
+	source.heroes.resize(1)
+	source.heroes[0].basic_element = "wind"
+	battle = BattleEngine.new(source, 3, true)
+	var resisted: Dictionary = battle.enemy_step()
+	source.heroes[0].basic_element = "light"
+	battle = BattleEngine.new(source, 3, true)
+	var full: Dictionary = battle.enemy_step()
+	_check.call(resisted.effects[0].damage < full.effects[0].damage and resisted.effects[1].damage == resisted.effects[0].damage, "Matching wind resists each strike")
+
+
+func _token_fight(id: String, owner: int = 0) -> BattleEngine:
+	var setup: Dictionary = _boss.duplicate(true)
+	setup.heroes[owner].keepsake_trait = id
+	setup.heroes[owner].stats.spd = 99
+	return BattleEngine.new(setup, 7, true)
+
+
+func _test_keepsake_traits() -> void:
+	var battle: BattleEngine = _token_fight("relay")
+	battle._units[2].shield = 1
+	var event: Dictionary = battle.act(GameConstants.BattleAction.ATTACK, 2)
+	_check.call(battle.unit(1).bp == 2 and event.get("keepsake") == "relay", "Breaking passes BP to a companion")
+	battle._units[2].shield = 1
+	battle._units[2].broken_until = 0
+	battle.act(GameConstants.BattleAction.ATTACK, 2)
+	battle.act(GameConstants.BattleAction.ATTACK, 2)
+	_check.call(battle.unit(1).bp == 3, "Relay only fires on the first break")
+	battle = _token_fight("siphon")
+	battle._units[0].sp = 5
+	battle._units[2].shield = 1
+	battle.act(GameConstants.BattleAction.ATTACK, 2, "", 1)
+	_check.call(battle.unit(0).sp == 5, "Multi-hit break is not an attack on an already broken foe")
+	battle.act(GameConstants.BattleAction.ATTACK, 2)
+	battle.act(GameConstants.BattleAction.ATTACK, 2, "", 0)
+	_check.call(battle.unit(0).sp == 8, "Exploit a broken foe to recover SP")
+	battle = _token_fight("tailwind")
+	battle.act(GameConstants.BattleAction.ATTACK, 2)
+	_check.call(battle.unit(0).priority_round == 2, "Weakness grants next-round priority")
+	battle = _token_fight("kindle")
+	battle.act(GameConstants.BattleAction.ATTACK, 2, "", 1)
+	var hp: int = battle.unit(2).hp
+	_check.call(battle.unit(2).burn_ticks == 2, "Boosted basic sets a surviving target alight")
+	battle.enemy_step()
+	_check.call(battle.unit(2).hp < hp and battle.unit(2).burn_ticks == 1, "Burn ticks after enemy action")
+	battle = _token_fight("frost")
+	battle._units[1].hp = 50
+	battle.act(GameConstants.BattleAction.DEFEND)
+	_check.call(battle.unit(1).barrier == 22 and battle.unit(0).barrier == 0, "Defend shields the lowest HP fraction")
+	battle = _token_fight("charge")
+	battle.act(GameConstants.BattleAction.ATTACK, 2, "", 1)
+	_check.call(battle.unit(0).charged and battle.unit(2).shield == 2, "Charge is saved for a future attack")
+	battle.enemy_step()
+	battle.act(GameConstants.BattleAction.ATTACK, 2)
+	_check.call(battle.shield_preview(2).points == 2 and battle.shield_preview(2).charged and not battle.shield_preview(2).route, "Preview distinguishes charge from route")
+	battle.act(GameConstants.BattleAction.ATTACK, 2)
+	_check.call(battle.unit(2).shield == 0 and not battle.unit(0).charged, "Charge consumed once")
+	battle = _token_fight("herb")
+	battle._units[0].hp = 20
+	battle.act(GameConstants.BattleAction.ITEM, 0, "herb_broth")
+	_check.call(battle.unit(0).hp == 86, "Item also restores ten percent of the target's max HP")
+	battle = _token_fight("guide")
+	battle.act(GameConstants.BattleAction.SKILL, 2, "skill_survey_eye")
+	_check.call(battle.unit(1).follow_up, "Survey sets up a companion follow-up")
+	battle.enemy_step()
+	event = battle.act(GameConstants.BattleAction.ATTACK, 2)
+	_check.call(event.effects.back().get("status") == "追击" and not battle.unit(1).follow_up, "Companion uses the follow-up once")
+	battle = _token_fight("serving", 1)
+	battle._units[0].sp = 10
+	battle.act(GameConstants.BattleAction.SKILL, -1, "skill_skillet_feast")
+	_check.call(battle.unit(0).sp == 12, "First hot meal shares SP")
+	battle = _token_fight("stoke", 1)
+	battle._units[1].data.trait = GameConstants.TRAIT_EMBERS
+	battle.act(GameConstants.BattleAction.DEFEND)
+	_check.call(battle.unit(1).heat == 2, "Stoke adds an extra ember on defense")
 
 
 func _test_isolation() -> void:
@@ -152,19 +328,23 @@ func _test_invalid_commands() -> void:
 	_check.call(battle.act(GameConstants.BattleAction.ATTACK, 2, "", -1).is_empty(), "Negative BP")
 	_check.call(battle.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot", 1).is_empty(), "Insufficient SP")
 	_check.call(battle.act(GameConstants.BattleAction.SKILL, 2, "skill_iron_bash").is_empty(), "Wrong skill")
-	_check.call(battle.act(GameConstants.BattleAction.ITEM, 1, "baked_small_fish").is_empty(), "Missing item")
-	_check.call(battle.act(GameConstants.BattleAction.ITEM, 2, "roast_skewer").is_empty(), "Wrong item target")
+	_check.call(battle.act(GameConstants.BattleAction.ITEM, 1, "sage_tea").is_empty(), "Missing item")
+	_check.call(battle.act(GameConstants.BattleAction.ITEM, 2, "herb_broth").is_empty(), "Wrong item target")
+	_check.call(battle.act(GameConstants.BattleAction.ITEM, 0, "roast_skewer").is_empty(), "A meal is never a battle command")
 	_check.call(battle.enemy_step().is_empty(), "Enemy cannot act early")
 	_check.call(actor == battle.unit(0) and before == battle.result() and battle.current_actor() == 0, "Invalid actions must be atomic")
 
 
 func _test_healing_and_items() -> void:
 	var battle: BattleEngine = BattleEngine.new(_boss, 3, true)
+	_check.call(battle.act(GameConstants.BattleAction.SKILL, -1, "skill_skillet_feast").is_empty(), "Raine cannot cook Hilda's meal")
+	var stock: Dictionary = battle.result().inventory.duplicate()
 	battle.act(GameConstants.BattleAction.DEFEND)
 	var sweep: Dictionary = battle.enemy_step()
-	_check.call(sweep.effects[0].damage == 23 and sweep.effects[1].damage == 37, "AoE uses each hero's DEF and guard")
+	_check.call(sweep.effects[0].damage == 22 and sweep.effects[1].damage == 37, "Guard halves 47 and blocks one, the other hero uses her own DEF")
 	var heal: Dictionary = battle.act(GameConstants.BattleAction.SKILL, -1, "skill_skillet_feast", 1)
-	_check.call(heal.effects[0].heal_hp == 23 and heal.effects[1].heal_hp == 37, "Party healing caps at max HP")
+	_check.call(battle.result().inventory == stock, "Hilda cooks with SP without spending items")
+	_check.call(heal.effects[0].heal_hp == 22 and heal.effects[1].heal_hp == 37, "Party healing caps at max HP")
 	_check.call(battle.unit(1).sp == 21 and battle.unit(1).bp == 0, "Healing costs charged once")
 	var source: Dictionary = _boss.duplicate(true)
 	source.foes[0].atk = 45
@@ -175,8 +355,59 @@ func _test_healing_and_items() -> void:
 	_check.call(heal.effects[0].heal_hp == 74 and heal.effects[1].heal_hp == 74, "Healing uses the separate boost curve")
 	var fish: BattleEngine = BattleEngine.new(_slimes, 1, true)
 	fish.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot")
-	var item: Dictionary = fish.act(GameConstants.BattleAction.ITEM, 0, "baked_small_fish")
-	_check.call(item.effects[0].heal_sp == 6 and fish.result().inventory.baked_small_fish == 1, "Restore SP, spend one item")
+	var item: Dictionary = fish.act(GameConstants.BattleAction.ITEM, 0, "sage_tea")
+	_check.call(item.effects[0].heal_sp == 6 and fish.result().inventory.sage_tea == 1, "Restore SP, spend one item")
+
+
+func _test_recovery_preview() -> void:
+	var setup: Dictionary = _slimes.duplicate(true)
+	setup.heroes[1].stats.spd = 90
+	setup.heroes[1].bonuses = {"ember": 2, "warmth": 6, "simmer": 9, "extra": 5, "apron": 10, "poultice": 15}
+	setup.heroes[1].affixes = {"supper": 1, "broth": 4}
+	setup.rules.bp_initial = 3
+	setup.inventory = {"sage_tea": 1, "herb_broth": 1}
+	for id: String in ["skill_share", "skill_soup", "ex_banquet"]:
+		setup.heroes[1].skills.append(id)
+		setup.skills[id] = DataManager.get_skill(id).duplicate(true)
+	setup.skills.skill_share.merge({"rank": 5, "alternate": false})
+	for id: String in ["skill_skillet_feast", "skill_share", "skill_soup", "ex_banquet", "sage_tea", "herb_broth"]:
+		var item: bool = setup.inventory.has(id)
+		var target: int = -1 if id in ["skill_skillet_feast", "ex_banquet"] else 0
+		var boost: int = 0 if item else 3
+		var action: GameConstants.BattleAction = GameConstants.BattleAction.ITEM if item else GameConstants.BattleAction.SKILL
+		var fight := BattleEngine.new(setup, 5)
+		var control := BattleEngine.new(setup, 5)
+		for engine: BattleEngine in [fight, control]:
+			engine._units[0].hp = 9
+			engine._units[0].sp = 1
+			engine._units[1].hp = 44
+			engine._units[1].guards = 2
+		var before: Dictionary = fight.result()
+		var estimate: Dictionary = fight.recovery_preview(id, target, boost)
+		var trial: Dictionary = fight.recovery_preview(id, target, boost)
+		_check.call(not estimate.is_empty() and estimate == trial and before == fight.result(), "Read-only repeatable recovery forecast " + id)
+		trial.gains.clear()
+		var outcome: Dictionary = fight.act(action, target, id, boost)
+		var expected: Dictionary = control.act(action, target, id, boost)
+		_check.call(not outcome.is_empty() and outcome == expected and fight.result() == control.result(), "No item, heat, charge or passive consumed by a forecast " + id)
+		for slot: int in estimate.gains:
+			var diff: Dictionary = estimate.gains[slot]
+			var member: Dictionary = fight.unit(slot)
+			_check.call(member.hp == before.units[slot].hp + diff.hp and member.barrier == before.units[slot].barrier + diff.barrier, "Actual heal and barrier equal forecast " + id)
+			if item:
+				_check.call(member.sp == before.units[slot].sp + diff.sp, "First-use item bonus and SP preview " + id)
+		_check.call(estimate.heat == fight.unit(1).heat, "Projected heat after " + id)
+		if id == "skill_soup":
+			_check.call(estimate.soup == fight._units[0].soup and estimate.turns == 3, "Soup forecasts only future turns without a poultice bonus")
+	var invalid := BattleEngine.new(setup, 5)
+	_check.call(invalid.recovery_preview("skill_iron_bash", 2).is_empty() and invalid.recovery_preview("missing", 0).is_empty(), "No projected healing from unknown or offensive actions")
+	_check.call(invalid.recovery_preview("ex_banquet", -1, 1).is_empty() and invalid.recovery_preview("sage_tea", 0, 1).is_empty(), "Reject boosts that cannot be used")
+	invalid._units[0].hp = 0
+	_check.call(invalid.recovery_preview("skill_share", 0).is_empty() and invalid.recovery_preview("herb_broth", 0).is_empty(), "No healing projection onto a downed ally")
+	_check.call(invalid.recovery_preview("skill_share", 1).gains.keys() == [1], "No phantom second serving")
+	var mist: BattleEngine = _course_fight("amu", {"poultice": 16})
+	mist._units[1].hp = 2
+	_check.call(mist.recovery_preview("skill_herb_mist", -1).gains[1].hp == 86, "A non-cooking party heal includes its learned bonus")
 
 
 func _test_damage_edges() -> void:
@@ -202,6 +433,56 @@ func _test_damage_edges() -> void:
 	var crit: BattleEngine = BattleEngine.new(source, 3)
 	event = crit.act(GameConstants.BattleAction.ATTACK, 2)
 	_check.call(event.effects[0].critical and event.effects[0].damage == 42, "Critical damage multiplier")
+
+
+func _test_combat_stats() -> void:
+	var source: Dictionary = _boss.duplicate(true)
+	var bonus: Dictionary = source.heroes[0].specialties
+	bonus.spell = 3
+	source.heroes[0].basic_element = "wind"
+	var battle := BattleEngine.new(source, 3, true)
+	var event: Dictionary = battle.act(GameConstants.BattleAction.ATTACK, 2)
+	_check.call(event.effects[0].damage == 31, "Elemental basic attacks still use physical attack")
+	battle = BattleEngine.new(source, 3, true)
+	event = battle.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot")
+	_check.call(event.effects[0].damage == 22, "Elemental skill uses spell attack on every hit")
+	bonus.penetration = 2
+	bonus.ward = 3
+	bonus.focus = 2
+	battle = BattleEngine.new(source, 3, true)
+	event = battle.act(GameConstants.BattleAction.ATTACK, 2)
+	_check.call(event.effects[0].damage == 33, "Penetration removes two defense before weakness")
+	var hero: BattleUnit = battle._units[0]
+	var foe: BattleUnit = battle._units[2]
+	var physical: float = battle._base_damage(foe, hero, source.skills.heavy_sweep)
+	_check.call(battle._base_damage(foe, hero, source.skills.wind_gust) == physical - 3.0, "Ward only resists elemental skills")
+	battle = BattleEngine.new(source, 3, true)
+	battle._units[0].sp = 5
+	battle.act(GameConstants.BattleAction.DEFEND)
+	_check.call(battle.unit(0).sp == 8, "Defending recovers SP from intelligence and accessories")
+	bonus.crit_power = 10
+	source.rules.critical_chance = 1
+	source.rules.variance = 0
+	battle = BattleEngine.new(source, 3)
+	event = battle.act(GameConstants.BattleAction.ATTACK, 2)
+	_check.call(battle.unit(0).combat.crit == 100 and event.effects[0].damage == 48, "Cap critical chance and apply critical power separately")
+
+
+func _test_meal_critical() -> void:
+	var source: Dictionary = _boss.duplicate(true)
+	source.rules.critical_chance = 0
+	source.heroes[0].meal_crit = 100
+	source.foes[0]["meal_crit"] = 100
+	var battle: BattleEngine = BattleEngine.new(source, 3)
+	var event: Dictionary = battle.act(GameConstants.BattleAction.ATTACK, 2)
+	_check.call(event.effects[0].critical, "Meals can raise the hero's critical chance")
+	if battle.current_actor() == 1:
+		battle.act(GameConstants.BattleAction.DEFEND)
+	event = battle.enemy_step()
+	_check.call(not event.effects[0].critical, "Enemies never use meal bonuses")
+	battle = BattleEngine.new(source, 3, true)
+	event = battle.act(GameConstants.BattleAction.ATTACK, 2)
+	_check.call(not event.effects[0].critical, "Fixed damage ignores all critical chance")
 
 
 func _test_defeat_and_escape() -> void:
@@ -235,7 +516,7 @@ func _test_encounters() -> void:
 		var summary: Dictionary = fixed.back()
 		if boss:
 			_check.call(fixed[1].id == "heavy_sweep" and fixed[4].id == "wind_gust", "Rotate enemy skills on actual actions")
-			_check.call(fixed[7].effects[0].damage == 112 and fixed[8].effects[0].damage == 63, "Boosted hits in Break")
+			_check.call(fixed[7].effects[0].damage == 116 and fixed[8].effects[0].damage == 63, "Only Hilda adds 3% to boosted hits in Break")
 		else:
 			_check.call(summary.round == 2, "Two tutorial turns at nominal damage")
 		var shortest: int = int(summary.round)
@@ -282,7 +563,7 @@ func _simulate(boss: bool, battle_seed: int, fixed: bool) -> Array[Dictionary]:
 	if boss:
 		_check.call(boosted and summary.round >= 4 and summary.round <= 8, "Boss pacing: " + context)
 		_check.call(summary.rewards == {"exp": 45, "gold": 80, "drops": {"old_gear": 1}}, "Boss rewards: " + context)
-		_check.call(summary.inventory.roast_skewer == 1, "Exactly one skewer spent: " + context)
+		_check.call(summary.inventory.herb_broth == 1, "Exactly one HP supply spent: " + context)
 	else:
 		_check.call(summary.rewards.drops.get("slime_gel") == 2, "One material for each defeated slime")
 		_check.call(summary.round <= 4 and summary.rewards.exp == 28 and summary.rewards.gold == 32, "Slime pacing and rewards: " + context)
@@ -299,7 +580,7 @@ func _boss_action(battle: BattleEngine) -> Dictionary:
 		1:
 			if raine:
 				return battle.act(GameConstants.BattleAction.SKILL, 2, "skill_survey_eye")
-			return battle.act(GameConstants.BattleAction.ITEM, 0, "roast_skewer")
+			return battle.act(GameConstants.BattleAction.ITEM, 0, "herb_broth")
 		2:
 			return battle.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot" if raine else "skill_iron_bash")
 		3:
@@ -408,3 +689,234 @@ func _test_direct_route() -> void:
 				most_actions = maxi(most_actions, fight.unit(2).actions_taken)
 	_check.call(shortest >= 2 and longest <= 5, "Reward breaking the guardian on the direct route")
 	print("Direct route 64 seeds: guardian %d..%d rounds, lowest HP %d, at most %d enemy actions" % [shortest, longest, lowest, most_actions])
+
+
+func _course_fight(key: String, bonuses: Dictionary = {}) -> BattleEngine:
+	var party: Array[String] = [key, "raine" if key == "hilda" else "hilda"]
+	var setup: Dictionary = DataManager.get_battle_setup("windbell_slimes", party)
+	var hero: Dictionary = setup.heroes[0]
+	hero.stats.spd = 90
+	hero.stats.atk = 50
+	hero.bonuses = bonuses
+	hero.skills.append(hero.advanced.back() if hero.has("advanced") else hero.study_skill)
+	for foe: Dictionary in setup.foes:
+		foe.max_hp = 2000
+		foe.def = 0
+		foe.max_shield = 4
+		foe.weaknesses = [hero.weapon_type, "shield"]
+	return BattleEngine.new(setup, 4, true)
+
+
+func _test_course_actions() -> void:
+	var battle := _course_fight("raine", {"relay": 2, "rangefinder": 12})
+	battle._units[1].sp = 0
+	battle.act(GameConstants.BattleAction.SKILL, 2, "skill_tailwind")
+	_check.call(battle.next_order().front() == 1 and battle.unit(1).priority_round == 2, "Tailwind gives companion priority next round")
+	battle = _course_fight("raine", {"relay": 2})
+	battle._units[1].sp = 0
+	battle.act(GameConstants.BattleAction.SKILL, 2, "skill_survey_eye")
+	battle.act(GameConstants.BattleAction.ATTACK, 2)
+	_check.call(battle.unit(1).sp == 2 and battle.unit(2).shield == 2, "Relay returns SP to the mark consumer")
+	battle = _course_fight("raine", {"rangefinder": 12})
+	battle._units[2].broken_until = 2
+	battle._units[2].shield = 0
+	battle._units[1].hp = 0
+	var shot: Dictionary = battle.act(GameConstants.BattleAction.SKILL, 2, "skill_tailwind")
+	_check.call(shot.effects.size() == 1 and shot.effects[0].damage == 201, "Damage bonus against broken target and no priority for fallen ally")
+	battle = _course_fight("hilda", {"banked": 3, "warmth": 6})
+	battle._units[0].hp = 10
+	battle.act(GameConstants.BattleAction.SKILL, 2, "skill_stoke")
+	_check.call(battle.unit(0).heat == 1 and battle.unit(2).shield == 2 and battle.unit(0).hp == 10, "Stoke gains heat only once across two hits")
+	battle._order.assign([0, 1, 2, 3])
+	battle.act(GameConstants.BattleAction.SKILL, 2, "skill_iron_bash")
+	_check.call(battle.unit(0).hp == 21 and battle.unit(0).heat == 0, "Spending heat restores six percent")
+	for turn: int in 2:
+		battle._order.assign([0, 1, 2, 3])
+		_check.call(battle.unit(0).defend_sp == (4 if turn == 0 else 1), "Previewing defense does not consume the first-use passive")
+		battle.act(GameConstants.BattleAction.DEFEND)
+		_check.call(battle.unit(0).sp == 21 + turn, "Every defense restores one SP and only the first adds three from Banked")
+
+
+func _test_course_talents() -> void:
+	var battle := _course_fight("noah", {"zenith": 10, "chart": 4})
+	var comet: Dictionary = battle.act(GameConstants.BattleAction.SKILL, 2, "skill_comet")
+	_check.call(comet.effects[0].damage == 206 and battle.unit(0).sp == 69, "Ice comet at full health with first weakness refund")
+	battle._units[0].hp -= 1
+	battle._order.assign([0, 1, 2, 3])
+	comet = battle.act(GameConstants.BattleAction.SKILL, 2, "skill_comet")
+	_check.call(comet.effects[0].damage == 187 and battle.unit(0).sp == 62, "Injury removes zenith and chart never pays twice")
+	battle = _course_fight("fina", {"bid": 8, "change": 4})
+	battle._units[3].hp = 1
+	battle.act(GameConstants.BattleAction.SKILL, -1, "skill_silk")
+	_check.call(battle.unit(2).hp == 1884 and battle.unit(3).hp == 0 and battle.unit(0).sp == 47, "Early sweep hits both targets and refunds a kill")
+	battle = _course_fight("amu", {"poultice": 16, "dew": 3})
+	battle._units[0].hp = 20
+	battle._units[1].hp = 2
+	battle.act(GameConstants.BattleAction.SKILL, 2, "skill_briar")
+	_check.call(battle.unit(0).hp == 32 and battle.unit(0).sp == 63, "Briar heals only the caster without using dew")
+	battle._order.assign([0, 1, 2, 3])
+	battle.act(GameConstants.BattleAction.SKILL, -1, "skill_herb_mist")
+	_check.call(battle.unit(1).hp == 88 and battle.unit(0).sp == 58, "Poultice boosts the party heal and dew pays once")
+	battle = _course_fight("kasim", {"ballast": 6, "squall": 16})
+	battle._units[0].hp = 105
+	battle.act(GameConstants.BattleAction.SKILL, 2, "skill_tack")
+	_check.call(battle.unit(2).shield == 2 and battle.unit(2).hp == 1838, "Two elemental sword hits gain squall at exactly half health")
+	battle._order.assign([0, 1, 2, 3])
+	battle.act(GameConstants.BattleAction.DEFEND)
+	_check.call(battle.unit(0).hp == 117, "Ballast restores health on defense")
+
+
+func _test_time_of_day() -> void:
+	var original: Dictionary = GameState.to_save_dict()
+	var clock: Dictionary = original.duplicate(true)
+	for minute: int in [0, 299, 300, 1139, 1140, 1439]:
+		clock.world_minutes = minute
+		GameState.from_save_dict(clock)
+		var night: bool = minute < 300 or minute >= 1140
+		_check.call(GameState.evaluate_condition({"time_of_day": "night"}, "") == night, "Night event boundary %d" % minute)
+		_check.call(GameState.evaluate_condition({"time_of_day": "day"}, "") != night, "Day event boundary %d" % minute)
+		for id: String in DataManager.encounters:
+			var setup: Dictionary = GameState.get_battle_setup(id)
+			var roaming: bool = DataManager.encounters[id].has("respawn_minutes")
+			var factor: float = (1.1 if night else 0.9) if roaming else 1.0
+			for foe: Dictionary in setup.foes:
+				var base: Dictionary = DataManager.get_enemy(foe.id)
+				var expected: Dictionary = base.duplicate(true)
+				if roaming:
+					expected.max_hp = roundi(base.max_hp * factor)
+					expected.atk = roundi(base.atk * factor)
+				if roaming and night:
+					expected.exp_reward = roundi(base.exp_reward * 1.2)
+				_check.call(foe == expected, "Time scaling %d / %s / %s" % [minute, id, foe.id])
+			_check.call(setup.foes == GameState.get_battle_setup(id).foes, "No cumulative scaling " + id)
+	clock.world_minutes = 1140
+	GameState.from_save_dict(clock)
+	var hunt: Dictionary = GameState.get_battle_setup("road_grass")
+	var experience: int = 0
+	for foe: Dictionary in hunt.foes:
+		foe.max_hp = 1
+		experience += roundi(DataManager.get_enemy(foe.id).exp_reward * 1.2)
+	hunt.heroes[0].skills.append("skill_fork_arrow")
+	var battle := BattleEngine.new(hunt, 8, true)
+	GameState.from_save_dict(original)
+	battle.act(GameConstants.BattleAction.SKILL, -1, "skill_fork_arrow")
+	_check.call(battle.result().rewards.exp == experience, "Night rewards locked at encounter")
+
+
+func _play(fight: BattleEngine, move: String, target: int = 2) -> Dictionary:
+	fight._order.assign([0, 1, 2, 3])
+	var event: Dictionary = fight.act(GameConstants.BattleAction.SKILL, target, move)
+	_check.call(not event.is_empty(), "Resolved " + move)
+	return event
+
+
+func _test_companion_effects() -> void:
+	var fight := _course_fight("kasim")
+	var speed: int = fight._units[1].speed()
+	fight._units[0].bp = 1
+	var chant: Dictionary = fight.act(GameConstants.BattleAction.SKILL, -1, "skill_captain_shanty", 1)
+	_check.call(not chant.is_empty() and fight.unit(1).get("song_until") == 3, "Boost extends song for both allies")
+	_check.call(fight._units[1].speed() > speed and fight._attack_bonus(fight._units[1], fight._units[2], []) > 0.0, "Song raises speed and damage")
+	fight._units[1].begin_round(4, DataManager.battle_rules)
+	_check.call(fight._units[1].speed() == speed, "Song expires")
+	fight = _course_fight("amu")
+	_play(fight, "skill_lullaby_spore")
+	_check.call(fight.enemy_intent(2).is_empty(), "Sleeping foe hides intent")
+	fight.act(GameConstants.BattleAction.ATTACK, 2)
+	_check.call(fight.current_actor() == 2 and not fight.enemy_intent(2).is_empty(), "Direct damage wakes one foe")
+	fight.enemy_step()
+	_check.call(fight.round_number == 2 and fight._units[3].actions_taken == 0, "Other sleeper misses one action")
+	fight = _course_fight("fina")
+	fight._units[2].data.drops = [{"id": "slime_gel", "chance": 1.0}]
+	fight._units[3].data.drops = []
+	fight._units[2].shield = 1
+	_play(fight, "skill_pocket_check")
+	_check.call(fight.unit(2).get("price_tag") == "slime_gel", "Cannot claim a fresh tag")
+	_play(fight, "skill_pocket_check")
+	_play(fight, "skill_pocket_check")
+	_check.call(fight.result().rewards.drops.is_empty() and fight.unit(2).get("price_tag") == "", "Claim once and wait for victory")
+	fight._units[2].hp = 1
+	fight._units[3].hp = 0
+	_play(fight, "skill_pocket_check")
+	_check.call(fight.result().rewards.drops.get("slime_gel") == 2, "Extra loot awarded once")
+
+
+func _test_signatures() -> void:
+	var fight := _course_fight("mia", {"spares": 3})
+	_play(fight, "skill_valve")
+	var before: Dictionary = fight.result()
+	fight._order.assign([0, 1, 2, 3])
+	_check.call(fight.act(GameConstants.BattleAction.SKILL, 2, "skill_spikes").is_empty() and fight.result() == before, "No strike or cost against watched target")
+	_play(fight, "skill_spikes", 3)
+	fight = _course_fight("eve", {"den": 3})
+	var mark: Dictionary = _play(fight, "skill_snowtrail")
+	var recall: Dictionary = _play(fight, "skill_homing")
+	_check.call(mark.effects.filter(_damage).size() == 1 and recall.effects.filter(_damage).size() == 2, "Snowball only pursues after tracking")
+	_check.call(fight.unit(0).sp == fight.unit(0).max_sp - 8, "Recall bonus")
+	fight = _course_fight("roland", {"courtesy": 8})
+	_play(fight, "skill_glove")
+	fight._order.assign([2, 1, 3, 0])
+	fight.enemy_step()
+	_check.call(_play(fight, "skill_salute").effects.filter(_damage).size() == 2, "Challenge earns one double salute")
+	_check.call(_play(fight, "skill_salute").effects.filter(_damage).size() == 1, "Salute spent")
+	fight = _course_fight("viola", {"grand_guest": 7})
+	fight._units[0].hp = 1
+	_play(fight, "skill_auction")
+	fight.act(GameConstants.BattleAction.ATTACK, 2)
+	fight._order.assign([0, 1, 2, 3])
+	_check.call(fight.skill_info("skill_sold").power > 1.2, "Ally weapon raises bid")
+	_check.call(fight.unit(0).hp > 1, "Duo can fill all bidding slots")
+	_play(fight, "skill_sold")
+	_check.call(fight.skill_info("skill_sold").power < 1.1, "Auction closes once")
+	fight = _course_fight("finn", {"sentry_meal": 7})
+	_play(fight, "skill_rollcall")
+	_play(fight, "skill_whistle")
+	fight._units[0].hp = 40
+	fight._order.assign([2, 1, 3, 0])
+	fight.enemy_step()
+	_check.call(fight.unit(0).hp > 40 and fight.unit(0).signature.is_empty(), "Patrol ends on actual action")
+	fight = _course_fight("tov", {"overtone": 3})
+	_play(fight, "skill_chime")
+	var hp: int = fight.unit(2).hp
+	fight.act(GameConstants.BattleAction.DEFEND)
+	_check.call(fight.unit(2).hp == hp, "One beat remains")
+	_play(fight, "skill_redirect_chime", 3)
+	_check.call(fight.unit(2).hp == hp and fight.unit(0).signature.is_empty(), "Redirected echo clears")
+	fight = _course_fight("mira")
+	_play(fight, "skill_swarm")
+	_play(fight, "skill_migrate", 3)
+	fight._units[1].hp = 1
+	_play(fight, "skill_nectar")
+	_check.call(fight.unit(1).hp > 1, "Nectar goes to lowest ally")
+	fight = _course_fight("saen")
+	fight._units[1].burn_ticks = 2
+	fight._units[1].burn = 6
+	_play(fight, "skill_inhale", 1)
+	_play(fight, "skill_exhale")
+	_check.call(fight.unit(1).burn_ticks == 0 and fight.unit(2).burn_ticks == 2, "Burn transfers once")
+	fight = _course_fight("moss", {"paper": 7})
+	fight._units[0].hp = 1
+	_play(fight, "skill_gather")
+	_play(fight, "skill_roast")
+	_play(fight, "skill_grind")
+	_check.call(fight.unit(0).hp > 1 and fight.unit(0).signature == "赤根", "Oldest herb consumed")
+	fight = _course_fight("postman_joe")
+	fight._inventory = {"herb_broth": 1}
+	fight._units[1].hp = 1
+	_play(fight, "skill_post", 1)
+	_check.call(fight.unit(1).hp > 1 and fight.result().inventory.herb_broth == 0, "One delivery before recipient acts")
+	fight = _course_fight("postman_joe")
+	fight._inventory = {"herb_broth": 1}
+	_play(fight, "skill_express", 0)
+	_check.call(fight.result().reserved == "herb_broth" and fight.act(GameConstants.BattleAction.ITEM, 1, "herb_broth").is_empty(), "Cannot spend reserved item")
+	fight.act(GameConstants.BattleAction.ESCAPE)
+	_check.call(fight.result().reserved == "" and fight.result().inventory.herb_broth == 1, "Unclaimed parcel returns intact")
+	fight = _course_fight("miye")
+	_check.call(fight.act(GameConstants.BattleAction.SKILL, 2, "skill_rebound").is_empty(), "Ringing needs a hidden bell")
+	_play(fight, "skill_pounce")
+	_play(fight, "skill_prowl")
+	_check.call(_play(fight, "skill_rebound").effects.filter(_damage).size() == 2, "Wall move preserves the bell")
+
+
+func _damage(hit: Dictionary) -> bool:
+	return hit.has("damage")

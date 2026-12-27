@@ -98,9 +98,11 @@ func _draw() -> void:
 		var cord: PackedVector2Array = _cord(id)
 		var mid: Vector2 = (cord[0] + cord[3]) / 2
 		var ink: Color = Color("ffcf75") if _rank(id) else Color("a47146")
-		draw_polyline(cord, Color("190e08"), 5.0, true)
+		draw_polyline(cord, Color("100704"), 6.0, true)
+		_diamond(mid, 8, Color("31150c"))
 		draw_polyline(cord, ink, 2.0, true)
-		_diamond(mid, 5, ink)
+		_diamond(mid, 6, ink)
+		_diamond(mid, 3, Color("6d3012"))
 	for id: String in _points:
 		_draw_node(id, _center(id))
 
@@ -136,13 +138,18 @@ func _draw_node(id: String, p: Vector2) -> void:
 		_diamond(p, radius + 10, Color("50220d"))
 		_diamond(p, radius + 8, border)
 		_diamond(p, radius + 5, Color("672d12"))
+	draw_circle(p, radius + 2, border, false, 1.5, true)
 	if selected:
-		draw_arc(p, radius + 4, 0, TAU, 64, Color("fff2bd"), 1.5, true)
+		draw_arc(p, radius + 5, 0, TAU, 64, Color("f99d3544"), 9.0, true)
+		draw_arc(p, radius + 5, 0, TAU, 64, Color("fff0b2"), 2.0, true)
 		for axis: Vector2 in [Vector2.LEFT, Vector2.RIGHT]:
-			_diamond(p + axis * (radius + 9), 6, Color("ffe3a0"))
+			var tip: Vector2 = p + axis * (radius + 13)
+			_diamond(tip, 9, Color("622812"))
+			_diamond(tip, 7, Color("ffe3a0"))
+			_diamond(tip, 3, Color("ae411b"))
 	draw_circle(p, radius, Color("281407"), true, -1, true)
 	var font: Font = get_theme_font("font", "InkTitle")
-	var tint: Color = Color.WHITE if rank or selected else (Color("ccb89a") if blocked else Color("f2dfbf"))
+	var tint: Color = Color.WHITE if rank or selected else (Color("9e8f7c") if blocked else Color("f2dfbf"))
 	if has_theme_icon(id, &"Technique"):
 		draw_texture_rect(get_theme_icon(id, &"Technique"), Rect2(p - Vector2.ONE * radius, Vector2.ONE * radius * 2), false, tint)
 	else:
@@ -160,6 +167,19 @@ func _draw_node(id: String, p: Vector2) -> void:
 		draw_circle(tag, 11, border, false, 1.3, true)
 		draw_string(font, tag + Vector2(-12, 6), str(rank) if rank else "+", HORIZONTAL_ALIGNMENT_CENTER, 24, 16, Color("fff1c6"))
 	if id in _build.worn or id in _build.active or id == _build.ex:
-		_diamond(p + Vector2(21, -22), 9, Color("503311"))
-		_diamond(p + Vector2(21, -22), 7, Color("d1f994"))
-	draw_string(font, p + Vector2(-86, 57), title, HORIZONTAL_ALIGNMENT_CENTER, 172, 19, Color("ffe595") if selected else (Color("ceb28d") if blocked else Color("fff0ce")))
+		var badge := p + Vector2(radius - 5, -radius + 7)
+		_diamond(badge, 13, Color("261308"))
+		_diamond(badge, 11, Color("ffe7a2"))
+		_diamond(badge, 9, Color("106154"))
+		draw_polyline(PackedVector2Array([badge + Vector2(-4, 0), badge + Vector2(-1, 3), badge + Vector2(4, -3)]), Color("deffb6"), 2, true)
+	var baseline := p + Vector2(-86, 57)
+	if selected:
+		var center := p + Vector2(0, 50)
+		var ribbon := PackedVector2Array([Vector2(-83, -14), Vector2(83, -14), Vector2(73, 0), Vector2(83, 14), Vector2(-83, 14), Vector2(-73, 0), Vector2(-83, -14)])
+		ribbon = Transform2D(0, center) * ribbon
+		draw_colored_polygon(ribbon, Color("882916"))
+		draw_polyline(ribbon, Color("d39850"), 1.5, true)
+		for side: int in [-1, 1]:
+			_diamond(center + Vector2(side * 68, 0), 4, Color("ffdb89"))
+	draw_string_outline(font, baseline, title, HORIZONTAL_ALIGNMENT_CENTER, 172, 19, 4, Color("351408"))
+	draw_string(font, baseline, title, HORIZONTAL_ALIGNMENT_CENTER, 172, 19, Color("fff2c9") if selected else (Color("ceb28d") if blocked else Color("fff0ce")))

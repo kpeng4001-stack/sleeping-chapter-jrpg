@@ -24,6 +24,11 @@ const LIGHT_RADIAL_TEX_PATH: String = "res://assets/sprites/effects/light_radial
 @onready var player: Player = $MapRoot/Entities/Player
 @onready var follower: Follower = $MapRoot/Entities/Follower
 
+var _assets := RoomAssets.new()
+var _scenery: RoomScenery
+var _friend: Interactable
+var _follower_id: String
+var _stored: Dictionary[String, RoomScenery] = {}
 var _window_views: Array[Sprite2D] = []
 var _street_lamps: Array[Dictionary] = []
 var _booths: Dictionary = {}
@@ -31,7 +36,15 @@ var _town_cast: Array[Dictionary] = []
 var _patrols: Dictionary = {}
 var _roamers: Array[FieldEnemy] = []
 var _room_id: String
+var _bounds: Rect2
 var _ambient: Color
+var _outdoor: bool
+var _last_minute: float = -1.0
+var _tint: Color
+var _sun: Vector2
+var _from_tint: Color
+var _from_sun: Vector2
+var _fade: float = 1.0
 var _bridge: Dictionary = {}
 var _convoy: Node2D
 var _stage: Node2D
@@ -40,20 +53,48 @@ var _rotating_props: Array[Dictionary] = []
 
 
 func _ready() -> void:
+	if DataManager.town == null:
+		return
 	EventBus.town_minute_changed.connect(_update_town)
 	EventBus.state_changed.connect(_update_bridge)
+	EventBus.state_changed.connect(_sync_company)
 	EventBus.stage_motion.connect(_move_stage)
-	EventBus.dialogue_requested.connect(_stage_dialogue)
+	EventBus.dialogue_started.connect(_stage_dialogue)
 	EventBus.dialogue_finished.connect(_clear_stage)
 	map_root.scale = Vector2.ONE
 	load_room(GameState.current_room_id, GameConstants.DEFAULT_SPAWN_KEY)
 
 
+func _exit_tree() -> void:
+	_assets.discard()
+	for room: RoomScenery in _stored.values():
+		room.discard()
+	_stored.clear()
+
+
+func _well_stage() -> Dictionary:
+	var friend: Dictionary = GameState.waiting_friend()
+	var basket: Dictionary = friend.basket
+	var gap: float = clampf(absf(basket.offset[0]), 26.0, 32.0)
+	return {
+		"focus": [gap, 32],
+		"actors": [
+			{"id": friend.actor, "pos": [0, 0], "facing": "right"},
+			{"id": GameState.party_ids[0], "pos": [2 * gap, 4], "facing": "left"},
+		],
+		"props": [{"sprite_path": basket.path, "pos": [gap, basket.offset[1]], "scale": basket.scale}],
+	}
+
+
 func _stage_dialogue(payload: Dictionary) -> void:
 	var config: Dictionary = payload.get("staging", {})
+	var offset: Vector2 = MapGeometry.vector(payload.get("stage_offset"))
+	if _friend != null and payload.get("meta", {}).get("interactable_id") == _friend.interactable_id:
+		offset = _friend.position
+		config = _well_stage()
+		_friend.hide()
 	if config.is_empty():
 		return
-	var offset: Vector2 = MapGeometry.vector(payload.get("stage_offset"))
 	if is_instance_valid(_convoy):
 		_convoy.hide()
 	_stage = Node2D.new()
@@ -89,7 +130,7 @@ func _populate_stage(group: Node2D, config: Dictionary, roadside: bool = false) 
 		figure.name = actor.id
 		figure.sprite_frames = DataManager.load_sprite_frames(source.sprite_frames)
 		figure.position = MapGeometry.vector(actor.pos)
-		figure.offset = player.anim_sprite.position
+		MapGeometry.fit_person(figure)
 		figure.play("idle_" + String(actor.facing))
 		group.add_child(figure)
 
@@ -130,6 +171,8 @@ func _step_resident(t: float, actor: AnimatedSprite2D, origin: Vector2, point: V
 func _clear_stage(_meta: Dictionary) -> void:
 	if _stage == null:
 		return
+	if _friend != null:
+		_friend.show()
 	if is_instance_valid(_convoy):
 		_convoy.show()
 	_stage.hide()
@@ -142,6 +185,8 @@ func _clear_stage(_meta: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
+	_assets.advance(player.position)
+	_advance_sky(delta)
 	for entry in _rotating_props:
 		var node: Node2D = entry["node"] as Node2D
 		if is_instance_valid(node):
@@ -149,22 +194,138 @@ func _process(delta: float) -> void:
 
 
 func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_KEY) -> void:
-	var cfg: Dictionary = DataManager.get_room(room_id)
+	var cfg: Dictionary = DataManager.rooms.get(room_id, {})
 	if cfg.is_empty():
 		push_error("[WorldMap] Room config not found: %s" % room_id)
 		return
 
 	build_layout(cfg, spawn_key)
 	GameState.set_current_room(room_id)
+	_assets.approach(room_id, player.position)
 	EventBus.room_loaded.emit(room_id)
 
 
 func build_layout(cfg: Dictionary, spawn_key: String) -> void:
-	_clear_dynamic_nodes()
+	if not cfg.is_read_only():
+		_assets.discard()
+	_change_scenery(cfg)
 	_room_id = cfg.id
+	_outdoor = DataManager.town.outdoors(_room_id)
 	_bridge = cfg.get("wind_puzzle", {}).get("bridge", {})
 	map_root.position = MapGeometry.vector(cfg.get("origin"))
 
+	var tile_size: int = int(cfg.get("tile_size", 32))
+	var room_w_px: int = int(cfg.get("width_tiles", 18)) * tile_size
+	var room_h_px: int = int(cfg.get("height_tiles", 14)) * tile_size
+	_bounds = Rect2(0, 0, room_w_px, room_h_px)
+
+	_spawn_npcs(cfg.get("npcs", []))
+	_spawn_encounters(cfg.get("encounters", []))
+	_apply_atmosphere_and_lights(cfg, room_w_px, room_h_px)
+	_ambient = world_modulate.color
+	_apply_ambience(cfg)
+	_update_town(GameState.day_minute(), true)
+
+	var spawns: Dictionary = cfg.get("spawn_points", {})
+	var spawn_raw: Variant = spawns.get(spawn_key, cfg.get("player_spawn", [96, 96]))
+	var spawn_pos: Vector2 = MapGeometry.vector(spawn_raw, Vector2(96.0, 96.0))
+	player.configure_character(GameState.get_leader_id())
+	player.reset_trail(spawn_pos)
+	player.configure_camera_limits(room_w_px, room_h_px)
+	_set_follower()
+
+
+func _set_follower() -> void:
+	_follower_id = GameState.get_follower_id()
+	follower.configure_character(_follower_id, player, GameConstants.FOLLOWER_TRAIL_SPACING)
+
+
+func _sync_company() -> void:
+	if GameState.current_room_id != _room_id:
+		return
+	if _follower_id != GameState.get_follower_id():
+		_set_follower()
+	if _room_id != GameConstants.TOWN_ROOM_ID:
+		return
+	var person: Dictionary = GameState.waiting_friend()
+	if _friend != null and person.is_empty():
+		if _friend.is_targeted():
+			player.reset_trail(player.position)
+			follower.position = _friend.position
+		entities_layer.remove_child(_friend)
+		_friend.queue_free()
+		_friend = null
+	elif _friend == null and not person.is_empty():
+		_friend = INTERACTABLE_SCENE.instantiate() as Interactable
+		_friend.name = "Npc_" + person.id
+		_friend.position = MapGeometry.vector(person.pos)
+		_friend.setup_from_room_config(person, DataManager.characters[person.actor])
+		var tray := Sprite2D.new()
+		tray.texture = DataManager.load_texture(person.basket.path)
+		tray.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tray.position = MapGeometry.vector(person.basket.offset)
+		tray.scale = Vector2.ONE * float(person.basket.scale)
+		if tray.texture != null:
+			tray.offset.y = -tray.texture.get_height() * 0.5
+		_friend.add_child(tray)
+		entities_layer.add_child(_friend)
+
+
+func _change_scenery(cfg: Dictionary) -> void:
+	var saved: RoomScenery = _stored.get(cfg.id)
+	_stored.erase(cfg.id)
+	if saved != null and not is_same(saved.source, cfg):
+		saved.discard()
+		saved = null
+	if _scenery != null:
+		_scenery.park([entities_layer, portals_layer, decor_back_layer, decor_front_layer, collision_bodies], entities_layer)
+		if _stored.size() >= RoomScenery.MAX_ROOMS or _scenery.source.id == cfg.id:
+			_scenery.discard()
+		else:
+			_stored[_scenery.source.id] = _scenery
+	elif saved != null:
+		for layer: TileMapLayer in [ground_layer, wall_layer, overhead_layer]:
+			map_root.remove_child(layer)
+			layer.queue_free()
+	_clear_dynamic_nodes()
+	if saved != null:
+		backdrop_sprite.visible = false
+		backdrop_sprite.texture = null
+		_scenery = saved
+		ground_layer = saved.terrain[0]
+		wall_layer = saved.terrain[1]
+		overhead_layer = saved.terrain[2]
+		saved.restore()
+		_window_views.assign(saved.windows)
+		_rotating_props.assign(saved.rotations)
+		_booths.merge(saved.booths)
+		return
+	if _scenery != null:
+		ground_layer = _new_layer("GroundLayer", -5, false)
+		wall_layer = _new_layer("WallLayer", -4, true)
+		overhead_layer = _new_layer("OverheadLayer", 15, false)
+	_scenery = null
+	_build_scenery(cfg)
+	if RoomScenery.reusable(cfg):
+		_scenery = RoomScenery.new()
+		_scenery.source = cfg
+		_scenery.terrain = [ground_layer, wall_layer, overhead_layer]
+		_scenery.windows.assign(_window_views)
+		_scenery.rotations.assign(_rotating_props)
+		_scenery.booths = _booths.duplicate()
+
+
+func _new_layer(label: String, depth: int, solid: bool) -> TileMapLayer:
+	var layer := TileMapLayer.new()
+	layer.name = label
+	layer.z_index = depth
+	layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	layer.collision_enabled = solid
+	map_root.add_child(layer)
+	return layer
+
+
+func _build_scenery(cfg: Dictionary) -> void:
 	for layer: TileMapLayer in [ground_layer, wall_layer, overhead_layer]:
 		layer.clear()
 
@@ -180,36 +341,19 @@ func build_layout(cfg: Dictionary, spawn_key: String) -> void:
 		backdrop_sprite.visible = false
 		backdrop_sprite.texture = null
 		var tileset_path: String = String(cfg.get("tileset", ""))
-		var tileset: TileSet = load(tileset_path) as TileSet if ResourceLoader.exists(tileset_path) else null
+		var tileset: TileSet = DataManager.load_tileset(tileset_path)
 		for layer: TileMapLayer in [ground_layer, wall_layer, overhead_layer]:
 			layer.tile_set = tileset
 		var legend: Dictionary = cfg.get("legend", {})
 		_paint_layer(ground_layer, cfg.get("ground_grid", []), legend)
 		_paint_layer(wall_layer, cfg.get("wall_grid", []), legend)
 		_paint_layer(overhead_layer, cfg.get("overhead_grid", []), legend)
-
-	var tile_size: int = int(cfg.get("tile_size", 32))
-	var room_w_px: int = int(cfg.get("width_tiles", 18)) * tile_size
-	var room_h_px: int = int(cfg.get("height_tiles", 14)) * tile_size
+	wall_layer.update_internals()
 
 	_spawn_collision_rects(cfg.get("collision_rects", []))
 	_spawn_decorations(cfg.get("decorations", []))
 	_spawn_interactables(cfg.get("interactables", []))
-	_spawn_npcs(cfg.get("npcs", []))
-	_spawn_encounters(cfg.get("encounters", []))
 	_spawn_portals(cfg.get("portals", []))
-	_apply_atmosphere_and_lights(cfg, room_w_px, room_h_px)
-	_ambient = world_modulate.color
-	_apply_ambience(cfg)
-	_update_town(GameState.day_minute(), true)
-
-	var spawns: Dictionary = cfg.get("spawn_points", {})
-	var spawn_raw: Variant = spawns.get(spawn_key, cfg.get("player_spawn", [96, 96]))
-	var spawn_pos: Vector2 = MapGeometry.vector(spawn_raw, Vector2(96.0, 96.0))
-	player.configure_character(GameState.get_leader_id())
-	player.reset_trail(spawn_pos)
-	player.configure_camera_limits(room_w_px, room_h_px)
-	follower.configure_character(GameState.get_follower_id(), player, GameConstants.FOLLOWER_TRAIL_SPACING)
 
 
 func _update_bridge() -> void:
@@ -222,6 +366,7 @@ func _update_bridge() -> void:
 	for x: int in range(span.x):
 		for y: int in range(span.y):
 			wall_layer.erase_cell(origin + Vector2i(x, y))
+	wall_layer.update_internals()
 	var deck := Sprite2D.new()
 	deck.texture = DataManager.load_texture(_bridge.sprite_path)
 	deck.position = (Vector2(origin) + Vector2(span) * 0.5) * tile
@@ -231,6 +376,7 @@ func _update_bridge() -> void:
 
 
 func _clear_dynamic_nodes() -> void:
+	_friend = null
 	_rotating_props.clear()
 	_street_lamps.clear()
 	_booths.clear()
@@ -239,21 +385,12 @@ func _clear_dynamic_nodes() -> void:
 	_patrols.clear()
 	_roamers.clear()
 	_convoy = null
-	for child in entities_layer.get_children():
-		if child != player and child != follower:
-			if child is Interactable:
-				entities_layer.remove_child(child)
+	for layer: Node2D in [entities_layer, portals_layer, decor_back_layer, decor_front_layer, collision_bodies, lights_layer]:
+		for child: Node in layer.get_children():
+			if child == player or child == follower:
+				continue
+			layer.remove_child(child)
 			child.queue_free()
-	for child in portals_layer.get_children():
-		child.queue_free()
-	for child in decor_back_layer.get_children():
-		child.queue_free()
-	for child in decor_front_layer.get_children():
-		child.queue_free()
-	for child in collision_bodies.get_children():
-		child.queue_free()
-	for child in lights_layer.get_children():
-		child.queue_free()
 
 
 func _apply_atmosphere_and_lights(cfg: Dictionary, room_w_px: int, room_h_px: int) -> void:
@@ -287,7 +424,7 @@ func _apply_atmosphere_and_lights(cfg: Dictionary, room_w_px: int, room_h_px: in
 		pt.energy = float(ld.get("energy", 0.7))
 		pt.texture_scale = float(ld.get("scale", 1.2))
 		lights_layer.add_child(pt)
-		if _room_id == GameConstants.TOWN_ROOM_ID:
+		if _outdoor:
 			_street_lamps.append({"lamp": pt, "base": pt.energy, "keeper": ld.get("keeper", "")})
 		var pulse: float = float(ld.get("pulse", 0.0))
 		if pulse > 0.0:
@@ -421,8 +558,8 @@ func _spawn_interactables(list: Array) -> void:
 		var inst: Interactable = INTERACTABLE_SCENE.instantiate() as Interactable
 		inst.name = "Obj_" + String(cfg.get("id", "unknown"))
 		inst.position = MapGeometry.vector(cfg.get("pos"))
-		entities_layer.add_child(inst)
 		inst.setup_from_room_config(cfg)
+		entities_layer.add_child(inst)
 
 
 func _spawn_npcs(list: Array) -> void:
@@ -447,29 +584,50 @@ func _add_npc(cfg: Dictionary) -> Interactable:
 	var inst: Interactable = INTERACTABLE_SCENE.instantiate() as Interactable
 	inst.name = "Npc_" + String(cfg.npc_id)
 	inst.position = MapGeometry.vector(cfg.pos)
+	inst.setup_from_room_config(cfg, DataManager.npcs.get(cfg.npc_id, {}))
 	entities_layer.add_child(inst)
-	inst.setup_from_room_config(cfg, DataManager.get_npc(cfg.npc_id))
 	return inst
 
 
+func _advance_sky(delta: float) -> void:
+	var minute: float = fposmod(GameState.world_minutes, GameConstants.DAY_MINUTES)
+	if _fade >= 1.0 and is_zero_approx(minute - _last_minute):
+		return
+	_last_minute = minute
+	var sky: Dictionary = DataManager.town.sky(minute)
+	_fade = minf(1.0, _fade + delta / 1.5)
+	var weight: float = smoothstep(0.0, 1.0, _fade)
+	_tint = _from_tint.lerp(sky.color, weight)
+	_sun = _from_sun.lerp(sky.sun, weight)
+	if not _outdoor:
+		world_modulate.color = _ambient * Color.WHITE.lerp(_tint, DataManager.town.indoor_tint)
+		for window: Sprite2D in _window_views:
+			window.self_modulate = _tint
+		return
+	world_modulate.color = _ambient * _tint
+	(cloud_shadow_overlay.material as ShaderMaterial).set_shader_parameter("sunlight", _sun)
+	var gain: float = lerpf(DataManager.town.night_light_gain, 0.25, _sun.x)
+	for entry: Dictionary in _street_lamps:
+		entry.lamp.energy = entry.base * gain if entry.lit else 0.0
+
+
 func _update_town(minute: int, arriving: bool = false) -> void:
+	if arriving:
+		_fade = 1.0
+		_last_minute = -1.0
+	elif GameState.ui_mode == GameConstants.UIMode.SHOP:
+		_from_tint = _tint
+		_from_sun = _sun
+		_fade = 0.0
+	for entry: Dictionary in _street_lamps:
+		entry.lit = entry.keeper.is_empty() or GameState.shop_open(entry.keeper)
+	_advance_sky(0.0)
 	if not DataManager.town.applies(_room_id):
 		return
-	var tint: Color = DataManager.town.sky(minute).color
-	if _room_id != GameConstants.TOWN_ROOM_ID:
-		for window: Sprite2D in _window_views:
-			window.self_modulate = tint * tint
-		tint = Color.WHITE.lerp(tint, DataManager.town.indoor_tint)
-	else:
-		var gain: float = 1.0 + DataManager.town.night_light_gain * (1.0 - tint.g)
-		for entry: Dictionary in _street_lamps:
-			var lit: bool = entry.keeper.is_empty() or GameState.shop_open(entry.keeper)
-			entry.lamp.energy = entry.base * gain if lit else 0.0
-		for id: String in _booths:
-			var closed: bool = not GameState.shop_open(id)
-			_booths[id].sign.visible = closed
-			_booths[id].stall.self_modulate = Color("aaa6ae") if closed else Color.WHITE
-	world_modulate.color = _ambient * tint
+	for id: String in _booths:
+		var closed: bool = not GameState.shop_open(id)
+		_booths[id].sign.visible = closed
+		_booths[id].stall.self_modulate = Color("aaa6ae") if closed else Color.WHITE
 	var local_time: float = fposmod(GameState.world_minutes, GameConstants.DAY_MINUTES)
 	var reserved: Vector2 = player.position
 	if arriving:
@@ -489,7 +647,7 @@ func _update_town(minute: int, arriving: bool = false) -> void:
 		if patrol == null:
 			patrol = TownPatrol.new(_add_npc(cfg))
 			_patrols[id] = patrol
-		if patrol.start != int(shift.start):
+		if patrol.start != int(shift.start) or GameState.ui_mode == GameConstants.UIMode.SHOP:
 			patrol.begin(shift, local_time, reserved)
 
 
@@ -527,7 +685,7 @@ func _park_convoy(marker: FieldEnemy, story: Dictionary) -> void:
 	_convoy = Node2D.new()
 	_convoy.name = "Roadside"
 	_convoy.y_sort_enabled = true
-	_convoy.position = MapGeometry.vector(DataManager.get_room(_room_id).get("encounter_stage_offset"))
+	_convoy.position = MapGeometry.vector(DataManager.rooms.get(_room_id, {}).get("encounter_stage_offset"))
 	_convoy.position -= marker.position
 	marker.add_child(_convoy)
 	_populate_stage(_convoy, scene.staging, true)
@@ -551,22 +709,31 @@ func _spawn_portals(list: Array) -> void:
 		portal.setup_from_config(cfg)
 
 
-func get_player() -> Player:
-	return player
+func landing_error(point: Vector2, check_enemies: bool) -> String:
+	if not point.is_finite() or not _bounds.has_point(point):
+		return "超出地图范围"
+	var pose: Transform2D = player.global_transform
+	pose.origin = map_root.to_global(point)
+	if player.test_move(pose, Vector2.ZERO, null, 0.001, true):
+		return "与实体或墙体重叠"
+	var body: CollisionShape2D = player.body_shape
+	var feet: Transform2D = pose * body.transform
+	for door: MapPortal in portals_layer.get_children():
+		if body.shape.collide(feet, door.shape_node.shape, door.shape_node.global_transform):
+			return "与传送门重叠"
+	if check_enemies:
+		for enemy: Node in entities_layer.get_children():
+			if enemy is FieldEnemy and body.shape.collide(feet, enemy.hitbox.shape, enemy.hitbox.global_transform):
+				return "与怪物重叠"
+	return ""
 
 
 func restore_player(xy: Array, direction: String) -> bool:
-	var room: Dictionary = DataManager.get_room(GameState.current_room_id)
-	var point: Vector2 = MapGeometry.vector(xy, Vector2(-1, -1))
-	var bounds: Rect2 = Rect2(0, 0, room.width_tiles * room.tile_size, room.height_tiles * room.tile_size)
-	var valid: bool = point.is_finite() and bounds.has_point(point)
-	if valid:
-		var pose: Transform2D = player.global_transform
-		pose.origin = map_root.to_global(point)
-		valid = not player.test_move(pose, Vector2.ZERO, null, 0.001, true)
+	var point: Vector2 = MapGeometry.vector(xy, Vector2.INF)
+	var valid: bool = landing_error(point, false).is_empty()
 	if valid:
 		player.reset_trail(point)
 	player.restore_facing(direction)
-	follower.configure_character(GameState.get_follower_id(), player, GameConstants.FOLLOWER_TRAIL_SPACING)
+	_set_follower()
 	player.camera.reset_smoothing()
 	return valid

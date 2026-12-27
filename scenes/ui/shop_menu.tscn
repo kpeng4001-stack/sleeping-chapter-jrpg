@@ -1,5 +1,6 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
+[ext_resource type="Material" path="res://assets/themes/atlas_locket.tres" id="locket"]
 [ext_resource type="Material" path="res://assets/themes/atlas_inlay.tres" id="inlay"]
 [ext_resource type="Script" path="res://scripts/ui/shop_menu.gd" id="save"]
 
@@ -61,6 +62,7 @@ theme_type_variation = &"TitleLabel"
 theme_override_font_sizes/font_size = 28
 
 [node name="Close" type="Button" parent="Board"]
+mouse_default_cursor_shape = 2
 offset_left = 685
 offset_top = 32
 offset_right = 861
@@ -70,21 +72,23 @@ focus_mode = 0
 
 
 [node name="Portrait" type="TextureRect" parent="Board"]
-offset_left = 50
-offset_top = 123
-offset_right = 342
-offset_bottom = 415
+material = ExtResource("locket")
+offset_left = 55
+offset_top = 127
+offset_right = 337
+offset_bottom = 409
+texture_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Keeper" type="Label" parent="Board"]
 offset_left = 44
-offset_top = 427
+offset_top = 408
 offset_right = 348
-offset_bottom = 473
+offset_bottom = 466
 theme_override_font_sizes/font_size = 26
 vertical_alignment = 1
-theme_type_variation = &"TitleLabel"
+theme_type_variation = &"KeeperPlate"
 horizontal_alignment = 1
 
 [node name="Caption" type="Label" parent="Board"]
@@ -164,6 +168,28 @@ theme_type_variation = &"InkTitle"
 horizontal_alignment = 1
 text = "货    单"
 
+[node name="Previous" type="Button" parent="Board/Ledger"]
+offset_left = 68
+offset_top = 13
+offset_right = 132
+offset_bottom = 55
+theme_type_variation = &"Order"
+focus_mode = 0
+mouse_default_cursor_shape = 2
+tooltip_text = "上一页"
+text = "◀"
+
+[node name="Next" type="Button" parent="Board/Ledger"]
+offset_left = 392
+offset_top = 13
+offset_right = 456
+offset_bottom = 55
+theme_type_variation = &"Order"
+focus_mode = 0
+mouse_default_cursor_shape = 2
+tooltip_text = "下一页"
+text = "▶"
+
 [node name="Rows" type="Control" parent="Board"]
 offset_left = 379
 offset_top = 239
@@ -198,41 +224,63 @@ theme_override_font_sizes/font_size = 23
 focus_mode = 0
 
 
-[node name="Detail" type="Label" parent="Board"]
+[node name="Rule" type="ColorRect" parent="Board"]
+offset_left = 397
+offset_top = 396
+offset_right = 848
+offset_bottom = 398
+mouse_filter = 2
+color = Color(0.5, 0.24, 0.07, 0.46)
+
+[node name="Detail" type="RichTextLabel" parent="Board"]
 offset_left = 390
 offset_top = 397
-theme_type_variation = &"InkNote"
 offset_right = 852
 offset_bottom = 513
-theme_override_font_sizes/font_size = 21
+mouse_filter = 2
+scroll_active = false
+theme_override_colors/default_color = Color(0.32, 0.174, 0.102, 1)
+theme_override_font_sizes/normal_font_size = 20
+theme_override_constants/line_separation = 3
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="Message" type="Label" parent="Board"]
 offset_left = 381
-offset_top = 518
+offset_top = 532
 offset_right = 861
-offset_bottom = 558
+offset_bottom = 580
 theme_override_font_sizes/font_size = 20
 vertical_alignment = 1
-
+autowrap_mode = 3
 horizontal_alignment = 1
 
 [node name="Trade" type="Button" parent="Board"]
 offset_left = 379
-offset_top = 564
+offset_top = 587
 offset_right = 861
-offset_bottom = 626
+offset_bottom = 649
 theme_override_font_sizes/font_size = 24
 focus_mode = 0
 
 
-[node name="Help" type="Label" parent="Board"]
-offset_left = 38
-offset_top = 630
-offset_right = 878
-offset_bottom = 674
-theme_override_font_sizes/font_size = 18
-vertical_alignment = 1
-horizontal_alignment = 1
-theme_type_variation = &"MutedLabel"
+[node name="Lower" type="Button" parent="Board"]
+visible = false
+offset_left = 379
+offset_top = 529
+offset_right = 609
+offset_bottom = 577
+theme_override_font_sizes/font_size = 21
+focus_mode = 0
+text = "目标 −1    [Q]"
+
+
+[node name="Higher" type="Button" parent="Board"]
+visible = false
+offset_left = 631
+offset_top = 529
+offset_right = 861
+offset_bottom = 577
+theme_override_font_sizes/font_size = 21
+focus_mode = 0
+text = "目标 +1    [E]"

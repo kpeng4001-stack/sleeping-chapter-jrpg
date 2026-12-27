@@ -19,13 +19,125 @@
         "path": "res://assets/audio/bgm/battle.ogg",
         "gain_db": -6.5
       },
+      "canyon": {
+        "path": "res://assets/audio/bgm/canyon.ogg",
+        "gain_db": -5,
+        "downbeat": 0.14
+      },
+      "cellar_skirmish": {
+        "path": "res://assets/audio/bgm/cellar_skirmish.ogg",
+        "gain_db": -5
+      },
+      "charge": {
+        "path": "res://assets/audio/bgm/charge.ogg",
+        "gain_db": -12,
+        "bpm": 144
+      },
+      "colossus": {
+        "path": "res://assets/audio/bgm/colossus.ogg",
+        "gain_db": -6,
+        "downbeat": 0.136
+      },
+      "copper": {
+        "path": "res://assets/audio/bgm/copper.ogg",
+        "gain_db": -5
+      },
+      "drums": {
+        "path": "res://assets/audio/bgm/drums.ogg",
+        "gain_db": -10,
+        "bpm": 144
+      },
+      "dust": {
+        "path": "res://assets/audio/bgm/dust.ogg",
+        "gain_db": -5
+      },
+      "embers": {
+        "path": "res://assets/audio/bgm/embers.ogg",
+        "gain_db": -5
+      },
+      "escapement": {
+        "path": "res://assets/audio/bgm/escapement.ogg",
+        "gain_db": -9,
+        "bpm": 148
+      },
+      "forge_skirmish": {
+        "path": "res://assets/audio/bgm/forge_skirmish.ogg",
+        "gain_db": -5
+      },
       "guardian": {
         "path": "res://assets/audio/bgm/guardian.ogg",
         "gain_db": -6.5
       },
+      "kites": {
+        "path": "res://assets/audio/bgm/kites.ogg",
+        "gain_db": -5
+      },
+      "lamplight": {
+        "path": "res://assets/audio/bgm/lamplight.ogg",
+        "gain_db": -5,
+        "downbeat": 1.67
+      },
+      "loaves": {
+        "path": "res://assets/audio/bgm/loaves.ogg",
+        "gain_db": -5
+      },
+      "march": {
+        "path": "res://assets/audio/bgm/march.ogg",
+        "gain_db": -10,
+        "bpm": 100
+      },
+      "market": {
+        "path": "res://assets/audio/bgm/market.ogg",
+        "gain_db": -5
+      },
+      "meadow_skirmish": {
+        "path": "res://assets/audio/bgm/meadow_skirmish.ogg",
+        "gain_db": -5
+      },
+      "memory": {
+        "path": "res://assets/audio/bgm/memory.ogg",
+        "gain_db": -2.5
+      },
+      "overheat": {
+        "path": "res://assets/audio/bgm/overheat.ogg",
+        "gain_db": -9,
+        "bpm": 144
+      },
+      "overture": {
+        "path": "res://assets/audio/bgm/overture.ogg",
+        "gain_db": -2.5
+      },
+      "piston": {
+        "path": "res://assets/audio/bgm/piston.ogg",
+        "gain_db": -10,
+        "bpm": 144
+      },
+      "relic": {
+        "path": "res://assets/audio/bgm/relic.ogg",
+        "gain_db": -10,
+        "bpm": 103
+      },
+      "ridge": {
+        "path": "res://assets/audio/bgm/ridge.ogg",
+        "gain_db": -5
+      },
+      "ridge_skirmish": {
+        "path": "res://assets/audio/bgm/ridge_skirmish.ogg",
+        "gain_db": -5
+      },
+      "rivets": {
+        "path": "res://assets/audio/bgm/rivets.ogg",
+        "gain_db": -10,
+        "bpm": 88
+      },
       "road": {
         "path": "res://assets/audio/bgm/road.ogg",
         "gain_db": -5
+      },
+      "rotor": {
+        "path": "res://assets/audio/bgm/rotor.ogg",
+        "gain_db": -10,
+        "bpm": 148
       },
       "ruin": {
         "path": "res://assets/audio/bgm/ruin.ogg",
@@ -35,15 +147,178 @@
         "path": "res://assets/audio/bgm/seal.ogg",
         "gain_db": -4
       },
+      "sparks": {
+        "path": "res://assets/audio/bgm/sparks.ogg",
+        "gain_db": -5
+      },
+      "star_chase": {
+        "path": "res://assets/audio/bgm/star_chase.ogg",
+        "gain_db": -5
+      },
       "town": {
         "path": "res://assets/audio/bgm/town.ogg",
         "gain_db": -5
+      },
+      "vault": {
+        "path": "res://assets/audio/bgm/vault.ogg",
+        "gain_db": -4
+      },
+      "waltz": {
+        "path": "res://assets/audio/bgm/waltz.ogg",
+        "gain_db": -6,
+        "bpm": 120
+      },
+      "window": {
+        "path": "res://assets/audio/bgm/window.ogg",
+        "gain_db": -5
+      }
+    },
+    "score": {
+      "town": {
+        "bpm": 101,
+        "bar": 4,
+        "alternates": [
+          "market",
+          "loaves"
+        ],
+        "flag": "flag_prologue_seal_obtained",
+        "parts": [
+          "march"
+        ]
+      },
+      "lamplight": {
+        "bpm": 80,
+        "bar": 3,
+        "alternates": [
+          "window",
+          "embers"
+        ],
+        "flag": "flag_prologue_seal_obtained",
+        "parts": [
+          "waltz"
+        ]
+      },
+      "road": {
+        "bpm": 130,
+        "bar": 3,
+        "alternates": [
+          "kites",
+          "ridge"
+        ],
+        "flag": "flag_prologue_completed",
+        "parts": [
+          "waltz"
+        ]
+      },
+      "ruin": {
+        "bpm": 103,
+        "bar": 4,
+        "alternates": [
+          "dust",
+          "vault"
+        ],
+        "flag": "flag_prologue_seal_obtained",
+        "parts": [
+          "relic"
+        ]
+      },
+      "canyon": {
+        "bpm": 88,
+        "bar": 4,
+        "alternates": [
+          "copper",
+          "sparks"
+        ],
+        "flag": "flag_ch1_seal_obtained",
+        "parts": [
+          "rivets"
+        ]
+      },
+      "battle": {
+        "bpm": 146,
+        "bar": 4,
+        "parts": [
+          "drums",
+          "charge"
+        ]
+      },
+      "colossus": {
+        "bpm": 144,
+        "bar": 4,
+        "parts": [
+          "piston",
+          "overheat"
+        ]
+      },
+      "guardian": {
+        "bpm": 148,
+        "bar": 4,
+        "parts": [
+          "rotor",
+          "escapement"
+        ]
+      },
+      "meadow_skirmish": {
+        "bpm": 150,
+        "bar": 4,
+        "parts": [
+          "drums",
+          "charge"
+        ]
+      },
+      "ridge_skirmish": {
+        "bpm": 136,
+        "bar": 4,
+        "parts": [
+          "drums",
+          "charge"
+        ]
+      },
+      "cellar_skirmish": {
+        "bpm": 128,
+        "bar": 4,
+        "parts": [
+          "drums",
+          "charge"
+        ]
+      },
+      "forge_skirmish": {
+        "bpm": 140,
+        "bar": 4,
+        "parts": [
+          "drums",
+          "charge"
+        ]
+      },
+      "star_chase": {
+        "bpm": 156,
+        "bar": 4,
+        "parts": [
+          "drums",
+          "charge"
+        ]
       }
     },
     "ambience": {
       "birds": {
         "path": "res://assets/audio/ambience/birds.ogg",
-        "gain_db": -6
+        "gain_db": -11
+      },
+      "crickets": {
+        "path": "res://assets/audio/ambience/crickets.ogg",
+        "gain_db": -8
+      },
+      "furnace": {
+        "path": "res://assets/audio/ambience/furnace.ogg",
+        "gain_db": -7
+      },
+      "hearth": {
+        "path": "res://assets/audio/ambience/hearth.ogg",
+        "gain_db": -9
+      },
+      "river": {
+        "path": "res://assets/audio/ambience/water.ogg",
+        "gain_db": -15
       },
       "water": {
         "path": "res://assets/audio/ambience/water.ogg",
@@ -52,10 +327,19 @@
       "wind": {
         "path": "res://assets/audio/ambience/wind.ogg",
         "gain_db": -6
+      },
+      "pipes": {
+        "path": "res://assets/audio/ambience/pipes.ogg",
+        "gain_db": -10
+      },
+      "mill": {
+        "path": "res://assets/audio/ambience/mill.ogg",
+        "gain_db": -10
       }
     },
     "sfx": {
       "alchemy": "res://assets/audio/sfx/sfx_alchemy.wav",
+      "bell_peck": "res://assets/audio/sfx/sfx_bell_peck.wav",
       "boost_up": "res://assets/audio/sfx/sfx_boost_up.wav",
       "bow": "res://assets/audio/sfx/sfx_bow.wav",
       "bridge": "res://assets/audio/sfx/sfx_bridge.wav",
@@ -73,8 +357,16 @@
       "heal": "res://assets/audio/sfx/sfx_heal.wav",
       "impact": "res://assets/audio/sfx/sfx_impact.wav",
       "invalid": "res://assets/audio/sfx/sfx_invalid.wav",
+      "knock": "res://assets/audio/sfx/sfx_knock.wav",
+      "latch": "res://assets/audio/sfx/sfx_latch.wav",
+      "lid_reply": "res://assets/audio/sfx/sfx_lid_reply.wav",
+      "lift": "res://assets/audio/sfx/sfx_lift.wav",
+      "lunchbox": "res://assets/audio/sfx/sfx_lunchbox.wav",
       "page_turn": "res://assets/audio/sfx/sfx_page_turn.wav",
+      "pipe_call": "res://assets/audio/sfx/sfx_pipe_call.wav",
+      "pipe_last": "res://assets/audio/sfx/sfx_pipe_last.wav",
       "quill": "res://assets/audio/sfx/sfx_quill.wav",
+      "rail": "res://assets/audio/sfx/sfx_rail.wav",
       "save": "res://assets/audio/sfx/sfx_save.wav",
       "scan": "res://assets/audio/sfx/sfx_scan.wav",
       "seal_resonance": "res://assets/audio/sfx/sfx_seal_resonance.wav",
@@ -93,6 +385,7 @@
       "type_hilda": "res://assets/audio/sfx/sfx_type_hilda.wav",
       "type_narrator": "res://assets/audio/sfx/sfx_type_narrator.wav",
       "type_raine": "res://assets/audio/sfx/sfx_type_raine.wav",
+      "vent": "res://assets/audio/sfx/sfx_vent.wav",
       "victory": "res://assets/audio/sfx/sfx_victory.wav",
       "wind_dial": "res://assets/audio/sfx/sfx_wind_dial.wav"
     },
@@ -135,7 +428,7 @@
       },
       "ruin": {
         "music": "ruin",
-        "ambience": "wind",
+        "ambience": "mill",
         "steps": [
           "step_stone",
           "step_stone_b"
@@ -150,6 +443,42 @@
           "step_stone_b"
         ],
         "indoor": false
+      },
+      "bridge_memory": {
+        "music": "memory",
+        "ambience": "river",
+        "steps": [
+          "step_wood",
+          "step_wood_b"
+        ],
+        "indoor": false
+      },
+      "foundry": {
+        "music": "canyon",
+        "ambience": "furnace",
+        "steps": [
+          "step_stone",
+          "step_stone_b"
+        ],
+        "indoor": true
+      },
+      "shift": {
+        "music": "canyon",
+        "ambience": "pipes",
+        "steps": [
+          "step_wood",
+          "step_wood_b"
+        ],
+        "indoor": true
+      },
+      "hearth": {
+        "music": "town",
+        "ambience": "hearth",
+        "steps": [
+          "step_wood",
+          "step_wood_b"
+        ],
+        "indoor": true
       }
     },
     "rooms": {
@@ -160,17 +489,17 @@
       "room_old_windmill_ruin": "ruin",
       "room_wind_cellar": "ruin",
       "room_west_border_gate": "gate",
-      "room_red_shift": "indoors",
-      "room_iron_pot": "indoors",
-      "room_ember_hall": "indoors",
-      "room_copper_forge": "indoors",
+      "room_red_shift": "shift",
+      "room_iron_pot": "shift",
+      "room_ember_hall": "foundry",
+      "room_copper_forge": "foundry",
       "room_red_anvil": "indoors",
       "room_field_goods": "indoors",
       "room_mint_leaf": "indoors",
-      "room_golden_loaf": "indoors",
+      "room_golden_loaf": "hearth",
       "room_blue_stitch": "indoors",
       "room_north_star": "indoors",
-      "room_windbell_inn": "indoors",
+      "room_windbell_inn": "hearth",
       "room_raine_living": "indoors",
       "room_inn_upstairs": "indoors",
       "room_home_post": "indoors",
@@ -179,23 +508,35 @@
       "room_home_bird": "indoors"
     },
     "battle_default": "battle",
+    "battle_rooms": {
+      "room_windbell_road": "battle",
+      "room_bell_meadow": "meadow_skirmish",
+      "room_old_windmill_ruin": "ridge_skirmish",
+      "room_wind_cellar": "cellar_skirmish",
+      "room_ember_hall": "forge_skirmish"
+    },
     "encounters": {
-      "ember_colossus": "guardian",
-      "windmill_guardian": "guardian"
+      "ember_colossus": "colossus",
+      "windmill_guardian": "guardian",
+      "cellar_star": "star_chase"
     },
     "story": {
-      "dlg_borrow_seal": "seal"
+      "dlg_borrow_seal": "seal",
+      "dlg_loan": "seal"
     },
     "weapons": {
       "bow": "bow",
       "shield": "impact",
       "dagger": "swing",
       "sword": "swing",
-      "staff": "impact"
+      "staff": "impact",
+      "axe": "impact"
     },
     "skills": {
+      "skill_tailwind": "gust",
       "skill_gale_shot": "gust",
       "skill_survey_eye": "scan",
+      "skill_stoke": "skillet_bash",
       "skill_iron_bash": "skillet_bash",
       "skill_skillet_feast": "heal",
       "skill_fork_arrow": "bow",
@@ -223,7 +564,86 @@
       "honey_sting": "swing",
       "mail_claw": "swing",
       "bell_dive": "gust",
-      "bell_echo": "scan"
+      "bell_echo": "bell_peck",
+      "tusk_rush": "swing",
+      "gear_roar": "golem",
+      "star_skip": "bell_peck",
+      "clock_peck": "latch",
+      "grain_sweep": "gust",
+      "skill_comet": "seal_resonance",
+      "skill_star_frost": "seal_resonance",
+      "skill_arc_spark": "flame",
+      "skill_silk": "swing",
+      "skill_double_nick": "swing",
+      "skill_pocket_check": "coin",
+      "skill_briar": "gust",
+      "skill_herb_mist": "heal",
+      "skill_lullaby_spore": "gust",
+      "skill_tack": "swing",
+      "skill_dune_cleave": "swing",
+      "skill_captain_shanty": "boost_up",
+      "valve_snap": "vent",
+      "crystal_roll": "golem",
+      "slag_splash": "flame",
+      "rail_rush": "rail",
+      "dew_arc": "slime",
+      "reed_peck": "impact",
+      "petal_fan": "gust",
+      "crown_charge": "golem",
+      "cap_punch": "impact",
+      "horn_lift": "golem",
+      "moon_dust": "gust",
+      "lock_bite": "impact",
+      "coal_puff": "flame",
+      "gauge_ray": "vent",
+      "crust_quake": "golem",
+      "kiln_breath": "flame",
+      "skill_pressure": "forge",
+      "skill_valve": "vent",
+      "skill_spikes": "rail",
+      "skill_snowtrail": "bow",
+      "skill_volley_track": "bow",
+      "skill_homing": "gust",
+      "skill_glove": "swing",
+      "skill_salute": "swing",
+      "skill_scabbard": "knock",
+      "skill_auction": "coin",
+      "skill_sold": "knock",
+      "skill_bad_lot": "swing",
+      "skill_rollcall": "knock",
+      "skill_whistle": "pipe_call",
+      "skill_relief": "swing",
+      "skill_chime": "bell_peck",
+      "skill_handrail": "heal",
+      "skill_redirect_chime": "seal_resonance",
+      "skill_swarm": "gust",
+      "skill_migrate": "gust",
+      "skill_nectar": "heal",
+      "skill_inhale": "scan",
+      "skill_exhale": "gust",
+      "skill_fissure": "seal_resonance",
+      "skill_gather": "gust",
+      "skill_roast": "flame",
+      "skill_grind": "alchemy",
+      "skill_post": "page_turn",
+      "skill_express": "latch",
+      "skill_last_run": "gust",
+      "skill_pounce": "swing",
+      "skill_rebound": "bell_peck",
+      "skill_prowl": "swing"
+    },
+    "opening_track": "overture",
+    "prelude_zone": "bridge_memory",
+    "night": {
+      "start": 1140,
+      "end": 300,
+      "fade_seconds": 3.5,
+      "music": {
+        "town": "lamplight"
+      },
+      "ambience": {
+        "birds": "crickets"
+      }
     }
   }
 }

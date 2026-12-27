@@ -39,6 +39,15 @@ EventBus.state_changed.emit()
         self.assertIn("[Dependency]", str(self.check_source("scripts/main.gd", 'load("res://map_editor/editor.tscn")')))
         self.assertIn("[Dependency]", str(self.check_source("map_editor/editor.gd", "var panel: NoticePanel")))
 
+    def test_save_preview_uses_migrated_fields(self):
+        for body in ('int(data.get("party_exp", 0))', "float(entry.data['played_seconds'])",
+                     'var heroes: Array = snapshot.get("party_ids", [])'):
+            self.assertIn("SaveRecord", str(self.check_source("scripts/ui/slot.gd", body)))
+        for body in ('SaveRecord.played_seconds(entry.data)', 'SaveRecord.experience(data)',
+                     'var title: String = "party_exp"', 'var keys: Array = ["party_ids"]', 'return GameState.party_ids'):
+            self.assertEqual(self.check_source("scripts/ui/slot.gd", body), [])
+        self.assertEqual(self.check_source("scripts/core/save_record.gd", 'return data.get("party_exp", 0)'), [])
+
     def test_reject_cross_layer_types_and_scenes(self):
         for path, code in (
             ("scripts/ui/example.gd", "var actor: Player"),
@@ -63,6 +72,63 @@ EventBus.state_changed.emit()
         ):
             with self.subTest(statement=statement):
                 self.assertIn("[State]", str(self.check_source("scripts/ui/menu.gd", statement)))
+
+    def test_contextual_e_before_confirm(self):
+        accept = "event.is_action_pressed(GameConstants.ACTION_INTERACT)"
+        boost = "event.is_action_pressed(GameConstants.ACTION_BOOST_INC)"
+        for first, second, bad in ((accept, boost, True), (boost, accept, False)):
+            body = f"if {first}:\n    run()\nelif active and {second}:\n    act()"
+            self.assertEqual("[Input]" in str(self.check_source("scripts/ui/menu.gd", body)), bad)
+        self.assertEqual(self.check_source("scripts/ui/menu.gd", f"if {accept}:\n    run()\nif {boost}:\n    act()"), [])
+
+    def test_redundant_navigation_legends(self):
+        for path in ("scripts/ui/menu.gd", "scenes/battle/card.tscn"):
+            for caption in ("↑ ↓ 选择　 Z 确认", "方向键 / 滚轮  选择", "← → 选择　X 取消", "↑ ↓  翻页    ← → 筛选"):
+                self.assertIn("[Layout]", str(self.check_source(path, f'text = "{caption}"')))
+            for caption in ("确认强化 [Z]", "← → 移笔", "铜币 30 → 10"):
+                self.assertEqual(self.check_source(path, f'text = "{caption}"'), [])
+
+    def test_battle_preview_does_not_recalculate_healing(self):
+        path = "scripts/battle/battle_forecast.gd"
+        for lookup in ("DataManager.battle_rules.heal_boost[boost]", "rules.heal_boost [amount]"):
+            self.assertIn("recovery_preview", str(self.check_source(path, "result = value * " + lookup)))
+        self.assertEqual(self.check_source(path, "gain = battle.recovery_preview(id, slot, boost)"), [])
+        self.assertEqual(self.check_source("scripts/battle/logic/battle_engine.gd", "gain = _rules.heal_boost[boost]"), [])
+
+    def test_recycled_battle_buttons_check_the_press(self):
+        path = "scripts/battle/battle_ui.gd"
+        for action in ("_confirm", "_click.bind(i)", "_cancel", "_change_boost.bind(-1)", "_page.bind(1)"):
+            self.assertIn("[Input]", str(self.check_source(path, f"button.pressed.connect({action})")))
+            self.assertEqual(self.check_source(path, f"_bind_command(button, {action})"), [])
+        self.assertEqual(self.check_source(path, "$Finish/Panel/Close.pressed.connect(_close)"), [])
+        self.assertEqual(self.check_source("scripts/battle/tutorial.gd", "button.pressed.connect(_cancel)"), [])
+
+    def test_hover_requires_motion_for_selection(self):
+        for path in ("scripts/ui/menu.gd", "scripts/battle/menu.gd"):
+            for handler in ("_select.bind(i)", "_focus_choice.bind(i)", "func() -> void: _selected_choice_idx = i"):
+                self.assertIn("[Input]", str(self.check_source(path, "btn.mouse_entered.connect(" + handler + ")")))
+            self.assertEqual(self.check_source(path, "btn.gui_input.connect(_hover.bind(i))"), [])
+            self.assertEqual(self.check_source(path, "btn.mouse_entered.connect(show_tooltip)"), [])
+
+    def test_dynamic_visuals_join_pending_loads(self):
+        for path in ("scripts/ui/inventory.gd", "scripts/world/map.gd", "scripts/battle/foe.gd", "scripts/main.gd"):
+            for call in ("load(item.sprite_path)", "ResourceLoader.load(path)", "ResourceLoader.load_threaded_request(asset)"):
+                self.assertIn("DataManager", str(self.check_source(path, call)))
+            for call in ('preload("res://assets/sprites/floor.png")', 'load("res://assets/sprites/paper.png")',
+                         'print("load(item.sprite_path)")', "DataManager.load_texture(path)"):
+                self.assertEqual(self.check_source(path, call), [])
+        self.assertEqual(self.check_source("autoload/data_manager.gd", "load(path)"), [])
+        self.assertEqual(self.check_source("scripts/systems/audio_layer.gd", "load(path)"), [])
+
+    def test_config_file_uses_the_io_layer(self):
+        statement = "var prefs := ConfigFile.new()"
+        for path in ("scripts/ui/options.gd", "scripts/core/settings.gd", "scripts/world/player.gd",
+                     "map_editor/editor.gd"):
+            with self.subTest(path=path):
+                self.assertIn("[IO]", str(self.check_source(path, statement)))
+        for path in ("scripts/systems/preference_file.gd", "map_editor/editor_io.gd",
+                     "autoload/data_manager.gd", "tests/integration/test_audio.gd"):
+            self.assertEqual(self.check_source(path, statement), [])
 
     def test_reject_layout_input_io_and_nondeterminism(self):
         for path, statement, code in (
@@ -121,6 +187,14 @@ EventBus.state_changed.emit()
         typed = 'func query(keys: Array[String], fallback: String = "a,b") -> Dictionary'
         self.assertEqual(api.signatures(typed + ":"), [typed])
 
+    def test_ready_fields_are_part_of_the_public_contract(self):
+        code = '@onready var player: Player = $Player\n@onready var _shadow: Node = $Shadow'
+        self.assertEqual(api.signatures(code), ["@onready var player: Player"])
+
+    def test_untyped_ready_field_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "typed public field"):
+            api.signatures('@onready var player = $Player')
+
     def test_api_drift(self):
         code = "func _internal() -> void:\nfunc trade(qty: int = 1) -> bool:\nsignal sold(qty: int)"
         signatures = api.signatures(code)
@@ -156,6 +230,34 @@ class DataContractTests(unittest.TestCase):
             errors = contracts.check_registry(root, ["codex"])
             self.assertIn("unloaded.json", str(errors))
             self.assertIn("_load_section", str(errors))
+
+    def test_time_conditions(self):
+        data = {key: {key: {}} for key in ("rooms", "interactables", "dialogues", "skits", "path_actions")}
+        condition = {"time_of_day": "night", "flag": "flag_seen", "equals": False}
+        stages = [{"condition": condition}, {}]
+        data["interactables"]["interactables"]["seat"] = {"default": stages}
+        self.assertEqual(contracts.check_interactions(data), [])
+        stages.pop()
+        self.assertIn("unconditional", str(contracts.check_interactions(data)))
+        stages.append({})
+        condition["time_of_day"] = "dusk"
+        self.assertIn("time_of_day", str(contracts.check_interactions(data)))
+
+    def test_effects_in_optional_quests_and_skits(self):
+        data = {k: {k: {}} for k in ("rooms", "interactables", "dialogues", "skits", "path_actions", "books")}
+        data["books"]["books"]["guide"] = {}
+        branch = {"actions": [{"type": "unlock_book", "id": "guide"}, {"type": "set_flag", "key": "flag_done"}]}
+        data["interactables"]["interactables"]["well"] = {"quest": {"choices": [branch]}}
+        self.assertEqual(contracts.check_interactions(data), [])
+        for bad in ({"type": "unlock_book", "id": "missing"}, {"type": "unlock_skit", "id": "missing"},
+                    {"type": "unlock_codex", "id": []}, {"type": "set_flag", "key": " "},
+                    {"type": "set_flag", "key": "flag_done", "value": "false"}):
+            with self.subTest(effect=bad):
+                branch["actions"] = [bad]
+                self.assertIn("well.quest.choices[0].actions[0]", str(contracts.check_interactions(data)))
+        branch["actions"] = []
+        branch["condition"] = {"flag": "", "equals": False}
+        self.assertIn("well.quest.choices[0]", str(contracts.check_interactions(data)))
 
     def test_item_handover(self):
         data = {key: {key: {}} for key in ("rooms", "interactables", "dialogues", "skits", "path_actions", "items")}
