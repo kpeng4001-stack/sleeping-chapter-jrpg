@@ -1500,6 +1500,14 @@
         960
       ]
     },
+    "ui_mastery": {
+      "path": "assets/sprites/ui/mastery.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [672, 288]
+    },
     "ui_atlas_gear": {
       "path": "assets/sprites/ui/atlas_gear.svg",
       "category": "ui",

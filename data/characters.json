@@ -2,6 +2,31 @@
   "characters": {
     "raine": {
       "id": "raine",
+      "quest_title": "缺耳朵的风车",
+      "ex_quest": [
+        {
+          "object": "raine_compass",
+          "complete_flag": "flag_ex_bearing",
+          "goal": "回阁楼查看父亲的罗盘"
+        },
+        {
+          "object": "town_windmill",
+          "complete_flag": "flag_ex_skyline",
+          "goal": "到麦穗镇旧风车校准朝向"
+        },
+        {
+          "object": "road_stone_pillar",
+          "complete_flag": "flag_ex_bearing_back",
+          "requires_flag": "flag_prologue_completed",
+          "gate_hint": "在西境关口署名后回访",
+          "goal": "寻找风铃驿道倾斜的风纹界碑"
+        },
+        {
+          "object": "raine_window",
+          "complete_flag": "flag_ex_return",
+          "goal": "回阁楼，在木窗边补全归途"
+        }
+      ],
       "name": "莱恩",
       "english_name": "Raine",
       "age": 21,
@@ -34,9 +59,19 @@
       "trait_text": "红记  ·  鹰眼或招式命中已知弱点后，队友追击弱点多削 1 盾。",
       "study_skill": "skill_fork_arrow",
       "study_paths": [
-        ["skill_gale_shot", "skill_fork_arrow"],
-        ["skill_survey_eye", "familiar"],
-        ["skill_survey_eye", "co_draw", "ink"]
+        [
+          "skill_gale_shot",
+          "skill_fork_arrow"
+        ],
+        [
+          "skill_survey_eye",
+          "familiar"
+        ],
+        [
+          "skill_survey_eye",
+          "co_draw",
+          "ink"
+        ]
       ],
       "talents": {
         "familiar": {
@@ -62,13 +97,79 @@
             2
           ],
           "description": "每战首次击倒带红记的敌人，为 SP 比例最低的队员回复 %d SP。"
+        },
+        "draw": {
+          "name": "快弦",
+          "values": [
+            4,
+            8
+          ],
+          "description": "每轮首次弓击伤害提高 %d%%。",
+          "learn_level": 8
+        },
+        "focus": {
+          "name": "定睛",
+          "values": [
+            2,
+            3
+          ],
+          "description": "每战首次侦查后回复 %d SP。",
+          "learn_level": 8
+        },
+        "trail": {
+          "name": "引路人",
+          "values": [
+            5,
+            10
+          ],
+          "description": "每次破盾时回复 %d%% HP。",
+          "learn_level": 30
         }
       },
-      "skills": ["skill_gale_shot", "skill_survey_eye"],
-      "bio": "怀揣父亲留下的半本《苍环手绘图》与旧罗盘，患有严重空白地图强迫症的年轻制图师。"
+      "skills": [
+        "skill_gale_shot",
+        "skill_survey_eye"
+      ],
+      "bio": "怀揣父亲留下的半本《苍环手绘图》与旧罗盘，患有严重空白地图强迫症的年轻制图师。",
+      "advanced": [
+        "skill_redirect",
+        "skill_blank",
+        "skill_delay",
+        "skill_promise",
+        "skill_path"
+      ],
+      "ex_skills": [
+        "ex_skyline",
+        "ex_return"
+      ]
     },
     "hilda": {
       "id": "hilda",
+      "quest_title": "第七只碗",
+      "ex_quest": [
+        {
+          "object": "inn_stove_01",
+          "complete_flag": "flag_ex_supper",
+          "goal": "去风铃驿站一楼查看大铁灶"
+        },
+        {
+          "object": "bakery_display",
+          "complete_flag": "flag_ex_banquet",
+          "goal": "到金穗面包坊查看砖砌烤炉"
+        },
+        {
+          "object": "town_well",
+          "complete_flag": "flag_ex_rope",
+          "requires_flag": "flag_prologue_completed",
+          "gate_hint": "在西境关口署名后回访",
+          "goal": "到麦穗镇广场古井试提绳"
+        },
+        {
+          "object": "forge_display",
+          "complete_flag": "flag_ex_bulwark",
+          "goal": "在红砧铁匠铺锻炉旁试盾"
+        }
+      ],
       "name": "希尔达",
       "english_name": "Hilda",
       "age": 29,
@@ -99,8 +200,15 @@
       },
       "study_skill": "skill_pan_flip",
       "study_paths": [
-        ["skill_iron_bash", "skill_pan_flip"],
-        ["skill_skillet_feast", "apron", "extra"]
+        [
+          "skill_iron_bash",
+          "skill_pan_flip"
+        ],
+        [
+          "skill_skillet_feast",
+          "apron",
+          "extra"
+        ]
       ],
       "talents": {
         "apron": {
@@ -118,10 +226,62 @@
             4
           ],
           "description": "每轮首次用技能治疗同伴时，自己回复 %d%% HP。"
+        },
+        "ember": {
+          "name": "添柴",
+          "values": [
+            1,
+            2
+          ],
+          "description": "进入战斗时获得 %d 层留火。",
+          "learn_level": 8
+        },
+        "simmer": {
+          "name": "慢炖",
+          "values": [
+            6,
+            12
+          ],
+          "description": "热餐与分锅额外回复 %d HP。",
+          "learn_level": 8
+        },
+        "wall": {
+          "name": "铁壁",
+          "values": [
+            5,
+            10
+          ],
+          "description": "受到的伤害降低 %d%%。",
+          "learn_level": 8
+        },
+        "rescue": {
+          "name": "救急",
+          "values": [
+            4,
+            8
+          ],
+          "description": "替同伴挡招后回复 %d%% HP。",
+          "learn_level": 30
         }
       },
-      "skills": ["skill_iron_bash", "skill_skillet_feast"],
-      "bio": "背着正面挡吐息、背面煎五花肉的秘银大盾，立志吃遍苍环六域的豪爽大姐头。"
+      "skills": [
+        "skill_iron_bash",
+        "skill_skillet_feast"
+      ],
+      "bio": "背着正面挡吐息、背面煎五花肉的秘银大盾，立志吃遍苍环六域的豪爽大姐头。",
+      "advanced": [
+        "skill_cover",
+        "skill_share",
+        "skill_flare",
+        "skill_soup",
+        "skill_counter"
+      ],
+      "ex_skills": [
+        "ex_banquet",
+        "ex_bulwark"
+      ],
+      "trait": "embers",
+      "trait_text": "留火  ·  防御或受击积火，最多两层。猛击点燃，热餐添量。"
     },
     "noah": {
       "id": "noah",

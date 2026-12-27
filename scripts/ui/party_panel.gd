@@ -16,6 +16,8 @@ const LABELS: Array[String] = ["主武器", "饰品 Ⅰ", "饰品 Ⅱ", "共鸣�
 @onready var _reset: Button = $Build/Column/Actions/Reset
 
 var _study: bool = false
+var _page: int = 0
+var _turn: Button = Button.new()
 var _member: int = 0
 var _cursor: int = 0
 var _ids: Array = []
@@ -25,12 +27,22 @@ var _confirm: bool = false
 
 func _ready() -> void:
 	$Profile/Column/Level/Book.texture = get_theme_icon(&"exp", &"Reward")
+	_turn.text = "翻页 M"
+	_turn.focus_mode = Control.FOCUS_NONE
+	_turn.pressed.connect(_turn_page)
+	_reset.get_parent().add_child(_turn)
 	visibility_changed.connect(_cancel_refund)
 	_tree.picked.connect(func(id: String) -> void: _select(_ids.find(id)))
 	_accept.pressed.connect(_act.bind(1))
 	_other.pressed.connect(_act.bind(-1))
 	_wear.pressed.connect(_act.bind(0))
 	_reset.pressed.connect(_refund)
+
+
+func _turn_page() -> void:
+	_page = (_page + 1) % 3
+	_cursor = 0
+	render(true)
 
 
 func handle_input(event: InputEvent) -> void:
@@ -43,7 +55,9 @@ func handle_input(event: InputEvent) -> void:
 		axis = Vector2.DOWN
 	elif event.is_action_pressed(GameConstants.ACTION_MOVE_UP):
 		axis = Vector2.UP
-	if axis != Vector2.ZERO:
+	if _study and event.is_action_pressed(GameConstants.ACTION_TOWN_GUIDE):
+		_turn_page()
+	elif axis != Vector2.ZERO:
 		if _study:
 			_select(_ids.find(_tree.neighbor(axis)))
 		elif axis.x:
@@ -151,6 +165,8 @@ func render(study: bool) -> void:
 	if study != _study:
 		_picking = -1
 		_cursor = 0
+		_page = 0
+	_turn.visible = study
 	_tree.visible = study
 	_column.get_node("Scroll").visible = not study
 	_study = study
@@ -198,9 +214,11 @@ func _show_profile(hero: Dictionary, growth: Dictionary, build: Dictionary) -> v
 	if not _study:
 		_profile.get_node("Gear").text = "%s\n%s\n\n%s" % [hero.title, hero.role, hero.region_name]
 		return
-	_profile.get_node("Gear").text = "主武器    %s\n饰品 Ⅰ    %s\n饰品 Ⅱ    %s\n共鸣印    %s" % [
-		_slot(hero.id, GameConstants.SLOT_WEAPON), _slot(hero.id, GameConstants.SLOT_ACCESSORY),
-		_slot(hero.id, GameConstants.SLOT_ACCESSORY, true), _slot(hero.id, GameConstants.SLOT_RESONANCE)]
+	var equipped: PackedStringArray = []
+	for id: String in build.active:
+		equipped.append(DataManager.get_skill(id).name)
+	equipped.append("EX · " + (DataManager.get_skill(build.ex).name if build.ex else "待习得"))
+	_profile.get_node("Gear").text = "\n".join(equipped)
 
 
 func _equipped_id(actor: String, index: int) -> String:
@@ -342,27 +360,70 @@ func _course_name(hero: Dictionary, id: String) -> String:
 
 func _show_study(hero: Dictionary, growth: Dictionary, build: Dictionary) -> void:
 	var rules: Dictionary = DataManager.battle_rules.growth
-	_ids = HeroGrowth.courses(hero, DataManager.skills)
+	_ids = []
+	if _page == 0:
+		for branch: Array in hero.get("study_paths", []):
+			for key: String in branch:
+				if key not in _ids:
+					_ids.append(key)
+	elif _page == 1:
+		_ids = hero.advanced.duplicate()
+	else:
+		_ids = hero.ex_skills.duplicate()
+		for key: String in hero.talents:
+			if hero.talents[key].has("learn_level"):
+				_ids.append(key)
+	if _ids.is_empty():
+		return
 	_cursor = clampi(_cursor, 0, _ids.size() - 1)
-	_column.get_node("Title").text = "研习    ·    可用 %d 点    已装被动 %d / %d" % [build.left, build.worn.size(), rules.passive_slots] if growth.unlocked else "取得青风之印后可研习，技艺点会保留"
-	_tree.present(hero, build, _ids[_cursor], growth.unlocked)
+	var tab: String = ["基础", "进阶", "EX 与被动"][_page]
+	_column.get_node("Title").text = "%s  %d/3    余 %d 点    主动 %d/3    被动 %d/2" % [tab, _page + 1, build.left, build.active.size(), build.worn.size()]
+	_tree.present(hero, build, _ids[_cursor], growth.unlocked, _ids if _page else [])
 	var id: String = _ids[_cursor]
 	var skill: Dictionary = DataManager.get_skill(id)
+	var trait_label: Label = _column.get_node("Trait")
+	trait_label.show()
+	var hint: String = hero.quest_title + " · " + growth.objective.get("goal", "已完成")
+	var trait_text: String = hero.trait_text
+	if growth.stats.level >= 25:
+		trait_text = "红记  ·  首次击中未知弱点也能标记。" if hero.trait == GameConstants.TRAIT_MARK else "留火  ·  防御或受击积火，最多三层。"
+	if growth.stats.level >= 40:
+		trait_text += " 五阶返 1 SP。"
+	if growth.stats.level >= 50:
+		trait_text += " 接力返 1 BP。" if hero.trait == GameConstants.TRAIT_MARK else " 用火留一层。"
+	trait_label.text = (hint if _page else trait_text) if growth.unlocked else "取得青风之印后开放研习和 EX 任务"
+	_other.visible = true
+	_wear.visible = true
+	if id in hero.ex_skills:
+		_other.hide()
+		_wear.hide()
+		_accept.disabled = id not in build.available or id == build.ex
+		_accept.text = "已装备" if id == build.ex else ("装备 EX" if id in build.available else "待完成任务")
+		var awaken: String = "识别三种弱点，额外削盾" if hero.trait == GameConstants.TRAIT_MARK else "代挡两次，全队获得护盾"
+		_column.get_node("Text").text = "%s  ·  3 BP  %d SP  ·  每战一次\n觉醒    %s" % [skill.description, skill.sp_cost, awaken]
+		return
 	var rank: int = build.ranks.get(id, int(id in hero.skills))
-	var next: int = mini(rank + 1, rules.rank_levels.size())
+	var talent: Dictionary = hero.talents.get(id, {})
+	var next: int = mini(rank + 1, rules.rank_levels.size() if talent.is_empty() else talent["values"].size())
 	var cost: int = HeroGrowth.cost(hero, skill, next, rules) - HeroGrowth.cost(hero, skill, rank, rules)
-	var level: int = maxi(int(skill.get("learn_level", 1)), int(rules.rank_levels[next - 1]))
+	var level: int = maxi(int(skill.get("learn_level", talent.get("learn_level", 1))), int(rules.rank_levels[next - 1]))
 	_accept.disabled = not growth.unlocked or rank == next or cost > build.left or level > growth.stats.level
 	_accept.text = "已满阶" if rank == next else ("学习" if rank == 0 else "升阶") + " · %d 点" % cost
 	if level > growth.stats.level:
 		_accept.text = "需 Lv.%d" % level
 	elif cost > build.left:
 		_accept.text = "还差 %d 点" % (cost - build.left)
+	if skill.has("unlock_flag") and skill.unlock_flag not in growth.completed:
+		_accept.disabled = true
+		_accept.text = "待完成任务"
 	_other.text = "退一阶"
 	_other.disabled = rank <= int(id in hero.skills)
-	_wear.visible = skill.is_empty()
+	_wear.visible = true
 	_wear.text = "卸下" if id in build.worn else "装上"
 	_wear.disabled = rank == 0 or (id not in build.worn and build.worn.size() >= int(rules.passive_slots))
+	if not skill.is_empty():
+		_wear.text = "卸下" if id in build.active else "装上"
+		_wear.disabled = rank == 0 or (build.active.size() == 1 if id in build.active else build.active.size() >= rules.active_slots)
 	var parent: String = HeroGrowth.prerequisite(hero, id)
 	if parent and parent not in hero.skills and not build.ranks.has(parent):
 		_accept.disabled = true
@@ -372,9 +433,6 @@ func _show_study(hero: Dictionary, growth: Dictionary, build: Dictionary) -> voi
 			if HeroGrowth.prerequisite(hero, child) == id:
 				_other.disabled = true
 				_other.text = "先退" + _course_name(hero, child)
-	var trait_label: Label = _column.get_node("Trait")
-	trait_label.visible = true
-	trait_label.text = hero.get("trait_text", "圆形为主动招式，菱形为被动，绿点标记已装备的被动。") if growth.unlocked else "取得青风之印后，从左向右研习。圆形为主动，菱形为被动。"
 	var preview: String = "下一阶" if rank > 0 and next > rank else ("习得后" if rank == 0 else "当前")
 	if skill.is_empty():
 		var passive: Dictionary = hero.talents[id]
@@ -384,6 +442,13 @@ func _show_study(hero: Dictionary, growth: Dictionary, build: Dictionary) -> voi
 		var power: String = "威力 ×%.3f" % effect.power if effect.hits else ""
 		if effect.has("heal_hp"):
 			power = "回复 %d HP" % floori(effect.heal_hp)
+		if next >= 3:
+			power += " · 末击克制 +10%" if effect.hits else " · 附疗 8"
+		if rank == 5:
+			_accept.disabled = false
+			_accept.text = "换专精"
+			var names: Array = ["破甲", "追猎"] if effect.hits else ["护盾", "回神"]
+			power = names[int(id in build.alternate)] + " · " + (("破防追加一段" if effect.hits else "回复 2 SP") if id in build.alternate else ("弱点多削一盾" if effect.hits else "获得 15 护盾"))
 		_column.get_node("Text").text = "%s\n%s    %d SP    %s" % [skill.description, preview, effect.sp_cost, power]
 
 
@@ -398,6 +463,20 @@ func _act(delta: int) -> void:
 	var actor: String = GameState.party_ids[_member]
 	var hero: Dictionary = DataManager.get_character(actor)
 	var build: Dictionary = GameState.study_plan(actor)
+	if id in hero.ex_skills:
+		if GameState.set_study(actor, build.ranks, build.worn, {"ex": id}):
+			_tree.accent(AtlasMotion.Cue.EQUIP)
+		return
+	if (delta == 0 and id not in hero.talents) or (delta > 0 and build.ranks.get(id) == 5):
+		var key: String = "active" if delta == 0 else "alternate"
+		var picks: Array = build[key]
+		if id in picks:
+			picks.erase(id)
+		else:
+			picks.append(id)
+		if GameState.set_study(actor, build.ranks, build.worn, {key: picks}):
+			_tree.accent(AtlasMotion.Cue.EQUIP)
+		return
 	var base: int = int(id in hero.skills)
 	var rank: int = int(build.ranks.get(id, base)) + delta
 	if delta == 0:
@@ -427,7 +506,7 @@ func _cancel_refund() -> void:
 
 func _refund() -> void:
 	if _confirm:
-		if GameState.set_study(GameState.party_ids[_member], {}, []):
+		if GameState.set_study(GameState.party_ids[_member], {}, [], {"active": DataManager.get_character(GameState.party_ids[_member]).skills}):
 			_tree.accent(AtlasMotion.Cue.REFUND)
 	else:
 		_confirm = true

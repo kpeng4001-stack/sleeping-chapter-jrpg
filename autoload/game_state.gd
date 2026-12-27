@@ -263,6 +263,21 @@ func quest_log(board: bool = false) -> Dictionary:
 	var logbook: Dictionary = {}
 	if not board:
 		logbook = QuestLog.entries(journey_progress(), DataManager.journey.quests, flags, inventory)
+		for actor: String in party_ids:
+			var hero: Dictionary = DataManager.get_character(actor)
+			var growth: Dictionary = progression(actor)
+			if not growth.unlocked or not hero.has("ex_quest"):
+				continue
+			var abilities: PackedStringArray = []
+			for skill: String in hero.ex_skills:
+				abilities.append(DataManager.get_skill(skill).name)
+			logbook["ex_" + actor] = {
+				"title": hero.quest_title, "kind": hero.name + " · EX", "done": growth.objective.is_empty(),
+				"goal": growth.objective.get("goal", "两招 EX 均已习得"),
+				"progress": "%d / %d 步" % [growth.completed.size(), hero.ex_quest.size()],
+				"note": "到达后按 Z 调查。第一招自动装备，第二招可在技艺研习中替换。",
+				"reward": "、".join(abilities),
+			}
 	logbook.merge(_board.entries(commission_day(), inventory, board))
 	for id: String in logbook:
 		logbook[id].tracked = id == _tracked_quest and not logbook[id].done
@@ -544,18 +559,33 @@ func study_plan(actor: String) -> Dictionary:
 	return HeroGrowth.plan(DataManager.get_character(actor), DataManager.skills, DataManager.battle_rules.growth, progression(actor), training.get(actor, {}))
 
 
-func set_study(actor: String, ranks: Dictionary, worn: Array) -> bool:
+func set_study(actor: String, ranks: Dictionary, worn: Array, selections: Dictionary = {}) -> bool:
 	if actor not in party_ids or ui_mode not in [GameConstants.UIMode.JOURNAL, GameConstants.UIMode.EXPLORE]:
 		return false
 	var growth: Dictionary = progression(actor)
 	if not growth.unlocked:
 		return false
-	var build: Dictionary = HeroGrowth.plan(DataManager.get_character(actor), DataManager.skills, DataManager.battle_rules.growth, growth, {"ranks": ranks, "worn": worn})
+	var source: Dictionary = training.get(actor, {}).duplicate(true)
+	if source.has("active") and not selections.has("active"):
+		for id: Variant in ranks:
+			if not source.ranks.has(id) and DataManager.skills.has(id) and id not in source.active and source.active.size() < DataManager.battle_rules.growth.active_slots:
+				source.active.append(id)
+	source.merge(selections, true)
+	source["ranks"] = ranks
+	source["worn"] = worn
+	var build: Dictionary = HeroGrowth.plan(DataManager.get_character(actor), DataManager.skills, DataManager.battle_rules.growth, growth, source)
+	for key: Variant in selections:
+		if key not in ["active", "alternate", "ex"] or build[key] != selections[key]:
+			return false
 	if build.ranks != ranks or build.worn != worn:
 		return false
-	training[actor] = {"ranks": build.ranks, "worn": build.worn}
+	training[actor] = _training_record(build)
 	_emit_state_changed()
 	return true
+
+
+func _training_record(build: Dictionary) -> Dictionary:
+	return {"ranks": build.ranks, "worn": build.worn, "active": build.active, "alternate": build.alternate, "ex": build.ex}
 
 
 func equip(item_id: String, owner: String, second: bool = false) -> bool:
@@ -655,6 +685,13 @@ func get_party_path_actions() -> Array[Dictionary]:
 	return result
 
 
+func _quest_here(id: String) -> bool:
+	for actor: String in party_ids:
+		if progression(actor).objective.get("object") == id:
+			return true
+	return false
+
+
 func get_interactable_summary(interactable_id: String) -> Dictionary:
 	var data: Dictionary = DataManager.get_interactable(interactable_id)
 	var entries: Array = data.get("default", [])
@@ -680,6 +717,9 @@ func get_interactable_summary(interactable_id: String) -> Dictionary:
 		var puzzle: Dictionary = DataManager.get_room(data.room).wind_puzzle
 		display_name += " · 朝%s（顺时针旋转）" % puzzle.labels[wind_direction(interactable_id)]
 		exhausted = has_flag(puzzle.bridge.flag)
+	if data.has("quest") and _quest_here(interactable_id):
+		exhausted = false
+		display_name += " · EX"
 	var pa_dict: Dictionary = data.get("path_actions", {})
 	var available_actions: Array[String] = []
 	if is_commission_contact(interactable_id):
@@ -732,6 +772,8 @@ func resolve_default_interaction(interactable_id: String) -> Dictionary:
 	if data.is_empty():
 		return {}
 	var entries: Array = data.get("default", [])
+	if data.has("quest") and _quest_here(interactable_id):
+		return {"id": interactable_id, "entry": data.quest, "display_name": data.display_name, "stage_index": 0, "total_stages": 1}
 	var matched_idx: int = _default_stage(entries, interactable_id)
 	var matched_entry: Dictionary = {} if entries.is_empty() else entries[matched_idx]
 	var shift: Dictionary = DataManager.town.period(interactable_id, day_minute())
@@ -823,6 +865,8 @@ func resolve_path_action(interactable_id: String, action_id: String) -> Dictiona
 
 
 func record_default_inspection(interactable_id: String) -> void:
+	if DataManager.get_interactable(interactable_id).has("quest") and _quest_here(interactable_id):
+		return
 	var shift: Dictionary = DataManager.town.period(interactable_id, day_minute())
 	if shift.get("home", false) and shift.room == current_room_id:
 		return
@@ -1034,7 +1078,7 @@ func from_save_dict(data: Dictionary) -> void:
 		for actor: String in party_ids:
 			if data.training.get(actor) is Dictionary:
 				var build: Dictionary = HeroGrowth.plan(DataManager.get_character(actor), DataManager.skills, DataManager.battle_rules.growth, progression(actor), data.training[actor])
-				training[actor] = {"ranks": build.ranks, "worn": build.worn}
+				training[actor] = _training_record(build)
 
 	if data.get("inventory") is Dictionary:
 		inventory.clear()
@@ -1171,10 +1215,11 @@ func get_battle_setup(encounter_id: String) -> Dictionary:
 				hero.erase("trait")
 			for id: String in build.worn:
 				hero.bonuses[id] = int(hero.talents[id]["values"][build.ranks[id] - 1])
-			if build.ranks.has(hero.get("study_skill", "")):
-				hero.skills.append(hero.study_skill)
+			hero.skills = build.active.duplicate()
 			for id: String in hero.skills:
-				setup.skills[id] = HeroGrowth.upgraded(setup.skills[id], build.ranks.get(id, 1), setup.rules.growth)
+				setup.skills[id] = HeroGrowth.upgraded(setup.skills[id], build.ranks.get(id, 1), setup.rules.growth, id in build.alternate)
+			if build.ex:
+				hero.skills.append(build.ex)
 			if vitals.has(hero.id):
 				hero["vitals"] = vitals[hero.id].duplicate(true)
 	return setup

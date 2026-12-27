@@ -194,3 +194,13 @@ const BATTLE_TAGS := {
 	"bow": "弓", "shield": "盾", "staff": "杖", "dagger": "匕", "sword": "剑", "axe": "斧",
 	"wind": "风", "fire": "火", "ice": "冰", "lightning": "雷", "leaf": "叶", "dark": "暗",
 }
+
+const TRAIT_EMBERS := "embers"
+const EX_BP := 3
+const TALENT_DRAW := "draw"
+const TALENT_FOCUS := "focus"
+const TALENT_TRAIL := "trail"
+const TALENT_EMBER := "ember"
+const TALENT_SIMMER := "simmer"
+const TALENT_WALL := "wall"
+const TALENT_RESCUE := "rescue"

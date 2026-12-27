@@ -17,6 +17,39 @@ var priority_round: int = 0
 var resonance_uses: int = 0
 var marked_by: int = -1
 var triggers: Dictionary = {}
+var heat: int = 0
+var cover: int = -1
+var guards: int = 0
+var discoveries: Array[String] = []
+var ex_used: bool = false
+var route: int = 0
+var path: bool = false
+var promise: bool = false
+var bulwark: bool = false
+var barrier: int = 0
+var banquet_until: int = 0
+var counter: bool = false
+var soup_turns: int = 0
+var soup: int = 0
+var burn_ticks: int = 0
+var burn: int = 0
+
+
+func talent(id: String) -> int:
+	return int(data.get("bonuses", {}).get(id, 0))
+
+
+func advanced(level: int) -> bool:
+	return not enemy and int(stats.level) >= level
+
+
+func add_heat(amount: int) -> void:
+	if data.get("trait") == GameConstants.TRAIT_EMBERS and hp > 0:
+		heat = mini(2 + int(advanced(25)), heat + amount)
+
+
+func awakened() -> bool:
+	return discoveries.size() >= 3 or guards >= 2
 
 
 func bonus(id: String, cycle: int = 0) -> int:
@@ -44,6 +77,7 @@ func _init(index: int, config: Dictionary, is_enemy: bool, initial_bp: int) -> v
 		sp = clampi(int(data.vitals.sp), 0, sp)
 	bp = 0 if enemy else initial_bp
 	shield = int(stats.get("max_shield", 0))
+	add_heat(talent(GameConstants.TALENT_EMBER))
 
 
 func available(turn: int) -> bool:
@@ -87,6 +121,9 @@ func snapshot() -> Dictionary:
 	return {
 		"slot": slot, "id": data.id, "enemy": enemy, "hp": hp, "max_hp": int(stats.max_hp),
 		"skills": data.skills.duplicate(), "sp": sp, "max_sp": int(stats.get("max_sp", 0)), "marked": marked_by >= 0, "marked_by": marked_by, "bp": bp, "shield": shield, "broken_until": broken_until,
-		"priority_round": priority_round, "resonance_uses": resonance_uses,
+		"simmer": talent(GameConstants.TALENT_SIMMER), "heat": heat, "guards": guards, "discoveries": discoveries.size(), "awakened": awakened(),
+		"ex_used": ex_used, "barrier": barrier, "cover": cover, "route": route, "path": path,
+		"counter": counter, "promise": promise, "bulwark": bulwark, "soup_turns": soup_turns,
+		"burn_ticks": burn_ticks, "banquet_until": banquet_until, "priority_round": priority_round, "resonance_uses": resonance_uses,
 		"defending": defending, "actions_taken": actions_taken,
 	}

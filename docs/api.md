@@ -106,7 +106,7 @@ func room_guidance() -> Dictionary
 func room_hint() -> String
 func set_current_room(room_id: String) -> void
 func set_flag(flag_name: String, value: bool = true) -> void
-func set_study(actor: String, ranks: Dictionary, worn: Array) -> bool
+func set_study(actor: String, ranks: Dictionary, worn: Array, selections: Dictionary = {}) -> bool
 func set_ui_mode(mode: GameConstants.UIMode) -> void
 func shop_entries(keeper: String, action: GameConstants.ShopAction) -> Array[String]
 func shop_open(id: String) -> bool

@@ -176,6 +176,8 @@ func _number(hit: Dictionary, at: float) -> void:
 		kind = "damage"
 	elif hit.has("revealed"):
 		kind = "revealed"
+	elif hit.has("status"):
+		kind = "status"
 	var key: String = "%d/%s" % [hit.target, kind]
 	var point: Vector2 = _home[hit.target]
 	var heal: bool = kind in [GameConstants.HEAL_SP, GameConstants.HEAL_HP]
@@ -198,12 +200,14 @@ func _number(hit: Dictionary, at: float) -> void:
 	var info: Dictionary = _numbers[key]
 	info.at = at
 	info.count += 1
-	info.total += int(hit.get(kind, 0)) if kind != "revealed" else 0
+	info.total += int(hit.get(kind, 0)) if kind not in ["revealed", "status"] else 0
 	var text: String = "-%d" % info.total
 	if heal:
 		text = "+%d %s" % [info.total, "SP" if kind == GameConstants.HEAL_SP else "HP"]
 	elif kind == "revealed":
 		text = "侦查"
+	elif kind == "status":
+		text = hit.status
 	if hit.get("critical", false):
 		text = "暴击 " + text
 	if info.count > 1 and not heal:

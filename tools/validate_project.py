@@ -136,7 +136,7 @@ def check_battle_data(data: dict) -> None:
             fail(key, "power/hits")
         if "heal_hp" in skill:
             integer_fields(skill, key, ("heal_hp",), 1)
-            if skill.get("hits") or skill.get("target") != "all_allies":
+            if skill.get("hits") or skill.get("target") not in ("all_allies", "single_ally"):
                 fail(key, "heal_hp target/hits")
         if "reveal_weakness" in skill:
             if skill["reveal_weakness"] is not True or skill.get("hits") or skill.get("target") != "single_enemy":

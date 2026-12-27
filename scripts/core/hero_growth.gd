@@ -30,12 +30,23 @@ static func progress(hero: Dictionary, rules: Dictionary, exp_total: int, flags:
 		if need > 0:
 			gains[stat] = floori(rate * (gained + 1)) - floori(rate * gained)
 	stats.level = level
+	var completed: Array[String] = []
+	var objective: Dictionary = {}
+	if unlocked:
+		for step: Dictionary in hero.get("ex_quest", []):
+			if step.has("requires_flag") and not flags.get(step.requires_flag, false):
+				objective = {"goal": step.gate_hint}
+				break
+			if not flags.get(step.complete_flag, false):
+				objective = step.duplicate()
+				break
+			completed.append(step.complete_flag)
 	var points: int = level - 1
 	for key: String in rules.point_flags:
 		if flags.get(key, false):
 			points += 1
 	return {
-		"stats": stats, "exp": total, "battle_exp": maxi(0, exp_total), "quest_exp": quest_exp,
+		"completed": completed, "objective": objective, "stats": stats, "exp": total, "battle_exp": maxi(0, exp_total), "quest_exp": quest_exp,
 		"current": remaining, "need": need, "next_gains": gains, "points": points, "unlocked": unlocked,
 	}
 
@@ -48,6 +59,10 @@ static func courses(hero: Dictionary, skills: Dictionary) -> Array:
 		for id: String in branch:
 			if id not in ids:
 				ids.append(id)
+	ids.append_array(hero.get("advanced", []))
+	for key: String in hero.get("talents", {}):
+		if key not in ids:
+			ids.append(key)
 	return ids.filter(func(id: String) -> bool: return skills.has(id) or hero.get("talents", {}).has(id))
 
 
@@ -82,6 +97,11 @@ static func plan(hero: Dictionary, skills: Dictionary, rules: Dictionary, growth
 				continue
 			var rank: int = int(value)
 			var skill: Dictionary = skills.get(id, {})
+			var talent: Dictionary = hero.get("talents", {}).get(id, {})
+			if not talent.is_empty() and (rank > talent["values"].size() or growth.stats.level < talent.get("learn_level", 1)):
+				continue
+			if skill.has("unlock_flag") and skill.unlock_flag not in growth.completed:
+				continue
 			var price: int = cost(hero, skill, rank, rules)
 			if price <= left and growth.stats.level >= maxi(int(rules.rank_levels[rank - 1]), int(skill.get("learn_level", 1))):
 				left -= price
@@ -90,17 +110,44 @@ static func plan(hero: Dictionary, skills: Dictionary, rules: Dictionary, growth
 		for id: Variant in source.worn:
 			if id is String and ranks.has(id) and hero.get("talents", {}).has(id) and id not in worn and worn.size() < int(rules.passive_slots):
 				worn.append(id)
-	return {"ranks": ranks, "worn": worn, "left": left}
+	var active: Array[String] = []
+	var alternate: Array[String] = []
+	var choices: Variant = source.get("active")
+	var learned: Array = hero.skills.duplicate()
+	for id: String in ranks:
+		if skills.has(id) and id not in learned:
+			learned.append(id)
+	if choices is Array:
+		for id: Variant in choices:
+			if id is String and id in learned and id not in active and active.size() < rules.active_slots:
+				active.append(id)
+	if active.is_empty():
+		active.assign(hero.skills if choices is Array else learned.slice(0, int(rules.active_slots)))
+	if source.get("alternate") is Array:
+		for id: Variant in source.alternate:
+			if id is String and id in learned and ranks.get(id) == 5 and id not in alternate:
+				alternate.append(id)
+	var available: Array[String] = []
+	for id: String in hero.get("ex_skills", []):
+		if skills[id].unlock_flag in growth.completed:
+			available.append(id)
+	var ex: String = available[0] if not available.is_empty() else ""
+	if source.get("ex") is String and source.ex in available:
+		ex = source.ex
+	return {"ranks": ranks, "worn": worn, "left": left, "active": active, "alternate": alternate, "ex": ex, "available": available}
 
 
-static func upgraded(skill: Dictionary, rank: int, rules: Dictionary) -> Dictionary:
+static func upgraded(skill: Dictionary, rank: int, rules: Dictionary, alternate: bool = false) -> Dictionary:
 	var result: Dictionary = skill.duplicate(true)
 	result.rank = rank
+	result.alternate = alternate and rank == 5
+	if rank >= 4:
+		result.sp_cost = maxi(1, int(result.sp_cost) - 1)
 	var factor: float = 1.0 + float(rules.rank_bonus[rank - 1])
 	if result.has("heal_hp"):
 		result.heal_hp = float(result.heal_hp) * factor
 	elif result.hits > 0:
 		result.power = float(result.power) * factor
 	else:
-		result.sp_cost = maxi(1, int(result.sp_cost) - rank / 2)
+		result.sp_cost = maxi(1, int(result.sp_cost) - int(rank >= 2))
 	return result

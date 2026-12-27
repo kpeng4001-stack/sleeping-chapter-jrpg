@@ -1,5 +1,6 @@
-[gd_resource type="Theme" load_steps=130 format=3]
+[gd_resource type="Theme" load_steps=152 format=3]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/mastery.svg" id="mastery"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_rewards.png" id="bindery_rewards"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/greenfield_meadow.png" id="meadow"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/greenfield_ruin.png" id="ruin"]
@@ -337,6 +338,90 @@ border_color = Color(0.582, 0.37, 0.155, 1)
 texture = SubResource("MeterSpirit_tube")
 content_margin_top = 4.0
 content_margin_bottom = 4.0
+
+[sub_resource type="AtlasTexture" id="medal_skill_redirect"]
+atlas = ExtResource("mastery")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="medal_skill_blank"]
+atlas = ExtResource("mastery")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="medal_skill_delay"]
+atlas = ExtResource("mastery")
+region = Rect2(192, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="medal_skill_promise"]
+atlas = ExtResource("mastery")
+region = Rect2(288, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="medal_skill_path"]
+atlas = ExtResource("mastery")
+region = Rect2(384, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="medal_draw"]
+atlas = ExtResource("mastery")
+region = Rect2(480, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="medal_focus"]
+atlas = ExtResource("mastery")
+region = Rect2(576, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="medal_trail"]
+atlas = ExtResource("mastery")
+region = Rect2(0, 96, 96, 96)
+
+[sub_resource type="AtlasTexture" id="medal_ex_skyline"]
+atlas = ExtResource("mastery")
+region = Rect2(96, 96, 96, 96)
+
+[sub_resource type="AtlasTexture" id="medal_ex_return"]
+atlas = ExtResource("mastery")
+region = Rect2(192, 96, 96, 96)
+
+[sub_resource type="AtlasTexture" id="medal_skill_cover"]
+atlas = ExtResource("mastery")
+region = Rect2(288, 96, 96, 96)
+
+[sub_resource type="AtlasTexture" id="medal_skill_share"]
+atlas = ExtResource("mastery")
+region = Rect2(384, 96, 96, 96)
+
+[sub_resource type="AtlasTexture" id="medal_skill_flare"]
+atlas = ExtResource("mastery")
+region = Rect2(480, 96, 96, 96)
+
+[sub_resource type="AtlasTexture" id="medal_skill_soup"]
+atlas = ExtResource("mastery")
+region = Rect2(576, 96, 96, 96)
+
+[sub_resource type="AtlasTexture" id="medal_skill_counter"]
+atlas = ExtResource("mastery")
+region = Rect2(0, 192, 96, 96)
+
+[sub_resource type="AtlasTexture" id="medal_ember"]
+atlas = ExtResource("mastery")
+region = Rect2(96, 192, 96, 96)
+
+[sub_resource type="AtlasTexture" id="medal_simmer"]
+atlas = ExtResource("mastery")
+region = Rect2(192, 192, 96, 96)
+
+[sub_resource type="AtlasTexture" id="medal_wall"]
+atlas = ExtResource("mastery")
+region = Rect2(288, 192, 96, 96)
+
+[sub_resource type="AtlasTexture" id="medal_rescue"]
+atlas = ExtResource("mastery")
+region = Rect2(384, 192, 96, 96)
+
+[sub_resource type="AtlasTexture" id="medal_ex_banquet"]
+atlas = ExtResource("mastery")
+region = Rect2(480, 192, 96, 96)
+
+[sub_resource type="AtlasTexture" id="medal_ex_bulwark"]
+atlas = ExtResource("mastery")
+region = Rect2(576, 192, 96, 96)
 
 [sub_resource type="AtlasTexture" id="medal_skill_gale_shot"]
 atlas = ExtResource("medals")
@@ -774,6 +859,27 @@ Technique/icons/skill_skillet_feast = SubResource("medal_skill_skillet_feast")
 Technique/icons/skill_pan_flip = SubResource("medal_skill_pan_flip")
 Technique/icons/apron = SubResource("medal_apron")
 Technique/icons/extra = SubResource("medal_extra")
+Technique/icons/skill_redirect = SubResource("medal_skill_redirect")
+Technique/icons/skill_blank = SubResource("medal_skill_blank")
+Technique/icons/skill_delay = SubResource("medal_skill_delay")
+Technique/icons/skill_promise = SubResource("medal_skill_promise")
+Technique/icons/skill_path = SubResource("medal_skill_path")
+Technique/icons/draw = SubResource("medal_draw")
+Technique/icons/focus = SubResource("medal_focus")
+Technique/icons/trail = SubResource("medal_trail")
+Technique/icons/ex_skyline = SubResource("medal_ex_skyline")
+Technique/icons/ex_return = SubResource("medal_ex_return")
+Technique/icons/skill_cover = SubResource("medal_skill_cover")
+Technique/icons/skill_share = SubResource("medal_skill_share")
+Technique/icons/skill_flare = SubResource("medal_skill_flare")
+Technique/icons/skill_soup = SubResource("medal_skill_soup")
+Technique/icons/skill_counter = SubResource("medal_skill_counter")
+Technique/icons/ember = SubResource("medal_ember")
+Technique/icons/simmer = SubResource("medal_simmer")
+Technique/icons/wall = SubResource("medal_wall")
+Technique/icons/rescue = SubResource("medal_rescue")
+Technique/icons/ex_banquet = SubResource("medal_ex_banquet")
+Technique/icons/ex_bulwark = SubResource("medal_ex_bulwark")
 Technique/icons/locked = SubResource("medal_locked")
 HSlider/icons/grabber = ExtResource("dial")
 HSlider/icons/grabber_highlight = ExtResource("dial")

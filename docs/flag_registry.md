@@ -48,6 +48,14 @@
 | `flag_ruin_dividers_found` | `side_quest` | `ruin_survey_plate` 双线交点选对菱形钉 | 石板外观与回访 | 鹰嘴分规只发一次，独立于风盘、草堆与放桥 |
 | `flag_ruin_badge_taken` | `side_quest` | 铜扣箱发放旧风车铜徽 | 铜扣箱回访 | 仅发放一次 |
 | `flag_found_bed_coins` | `telemetry` | `interactables.json::raine_bed` (default[1]) | 统计 / 未来成就 | 已在莱恩床缝里找到私房铜币 `+25 G` |
+| `flag_ex_bearing` | `side_quest` | `raine_compass` 任务选项 | 缺耳朵的风车 | 回阁楼查看父亲的罗盘 |
+| `flag_ex_skyline` | `side_quest` | `town_windmill` 任务选项 | 缺耳朵的风车 | 到麦穗镇旧风车校准朝向 |
+| `flag_ex_bearing_back` | `side_quest` | `road_stone_pillar` 任务选项 | 缺耳朵的风车 | 寻找风铃驿道倾斜的风纹界碑 |
+| `flag_ex_return` | `side_quest` | `raine_window` 任务选项 | 缺耳朵的风车 | 回阁楼，在木窗边补全归途 |
+| `flag_ex_supper` | `side_quest` | `inn_stove_01` 任务选项 | 第七只碗 | 去风铃驿站一楼查看大铁灶 |
+| `flag_ex_banquet` | `side_quest` | `bakery_display` 任务选项 | 第七只碗 | 到金穗面包坊查看砖砌烤炉 |
+| `flag_ex_rope` | `side_quest` | `town_well` 任务选项 | 第七只碗 | 到麦穗镇广场古井试提绳 |
+| `flag_ex_bulwark` | `side_quest` | `forge_display` 任务选项 | 第七只碗 | 在红砧铁匠铺锻炉旁试盾 |
 | `flag_compass_inspected` | `world_state` | `interactables.json::raine_compass` (勘察) | `dlg_redraw_bridge` 追加星纹联想 | 已用【勘察】发现父亲罗盘背面星纹『六风归位，星镜自明』 |
 | `flag_traded_wind_pickle` | `telemetry` | `interactables.json::pickle_jar_01` (请客) | 统计 / 美食志 | 已用赤铜烤肉串向老巴叔换取清风酸萝卜干 |
 | `flag_fed_cat_dough` | `world_state` | `interactables.json::cat_dough` (请客) | `cat_dough` 投喂后不再提示请客 | 已投喂橘猫“面团”烤小鱼并获赠旧铜币 |

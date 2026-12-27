@@ -171,15 +171,18 @@ func act(action: GameConstants.BattleAction, target: int = -1, id: String = "", 
 func _valid_skill(actor: BattleUnit, skill: Dictionary, target: int, boost: int) -> bool:
 	if skill.is_empty() or skill.id not in actor.data.skills or int(skill.sp_cost) > actor.sp:
 		return false
-	if bool(skill.get("reveal_weakness", false)):
-		return boost == 0 and _valid_target(target, true)
-	if int(skill.get("heal_hp", 0)) > 0:
-		return skill.target == GameConstants.TARGET_ALL_ALLIES
-	if int(skill.hits) <= 0:
+	if skill.has("line"):
+		if actor.ex_used or boost != GameConstants.EX_BP:
+			return false
+	elif skill.hits == 0 and not skill.has("heal_hp") and boost != 0:
 		return false
-	return skill.target == GameConstants.TARGET_ALL_ENEMIES or (
-		skill.target == GameConstants.TARGET_SINGLE_ENEMY and _valid_target(target, true)
-	)
+	if skill.target == GameConstants.TARGET_SINGLE_ALLY:
+		return _valid_target(target, false) and (skill.get("technique") != "cover" or actor.slot != target)
+	if skill.target == GameConstants.TARGET_SINGLE_ENEMY:
+		return _valid_target(target, true)
+	if skill.target == GameConstants.TARGET_ALL_ALLIES:
+		return skill.has("heal_hp") or skill.get("technique") in ["counter", "route", "bulwark"]
+	return skill.target == GameConstants.TARGET_ALL_ENEMIES and skill.hits > 0
 
 
 func enemy_intent(slot: int) -> String:
@@ -213,6 +216,15 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 	actor.bp -= boost
 	actor.spent_bp = boost > 0
 	actor.actions_taken += 1
+	actor.bulwark = false
+	actor.counter = false
+	if actor.defending:
+		actor.add_heat(1)
+	if skill.has("line"):
+		actor.ex_used = true
+		event["awakened"] = actor.awakened()
+		event["line"] = skill.line
+		boost = 0
 	match action:
 		GameConstants.BattleAction.ATTACK:
 			_strike(actor, _units[target], {}, boost, effects)
@@ -220,6 +232,8 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 			if not actor.enemy:
 				actor.sp -= int(skill.sp_cost)
 			_cast(actor, skill, target, boost, effects)
+			if actor.advanced(40) and skill.get("rank") == 5:
+				_recover(actor, GameConstants.HEAL_SP, 1, effects)
 		GameConstants.BattleAction.ITEM:
 			var effect: Dictionary = _items[id].battle_effect
 			_inventory[id] -= 1
@@ -229,42 +243,179 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 		GameConstants.BattleAction.ESCAPE:
 			if _rng.randf() < escape_chance():
 				outcome = GameConstants.BattleOutcome.ESCAPED
+	if actor.enemy and actor.burn_ticks > 0 and actor.hp > 0:
+		actor.burn_ticks -= 1
+		effects.append(_hit(actor, actor.burn, false, false))
+	if not actor.enemy and (action == GameConstants.BattleAction.ATTACK or skill.get("hits", 0) > 0):
+		actor.path = false
+		actor.route = 0
 	for hit: Dictionary in effects:
 		if hit.get("can_mark", false) and not event.has("mark"):
 			event["mark"] = hit.target
-		if hit.get("break", false) and actor.on_break(round_number, _rules):
-			event["resonance"] = true
+		if hit.get("break", false):
+			_restore_percent(actor, actor.talent(GameConstants.TALENT_TRAIL), effects)
+			if actor.on_break(round_number, _rules):
+				event["resonance"] = true
 	for foe: BattleUnit in _living(true):
 		if foe.marked_by == actor.slot:
 			foe.marked_by = -1
 		if event.get("mark", -1) == foe.slot:
 			foe.marked_by = actor.slot
-	_advance()
+	_advance(effects)
 	event["outcome"] = outcome
 	return event
 
 
 func _cast(actor: BattleUnit, skill: Dictionary, target: int, boost: int, effects: Array[Dictionary]) -> void:
-	if bool(skill.get("reveal_weakness", false)):
-		var foe: BattleUnit = _units[target]
-		_known[foe.data.id] = foe.data.weaknesses.duplicate()
-		effects.append({"target": target, "revealed": foe.data.weaknesses.duplicate(), "can_mark": actor.data.get("trait") == GameConstants.TRAIT_MARK and foe.shield > 0})
+	var kind: String = skill.get("technique", "")
+	if actor.enemy:
+		for ally: BattleUnit in (_living(false) if skill.target == GameConstants.TARGET_ALL_ALLIES else [_units[target]]):
+			if actor.hp > 0:
+				_hostile(actor, ally, skill, effects)
 		return
-	if skill.has("heal_hp"):
-		var healing: int = floori(float(skill.heal_hp) * float(_rules.heal_boost[boost]))
-		for ally: BattleUnit in _living(false):
-			var restored: int = ally.restore(GameConstants.HEAL_HP, healing)
-			effects.append({"target": ally.slot, GameConstants.HEAL_HP: restored})
-			if ally != actor and restored > 0:
-				_restore_percent(actor, actor.bonus(GameConstants.TALENT_EXTRA, round_number), effects)
-		return
-	if skill.target in [GameConstants.TARGET_ALL_ALLIES, GameConstants.TARGET_ALL_ENEMIES]:
-		for victim: BattleUnit in _living(not actor.enemy):
-			_strike(actor, victim, skill, boost, effects)
+	var rank: int = skill.get("rank", 1)
+	if rank >= 3 and skill.hits == 0:
+		var recipient: BattleUnit = _units[target] if skill.target == GameConstants.TARGET_SINGLE_ALLY else actor
+		_recover(recipient, GameConstants.HEAL_HP, 8, effects)
+		if rank == 5:
+			if skill.alternate:
+				_recover(recipient, GameConstants.HEAL_SP, 2, effects)
+			else:
+				recipient.barrier = maxi(recipient.barrier, 15)
+	if skill.get("reveal_weakness", false):
+		_reveal(actor, _units[target], effects)
+	elif skill.has("heal_hp"):
+		_cook(actor, skill, target, boost, effects)
+	elif skill.hits == 0:
+		_support(actor, kind, target, effects)
 	else:
-		_strike(actor, _units[target], skill, boost, effects)
-	if skill.has("self_heal"):
-		_recover(actor, GameConstants.HEAL_HP, int(skill.self_heal), effects)
+		var focus: BattleUnit
+		for foe: BattleUnit in _living(true):
+			if skill.target == GameConstants.TARGET_SINGLE_ENEMY and foe.slot != target:
+				continue
+			_strike(actor, foe, skill, boost, effects)
+			if foe.hp == 0:
+				continue
+			if kind == "skyline" and foe.shield > 0 and (focus == null or foe.shield < focus.shield):
+				focus = foe
+			if kind == "redirect":
+				_reveal(actor, foe, effects)
+			if kind == "delay" and foe.slot in _order:
+				_order.erase(foe.slot)
+				_order.append(foe.slot)
+			if kind == "bash" and actor.heat > 0:
+				foe.burn_ticks = actor.heat
+				foe.burn = maxi(1, floori(float(actor.stats.atk) * 0.4))
+		if focus != null:
+			for hit: Dictionary in effects:
+				if hit.target == focus.slot and hit.has("damage"):
+					hit["can_mark"] = true
+					break
+		if kind in ["bash", "flare"]:
+			actor.heat = int(actor.advanced(50) and actor.heat > 0)
+		if skill.has("self_heal"):
+			_recover(actor, GameConstants.HEAL_HP, int(skill.self_heal), effects)
+
+
+func _reveal(actor: BattleUnit, foe: BattleUnit, effects: Array[Dictionary]) -> void:
+	for tag: String in foe.data.weaknesses:
+		if tag not in actor.discoveries:
+			actor.discoveries.append(tag)
+	_known[foe.data.id] = foe.data.weaknesses.duplicate()
+	effects.append({"target": foe.slot, "revealed": foe.data.weaknesses.duplicate(), "can_mark": actor.data.get("trait") == GameConstants.TRAIT_MARK and foe.shield > 0})
+	_recover(actor, GameConstants.HEAL_SP, actor.bonus(GameConstants.TALENT_FOCUS), effects)
+
+
+func _support(actor: BattleUnit, kind: String, target: int, effects: Array[Dictionary]) -> void:
+	var ally: BattleUnit = actor if target < 0 else _units[target]
+	var label: String = ""
+	match kind:
+		"promise":
+			ally.promise = true
+			label = "守约"
+		"path":
+			ally.path = true
+			label = "借道"
+		"cover":
+			actor.cover = target
+			label = "代挡"
+		"counter":
+			actor.counter = true
+			label = "反击"
+		"bulwark":
+			actor.bulwark = true
+			label = "坚守"
+		"route":
+			for member: BattleUnit in _living(false):
+				member.route = 2 if actor.awakened() else 1
+				effects.append({"target": member.slot, "status": "归途"})
+			return
+	if kind == "bulwark":
+		_awaken_guard(actor)
+	effects.append({"target": ally.slot, "status": label})
+
+
+func _awaken_guard(actor: BattleUnit) -> void:
+	if actor.awakened():
+		for member: BattleUnit in _living(false):
+			member.barrier = maxi(member.barrier, floori(float(member.stats.max_hp) * 0.15))
+
+
+func _cook(actor: BattleUnit, skill: Dictionary, target: int, boost: int, effects: Array[Dictionary]) -> void:
+	var kind: String = skill.get("technique", "")
+	var healing: int = floori(float(skill.heal_hp) * float(_rules.heal_boost[boost]))
+	if kind in ["meal", "share"]:
+		healing += actor.talent(GameConstants.TALENT_SIMMER)
+	if kind == "meal":
+		healing += actor.heat * 8
+		actor.heat = int(actor.advanced(50) and actor.heat > 0)
+	if kind == "soup":
+		_units[target].soup = healing
+		_units[target].soup_turns = 3
+		effects.append({"target": target, "status": "回春"})
+		return
+	var second: BattleUnit
+	if kind == "share":
+		for ally: BattleUnit in _living(false):
+			if ally.slot != target and (second == null or ally.hp * second.stats.max_hp < second.hp * ally.stats.max_hp):
+				second = ally
+	if kind == "banquet":
+		_awaken_guard(actor)
+	for ally: BattleUnit in _living(false):
+		if kind == "share" and ally.slot != target and ally != second:
+			continue
+		if kind == "banquet":
+			ally.banquet_until = round_number + 1
+		var restored: int = ally.restore(GameConstants.HEAL_HP, healing if ally != second else healing >> 1)
+		effects.append({"target": ally.slot, GameConstants.HEAL_HP: restored})
+		if ally != actor and restored > 0:
+			_restore_percent(actor, actor.bonus(GameConstants.TALENT_EXTRA, round_number), effects)
+
+
+func _hostile(actor: BattleUnit, target: BattleUnit, skill: Dictionary, effects: Array[Dictionary]) -> void:
+	var victim: BattleUnit = target
+	var mitigation: float = 1.0
+	if skill.target == GameConstants.TARGET_SINGLE_ALLY:
+		for guard: BattleUnit in _living(false):
+			if guard != target and (guard.bulwark or guard.cover == target.slot):
+				victim = guard
+				if guard.cover == target.slot:
+					guard.cover = -1
+				guard.guards += 1
+				mitigation = 0.65
+				break
+	elif target.banquet_until >= round_number:
+		mitigation = 0.7
+		target.banquet_until = 0
+	if victim.bulwark:
+		mitigation = 0.4
+	_strike(actor, victim, skill, 0, effects, mitigation)
+	victim.add_heat(1)
+	if victim != target:
+		_restore_percent(victim, victim.talent(GameConstants.TALENT_RESCUE), effects)
+	if victim.counter and victim.hp > 0:
+		victim.counter = false
+		effects.append(_hit(actor, maxi(1, int(victim.stats.atk) * 2 - int(actor.stats.def)), false, false))
 
 
 func _restore_percent(unit_ref: BattleUnit, percent: int, effects: Array[Dictionary]) -> void:
@@ -299,12 +450,10 @@ func _after_strike(actor: BattleUnit, victim: BattleUnit, hit: Dictionary, effec
 			_recover(lowest, GameConstants.HEAL_SP, amount, effects)
 	if actor != owner and hit.weak:
 		if victim.shield > 0:
-			victim.shield -= 1
-			hit.shield = victim.shield
-			if victim.shield == 0:
-				victim.broken_until = round_number + 1
-				hit["break"] = true
+			_shave(victim, hit, 1)
 			_restore_percent(owner, owner.bonus(GameConstants.TALENT_CO_DRAW, round_number), effects)
+			if owner.advanced(50):
+				owner.bp = mini(int(_rules.bp_cap), owner.bp + 1)
 		victim.marked_by = -1
 	if victim.hp == 0 or victim.shield == 0:
 		victim.marked_by = -1
@@ -323,11 +472,22 @@ func _discover(victim: BattleUnit, tags: Array) -> bool:
 	return weak
 
 
-func _strike(actor: BattleUnit, victim: BattleUnit, skill: Dictionary, boost: int, effects: Array[Dictionary]) -> void:
+func _strike(actor: BattleUnit, victim: BattleUnit, skill: Dictionary, boost: int, effects: Array[Dictionary], mitigation: float = 1.0) -> void:
 	var basic: bool = skill.is_empty()
 	var tags: Array = [actor.data.weapon_type] if basic else [skill.weapon_type, skill.element]
 	var mark: bool = not basic and actor.data.get("trait") == GameConstants.TRAIT_MARK and _known_match(victim, tags, _known)
+	var kind: String = skill.get("technique", "")
 	var weak: bool = _discover(victim, tags)
+	if victim.enemy:
+		for tag: String in tags:
+			if tag in victim.data.weaknesses and tag not in actor.discoveries:
+				actor.discoveries.append(tag)
+		if actor.path and not _known.get(victim.data.id, []).is_empty():
+			weak = true
+		if actor.advanced(25) and weak and not basic and actor.data.get("trait") == GameConstants.TRAIT_MARK:
+			mark = true
+		if kind == "skyline":
+			mark = false
 	var base: float = maxf(0.0, float(actor.stats.atk) * float(_rules.attack_factor)
 		- float(victim.stats.def) * float(_rules.defense_factor))
 	var power: float = 1.0 if basic else float(skill.power) * float(_rules.damage_boost[boost])
@@ -336,7 +496,17 @@ func _strike(actor: BattleUnit, victim: BattleUnit, skill: Dictionary, boost: in
 	var critical: bool = not _fixed and _rng.randf() < float(_rules.critical_chance)
 	var variance: float = float(_rules.variance)
 	var roll: float = 1.0 if _fixed else _rng.randf_range(1.0 - variance, 1.0 + variance)
-	var damage: float = base * power * roll
+	var rank: int = skill.get("rank", 1)
+	var bonus: float = 0.0
+	if "bow" in tags:
+		bonus += float(actor.bonus(GameConstants.TALENT_DRAW, round_number)) / 100.0
+	if kind == "ambush" and victim.slot in _order:
+		bonus += 0.4
+	if kind == "flare":
+		bonus += actor.heat * 0.2
+	if rank == 5 and skill.alternate and victim.broken_until > 0:
+		hits += 1
+	var damage: float = base * power * roll * mitigation * (1.0 - victim.talent(GameConstants.TALENT_WALL) / 100.0)
 	if weak:
 		damage *= float(_rules.weakness_multiplier)
 	if victim.defending:
@@ -345,8 +515,21 @@ func _strike(actor: BattleUnit, victim: BattleUnit, skill: Dictionary, boost: in
 		damage *= float(_rules.critical_multiplier)
 	for _hit_index: int in range(hits):
 		var multiplier: float = float(_rules.break_multiplier) if victim.broken_until > 0 else 1.0
-		var amount: int = maxi(1, floori(damage * multiplier / divisor))
+		var extra: float = bonus
+		if _hit_index == hits - 1 and rank >= 3 and weak:
+			extra += 0.1
+		var scale: float = 1.0 + minf(extra, 0.45)
+		if not basic and _hit_index == divisor:
+			scale = 0.35
+		var amount: int = maxi(1, floori(damage * multiplier * scale / divisor))
 		var hit: Dictionary = _hit(victim, amount, weak, critical)
+		if _hit_index == 0:
+			var shave: int = actor.route
+			if kind == "skyline" and actor.awakened():
+				shave += 1
+			if rank == 5 and not skill.alternate and weak:
+				shave += 1
+			_shave(victim, hit, shave)
 		effects.append(hit)
 		_after_strike(actor, victim, hit, effects)
 		if victim.hp == 0:
@@ -357,22 +540,34 @@ func _strike(actor: BattleUnit, victim: BattleUnit, skill: Dictionary, boost: in
 		_recover(actor, GameConstants.HEAL_SP, actor.bonus(GameConstants.TALENT_FAMILIAR), effects)
 
 
+func _shave(victim: BattleUnit, hit: Dictionary, points: int) -> void:
+	if points <= 0 or victim.shield <= 0:
+		return
+	victim.shield = maxi(0, victim.shield - points)
+	hit.shield = victim.shield
+	if victim.shield == 0:
+		victim.broken_until = round_number + 1
+		hit["break"] = true
+
+
 func _hit(victim: BattleUnit, amount: int, weak: bool, critical: bool) -> Dictionary:
-	var damage: int = mini(amount, victim.hp)
+	var absorbed: int = mini(victim.barrier, amount)
+	victim.barrier -= absorbed
+	var damage: int = mini(amount - absorbed, victim.hp)
+	if damage == victim.hp and victim.promise:
+		victim.promise = false
+		damage -= 1
 	victim.hp -= damage
-	var broken: bool = false
-	if weak and victim.shield > 0:
-		victim.shield -= 1
-		if victim.shield == 0:
-			victim.broken_until = round_number + 1
-			broken = true
-	return {
+	var hit: Dictionary = {
 		"target": victim.slot, "damage": damage, "weak": weak, "critical": critical,
-		"break": broken, "shield": victim.shield, "hp": victim.hp,
+		"break": false, "shield": victim.shield, "hp": victim.hp,
 	}
+	if weak:
+		_shave(victim, hit, 1)
+	return hit
 
 
-func _advance() -> void:
+func _advance(effects: Array[Dictionary]) -> void:
 	_order.pop_front()
 	if _living(false).is_empty():
 		outcome = GameConstants.BattleOutcome.DEFEAT
@@ -389,6 +584,9 @@ func _advance() -> void:
 		round_number += 1
 		for actor: BattleUnit in _units:
 			actor.begin_round(round_number, _rules)
+			if actor.soup_turns > 0 and actor.hp > 0:
+				actor.soup_turns -= 1
+				_recover(actor, GameConstants.HEAL_HP, actor.soup, effects)
 		_order = _initiative(round_number)
 
 

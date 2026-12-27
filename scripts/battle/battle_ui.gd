@@ -25,6 +25,9 @@ var _id: String = ""
 var _last_action: String = ""
 var _break_note: String
 var _damage: Dictionary = {}
+var _cut_in: Panel
+var _ex_event: Dictionary = {}
+var _ex_time: float = 0.0
 
 
 func _ready() -> void:
@@ -76,6 +79,9 @@ func _battlefield(encounter_id: String) -> Texture2D:
 
 
 func open(engine: BattleEngine) -> void:
+	if is_instance_valid(_cut_in):
+		_cut_in.queue_free()
+	_ex_event.clear()
 	battle = engine
 	var encounter_id: String = battle.result().encounter_id
 	_field.texture = _battlefield(encounter_id)
@@ -93,6 +99,15 @@ func open(engine: BattleEngine) -> void:
 
 
 func _process(delta: float) -> void:
+	if not _ex_event.is_empty():
+		_ex_time += delta
+		_cut_in.position.x = -120.0 * pow(1.0 - minf(1.0, _ex_time * 5.0), 3)
+		_cut_in.modulate.a = clampf(minf(_ex_time * 8.0, (1.3 - _ex_time) * 6.0), 0.0, 1.0)
+		if _ex_time >= 1.3:
+			_cut_in.queue_free()
+			cast.animate_action(_ex_event)
+			_ex_event = {}
+		return
 	if menu == GameConstants.BattleMenu.RESOLVING and cast.advance(delta):
 		_next_turn()
 
@@ -139,7 +154,7 @@ func _update_party() -> void:
 		var unit: Dictionary = cast.displayed_unit(i)
 		var hero: Dictionary = DataManager.get_character(unit.id)
 		(status.get_node("Portrait%d" % i) as TextureRect).texture = DataManager.load_texture(hero.portrait)
-		(status.get_node("Name%d" % i) as Label).text = String(hero.name)
+		(status.get_node("Name%d" % i) as Label).text = String(hero.name) + (" 火%d" % unit.heat if unit.heat else "")
 		(status.get_node("HP%d" % i) as Label).text = "HP  %d / %d" % [unit.hp, unit.max_hp]
 		(status.get_node("SP%d" % i) as Label).text = "SP  %d / %d" % [unit.sp, unit.max_sp]
 		(status.get_node("HP%d" % i) as Label).theme_type_variation = &"WarningLabel" if unit.hp * 4 <= unit.max_hp else &""
@@ -172,8 +187,15 @@ func _build_menu(next: GameConstants.BattleMenu, selection: int = 0) -> void:
 			$Commands/Title.text = "选择技能"
 			for id: String in unit.skills:
 				var skill: Dictionary = battle.skill_info(id)
-				var text: String = "%s%s   %d SP" % [skill.name, " Ⅱ" if skill.get("rank", 1) > 1 else "", skill.sp_cost]
-				_options.append({"text": text, "id": id, "locked": unit.sp < skill.sp_cost})
+				var rank: String = ["", "", " Ⅱ", " Ⅲ", " Ⅳ", " Ⅴ"][int(skill.get("rank", 1))]
+				var text: String = "%s%s   %d SP" % [skill.name, rank, skill.sp_cost]
+				var locked: bool = unit.sp < skill.sp_cost
+				if skill.has("line"):
+					text = ("觉醒 " if unit.awakened else "EX ") + text
+					locked = locked or unit.ex_used or unit.bp < GameConstants.EX_BP
+				if skill.get("technique") == "cover":
+					locked = locked or not _has_companion(unit.slot)
+				_options.append({"text": text, "id": id, "locked": locked})
 		GameConstants.BattleMenu.ITEM:
 			$Commands/Title.text = "选择料理"
 			var inventory: Dictionary = battle.result().inventory
@@ -190,7 +212,9 @@ func _build_menu(next: GameConstants.BattleMenu, selection: int = 0) -> void:
 				_options.append({"text": "敌方全体" if group == GameConstants.TARGET_ALL_ENEMIES else "我方全体", "target": -1, "group": group})
 			else:
 				for candidate: Dictionary in battle.result().units:
-					if candidate.hp > 0 and candidate.enemy == (_action != GameConstants.BattleAction.ITEM):
+					if candidate.slot == unit.slot and battle.skill_info(_id).get("technique") == "cover":
+						continue
+					if candidate.hp > 0 and candidate.enemy == (_action != GameConstants.BattleAction.ITEM and group != GameConstants.TARGET_SINGLE_ALLY):
 						_options.append({"text": cast.display_name(candidate.slot), "target": candidate.slot})
 	if next == GameConstants.BattleMenu.TARGET and _action == GameConstants.BattleAction.ITEM:
 		var kind: String = DataManager.get_item(_id).battle_effect.type
@@ -234,6 +258,13 @@ func _select(i: int, entering: bool = false) -> void:
 	_preview()
 
 
+func _has_companion(slot: int) -> bool:
+	for candidate: Dictionary in battle.result().units:
+		if not candidate.enemy and candidate.hp > 0 and candidate.slot != slot:
+			return true
+	return false
+
+
 func _preview(pulse: bool = false) -> void:
 	var choice: Dictionary = _options[_index]
 	var command: GameConstants.BattleAction = choice.get("command", _action)
@@ -251,7 +282,7 @@ func _preview(pulse: bool = false) -> void:
 			hint.text = "连续攻击 %d 次，命中武器弱点时每击削盾 1 点。" % hits
 		GameConstants.BattleAction.SKILL:
 			var skill: Dictionary = battle.skill_info(data_id)
-			can_boost = not skill.get("reveal_weakness", false)
+			can_boost = not skill.has("line") and (skill.get("hits", 0) > 0 or skill.has("heal_hp"))
 			if skill.is_empty():
 				hint.text = "选择技能，消耗 SP 施展招式。"
 			else:
@@ -277,8 +308,18 @@ func _preview(pulse: bool = false) -> void:
 		if command == GameConstants.BattleAction.SKILL:
 			var selected: Dictionary = battle.skill_info(data_id)
 			move = "%s   %d SP" % [selected.name, selected.sp_cost]
-			if selected.has("heal_hp"):
-				hint.text = "为每位存活队员回复 %d HP" % floori(float(selected.heal_hp) * DataManager.battle_rules.heal_boost[_boost])
+			if selected.has("heal_hp") and not selected.has("line"):
+				var kind: String = selected.get("technique", "")
+				var amount: int = floori(float(selected.heal_hp) * DataManager.battle_rules.heal_boost[_boost])
+				if kind in ["meal", "share"]:
+					amount += unit.simmer
+				if kind == "meal":
+					amount += unit.heat * 8
+				hint.text = "为每位存活队员回复 %d HP" % amount
+				if kind == "share":
+					hint.text = "目标回复 %d HP，另一人回复 %d HP" % [amount, amount >> 1]
+				elif kind == "soup":
+					hint.text = "接下来三轮，每轮回复 %d HP" % amount
 		elif command == GameConstants.BattleAction.ITEM:
 			move = DataManager.get_item(data_id).name
 			var food: Dictionary = DataManager.get_item(data_id).battle_effect
@@ -308,12 +349,20 @@ func _preview(pulse: bool = false) -> void:
 		hint.text = preview
 	elif group.is_empty() and menu == GameConstants.BattleMenu.TARGET and hits > 0:
 		hint.text = "目标已破防，伤害提升！" if battle.unit(choice.target).shield == 0 else "攻击 %d 次  ·  尚未发现匹配弱点" % hits
+	var shown: Dictionary = battle.skill_info(data_id)
+	if shown.get("technique") == "cover" and not _has_companion(actor):
+		hint.text = "没有可以代挡的同伴。"
+	if shown.has("line"):
+		var count: String = "弱点 %d/3" % mini(3, unit.discoveries) if unit.id == "raine" else "代挡 %d/2" % mini(2, unit.guards)
+		hint.text = "本场已用过 EX" if unit.ex_used else "%s · %s" % [count, shown.description]
+		if not unit.ex_used and (unit.bp < GameConstants.EX_BP or unit.sp < shown.sp_cost):
+			hint.text = "需要 3 BP 和 %d SP    ·    %s" % [shown.sp_cost, count]
 	back.disabled = menu == GameConstants.BattleMenu.COMMAND
 	plus.disabled = not can_boost or _boost >= mini(unit.bp, DataManager.battle_rules.damage_boost.size() - 1)
 	minus.disabled = not can_boost or _boost <= 0
 	feedback.charge(cast.feet(actor), _boost if can_boost else 0, pulse)
 	$Status/Boost/Symbol.visible = can_boost
-	$Status/Boost.text = "消耗 %d BP" % _boost if can_boost else "不可蓄力"
+	$Status/Boost.text = "消耗 %d BP" % _boost if can_boost else ("EX · 3 BP" if shown.has("line") else "不可蓄力")
 	$Status/Keys.text = "方向键  选择      Z  确认      X / 右键  返回" + ("      Q / E  蓄力" if can_boost else "")
 
 
@@ -386,7 +435,9 @@ func _confirm() -> void:
 			_entry_index = _index
 			_id = choice.id
 			var skill: Dictionary = battle.skill_info(_id)
-			if skill.get("reveal_weakness", false):
+			if skill.has("line"):
+				_boost = GameConstants.EX_BP
+			elif skill.get("hits", 0) == 0 and not skill.has("heal_hp"):
 				_boost = 0
 			_build_menu(GameConstants.BattleMenu.TARGET)
 		GameConstants.BattleMenu.TARGET:
@@ -397,6 +448,8 @@ func _cancel() -> void:
 	if menu >= GameConstants.BattleMenu.RESOLVING or menu == GameConstants.BattleMenu.COMMAND:
 		return
 	EventBus.sfx_requested.emit("cancel", -5.0)
+	if battle.skill_info(_id).has("line"):
+		_boost = 0
 	_id = ""
 	if menu == GameConstants.BattleMenu.TARGET and _action != GameConstants.BattleAction.ATTACK:
 		_build_menu(GameConstants.BattleMenu.ITEM if _action == GameConstants.BattleAction.ITEM else GameConstants.BattleMenu.SKILL, _entry_index)
@@ -447,7 +500,39 @@ func _resolve(event: Dictionary) -> void:
 	if event.get("resonance", false):
 		log_text.text += "    ·    青风共鸣"
 	_last_action = log_text.text
-	cast.animate_action(event)
+	if event.has("line"):
+		_present_ex(event, move)
+	else:
+		cast.animate_action(event)
+
+
+func _present_ex(event: Dictionary, move: String) -> void:
+	_ex_event = event
+	_ex_time = 0.0
+	_cut_in = Panel.new()
+	_cut_in.position = Vector2(0, 280)
+	_cut_in.size = Vector2(1080, 186)
+	_cut_in.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_cut_in)
+	var face: TextureRect = TextureRect.new()
+	face.texture = DataManager.load_texture(DataManager.get_character(battle.unit(event.actor).id).portrait)
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	face.size = Vector2(220, 220)
+	face.position = Vector2(48, -34)
+	_cut_in.add_child(face)
+	var title: Label = Label.new()
+	title.text = ("EX 觉醒" if event.awakened else "EX") + "   ·   " + move
+	title.position = Vector2(300, 32)
+	title.theme_type_variation = &"AccentLabel"
+	title.add_theme_font_size_override("font_size", 36)
+	_cut_in.add_child(title)
+	var line: Label = Label.new()
+	line.position = Vector2(302, 106)
+	line.text = event.line
+	line.add_theme_font_size_override("font_size", 26)
+	_cut_in.add_child(line)
+	EventBus.sfx_requested.emit("boost_up", -5.0)
 
 
 func _on_impact(hits: Array) -> void:
@@ -464,6 +549,8 @@ func _on_impact(hits: Array) -> void:
 				hint.text = "护盾击碎    ·    敌人失衡，追击伤害提升"
 			elif hit.weak and hint.text.is_empty():
 				hint.text = "命中弱点"
+		elif hit.has("status"):
+			notes.append("%s  ·  %s" % [cast.display_name(hit.target), hit.status])
 		elif hit.has("revealed"):
 			hint.text = "已揭示同种敌人的弱点"
 		else:

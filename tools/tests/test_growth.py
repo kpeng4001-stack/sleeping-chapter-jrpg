@@ -112,3 +112,14 @@ class GrowthContracts(unittest.TestCase):
             validator.check_story(self.data)
             self.assertIn("reed_bow", str(errors))
             self.assertIn("flag_unknown_reward", str(errors))
+
+    def test_loadout_contract(self):
+        heroes = self.data["characters"]["characters"]
+        skills = self.data["skills"]["skills"]
+        for record, field, bad in [(heroes["raine"], "ex_skills", ["ex_skyline", "ex_banquet"]),
+                                   (heroes["hilda"], "advanced", ["skill_survey_eye"]),
+                                   (skills["skill_cover"], "target", "single_enemy"),
+                                   (skills["ex_return"], "line", ""),
+                                   (skills["skill_delay"], "learn_level", 60)]:
+            with self.subTest(field=field), patch.dict(record, {field: bad}):
+                self.assertTrue(validator.growth.check(self.data))

@@ -64,17 +64,27 @@
       ],
       "rank_levels": [
         1,
-        3
+        3,
+        5,
+        8,
+        12
       ],
       "rank_costs": [
         0,
-        1
+        1,
+        2,
+        3,
+        5
       ],
       "rank_bonus": [
         0,
-        0.05
+        0.05,
+        0.1,
+        0.15,
+        0.2
       ],
-      "passive_slots": 2
+      "passive_slots": 2,
+      "active_slots": 3
     },
     "defeat": {
       "room": "room_wheat_town",

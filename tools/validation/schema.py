@@ -9,13 +9,13 @@ RECORDS = {
     "books": ("id title author publisher category pages", ""),
     "characters": ("id name english_name age title region region_name role weapon_type element path_action_id "
                    "sprite_frames portrait initial_in_party stats skills bio per_level",
-                   "study_paths study_skill talents trait trait_text"),
+                   "study_paths study_skill talents trait trait_text quest_title ex_quest advanced ex_skills"),
     "codex": ("id title category description roast_note subtitle", ""),
     "dialogues": ("id lines actions", "staging title"),
     "encounters": ("id can_escape enemies", "clear_flag story respawn_minutes gear_drop"),
     "enemies": ("id name level max_hp atk def spd max_shield weaknesses exp_reward gold_reward drops skills",
                 "sprite_path codex_id codex_note"),
-    "interactables": ("id default display_name room path_actions", "sprite_path sprite_variant wind_dial"),
+    "interactables": ("id default display_name room path_actions", "sprite_path sprite_variant wind_dial quest"),
     "items": ("id name category description roast price initial_qty", "battle_effect passive material catalyst_rate source"),
     "npcs": ("id name title sprite_frames portrait default_facing interactable_id", ""),
     "path_actions": ("id name actor_id description fallback_lines", ""),
@@ -26,7 +26,7 @@ RECORDS = {
               "backdrop_path backdrop_scale backdrop_offset"),
     "shops": ("name caption goods resale rest", "host forge shelves service alchemy"),
     "skills": ("id name description element hits power sp_cost target weapon_type",
-               "heal_hp learn_cost learn_level reveal_weakness self_heal"),
+               "heal_hp learn_cost learn_level reveal_weakness self_heal technique unlock_flag line"),
     "skits": ("id title participants lines", ""),
 }
 CONFIGS = {
@@ -308,7 +308,10 @@ class Schema:
                 self.asset(obj["sprite_path"], path + ".sprite_path")
             if not obj["default"] and "wind_dial" not in obj:
                 self.fail(path + ".default", "expected a default interaction")
-            for entry, where in self.children(obj, path, "default", ("lines", "actions choices choice_detail condition")):
+            entries = list(self.children(obj, path, "default", ("lines", "actions choices choice_detail condition")))
+            if "quest" in obj and self.fields(obj["quest"], path + ".quest", "lines choices"):
+                entries.append((obj["quest"], path + ".quest"))
+            for entry, where in entries:
                 self.lines(entry, where)
                 for choice, branch in self.children(entry, where, "choices", ("label lines", "actions")):
                     if not isinstance(choice["label"], str) or not choice["label"].strip():

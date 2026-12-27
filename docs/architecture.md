@@ -209,7 +209,9 @@ Main (scripts/main.gd)
 1. 通过 `GameState.get_battle_setup(encounter_id)` 获取队伍与行囊快照。内部由 `DataManager.get_battle_setup(encounter_id, party)` 按顺序复制角色、编队、规则、技能和物品。无效编队或空队伍返回空字典，调用方应中止开战。
 2. 调用 `BattleEngine.new(setup, battle_seed, fixed_damage=false)`。构造时再次隔离传入快照，角色继承上场 HP/SP，首次满值入场。我方在前、敌方在后，槽位从 0 起算，阵亡不重排。同类敌人的血量和护盾独立，已知弱点按种类共享。
 3. `current_actor()` 返回当前槽位，结束后为 -1。`unit(slot)`、`turn_order()` 和 `next_order()` 返回独立快照。同速微调使用独立的回合种子。预测以当前状态为准，后续防御、破盾、击倒会改变顺序。
-4. 我方调用 `act(action, target=-1, id="", boost=0)`，指令见 `GameConstants.BattleAction`。单体目标填槽位，技能和物品填 ID，防御、撤退和全体技能无需指定目标。非法指令返回空字典，保留行动权和资源。`enemy_intent(slot)` 只返回本轮仍在队列的敌人待用技能 ID，无效槽位或没有待用技能时返回空串。预览不抽随机数，不写入存档。`enemy_step()` 共用这个选择结果，按实际行动次数循环技能，执行时才从存活队员中均匀选取单体目标。
+4. 角色任务进度由 HeroGrowth 根据已完成开关的连续前缀推导。GameState.set_study 可选传入 active、alternate、ex，逐一复核。战斗快照仅带已装备技能。EX 事件额外返回 line 和 awakened，BattleUI 播放 1.3 秒立绘再启动原有动作时钟。
+
+   我方调用 `act(action, target=-1, id="", boost=0)`，指令见 `GameConstants.BattleAction`。单体目标填槽位，技能和物品填 ID，防御、撤退和全体技能无需指定目标。非法指令返回空字典，保留行动权和资源。`enemy_intent(slot)` 只返回本轮仍在队列的敌人待用技能 ID，无效槽位或没有待用技能时返回空串。预览不抽随机数，不写入存档。`enemy_step()` 共用这个选择结果，按实际行动次数循环技能，执行时才从存活队员中均匀选取单体目标。
 5. 每次有效行动返回 `round / actor / action / id / boost / effects / outcome`。每段伤害单独记录目标、实扣 HP、弱点、暴击、是否刚破盾、剩余 HP 和盾。治疗事件返回实际回复量，鹰眼返回揭露的标签。队列耗尽自动进下一回合。
 6. `result()` 返回编队 ID、回合、状态、单位快照、剩余行囊、已知弱点和奖励。仅胜利时逐敌累加 EXP、铜币并独立抽取掉落，重复读取不会重抽。掉落与剩余行囊分开。胜利、全灭、撤退均拒绝后续行动。
 

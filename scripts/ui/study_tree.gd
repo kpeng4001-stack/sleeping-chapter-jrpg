@@ -11,7 +11,7 @@ var _parents: Dictionary = {}
 var _open: bool
 
 
-func present(hero: Dictionary, build: Dictionary, selected: String, unlocked: bool) -> void:
+func present(hero: Dictionary, build: Dictionary, selected: String, unlocked: bool, grid: Array = []) -> void:
 	AtlasMotion.clear(self)
 	_hero = hero
 	_build = build
@@ -19,6 +19,11 @@ func present(hero: Dictionary, build: Dictionary, selected: String, unlocked: bo
 	_open = unlocked
 	_points.clear()
 	_parents.clear()
+	if not grid.is_empty():
+		for i: int in grid.size():
+			_points[grid[i]] = Vector2((float(i % 3) + 0.5) / 3, (floorf(i / 3.0) + 0.5) / 2)
+		queue_redraw()
+		return
 	var paths: Array = hero.get("study_paths", [])
 	var cols: int = 1
 	for branch: Array in paths:
@@ -63,6 +68,8 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _rank(id: String) -> int:
+	if id in _hero.get("ex_skills", []):
+		return int(id in _build.available)
 	return _build.ranks.get(id, int(id in _hero.skills))
 
 
@@ -107,7 +114,7 @@ func _draw_node(id: String, p: Vector2) -> void:
 	var selected: bool = _focus == id
 	var talent: bool = _hero.get("talents", {}).has(id)
 	var title: String = _hero.talents[id].name if talent else DataManager.get_skill(id).name
-	var blocked: bool = not _open or (_parents.has(id) and _rank(_parents[id]) == 0)
+	var blocked: bool = not _open or (id in _hero.get("ex_skills", []) and not rank) or (_parents.has(id) and _rank(_parents[id]) == 0)
 	var border: Color = Color("ffda88") if rank else Color("b68656")
 	var radius: float = 32.0 if selected else 28.0
 	draw_circle(p + Vector2(2, 4), radius + 3, Color("100600aa"), true, -1, true)
@@ -133,7 +140,7 @@ func _draw_node(id: String, p: Vector2) -> void:
 		draw_circle(tag, 12, Color("27150f"), true, -1, true)
 		draw_circle(tag, 11, border, false, 1.3, true)
 		draw_string(font, tag + Vector2(-12, 6), str(rank) if rank else "+", HORIZONTAL_ALIGNMENT_CENTER, 24, 16, Color("fff1c6"))
-	if id in _build.worn:
+	if id in _build.worn or id in _build.active or id == _build.ex:
 		_diamond(p + Vector2(21, -22), 9, Color("503311"))
 		_diamond(p + Vector2(21, -22), 7, Color("d1f994"))
 	draw_string(font, p + Vector2(-86, 57), title, HORIZONTAL_ALIGNMENT_CENTER, 172, 19, Color("ffe595") if selected else (Color("ceb28d") if blocked else Color("fff0ce")))

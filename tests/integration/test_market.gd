@@ -43,6 +43,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	await _test_letter_revisit()
 	await _test_kerchief()
 	await _test_party_pages()
+	await _test_personal_quests()
 	_main.queue_free()
 	await _tree.process_frame
 	GameState.reset_new_game()
@@ -783,6 +784,13 @@ func _test_party_pages() -> void:
 	_check.call(not GameState.study_plan("hilda").ranks.is_empty(), "Reset asks for confirmation")
 	reset.pressed.emit()
 	_check.call(GameState.study_plan("hilda").ranks.is_empty() and GameState.study_plan("raine").ranks == {"familiar": 1}, "Reset only this actor")
+	_press(GameConstants.ACTION_TOWN_GUIDE)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call("skill_cover" in GameState.study_plan("hilda").active, "Learn cover on advanced page")
+	_press(GameConstants.ACTION_OPEN_SKIT)
+	_check.call("skill_cover" not in GameState.study_plan("hilda").active, "Unequip without refund")
+	_press(GameConstants.ACTION_TOWN_GUIDE)
+	_check.call(book.party_panel._accept.disabled and "大铁灶" in book.party_panel._column.get_node("Trait").text, "Locked EX shows a destination")
 	_press(GameConstants.ACTION_CANCEL)
 	_check.call(book.atlas.is_visible_in_tree() and not accent.is_processing(), "Return to index cancels skill effects")
 	_press(GameConstants.ACTION_CANCEL)
@@ -792,3 +800,31 @@ func _test_party_pages() -> void:
 	var restored: Dictionary = _main.save_system.read_slot(2).get("data", {})
 	GameState.from_save_dict(restored)
 	_check.call(GameState.study_plan("raine").ranks == {"familiar": 1} and GameState.secondary == ["iron_wrist"] and GameState.equipped.get("reed_bow") == "raine", "Read back study and gear")
+
+
+func _test_personal_quests() -> void:
+	GameState.set_flag("flag_prologue_seal_obtained")
+	for phase: int in 2:
+		if phase == 1:
+			GameState.set_flag("flag_prologue_completed")
+		for actor: String in ["raine", "hilda"]:
+			for step: int in 2:
+				var goal: Dictionary = GameState.progression(actor).objective
+				var info: Dictionary = DataManager.get_interactable(goal.object)
+				_world.load_room(info.room)
+				await _tree.process_frame
+				var fixture: Interactable = _world.entities_layer.get_node("Obj_" + goal.object)
+				var before: int = GameState.get_inspect_count(goal.object)
+				fixture.interact()
+				for i: int in 12:
+					if _main.dialogue_box.choices_panel.visible:
+						break
+					_press(GameConstants.ACTION_INTERACT)
+				_check.call(_main.dialogue_box.choices_panel.visible, "Choose how to handle " + goal.object)
+				if not info.quest.choices[0].has("actions"):
+					_press(GameConstants.ACTION_MOVE_DOWN)
+				_press(GameConstants.ACTION_INTERACT)
+				_check.call(not GameState.has_flag(goal.complete_flag), "Wait for final line")
+				_finish_dialogue(goal.object)
+				_check.call(GameState.has_flag(goal.complete_flag) and GameState.get_inspect_count(goal.object) == before, "Keep regular inspection on " + goal.object)
+			_check.call(GameState.study_plan(actor).available.size() == phase + 1, "Unlock one EX per story stage")

@@ -12,6 +12,10 @@ func run(check: Callable) -> void:
 	_test_persistence()
 	_test_outfits()
 	_test_quest_growth()
+	_test_loadouts()
+	_test_ex()
+	_test_tactics()
+	_test_fields()
 	GameState.reset_new_game()
 
 
@@ -168,3 +172,169 @@ func _test_quest_growth() -> void:
 	_check.call(GameState.progression("hilda") == growth and GameState.vitals.hilda.sp == 7, "Old quest flags reconstruct without healing")
 	GameState.set_flag("flag_returned_roland_kerchief")
 	_check.call(GameState.progression("raine").exp == 459 and GameState.party_exp == 207, "Handover is not battle EXP")
+
+
+func _trained_party(exp_total: int = 45) -> void:
+	GameState.reset_new_game()
+	var save: Dictionary = GameState.to_save_dict()
+	save.party_exp = exp_total
+	save.flags = {"flag_prologue_seal_obtained": true}
+	GameState.from_save_dict(save)
+
+
+func _quest(actor: String, steps: int) -> void:
+	for i: int in steps:
+		var objective: Dictionary = GameState.progression(actor).objective
+		var entry: Dictionary = GameState.resolve_default_interaction(objective.object).entry
+		_check.call(entry.choices.size() == 2 and not GameState.get_interactable_summary(objective.object).is_exhausted, "EX objective overrides exhausted props")
+		GameState.record_default_inspection(objective.object)
+		for choice: Dictionary in entry.choices:
+			if not choice.has("actions"):
+				GameState.apply_actions_batch([])
+				_check.call(GameState.progression(actor).objective == objective, "Incorrect clue can be retried")
+		for choice: Dictionary in entry.choices:
+			if choice.has("actions"):
+				GameState.apply_actions_batch(choice.actions)
+		GameState.from_save_dict(JSON.parse_string(JSON.stringify(GameState.to_save_dict())))
+		_check.call(GameState.has_flag(objective.complete_flag) and GameState.get_inspect_count(objective.object) == 0, "Quest advances without spending ordinary inspection")
+		_check.call(GameState.resolve_default_interaction(objective.object).entry != entry, "Quest reward cannot repeat")
+
+
+func _test_loadouts() -> void:
+	_trained_party()
+	_check.call(GameState.study_plan("raine").ex == "", "Handoff alone grants no EX")
+	GameState.set_ui_mode(GameConstants.UIMode.JOURNAL)
+	_check.call(GameState.track_quest("ex_raine") and "罗盘" in GameState.tracked_goal(), "Track EX in task log")
+	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
+	_quest("raine", 2)
+	_check.call("署名" in GameState.tracked_goal() and "ex_raine" not in GameState.quest_log(true), "Reload personal task outside commission board")
+	_check.call(GameState.study_plan("raine").ex == "ex_skyline" and not GameState.study_plan("hilda").ex, "Each personal quest unlocks its own EX")
+	_check.call(not GameState.set_study("raine", {}, [], {"ex": "ex_return"}), "Second quest required for alternate EX")
+	_check.call(not GameState.set_study("hilda", {"skill_cover": 1}, [], {"active": ["skill_cover", "skill_cover"]}), "Reject duplicate skills")
+	_check.call(not GameState.set_study("raine", {"skill_gale_shot": 3}, []), "Rank III requires level five")
+	_trained_party(100000000)
+	_check.call(GameState.study_plan("raine").available.is_empty(), "Max level cannot bypass EX quest")
+	GameState.set_flag("flag_prologue_completed")
+	_quest("raine", 4)
+	_quest("hilda", 4)
+	_check.call(GameState.set_study("hilda", {}, [], {"ex": "ex_bulwark"}), "Select second guard EX")
+	var plan: Dictionary = {"active": ["skill_gale_shot", "skill_promise"], "ex": "ex_return", "alternate": ["skill_gale_shot"]}
+	_check.call(GameState.set_study("raine", {"skill_gale_shot": 5, "skill_promise": 1}, [], plan), "Choose alternate mastery and EX")
+	var save: Dictionary = GameState.to_save_dict()
+	GameState.from_save_dict(JSON.parse_string(JSON.stringify(save)))
+	var setup: Dictionary = GameState.get_battle_setup("windmill_guardian")
+	_check.call(setup.heroes[0].skills == ["skill_gale_shot", "skill_promise", "ex_return"] and setup.skills.skill_gale_shot.alternate, "Mastery and loadout survive JSON")
+	save.training.raine.active = ["skill_cover", 7]
+	save.training.raine.ex = "ex_banquet"
+	save.training.raine.alternate = ["skill_promise"]
+	GameState.from_save_dict(save)
+	var clean: Dictionary = GameState.study_plan("raine")
+	_check.call(clean.active == DataManager.get_character("raine").skills and clean.ex == "ex_skyline" and clean.alternate.is_empty(), "Scrub illegal loadout")
+
+
+func _test_ex() -> void:
+	_trained_party()
+	_quest("raine", 2)
+	_quest("hilda", 2)
+	var setup: Dictionary = GameState.get_battle_setup("windmill_guardian")
+	var fight: BattleEngine = BattleEngine.new(setup, 7, true)
+	_check.call(fight.act(GameConstants.BattleAction.SKILL, -1, "ex_skyline", 1).is_empty(), "Cannot underpay for EX")
+	setup.rules.bp_initial = 5
+	fight = BattleEngine.new(setup, 7, true)
+	var before: Dictionary = fight.result()
+	_check.call(fight.act(GameConstants.BattleAction.SKILL, -1, "ex_return", 3).is_empty() and before == fight.result(), "Unequipped EX rejected atomically")
+	var event: Dictionary = fight.act(GameConstants.BattleAction.SKILL, -1, "ex_skyline", 3)
+	_check.call(event.effects.size() == 2 and fight.unit(0).bp == 2 and fight.unit(0).sp == 36 and fight.unit(0).ex_used, "EX pays both resources exactly once")
+	_check.call(fight.unit(2).hp > 180 and fight.unit(2).shield == 2, "No second boost multiplier")
+	fight.enemy_step()
+	fight.act(GameConstants.BattleAction.SKILL, -1, "ex_banquet", 3)
+	_check.call(fight.unit(1).ex_used and fight.unit(1).sp == 17, "Separate EX uses")
+	for step: int in 6:
+		if fight.current_actor() == 0 and fight.round_number >= 3:
+			break
+		if fight.current_actor() == 2:
+			fight.enemy_step()
+		else:
+			fight.act(GameConstants.BattleAction.DEFEND)
+	_check.call(fight.current_actor() == 0 and fight.unit(0).bp >= 3 and fight.act(GameConstants.BattleAction.SKILL, -1, "ex_skyline", 3).is_empty(), "Cannot repeat after BP recovery")
+
+
+func _test_tactics() -> void:
+	_trained_party()
+	_quest("hilda", 2)
+	_quest("raine", 2)
+	_check.call(not GameState.progression("raine").objective.has("object"), "Second EX waits for the passbook")
+	GameState.set_flag("flag_prologue_completed")
+	_quest("hilda", 2)
+	_quest("raine", 2)
+	_check.call(GameState.set_study("hilda", {"skill_cover": 1}, [], {"ex": "ex_bulwark"}), "Equip protection")
+	_check.call(GameState.set_study("raine", {"skill_promise": 1}, [], {"ex": "ex_return"}), "Equip route")
+	var setup: Dictionary = GameState.get_battle_setup("windmill_guardian")
+	setup.rules.bp_initial = 3
+	setup.foes[0].skills = ["honey_sting"]
+	setup.foes[0].spd = 1
+	var blocked: int = 0
+	for seed_value: int in 32:
+		var fight: BattleEngine = BattleEngine.new(setup, seed_value, true)
+		fight.act(GameConstants.BattleAction.SKILL, -1, "ex_return", 3)
+		_check.call(fight.unit(1).route == 1, "Route includes companion")
+		_check.call(fight.act(GameConstants.BattleAction.SKILL, 1, "skill_cover").is_empty(), "Cannot cover oneself")
+		fight.act(GameConstants.BattleAction.SKILL, 0, "skill_cover")
+		var event: Dictionary = fight.enemy_step()
+		_check.call(event.effects[0].target == 1 and event.effects[1].target == 1 and fight.unit(1).heat == 1, "Whole multi-hit move grants heat only once")
+		blocked += int(fight.unit(1).guards)
+		fight.act(GameConstants.BattleAction.ATTACK, 2)
+		_check.call(fight.unit(2).shield == 2 and fight.unit(0).route == 0, "One extra route shield")
+		fight.act(GameConstants.BattleAction.SKILL, -1, "ex_bulwark", 3)
+		fight.enemy_step()
+		if fight.unit(1).guards == 2:
+			_check.call(fight.unit(1).awakened, "Two rescues awaken guard")
+	_check.call(blocked > 0 and blocked < 32, "Both natural and redirected targets")
+	setup.heroes[0].vitals = {"hp": 1, "sp": 40}
+	setup.foes[0].skills = ["heavy_sweep"]
+	var battle: BattleEngine = BattleEngine.new(setup, 3, true)
+	battle.act(GameConstants.BattleAction.SKILL, 0, "skill_promise")
+	battle.act(GameConstants.BattleAction.DEFEND)
+	battle.enemy_step()
+	_check.call(battle.unit(0).hp == 1 and not battle.unit(0).promise, "Promise stops one lethal blow")
+	_check.call(battle.unit(1).heat == 2, "Defend and enemy move fill heat")
+	battle.act(GameConstants.BattleAction.SKILL, 2, "skill_iron_bash")
+	_check.call(battle.unit(2).burn_ticks == 2 and battle.unit(1).heat == 0, "Bash spends both embers")
+	battle.act(GameConstants.BattleAction.DEFEND)
+	var hp: int = battle.unit(2).hp
+	battle.enemy_step()
+	_check.call(battle.unit(2).hp < hp and battle.unit(2).burn_ticks == 1, "Burn ticks after action")
+
+
+func _test_fields() -> void:
+	_trained_party()
+	_quest("raine", 2)
+	_quest("hilda", 2)
+	for id: String in ["road_grass", "road_thicket", "meadow_breeze", "meadow_swarm", "meadow_nest"]:
+		var setup: Dictionary = GameState.get_battle_setup(id)
+		for use_ex: bool in [false, true]:
+			var slow: int = 0
+			var fast: int = 10
+			var releases: int = 0
+			for seed_value: int in 64:
+				var battle: BattleEngine = BattleEngine.new(setup, seed_value)
+				for step: int in 36:
+					if battle.outcome != GameConstants.BattleOutcome.ACTIVE:
+						break
+					var actor: Dictionary = battle.unit(battle.current_actor())
+					if actor.enemy:
+						battle.enemy_step()
+						continue
+					var target: int = 2 if battle.unit(2).hp else 3
+					if use_ex and actor.slot == 0 and actor.bp >= 3 and not actor.ex_used:
+						battle.act(GameConstants.BattleAction.SKILL, -1, "ex_skyline", 3)
+						releases += 1
+					elif actor.slot == 0 and battle.round_number == 1:
+						battle.act(GameConstants.BattleAction.SKILL, target, "skill_survey_eye")
+					else:
+						battle.act(GameConstants.BattleAction.ATTACK, target, "", 3 if not use_ex and actor.bp >= 3 else 0)
+				_check.call(battle.outcome == GameConstants.BattleOutcome.VICTORY and battle.round_number <= 5, "Town EX balance " + id)
+				fast = mini(fast, battle.round_number)
+				slow = maxi(slow, battle.round_number)
+			_check.call(releases == (64 if use_ex and id in ["road_thicket", "meadow_swarm", "meadow_nest"] else 0), "Room for EX on longer encounters")
+			print("Wheat Town Lv.4 %s %s 64 seeds: %d..%d rounds, EX %d" % [id, "EX" if use_ex else "normal", fast, slow, releases])

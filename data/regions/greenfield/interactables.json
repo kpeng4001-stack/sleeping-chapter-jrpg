@@ -86,6 +86,53 @@
     },
     "raine_compass": {
       "id": "raine_compass",
+      "quest": {
+        "lines": [
+          {
+            "speaker": "希尔达",
+            "portrait": "hilda",
+            "mood": "neutral",
+            "text": "这道划痕，正好把北字劈成两半。"
+          },
+          {
+            "speaker": "莱恩",
+            "portrait": "raine",
+            "mood": "neutral",
+            "text": "爹在背面刻了半截路。起点像咱们镇上缺耳朵的老家伙。"
+          }
+        ],
+        "choices": [
+          {
+            "label": "拓下刻痕",
+            "lines": [
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "拿薄纸蹭一蹭……走，去镇上的旧风车对一对。"
+              }
+            ],
+            "actions": [
+              {
+                "type": "set_flag",
+                "key": "flag_ex_bearing",
+                "value": true
+              }
+            ]
+          },
+          {
+            "label": "先放回去",
+            "lines": [
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "好，别让指针蹭坏了。"
+              }
+            ]
+          }
+        ]
+      },
       "room": "room_raine_house",
       "display_name": "父亲留下的旧罗盘",
       "sprite_path": "res://assets/sprites/market/houses/compass.png",
@@ -217,6 +264,53 @@
     },
     "raine_window": {
       "id": "raine_window",
+      "quest": {
+        "lines": [
+          {
+            "speaker": "希尔达",
+            "portrait": "hilda",
+            "mood": "neutral",
+            "text": "那条回家的路，你打算画到哪儿？"
+          },
+          {
+            "speaker": "莱恩",
+            "portrait": "raine",
+            "mood": "neutral",
+            "text": "十年前我只画到桥头。他说，万一我也出门了呢？"
+          }
+        ],
+        "choices": [
+          {
+            "label": "照旧画到桥头",
+            "lines": [
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "桥早就没了。让我再想想。"
+              }
+            ]
+          },
+          {
+            "label": "把旅伴的脚印也画进去",
+            "lines": [
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "我走到哪儿，就从哪儿往回画。希尔达，你的鞋印得画大点。学会了 EX「归途的坐标」。"
+              }
+            ],
+            "actions": [
+              {
+                "type": "set_flag",
+                "key": "flag_ex_return",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
       "room": "room_raine_house",
       "display_name": "朝向广场的阁楼木窗",
       "sprite_path": "res://assets/sprites/market/houses/dormer.png",
@@ -1224,6 +1318,53 @@
     },
     "town_windmill": {
       "id": "town_windmill",
+      "quest": {
+        "lines": [
+          {
+            "speaker": "希尔达",
+            "portrait": "hilda",
+            "mood": "neutral",
+            "text": "拓纸上的风车完好无损。你怎么知道是哪一面？"
+          },
+          {
+            "speaker": "莱恩",
+            "portrait": "raine",
+            "mood": "neutral",
+            "text": "爹画的四片叶子，有一片描了两回。后来那片让雷劈了。"
+          }
+        ],
+        "choices": [
+          {
+            "label": "顺着今天的风向",
+            "lines": [
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "风一转，半条街都得跟着挪地方。再想想。"
+              }
+            ]
+          },
+          {
+            "label": "让重线对准缺口",
+            "lines": [
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "对上了！这条弧从河岸绕到咱家窗下。我学会了 EX「苍环巡线」。等在关口签了名，再去驿道的斜界碑找下一段。"
+              }
+            ],
+            "actions": [
+              {
+                "type": "set_flag",
+                "key": "flag_ex_skyline",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
       "room": "room_wheat_town",
       "display_name": "麦穗镇旧风车",
       "sprite_path": "res://assets/sprites/market/landscape/windmill.png",
@@ -1352,6 +1493,53 @@
     },
     "town_well": {
       "id": "town_well",
+      "quest": {
+        "lines": [
+          {
+            "speaker": "莱恩",
+            "portrait": "raine",
+            "mood": "neutral",
+            "text": "一手端汤，一手举盾，哪只手开门？"
+          },
+          {
+            "speaker": "希尔达",
+            "portrait": "hilda",
+            "mood": "neutral",
+            "text": "以前我拿肩膀撞。结果第一口热汤全让领子喝了。"
+          }
+        ],
+        "choices": [
+          {
+            "label": "请莱恩提住另一头",
+            "lines": [
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "轻多了。去红砧铁匠铺的锻炉边，帮我把提绳固定在盾上。"
+              }
+            ],
+            "actions": [
+              {
+                "type": "set_flag",
+                "key": "flag_ex_rope",
+                "value": true
+              }
+            ]
+          },
+          {
+            "label": "把绳缠在手腕上",
+            "lines": [
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "盾一抬，汤就泼了。再试一次。"
+              }
+            ]
+          }
+        ]
+      },
       "room": "room_wheat_town",
       "display_name": "广场古石井",
       "sprite_path": "res://assets/sprites/market/plaza/wishing_well.png",
@@ -1877,6 +2065,53 @@
     },
     "road_stone_pillar": {
       "id": "road_stone_pillar",
+      "quest": {
+        "lines": [
+          {
+            "speaker": "希尔达",
+            "portrait": "hilda",
+            "mood": "neutral",
+            "text": "蹲下来瞧，石头背面还有一个小方框。"
+          },
+          {
+            "speaker": "莱恩",
+            "portrait": "raine",
+            "mood": "neutral",
+            "text": "框里有一粒黄蜡。那年爹借走我的黄蜡笔，说要在图上点一盏灯。"
+          }
+        ],
+        "choices": [
+          {
+            "label": "从界碑回望镇子",
+            "lines": [
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "那是我卧室的窗！回阁楼看看，窗台上应该还有半个框。"
+              }
+            ],
+            "actions": [
+              {
+                "type": "set_flag",
+                "key": "flag_ex_bearing_back",
+                "value": true
+              }
+            ]
+          },
+          {
+            "label": "沿着路继续向前",
+            "lines": [
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "走远了，那个方框里就什么也看不到了。"
+              }
+            ]
+          }
+        ]
+      },
       "room": "room_windbell_road",
       "display_name": "倾斜的风纹界碑",
       "sprite_path": "res://assets/third_party/cainos/props/cainos_monolith_rune.png",
@@ -2928,6 +3163,53 @@
     },
     "forge_display": {
       "id": "forge_display",
+      "quest": {
+        "lines": [
+          {
+            "speaker": "莱恩",
+            "portrait": "raine",
+            "mood": "neutral",
+            "text": "我端稳了。你要站哪儿？"
+          },
+          {
+            "speaker": "希尔达",
+            "portrait": "hilda",
+            "mood": "neutral",
+            "text": "以前总得我一个人站门口。今天有人替我看着身后了。"
+          }
+        ],
+        "choices": [
+          {
+            "label": "让莱恩报方向，自己移盾",
+            "lines": [
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "左边！……接住了。这回一滴汤都没洒。学会了 EX「最后一道防线」。"
+              }
+            ],
+            "actions": [
+              {
+                "type": "set_flag",
+                "key": "flag_ex_bulwark",
+                "value": true
+              }
+            ]
+          },
+          {
+            "label": "再把碗接回来",
+            "lines": [
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "这手又腾不出来了。看来得练练怎么交给别人。"
+              }
+            ]
+          }
+        ]
+      },
       "room": "room_red_anvil",
       "display_name": "锻炉",
       "sprite_path": "res://assets/sprites/market/guild/furnace.png",
@@ -3087,6 +3369,53 @@
     },
     "bakery_display": {
       "id": "bakery_display",
+      "quest": {
+        "lines": [
+          {
+            "speaker": "莱恩",
+            "portrait": "raine",
+            "mood": "neutral",
+            "text": "大火烤一会儿？"
+          },
+          {
+            "speaker": "希尔达",
+            "portrait": "hilda",
+            "mood": "neutral",
+            "text": "等到换岗，面包得硬得能钉马掌。怎么让汤慢慢热着？"
+          }
+        ],
+        "choices": [
+          {
+            "label": "把碗架上明火",
+            "lines": [
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "汤要熬干啦。撤下来，换个法子。"
+              }
+            ]
+          },
+          {
+            "label": "把碗埋进余烬",
+            "lines": [
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "闻到没？麦香都煨进汤里了。学会了 EX「七口锅开席」。等在关口签了名，回广场古井边帮我试试提绳。"
+              }
+            ],
+            "actions": [
+              {
+                "type": "set_flag",
+                "key": "flag_ex_banquet",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
       "room": "room_golden_loaf",
       "display_name": "砖砌烤炉",
       "sprite_path": "res://assets/sprites/market/guild/oven.png",
@@ -3246,6 +3575,53 @@
     },
     "inn_stove_01": {
       "id": "inn_stove_01",
+      "quest": {
+        "lines": [
+          {
+            "speaker": "莱恩",
+            "portrait": "raine",
+            "mood": "neutral",
+            "text": "锅里有七道水印，桌上却只放着六只碗。"
+          },
+          {
+            "speaker": "希尔达",
+            "portrait": "hilda",
+            "mood": "neutral",
+            "text": "从前守夜，换岗那个人总赶不上饭。金穗面包坊还有余火，我想试一道留得住热气的菜。"
+          }
+        ],
+        "choices": [
+          {
+            "label": "带上第七只碗",
+            "lines": [
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "走，去金穗面包坊借砖炉。路上别碰碗沿，烫。"
+              }
+            ],
+            "actions": [
+              {
+                "type": "set_flag",
+                "key": "flag_ex_supper",
+                "value": true
+              }
+            ]
+          },
+          {
+            "label": "等明早再说",
+            "lines": [
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "那就先把碗扣好，别落灰。"
+              }
+            ]
+          }
+        ]
+      },
       "room": "room_windbell_inn",
       "display_name": "修得锃亮的大铁灶",
       "sprite_path": "res://assets/sprites/market/houses/stove.png",

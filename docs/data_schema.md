@@ -91,7 +91,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 ### 2.1 `data/characters.json`（根键：`characters`）
 可入队主角配置（当前 6 位主角）。
 
-`per_level` 包含 `max_hp / max_sp / atk / def / spd` 五个正数，按累计升级数计算。`trait` 当前支持 `red_mark`，配 `trait_text`。初始伙伴的 `study_skill` 引用相同武器的进修技。`talents` 按被动 ID 索引，每项含 `name`、仅一处 `%d` 占位的 `description` 和两阶正整数 `values`，文案中的百分号写作 `%%`。`study_paths` 每行从一个自带主动起步，后续节点依次依赖前一项。根可共享，非根每项恰好出现一次，覆盖进修技和所有被动。
+`per_level` 包含 `max_hp / max_sp / atk / def / spd` 五个正数，按累计升级数计算。`trait` 当前支持 `red_mark` 和 `embers`，配 `trait_text`。初始伙伴的 `study_skill` 引用相同武器的进修技。`talents` 按被动 ID 索引，每项含 `name`、仅一处 `%d` 占位的 `description` 和两阶正整数 `values`，文案中的百分号写作 `%%`。`study_paths` 每行从一个自带主动起步，后续节点依次依赖前一项。根可共享，非根每项恰好出现一次，覆盖首个进修技和基础被动。带 `learn_level` 的额外被动列入第三页。`advanced` 列出五项进阶主动，`ex_skills` 列出两招 EX。`quest_title / ex_quest` 定义四步角色任务，每步含 object、goal、complete_flag，可配 requires_flag 与 gate_hint。目标物件的 quest 包含 lines 和 choices，唯一正确分支写入对应完成开关。按前缀连续完成才解锁，未开放的阶段不覆盖普通调查。
 - **核心字段**：`id`, `name`, `english_name`, `age`, `title`, `region`, `region_name`, `role`, `weapon_type`, `element`, `path_action_id`（FK→`path_actions`）, `sprite_frames`（`res://*.tres`）, `portrait`（`res://*.png`）, `initial_in_party` (`bool`), `stats` (`{level, max_hp, max_sp, atk, def, spd}`), `skills` (`string[]`, FK→`skills`), `bio`。
 
 ### 2.2 `data/path_actions.json`（根键：`path_actions`）
@@ -205,7 +205,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 - **核心字段**：`id`, `name`, `sp_cost` (`int`), `element` (`wind|fire|ice|lightning|leaf|dark|none`), `weapon_type` (`bow|shield|staff|dagger|sword|axe|none`), `hits` (`int`), `power` (`float`, 技能总倍率), `target` (`single_enemy|all_enemies|single_ally|all_allies`), `description`。
 - **可选特化字段**：`heal_hp` (`int`), `reveal_weakness` (`bool`, 揭露敌人未知弱点)。
 
-- 目标阵营以玩家视角命名。`*_enemy` 指怪物，`*_ally` 指队伍。序章支持伤害、全队治疗和单敌侦查。伤害技能的段数与总倍率都必须大于零，回复和侦查均为 0 段、0 倍。敌方没有 SP 池，技能费用必须为 0。`skill_captain_shanty` 是 0 段、0 倍的支援占位，没有治疗或侦查字段。偷窃、战歌增益和睡眠尚未接入，描述文本不会自动生成效果。
+- 目标阵营以玩家视角命名。`*_enemy` 指怪物，`*_ally` 指队伍。序章支持伤害、单体及群体治疗、单敌侦查与支援。`technique` 指定结算规则，`unlock_flag` 指定个人任务前置，EX 独有 `line` 作为出招台词。伤害技能的段数与总倍率都必须大于零，回复和侦查均为 0 段、0 倍。敌方没有 SP 池，技能费用必须为 0。`skill_captain_shanty` 是 0 段、0 倍的支援占位，没有治疗或侦查字段。偷窃、战歌增益和睡眠尚未接入，描述文本不会自动生成效果。
 
 ### 2.12 `data/enemies.json`（根键：`enemies`）
 常规怪与 Boss 配置。
@@ -227,7 +227,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 
 ### 2.14 `data/battle_rules.json`（根键 `battle_rules`）
 
-`growth` 的 `cap` 限制等级，`exp_factor / exp_power / exp_linear` 定义[经验公式](balance_and_formulas.md)。`quest_exp` 将任务完成开关映射到正整数经验，必须包含研习开放开关 `unlock_flag`。战斗结算只增加 `party_exp`，任务经验按已完成的开关重算。`point_flags` 为不重复的任务开关。`rank_levels / rank_costs / rank_bonus` 依次表示各阶最低等级、主动累计升阶费用和加成率。三个数组均为两项，首值分别为 1、0、0。`passive_slots` 为正整数。加载分配时按技能树前置顺序复核。
+`growth` 的 `cap` 限制等级，`exp_factor / exp_power / exp_linear` 定义[经验公式](balance_and_formulas.md)。`quest_exp` 将任务完成开关映射到正整数经验，必须包含研习开放开关 `unlock_flag`。战斗结算只增加 `party_exp`，任务经验按已完成的开关重算。`point_flags` 为不重复的任务开关。`rank_levels / rank_costs / rank_bonus` 依次表示各阶最低等级、主动累计升阶费用和加成率。三个数组均为五项，首值分别为 1、0、0。`passive_slots / active_slots` 为 2 和 3。加载分配时按技能树前置顺序复核。
 
 | 字段 | 契约 |
 | --- | --- |
@@ -319,7 +319,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 ```
 
 - v6 延续 M4 解谜进度。双盘各自的调查次数、清草、取徽、落桥与送别开关分别保存在 `inspect_counts` 和 `flags`。
-- v6 新增 `secondary`（占用饰品Ⅱ的物品 ID 数组）和 `training`（队员 ID → `{ranks: {技能或被动 ID: 阶数}, worn: [已装被动 ID]}`）。两者旧档默认空。加载按持有量、槽位、级别与点数预算过滤，等级、剩余点数与装备属性不重复存档。
+- v6 新增 `secondary`（占用饰品Ⅱ的物品 ID 数组）和 `training`（队员 ID → `{ranks: {技能或被动 ID: 阶数}, worn: [已装被动 ID], active: [已装普通技], alternate: [第二专精], ex: 选用 EX}`）。两者旧档默认空。加载按持有量、槽位、级别与点数预算过滤，等级、剩余点数与装备属性不重复存档。
 - v5 新增 `equipped`，保存物品 ID → 队员 ID 的映射，卸下时移除该项。v4 及更早版本默认空映射，读档时过滤已删除的成员与未持有的装备。
 - v4 起 `player_position` 是房间内像素坐标 `[x, y]`，保留小数。v4 及以上磁盘档必须提供位置数组、`played_seconds` 整数以及 `saved_at` 和 `player_facing` 字符串。更早版本未记录位置，或位置数组为空、坐标越界或撞墙时，使用该房间的 `spawn_points.default`。房间已移除时回到初始房间出生点。`player_facing` 为 `up/down/left/right`，默认朝下。
 - `enhancements` 按持有武器 ID 保存正整数强化等级。旧档省略时为零，忽略非武器和越界值。
