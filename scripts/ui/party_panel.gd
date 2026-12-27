@@ -253,6 +253,19 @@ static func frame_item(button: Button, id: String, tier: int = -1) -> void:
 	frame.show()
 
 
+static func trait_summary(hero: Dictionary, level: int) -> String:
+	var trait_text: String = hero.get("trait_text", "暂无特性")
+	if not hero.has("trait"):
+		return trait_text
+	if level >= 25:
+		trait_text = "红记  ·  首次击中未知弱点也能标记。" if hero.trait == GameConstants.TRAIT_MARK else "留火  ·  防御或受击积火，最多三层。"
+	if level >= 40:
+		trait_text += " 五阶返 1 SP。"
+	if level >= 50:
+		trait_text += " 接力返 1 BP。" if hero.trait == GameConstants.TRAIT_MARK else " 用火留一层。"
+	return trait_text
+
+
 static func gear_label(id: String) -> String:
 	var item: Dictionary = GameState.item_info(id)
 	return "%s·%s" % [item.quality, item.name] if item.has("quality") else item.get("name", id)
@@ -426,13 +439,7 @@ func _show_study(hero: Dictionary, growth: Dictionary, build: Dictionary) -> voi
 	var trait_label: Label = _column.get_node("Trait")
 	trait_label.show()
 	var hint: String = hero.quest_title + " · " + growth.objective.get("goal", "已完成")
-	var trait_text: String = hero.trait_text
-	if growth.stats.level >= 25:
-		trait_text = "红记  ·  首次击中未知弱点也能标记。" if hero.trait == GameConstants.TRAIT_MARK else "留火  ·  防御或受击积火，最多三层。"
-	if growth.stats.level >= 40:
-		trait_text += " 五阶返 1 SP。"
-	if growth.stats.level >= 50:
-		trait_text += " 接力返 1 BP。" if hero.trait == GameConstants.TRAIT_MARK else " 用火留一层。"
+	var trait_text: String = trait_summary(hero, growth.stats.level)
 	trait_label.text = (hint if _page else trait_text) if growth.unlocked else "取得青风之印后开放研习和 EX 任务"
 	_other.visible = true
 	_wear.visible = true

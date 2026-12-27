@@ -54,6 +54,9 @@ func _ready() -> void:
 	await _photo("explore")
 	await _press(GameConstants.ACTION_OPEN_JOURNAL, 48)
 	await _photo("atlas")
+	if "--growth" in OS.get_cmdline_user_args():
+		await _growth()
+		return
 	if "--bestiary" in OS.get_cmdline_user_args():
 		await _bestiary()
 		return
@@ -118,6 +121,49 @@ func _ready() -> void:
 	await _press(GameConstants.ACTION_INTERACT, 70)
 	_main.queue_free()
 	await _frames(6)
+	GameState.reset_new_game()
+	get_tree().quit()
+
+
+func _growth() -> void:
+	for step: int in 4:
+		await _press(GameConstants.ACTION_MOVE_UP, 8)
+	await _press(GameConstants.ACTION_INTERACT, 10)
+	await _photo("status")
+	await _press(GameConstants.ACTION_MOVE_RIGHT, 10)
+	await _photo("partner")
+	await _press(GameConstants.ACTION_INTERACT, 10)
+	await _photo("milestones")
+	await _press(GameConstants.ACTION_INTERACT, 10)
+	await _photo("future")
+	await _press(GameConstants.ACTION_INTERACT, 10)
+	await _photo("last")
+	await _press(GameConstants.ACTION_OPEN_JOURNAL, 8)
+	var near: Dictionary = GameState.to_save_dict()
+	near.party_exp = 257
+	GameState.from_save_dict(near)
+	_main.hud.clear_notifications()
+	GameState.set_flag("flag_meadow_home")
+	await _frames(38)
+	await _photo("level_glow")
+	await _frames(34)
+	await _photo("level_up")
+	_main.hud.clear_notifications()
+	near.party_exp = 867098 - 122
+	GameState.from_save_dict(near)
+	GameState.set_flag("flag_meadow_home")
+	await _frames(75)
+	await _photo("level_cap")
+	_main.hud.clear_notifications()
+	_main.book_reader_ui.open_journal(GameConstants.STATUS_PAGE)
+	await _frames(10)
+	await _photo("max")
+	_main.sound.music.switch_to("", {}, 0.01)
+	_main.sound.ambience.switch_to("", {}, 0.01)
+	await _frames(16)
+	await _press(GameConstants.ACTION_OPEN_JOURNAL, 8)
+	_main.queue_free()
+	await _frames(60)
 	GameState.reset_new_game()
 	get_tree().quit()
 

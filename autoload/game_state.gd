@@ -1703,23 +1703,25 @@ func defeat_fee() -> int:
 func _growth_snapshot() -> Dictionary:
 	var prior: Dictionary = {}
 	for id: String in party_ids:
-		prior[id] = progression(id).stats
+		prior[id] = progression(id)
 	return prior
 
 
 func _apply_levels(prior: Dictionary) -> void:
-	var changes: PackedStringArray = []
+	var changes: Array[Dictionary] = []
 	for id: String in party_ids:
-		var stats: Dictionary = progression(id).stats
-		if stats.level == prior[id].level:
+		var before: Dictionary = prior[id].stats
+		var after: Dictionary = progression(id)
+		var stats: Dictionary = after.stats
+		if stats.level == before.level:
 			continue
 		if vitals.has(id):
-			vitals[id].hp = clampi(int(vitals[id].hp) + int(stats.max_hp) - int(prior[id].max_hp), 1, stats.max_hp)
-			vitals[id].sp = clampi(int(vitals[id].sp) + int(stats.max_sp) - int(prior[id].max_sp), 0, stats.max_sp)
-		if stats.level > prior[id].level:
-			changes.append("%s Lv.%d → %d" % [DataManager.get_character(id).name, prior[id].level, stats.level])
+			vitals[id].hp = clampi(int(vitals[id].hp) + int(stats.max_hp) - int(before.max_hp), 1, stats.max_hp)
+			vitals[id].sp = clampi(int(vitals[id].sp) + int(stats.max_sp) - int(before.max_sp), 0, stats.max_sp)
+		if stats.level > before.level:
+			changes.append({"id": id, "before": prior[id], "after": after})
 	if not changes.is_empty():
-		EventBus.toast_requested.emit("升级   " + "  ·  ".join(changes), GameConstants.TOAST_LEVEL)
+		EventBus.party_leveled.emit(changes)
 
 
 func _record_lures(victory: String) -> void:

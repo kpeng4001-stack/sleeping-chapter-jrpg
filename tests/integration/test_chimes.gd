@@ -54,6 +54,7 @@ func run(parent: Node, check: Callable) -> void:
 	map.queue_free()
 	await parent.get_tree().process_frame
 	_test_ridge_patrols()
+	_test_multi_level_reward()
 	_test_cellar()
 	_test_field_loot()
 	_test_repeatable_fights()
@@ -106,6 +107,24 @@ func _escape_hare() -> void:
 			battle.act(GameConstants.BattleAction.ESCAPE)
 	_check.call(battle.outcome == GameConstants.BattleOutcome.ESCAPED, "Hare allows retreat")
 	_check.call(GameState.finish_battle(battle) and GameState.encounter_ready("cellar_star"), "Retreat keeps the rare encounter")
+
+
+func _test_multi_level_reward() -> void:
+	GameState.reset_new_game()
+	var save: Dictionary = GameState.to_save_dict()
+	save.current_room_id = "room_wind_cellar"
+	save.lure_counts = {"cellar_star": 3}
+	GameState.from_save_dict(save)
+	var payouts: Array[Array] = []
+	var capture: Callable = func(changes: Array[Dictionary]) -> void: payouts.append(changes)
+	EventBus.party_leveled.connect(capture)
+	_cellar_rounds("cellar_star", 0)
+	EventBus.party_leveled.disconnect(capture)
+	_check.call(payouts.size() == 1 and payouts[0].size() == 2, "One pair of growth snapshots for a two-level victory")
+	if payouts.size() == 1:
+		for change: Dictionary in payouts[0]:
+			_check.call(change.before.stats.level == 3 and change.after.stats.level == 5 and change.after.current == 27, "Hare carries both levels and leftover EXP")
+			_check.call(change.after.points - change.before.points == 2 and change.after.bonuses.atk == 1, "Both study points and the milestone are awarded once")
 
 
 func _test_cellar() -> void:

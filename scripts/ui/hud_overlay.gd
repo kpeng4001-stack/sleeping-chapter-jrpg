@@ -40,6 +40,7 @@ func _ready() -> void:
 	EventBus.path_action_menu_requested.connect(func(_t: Dictionary) -> void: _refresh_prompt_visibility())
 	EventBus.path_action_menu_closed.connect(_refresh_prompt_visibility)
 	EventBus.toast_requested.connect(show_toast)
+	EventBus.party_leveled.connect(_queue_levels)
 	EventBus.item_received.connect(_receive_item)
 	visibility_changed.connect(_toast_visibility)
 
@@ -175,7 +176,19 @@ func _toast_visibility() -> void:
 		_show_card(_cards.pop_front())
 
 
+func _queue_levels(changes: Array[Dictionary]) -> void:
+	for start: int in range(0, changes.size(), 2):
+		_cards.append([{"growth": changes.slice(start, start + 2)}])
+	_toast_visibility.call_deferred()
+
+
 func _show_card(entries: Array) -> void:
+	if entries[0].has("growth"):
+		var card := LevelCelebration.new()
+		toast_vbox.add_child(card)
+		_toast_tween = card.play(entries[0].growth)
+		_toast_tween.finished.connect(_card_finished)
+		return
 	var panel := PanelContainer.new()
 	panel.theme_type_variation = &"ToastPanel"
 	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

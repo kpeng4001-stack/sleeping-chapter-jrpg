@@ -2,6 +2,10 @@ class_name HeroGrowth
 extends RefCounted
 
 
+static func _cost_at(level: int, rules: Dictionary) -> int:
+	return floori(float(rules.exp_factor) * pow(level, float(rules.exp_power)) + float(rules.exp_linear) * level)
+
+
 static func progress(hero: Dictionary, rules: Dictionary, exp_total: int, flags: Dictionary) -> Dictionary:
 	var stats: Dictionary = hero.stats.duplicate(true)
 	var level: int = int(stats.level)
@@ -14,7 +18,7 @@ static func progress(hero: Dictionary, rules: Dictionary, exp_total: int, flags:
 	var remaining: int = total
 	var need: int = 0
 	while level < int(rules.cap):
-		need = floori(float(rules.exp_factor) * pow(level, float(rules.exp_power)) + float(rules.exp_linear) * level)
+		need = _cost_at(level, rules)
 		if remaining < need:
 			break
 		remaining -= need
@@ -30,6 +34,22 @@ static func progress(hero: Dictionary, rules: Dictionary, exp_total: int, flags:
 		if need > 0:
 			gains[stat] = floori(rate * (gained + 1)) - floori(rate * gained)
 	stats.level = level
+	var bonuses: Dictionary = {}
+	var next_milestone: Dictionary = {}
+	var milestone_exp: int = 0
+	for milestone: Dictionary in rules.milestones:
+		var stat: String = milestone.stat
+		if milestone.level <= level:
+			bonuses[stat] = bonuses.get(stat, 0) + int(milestone.value)
+			stats[stat] += int(milestone.value)
+			continue
+		next_milestone = milestone.duplicate()
+		milestone_exp = need - remaining
+		for future: int in range(level + 1, milestone.level):
+			milestone_exp += _cost_at(future, rules)
+		if milestone.level == level + 1:
+			gains[stat] += int(milestone.value)
+		break
 	var completed: Array[String] = []
 	var objective: Dictionary = {}
 	if unlocked:
@@ -47,6 +67,7 @@ static func progress(hero: Dictionary, rules: Dictionary, exp_total: int, flags:
 			points += 1
 	return {
 		"completed": completed, "objective": objective, "stats": stats, "exp": total, "battle_exp": maxi(0, exp_total), "quest_exp": quest_exp,
+		"bonuses": bonuses, "next_milestone": next_milestone, "milestone_exp": milestone_exp,
 		"current": remaining, "need": need, "next_gains": gains, "points": points, "unlocked": unlocked,
 	}
 

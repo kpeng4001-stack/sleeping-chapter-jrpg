@@ -163,6 +163,7 @@ Main (scripts/main.gd)
 | `room_transition_requested` | `(target_room: String, target_spawn: String)` | `MapPortal` | `Main` |
 | `room_loaded` | `(room_id: String)` | `WorldMap` | `Main`, `HudOverlay`, `SfxPlayer` |
 | `item_received` | `(id: String, quantity: int)` | `GameState` | `HudOverlay`, `SfxPlayer` |
+| `party_leveled` | `(changes: Array[Dictionary])` | `GameState` | `HudOverlay` |
 | `toast_requested` | `(message: String, accent_type: String)` | `GameState`, `Main`, `MapPortal`, `ShopMenu` | `HudOverlay`, `SfxPlayer` |
 | `state_changed` | `()` | `GameState`（带重入保护） | `HudOverlay`, `BookReaderUI`, `Player`, `Interactable`, `WorldMap`, `FieldEnemy` |
 | `journal_toggle_requested` | `(default_tab: int)` | `HudOverlay`, `GameState` | `BookReaderUI`, `SfxPlayer` |
@@ -229,7 +230,7 @@ Main (scripts/main.gd)
 - 游荡怪胜利时 BattleEngine 从快照中的持有量、品质和编队掉落表决定新物品与拆解数量。GameState 确认胜利后提交一次。`item_info` 在物品副本上计算品质加成，手账和实战共用，原始物品表保持只读。
 - `BattleUI` 负责菜单、输入、回合队列、资源显示以及结算确认。`BattleCast` 负责战斗单位、鼠标选取、弱点高亮、动作与飘字。行动播放期间锁定指令，轮到敌方时自动执行。战斗引擎仍可独立模拟。
 - 结算确认后，Main 将同一实例交还 `GameState.finish_battle`，只接受当前且已结束的实例。先撤销结算资格，再回写行囊、HP/SP 与弱点记忆。胜利累计队伍经验和铜币，合并掉落、登记见闻，固定编队写入通关开关。撤退保留明雷，必须离开再接触才会重战。存活队伍中的倒地成员战后恢复至 1 HP。
-- 全灭时保留既有探索进度，消耗品照扣，按配表支付热茶费并清除体力快照以恢复满值。Main 加载指定房间与出生点。胜利与交印分别重算升级。
+- 全灭时保留既有探索进度，消耗品照扣，按配表支付热茶费并清除体力快照以恢复满值。Main 加载指定房间与出生点。战斗胜利和任务经验入账时重算等级。实际升级才发出一次 `party_leveled`，携带各角色的 `id` 和升级前后成长快照 `before / after`。HUD 排队播放，隐藏时暂停，读档时随奖励提示清空。
 
 ### 成长、装备与手账
 

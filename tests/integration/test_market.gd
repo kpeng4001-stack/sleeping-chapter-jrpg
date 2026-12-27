@@ -584,7 +584,7 @@ func _test_alchemy() -> void:
 	save = _main.save_system.read_slot(0).data
 	GameState.from_save_dict(save)
 	var setup: Dictionary = GameState.get_battle_setup("windmill_guardian")
-	_check.call(GameState.get_item_count("old_gear") == 1 and setup.heroes[0].stats.atk == 31 and setup.heroes[1].stats.def == 30, "Keep catalyst, owner, grade and enhancement through reload")
+	_check.call(GameState.get_item_count("old_gear") == 1 and setup.heroes[0].stats.atk == 32 and setup.heroes[1].stats.def == 30, "Keep catalyst, owner, grade and enhancement through reload")
 	_check.call(GameState.item_info("gale_bow").enhancement == 1 and GameState.item_info("amber_shield").quality == "稀有", "Alchemy keeps forging and quality")
 	setup.heroes[0].vitals = {"hp": 1, "sp": 0}
 	for potion: String in ["gel_salve", "wind_draught", "amber_elixir"]:
@@ -736,6 +736,31 @@ func _check_inventory_rows(book: BookReaderUI) -> void:
 	book.close_journal()
 
 
+func _test_status(book: BookReaderUI) -> void:
+	var before: Dictionary = GameState.to_save_dict()
+	for step: int in 4:
+		_press(GameConstants.ACTION_MOVE_UP)
+	_press(GameConstants.ACTION_INTERACT)
+	var status: HeroStatus = book.get_node("HeroStatus")
+	_check.call(status.is_visible_in_tree() and status._hero.id == "raine" and status._page == 0, "Open status from atlas")
+	_check.call(status._stats == GameState.equipped_stats("raine") and status._growth.milestone_exp == 226, "Status uses actual combat stats and EXP")
+	_press(GameConstants.ACTION_MOVE_RIGHT)
+	_check.call(status._hero.id == "hilda" and "分锅" in status._learning(10), "Switch to partner and see her study thresholds")
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(status._page == 1 and "3 阶" in status._learning(5), "Show stat bonuses beside rank thresholds")
+	status.get_node("Prev").pressed.emit()
+	_check.call(status._page == 1 and status._hero.id == "raine" and "牵制射击" in status._learning(10), "Same milestone page when comparing heroes")
+	var pages: int = ceili(float(DataManager.battle_rules.growth.milestones.size()) / HeroStatus.PAGE_SIZE)
+	for i: int in pages:
+		_check.call(status._page == i + 1, "Read milestone page %d" % i)
+		status.get_node("Flip").pressed.emit()
+	_check.call(status._page == 0 and GameState.to_save_dict() == before, "Reading status never mutates a save")
+	_press(GameConstants.ACTION_CANCEL)
+	_check.call(book.atlas.visible, "Status returns to atlas")
+	for step: int in 4:
+		_press(GameConstants.ACTION_MOVE_DOWN)
+
+
 func _test_party_pages() -> void:
 	var snapshot: Dictionary = GameState.to_save_dict()
 	var full_bag: Dictionary = snapshot.duplicate(true)
@@ -751,6 +776,7 @@ func _test_party_pages() -> void:
 	_press(GameConstants.ACTION_OPEN_JOURNAL)
 	_check.call(book.atlas.is_visible_in_tree(), "Journal opens on illustrated index")
 	_check_wallet(book.atlas.get_node("Clock/Wallet"))
+	_test_status(book)
 	await _test_paging(book)
 	_press(GameConstants.ACTION_INTERACT)
 	await _tree.process_frame

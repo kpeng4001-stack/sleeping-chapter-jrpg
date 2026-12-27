@@ -15,6 +15,16 @@ class GrowthContracts(unittest.TestCase):
     def setUp(self):
         self.data = tables.load_tables(ROOT)
 
+    def test_milestones(self):
+        rules = self.data["battle_rules"]["battle_rules"]["growth"]
+        row = {"level": 5, "name": "初露锋芒", "stat": "atk", "value": 1}
+        for bad in [None, [], [False], [row, row], [row, dict(row, level=4)],
+                    [dict(row, name=" ")], [dict(row, value=False)], [dict(row, level=True)],
+                    [dict(row, level=rules["cap"] + 1)], [dict(row, stat="level")],
+                    [dict(row, value=-1)], [dict(row, bonus=4)], [dict(row, stat=[])]]:
+            with self.subTest(bad=bad), patch.dict(rules, milestones=bad):
+                self.assertIn("milestones", str(validator.growth.check(self.data)))
+
     def test_broken_rank_and_flag_budget(self):
         rules = self.data["battle_rules"]["battle_rules"]["growth"]
         rules["point_flags"] *= 2
@@ -120,7 +130,7 @@ class GrowthContracts(unittest.TestCase):
                                    (heroes["hilda"], "advanced", ["skill_survey_eye"]),
                                    (skills["skill_cover"], "target", "single_enemy"),
                                    (skills["ex_return"], "line", ""),
-                                   (skills["skill_delay"], "learn_level", 60)]:
+                                   (skills["skill_delay"], "learn_level", self.data["battle_rules"]["battle_rules"]["growth"]["cap"] + 1)]:
             with self.subTest(field=field), patch.dict(record, {field: bad}):
                 self.assertTrue(validator.growth.check(self.data))
 

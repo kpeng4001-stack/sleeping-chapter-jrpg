@@ -55,7 +55,27 @@
       "riveted_shield": {"accessory": "iron_wrist", "stat": "atk", "value": 2}
     },
     "growth": {
-      "cap": 50,
+      "cap": 80,
+      "milestones": [
+        {"level": 5, "name": "初露锋芒", "stat": "atk", "value": 1},
+        {"level": 8, "name": "长途呼吸", "stat": "max_sp", "value": 4},
+        {"level": 10, "name": "临阵不乱", "stat": "def", "value": 2},
+        {"level": 12, "name": "追风赶路", "stat": "spd", "value": 2},
+        {"level": 15, "name": "跋山涉水", "stat": "max_hp", "value": 24},
+        {"level": 20, "name": "百战磨砺", "stat": "atk", "value": 2},
+        {"level": 25, "name": "气定神闲", "stat": "max_sp", "value": 8},
+        {"level": 30, "name": "铜墙铁壁", "stat": "def", "value": 3},
+        {"level": 35, "name": "疾行如风", "stat": "spd", "value": 3},
+        {"level": 40, "name": "身经百战", "stat": "atk", "value": 3},
+        {"level": 45, "name": "翻山越岭", "stat": "max_hp", "value": 60},
+        {"level": 50, "name": "传说旅人", "stat": "atk", "value": 5},
+        {"level": 55, "name": "星夜行军", "stat": "max_sp", "value": 12},
+        {"level": 60, "name": "坚守阵地", "stat": "def", "value": 5},
+        {"level": 65, "name": "风驰电掣", "stat": "spd", "value": 5},
+        {"level": 70, "name": "乘胜追击", "stat": "atk", "value": 6},
+        {"level": 75, "name": "生生不息", "stat": "max_hp", "value": 100},
+        {"level": 80, "name": "风信传奇", "stat": "atk", "value": 8}
+      ],
       "exp_factor": 20,
       "exp_power": 1.65,
       "exp_linear": 15,
