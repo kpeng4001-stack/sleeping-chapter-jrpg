@@ -9590,7 +9590,8 @@
           "size": [36, 32],
           "scale": 0.21,
           "patrol": {"speed": 39, "points": [[875, 473], [905, 423], [810, 427]]}
-        }
+        },
+        {"id": "meadow_tusks", "pos": [736, 620], "size": [40, 34], "scale": 0.3, "patrol": {"speed": 32, "points": [[792, 611], [769, 592], [708, 603]]}}
       ]
     },
     "room_old_windmill_ruin": {
@@ -9629,7 +9630,8 @@
         "from_road": [
           416,
           600
-        ]
+        ],
+        "from_cellar": [416, 208]
       },
       "ambience": {
         "particles": "wind_petals"
@@ -9829,7 +9831,8 @@
           "target_spawn": "from_ruin",
           "label": "风铃驿道 ▼",
           "show_label": true
-        }
+        },
+        {"id": "to_cellar", "pos": [416, 151], "size": [60, 18], "target_room": "room_wind_cellar", "target_spawn": "from_ruin", "label": "回风地窖", "show_label": false, "requires_flag": "flag_prologue_seal_obtained", "blocked_dialogue": "dlg_cellar_sealed"}
       ],
       "encounters": [
         {
@@ -17796,6 +17799,144 @@
           "show_label": false,
           "sprite_path": "res://assets/sprites/market/houses/downstairs.png"
         }
+      ]
+    },
+    "room_wind_cellar": {
+      "id": "room_wind_cellar",
+      "npcs": [],
+      "name": "旧风车岭 · 回风地窖",
+      "subtitle": "三战引星铃  ·  南阶返风车岭",
+      "region": "greenfield",
+      "tileset": "res://assets/tilesets/wheat_town.tres",
+      "tile_size": 32,
+      "width_tiles": 34,
+      "height_tiles": 26,
+      "origin": [0, 0],
+      "ambient_color": [0.81, 0.86, 1.0],
+      "player_spawn": [544, 687],
+      "spawn_points": {"default": [544, 687], "from_ruin": [544, 687]},
+      "legend": {".": null, "g": [0, 0], "H": [12, 5]},
+      "ground_grid": [
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggggg"
+      ],
+      "wall_grid": [
+        "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+        "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+        "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+        "HH.....HH................HH.....HH",
+        "HH.....HH................HH.....HH",
+        "HH.....HH................HH.....HH",
+        "HH.....HH................HH.....HH",
+        "HH.....HH...HHHHHHHHHH...HH.....HH",
+        "HH.....HH...HHHHHHHHHH...HH.....HH",
+        "HH.........HH........HH.........HH",
+        "HH.........HH........HH.........HH",
+        "HH.........HH........HH.........HH",
+        "HH.........HH........HH.........HH",
+        "HHHHHHH....HH........HH....HHHHHHH",
+        "HHHHHHH....HH........HH....HHHHHHH",
+        "HH..............................HH",
+        "HH..............................HH",
+        "HH..............................HH",
+        "HH.....HH...HHHHHHHHHH...HH.....HH",
+        "HH.....HH...HHHHHHHHHH...HH.....HH",
+        "HH.....HH................HH.....HH",
+        "HH.....HH................HH.....HH",
+        "HH.....HH................HH.....HH",
+        "HH.....HH................HH.....HH",
+        "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+        "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH"
+      ],
+      "overhead_grid": [],
+      "decorations": [
+        {"sprite_path": "res://assets/sprites/market/ridge/cellar.png", "pos": [544, 416], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/cog.png", "pos": [112, 84], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/cog.png", "pos": [112, 468], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/cog.png", "pos": [112, 754], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/cog.png", "pos": [976, 84], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/cog.png", "pos": [976, 468], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/cog.png", "pos": [976, 754], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/broken.png", "pos": [256, 112], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/broken.png", "pos": [256, 640], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/broken.png", "pos": [832, 112], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/broken.png", "pos": [832, 640], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/hawk.png", "pos": [384, 266], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/hawk.png", "pos": [704, 266], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/hay.png", "pos": [108, 87], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/crate.png", "pos": [956, 90], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/hay.png", "pos": [126, 457], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/crate.png", "pos": [951, 458], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/hay.png", "pos": [264, 276], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/crate.png", "pos": [822, 274], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/hay.png", "pos": [260, 741], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/crate.png", "pos": [828, 744], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/lamp.png", "pos": [350, 69], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/lamp.png", "pos": [738, 69], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/lamp.png", "pos": [384, 446], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/lamp.png", "pos": [704, 446], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/lamp.png", "pos": [432, 604], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/lamp.png", "pos": [656, 604], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/lamp.png", "pos": [160, 438], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/lamp.png", "pos": [928, 438], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/lamp.png", "pos": [456, 751], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/lamp.png", "pos": [632, 751], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/fire.png", "pos": [455, 78], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/fire.png", "pos": [633, 78], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/fire.png", "pos": [441, 261], "layer": "back"},
+        {"sprite_path": "res://assets/sprites/market/ridge/fire.png", "pos": [647, 261], "layer": "back"}
+      ],
+      "lights": [
+        {"pos": [350, 57], "color": [1.0, 0.69, 0.27], "energy": 0.83, "scale": 1.1},
+        {"pos": [738, 57], "color": [1.0, 0.69, 0.27], "energy": 0.83, "scale": 1.1},
+        {"pos": [384, 434], "color": [1.0, 0.69, 0.27], "energy": 0.83, "scale": 1.1},
+        {"pos": [704, 434], "color": [1.0, 0.69, 0.27], "energy": 0.83, "scale": 1.1},
+        {"pos": [432, 592], "color": [1.0, 0.69, 0.27], "energy": 0.83, "scale": 1.1},
+        {"pos": [656, 592], "color": [1.0, 0.69, 0.27], "energy": 0.83, "scale": 1.1},
+        {"pos": [160, 426], "color": [1.0, 0.69, 0.27], "energy": 0.83, "scale": 1.1},
+        {"pos": [928, 426], "color": [1.0, 0.69, 0.27], "energy": 0.83, "scale": 1.1},
+        {"pos": [456, 739], "color": [1.0, 0.69, 0.27], "energy": 0.83, "scale": 1.1},
+        {"pos": [632, 739], "color": [1.0, 0.69, 0.27], "energy": 0.83, "scale": 1.1},
+        {"pos": [455, 71], "color": [0.28, 0.95, 1.0], "energy": 0.87, "scale": 1.0},
+        {"pos": [633, 71], "color": [0.28, 0.95, 1.0], "energy": 0.87, "scale": 1.0},
+        {"pos": [441, 254], "color": [0.28, 0.95, 1.0], "energy": 0.87, "scale": 1.0},
+        {"pos": [647, 254], "color": [0.28, 0.95, 1.0], "energy": 0.87, "scale": 1.0}
+      ],
+      "interactables": [
+        {"id": "cellar_soup", "pos": [412, 694], "solid": true, "collider_size": [36, 16], "collider_offset": [0, -7], "trigger_size": [64, 52], "trigger_offset": [0, -7], "indicator_offset": [0, -70]}
+      ],
+      "portals": [
+        {"id": "leave_cellar", "pos": [544, 750], "size": [94, 26], "target_room": "room_old_windmill_ruin", "target_spawn": "from_cellar", "label": "旧风车岭 ▼", "show_label": true}
+      ],
+      "encounters": [
+        {"id": "cellar_grain", "pos": [167, 334], "size": [40, 34], "scale": 0.24, "patrol": {"speed": 34, "points": [[140, 254], [126, 174], [175, 235]]}},
+        {"id": "cellar_watch", "pos": [932, 208], "size": [40, 34], "scale": 0.24, "patrol": {"speed": 42, "points": [[949, 281], [923, 372], [910, 283]]}},
+        {"id": "cellar_lion", "pos": [544, 428], "size": [40, 34], "scale": 0.34, "patrol": {"speed": 29, "points": [[616, 403], [540, 356], [470, 407]]}},
+        {"id": "cellar_star", "pos": [544, 168], "size": [40, 34], "scale": 0.26, "patrol": {"speed": 52, "points": [[600, 150], [543, 189], [481, 157]]}}
       ]
     }
   }

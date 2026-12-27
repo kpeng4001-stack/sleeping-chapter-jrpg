@@ -2,7 +2,7 @@ extends Node
 
 const TOWN := GameConstants.TOWN_ROOM_ID
 const RIDGE := "room_old_windmill_ruin"
-const PANORAMAS := ["commons/town", "ridge/full"]
+const PANORAMAS := ["commons/town", "ridge/full", "ridge/cellar"]
 const NIGHT := 1250
 const MORNING := 600
 
@@ -95,6 +95,8 @@ func _countryside() -> void:
 	await _shoot("ridge/full", RIDGE)
 	await _shoot("ridge/entry", RIDGE)
 	await _shoot("ridge/marks", RIDGE, [205, 552])
+	await _shoot("ridge/cellar", "room_wind_cellar")
+	await _shoot("ridge/tusks", "room_bell_meadow", [633, 523])
 	await _shoot("ridge/east", RIDGE, [614, 550])
 	await _shoot("ridge/cross", RIDGE, [416, 350])
 	await _shoot("ridge/north", RIDGE, [416, 239])
@@ -108,6 +110,9 @@ func _prepare(key: String, room: String, minute: int) -> void:
 	GameState.set_flag(GameConstants.TOWN_INTRO_DONE_FLAG)
 	var data: Dictionary = GameState.to_save_dict()
 	data.world_minutes = minute
+	if key == "ridge/cellar":
+		data.flags.flag_prologue_seal_obtained = true
+		data.lure_counts.cellar_star = 3
 	data.current_room_id = room
 	if key in ["town/pan", "roland_kerchief"]:
 		data.flags.flag_prologue_seal_obtained = true

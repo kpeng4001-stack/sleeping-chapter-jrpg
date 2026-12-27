@@ -1,5 +1,29 @@
 {
   "entries": {
+    "codex_wheat_boar": {
+      "id": "codex_wheat_boar",
+      "category": "怪物",
+      "title": "麦穗野猪",
+      "subtitle": "Lv.5 · 护盾 4 · 弱点：弓 / 火",
+      "description": "牧场南边的麦垄总是笔直的。农夫给它系上围巾后，它每天犁到黄昏，还要驮一捆麦子去旧风车。",
+      "roast_note": "“它那条围巾是我的桌布。那顿饭我们站着吃的。”"
+    },
+    "codex_clock_lion": {
+      "id": "codex_clock_lion",
+      "category": "怪物",
+      "title": "发条狮",
+      "subtitle": "Lv.7 · 护盾 5 · 弱点：盾 / 风",
+      "description": "地窖中央的铜狮靠风车上弦。断风的年月里，鸮每天来拧半圈钥匙，够它守完整个夜班。",
+      "roast_note": "“它打个哈欠，隔夜面团就发好了。”"
+    },
+    "codex_star_hare": {
+      "id": "codex_star_hare",
+      "category": "怪物",
+      "title": "星铃兔",
+      "subtitle": "Lv.8 · 护盾 3 · 弱点：弓 / 盾",
+      "description": "地窖里每平息一场骚动，石槽里的麦粒就往下落一格。第三声落定，北厅便响起一串小小的铃音。",
+      "roast_note": "“刚想摸耳朵，它把铃铛挂在我勺子上了。”"
+    },
     "codex_raine_compass": {
       "id": "codex_raine_compass",
       "category": "器物",

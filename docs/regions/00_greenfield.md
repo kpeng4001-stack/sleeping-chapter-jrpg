@@ -3,7 +3,7 @@
 > **所属章节**：序章《压在腌菜缸上的古代圣器》｜**区域 ID**：`greenfield`  
 > [序章分场与对白](00_greenfield_story.md) · [故事总纲](../story_bible.md) · [开关登记](../flag_registry.md) · [数据契约](../data_schema.md) · [视觉色板](../art_bible.md)
 >
-> **M4 主线已至送别**　现有 19 个房间，主路 6 个、[响铃牧场](../chimes/README.md) 1 个、[商街与驿站](../market/README.md) 8 个、四间居民会客室。西境关口可原路返回，署名后可从北侧进入[山口工坊](../reforge.md)。
+> **M4 主线已至送别**　现有 20 个房间，主路 6 个、回风地窖 1 个、[响铃牧场](../chimes/README.md) 1 个、[商街与驿站](../market/README.md) 8 个、四间居民会客室。西境关口可原路返回，署名后可从北侧进入[山口工坊](../reforge.md)。
 
 ---
 
@@ -58,8 +58,9 @@ flowchart TB
 | `room_windbell_inn` | 风铃驿站 · 一楼大堂 | 18 × 15 | 莫德 · 餐饮、账簿与大铁灶 | `room_wheat_town:from_inn`<br/>`room_inn_upstairs:from_lobby` |
 | `room_inn_upstairs` | 风铃驿站 · 二楼客房 | 18 × 15 | 两间客房，任选一床休整 | `room_windbell_inn:from_guestroom` |
 | `room_windbell_road` | 风车绿野 · 风铃驿道 | 30 × 18 | 史莱姆、补给箱与通往关口的石阶 | `room_wheat_town:from_road`<br/>`room_bell_meadow:from_road`<br/>`room_old_windmill_ruin:from_road`<br/>`room_west_border_gate:from_road` |
-| `room_bell_meadow` | 风车绿野 · 响铃牧场 | 32 × 24 | 四组任务怪、两组游荡怪、三份证词、铜铃悬挂选择 | `room_windbell_road:from_meadow` |
-| `room_old_windmill_ruin` | 旧风车岭 · 古代风道遗迹 | 26 × 22 | 双转盘、隐藏宝箱、桥后傀儡战与交印 | `room_windbell_road:from_ruin` |
+| `room_bell_meadow` | 风车绿野 · 响铃牧场 | 32 × 24 | 四组任务怪、三组游荡怪、三份证词、铜铃悬挂选择 | `room_windbell_road:from_meadow` |
+| `room_old_windmill_ruin` | 旧风车岭 · 古代风道遗迹 | 26 × 22 | 双转盘、隐藏宝箱、桥后傀儡战与交印 | `room_windbell_road:from_ruin`<br/>`room_wind_cellar:from_ruin` |
+| `room_wind_cellar` | 旧风车岭 · 回风地窖 | 34 × 26 | 练级支路、麦汤和星铃兔 | `room_old_windmill_ruin:from_cellar` |
 | `room_west_border_gate` | 风车绿野 · 西境关口 | 24 × 17 | 送别演出与序章回访 | `room_copper_forge:from_gate`<br/>`room_windbell_road:from_gate` |
 
 ---
@@ -163,7 +164,7 @@ flowchart LR
 
 #### 5.1.1 `room_bell_meadow`（响铃牧场 · 已实装支路）
 
-从补给箱南下，北口原路返回。田埂还有两组可反复遇到的游荡怪。四场任务战可乱序，战后向莉娜、米拉、芬恩分别取证，再带喜鹊衔走的铃回托夫处。高挂与系在扶手上共享结算，回访不同。路牌出现七枚蹄印，四位新人物的勘察不加探索度。详见[第七声铃](../chimes/README.md)。不参与乔的六封信或风信印主线。
+从补给箱南下，北口原路返回。东西田埂各有一组游荡怪，南侧另有一头 Lv.5 麦穗野猪。三组都可反复挑战。四场任务战可乱序，战后向莉娜、米拉、芬恩分别取证，再带喜鹊衔走的铃回托夫处。高挂与系在扶手上共享结算，回访不同。路牌出现七枚蹄印，四位新人物的勘察不加探索度。详见[第七声铃](../chimes/README.md)。不参与乔的六封信或风信印主线。
 
 ### 5.2 `room_old_windmill_ruin`（旧风车岭遗迹 · M4 独立地图）
 - **[两岸布局](../market/ridge.md)**（26 × 22 格）　南庭石碑居中，西支路通断柱暗格，东支路通干草堆。风盘嵌铜线指向中央石桥。北岸双鹰护栏外接两座风塔，圆形星纹广场给守卫、面粉车和队员留出站位。翼门封闭，南阶原路返回。
@@ -175,6 +176,7 @@ flowchart LR
 - **西侧可选机关 · 测绘师的暗格**　左盘西侧的 `ruin_survey_plate` 位于南岸，靠近才有调查提示。[现场](../market/proof/ridge/marks.png)的两枚红三角呼应驿道路标，石碑仍只教放桥和干草。无需先查路标、转盘或触发任何剧情。
   - 按 Z 观察[刻线石板](../ui/proof/ruin_plate.png)。沿断柱尖头往下看，菱形钉与方钉在同一列。沿风盘座尖头向左看，圆钉与菱形钉在同一行。按菱形钉开暗格。两个错误各提示偏离的那一条线，随时可重试。Tab 选莱恩【勘察】可听一次解法，不代按也不领奖。
   - `flag_ruin_dividers_found` 只在选对且读完后写入。给 `hawk_dividers` 一把（饰品，攻击 +2），石板改为敞开的暗格，再查可读留言。可留到放桥、交印或送别后再来，不加探索度，不影响东侧宝箱。
+- **[回风地窖](../market/ridge.md)**　交印后再读风道石碑可知入口。沿北岸罗盘向上推开铜门，南阶可原路返回。地窖的双怪、发条狮、星铃兔和麦汤都可反复体验，不占探索度。
 - **南庭游荡怪**　刻线石板以西的发条鸮用「换班双啄」连击一人，弱盾和风。干草堆以东的麦穗松鼠用「麦芒扫尾」抢先横扫全队，弱弓和火。两边都能从石铺路绕开，开桥和取宝无需交战。
 - **序章 Boss**　`windmill_guardian` 内含 `windmill_golem` 一只，仅在遗迹北岸可挑战，桥未降下时也拒绝直接请求战斗。当前 HP 320、盾 4、弱点弓 / 火 / 斧，不可撤退。
   - **已实装**　胜利得队伍经验 45、铜币 80、`old_gear ×1` 与对应见闻，写 `flag_boss_windmill_defeated`。

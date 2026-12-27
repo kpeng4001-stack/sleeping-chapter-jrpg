@@ -1,0 +1,24 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="288" height="96" viewBox="0 0 288 96">
+ <defs>
+  <linearGradient id="rim" x2="0" y2="1">
+   <stop stop-color="#fff1ad"/><stop offset=".4" stop-color="#e4a049"/><stop offset="1" stop-color="#984622"/>
+  </linearGradient>
+  <g id="medal" stroke="#432536" stroke-width="3">
+   <circle cx="48" cy="48" r="45" fill="url(#rim)"/>
+   <circle cx="48" cy="48" r="38" fill="currentColor"/>
+   <circle cx="48" cy="48" r="35" stroke="#ffcd72" stroke-width="1.5" fill="none"/>
+  </g>
+ </defs>
+ <use xlink:href="#medal" color="#8e3d29"/>
+ <use xlink:href="#medal" x="96" color="#214d53"/>
+ <use xlink:href="#medal" x="192" color="#373472"/>
+ <g stroke="#402436" stroke-width="2.5" stroke-linejoin="round">
+  <path fill="url(#rim)" d="M16 35L49 42 37 22 78 45 44 75 49 57 22 61 34 50Z"/>
+  <path fill="#fff5c3" d="M26 27Q40 65 69 36 48 86 26 27Z"/>
+  <path transform="translate(144 48)" fill="url(#rim)" d="M-7-31H7L9-22 16-18 26-20 31-9 23-2 22 6 29 14 21 24 12 20 5 23 2 32H-11L-13 22 -20 17 -28 18 -32 6 -24 0 -23-8 -29-15 -19-24 -11-20Z"/>
+  <circle fill="#57dabf" cx="144" cy="48" r="15"/>
+  <path fill="#fff8be" d="M144 30L148 44 159 48 148 52 144 66 140 52 129 48 140 44Z"/>
+  <path fill="#ffbe51" d="M245 16L251 35 272 36 257 49 262 69 245 57 227 69 233 49 217 36 238 35Z"/>
+  <path fill="#fff7bd" d="M212 61Q241 73 265 30 254 78 218 71Z"/>
+ </g>
+</svg>

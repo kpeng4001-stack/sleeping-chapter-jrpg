@@ -179,7 +179,8 @@ class DocumentationTests(unittest.TestCase):
     def test_field_photos_are_distinct_and_full_size(self):
         proof = ROOT / "docs/market/proof"
         overviews = {proof / "commons/town.png": "room_wheat_town",
-                     proof / "ridge/full.png": "room_old_windmill_ruin"}
+                     proof / "ridge/full.png": "room_old_windmill_ruin",
+                     proof / "ridge/cellar.png": "room_wind_cellar"}
         rooms = tables.load_table(ROOT, "rooms")["rooms"]
         seen = {}
         for photo in [*proof.rglob("*.png"), ROOT / "docs/chimes/meadow.png"]:

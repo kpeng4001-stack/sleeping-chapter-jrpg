@@ -58,6 +58,13 @@ func _cut(key: String, points: Array) -> void:
 
 func _split(id: String) -> void:
 	match id:
+		"wheat_boar", "clock_lion":
+			var edges: Array = [22, 75, 119, 164, 209] if id == "wheat_boar" else [16, 78, 129, 184, 238]
+			for i: int in 4:
+				_cut(str(i), [edges[i], 199, edges[i + 1], 199, edges[i + 1], 240, edges[i], 240])
+		"star_hare":
+			_cut("ears", [0, 0, 206, 0, 190, 66, 158, 82, 128, 105, 0, 100])
+			_cut("paw", [131, 194, 166, 189, 189, 240, 146, 240])
 		"wheat_slime":
 			_cut("sprout", [0, 0, 220, 0, 220, 85, 159, 88, 120, 81, 85, 91, 64, 120, 0, 121])
 		"grumpy_scarecrow":
@@ -136,6 +143,20 @@ func _draw_pose(id: String, phase: float) -> void:
 	var arc: float = maxf(0.0, sin(phase * 0.5) - 0.25) / 0.75
 	var up := Vector2.UP
 	match id:
+		"wheat_boar", "clock_lion":
+			var boar: bool = id == "wheat_boar"
+			var paws: Array = [54, 94, 138, 182] if boar else [50, 98, 161, 202]
+			for i: int in [1, 3, 0, 2]:
+				var swing: float = phase + (PI if i in [0, 3] else 0.0)
+				var fur := Color("a7673d" if boar else "cd9958")
+				_foot(str(i), Vector2(paws[i], 201), swing, 15 if boar else 13, 13, 14, fur if i % 2 == 0 else fur.darkened(0.35))
+			_place("body", Vector2(120, 161), up * bounce * (7 if boar else 4), wave * (0.04 if boar else 0.025))
+		"star_hare":
+			var hop: Vector2 = up * 36 * arc
+			_joint(Vector2(149, 174) + hop, Vector2(168, 209) + hop, 13, Color("ffedd1"))
+			_place("paw", Vector2(151, 195), hop + up * 8 * arc, -0.58 * arc)
+			_place("ears", Vector2(162, 79), hop + Vector2(6, 8), 0.14 * cos(phase))
+			_place("body", Vector2(145, 152), hop, -0.08 * wave)
 		"wheat_slime":
 			var stretch: float = 0.13 * sin(phase - 0.8) - 0.14 * (1.0 - arc)
 			var size := Vector2(1.0 - 0.6 * stretch, 1.0 + stretch)

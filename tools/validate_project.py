@@ -277,6 +277,18 @@ def check_battle_data(data: dict) -> None:
                 integer_fields(effect, key, ("value",), 1)
 
 
+def valid_lure(lure: object, encounters: dict) -> bool:
+    if not isinstance(lure, dict) or set(lure) != {"wins", "sources", "hint"}:
+        return False
+    sources = lure["sources"]
+    return (type(lure["wins"]) is int and 1 <= lure["wins"] <= 99
+            and isinstance(lure["hint"], str) and bool(lure["hint"].strip())
+            and isinstance(sources, list) and bool(sources)
+            and all(isinstance(key, str) and "respawn_minutes" in encounters.get(key, {})
+                    and "lure" not in encounters[key] for key in sources)
+            and len(sources) == len(set(sources)))
+
+
 def check_field_encounters(data: dict) -> None:
     rooms = data["rooms"]["rooms"]
     encounters = data["encounters"]["encounters"]
@@ -316,6 +328,8 @@ def check_field_encounters(data: dict) -> None:
         ERRORS.append("[Battle] Invalid battle_rules.defeat destination or fee")
 
     for eid, encounter in encounters.items():
+        if "lure" in encounter and ("respawn_minutes" not in encounter or not valid_lure(encounter["lure"], encounters)):
+            ERRORS.append(f"[Battle] Invalid lure on {eid}")
         if "respawn_minutes" in encounter:
             delay = encounter["respawn_minutes"]
             if (type(delay) is not int or delay <= 0 or not encounter.get("can_escape")

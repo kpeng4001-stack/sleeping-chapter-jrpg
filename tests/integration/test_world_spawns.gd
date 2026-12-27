@@ -6,6 +6,12 @@ func run(parent: Node, check: Callable) -> void:
 	check.call(MapGeometry.vector(null) == Vector2.ZERO, "Missing room offset")
 	check.call(MapGeometry.vector([1], Vector2.INF) == Vector2.INF, "Incomplete room coordinates")
 	GameState.reset_new_game()
+	var save: Dictionary = GameState.to_save_dict()
+	for id: String in DataManager.encounters:
+		var entry: Dictionary = DataManager.get_encounter(id)
+		if entry.has("lure"):
+			save.lure_counts[id] = entry.lure.wins
+	GameState.from_save_dict(save)
 	GameState.set_ui_mode(GameConstants.UIMode.SAVE_MENU)
 	var tree: SceneTree = parent.get_tree()
 	var world: WorldMap = preload("res://scenes/world/world_map.tscn").instantiate() as WorldMap
@@ -81,12 +87,17 @@ func _check_tiles(layer: TileMapLayer, room: Dictionary, key: String, check: Cal
 
 
 func _check_formation(enemy: FieldEnemy, marker: Dictionary, check: Callable) -> void:
-	var foes: Array = DataManager.get_encounter(marker.id).enemies
+	var encounter: Dictionary = DataManager.get_encounter(marker.id)
+	if encounter.has("lure"):
+		enemy.advance(0.1, enemy.position)
+		check.call(not enemy.visible, "Never spawn rare patrol on top of player")
+	var foes: Array = encounter.enemies
 	var sprites: Array[Node] = enemy.find_children("*", "Sprite2D", false, false)
 	check.call(sprites.size() == foes.size(), "Field shows every opponent " + marker.id)
 	var start: Vector2 = enemy.position
 	if marker.has("patrol"):
 		enemy.advance(0.1, start + Vector2(128, 0))
+		check.call(enemy.visible, "Patrol visible after clearing spawn " + marker.id)
 	var positions: Array[Vector2] = []
 	for i: int in mini(foes.size(), sprites.size()):
 		var sprite: Sprite2D = sprites[i]

@@ -217,6 +217,22 @@ class StaticContracts(unittest.TestCase):
                 validator.check_field_encounters(data)
                 self.assertIn(marker["id"], str(self.errors))
 
+    def test_lure_sources_are_repeatable_and_independent(self):
+        data = tables.load_tables(validator.ROOT)
+        target = data["encounters"]["encounters"]["road_grass"]
+        lure = {"sources": ["ridge_watch"], "wins": 3, "hint": "北厅出现了兔子"}
+        with patch.dict(target, lure=lure):
+            validator.check_field_encounters(data)
+            self.assertEqual(self.errors, [])
+            for changes in ({"sources": []}, {"sources": [False]}, {"sources": ["missing"]},
+                            {"sources": ["road_grass"]}, {"sources": ["windmill_guardian"]},
+                            {"sources": ["ridge_watch"] * 2}, {"wins": True}, {"wins": 0},
+                            {"hint": ""}, {"unknown": 2}):
+                with self.subTest(changes=changes), patch.dict(lure, changes):
+                    self.errors.clear()
+                    validator.check_field_encounters(data)
+                    self.assertIn("road_grass", str(self.errors))
+
     def test_m4_bridge_and_arrival_guards(self):
         fixture = tables.load_tables(validator.ROOT)
         data = fixture["rooms"]
