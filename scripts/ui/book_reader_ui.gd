@@ -543,10 +543,10 @@ func _equipment_notes(item: Dictionary) -> void:
 	else:
 		detail_body.add_text("    " + item.category)
 	detail_body.add_text("\n" + item.description)
-	var owner: String = GameState.equipped.get(item.id, "")
+	var wearer: String = GameState.equipped.get(item.id, "")
 	var active: String = ""
-	if owner:
-		active = GameState.equipment_preview(owner, item.id, item.id in GameState.secondary).get("pair", "")
+	if wearer:
+		active = GameState.equipment_preview(wearer, item.id, item.id in GameState.secondary).get("pair", "")
 	var hint: String = PartyPanel.pair_hint(item.id, active)
 	if hint:
 		detail_body.append_text("\n[color=#92d8bc]" + hint + "[/color]")

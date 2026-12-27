@@ -96,15 +96,14 @@ func paste(dest: Image, im: Image, x: int, y: int) -> void:
 
 func portraits(key: String, expressions: Array, hero: String = "") -> void:
 	var sheet: Image = read(root_dir + raw_dir + key + ".png")
-	assert(expressions.size() == 8 and sheet.get_width() == 2 * sheet.get_height())
+	assert(sheet.get_size() == Vector2i(720, ceili(expressions.size() / 4.0) * 180))
 	for n: int in range(expressions.size()):
 		var parts: PackedStringArray = String(expressions[n]).split("/")
 		var actor: String = hero if not hero.is_empty() else parts[0]
 		var mood: String = parts[-1]
 		assert(mood in MOODS)
-		var center: Vector2i = Vector2i(roundi((n % 4 + 0.5) * sheet.get_width() / 4.0), roundi((floorf(n / 4.0) + 0.5) * sheet.get_height() / 2.0))
-		var face: Image = sheet.get_region(Rect2i(center - Vector2i(217, 217), Vector2i(434, 434)))
-		frame_portrait(face)
+		var face: Image = sheet.get_region(Rect2i(n % 4 * 180, (n >> 2) * 180, 180, 180))
+		face.resize(360, 360, Image.INTERPOLATE_NEAREST)
 		if mood == "neutral":
 			write("portraits/" + actor, face)
 		else:

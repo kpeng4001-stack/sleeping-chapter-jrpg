@@ -6,7 +6,8 @@ var text_speed: int = GameConstants.NORMAL_TEXT_SPEED
 
 @onready var survey: BridgeSurvey = $BridgeSurvey
 @onready var speaker_label: Label = $SpeakerPanel/SpeakerLabel
-@onready var portrait_rect: TextureRect = $BoxPanel/ContentHBox/PortraitPanel/PortraitTexture
+@onready var portrait_rect: TextureRect = $Bust
+@onready var _speaker_origin: Vector2 = $SpeakerPanel.position
 @onready var stage_badge: Label = $BoxPanel/ContentHBox/TextVBox/HeaderRow/StageBadge
 @onready var text_label: RichTextLabel = $BoxPanel/ContentHBox/TextVBox/DialogueText
 @onready var continue_label: Label = $BoxPanel/ContentHBox/TextVBox/FooterRow/ContinueHint
@@ -39,7 +40,6 @@ var _blink_time: float = 0.0
 func _ready() -> void:
 	visible = false
 	choices_panel.visible = false
-	portrait_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(register)
 	register.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	register.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -111,6 +111,21 @@ func _update_stage_badge() -> void:
 	$BoxPanel/ContentHBox/TextVBox/HeaderRow.visible = not stage_badge.text.is_empty()
 
 
+func _show_portrait(key: String, mood: String) -> void:
+	var face: Texture2D = DataManager.get_portrait_texture(key, mood)
+	var person: bool = face != null and face.resource_path != GameConstants.DEFAULT_PORTRAIT_PATH
+	var ally: bool = key.get_file().get_basename() in GameState.party_ids
+	$BoxPanel/ContentHBox/PortraitPanel.visible = not person
+	$BoxPanel/ContentHBox/LeftMargin.visible = person
+	$BoxPanel/ContentHBox/LeftMargin.custom_minimum_size.x = 262.0 if ally else 4.0
+	$BoxPanel/ContentHBox/RightMargin.visible = person and not ally
+	portrait_rect.visible = person
+	portrait_rect.texture = face if person else null
+	portrait_rect.flip_h = person and not ally
+	portrait_rect.position.x = 36.0 if ally else size.x - portrait_rect.size.x - 36.0
+	$SpeakerPanel.position = Vector2(portrait_rect.get_rect().get_center().x - $SpeakerPanel.size.x * 0.5, portrait_rect.get_rect().end.y - 22.0) if person else _speaker_origin
+
+
 func _show_current_line() -> void:
 	queue_redraw()
 	var line: Dictionary = _lines[_line_index]
@@ -121,7 +136,7 @@ func _show_current_line() -> void:
 	var portrait_key: String = String(line.get("portrait", ""))
 
 	speaker_label.text = speaker
-	portrait_rect.texture = DataManager.get_portrait_texture(portrait_key, mood)
+	_show_portrait(portrait_key, mood)
 
 	text_label.text = String(line.get("text", ""))
 	text_label.visible_characters = 0
@@ -266,7 +281,8 @@ func _present_choices() -> void:
 	else:
 		choices_panel.position = _choices_origin.position
 		choices_panel.size = _choices_origin.size
-		choices_panel.position.y = $BoxPanel.position.y - choices_panel.size.y - 16.0
+		var bottom: float = portrait_rect.position.y if portrait_rect.flip_h else $BoxPanel.position.y
+		choices_panel.position.y = bottom - choices_panel.size.y - 16.0
 	_selected_choice_idx = 0
 	_highlight_choice()
 

@@ -2853,6 +2853,39 @@
       ],
       "protected": true
     },
+    "windbell_faces_roland_sad": {
+      "path": "assets/sprites/windbell/faces/roland_sad.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_roland_serious": {
+      "path": "assets/sprites/windbell/faces/roland_serious.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
+    "windbell_faces_roland_surprise": {
+      "path": "assets/sprites/windbell/faces/roland_surprise.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "ai_processed",
+      "expected_size": [
+        360,
+        360
+      ],
+      "protected": true
+    },
     "windbell_faces_roland_embarrassed": {
       "path": "assets/sprites/windbell/faces/roland_embarrassed.png",
       "category": "portrait",
