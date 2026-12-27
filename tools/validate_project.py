@@ -921,6 +921,10 @@ def check_json_data() -> None:
         ERRORS.append(f"[Data] {exc}")
         return
 
+    check_loaded_data(data)
+
+
+def check_loaded_data(data: dict) -> None:
     for name, table in data.items():
         section = "entries" if name == "codex" else name
         if not isinstance(table, dict) or not isinstance(table.get(section), dict):
