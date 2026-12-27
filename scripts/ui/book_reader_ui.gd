@@ -210,7 +210,7 @@ func _render_current_tab() -> void:
 		party_panel.render(_active_tab == 5)
 		return
 	book_spread.visible = _active_tab == 0
-	list_vbox.custom_minimum_size.x = 316 if _active_tab == 2 else 0
+	list_vbox.custom_minimum_size.x = 326 if _active_tab == 2 else 0
 	generic_detail.visible = _active_tab != 0
 	match _active_tab:
 		0:
@@ -449,6 +449,9 @@ func _render_items_tab() -> void:
 			btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 			btn.expand_icon = true
 			btn.add_theme_constant_override("icon_max_width", 30)
+			btn.add_theme_constant_override("h_separation", 10)
+			btn.theme_type_variation = &"GearEntry"
+			PartyPanel.frame_item(btn, iid)
 		if first_item == "":
 			first_item = iid
 

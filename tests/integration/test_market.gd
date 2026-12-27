@@ -547,7 +547,13 @@ func _test_alchemy() -> void:
 				_press(GameConstants.ACTION_MOVE_DOWN)
 			quote = GameState.shop_quote("npc_orio", key, brew)
 		await _tree.process_frame
-		_check.call(menu._rows[i % menu._rows.size()].icon == menu.get_theme_icon(quote.product, &"Item"), "Recipe shows product " + key)
+		var product: Button = menu._rows[i % menu._rows.size()]
+		_check.call(product.icon == menu.get_theme_icon(quote.product, &"Item"), "Recipe shows product " + key)
+		var frame: TextureRect = product.get_node_or_null("Quality")
+		if quote.has("tier"):
+			_check.call(frame != null and frame.visible and frame.texture == menu.get_theme_icon("tier_%d" % quote.tier, &"Quality"), "Crafting previews the result tier " + key)
+		else:
+			_check.call(frame == null or not frame.visible, "Potions have no equipment grade")
 		var detail: Label = menu.get_node("Board/Detail")
 		_check.call(detail.get_rect().end.y <= menu.get_node("Board/Message").position.y and "材料" in detail.text, "Recipe fits above confirmation " + key)
 		prior = GameState.to_save_dict()
@@ -693,6 +699,11 @@ func _check_inventory_rows(book: BookReaderUI) -> void:
 	_check.call(book.list_vbox.get_child_count() == DataManager.items.size(), "Every item is listed")
 	for row: Button in book.list_vbox.get_children():
 		var id: String = row.get_meta("id")
+		var item: Dictionary = GameState.item_info(id)
+		var frame: TextureRect = row.get_node_or_null("Quality")
+		_check.call((frame != null) == item.has("quality"), "Only graded equipment has a frame " + id)
+		if frame:
+			_check.call(frame.texture == book.get_theme_icon("tier_%d" % item.tier, &"Quality") and row.get_global_rect().encloses(frame.get_global_rect()), "Frame fits " + id)
 		var font: Font = row.get_theme_font("font")
 		var width: float = font.get_string_size(row.text, HORIZONTAL_ALIGNMENT_LEFT, -1, row.get_theme_font_size("font_size")).x
 		width += row.get_theme_stylebox("normal").get_minimum_size().x

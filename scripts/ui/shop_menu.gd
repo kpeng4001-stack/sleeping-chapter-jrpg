@@ -119,6 +119,8 @@ func _refresh(message: String = "") -> void:
 			button.theme_type_variation = &"IconChosen" if i == selected else &"IconOrder"
 		else:
 			button.theme_type_variation = &"OrderChosen" if i == selected else &"Order"
+		var tier: int = quote.get("tier", 0 if action == GameConstants.ShopAction.BUY else -1)
+		PartyPanel.frame_item(button, product, tier)
 		if resting:
 			button.text = GameState.wake_label(i)
 		elif quote.has("product"):

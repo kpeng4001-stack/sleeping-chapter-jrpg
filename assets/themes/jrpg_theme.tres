@@ -1,5 +1,6 @@
-[gd_resource type="Theme" load_steps=176 format=3]
+[gd_resource type="Theme" load_steps=180 format=3]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_grade.svg" id="atlas_grade"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_mastery.png" id="bindery_mastery"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_encounters.png" id="bindery_encounters"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_rewards.png" id="bindery_rewards"]
@@ -905,6 +906,21 @@ atlas = ExtResource("bindery_mastery")
 region = Rect2(480, 288, 96, 96)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="quality_tier_0"]
+atlas = ExtResource("atlas_grade")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="quality_tier_1"]
+atlas = ExtResource("atlas_grade")
+region = Rect2(96, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="quality_tier_2"]
+atlas = ExtResource("atlas_grade")
+region = Rect2(192, 0, 96, 96)
+filter_clip = true
+
 [sub_resource type="StyleBoxFlat" id="scroll_track"]
 bg_color = Color(0.14, 0.05, 0.03, 0.8)
 content_margin_left = 5.0
@@ -1022,6 +1038,9 @@ Technique/icons/wall = SubResource("technique_wall")
 Technique/icons/rescue = SubResource("technique_rescue")
 Technique/icons/ex_banquet = SubResource("technique_ex_banquet")
 Technique/icons/ex_bulwark = SubResource("technique_ex_bulwark")
+Quality/icons/tier_0 = SubResource("quality_tier_0")
+Quality/icons/tier_1 = SubResource("quality_tier_1")
+Quality/icons/tier_2 = SubResource("quality_tier_2")
 Reward/icons/point = SubResource("reward_point")
 Reward/icons/codex = SubResource("reward_codex")
 Reward/icons/skit = SubResource("reward_skit")

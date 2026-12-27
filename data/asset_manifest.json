@@ -5547,6 +5547,17 @@
         576,
         384
       ]
+    },
+    "ui_atlas_grade": {
+      "path": "assets/sprites/ui/atlas_grade.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        288,
+        96
+      ]
     }
   }
 }

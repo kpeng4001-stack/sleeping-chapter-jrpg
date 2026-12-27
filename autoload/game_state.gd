@@ -1198,6 +1198,7 @@ func item_info(id: String) -> Dictionary:
 		item.name += " +%d" % level
 	item.passive.value = int(item.passive.value) + int(grade.bonus) + level
 	item["quality"] = grade.name
+	item["tier"] = _grades.get(id, 0)
 	if item.has("affix"):
 		item.affix["value"] = int(item.affix["values"][int(level >= 2)])
 		item.description = item.affix.text % item.affix.value

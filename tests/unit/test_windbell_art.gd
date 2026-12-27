@@ -59,7 +59,9 @@ func _check_bindery(check: Callable) -> void:
 			markers[hash(art.get_data())] = true
 	check.call(markers.size() == 10, "Distinct weakness and status emblems")
 	check.call(theme.has_icon(&"gold", &"Reward") and theme.has_icon(&"exp", &"Reward"), "Currency and experience illustrations")
-	for group: StringName in [&"Technique", &"Item", &"Reward"]:
+	for tier: int in DataManager.battle_rules.field_loot.grades.size():
+		check.call(theme.has_icon("tier_%d" % tier, &"Quality"), "Frame for every gear quality")
+	for group: StringName in [&"Technique", &"Item", &"Reward", &"Quality"]:
 		var regions: Dictionary = {}
 		for id: String in theme.get_icon_list(group):
 			var cell: AtlasTexture = theme.get_icon(id, group) as AtlasTexture
