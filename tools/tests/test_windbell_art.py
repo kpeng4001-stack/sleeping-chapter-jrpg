@@ -53,6 +53,25 @@ class WindbellArtTest(unittest.TestCase):
         self.assertEqual({Path(p) for p in sources.records() if Path(p).parent == source}, {source / (key + ".png") for key in inputs}
                          | {source / "party_signals.svg", source / "techniques.svg"})
 
+    def test_motion_tracks_complete_both_half_strides(self):
+        sheets = ROOT / "assets/sprites/windbell/field"
+        for path in (sheets / "raine.tres", sheets / "hilda.tres", sheets / "roland.tres"):
+            for line in path.read_text().splitlines():
+                if '"walk_' in line or '"run_' in line:
+                    keys = re.findall(r'SubResource\("(\w+)"\)', line)
+                    with self.subTest(actor=path.stem, track=line.split('&"')[-1]):
+                        self.assertEqual(len(set(keys)), len(keys))
+                        self.assertEqual(len(keys), 16)
+
+    def test_all_enemy_cycles_have_two_strips_and_grounded_rest(self):
+        for key, foe in read_json(ROOT / "data/enemies.json")["enemies"].items():
+            with self.subTest(key=key):
+                self.assertIn("field_walk", foe)
+                motion = foe["field_walk"]
+                sheet = ROOT / motion["sheet"].removeprefix("res://")
+                size = 192 if png_size(ROOT / foe["sprite_path"].removeprefix("res://"))[0] == 320 else 128
+                self.assertEqual(png_size(sheet), (size * 16, size * (2 if motion["gait"] == "fly" else 4)))
+
     def test_production_records_and_originals(self):
         catalog = sources.records()
         self.assertTrue(set(sources.EXTRAS) <= catalog.keys())
@@ -100,7 +119,7 @@ class WindbellArtTest(unittest.TestCase):
                     sheet = ROOT / re.search(r'path="res://([^"]+\.png)"', text)[1]
                     sheets.add(sheet)
                     width, height = png_size(sheet)
-                    self.assertIn((width, height), ((480, 320), (1040, 320)))
+                    self.assertIn((width, height), ((2880, 320), (1600, 320)))
                     regions = re.findall(r"region = Rect2\(([^)]+)\)", text)
                     self.assertEqual(len(regions), width * height // 6400)
                     self.assertCountEqual(regions, [f"{x}, {y}, 80, 80" for x in range(0, width, 80)
@@ -108,7 +127,7 @@ class WindbellArtTest(unittest.TestCase):
         for key, rows in (("father", 8), ("young_raine", 4)):
             sheet = sprites / f"windbell/field/{key}.png"
             sheets.add(sheet)
-            self.assertEqual(png_size(sheet), (480, 80 * rows))
+            self.assertEqual(png_size(sheet), (2880, 80 * rows))
         self.assertEqual(sheets, field)
 
     def test_portraits_have_full_resolution_sources_and_single_owners(self):
@@ -309,7 +328,7 @@ class WindbellArtTest(unittest.TestCase):
         for key in ("mia", "eve", "miye", "xiaobai", "xuetuan"):
             with self.subTest(key=key):
                 size = 96 if key in ("xiaobai", "xuetuan") else 192
-                for kind, expected in [("field", (480, 320)), ("battle", (size * 4, size * 2))]:
+                for kind, expected in [("field", (2880, 320)), ("battle", (size * 4, size * 2))]:
                     atlas = root / kind / f"{key}.png"
                     self.assertEqual(png_size(atlas), expected)
                     self.assertIn(atlas.relative_to(ROOT).as_posix(), registered)

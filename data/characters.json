@@ -1064,7 +1064,7 @@
       "weapon_type": "sword",
       "element": "wind",
       "path_action_id": "salute_flag",
-      "sprite_frames": "res://assets/sprites/windbell/field/roland_party.tres",
+      "sprite_frames": "res://assets/sprites/windbell/field/roland.tres",
       "portrait": "res://assets/sprites/portraits/roland.png",
       "initial_in_party": false,
       "stats": {
@@ -1282,7 +1282,7 @@
       "weapon_type": "sword",
       "element": "wind",
       "path_action_id": "patrol_round",
-      "sprite_frames": "res://assets/sprites/windbell/field/finn_party.tres",
+      "sprite_frames": "res://assets/sprites/chimes/finn.tres",
       "portrait": "res://assets/sprites/portraits/finn.png",
       "initial_in_party": false,
       "stats": {
@@ -1391,7 +1391,7 @@
       "weapon_type": "shield",
       "element": "light",
       "path_action_id": "listen_bell",
-      "sprite_frames": "res://assets/sprites/windbell/field/tov_party.tres",
+      "sprite_frames": "res://assets/sprites/chimes/tov.tres",
       "portrait": "res://assets/sprites/portraits/tov.png",
       "initial_in_party": false,
       "stats": {
@@ -1500,7 +1500,7 @@
       "weapon_type": "staff",
       "element": "leaf",
       "path_action_id": "pollinate",
-      "sprite_frames": "res://assets/sprites/windbell/field/mira_party.tres",
+      "sprite_frames": "res://assets/sprites/chimes/mira.tres",
       "portrait": "res://assets/sprites/portraits/mira.png",
       "initial_in_party": false,
       "stats": {
@@ -1827,7 +1827,7 @@
       "weapon_type": "staff",
       "element": "wind",
       "path_action_id": "postmark",
-      "sprite_frames": "res://assets/sprites/windbell/field/postman_joe_party.tres",
+      "sprite_frames": "res://assets/sprites/windbell/field/postman_joe.tres",
       "portrait": "res://assets/sprites/portraits/postman_joe.png",
       "initial_in_party": false,
       "stats": {

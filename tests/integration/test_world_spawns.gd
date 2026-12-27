@@ -19,6 +19,11 @@ func run(parent: Node, check: Callable) -> void:
 	var world: WorldMap = preload("res://scenes/world/world_map.tscn").instantiate() as WorldMap
 	check.call(not world.landing_error(Vector2(0, 0), true).is_empty(), "Cannot land before a room is built")
 	parent.add_child(world)
+	for key: String in DataManager.enemies:
+		var member := FieldGait.new()
+		member.setup(DataManager.get_enemy(key), 0.25, Vector2.ZERO, 0.0)
+		_check_sheet(member, key, check)
+		member.free()
 	await _check_resident_assets(world, tree, check)
 	await _check_revisit(world, tree, check)
 	await _check_collision_handoff(world, tree, check)
@@ -51,8 +56,7 @@ func run(parent: Node, check: Callable) -> void:
 				if marker.id == "road_reeds":
 					_check_contact(enemy, world.player, check)
 					_check_rotation(enemy, marker, check)
-				if room.region == "greenfield" or marker.id in ["canyon_shell", "canyon_nest", "canyon_roost"]:
-					_check_walk(enemy, marker, check)
+				_check_walk(enemy, marker, check)
 			if marker.has("patrol"):
 				var start: Vector2 = MapGeometry.vector(marker.pos)
 				for point: Array in marker.patrol.points + [marker.pos]:
@@ -173,7 +177,7 @@ func _check_formation(enemy: FieldEnemy, marker: Dictionary, check: Callable) ->
 	for i: int in mini(foes.size(), sprites.size()):
 		var sprite: Sprite2D = sprites[i]
 		var foe: Dictionary = DataManager.get_enemy(foes[i])
-		var path: String = foe.get("field_walk", {}).get("sheet", foe.sprite_path)
+		var path: String = foe.field_walk.sheet
 		check.call(sprite.texture == DataManager.load_texture(path), "Field roster " + marker.id)
 		check.call(sprite.global_position not in positions, "Separate silhouettes " + marker.id)
 		positions.append(sprite.global_position)
@@ -198,7 +202,7 @@ func _check_rotation(enemy: FieldEnemy, marker: Dictionary, check: Callable) -> 
 		check.call(enemy.visible and enemy._lineup == pack and enemy._members.size() == pack.size(), "Field roster changes with the clock")
 		for i: int in pack.size():
 			var foe: Dictionary = DataManager.get_enemy(pack[i])
-			check.call(enemy._members[i].texture == DataManager.load_texture(foe.get("field_walk", {}).get("sheet", foe.sprite_path)), "Matching patrol gait " + pack[i])
+			check.call(enemy._members[i].texture == DataManager.load_texture(foe.field_walk.sheet), "Matching patrol gait " + pack[i])
 
 
 func _check_contact(enemy: FieldEnemy, player: Player, check: Callable) -> void:
@@ -224,7 +228,6 @@ func _check_walk(enemy: FieldEnemy, marker: Dictionary, check: Callable) -> void
 		check.call(member.hframes == 16, "Travel frames " + marker.id)
 		if member.hframes != 16:
 			continue
-		_check_sheet(member, marker.id, check)
 		var before: int = member.frame
 		enemy._physics_process(0.1)
 		check.call(member.frame == before, "Menu freezes walk " + marker.id)
@@ -244,23 +247,27 @@ func _check_sheet(member: FieldGait, label: String, check: Callable) -> void:
 	var pixels: Image = member.texture.get_image()
 	var size: int = pixels.get_width() >> 4
 	check.call(pixels.get_size() == Vector2i(16, member.vframes) * size, "Square field poses " + label)
-	for row: int in member.vframes:
+	var rows: int = 2 if member._gait == "fly" else 4
+	check.call(member.vframes == rows, "Full movement and rest strips " + label)
+	for row: int in range(0, member.vframes, 2):
 		var poses: Dictionary = {}
-		for i: int in 16:
-			var cell: Image = pixels.get_region(Rect2i(i * size, row * size, size, size))
+		for i: int in 32:
+			var cell: Image = pixels.get_region(Rect2i(i % 16 * size, (row + (i >> 4)) * size, size, size))
 			poses[hash(cell.get_data())] = true
 			var rect: Rect2i = cell.get_used_rect()
 			check.call(rect.has_area() and Rect2i(1, 1, size - 2, size - 2).encloses(rect), "Unclipped field pose " + label)
-		check.call(poses.size() >= 8, "Distinct field poses " + label)
+		check.call(poses.size() >= (32 if row == 0 else 24), "Distinct field poses %s %d row %d" % [label, poses.size(), row])
 	if member._stride > 0.0:
-		var step: Vector2 = Vector2.RIGHT * member._stride / 16.0
+		var step: Vector2 = Vector2.RIGHT * member._stride / 32.0
 		member.advance(0.01, step)
 		var first: int = member.frame
-		for i: int in 4:
+		for i: int in 32:
 			member.advance(0.05, step)
-		check.call(member.frame == (first + 4) % 16, "Stride follows distance " + label)
-		member.advance(0.01, Vector2.ZERO)
-		check.call(member.frame_coords.y == member.vframes - 1, "Stopped pose " + label)
+			check.call(member.frame == (first + i + 1) % 32, "Stride follows distance across both strips " + label)
+		member.advance(0.0, Vector2.ZERO)
+		check.call(member.frame == 32 + first, "Stopped pose preserves phase " + label)
+		member.advance(0.02, -step)
+		check.call(member.frame == (first + 1) % 32 and member.flip_h != member._faces_left, "Turn resumes stride " + label)
 
 
 func _check_resident_assets(world: WorldMap, tree: SceneTree, check: Callable) -> void:
@@ -400,14 +407,34 @@ func _check_party(world: WorldMap, check: Callable) -> void:
 	for i: int in 5:
 		player.position.x += 1.5
 		follower._physics_process(1.0 / 60.0)
-	check.call(follower.anim_sprite.frame == 2, "Quarter stride after nine pixels")
+	check.call(follower.anim_sprite.frame == 3, "Nine pixels advance one sixth of the walk")
 	player.is_sprinting = true
 	player.position.x += 2.5
 	follower._physics_process(1.0 / 60.0)
-	check.call(follower.anim_sprite.animation == &"run_right" and follower.anim_sprite.frame == 2, "Changing pace keeps the supporting foot")
+	check.call(follower.anim_sprite.animation == &"run_right" and follower.anim_sprite.frame == 3, "Changing pace keeps the supporting foot")
 	for i: int in 3:
 		player.position.x += 2.5
 		follower._physics_process(1.0 / 60.0)
-	check.call(follower.anim_sprite.position.y < 0.0, "Lift between sprint contacts")
+	check.call(follower.anim_sprite.frame == 5 and follower.anim_sprite.position == Vector2.ZERO, "Sprint keeps the shadow planted")
 	follower._physics_process(1.0 / 60.0)
 	check.call(follower.anim_sprite.position == Vector2.ZERO and follower.anim_sprite.animation == &"idle_right", "Stop grounded")
+	check.call(follower.anim_sprite.is_playing(), "Breathing resumes after stopping")
+	var sounds: Array[int] = []
+	var collect: Callable = func() -> void: sounds.append(player.anim_sprite.frame)
+	EventBus.footstep.connect(collect)
+	for sprint: bool in [false, true]:
+		player.is_sprinting = sprint
+		for i: int in 16:
+			player._step((72.0 if sprint else 54.0) / 16)
+			check.call(player.anim_sprite.frame == (i + 1) % 16, "Full stride without skipped frames")
+		player._step(0)
+		check.call(player.anim_sprite.frame == 0 and player.anim_sprite.is_playing(), "Grounded stop")
+	EventBus.footstep.disconnect(collect)
+	check.call(sounds == [4, 12, 4, 12], "One footfall per contact and none on stop")
+	var actor := AnimatedSprite2D.new()
+	actor.sprite_frames = player.anim_sprite.sprite_frames
+	world._step_actor(0.5, actor, Vector2.ZERO, Vector2.UP * 27)
+	check.call(actor.animation == &"walk_up" and actor.frame == 4 and not actor.is_playing(), "Staging follows vertical travel")
+	world._step_actor(1.0, actor, Vector2.ZERO, Vector2.UP * 27)
+	check.call(actor.animation == &"idle_up" and actor.is_playing(), "Staging closes the step")
+	actor.free()

@@ -225,6 +225,14 @@ func snapshot(day: int) -> Dictionary
 static func valid(data: Variant) -> bool
 ```
 
+## [FieldStride](../scripts/core/field_stride.gd)
+
+```gdscript
+static func cycle(previous: float, distance: float, stride: float) -> float
+static func frame(phase: float, count: int) -> int
+static func landed(previous: float, current: float) -> bool
+```
+
 ## [HeroGrowth](../scripts/core/hero_growth.gd)
 
 ```gdscript

@@ -10,6 +10,12 @@ var _shadows: Dictionary
 var _home: Array[Vector2] = []
 var _feet: Array[Vector2] = []
 var _opacity: Array[float] = []
+var _size: Array[Vector2] = []
+var _shade: Array[Vector2] = []
+var _idle: Dictionary[int, Texture2D] = {}
+var _fliers: Dictionary[int, bool] = {}
+var _clock: float
+var _breathing: Array[float] = []
 var _beats: Array[Array] = []
 var _ink: Array[BattleInk] = []
 var _numbers: Dictionary = {}
@@ -23,13 +29,44 @@ var _boost: int
 var _enemy: bool
 
 
-func configure(sprites: Array[Node2D], shadows: Dictionary) -> void:
+func configure(sprites: Array[Node2D], shadows: Dictionary, units: Array) -> void:
 	_sprites = sprites
 	_shadows = shadows
 	for slot: int in sprites.size():
 		_home.append(sprites[slot].position)
 		_feet.append(shadows[slot].position)
 		_opacity.append(shadows[slot].modulate.a)
+		_size.append(sprites[slot].scale)
+		_shade.append(shadows[slot].scale)
+		_breathing.append(0.0)
+		if sprites[slot] is Sprite2D:
+			_idle[slot] = sprites[slot].texture
+			if DataManager.enemies[units[slot].id].field_walk.gait == "fly":
+				_fliers[slot] = true
+
+
+func breathe(delta: float) -> void:
+	_clock = fposmod(_clock + delta, 20.0)
+	for slot: int in _sprites.size():
+		var sprite: Node2D = _sprites[slot]
+		if not sprite.visible:
+			continue
+		var active: bool = not _beats.is_empty() and (slot == _actor or _reactions.has(slot))
+		var mix: float = move_toward(_breathing[slot], 0.0 if active else 1.0, delta / (0.06 if active else 0.18))
+		_breathing[slot] = mix
+		if is_zero_approx(mix):
+			continue
+		var phase: float = _clock * TAU * (8 + slot % 4) / 20.0 + slot * 2.4
+		var broken: bool = sprite is Sprite2D and sprite.hframes == 3 and sprite.frame == 2
+		var breath: float = (1.0 - cos(phase)) * (0.005 if broken else 0.014)
+		var rise: float = (_feet[slot].y - _home[slot].y) * breath
+		if not broken and _fliers.has(slot):
+			rise += 6.0 + sin(phase * 2.0) * 5.0
+			_shadows[slot].scale = _shade[slot] * (1.0 - rise * 0.012 * mix)
+		var size: Vector2 = sprite.scale if active else _size[slot]
+		var origin: Vector2 = sprite.position if active else _home[slot]
+		sprite.scale = size * Vector2(1.0 - 0.4 * breath * mix, 1.0 + breath * mix)
+		sprite.position = origin + Vector2.UP * rise * mix
 
 
 func begin(engine: BattleEngine, event: Dictionary) -> void:
@@ -109,6 +146,11 @@ func advance(delta: float) -> bool:
 		return true
 	_time += delta
 	_path.sample(_time)
+	if _enemy and _time >= _path.beat(_beats.size() - 1) + 0.21:
+		var foe := _sprites[_actor] as Sprite2D
+		if foe.hframes != 1:
+			foe.hframes = 1
+			foe.texture = _idle[_actor]
 	if _warning:
 		_warning.sample(_time)
 	while _next < _beats.size() and _time >= _path.beat(_next):
@@ -116,6 +158,7 @@ func advance(delta: float) -> bool:
 		_next += 1
 	for slot: int in _reactions:
 		_recoil(slot, _reactions[slot])
+	breathe(delta)
 	for stroke: BattleInk in _ink:
 		stroke.sample(_time)
 	for key: String in _numbers:
@@ -123,6 +166,7 @@ func advance(delta: float) -> bool:
 	if _time < DURATION:
 		return false
 	reset()
+	breathe(0.0)
 	return true
 
 
@@ -161,9 +205,14 @@ func _recoil(slot: int, reaction: Dictionary) -> void:
 		force *= _path.weight
 	var release: float = 0.088 if reaction.heavy else 0.048 * _path.weight
 	var kick: float = smoothstep(0, 0.038, age) * (1.0 - smoothstep(release, release + 0.14, age))
-	var shift: Vector2 = Vector2((-force if _enemy else force) * kick, -force * 0.25 * kick)
+	var settle: float = sin(PI * smoothstep(release + 0.07, release + 0.24, age))
+	var direction: float = -1.0 if _enemy else 1.0
+	var shift := Vector2(direction * force * (kick - settle * 0.12), force * (0.08 * settle - 0.25 * kick))
+	sprite.rotation = direction * minf(0.17, force * 0.006) * (kick - 0.24 * settle)
+	sprite.scale = _size[slot] * Vector2(1.0 - 0.025 * kick, 1.0 + 0.016 * kick - 0.022 * settle)
 	sprite.position = _home[slot] + shift
 	_shadows[slot].position = _feet[slot] + Vector2(shift.x, 0)
+	_shadows[slot].scale = _shade[slot]
 	var flash: Color = Color(2.05, 1.64, 1.24) if not reaction.guard else Color(1.35, 1.38, 1.16)
 	sprite.modulate = flash.lerp(Color.WHITE, smoothstep(0.024, 0.125, age))
 	if reaction.defeated:
@@ -226,12 +275,14 @@ func _float_number(info: Dictionary) -> void:
 
 
 func reset() -> void:
-	if not _beats.is_empty():
-		for i: int in _sprites.size():
-			_sprites[i].position = _home[i]
-			_sprites[i].modulate = Color.WHITE
-			_shadows[i].position = _feet[i]
-			_shadows[i].modulate.a = _opacity[i]
+	for i: int in _sprites.size():
+		_sprites[i].position = _home[i]
+		_sprites[i].rotation = 0.0
+		_sprites[i].scale = _size[i]
+		_sprites[i].modulate = Color.WHITE
+		_shadows[i].position = _feet[i]
+		_shadows[i].scale = _shade[i]
+		_shadows[i].modulate.a = _opacity[i]
 	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()

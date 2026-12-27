@@ -85,7 +85,7 @@ func _check_movement() -> void:
 		_check.call(track.begins_with("walk_") and not probe.is_playing(), "Manual step follows displacement")
 		for d: int in [2, 4, 12, 24, 26]:
 			TownPatrol.step(probe, travel, d)
-			_check.call(probe.frame == roundi(d * 12.0 / 30.0) % 12, "Grounded stride " + str(d))
+			_check.call(probe.frame == roundi(d * 16.0 / 54.0) % 16, "Grounded stride " + str(d))
 	probe.free()
 	var point: Vector2 = joe.position
 	var steps: Dictionary = {}

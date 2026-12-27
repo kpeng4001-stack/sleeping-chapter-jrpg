@@ -15,9 +15,9 @@ SUPPLEMENTS = {"raine": "raine_chart", "hilda": "hilda_cover"}
 NPCS = ("uncle_ba", "roland", "mayor_barton", "postman_joe")
 
 
-def make_frames(name, size, columns, tracks, techniques=False, supplement=None, source=None):
+def make_frames(name, size, columns, tracks, techniques=False, supplement=None):
     texture = (ASSETS / name).with_suffix(".png")
-    path = source or texture.relative_to(ROOT).as_posix()
+    path = texture.relative_to(ROOT).as_posix()
     parts = []
     animations = []
     used = {}
@@ -47,11 +47,17 @@ def make_frames(name, size, columns, tracks, techniques=False, supplement=None, 
 
 def resident_frames(name):
     tracks = []
+    actor = Path(name).name
+    party = actor in (*HEROES, *GUESTS, *RECRUITS, *PETS)
+    columns = 36 if party else 20
+    breath = 1.55 + sum(map(ord, actor)) % 9 * 0.05
     for row, direction in enumerate(("down", "left", "up", "right")):
-        start = row * 13
-        tracks.append(("idle_" + direction, [start], 1, True))
-        tracks.append(("walk_" + direction, range(start + 1, start + 13), 16, True))
-    make_frames(name, 80, 13, tracks)
+        start = row * columns
+        tracks.append(("idle_" + direction, range(start, start + 4), breath, True))
+        tracks.append(("walk_" + direction, range(start + 4, start + 20), 30 if party else 16, True))
+        if party:
+            tracks.append(("run_" + direction, range(start + 20, start + 36), 36, True))
+    make_frames(name, 80, columns, tracks)
 
 
 def companion_frames():
@@ -75,30 +81,9 @@ def companion_frames():
 
 
 def build(heroes_only=False):
-    for hero in (HEROES if heroes_only else HEROES + NPCS + tuple(RECRUITS) + tuple(PETS)):
-        tracks = []
-        if hero in NPCS:
-            resident_frames("field/" + hero)
-            continue
-        columns = 6
-        for row, direction in enumerate(("down", "left", "up", "right")):
-            start = row * columns
-            tracks.append(("idle_" + direction, [start], 1, True))
-            steps = [start + n for n in (0, 1, 1, 2, 3, 4, 4, 5)]
-            tracks.append(("walk_" + direction, steps, 12, True))
-            tracks.append(("run_" + direction, [start + n for n in (2, 1, 1, 2, 5, 4, 4, 5)], 18, True))
-        make_frames("field/" + hero, 80, columns, tracks)
-    if not heroes_only:
-        for hero in GUESTS:
-            tracks = []
-            for row, direction in enumerate(("down", "left", "up", "right")):
-                start = row * 13
-                tracks.append(("idle_" + direction, [start], 1, True))
-                for gait, fps, order in (("walk_", 12, (1, 3, 3, 5, 7, 9, 9, 11)), ("run_", 18, (2, 4, 4, 6, 8, 10, 10, 12))):
-                    tracks.append((gait + direction, [start + n for n in order], fps, True))
-            folder = "chimes" if hero in ("finn", "mira", "tov") else "windbell/field"
-            suffix = "" if hero in ("viola", "saen", "moss") else "_party"
-            make_frames("field/" + hero + suffix, 80, 13, tracks, source=f"assets/sprites/{folder}/{hero}.png")
+    field = HEROES + NPCS + tuple(RECRUITS) + tuple(PETS) + ("viola", "saen", "moss")
+    for hero in (HEROES if heroes_only else field):
+        resident_frames("field/" + hero)
     cues = json.loads(Path(__file__).with_name("techniques.json").read_text())
     for hero in (HEROES if heroes_only else HEROES + tuple(RECRUITS) + GUESTS):
         actions = []
@@ -150,13 +135,12 @@ def build(heroes_only=False):
         "region": regions["steam_colossus"], "tier": "ai_processed", "expected_size": [320, 320], "protected": True
     }
     for key, foe in json.loads((ROOT / "data/enemies.json").read_text())["enemies"].items():
-        if "field_walk" in foe:
-            path = foe["field_walk"]["sheet"].removeprefix("res://")
-            size = struct.unpack(">II", (ROOT / path).read_bytes()[16:24])
-            contents["assets"]["gait_" + key] = {
-                "path": path, "category": "enemy", "region": regions.get(key, "greenfield"), "tier": "ai_processed",
-                "expected_size": list(size), "protected": True
-            }
+        path = foe["field_walk"]["sheet"].removeprefix("res://")
+        size = struct.unpack(">II", (ROOT / path).read_bytes()[16:24])
+        contents["assets"]["gait_" + key] = {
+            "path": path, "category": "enemy", "region": regions.get(key, "greenfield"), "tier": "ai_processed",
+            "expected_size": list(size), "protected": True
+        }
     for image in sorted(ASSETS.glob("*/*.png")):
         section = image.parent.name
         key = "windbell_" + section + "_" + image.stem

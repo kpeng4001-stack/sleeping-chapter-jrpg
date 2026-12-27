@@ -150,10 +150,10 @@ class AudioContracts(unittest.TestCase):
         self.assert_fields("coin.path", "birds.path", "road.path")
 
     def test_invalid_levels_and_number_types(self):
-        self.cfg.update(duck_db=5, fade_seconds=0, step_distance=float("nan"))
+        self.cfg.update(duck_db=5, fade_seconds=0, typing_interval=float("nan"))
         self.cfg["levels"].update(effects=True, music=101)
         self.cfg["tracks"]["town"]["gain_db"] = float("-inf")
-        self.assert_fields("duck_db", "fade_seconds", "step_distance", "levels.effects", "levels.music", "town.gain_db")
+        self.assert_fields("duck_db", "fade_seconds", "typing_interval", "levels.effects", "levels.music", "town.gain_db")
 
     def test_tracks_have_a_distinct_recording_and_a_route(self):
         self.assertEqual(audio.check(self.data, ROOT), [])

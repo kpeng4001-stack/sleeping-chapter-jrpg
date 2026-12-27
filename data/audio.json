@@ -13,7 +13,6 @@
     "clause_pause": 0.075,
     "target_delay": 0.16,
     "bridge_delay": 0.26,
-    "step_distance": 36,
     "tracks": {
       "battle": {
         "path": "res://assets/audio/bgm/battle.ogg",

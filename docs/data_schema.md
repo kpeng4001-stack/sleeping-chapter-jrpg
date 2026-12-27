@@ -245,7 +245,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 常规怪与 Boss 配置。
 - **核心字段**：`id`, `name`, `level`, `max_hp`, `atk`, `def`, `spd`, `max_shield`, `weaknesses` (`string[]`, 武器或属性标签), `exp_reward`, `gold_reward`, `sprite_path`（必填，战斗怪物精灵 `res://*.png`）, `drops` (`[{ "id": "<item_id>", "chance": 0.0~1.0 }]`, FK→`items`), `skills` (`string[]`, FK→`skills`), `codex_id`（可选 FK→`codex`），`family`（类别）、`trail_name`（足迹名）、`trace`（寻踪线索）、`codex_note`（生态笔记）。后四项必填。每种怪物至少加入一个可在地图上遇见的编队。可选布尔值 `faces_left` 标明图集原画是否朝左，默认朝右。地图巡逻与战斗站位共用此值，河湾、旧仓、炉心和锻炉图集设为 `true`。
 
-- 序章地图编队的每种敌人须有 `field_walk`。其 `sheet` 为 `res://assets/sprites/gaits/<id>.png`，每行 16 格。步行 `step` 有行进和原地两行，跳跃 `hop` 与飞行 `fly` 各一行。`period_ms` 是原地动作或飞行一轮的正整数毫秒数。`stride` 是按待机图原始像素计的每轮行进距离，步行和跳跃填正整数，飞行填 0。混编成员按各自实际显示比例换算步幅。
+- 每种敌人须有 `field_walk`。其 `sheet` 为 `res://assets/sprites/gaits/<id>.png`，每行 16 格，连续两行组成一轮 32 帧动作。普通敌人每格 128 像素见方，320 像素首领每格 192 像素见方。步行 `step` 和跳跃 `hop` 前两行行进，后两行驻足。飞行 `fly` 共用一轮振翅或漂浮。`period_ms` 是原地动作或飞行一轮的正整数毫秒数。`stride` 是按待机图原始像素计的每轮行进距离，步行和跳跃填正整数，飞行填 0。混编成员按各自实际显示比例换算步幅。
 - 可选 `assist` 仅对其他存活同伴生效，提供者破防时停用。`type` 为 `guard` 时不带其他字段，每轮代挡首次针对同伴的单体伤害行动。预览与行动结果的可选 `guard` 是代挡者槽位，单位快照的 `guard_round` 记录上次代挡轮次，初值 0。`mend` 与 `rally` 必须带整数 `value`（1～100），分别为行动后回复量与同伴增伤百分比。优先级见[混编游荡怪](balance_and_formulas.md#混编游荡怪)。
 - `skills` 是非空的行动循环，`weaknesses` 是非空、无重复的武器或元素标签数组，不含 `none`。每条掉落独立抽取，命中获得 1 件。每种敌人至少有一条概率为 1 的材料掉落。相同敌人按只数累计，战败与撤退没有掉落。带 `catalyst_rate` 的材料是保留触媒，数值为大于 0、小于 1 的工费倍率，不得作为商品、普通服务原料、产物或强化消耗。
 
@@ -320,7 +320,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 
 ### 2.17 `data/audio.json`（根键 `audio`）
 
-- `levels` 必填 `music/ambience/effects/dialogue` 四个 0～100 整数。`fade_seconds` 取 0.01～10 秒，`duck_db` 取 −60～0 dB，`step_distance` 取 1～1024 逻辑像素。
+- `levels` 必填 `music/ambience/effects/dialogue` 四个 0～100 整数。`fade_seconds` 取 0.01～10 秒，`duck_db` 取 −60～0 dB。脚步声由[步态](windbell/README.md#游戏接入)的落脚时刻触发。
 - `victory_duck_db` 为胜利结算时配乐衰减量，范围 −60～0 dB。`typing_interval` 限制打字提示最短间隔，范围 0.05～0.5 秒。`clause_pause` 为标准速度下的标点停顿，范围 0～0.3 秒。`target_delay` 为交互目标停留时间，`bridge_delay` 为落桥音延迟，两者取 0.01～1 秒。
 - `tracks` 和 `ambience` 的基本字段为 `{path, gain_db}`，分别指向 `bgm/` 和 `ambience/` 下启用循环的 Ogg Vorbis。增益范围 −80～0 dB。`sfx` 的值为 `sfx/` 下的单次 WAV 路径。均从 `res://assets/audio/` 起写。
 - `score` 以探索、夜间及战斗主题键索引，含 `bpm`（40～240）、`bar`（每小节 3 或 4 拍）和 `parts`。探索主题另需非空 `alternates`（同速度、同拍号的独占副曲列表）、已登记的剧情 `flag` 和一个加奏声部。战斗主题依次配置两个不同声部。声部在 `tracks` 中另填原始 `bpm`，主曲可用 `downbeat`（秒，默认 0，最大 6）标出首个重拍。主曲与副曲按整小节制作，探索曲至少四小节。

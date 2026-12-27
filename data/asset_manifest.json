@@ -315,7 +315,7 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        1040,
+        2880,
         320
       ],
       "protected": true
@@ -326,7 +326,7 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        1040,
+        1600,
         320
       ],
       "protected": true
@@ -337,7 +337,7 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        1040,
+        2880,
         320
       ],
       "protected": true
@@ -348,7 +348,7 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        1040,
+        2880,
         320
       ],
       "protected": true
@@ -3448,7 +3448,7 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        480,
+        2880,
         640
       ],
       "protected": true
@@ -3459,7 +3459,7 @@
       "region": "emerald_forest",
       "tier": "ai_processed",
       "expected_size": [
-        480,
+        2880,
         320
       ],
       "protected": true
@@ -3471,7 +3471,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        1040,
+        1600,
         320
       ]
     },
@@ -3482,7 +3482,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        1040,
+        1600,
         320
       ]
     },
@@ -3493,7 +3493,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        1040,
+        1600,
         320
       ]
     },
@@ -3504,7 +3504,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        1040,
+        1600,
         320
       ]
     },
@@ -3514,7 +3514,7 @@
       "region": "frost_mirror",
       "tier": "ai_processed",
       "expected_size": [
-        480,
+        2880,
         320
       ],
       "protected": true
@@ -3525,7 +3525,7 @@
       "region": "coral_port",
       "tier": "ai_processed",
       "expected_size": [
-        480,
+        2880,
         320
       ],
       "protected": true
@@ -3536,7 +3536,7 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        480,
+        2880,
         320
       ],
       "protected": true
@@ -3548,7 +3548,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        1040,
+        1600,
         320
       ]
     },
@@ -3558,7 +3558,7 @@
       "region": "white_sand",
       "tier": "ai_processed",
       "expected_size": [
-        480,
+        2880,
         320
       ],
       "protected": true
@@ -3570,7 +3570,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        1040,
+        1600,
         320
       ]
     },
@@ -3581,7 +3581,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        1040,
+        1600,
         320
       ]
     },
@@ -3592,7 +3592,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        1040,
+        1600,
         320
       ]
     },
@@ -3602,7 +3602,7 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        1040,
+        1600,
         320
       ],
       "protected": true
@@ -3613,7 +3613,7 @@
       "region": "red_canyon",
       "tier": "ai_processed",
       "expected_size": [
-        480,
+        2880,
         320
       ],
       "protected": true
@@ -3624,7 +3624,7 @@
       "region": "common",
       "tier": "ai_processed",
       "expected_size": [
-        480,
+        2880,
         320
       ],
       "protected": true
@@ -3636,7 +3636,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        1040,
+        1600,
         320
       ]
     },
@@ -3646,7 +3646,7 @@
       "region": "frost_mirror",
       "tier": "ai_processed",
       "expected_size": [
-        480,
+        2880,
         320
       ],
       "protected": true
@@ -3658,7 +3658,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        1040,
+        1600,
         320
       ]
     },
@@ -3669,7 +3669,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        1040,
+        1600,
         320
       ]
     },
@@ -3679,7 +3679,7 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        1040,
+        2880,
         320
       ],
       "protected": true
@@ -3690,7 +3690,7 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        480,
+        2880,
         320
       ],
       "protected": true
@@ -3701,7 +3701,7 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        1040,
+        2880,
         320
       ],
       "protected": true
@@ -3713,7 +3713,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        1040,
+        1600,
         320
       ]
     },
@@ -3724,7 +3724,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        1040,
+        1600,
         320
       ]
     },
@@ -3735,7 +3735,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        1040,
+        1600,
         320
       ]
     },
@@ -3745,7 +3745,7 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        1040,
+        1600,
         320
       ],
       "protected": true
@@ -3757,7 +3757,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        1040,
+        1600,
         320
       ]
     },
@@ -3768,7 +3768,7 @@
       "tier": "ai_processed",
       "protected": true,
       "expected_size": [
-        1040,
+        1600,
         320
       ]
     },
@@ -3778,7 +3778,7 @@
       "region": "common",
       "tier": "ai_processed",
       "expected_size": [
-        480,
+        2880,
         320
       ],
       "protected": true
@@ -3789,7 +3789,7 @@
       "region": "frost_mirror",
       "tier": "ai_processed",
       "expected_size": [
-        480,
+        2880,
         320
       ],
       "protected": true
@@ -3800,7 +3800,7 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "expected_size": [
-        480,
+        2880,
         320
       ],
       "protected": true
@@ -6320,7 +6320,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        128
+        512
       ],
       "protected": true
     },
@@ -6331,7 +6331,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        128
+        512
       ],
       "protected": true
     },
@@ -6342,7 +6342,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        128
+        512
       ],
       "protected": true
     },
@@ -6353,7 +6353,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        256
+        512
       ],
       "protected": true
     },
@@ -6364,7 +6364,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        256
+        512
       ],
       "protected": true
     },
@@ -6375,7 +6375,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        128
+        256
       ],
       "protected": true
     },
@@ -6386,7 +6386,7 @@
       "tier": "ai_processed",
       "expected_size": [
         3072,
-        384
+        768
       ],
       "protected": true
     },
@@ -6397,7 +6397,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        128
+        256
       ],
       "protected": true
     },
@@ -6408,7 +6408,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        256
+        512
       ],
       "protected": true
     },
@@ -6419,7 +6419,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        256
+        512
       ],
       "protected": true
     },
@@ -6518,7 +6518,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        256
+        512
       ],
       "protected": true
     },
@@ -6529,7 +6529,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        256
+        512
       ],
       "protected": true
     },
@@ -6540,7 +6540,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        128
+        512
       ],
       "protected": true
     },
@@ -6694,7 +6694,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        128
+        512
       ],
       "protected": true
     },
@@ -6705,7 +6705,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        256
+        512
       ],
       "protected": true
     },
@@ -6716,7 +6716,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        128
+        256
       ],
       "protected": true
     },
@@ -6727,7 +6727,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        256
+        512
       ],
       "protected": true
     },
@@ -6738,7 +6738,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        256
+        512
       ],
       "protected": true
     },
@@ -6749,7 +6749,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        256
+        512
       ],
       "protected": true
     },
@@ -6760,7 +6760,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        128
+        256
       ],
       "protected": true
     },
@@ -6771,7 +6771,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        128
+        512
       ],
       "protected": true
     },
@@ -6782,7 +6782,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        128
+        512
       ],
       "protected": true
     },
@@ -6793,7 +6793,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        128
+        256
       ],
       "protected": true
     },
@@ -6804,7 +6804,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        256
+        512
       ],
       "protected": true
     },
@@ -6815,7 +6815,7 @@
       "tier": "ai_processed",
       "expected_size": [
         2048,
-        128
+        256
       ],
       "protected": true
     },
@@ -7584,7 +7584,7 @@
       "region": "emerald_forest",
       "tier": "ai_processed",
       "expected_size": [
-        1040,
+        2880,
         320
       ],
       "protected": true
@@ -7595,7 +7595,7 @@
       "region": "emerald_forest",
       "tier": "ai_processed",
       "expected_size": [
-        1040,
+        2880,
         320
       ],
       "protected": true
@@ -7606,7 +7606,7 @@
       "region": "coral_port",
       "tier": "ai_processed",
       "expected_size": [
-        1040,
+        2880,
         320
       ],
       "protected": true
@@ -8589,6 +8589,61 @@
         579,
         447
       ]
+    },
+    "gait_steam_colossus": {
+      "path": "assets/sprites/gaits/steam_colossus.png",
+      "category": "enemy",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        3072,
+        768
+      ],
+      "protected": true
+    },
+    "gait_boiler_crab": {
+      "path": "assets/sprites/gaits/boiler_crab.png",
+      "category": "enemy",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        512
+      ],
+      "protected": true
+    },
+    "gait_geode": {
+      "path": "assets/sprites/gaits/geode.png",
+      "category": "enemy",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        512
+      ],
+      "protected": true
+    },
+    "gait_slag_slime": {
+      "path": "assets/sprites/gaits/slag_slime.png",
+      "category": "enemy",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        512
+      ],
+      "protected": true
+    },
+    "gait_ore_cart": {
+      "path": "assets/sprites/gaits/ore_cart.png",
+      "category": "enemy",
+      "region": "red_canyon",
+      "tier": "ai_processed",
+      "expected_size": [
+        2048,
+        512
+      ],
+      "protected": true
     }
   }
 }

@@ -106,4 +106,5 @@ static func step(sprite: AnimatedSprite2D, travel: Vector2, distance: float) -> 
 	sprite.animation = track
 	sprite.pause()
 	var count: int = sprite.sprite_frames.get_frame_count(track)
-	sprite.frame = roundi(distance * count / (24.0 * MapGeometry.PERSON_SCALE)) % count
+	var stride: float = GameConstants.WALK_STRIDE if sprite.sprite_frames.has_animation("run_" + direction) else 24.0 * MapGeometry.PERSON_SCALE
+	sprite.frame = FieldStride.frame(distance / stride, count)

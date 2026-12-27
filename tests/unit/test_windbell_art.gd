@@ -21,6 +21,31 @@ func _check_cells(check: Callable, frames: SpriteFrames, tracks: Array[String], 
 	check.call(cells.size() == expected, frames.resource_path + " distinct poses for " + tracks[0])
 
 
+func _foot_width(cell: Image) -> int:
+	var left: int = cell.get_width()
+	var right: int = 0
+	for y: int in range(68, 77):
+		for x: int in cell.get_width():
+			if cell.get_pixel(x, y).a > 0.7:
+				left = mini(left, x)
+				right = maxi(right, x)
+	return maxi(0, right - left + 1)
+
+
+func _check_contacts(check: Callable, frames: SpriteFrames) -> void:
+	for side: String in ["left", "right"]:
+		for index: int in [4, 12]:
+			var contact: Image = frames.get_frame_texture("walk_" + side, index).get_image()
+			var passing: Image = frames.get_frame_texture("walk_" + side, index - 4).get_image()
+			check.call(_foot_width(contact) > _foot_width(passing) + 8, "Both strides extend past passing stance " + side)
+			var planted: Image = frames.get_frame_texture("run_" + side, index + 2).get_image()
+			check.call(_foot_width(planted) > 0, "Sprint has a planted foot " + side)
+			var flight: Image = frames.get_frame_texture("run_" + side, (index + 7) % 16).get_image()
+			check.call(flight.get_pixel(40, 76).a8 == 96, "Shadow stays on the floor during flight")
+			for x: int in flight.get_width():
+				check.call(flight.get_pixel(x, 73).a < 0.5, "Neither boot touches ground during flight")
+
+
 func _check_new_art(check: Callable) -> void:
 	var dough: Image = DataManager.load_texture("res://assets/sprites/props/cat_dough_hd.png").get_image()
 	check.call(dough.get_size() == Vector2i(64, 48) and dough.get_used_rect().size.x == 56, "Dough fits the town cat slot")
@@ -30,16 +55,16 @@ func _check_new_art(check: Callable) -> void:
 		var animal: bool = actor in ["xiaobai", "xuetuan"]
 		for direction: String in ["down", "left", "up", "right"]:
 			var gait: String = "walk_" + direction
-			check.call(walking.get_frame_count(gait) == 8 and walking.get_frame_count("run_" + direction) == 8, actor + " walk/run")
+			check.call(walking.get_frame_count(gait) == 16 and walking.get_frame_count("run_" + direction) == 16, actor + " walk/run")
 			if not animal:
-				_check_cells(check, walking, [gait], 80, 6)
+				_check_cells(check, walking, [gait, "run_" + direction], 80, 32)
 			else:
 				var steps: Dictionary = {}
-				for index: int in range(8):
+				for index: int in range(16):
 					var frame: Image = walking.get_frame_texture(gait, index).get_image()
 					check.call(frame.get_used_rect().size.y >= 20 and frame.get_size() == Vector2i(80, 80), actor + " animal scale")
 					steps[hash(frame.get_data())] = true
-				check.call(steps.size() == 6, actor + " six distinct steps " + direction)
+				check.call(steps.size() == 16, actor + " complete stride " + direction)
 		var tracks: Array[String] = []
 		tracks.assign(battle.get_animation_names())
 		check.call(battle.has_animation("attack") and battle.has_animation("victory"), actor + " battle tracks")
@@ -172,8 +197,10 @@ func run(check: Callable) -> void:
 		for direction: String in ["up", "down", "left", "right"]:
 			check.call(frames.has_animation("idle_" + direction), id + " idle " + direction)
 			for gait: String in ["walk_", "run_"]:
-				check.call(frames.get_frame_count(gait + direction) == 8, id + gait + direction)
-			_check_cells(check, frames, ["walk_" + direction], 80, 6)
+				check.call(frames.get_frame_count(gait + direction) == 16, id + gait + direction)
+			_check_cells(check, frames, ["idle_" + direction, "walk_" + direction, "run_" + direction], 80, 36)
+		if id in ["raine", "hilda"]:
+			_check_contacts(check, frames)
 		var expressions: Dictionary = {}
 		for mood: String in GameConstants.VALID_MOODS:
 			var face: Texture2D = DataManager.get_portrait_texture(id, mood)
@@ -215,7 +242,7 @@ func run(check: Callable) -> void:
 		var npc: Dictionary = DataManager.get_npc(key)
 		var id: String = key.trim_prefix("npc_")
 		var frames: SpriteFrames = DataManager.load_sprite_frames(npc.sprite_frames)
-		_check_cells(check, frames, ["idle_down", "idle_left", "idle_up", "idle_right"], 80, 4)
+		_check_cells(check, frames, ["idle_down", "idle_left", "idle_up", "idle_right"], 80, 16)
 		for direction: String in ["down", "left", "up", "right"]:
 			var track: String = "walk_" + direction
 			check.call(frames.has_animation(track), key + " missing " + track)
@@ -284,18 +311,18 @@ func _check_family(check: Callable) -> void:
 			continue
 		var image: Image = texture.get_image()
 		var rows: int = 8 if role == "FATHER" else 4
-		check.call(image.get_size() == Vector2i(480, rows * 80), role + " six frames per direction")
-		sheets[hash(image.get_region(Rect2i(0, 0, 480, 320)).get_data())] = true
+		check.call(image.get_size() == Vector2i(2880, rows * 80), role + " idle, walking and running rows")
+		sheets[hash(image.get_region(Rect2i(0, 0, 2880, 320)).get_data())] = true
 		if role == "FATHER":
-			check.call(image.get_region(Rect2i(0, 0, 480, 320)).get_data() != image.get_region(Rect2i(0, 320, 480, 320)).get_data(), "Father takes off boots")
+			check.call(image.get_region(Rect2i(0, 0, 2880, 320)).get_data() != image.get_region(Rect2i(0, 320, 2880, 320)).get_data(), "Father takes off boots")
 		for row: int in rows:
 			var poses: Dictionary = {}
-			for frame: int in 6:
+			for frame: int in 36:
 				var cell: Image = image.get_region(Rect2i(frame * 80, row * 80, 80, 80))
 				var bounds: Rect2i = cell.get_used_rect()
-				var expected: int = (49 if role == "YOUNG_RAINE" else 60) - int(frame in [1, 4])
-				check.call(cell.get_pixel(40, 76).a8 == 96, role + " standard field shadow")
-				check.call(bounds.size.y == expected + 3 and bounds.end.y == 77, "%s foot and height %d/%d" % [role, row, frame])
+				var height: int = 49 if role == "YOUNG_RAINE" else 60
+				check.call(cell.get_pixel(40, 76).a8 == 96, role + " fixed field shadow")
+				check.call(Rect2i(1, 1, 78, 78).encloses(bounds) and absi(bounds.position.y + height - 74) <= 5, "%s foot and height %d/%d" % [role, row, frame])
 				poses[hash(cell.get_data())] = true
-			check.call(poses.size() == 6, role + " distinct walk poses " + str(row))
+			check.call(poses.size() == 36, role + " distinct poses " + str(row))
 	check.call(sheets.size() == 3, "Father, child and adult Raine have distinct artwork")

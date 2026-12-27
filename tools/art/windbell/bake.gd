@@ -31,10 +31,11 @@ func _init() -> void:
 		return
 	var heroes_only: bool = args.size() == 3 and args[2] == "--heroes-only"
 	var recruits_only: bool = args.size() == 3 and args[2] == "--recruits"
+	var field_only: bool = args.size() == 3 and args[2] == "--field"
 	var family_only: bool = args.size() == 3 and args[2] == "--family"
 	var foes_only: bool = args.size() == 3 and args[2] == "--foes"
-	if args.size() != 2 and not heroes_only and not recruits_only and not foes_only and not family_only:
-		printerr("Expected output project path and LPC Revised path [--heroes-only|--recruits|--foes|--family]")
+	if args.size() != 2 and not heroes_only and not recruits_only and not foes_only and not family_only and not field_only:
+		printerr("Expected output project path and LPC Revised path [--heroes-only|--recruits|--foes|--family|--field]")
 		quit(2)
 		return
 	root_dir = args[0] + "/"
@@ -42,15 +43,23 @@ func _init() -> void:
 	layout = JSON.parse_string(FileAccess.get_file_as_string(root_dir + "tools/art/windbell/layout.json"))
 	for folder: String in ["portraits", "props", "enemies", "chimes", "windbell/faces", "windbell/battle", "windbell/road", "windbell/field"]:
 		DirAccess.make_dir_recursive_absolute(root_dir + OUT + folder)
-	if family_only or args.size() == 2:
+	if family_only or field_only or args.size() == 2:
 		field_sheet("young_raine")
-		var father: Image = blank(480, 640)
+		var father: Image = blank(80 * ResidentWalk.PARTY_COLUMNS, 640)
 		paste(father, field_grid("father"), 0, 0)
 		paste(father, field_grid("father_bare"), 0, 320)
 		write("windbell/field/father", father)
 		if family_only:
 			quit()
 			return
+	if field_only:
+		for actor: String in HEROES + RECRUITS + ["xiaobai", "xuetuan"]:
+			field_sheet(actor)
+		for page: String in layout.villagers:
+			for person: String in layout.villagers[page]:
+				field_sheet(person, page)
+		quit()
+		return
 	if foes_only:
 		monsters()
 		quit()
@@ -300,23 +309,19 @@ func field_sheet(hero: String, source: String = "") -> void:
 func field_grid(hero: String, source: String = "") -> Image:
 	var npc: bool = not source.is_empty()
 	var page: String = source if npc else hero + "_map"
-	var cols: int = 1 if npc else 6
-	var atlas: Image = blank(80 * cols, 80 * 4)
+	var stills: Image = blank(80, 320)
 	for d: int in range(4):
-		for n: int in range(cols):
-			var row: int = [0, 1, 2, 1][d]
-			var part: Image = isolate(page, row, layout.villagers[page].find(hero)) if npc else isolate(page, n, row)
-			var height: int = int(layout.height[hero]) - int(n in [1, 4] and layout.height[hero] > 40)
-			var factor: float = minf(56.0 / part.get_width(), float(height) / part.get_height())
-			part.resize(roundi(part.get_width() * factor), roundi(part.get_height() * factor), Image.INTERPOLATE_LANCZOS)
-			var cell: Image = blank(80, 80)
-			oval(cell, 40, 71, mini(16, height / 3), mini(5, height / 7), "22192360")
-			var x: int = (80 - part.get_width()) >> 1
-			if d == 3:
-				part.flip_x()
-				x = 80 - part.get_width() - x
-			paste(cell, part, x, 74 - part.get_height())
-			paste(atlas, cell, n * 80, d * 80)
-	if npc:
-		atlas = ResidentWalk.sheet(atlas, hero)
-	return atlas
+		var row: int = [0, 1, 2, 1][d]
+		var part: Image = isolate(page, row, layout.villagers[page].find(hero)) if npc else isolate(page, 0, row)
+		var height: int = int(layout.height[hero])
+		var factor: float = minf(56.0 / part.get_width(), float(height) / part.get_height())
+		part.resize(roundi(part.get_width() * factor), roundi(part.get_height() * factor), Image.INTERPOLATE_LANCZOS)
+		var cell: Image = blank(80, 80)
+		oval(cell, 40, 71, mini(16, height / 3), mini(5, height / 7), "22192360")
+		var x: int = (80 - part.get_width()) >> 1
+		if d == 3:
+			part.flip_x()
+			x = 80 - part.get_width() - x
+		paste(cell, part, x, 74 - part.get_height())
+		paste(stills, cell, 0, d * 80)
+	return ResidentWalk.sheet(stills, hero, not npc or hero in GUESTS)

@@ -38,7 +38,6 @@ def check(data: dict, root: Path) -> list[str]:
     require(number(cfg.get("clause_pause"), 0, 0.3), "clause_pause")
     for key in ("target_delay", "bridge_delay"):
         require(number(cfg.get(key), 0.01, 1), key)
-    require(number(cfg.get("step_distance"), 1, 1024), "step_distance")
 
     for section, folder, ext in (("sfx", "sfx", "wav"), ("tracks", "bgm", "ogg"), ("ambience", "ambience", "ogg")):
         for key, entry in cfg[section].items():

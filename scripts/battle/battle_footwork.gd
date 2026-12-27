@@ -19,6 +19,8 @@ var _lift: float = 0.0
 var _pull: Vector2 = Vector2.ZERO
 var _reload: float = 10.0
 var _boost: int
+var _size: Vector2
+var _shade: Vector2
 
 
 func _init(actor: Node2D, shadow: Sprite2D, style: String, distance: Vector2, count: int, boost: int) -> void:
@@ -26,6 +28,8 @@ func _init(actor: Node2D, shadow: Sprite2D, style: String, distance: Vector2, co
 	_shadow = shadow
 	_home = actor.position
 	_feet = shadow.position
+	_size = actor.scale
+	_shade = shadow.scale
 	_style = style
 	_count = count
 	_boost = boost
@@ -63,6 +67,15 @@ func _hero(distance: Vector2) -> void:
 			_reload = 48
 			reach = distance.limit_length(maxf(0, distance.length() - 108))
 			weight = 0.7
+		"axe":
+			first = 0.18
+			_plant = 0.069
+			_pull = Vector2(-26, -13)
+			_lift = 48
+			_hold = 0.092
+			_reload = 34
+			reach = distance.limit_length(maxf(0, distance.length() - 128))
+			weight = 1.52
 		"sword":
 			first = 0.17
 			_plant = 0.058
@@ -145,8 +158,19 @@ func flight(index: int) -> float:
 	return 0.068 if index == 0 else gap * 0.41
 
 
+func _gesture(time: float) -> void:
+	var block: bool = _actor is AnimatedSprite2D and _actor.animation == &"guard"
+	var ready: float = smoothstep(0, first, time)
+	var settle: float = 1.0 - smoothstep(first + 0.12, first + 0.39, time)
+	var pose: float = ready * settle
+	_actor.position = _home + (Vector2(6, 7) if block else Vector2(5, -6)) * pose
+	_actor.rotation = (0.058 if block else -0.041) * pose
+	_actor.scale = _size * Vector2(1.0 + 0.014 * pose, 1.0 - 0.028 * pose if block else 1.0 + 0.021 * pose)
+
+
 func sample(time: float) -> void:
 	if reach.is_zero_approx():
+		_gesture(time)
 		return
 	var last: float = beat(_count - 1)
 	var land: float = first if _style != "bow" else first - flight(0)
@@ -173,8 +197,18 @@ func sample(time: float) -> void:
 	elif age > 0:
 		var push: float = sin(PI * clampf(age / _hold, 0, 1))
 		step += reach.normalized() * push * (7 if _style == "shield" else -5)
-	_actor.position = _home + step + Vector2(0, height)
+	var direction: float = signf(reach.x)
+	var drive: float = stride * (1.0 - smoothstep(0.0, _hold + 0.09, age))
+	var recoil: float = sin(PI * back)
+	var contact: float = smoothstep(-0.024, 0.018, age) * (1.0 - smoothstep(0.018, _hold + 0.055, age))
+	var tilt: float = 0.068 * (drive - windup) + 0.03 * contact - 0.042 * recoil
+	if again:
+		tilt -= 0.10 * sin(PI * phase)
+	_actor.rotation = direction * weight * tilt
+	_actor.scale = _size * Vector2(1.0 + contact * 0.034, 1.0 - contact * 0.041)
+	_actor.position = _home + step + Vector2(0, height + contact * 2.6)
 	_shadow.position = _feet + step
+	_shadow.scale = _shade * (1.0 - clampf(-height * 0.004, 0.0, 0.38))
 	if _actor is AnimatedSprite2D:
 		BattlePoses.strike(_actor, _style, age, again, phase, drawn)
 	elif _actor is Sprite2D and _actor.hframes == 3:

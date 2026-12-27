@@ -1,6 +1,8 @@
 class_name FieldGait
 extends Sprite2D
 
+const CYCLE := 32
+
 var ground: Vector2
 var _faces_left: bool
 var _anchor: Vector2
@@ -25,8 +27,6 @@ func setup(foe: Dictionary, field_scale: float, feet: Vector2, stagger: float) -
 	scale = Vector2.ONE * field_scale
 	_phase = stagger
 	_clock = stagger
-	if not foe.has("field_walk"):
-		return
 	var motion: Dictionary = foe.field_walk
 	var sheet: Texture2D = DataManager.load_texture(motion.sheet)
 	if sheet == null:
@@ -36,7 +36,7 @@ func setup(foe: Dictionary, field_scale: float, feet: Vector2, stagger: float) -
 	_stride = motion.stride * field_scale
 	texture = sheet
 	hframes = 16
-	vframes = 2 if _gait == "step" else 1
+	vframes = 2 if _gait == "fly" else 4
 	scale = Vector2.ONE * height * 1.5 * hframes / texture.get_width()
 	advance(0.0, Vector2.ZERO)
 
@@ -48,17 +48,16 @@ func advance(delta: float, travel: Vector2) -> void:
 	_clock = fposmod(_clock + delta, 4.0)
 	position = _anchor
 	if _gait.is_empty():
-		position.y -= roundf(4.0 * absf(sin(_clock * PI * 1.5)))
 		return
 	if moving and _stride > 0.0:
 		_phase += travel.length() / _stride
 	else:
 		_phase += delta / _period
 	_phase = fposmod(_phase, 1.0)
-	var index: int = roundi(_phase * hframes) % hframes
-	frame = index + (hframes if not moving and vframes == 2 else 0)
+	var index: int = roundi(_phase * CYCLE) % CYCLE
+	frame = index + (CYCLE if not moving and _gait != "fly" else 0)
 	if _gait == "fly":
 		position.y -= 5.0 + roundf(sin(_clock * TAU) * 3.0)
 	elif moving and _gait == "hop":
-		var airborne: float = clampf((_phase - 0.08) / 0.84, 0.0, 1.0)
+		var airborne: float = clampf((_phase - 0.12) / 0.76, 0.0, 1.0)
 		position += travel.normalized() * ((airborne - _phase) * _stride)
