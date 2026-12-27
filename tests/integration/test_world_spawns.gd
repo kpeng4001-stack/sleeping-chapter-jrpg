@@ -23,6 +23,9 @@ func run(parent: Node, check: Callable) -> void:
 			_check_tiles(world.wall_layer, room, "wall_grid", check)
 			_check_tiles(world.overhead_layer, room, "overhead_grid", check)
 		for marker: Dictionary in room.get("encounters", []):
+			var enemy: FieldEnemy = world.entities_layer.get_node_or_null("Enemy_" + marker.id)
+			if enemy != null:
+				_check_formation(enemy, marker, check)
 			if marker.has("patrol"):
 				var start: Vector2 = MapGeometry.vector(marker.pos)
 				for point: Array in marker.patrol.points + [marker.pos]:
@@ -73,3 +76,17 @@ func _check_tiles(layer: TileMapLayer, room: Dictionary, key: String, check: Cal
 			var tile := Vector2i(coords[0], coords[1])
 			check.call(atlas.has_tile(tile) and layer.get_cell_source_id(cell) == 0 and layer.get_cell_atlas_coords(cell) == tile, "Painted tile %s %s" % [label, cell])
 	check.call(layer.get_used_cells().size() == expected, "Tile count " + label)
+
+
+func _check_formation(enemy: FieldEnemy, marker: Dictionary, check: Callable) -> void:
+	var foes: Array = DataManager.get_encounter(marker.id).enemies
+	var sprites: Array[Node] = enemy.find_children("*", "Sprite2D", false, false)
+	check.call(sprites.size() == foes.size(), "Field shows every opponent " + marker.id)
+	var positions: Array[Vector2] = []
+	for i: int in mini(foes.size(), sprites.size()):
+		var sprite: Sprite2D = sprites[i]
+		var foe: Dictionary = DataManager.get_enemy(foes[i])
+		check.call(sprite.texture == DataManager.load_texture(foe.sprite_path), "Field roster " + marker.id)
+		check.call(sprite.global_position not in positions, "Separate silhouettes " + marker.id)
+		positions.append(sprite.global_position)
+	check.call(enemy.hitbox.shape.size == MapGeometry.vector(marker.size), "One unchanged contact area " + marker.id)
