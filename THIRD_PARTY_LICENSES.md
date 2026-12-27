@@ -23,7 +23,7 @@
 
 ## 3. System fonts
 
-[The UI theme](assets/themes/jrpg_theme.tres) requests locally installed fonts by family name. No font binaries are currently bundled in `assets/fonts/`.
+[The UI theme](assets/themes/jrpg_theme.tres) requests locally installed fonts by family name. The game does not bundle any font binaries.
 
 - **Noto Serif CJK SC (思源宋体)**: SIL Open Font License 1.1 (OFL-1.1).
 

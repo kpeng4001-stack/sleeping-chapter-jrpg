@@ -44,7 +44,6 @@ game1/
 │   ├── tilesets/                  # 麦穗镇室外图集和 TileSet
 │   ├── third_party/               # Cainos、LPC 图块与物件
 │   ├── sprites/                   # windbell/, market/, chimes/, portraits/, props/, enemies/, effects/, ui/
-│   ├── fonts/                     # 中文字体预留目录
 │   └── audio/                     # bgm/, ambience/, sfx/
 ├── map_editor/                    # 独立地图编辑场景、画布与文件接口
 ├── tests/                         # test_runner.tscn + test_runner.gd（完整 SceneTree + Autoload 自动化测试）

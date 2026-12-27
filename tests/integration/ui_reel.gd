@@ -107,6 +107,7 @@ func _ready() -> void:
 	_main.world_viewport_container.hide()
 	_main.battle_ui.open(fight)
 	await _frames(34)
+	await _photo("battle")
 	await _press(GameConstants.ACTION_MOVE_DOWN)
 	await _press(GameConstants.ACTION_INTERACT)
 	await _press(GameConstants.ACTION_INTERACT)

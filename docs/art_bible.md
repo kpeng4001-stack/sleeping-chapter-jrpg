@@ -22,7 +22,6 @@
 ### 1.2 资产目录与命名规范
 ```text
 assets/
-├── fonts/              # 字体预留位置，目前使用系统字体
 ├── sprites/
 │   ├── ui/             # 九宫格边框、按钮、图标
 │   ├── props/          # 招牌可交互物件
@@ -32,6 +31,7 @@ assets/
 │   ├── portraits/      # 对话回退与战斗头像
 │   ├── enemies/        # 常规怪与首领
 │   └── effects/        # 战斗与环境特效
+├── tilesets/           # 麦穗镇室外图集与 TileSet
 ├── themes/             # 公共 UI 主题
 ├── shaders/            # 云影与风摆
 ├── third_party/        # Cainos、LPC 等外部素材
@@ -157,7 +157,7 @@ assets/
 
 ## 六、UI、图标、手绘大地图与音频清单
 
-### 6.1 UI 与字体资产（`assets/fonts/` 与 `assets/sprites/ui/`）
+### 6.1 系统字体与界面图集（`assets/sprites/ui/`）
 1. **中文字体**　[主题](../assets/themes/jrpg_theme.tres)使用 `SystemFont`，优先查找 Noto Serif CJK SC、思源宋体等系统字体。当前没有随包字体。发布前检查无首选字体环境下的字形、换行与缺字。
 2. **手账装帧与图标**　项目图标与旁白共用[金色罗盘](../assets/sprites/portraits/narrator.png)。当前界面由 `jrpg_theme.tres` 统一分配材质。面板、按钮与 HUD 使用的主题项见[界面规范](ui_ux_spec.md)。
    * `bindery_leather.png` 保留皮面压纹、缝线、麦穗包角与宝石。`bindery_paper.png` 用于暖纸人物卡和导览底页。主面板整幅铺放，切勿把边角拉进文字区。
