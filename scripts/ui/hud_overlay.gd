@@ -178,6 +178,8 @@ func _toast_visibility() -> void:
 func _show_card(entries: Array) -> void:
 	var panel := PanelContainer.new()
 	panel.theme_type_variation = &"ToastPanel"
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	panel.custom_minimum_size.x = 464
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var stack := VBoxContainer.new()
 	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE

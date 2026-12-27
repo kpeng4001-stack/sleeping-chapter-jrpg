@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=180 format=3]
+[gd_resource type="Theme" load_steps=181 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_grade.svg" id="atlas_grade"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_mastery.png" id="bindery_mastery"]
@@ -301,6 +301,17 @@ texture_margin_top = 0.0
 content_margin_top = 0.0
 texture_margin_bottom = 0.0
 content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxTexture" id="reward_ribbon"]
+texture = ExtResource("ribbon")
+texture_margin_left = 63.0
+content_margin_left = 65.0
+texture_margin_right = 63.0
+content_margin_right = 65.0
+texture_margin_top = 8.0
+content_margin_top = 14.0
+texture_margin_bottom = 10.0
+content_margin_bottom = 16.0
 
 [sub_resource type="StyleBoxTexture" id="ribbon"]
 texture = ExtResource("ribbon")
@@ -1126,7 +1137,7 @@ TitleLabel/colors/font_shadow_color = Color(0.12, 0.041, 0.02, 0.96)
 TitleLabel/constants/shadow_offset_x = 1
 TitleLabel/constants/shadow_offset_y = 2
 ToastPanel/base_type = &"PanelContainer"
-ToastPanel/styles/panel = SubResource("ribbon")
+ToastPanel/styles/panel = SubResource("reward_ribbon")
 ExitLabel/base_type = &"Label"
 ExitLabel/colors/font_color = Color(1, 0.94, 0.71, 1)
 ExitLabel/colors/font_outline_color = Color(0.07, 0.08, 0.17, 1)

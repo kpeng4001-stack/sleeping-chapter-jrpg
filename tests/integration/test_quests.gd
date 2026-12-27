@@ -21,6 +21,9 @@ func _test_reward_cards() -> void:
 	hud.show()
 	await _tree.process_frame
 	var page: Node = hud.toast_vbox.get_child(0).get_child(0)
+	_check.call(page.get_parent().size.x <= 490, "Short rewards leave both road signs clear")
+	var margin: Vector2 = page.get_parent().size - page.size
+	_check.call(page.position.y >= 12 and margin.y - page.position.y >= 14, "All three rewards clear both ribbon borders")
 	for i: int in 3:
 		var key: String = ["gold", "exp", "level"][i]
 		_check.call(page.get_child(i).get_child(0).texture == hud.get_theme_icon(key, &"Reward"), "Reward emblem " + key)
