@@ -70,6 +70,18 @@ class SchemaTests(unittest.TestCase):
         skits["skit_lamp"]["lines"] = []
         self.assert_rejected("skit_cat", "skit_watch", "skit_cape", "skit_lamp")
 
+    def test_companion_story_contract(self):
+        quests = self.data["journey"]["journey"]["quests"]
+        quests["hilda_green"]["companion"] = "absent"
+        steps = quests["raine_green"]["steps"]
+        steps[0]["object"] = "missing"
+        steps[0]["lines"][0]["paper"] = ["incomplete"]
+        steps[1]["choices"][0]["flag"] = steps[0]["flag"]
+        steps[1]["choices"][1]["journal"] = ""
+        steps[2]["lines"][0]["condition"] = {"flag": steps[3]["flag"]}
+        self.assert_rejected("hilda_green.companion", "steps[0].object", "paper", "unique companion flag",
+                             "choices[1].journal", "earlier choice")
+
     def test_quest_stages(self):
         quests = self.data["journey"]["journey"]["quests"]
         quests["kerchief"]["steps"][0]["has_item"] = "missing"
