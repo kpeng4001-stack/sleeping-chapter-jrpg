@@ -31,6 +31,31 @@ class SchemaTests(unittest.TestCase):
         quests["kerchief"]["reward_icons"] = ["gold"]
         self.assert_rejected("letter.reward_icons", "badge.reward_icons", "kerchief.reward_icons")
 
+    def test_walking_npc_needs_directional_tracks(self):
+        self.data["npcs"]["npcs"]["npc_lina"]["sprite_frames"] = "res://assets/sprites/windbell/battle/raine.tres"
+        self.assert_rejected("npc_lina.sprite_frames", "walk_")
+
+    def test_station_walks_stay_near_the_interaction(self):
+        npc = self.data["rooms"]["rooms"]["room_bell_meadow"]["npcs"][0]
+        for value in (0, True, 3.4, -99, "left"):
+            with self.subTest(value=value):
+                npc["pace_x"] = value
+                self.assert_rejected("pace_x")
+
+    def test_greenfield_foes_need_an_animation(self):
+        foe = self.data["enemies"]["enemies"]["lost_ram"]
+        foe.pop("field_walk", None)
+        self.assert_rejected("lost_ram.field_walk")
+
+    def test_field_walk_sheet_and_motion(self):
+        foes = self.data["enemies"]["enemies"]
+        for key, value in (("sheet", foes["mail_mole"]["field_walk"]["sheet"]),
+                           ("gait", "slide"), ("stride", 0), ("period_ms", True), ("period_ms", -1)):
+            with self.subTest(key=key), patch.dict(foes["lost_ram"]["field_walk"], {key: value}):
+                self.assert_rejected("lost_ram.field_walk." + key)
+        foes["honey_guard"]["field_walk"]["stride"] = 1
+        self.assert_rejected("honey_guard.field_walk.stride")
+
     def test_bestiary_requires_text_art_and_a_real_encounter(self):
         foe = self.data["enemies"]["enemies"]["geode"]
         original = foe.copy()

@@ -2,7 +2,7 @@
 
 > **定位**：AI 与开发者阅读和扩展代码时的“单一技术事实来源（SSOT）”。  
 > **引擎与渲染**：Godot 4.8（`GL Compatibility`）｜主窗口 `1080×960`（`canvas_items` + `keep`）｜传统 2.5D 像素逻辑视口 `540×480`（`SubViewportContainer.stretch_shrink = 2` + `NEAREST` + `snap_2d`，`32×32` 2.5D 图块 + `32×48` 四向 6 帧角色规范 + `Player/Camera2D` 平滑大卷轴）｜UI 高清层 `CanvasLayer(layer=10)`。
-> **角色资源**　六位伙伴的地图图集每方向有六格，人物约 `32×48`，在 `64×64` 透明画布内对齐脚底。走、跑各按八拍播放。25 位具名 NPC 中，麦穗镇 20 人按[日程](market/life.md)活动，响铃牧场 4 人使用四向待机，米娅在红烟堡守闸。见[角色图集](windbell/README.md)。
+> **角色资源**　六位伙伴的地图图集每方向有六格，人物约 `32×48`，在 `64×64` 透明画布内对齐脚底。走、跑各按八拍播放。25 位具名 NPC 中，麦穗镇 20 人按[日程](market/life.md)活动，响铃牧场 4 人在各自的工作点附近踱步，24 人都按实际位移选择行走帧，米娅在红烟堡守闸。见[角色图集](windbell/README.md)。
 >
 > **维护规则**：新增 Autoload、核心脚本、`EventBus` 信号、输入模态或系统生命周期时，必须同步更新本文档。
 
@@ -26,7 +26,7 @@ game1/
 │   ├── core/hero_growth.gd        # 等级、技艺点和研习前置条件
 │   ├── core/town_schedule.gd      # 营业时间与居民行程查询
 │   ├── main.gd                    # 根节点编排：渲染初始化、开场/进镇演出、统一输入模态仲裁
-│   ├── world/                     # 像素世界层（WorldMap, Player, Follower, Interactable, MapPortal, TownPatrol, FieldEnemy, MapGeometry）
+│   ├── world/                     # 像素世界层（WorldMap, Player, Follower, Interactable, MapPortal, TownPatrol, FieldEnemy, FieldGait, MapGeometry）
 │   ├── ui/                        # 1080×960 高清 UI 层（HudOverlay, DialogueBox / BridgeSurvey, PathActionMenu, BookReaderUI, TownGuide, ShopMenu, SaveMenu, AudioMenu）
 │   ├── battle/                    # BattleUI / BattleCast / BattlePoses / BattleMotion / BattleFootwork / BattleWarning / BattleInk / CommandFeedback 表现
 │   │   └── logic/                 # BattleEngine / BattleUnit 纯战斗规则
@@ -224,6 +224,7 @@ Main (scripts/main.gd)
 ### 3.5 场景与结算（M3.2）
 
 - `WorldMap` 从房间配置生成 `FieldEnemy`。玩家碰到明雷后，Main 调用 `GameState.begin_battle(id, seed)` 检查探索状态、当前房间和通关标志。成功时锁定唯一战斗实例，隐藏探索视口和 HUD，打开 BattleUI。原地图与玩家坐标保留。
+- 每个编队成员由一个 `FieldGait` 显示。游荡时 `FieldEnemy` 把本次实际位移传给各成员，固定编队和撤退等待中的成员在原地做动作。明雷脚点、接触区和阴影独立于姿势偏移。离开自由探索时停止更新。
 - 游荡编队由 WorldMap 在探索时推进 FieldEnemy 沿闭合路线移动。GameState.encounter_ready 检查固定编队的胜利开关或游荡编队的再次出现时间。开战仍核对当前房间和前置条件，战胜游荡怪时只写刷新时间、经验、铜币、掉落和战斗记忆，不写任务开关。离开原位 64 像素后才能在该处刷新，撤退后拉开同样的距离才恢复巡游。
 - 游荡怪胜利时 BattleEngine 从快照中的持有量、品质和编队掉落表决定新物品与拆解数量。GameState 确认胜利后提交一次。`item_info` 在物品副本上计算品质加成，手账和实战共用，原始物品表保持只读。
 - `BattleUI` 负责菜单、输入、回合队列、资源显示以及结算确认。`BattleCast` 负责战斗单位、鼠标选取、弱点高亮、动作与飘字。行动播放期间锁定指令，轮到敌方时自动执行。战斗引擎仍可独立模拟。

@@ -26,6 +26,8 @@ func run(parent: Node, check: Callable) -> void:
 			var enemy: FieldEnemy = world.entities_layer.get_node_or_null("Enemy_" + marker.id)
 			if enemy != null:
 				_check_formation(enemy, marker, check)
+				if room.region == "greenfield":
+					_check_walk(enemy, marker, check)
 			if marker.has("patrol"):
 				var start: Vector2 = MapGeometry.vector(marker.pos)
 				for point: Array in marker.patrol.points + [marker.pos]:
@@ -89,9 +91,56 @@ func _check_formation(enemy: FieldEnemy, marker: Dictionary, check: Callable) ->
 	for i: int in mini(foes.size(), sprites.size()):
 		var sprite: Sprite2D = sprites[i]
 		var foe: Dictionary = DataManager.get_enemy(foes[i])
-		check.call(sprite.texture == DataManager.load_texture(foe.sprite_path), "Field roster " + marker.id)
+		var path: String = foe.get("field_walk", {}).get("sheet", foe.sprite_path)
+		check.call(sprite.texture == DataManager.load_texture(path), "Field roster " + marker.id)
 		check.call(sprite.global_position not in positions, "Separate silhouettes " + marker.id)
 		positions.append(sprite.global_position)
 		if not is_equal_approx(start.x, enemy.position.x):
 			check.call((sprite.flip_h != foe.get("faces_left", false)) == (enemy.position.x < start.x), "Face direction of travel " + marker.id)
 	check.call(enemy.hitbox.shape.size == MapGeometry.vector(marker.size), "One unchanged contact area " + marker.id)
+
+
+func _check_walk(enemy: FieldEnemy, marker: Dictionary, check: Callable) -> void:
+	var sprites: Array[Node] = enemy.find_children("*", "Sprite2D", false, false)
+	var start: Vector2 = enemy.position
+	for member: FieldGait in sprites:
+		check.call(member.hframes == 16, "Travel frames " + marker.id)
+		if member.hframes != 16:
+			continue
+		_check_sheet(member, marker.id, check)
+		var before: int = member.frame
+		enemy._physics_process(0.1)
+		check.call(member.frame == before, "Menu freezes walk " + marker.id)
+		var seen: Dictionary = {}
+		for tick: int in 90:
+			if marker.has("patrol"):
+				enemy.advance(0.025, Vector2.INF)
+			else:
+				enemy._animate(0.025, Vector2.ZERO)
+			seen[member.frame] = true
+		check.call(seen.size() > 6, "Ground contact or wing cycle " + marker.id)
+	if not marker.has("patrol"):
+		check.call(enemy.position == start, "Guard never drifts past the trigger " + marker.id)
+
+
+func _check_sheet(member: FieldGait, label: String, check: Callable) -> void:
+	var pixels: Image = member.texture.get_image()
+	var size: int = pixels.get_width() >> 4
+	check.call(pixels.get_size() == Vector2i(16, member.vframes) * size, "Square field poses " + label)
+	for row: int in member.vframes:
+		var poses: Dictionary = {}
+		for i: int in 16:
+			var cell: Image = pixels.get_region(Rect2i(i * size, row * size, size, size))
+			poses[hash(cell.get_data())] = true
+			var rect: Rect2i = cell.get_used_rect()
+			check.call(rect.has_area() and Rect2i(1, 1, size - 2, size - 2).encloses(rect), "Unclipped field pose " + label)
+		check.call(poses.size() >= 8, "Distinct field poses " + label)
+	if member._stride > 0.0:
+		var step: Vector2 = Vector2.RIGHT * member._stride / 16.0
+		member.advance(0.01, step)
+		var first: int = member.frame
+		for i: int in 4:
+			member.advance(0.05, step)
+		check.call(member.frame == (first + 4) % 16, "Stride follows distance " + label)
+		member.advance(0.01, Vector2.ZERO)
+		check.call(member.frame_coords.y == member.vframes - 1, "Stopped pose " + label)

@@ -28,6 +28,24 @@ func run(parent: Node, check: Callable) -> void:
 		GameState.apply_actions_batch(result.actions)
 		_check.call("codex_" + id in GameState.unlocked_codex, "Inspect reveals " + id)
 	_check.call(GameState.get_region_progress("greenfield") == progress, "Side story preserves exploration budget")
+	for marker: Dictionary in DataManager.get_room(ROOM).npcs:
+		var resident: Interactable = map.entities_layer.get_node("Npc_" + marker.npc_id)
+		var query := PhysicsShapeQueryParameters2D.new()
+		query.collision_mask = GameConstants.COLLISION_LAYER_WORLD_SOLID
+		query.shape = resident.solid_shape.shape
+		query.transform = resident.solid_shape.global_transform
+		query.exclude = [resident.get_node("SolidBody").get_rid()]
+		query.motion = Vector2(marker.pace_x, 0)
+		var space: PhysicsDirectSpaceState2D = map.get_world_2d().direct_space_state
+		_check.call(space.cast_motion(query)[0] == 1.0, "Meadow walk avoids solids " + marker.npc_id)
+	var walking: Dictionary = {}
+	for i: int in 160:
+		map._physics_process(0.05)
+		for id: String in ["lina", "mira", "finn", "tov"]:
+			var person: Interactable = map.entities_layer.get_node("Npc_npc_" + id)
+			if person.anim_sprite.animation.begins_with("walk_"):
+				walking[id] = true
+	_check.call(walking.size() == 4, "All four meadow residents take steps near their stations")
 	for fight: String in FIGHTS:
 		_check.call(map.entities_layer.has_node("Enemy_" + fight), "Field marker " + fight)
 		for seed_id: int in range(16):

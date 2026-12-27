@@ -123,6 +123,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
   - `ambience`（可选环境氛围）：`{ "particles": "dust_motes" | "wind_petals" }`。
   - `interactables[]`：`id`（FK→`interactables`）, `pos` (`[x, y]`), `hotspot_only`（可选 `bool`，为 `true` 时隐藏物件贴图、直接附着于底图手绘地标并显示金色呼吸闪光提示）, `sprite_path`（可选，覆盖默认贴图）, `solid`, `collider_size`, `collider_offset`, `trigger_size`, `trigger_offset`, `indicator_offset`, `gentle_breathe`, `anchor_bottom`（默认开启）, `z_index`。
   - `npcs[]`：`npc_id`（FK→`npcs`）, `pos`, `collider_size`, `collider_offset`, `trigger_size`, `trigger_offset`, `indicator_offset`。
+  - 无作息表的 NPC 可用 `pace_x` 指定相对站位的水平往返距离，整数，向左为负，绝对值 1～18 逻辑像素。NPC 图集须含四方向的 `idle_` 和 `walk_` 动画。
   - 可选 `guide` 当前只用于麦穗镇室外，地名、道路与水面字段见第 2.15 节。
   - `portals[]`：`id`, `label`, `pos`, `size`, `sprite_path`（可选 `res://`）, `target_room`（FK→`rooms`）, `target_spawn`（目标房间存在的出生点）。`show_label` 为可选布尔值，开启后显示路标。`requires_flag` 与 `blocked_dialogue` 成对出现，未达成时播放提示。
   - `encounters[]`（可选）：`id` 引用战斗编队，`pos` 为明雷脚点，`size` 为接触区域的正宽高，`scale` 为正数。按编队显示所有敌人，双怪前后错开，共用一块接触区，每处明雷使用独立编队 ID。可选 `requires_flag` 同时约束实体生成与战斗准入。
@@ -221,6 +222,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 常规怪与 Boss 配置。
 - **核心字段**：`id`, `name`, `level`, `max_hp`, `atk`, `def`, `spd`, `max_shield`, `weaknesses` (`string[]`, 武器或属性标签), `exp_reward`, `gold_reward`, `sprite_path`（必填，战斗怪物精灵 `res://*.png`）, `drops` (`[{ "id": "<item_id>", "chance": 0.0~1.0 }]`, FK→`items`), `skills` (`string[]`, FK→`skills`), `codex_id`（可选 FK→`codex`），`family`（类别）、`trail_name`（足迹名）、`trace`（寻踪线索）、`codex_note`（生态笔记）。后四项必填。每种怪物至少加入一个可在地图上遇见的编队。可选布尔值 `faces_left` 标明图集原画是否朝左，默认朝右。地图巡逻与战斗站位共用此值，锻炉四种新怪设为 `true`。
 
+- 序章地图编队的每种敌人须有 `field_walk`。其 `sheet` 为 `res://assets/sprites/gaits/<id>.png`，每行 16 格。步行 `step` 有行进和原地两行，跳跃 `hop` 与飞行 `fly` 各一行。`period_ms` 是原地动作或飞行一轮的正整数毫秒数。`stride` 是按待机图原始像素计的每轮行进距离，步行和跳跃填正整数，飞行填 0。双怪按各自实际显示比例换算步幅。
 - `skills` 是非空的行动循环，`weaknesses` 是非空、无重复的武器或元素标签数组，不含 `none`。每条掉落独立抽取，命中获得 1 件。每种敌人至少有一条概率为 1 的材料掉落。相同敌人按只数累计，战败与撤退没有掉落。带 `catalyst_rate` 的材料是保留触媒，数值为大于 0、小于 1 的工费倍率，不得作为商品、普通服务原料、产物或强化消耗。
 
 ### 2.13 `data/encounters.json`（根键 `encounters`）

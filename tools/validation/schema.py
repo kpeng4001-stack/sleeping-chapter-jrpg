@@ -14,7 +14,7 @@ RECORDS = {
     "dialogues": ("id lines actions", "staging title"),
     "encounters": ("id can_escape enemies", "clear_flag story respawn_minutes gear_drop"),
     "enemies": ("id name level max_hp atk def spd max_shield weaknesses exp_reward gold_reward drops skills "
-                "sprite_path family trail_name trace codex_note", "codex_id faces_left"),
+                "sprite_path family trail_name trace codex_note", "codex_id faces_left field_walk"),
     "interactables": ("id default display_name room path_actions", "sprite_path sprite_variant wind_dial quest"),
     "items": ("id name category description roast price initial_qty", "battle_effect passive material catalyst_rate source affix awakening native"),
     "npcs": ("id name title sprite_frames portrait default_facing interactable_id", ""),
@@ -44,7 +44,7 @@ PLACEMENTS = {
     "lights": ("pos color energy scale", "keeper pulse"),
     "interactables": ("id pos", "anchor_bottom collider_offset collider_size gentle_breathe hotspot_only "
                        "indicator_offset solid sprite_path trigger_offset trigger_size z_index"),
-    "npcs": ("npc_id pos", "absent_after collider_offset collider_size indicator_offset return_after trigger_offset trigger_size"),
+    "npcs": ("npc_id pos", "pace_x absent_after collider_offset collider_size indicator_offset return_after trigger_offset trigger_size"),
     "portals": ("id pos size target_room target_spawn", "blocked_dialogue label requires_flag show_label sprite_path"),
     "encounters": ("id pos size scale", "requires_flag patrol"),
 }
@@ -371,7 +371,15 @@ class Schema:
         for name in ("characters", "npcs"):
             for key, obj in tables[name].items():
                 self.asset(obj["portrait"], f"{name}.{key}.portrait")
-                self.asset(obj["sprite_frames"], f"{name}.{key}.sprite_frames", (".tres",))
+                path = f"{name}.{key}.sprite_frames"
+                before = len(self.errors)
+                self.asset(obj["sprite_frames"], path, (".tres",))
+                if name == "npcs" and len(self.errors) == before:
+                    source = (self.root / obj["sprite_frames"][6:]).read_text(encoding="utf8")
+                    tracks = set(re.findall(r'"name"\s*:\s*&?"(\w+)"', source))
+                    expected = {f"{gait}_{d}" for gait in ("idle", "walk") for d in ("up", "down", "left", "right")}
+                    if expected - tracks:
+                        self.fail(path, f"missing NPC animations {sorted(expected - tracks)}")
         for key, obj in tables["path_actions"].items():
             actor = obj["actor_id"]
             if not isinstance(actor, str) or tables["characters"].get(actor, {}).get("path_action_id") != key:
@@ -396,6 +404,20 @@ class Schema:
                 value = obj[field]
                 if not isinstance(value, str) or not value.strip():
                     self.fail(f"enemies.{key}.{field}", "expected nonempty bestiary text")
+            if "field_walk" in obj:
+                motion = obj["field_walk"]
+                path = f"enemies.{key}.field_walk"
+                if self.fields(motion, path, "sheet gait period_ms stride"):
+                    self.asset(motion["sheet"], path + ".sheet", (".png",))
+                    if motion["sheet"] != f"res://assets/sprites/gaits/{key}.png":
+                        self.fail(path + ".sheet", "expected the matching enemy sheet")
+                    if motion["gait"] not in ("step", "hop", "fly"):
+                        self.fail(path + ".gait", "expected step, hop or fly")
+                    if type(motion["period_ms"]) is not int or motion["period_ms"] <= 0:
+                        self.fail(path + ".period_ms", "expected a positive duration")
+                    stride = motion["stride"]
+                    if type(stride) is not int or stride < 0 or (stride == 0) != (motion["gait"] == "fly"):
+                        self.fail(path + ".stride", "use zero only for flight and a positive distance otherwise")
             for drop, where in self.children(obj, f"enemies.{key}", "drops", ("id chance", "")):
                 if not isinstance(drop["id"], str):
                     self.fail(where + ".id", "expected item ID")
@@ -462,10 +484,19 @@ class Schema:
                 for obj, where in self.children(room, path, name, spec):
                     if obj.get("sprite_path", "") != "" or name == "decorations":
                         self.asset(obj["sprite_path"], where + ".sprite_path")
+                    if name == "encounters" and room["region"] == "greenfield":
+                        foes = tables["encounters"].get(str(obj["id"]), {}).get("enemies", [])
+                        if isinstance(foes, list):
+                            for foe in foes:
+                                record = tables["enemies"].get(str(foe), {})
+                                if record and "field_walk" not in record:
+                                    self.fail(f"enemies.{foe}.field_walk", f"missing field animation for {where}")
                     if name not in ("npcs", "interactables"):
                         continue
                     item = obj.get("id")
                     if name == "npcs":
+                        if "pace_x" in obj and (type(obj["pace_x"]) is not int or not 1 <= abs(obj["pace_x"]) <= 18):
+                            self.fail(where + ".pace_x", "expected a signed walking distance of 1 to 18 pixels")
                         item = tables["npcs"].get(str(obj["npc_id"]), {}).get("interactable_id")
                     if not isinstance(item, str) or tables["interactables"].get(item, {}).get("room") != key:
                         self.fail(where, f"unknown or misplaced interactable {item!r}")
