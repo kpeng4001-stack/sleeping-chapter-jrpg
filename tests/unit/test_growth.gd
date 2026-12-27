@@ -18,6 +18,8 @@ func run(check: Callable) -> void:
 	_test_fields()
 	_test_weapon_paths()
 	_test_specializations()
+	_test_awakening_route()
+	_test_awakened_weapons()
 	GameState.reset_new_game()
 
 
@@ -399,3 +401,153 @@ func _test_specializations() -> void:
 	fight.act(GameConstants.BattleAction.ATTACK, 2)
 	var event: Dictionary = fight.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot")
 	_check.call(event.effects.filter(func(hit: Dictionary) -> bool: return hit.has("damage")).size() == 3, "Pursuit adds one hit to a broken target")
+
+
+func _test_awakening_route() -> void:
+	_trained_party()
+	var save: Dictionary = GameState.to_save_dict()
+	save.current_room_id = "room_mint_leaf"
+	save.inventory = {"honey_shield": 1, "riveted_shield": 1, "reed_bow": 1}
+	save.equipped = {"honey_shield": "hilda", "reed_bow": "raine"}
+	save.enhancements = {"honey_shield": 3, "reed_bow": 3}
+	GameState.from_save_dict(save)
+	GameState.record_default_inspection("herbs_display")
+	_check.call("weapon_honey_shield" not in GameState.quest_log() and GameState.to_save_dict().weapon_trials.is_empty(), "No awakening before signing")
+	GameState.set_flag("flag_prologue_completed")
+	_check.call("weapon_reed_bow" not in GameState.quest_log() and "weapon_honey_shield" not in GameState.quest_log(true), "Hide later regions and keep trials off the board")
+	GameState.set_ui_mode(GameConstants.UIMode.JOURNAL)
+	_check.call(GameState.track_quest("weapon_honey_shield") and "分药柜" in GameState.tracked_goal(), "Pin shield trial")
+	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
+	GameState.equip("honey_shield", "")
+	GameState.record_default_inspection("herbs_display")
+	GameState.equip("honey_shield", "hilda")
+	GameState.set_current_room("room_bell_meadow")
+	GameState.record_default_inspection("herbs_display")
+	_check.call(GameState.to_save_dict().weapon_trials.is_empty(), "Inspect with equipped shield in correct room")
+	GameState.set_current_room("room_mint_leaf")
+	_check.call(not GameState.get_interactable_summary("herbs_display").is_exhausted, "Reopen previously inspected cabinet for awakening")
+	GameState.record_default_inspection("herbs_display")
+	_check.call(GameState.get_interactable_summary("herbs_display").is_exhausted, "Cabinet returns to ordinary state")
+	GameState.record_default_inspection("herbs_display")
+	GameState.from_save_dict(JSON.parse_string(JSON.stringify(GameState.to_save_dict())))
+	_check.call("锅盖借你" in GameState.tracked_goal() and GameState.to_save_dict().weapon_trials == {"honey_shield": 1}, "One step survives reload")
+	_check.call(GameState.set_study("hilda", {"skill_cover": 1}, []), "Learn cover for trial")
+	GameState.set_current_room("room_bell_meadow")
+	var prior: Dictionary = GameState.to_save_dict()
+	_trial_bees(false)
+	_check.call(not GameState.quest_log().weapon_honey_shield.done, "Winning without cover does not awaken")
+	GameState.from_save_dict(prior)
+	_trial_bees(true)
+	_check.call(GameState.quest_log().weapon_honey_shield.done and not GameState.tracked_goal() and GameState.to_save_dict().weapon_trials == {"honey_shield": 2}, "Only local shield awakens")
+	save = GameState.to_save_dict()
+	save.current_room_id = "room_red_anvil"
+	save.world_minutes = 630
+	save.weapon_trials.unknown = 2
+	save.weapon_trials.reed_bow = 1.5
+	GameState.from_save_dict(JSON.parse_string(JSON.stringify(save)))
+	_check.call(GameState.get_battle_setup("windmill_guardian").heroes[1].affixes.has("hive"), "Completed EX applies on reload")
+	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+	for active: bool in [false, true]:
+		_check.call(GameState.transfer_forge("npc_brann", GameState.forge_pairs("npc_brann")[0]), "Swap shield levels")
+		_check.call(GameState.get_battle_setup("windmill_guardian").heroes[1].affixes.has("hive") == active and GameState.to_save_dict().weapon_trials == {"honey_shield": 2}, "Rank gates effect without moving qualification")
+	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
+
+
+func _trial_bees(cover: bool) -> void:
+	var fight: BattleEngine = GameState.begin_battle("meadow_swarm", 7)
+	_check.call(fight != null, "Meadow encounter can be revisited")
+	if fight == null:
+		return
+	for step: int in 40:
+		if fight.outcome != GameConstants.BattleOutcome.ACTIVE:
+			break
+		if fight.current_actor() >= 2:
+			fight.enemy_step()
+		elif cover and fight.current_actor() == 1 and fight.round_number == 1:
+			fight.act(GameConstants.BattleAction.SKILL, 0, "skill_cover")
+		else:
+			fight.act(GameConstants.BattleAction.ATTACK, 2 if fight.unit(2).hp else 3)
+	_check.call(fight.outcome == GameConstants.BattleOutcome.VICTORY and GameState.finish_battle(fight) and not GameState.finish_battle(fight), "Meadow victory settles once")
+
+
+func _test_awakened_weapons() -> void:
+	_trained_party()
+	_quest("hilda", 1)
+	_quest("raine", 2)
+	GameState.set_flag("flag_prologue_completed")
+	var save: Dictionary = GameState.to_save_dict()
+	for id: String in ["honey_shield", "riveted_shield", "amber_shield", "reed_bow", "thorn_bow", "gale_bow"]:
+		save.inventory[id] = 1
+		save.enhancements[id] = 3
+		save.weapon_trials[id] = 2
+		for step: Dictionary in DataManager.get_item(id).awakening.steps:
+			var source: String = step.get("object", step.get("encounter", ""))
+			_check.call(QuestLog.trial_matches(step, step.region, [step.feat], source) and not QuestLog.trial_matches(step, "wrong", [step.feat], source) and not QuestLog.trial_matches(step, step.region, [], source), "Region and feat required for " + id)
+			if source:
+				_check.call(not QuestLog.trial_matches(step, step.region, [step.feat], "wrong"), "Trial source required")
+	GameState.from_save_dict(save)
+	GameState.equip("reed_bow", "raine")
+	GameState.equip("honey_shield", "hilda")
+	GameState.set_study("hilda", {"skill_cover": 1}, [])
+	var setup: Dictionary = _trial_setup()
+	setup.heroes[0].vitals = {"hp": 60, "sp": 40}
+	var rescued: bool = false
+	for seed_value: int in 24:
+		var fight: BattleEngine = BattleEngine.new(setup, seed_value, true)
+		fight.act(GameConstants.BattleAction.SKILL, 2, "skill_survey_eye")
+		fight.act(GameConstants.BattleAction.SKILL, 0, "skill_cover")
+		fight.enemy_step()
+		if fight.unit(1).guards:
+			rescued = true
+			_check.call(fight.unit(0).hp == 74, "One heal per redirected multi-hit attack")
+		var shot: Dictionary = fight.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot")
+		_check.call(shot.effects.size() == 3 and fight.unit(2).shield == 2 and "marked_gale" in fight.unit(0).feats and "survey" in fight.unit(0).feats, "Marked gale adds damage only")
+	_check.call(rescued, "Cover succeeded in sample")
+	GameState.equip("riveted_shield", "hilda")
+	GameState.switch_temper("riveted_shield")
+	GameState.equip("thorn_bow", "raine")
+	setup = _trial_setup()
+	setup.heroes[0].skills.append("skill_delay")
+	setup.skills.skill_delay = DataManager.get_skill("skill_delay")
+	setup.foes[0].spd = 14
+	var delayed: BattleEngine = BattleEngine.new(setup, 1, true)
+	delayed.act(GameConstants.BattleAction.SKILL, 2, "skill_delay")
+	_check.call(delayed.current_actor() == 1 and "delay" in delayed.unit(0).feats, "Actually move foe behind ally")
+	setup = _trial_setup()
+	setup.foes[0].max_shield = 1
+	setup.foes[0].weaknesses = ["bow"]
+	var battle: BattleEngine = BattleEngine.new(setup, 1, true)
+	battle.act(GameConstants.BattleAction.ATTACK, 2)
+	_check.call("break" in battle.unit(0).feats, "Break recorded on attacker")
+	battle.act(GameConstants.BattleAction.DEFEND)
+	battle.act(GameConstants.BattleAction.DEFEND)
+	battle.act(GameConstants.BattleAction.ATTACK, 2, "", 1)
+	_check.call("broken_hit" in battle.unit(0).feats and battle.unit(0).bp == 4, "First broken hit returns BP once")
+	_check.call(battle.unit(1).barrier == 25 and "full_heat" in battle.unit(1).feats, "Heat cap grants kiln barrier")
+	battle.act(GameConstants.BattleAction.SKILL, 2, "skill_iron_bash")
+	_check.call("ignite" in battle.unit(1).feats, "Spending heat on surviving target")
+	GameState.equip("amber_shield", "hilda")
+	GameState.equip("gale_bow", "raine")
+	_check.call(GameState.set_study("hilda", {"skill_soup": 1}, [], {"active": ["skill_skillet_feast", "skill_soup"]}), "Equip both support skills")
+	setup = _trial_setup()
+	battle = BattleEngine.new(setup, 2, true)
+	battle.act(GameConstants.BattleAction.SKILL, -1, "ex_skyline", 3)
+	battle.act(GameConstants.BattleAction.SKILL, -1, "skill_skillet_feast")
+	_check.call(battle.unit(0).barrier == 21 and "overflow" in battle.unit(1).feats and "skyline" in battle.unit(0).feats, "Overheal barrier capped per ally")
+	battle.enemy_step()
+	battle.act(GameConstants.BattleAction.DEFEND)
+	battle.act(GameConstants.BattleAction.SKILL, 0, "skill_soup")
+	_check.call(battle.unit(1).follow_up and "soup" in battle.unit(1).feats, "Support preserves ally follow-up")
+	battle.enemy_step()
+	battle.act(GameConstants.BattleAction.DEFEND)
+	var attack: Dictionary = battle.act(GameConstants.BattleAction.ATTACK, 2)
+	_check.call(attack.effects.size() == 2 and not battle.unit(1).follow_up, "Next attack consumes exactly one follow-up")
+
+
+func _trial_setup() -> Dictionary:
+	var setup: Dictionary = GameState.get_battle_setup("windmill_guardian")
+	setup.foes[0].skills = ["honey_sting"]
+	setup.foes[0].max_hp = 2000
+	setup.foes[0].spd = 1
+	setup.rules.bp_initial = 3
+	return setup

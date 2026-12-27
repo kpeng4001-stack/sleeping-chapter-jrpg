@@ -17,6 +17,8 @@ var priority_round: int = 0
 var resonance_uses: int = 0
 var marked_by: int = -1
 var triggers: Dictionary = {}
+var feats: Array[String] = []
+var follow_up: bool = false
 var heat: int = 0
 var cover: int = -1
 var guards: int = 0
@@ -51,9 +53,20 @@ func advanced(level: int) -> bool:
 	return not enemy and int(stats.level) >= level
 
 
-func add_heat(amount: int) -> void:
+func record(feat: String) -> void:
+	if data.has("trial_weapon") and feat not in feats:
+		feats.append(feat)
+
+
+func add_heat(amount: int, turn: int = 1) -> void:
 	if data.get("trait") == GameConstants.TRAIT_EMBERS and hp > 0:
-		heat = mini(2 + int(advanced(25)) + affix("furnace"), heat + amount)
+		var cap: int = 2 + int(advanced(25)) + affix("furnace")
+		if heat < cap and heat + amount >= cap:
+			record("full_heat")
+			if affix("kiln") and triggers.get("kiln") != turn:
+				triggers["kiln"] = turn
+				barrier = maxi(barrier, floori(float(stats.max_hp) * 0.12))
+		heat = mini(cap, heat + amount)
 
 
 func awakened() -> bool:
@@ -135,6 +148,7 @@ func snapshot() -> Dictionary:
 		"slot": slot, "id": data.id, "enemy": enemy, "hp": hp, "max_hp": int(stats.max_hp),
 		"skills": data.skills.duplicate(), "sp": sp, "max_sp": int(stats.get("max_sp", 0)), "marked": marked_by >= 0, "marked_by": marked_by, "bp": bp, "shield": shield, "broken_until": broken_until,
 		"simmer": talent(GameConstants.TALENT_SIMMER) + affix("broth"), "heat": heat, "guards": guards, "discoveries": discoveries.size(), "awakened": awakened(),
+		"trial_weapon": data.get("trial_weapon", ""), "feats": feats.duplicate(), "follow_up": follow_up,
 		"ex_used": ex_used, "barrier": barrier, "cover": cover, "route": route, "path": path,
 		"counter": counter, "promise": promise, "bulwark": bulwark, "soup_turns": soup_turns,
 		"burn_ticks": burn_ticks, "banquet_until": banquet_until, "priority_round": priority_round, "resonance_uses": resonance_uses,

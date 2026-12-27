@@ -55,6 +55,8 @@ enum SlotStatus { EMPTY, READY, DAMAGED, FUTURE, UNREADABLE }
 enum SavePrompt { NONE, OVERWRITE, LOAD, NEW_GAME }
 const DEFAULT_ROOM_ID := "room_raine_house"
 const DEFAULT_SPAWN_KEY := "default"
+const SIGNED_PASS := "flag_prologue_completed"
+const GALE_SHOT := "skill_gale_shot"
 const DEFAULT_REGION_ID := "greenfield"
 const DAY_MINUTES := 1440
 const ROAM_CLEARANCE := 64.0

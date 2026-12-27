@@ -68,6 +68,19 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_book._show_task("kerchief", tasks.kerchief)
 	var receipt: String = _book.detail_body.get_parsed_text()
 	_check.call("赤铜烤肉串 ×2" in receipt and "40 G" in receipt and "30 EXP" in receipt and "稻草人" not in receipt, "All illustrated entries replace the previous task")
+	for id: String in DataManager.items:
+		var gear: Dictionary = DataManager.items[id]
+		if not gear.has("awakening"):
+			continue
+		var trial := QuestLog.weapon_entry(gear, 0, true)
+		trial["tracked"] = false
+		_check.call(trial.get("reward_icons", []) == [id] and _book.has_theme_icon(id, &"Item"), "Awakening shows the matching weapon " + id)
+		_book._show_task("weapon_" + id, trial)
+		_check.call(trial.reward in _book.detail_body.get_parsed_text(), "Keep full EX description " + id)
+	var plain: Dictionary = tasks.kerchief.duplicate()
+	plain.erase("reward_icons")
+	_book._show_task("kerchief", plain)
+	_check.call(plain.reward in _book.detail_body.get_parsed_text(), "Unillustrated rewards keep the full text")
 	_book._show_task("main", tasks.main)
 	_check.call("任务报酬" not in _book.detail_body.get_parsed_text(), "No residual rewards on the main objective")
 	_book._show_task("letter", tasks.letter)

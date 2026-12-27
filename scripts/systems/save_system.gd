@@ -105,12 +105,12 @@ func _valid_snapshot(data: Dictionary) -> bool:
 		for item: Variant in data.tempered:
 			if not item is String:
 				return false
-	for key: String in ["grades", "enhancements"]:
+	for key: String in ["grades", "enhancements", "weapon_trials"]:
 		if data.has(key):
 			if not data[key] is Dictionary:
 				return false
 			for level: Variant in data[key].values():
-				if not _whole(level):
+				if not _whole(level) or (key == "weapon_trials" and (level < 1 or level > 2)):
 					return false
 	if data.has("commissions") and not CommissionBoard.valid(data.commissions):
 		return false

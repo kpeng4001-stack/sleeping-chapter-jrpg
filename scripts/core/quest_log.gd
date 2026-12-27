@@ -31,3 +31,22 @@ static func entries(story: Dictionary, quests: Dictionary, flags: Dictionary, in
 			"reward": quest.reward, "reward_icons": quest.reward_icons.duplicate()
 		}
 	return result
+
+
+static func trial_matches(step: Dictionary, region: String, feats: Array, source: String) -> bool:
+	if step.region != region or step.feat not in feats:
+		return false
+	return source == step.get("object", step.get("encounter", source))
+
+
+static func weapon_entry(item: Dictionary, count: int, ready: bool) -> Dictionary:
+	var trial: Dictionary = item.awakening
+	var done: bool = count == trial.steps.size()
+	var goal: String = "已觉醒 · " + trial.name
+	if not done:
+		goal = trial.steps[count].goal if ready else "装备 +3 " + item.name
+	return {
+		"title": trial.title, "kind": item.name + " · 觉醒", "goal": goal, "done": done,
+		"progress": "%d / %d 步" % [count, trial.steps.size()], "note": trial.note,
+		"reward": "EX · %s　%s" % [trial.name, trial.description], "reward_icons": [item.id],
+	}

@@ -253,7 +253,7 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 	actor.bulwark = false
 	actor.counter = false
 	if actor.defending:
-		actor.add_heat(1)
+		actor.add_heat(1, round_number)
 	if skill.has("line"):
 		actor.ex_used = true
 		actor.bp = mini(int(_rules.bp_cap), actor.bp + actor.affix("echo"))
@@ -293,6 +293,7 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 		if hit.get("can_mark", false) and not event.has("mark"):
 			event["mark"] = hit.target
 		if hit.get("break", false):
+			actor.record("break")
 			_restore_percent(actor, actor.talent(GameConstants.TALENT_TRAIL), effects)
 			if actor.affix("pursuit") and not actor.triggers.has("pursuit"):
 				actor.triggers["pursuit"] = true
@@ -332,6 +333,7 @@ func _cast(actor: BattleUnit, skill: Dictionary, target: int, boost: int, effect
 			else:
 				recipient.barrier = maxi(recipient.barrier, 15)
 	if skill.get("reveal_weakness", false):
+		actor.record("survey")
 		_reveal(actor, _units[target], effects)
 	elif skill.has("heal_hp"):
 		_cook(actor, skill, target, boost, effects)
@@ -350,11 +352,21 @@ func _cast(actor: BattleUnit, skill: Dictionary, target: int, boost: int, effect
 			if kind == "redirect":
 				_reveal(actor, foe, effects)
 			if kind == "delay" and foe.slot in _order:
+				if _order.back() != foe.slot and not foe.broken_until:
+					actor.record("delay")
 				_order.erase(foe.slot)
 				_order.append(foe.slot)
 			if kind == "bash" and actor.heat > 0:
+				actor.record("ignite")
 				foe.burn_ticks = actor.heat
 				foe.burn = maxi(1, floori(float(actor.stats.atk) * 0.4))
+		if kind == "skyline":
+			actor.record("skyline")
+			if actor.affix("echo_arrow"):
+				for ally: BattleUnit in _living(false):
+					if ally != actor:
+						ally.follow_up = true
+						effects.append({"target": ally.slot, "status": "追击"})
 		if focus != null:
 			for hit: Dictionary in effects:
 				if hit.target == focus.slot and hit.has("damage"):
@@ -386,6 +398,7 @@ func _support(actor: BattleUnit, kind: String, target: int, effects: Array[Dicti
 			ally.path = true
 			label = "借道"
 		"cover":
+			actor.record("cover")
 			actor.cover = target
 			label = "代挡"
 		"counter":
@@ -419,6 +432,7 @@ func _cook(actor: BattleUnit, skill: Dictionary, target: int, boost: int, effect
 		healing += actor.heat * 8
 		actor.heat = int(actor.advanced(50) and actor.heat > 0)
 	if kind == "soup":
+		actor.record("soup")
 		_units[target].soup = healing
 		_units[target].soup_turns = 3
 		effects.append({"target": target, "status": "回春"})
@@ -437,6 +451,11 @@ func _cook(actor: BattleUnit, skill: Dictionary, target: int, boost: int, effect
 			ally.banquet_until = round_number + 1
 		var restored: int = ally.restore(GameConstants.HEAL_HP, healing if ally != second else healing >> 1)
 		effects.append({"target": ally.slot, GameConstants.HEAL_HP: restored})
+		if kind == "meal" and healing > restored:
+			actor.record("overflow")
+			if actor.affix("supper"):
+				var cap: int = floori(float(ally.stats.max_hp) * 0.15)
+				ally.barrier = maxi(ally.barrier, mini(cap, (healing - restored) >> 1))
 		if ally != actor and restored > 0:
 			_restore_percent(actor, actor.bonus(GameConstants.TALENT_EXTRA, round_number), effects)
 
@@ -462,9 +481,11 @@ func _hostile(actor: BattleUnit, target: BattleUnit, skill: Dictionary, effects:
 		mitigation *= 1.0 - victim.affix("plate") / 100.0
 		victim.triggers["plate"] = round_number
 	_strike(actor, victim, skill, 0, effects, mitigation)
-	victim.add_heat(1)
+	victim.add_heat(1, round_number)
 	if victim != target:
-		victim.add_heat(victim.affix("hearth"))
+		victim.add_heat(victim.affix("hearth"), round_number)
+		if victim.affix("hive"):
+			_restore_percent(target, 10, effects)
 		_restore_percent(victim, victim.talent(GameConstants.TALENT_RESCUE), effects)
 	if victim.counter and victim.hp > 0:
 		victim.counter = false
@@ -536,7 +557,17 @@ func _strike(actor: BattleUnit, victim: BattleUnit, skill: Dictionary, boost: in
 	var mark: bool = not basic and actor.data.get("trait") == GameConstants.TRAIT_MARK and _known_match(victim, tags, _known)
 	var kind: String = skill.get("technique", "")
 	var weak: bool = _discover(victim, tags)
+	var follow: bool = actor.follow_up
+	actor.follow_up = false
 	if victim.enemy:
+		if victim.broken_until > 0:
+			actor.record("broken_hit")
+			if actor.affix("patience") and not actor.triggers.has("patience"):
+				actor.triggers["patience"] = true
+				actor.bp = mini(int(_rules.bp_cap), actor.bp + 1)
+		if victim.marked_by >= 0 and skill.get("id") == GameConstants.GALE_SHOT:
+			actor.record("marked_gale")
+			follow = follow or actor.affix("messenger") > 0
 		for tag: String in tags:
 			if tag in victim.data.weaknesses and tag not in actor.discoveries:
 				actor.discoveries.append(tag)
@@ -596,6 +627,10 @@ func _strike(actor: BattleUnit, victim: BattleUnit, skill: Dictionary, boost: in
 			break
 		if mark and victim.shield > 0 and _hit_index == hits - 1:
 			hit["can_mark"] = true
+	if follow and victim.hp > 0:
+		var arrow: Dictionary = _hit(victim, maxi(1, floori(base * 0.5)), false, false)
+		arrow["status"] = "追击"
+		effects.append(arrow)
 	if weak and _known_match(victim, tags, _starting_weaknesses):
 		_recover(actor, GameConstants.HEAL_SP, actor.bonus(GameConstants.TALENT_FAMILIAR), effects)
 

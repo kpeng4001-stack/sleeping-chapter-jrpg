@@ -274,16 +274,17 @@ func _show_task(id: String, task: Dictionary) -> void:
 
 func _show_rewards(task: Dictionary) -> void:
 	detail_body.append_text("\n\n[b]任务报酬[/b]")
-	var entries: PackedStringArray = task.reward.split("、")
+	var icons: Array = task.get("reward_icons", [])
+	var entries: PackedStringArray = task.reward.split("、") if icons.size() > 1 else PackedStringArray([task.reward])
 	for i: int in entries.size():
-		var key: String = task.reward_icons[i]
+		var key: String = icons[i] if i < icons.size() else ""
 		var group: StringName = &"Reward"
 		if DataManager.items.has(key):
 			group = &"Item"
 		elif DataManager.skills.has(key):
 			group = &"Technique"
 		detail_body.newline()
-		if has_theme_icon(key, group):
+		if not key.is_empty() and has_theme_icon(key, group):
 			detail_body.add_image(get_theme_icon(key, group), 36, 36)
 			detail_body.add_text("  ")
 		detail_body.add_text(entries[i])
@@ -496,9 +497,9 @@ func _next_owner(item_id: String) -> String:
 func _show_item_detail(item_id: String) -> void:
 	_highlight(item_id)
 	_selected_item_id = item_id
-	var item: Dictionary = DataManager.get_item(item_id)
+	var item: Dictionary = GameState.item_info(item_id)
 	var qty: int = GameState.get_item_count(item_id)
-	detail_title.text = "%s（持有 %d）" % [GameState.item_info(item_id).name, qty]
+	detail_title.text = "%s（持有 %d）" % [item.name, qty]
 	detail_meta.text = "分类：%s  ·  参考价：%d G" % [
 		String(item.get("category", "物品")),
 		int(item.get("price", 0)),
@@ -507,6 +508,8 @@ func _show_item_detail(item_id: String) -> void:
 		PartyPanel.gear_description(item_id),
 		String(item.get("roast", "")),
 	]
+	if item.has("awakening"):
+		detail_body.text += "\n\n【EX · %s】\n%s\n%s" % [item.awakening.name, item.awakening.description, item.trial_hint]
 	action_btn.visible = item.has("passive")
 	if action_btn.visible:
 		var owner: String = GameState.equipped.get(item_id, "")
