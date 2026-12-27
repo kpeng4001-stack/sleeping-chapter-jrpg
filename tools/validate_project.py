@@ -11,11 +11,11 @@ import sys
 if __package__:
     from .art.image_size import image_size
     from .check_integrity import project_files
-    from .validation import api, architecture, audio, contracts, growth, schema, tables
+    from .validation import api, architecture, audio, cleanup, contracts, growth, schema, tables
 else:
     from art.image_size import image_size
     from check_integrity import project_files
-    from validation import api, architecture, audio, contracts, growth, schema, tables
+    from validation import api, architecture, audio, cleanup, contracts, growth, schema, tables
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ERRORS: list[str] = []
@@ -926,7 +926,7 @@ def check_town_life(data: dict) -> None:
             ERRORS.append(f"[Town] Missing home shift: {id}")
 
 
-def check_json_data() -> None:
+def check_json_data() -> dict | None:
     ERRORS.extend(contracts.check_registry(ROOT, tables.TABLES))
     try:
         data = tables.load_tables(ROOT)
@@ -935,6 +935,7 @@ def check_json_data() -> None:
         return
 
     check_loaded_data(data)
+    return data
 
 
 def check_loaded_data(data: dict) -> None:
@@ -1282,7 +1283,7 @@ def check_duplicate_art() -> None:
     by_size: dict[int, list[pathlib.Path]] = {}
     for folder in ("assets", "docs", "tools/art"):
         for path in sorted((ROOT / folder).rglob("*")):
-            if path.suffix.lower() not in {".png", ".svg", ".jpg", ".jpeg", ".webp", ".mp4"} or not path.is_file():
+            if path.suffix.lower() not in cleanup.MEDIA or not path.is_file():
                 continue
             candidates = by_size.setdefault(path.stat().st_size, [])
             for other in candidates:
@@ -1367,9 +1368,13 @@ def check_asset_manifest() -> None:
 
 def main() -> None:
     check_gd_files()
-    ERRORS.extend(architecture.check_project(ROOT, project_files(ROOT)))
+    files = project_files(ROOT)
+    ERRORS.extend(architecture.check_project(ROOT, files))
     ERRORS.extend(api.check(ROOT))
-    check_json_data()
+    data = check_json_data()
+    if data is not None and not ERRORS:
+        ERRORS.extend(cleanup.check(ROOT, files, data, VALID_MOODS))
+    cleanup.review_changes(ROOT)
     check_scenes_and_resources()
     check_asset_manifest()
     check_duplicate_art()

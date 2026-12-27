@@ -1,0 +1,132 @@
+"""Report files unreachable from shipping, editor, art and documentation entry points."""
+import json
+from pathlib import Path
+import posixpath
+import re
+import subprocess
+from urllib.parse import unquote
+
+from .architecture import STRING
+if __package__.startswith("tools."):
+    from ..art.windbell.frames import PETS, RECRUITS
+else:
+    from art.windbell.frames import PETS, RECRUITS
+
+MEDIA = {".png", ".svg", ".jpg", ".jpeg", ".webp", ".mp4", ".ogg", ".wav"}
+TEXT = {".gd", ".gdshader", ".gdshaderinc", ".tscn", ".tres"}
+LINK = re.compile(r"""\]\(([^)]+)\)|\b(?:href|src|value)=["']([^"']+)["']""")
+SPRITES = "assets/sprites/windbell/"
+
+
+def unreachable(files, roots, links):
+    remaining = set(files)
+    pending = list(roots)
+    while pending:
+        name = pending.pop()
+        if name in remaining:
+            remaining.remove(name)
+            pending.extend(links(name))
+    return sorted(remaining)
+
+
+def runtime(root, files, data, moods):
+    targets = {name for name in files if name.startswith(("scripts/", "autoload/", "scenes/", "assets/", "map_editor/"))
+               and Path(name).suffix.lower() in TEXT | MEDIA | {".ttf", ".otf"}}
+    sources = {name: (root / name).read_text(encoding="utf-8")
+               for name in targets if Path(name).suffix in TEXT}
+    classes = {}
+    uids = {}
+    for name, text in sources.items():
+        if name.endswith(".gd") and (match := re.search(r"^class_name\s+(\w+)", text, re.M)):
+            classes[match[1]] = name
+        if match := re.match(r'\[gd_(?:scene|resource) [^\n]*?uid="(uid://\w+)"', text):
+            uids[match[1]] = name
+    for name in files:
+        if name.endswith((".uid", ".import")) and posixpath.splitext(name)[0] in targets:
+            meta = (root / name).read_text(encoding="utf-8")
+            if match := re.search(r'^(?:uid=")?(uid://\w+)', meta, re.M):
+                uids[match[1]] = posixpath.splitext(name)[0]
+
+    heroes = data.get("characters", {}).get("characters", {})
+    enemies = data.get("enemies", {}).get("enemies", {})
+    npcs = data.get("npcs", {}).get("npcs", {})
+    portraits = {Path(row["portrait"]).stem for row in (*heroes.values(), *npcs.values())
+                 if isinstance(row.get("portrait"), str)} | RECRUITS.keys()
+    # Match the same finite sets as DataManager and BattlePoses, never a directory wildcard.
+    templates = {
+        "assets/sprites/portraits/%s.png": portraits,
+        SPRITES + "faces/%s_%s.png": [(key, mood) for key in portraits for mood in moods - {"neutral"}],
+        SPRITES + "battle/%s.tres": heroes.keys(),
+        SPRITES + "battle/%s.png": enemies.keys(),
+    }
+
+    def references(text, name):
+        for match in STRING.finditer(text):
+            value = match[0][1:-1].removeprefix("*")
+            if value.startswith("uid://"):
+                yield uids.get(value)
+            elif value.startswith("res://"):
+                path = value[6:]
+                if path in templates:
+                    for key in templates[path]:
+                        yield path % key
+                else:
+                    yield posixpath.normpath(path)
+            elif value.startswith(("./", "../")):
+                yield posixpath.normpath(posixpath.join(posixpath.dirname(name), value))
+        if name.endswith(".gd"):
+            for token in set(re.findall(r"\b\w+\b", STRING.sub("", text))) & classes.keys():
+                yield classes[token]
+
+    roots = {"map_editor/editor.tscn"}
+    roots.update(references((root / "project.godot").read_text(encoding="utf-8"), "project.godot"))
+    roots.update(references(json.dumps(data, ensure_ascii=False), ""))
+    # Offline guest previews use the same roster as the frame generator.
+    roots.update(f"{SPRITES}{kind}/{key}.tres" for key in RECRUITS.keys() | PETS.keys() for kind in ("field", "battle"))
+    roots.update(f"assets/sprites/portraits/{key}.png" for key in RECRUITS)
+    return unreachable(targets, roots, lambda name: references(sources.get(name, ""), name))
+
+
+def documents(root, files):
+    def links(name):
+        if name.endswith((".md", ".html")):
+            for match in LINK.finditer((root / name).read_text(encoding="utf-8")):
+                path = unquote(re.split(r"[?#]", match[1] or match[2])[0])
+                yield posixpath.normpath(posixpath.join(posixpath.dirname(name), path))
+
+    targets = {name for name in files if Path(name).suffix.lower() in MEDIA | {".md", ".html"}
+               and not name.startswith(("docs/market/source/", "docs/windbell/source/", "docs/windbell/lpc/"))}
+    return unreachable(targets | {"README.md"}, {"README.md"}, links)
+
+
+def check(root: Path, files: set[str], data: dict, moods: set[str]) -> list[str]:
+    docs = {p.relative_to(root).as_posix() for p in (root / "docs").rglob("*") if p.is_file()}
+    errors = [f"[Cleanup] {name}: no game, editor or art entry point. Check dynamic loads or remove."
+              for name in runtime(root, files, data, moods)]
+    errors.extend(f"[Cleanup] {name}: unreachable from README.md. Link or remove."
+                  for name in documents(root, docs))
+    errors.extend(f"[Cleanup] {name}: remove obsolete backup."
+                  for name in sorted(files | docs) if name.lower().endswith((".bak", ".old", ".orig", ".rej")))
+    return errors
+
+
+def reviews(changed: set[str]) -> list[str]:
+    hints = []
+    if any(p.startswith(("scripts/world/", "assets/sprites/market/", "scripts/ui/hud_overlay.",
+                         "scenes/ui/hud_overlay.", "tests/integration/street_gallery.", "data/regions/"))
+           for p in changed):
+        hints.append("Inspect docs/market/proof and docs/chimes/meadow.png against current street scenes.")
+    if any(p.startswith(("scripts/ui/", "scenes/ui/", "scripts/battle/", "assets/sprites/ui/", "assets/themes/"))
+           for p in changed):
+        hints.append("Inspect docs/ui/proof against current screens.")
+    if "project.godot" in changed or any(Path(p).suffix in MEDIA for p in changed):
+        hints.append("Check visible titles, superseded art and near-duplicate views.")
+    return hints
+
+
+def review_changes(root: Path) -> None:
+    if (root / ".git").exists():
+        diff = subprocess.check_output(["git", "diff", "--name-only", "-z", "HEAD", "--"], cwd=root)
+        new = subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard", "-z"], cwd=root)
+        for hint in reviews(set((diff + new).decode(errors="replace").split("\0"))):
+            print("[Review]", hint)
