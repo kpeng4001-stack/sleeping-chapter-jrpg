@@ -36,6 +36,16 @@ func _test_fading_impact(parent: Node) -> void:
 	await parent.get_tree().process_frame
 	await parent.get_tree().process_frame
 	_check.call(ink.is_visible_in_tree(), "Impact remains visible while its subpixel rays fade")
+	_check.call(ink._critical_flash() == 0.0, "Ordinary hits skip the compass flare")
+	hit.critical = true
+	ink.prepare(Vector2.ZERO, Vector2(900, 640), hit, "bow", "wind", 1, false, 0, 0.15)
+	ink.sample(0.14)
+	_check.call(ink._critical_flash() == 0.0, "Critical waits for impact")
+	ink.sample(0.19)
+	_check.call(ink._critical_flash() > 0.8, "Critical flashes on contact")
+	await parent.get_tree().process_frame
+	ink.sample(0.36)
+	_check.call(ink._critical_flash() == 0.0, "No lingering critical glare")
 	ink.queue_free()
 
 

@@ -66,8 +66,8 @@
       "docs/windbell/source/mia_model.png",
       "docs/windbell/source/hilda_faces.png"
     ],
-    "transparent_background": false,
-    "prompt": "Draw an original JRPG expression atlas. Match composition and painterly anime style of the second reference: deep petrol teal background, tiny gold flecks, warm rim highlights. EXACT 2:1 canvas, four columns and two rows of square close-up portraits, no gutter. Same camera framing and head scale between all eight panels, facing LEFT in 3/4 profile. Show all hair, shoulders and face. First row: composed neutral, laughing with closed eyes, uneasy with sweatdrop and clenched teeth, wide-eyed surprised. Second row: shouting angry, blushing sheepishly, sad with tears, very serious focused. No weapons. The only character is the adult mechanic girl with brown skin, curly brown twin buns, brass goggles on forehead, orange kerchief, charcoal overalls and orange knee pads from the FIRST reference. Match her face, hairstyle, accessories and clothes exactly in every cell, no other people, animals, labels, text or border."
+    "transparent_background": true,
+    "prompt": "Transparent Q-style pixel JRPG portrait sheet. Four columns of square cells, read across each row. Waist-up busts facing right, full hair and shoulders inside each cell, clear gutters, expressive large heads, distinct ages, bold dark stepped outlines, flat color clusters, no frames, lettering or scenery. Mia, two brown hair buns and brass goggles, orange scarf and brown overalls. Order: neutral, happy, sweat, surprise, angry, embarrassed, sad, serious."
   },
   "mia_map": {
     "referenced_image_paths": [
@@ -90,8 +90,8 @@
       "docs/windbell/source/eve_model.png",
       "docs/windbell/source/hilda_faces.png"
     ],
-    "transparent_background": false,
-    "prompt": "Draw an original JRPG expression atlas. Match composition and painterly anime style of the second reference: deep petrol teal background, tiny gold flecks, warm rim highlights. EXACT 2:1 canvas, four columns and two rows of square close-up portraits, no gutter. Same camera framing and head scale between all eight panels, facing LEFT in 3/4 profile. Show all hair, shoulders and face. First row: composed neutral, laughing with closed eyes, uneasy with sweatdrop and clenched teeth, wide-eyed surprised. Second row: shouting angry, blushing sheepishly, sad with tears, very serious focused. No weapons. The only character is the adult huntress with tall gray wolf ears, pale turquoise eyes, long silver hair with ONE side braid tied red, forest green winter coat, huge ivory fur collar, red whistle cord and leather bracers from the FIRST reference. Match her face, hairstyle, accessories and clothes exactly in every cell, no other people, animals, labels, text or border."
+    "transparent_background": true,
+    "prompt": "Transparent Q-style pixel JRPG portrait sheet. Four columns of square cells, read across each row. Waist-up busts facing right, full hair and shoulders inside each cell, clear gutters, expressive large heads, distinct ages, bold dark stepped outlines, flat color clusters, no frames, lettering or scenery. Eve, wolf ears, silver braid, green jacket with fur collar and gold whistle. Order: neutral, happy, sweat, surprise, angry, embarrassed, sad, serious."
   },
   "eve_map": {
     "referenced_image_paths": [

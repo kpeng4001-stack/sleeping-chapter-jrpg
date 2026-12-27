@@ -222,6 +222,7 @@ func _check_reading(sound: SfxPlayer) -> void:
 	var index: int = sound._next_idx
 	EventBus.dialogue_requested.emit(payload)
 	_check.call(box.speaker_label.text == "希尔达" and box.portrait_rect.texture == DataManager.get_portrait_texture("hilda", "happy"), "Portrait still conveys mood")
+	_check.call(box.portrait_rect.visible and not box.portrait_rect.flip_h and box.portrait_rect.position.x < box.size.x * 0.5, "Party faces right from the left")
 	_check.call(not box.has_node("SpeakerPanel/SpeakerHBox/MoodLabel") and box.stage_badge.text.is_empty(), "No mood caption or invented scene title")
 	_check.call(sound._next_idx == index, "Scripted scene starts without menu confirmation")
 	box._process(3.1 / GameConstants.DIALOGUE_CHARS_PER_SEC)
@@ -240,9 +241,14 @@ func _check_reading(sound: SfxPlayer) -> void:
 	EventBus.dialogue_requested.emit(payload)
 	box.click_text()
 	_check.call(cues.size() == 3 and not box.is_dialogue_active(), "Instant text plays the cue without typing noise")
+	box.start_dialogue({"lines": [{"portrait": "mayor_barton", "mood": "happy", "text": "去看看吗？"}], "choices": [{"label": "好"}]})
+	_check.call(box.portrait_rect.flip_h and box.portrait_rect.position.x > box.size.x * 0.5, "Resident faces left from the right")
+	_check.call(box.choices_panel.visible and box.choices_panel.get_rect().end.y <= box.portrait_rect.position.y, "Choices leave the face visible")
+	box._select_choice(0)
 	cues.clear()
 	box.text_speed = 2
 	box.start_dialogue({"lines": [{"text": "走".repeat(100)}]})
+	_check.call(not box.portrait_rect.visible and box.get_node("BoxPanel/ContentHBox/PortraitPanel").visible, "Compass returns on narration")
 	var elapsed: float = 0.0
 	var last: float = 0.0
 	for frame: int in range(60):

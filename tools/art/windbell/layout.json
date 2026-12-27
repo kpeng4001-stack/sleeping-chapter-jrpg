@@ -238,7 +238,10 @@
       "roland/neutral",
       "roland/angry",
       "roland/embarrassed",
-      "roland/sweat"
+      "roland/sweat",
+      "roland/surprise",
+      "roland/sad",
+      "roland/serious"
     ],
     "town_more": [
       "mayor_barton/neutral",

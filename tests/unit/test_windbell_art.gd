@@ -1,6 +1,13 @@
 extends RefCounted
 
 
+func _check_bust(check: Callable, texture: Texture2D, label: String) -> void:
+	var image: Image = texture.get_image()
+	var bounds: Rect2i = image.get_used_rect()
+	check.call(image.get_size() == Vector2i(360, 360), label + " square")
+	check.call(bounds.size.y >= 300 and Rect2i(2, 2, 356, 356).encloses(bounds), label + " full silhouette with transparent margins")
+
+
 func _check_cells(check: Callable, frames: SpriteFrames, tracks: Array[String], size: int, expected: int) -> void:
 	var cells: Dictionary = {}
 	for track: String in tracks:
@@ -108,7 +115,7 @@ func run(check: Callable) -> void:
 		var expressions: Dictionary = {}
 		for mood: String in GameConstants.VALID_MOODS:
 			var face: Texture2D = DataManager.get_portrait_texture(id, mood)
-			check.call(face.get_size() == Vector2(360, 360), id + " face " + mood)
+			_check_bust(check, face, id + " face " + mood)
 			var pixels: PackedByteArray = face.get_image().get_data()
 			expressions[hash(pixels)] = true
 			if mood == GameConstants.MOOD_NEUTRAL:
@@ -149,7 +156,7 @@ func run(check: Callable) -> void:
 			var face: Texture2D = DataManager.get_portrait_texture(id, mood)
 			if mood == GameConstants.MOOD_NEUTRAL or ResourceLoader.exists(path):
 				var pixels: PackedByteArray = face.get_image().get_data()
-				check.call(face.get_size() == Vector2(360, 360), key + " face " + mood)
+				_check_bust(check, face, key + " face " + mood)
 				expressions[mood] = hash(pixels)
 				if mood == GameConstants.MOOD_NEUTRAL:
 					check.call(face == portrait and pixels == portrait.get_image().get_data(), key + " portrait matches neutral")

@@ -164,11 +164,7 @@
         "assets/sprites/portraits/roland.png",
         "assets/sprites/windbell/field/roland.png"
       ],
-      "缺少表情": [
-        "surprise",
-        "sad",
-        "serious"
-      ],
+      "缺少表情": [],
       "造型": "沿用金发骑士团长的方下颌、白长披风和金边银甲，白手套、礼剑。",
       "动作与独立层": "指名单敌，直身举剑，掀披风迎击，摘帽还礼。白手套与还礼徽章互相区别，阵旗只出现在绝技。"
     },

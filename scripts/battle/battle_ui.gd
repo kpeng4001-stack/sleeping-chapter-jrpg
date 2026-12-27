@@ -24,6 +24,7 @@ class PartyRow:
 		controls = [portrait, name, hp, sp, bp, health, spirit, pips]
 
 
+@onready var _rare: PanelContainer = $Finish/Rare
 @onready var _field: TextureRect = $Field/View/Greenfield
 @onready var _default_field: Texture2D = _field.texture
 @onready var feedback: CommandFeedback = $Feedback
@@ -52,6 +53,7 @@ var _damage: Dictionary = {}
 var _cut_in: Panel
 var _ex_event: Dictionary = {}
 var _ex_time: float = 0.0
+var _shine: float = 1.0
 
 
 func _ready() -> void:
@@ -76,6 +78,7 @@ func _ready() -> void:
 	$Commands/Prev.pressed.connect(_page.bind(-1))
 	$Commands/Next.pressed.connect(_page.bind(1))
 	$Finish/Panel/Close.pressed.connect(_close)
+	_rare.draw.connect(_draw_shine)
 	$Status/Keys.text = "方向键 / WASD  选择      Z  确认      X  返回      Q / E  蓄力"
 	set_process(false)
 
@@ -113,6 +116,7 @@ func open(engine: BattleEngine) -> void:
 	_field.texture = _battlefield(encounter_id)
 	_break_note = DataManager.get_encounter(encounter_id).get("story", {}).get("first_break", "")
 	feedback.reset()
+	_rare.hide()
 	$Finish.hide()
 	show()
 	cast.setup(battle)
@@ -125,6 +129,9 @@ func open(engine: BattleEngine) -> void:
 
 
 func _process(delta: float) -> void:
+	if _rare.visible and _shine < 1.0:
+		_shine = minf(1.0, _shine + delta / 0.65)
+		_rare.queue_redraw()
 	if not _ex_event.is_empty():
 		_ex_time += delta
 		_cut_in.position.x = -120.0 * pow(1.0 - minf(1.0, _ex_time * 5.0), 3)
@@ -607,7 +614,17 @@ func _victory_line(member: Dictionary, reward: int) -> String:
 		member.sp + after.max_sp - before.max_sp, after.max_sp]
 
 
+func _draw_shine() -> void:
+	for i: int in 3:
+		var t: float = clampf((_shine - 0.13 * i) / 0.72, 0.0, 1.0)
+		var power: float = sin(PI * t)
+		for side: float in [-1.0, 1.0]:
+			var at: Vector2 = _rare.size * 0.5 + Vector2(side * (166 + 25 * i + 38 * t), (18 if i % 2 else -16) - 32 * t)
+			BattleInk.glint(_rare, at, power * (21 - i * 4), -1.8 + t * 0.6, power)
+
+
 func _show_loot(rewards: Dictionary) -> void:
+	_rare.hide()
 	var row: HBoxContainer = $Finish/Panel/Loot
 	for child: Node in row.get_children():
 		row.remove_child(child)
@@ -638,6 +655,13 @@ func _show_loot(rewards: Dictionary) -> void:
 			icon.add_child(frame)
 			frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			icon.tooltip_text = "%s·%s" % [DataManager.battle_rules.field_loot.grades[rewards.gear.tier].name, icon.tooltip_text]
+			var upgraded: bool = rewards.gear.get("upgrade", false)
+			if rewards.gear.tier == DataManager.battle_rules.field_loot.grades.size() - 1 and (upgraded or not rewards.gear.get("owned", false)):
+				$Finish/Rare/Row/Icon.texture = icon.texture
+				$Finish/Rare/Row/Title.text = ("品质提升" if upgraded else "新装备") + "　" + icon.tooltip_text
+				_shine = 0.0
+				_rare.show()
+				_rare.queue_redraw()
 	row.visible = row.get_child_count() > 0
 	$Finish/Panel/Rewards.visible = not rewards.is_empty()
 	$Finish/Panel/Details.offset_top = 94
@@ -673,7 +697,12 @@ func _finish() -> void:
 				var gear_status: String = "新装备"
 				if gear.owned:
 					gear_status = "品质提升，旧件拆解" if gear.upgrade else "重复装备，已拆解"
-				lines.append("%s·%s　%s" % [grade.name, DataManager.get_item(gear.id).name, gear_status])
+				var item: Dictionary = DataManager.get_item(gear.id)
+				if _rare.visible:
+					var stat: String = {"atk": "攻击", "def": "防御", "spd": "速度"}[item.passive.stat]
+					lines.append("品质加成　%s +%d%s" % [stat, grade.bonus, "　旧件已拆解" if gear.owned else ""])
+				else:
+					lines.append("%s·%s　%s" % [grade.name, item.name, gear_status])
 			var reward: int = report.rewards.exp
 			var growth: Dictionary = GameState.progression(GameState.get_leader_id(), reward)
 			lines.append("已满级" if growth.need == 0 else "本级 %d / %d    距升级 %d EXP" % [growth.current, growth.need, growth.need - growth.current])
@@ -694,6 +723,7 @@ func _close() -> void:
 	if menu != GameConstants.BattleMenu.RESULT or battle == null:
 		return
 	set_process(false)
+	_rare.hide()
 	hide()
 	var finished: BattleEngine = battle
 	battle = null

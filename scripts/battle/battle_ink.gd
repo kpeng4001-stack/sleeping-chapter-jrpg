@@ -211,6 +211,23 @@ func _bash() -> void:
 	draw_arc(center, 71 + t * 20, v.angle() - 0.88, v.angle() + 0.88, 24, Color(CORE, power), 4.0, true)
 
 
+static func glint(canvas: CanvasItem, center: Vector2, radius: float, angle: float, alpha: float) -> void:
+	if radius < 1.0 or alpha <= 0:
+		return
+	var points := PackedVector2Array()
+	for i: int in 8:
+		var length: float = 0.15 if i % 2 else (1.0 if i % 4 == 0 else 0.62)
+		points.append(center + Vector2.from_angle(angle + i * PI / 4) * radius * length)
+	for color: Color in [GOLD, CORE]:
+		canvas.draw_colored_polygon(points, Color(color, alpha))
+		for i: int in points.size():
+			points[i] = center.lerp(points[i], 0.64)
+
+
+func _critical_flash() -> float:
+	return 1.0 - smoothstep(0.025, 0.17, _age) if _age >= 0 and _hit.get("critical", false) else 0.0
+
+
 func _impact() -> void:
 	var t: float = clampf(_age / 0.26, 0, 1)
 	if t >= 1:
@@ -229,6 +246,13 @@ func _impact() -> void:
 			_ray(center, center + direction * length * 0.85, 3.5 * spark, Color(CORE, spark))
 		var p: Vector2 = center + direction * reach * (0.32 + t) + Vector2.DOWN * t * t * 32
 		_ray(p, p + direction * (15 + i % 4 * 7) * alpha, 3 * alpha, Color(_color if i % 2 else CORE, alpha))
+	var flash: float = _critical_flash()
+	if flash > 0:
+		var tilt: float = -0.62 if _point.x > _source.x else 0.62
+		glint(self, center, 94 * force * flash, tilt, flash)
+		for side: float in [-1.0, 1.0]:
+			var tip: Vector2 = center + Vector2.from_angle(tilt) * side * (65 + t * 90)
+			glint(self, tip, 19 * flash, -PI * 0.5, flash)
 	if _hit.weak:
 		draw_arc(center, (28 + 46 * (1 - alpha * alpha)) * force, 0, TAU, 44, Color(GOLD, alpha), 3 * alpha, true)
 

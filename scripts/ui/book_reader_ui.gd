@@ -512,12 +512,15 @@ func _show_item_detail(item_id: String) -> void:
 		String(item.get("category", "物品")),
 		int(item.get("price", 0)),
 	]
-	detail_body.text = "%s\n\n【物品吐槽】\n%s" % [
-		PartyPanel.gear_description(item_id),
-		String(item.get("roast", "")),
-	]
-	if item.has("awakening"):
-		detail_body.text += "\n\n【EX · %s】\n%s\n%s" % [item.awakening.name, item.awakening.description, item.trial_hint]
+	detail_body.clear()
+	if item.has("passive"):
+		_equipment_notes(item)
+	else:
+		detail_body.add_text(item.description)
+	detail_body.append_text("\n\n[color=#dfc5a1]【物品吐槽】\n")
+	detail_body.add_text(item.roast)
+	detail_body.pop()
+	detail_body.scroll_to_line(0)
 	action_btn.visible = item.has("passive")
 	if action_btn.visible:
 		var wearer_id: String = GameState.equipped.get(item_id, "")
@@ -525,6 +528,32 @@ func _show_item_detail(item_id: String) -> void:
 		var wearer: String = DataManager.get_character(wearer_id).get("name", "未装备")
 		detail_meta.text = "%s   ·   当前佩戴：%s" % [item.category, wearer]
 		action_btn.text = "卸下" if next.is_empty() else "装备给%s" % DataManager.get_character(next).name
+
+
+func _equipment_notes(item: Dictionary) -> void:
+	detail_body.add_image(get_theme_icon(item.id, &"Item"), 64, 64)
+	if item.has("quality"):
+		var tint: String = ["#e9b88a", "#75edd2", "#ffcf62"][item.tier]
+		var stat: String = PartyPanel.STATS[item.passive.stat]
+		detail_body.append_text("    [color=%s][b]%s[/b][/color]    [font_size=25]%s +%d[/font_size]" % [tint, item.quality, stat, item.passive.value])
+		if item.get("craft", ""):
+			detail_body.add_text("    " + item.craft)
+		if item.enhancement:
+			detail_body.add_text("    强化 +%d" % item.enhancement)
+	else:
+		detail_body.add_text("    " + item.category)
+	detail_body.add_text("\n" + item.description)
+	var wearer: String = GameState.equipped.get(item.id, "")
+	var active: String = ""
+	if wearer:
+		active = GameState.equipment_preview(wearer, item.id, item.id in GameState.secondary).get("pair", "")
+	var hint: String = PartyPanel.pair_hint(item.id, active)
+	if hint:
+		detail_body.append_text("\n[color=#92d8bc]" + hint + "[/color]")
+	if item.has("awakening"):
+		detail_body.append_text("\n\n[color=#ffce80][b]EX · %s[/b][/color]" % item.awakening.name)
+		detail_body.add_text("\n" + item.awakening.description)
+		detail_body.append_text("\n[color=#d5b999]%s[/color]" % item.trial_hint)
 
 
 func _render_skits_tab() -> void:
