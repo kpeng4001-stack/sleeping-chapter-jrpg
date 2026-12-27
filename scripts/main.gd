@@ -224,7 +224,7 @@ func _on_story_finished(meta: Dictionary) -> void:
 	if not GameState.can_player_move():
 		return
 	var room: Dictionary = DataManager.get_room(GameState.current_room_id)
-	if meta.has("tale"):
+	if meta.has("tale") or meta.has("milestone"):
 		_autosave()
 		return
 	if id.is_empty():

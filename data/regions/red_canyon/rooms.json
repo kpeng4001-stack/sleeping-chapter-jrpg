@@ -4,7 +4,7 @@
       "id": "room_copper_forge",
       "name": "赤铜峡谷 · 山口工坊",
       "region": "red_canyon",
-      "subtitle": "左侧风箱点火  ·  中央铁砧重铸  ·  南返关口",
+      "subtitle": "西进红烟堡  ·  风箱点火重铸  ·  南返关口",
       "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
       "tile_size": 32,
       "width_tiles": 18,
@@ -111,6 +111,10 @@
         "from_gate": [
           288,
           356
+        ],
+        "from_west": [
+          130,
+          319
         ]
       },
       "ambience": {
@@ -422,8 +426,1260 @@
           "label": "西境关口",
           "show_label": false,
           "sprite_path": "res://assets/sprites/market/houses/downstairs.png"
+        },
+        {
+          "id": "copper_forge_to_red_shift",
+          "pos": [
+            63,
+            305
+          ],
+          "size": [
+            56,
+            54
+          ],
+          "target_room": "room_red_shift",
+          "target_spawn": "from_east",
+          "label": "红烟堡",
+          "show_label": true,
+          "requires_flag": "flag_prologue_completed",
+          "blocked_dialogue": "dlg_canyon_closed"
         }
       ]
+    },
+    "room_red_shift": {
+      "id": "room_red_shift",
+      "name": "红烟堡 · 换班房",
+      "region": "red_canyon",
+      "subtitle": "西去铁砧酒馆  ·  东回山口工坊",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        0.95,
+        0.87,
+        0.85
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        441,
+        258
+      ],
+      "spawn_points": {
+        "default": [
+          441,
+          258
+        ],
+        "from_east": [
+          441,
+          258
+        ],
+        "from_west": [
+          135,
+          258
+        ]
+      },
+      "ambience": {
+        "particles": "dust_motes"
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          112
+        ],
+        [
+          0,
+          112,
+          28,
+          338
+        ],
+        [
+          548,
+          112,
+          28,
+          338
+        ],
+        [
+          0,
+          450,
+          576,
+          30
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/shift.png",
+          "layer": "back",
+          "pos": [
+            288,
+            240
+          ],
+          "z_index": -3
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/guild/freight.png",
+          "pos": [
+            81,
+            406
+          ],
+          "layer": "ysort",
+          "anchor_pad": 4,
+          "solid_rect": [
+            -37,
+            -23,
+            73,
+            23
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/guild/armor.png",
+          "pos": [
+            495,
+            404
+          ],
+          "layer": "ysort",
+          "anchor_pad": 4,
+          "solid_rect": [
+            -35,
+            -23,
+            70,
+            23
+          ]
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            48,
+            157
+          ],
+          "color": [
+            1,
+            0.72,
+            0.43
+          ],
+          "energy": 0.45,
+          "scale": 1.2
+        },
+        {
+          "pos": [
+            528,
+            157
+          ],
+          "color": [
+            1,
+            0.72,
+            0.43
+          ],
+          "energy": 0.45,
+          "scale": 1.2
+        },
+        {
+          "pos": [
+            45,
+            390
+          ],
+          "color": [
+            1,
+            0.72,
+            0.43
+          ],
+          "energy": 0.45,
+          "scale": 1.2
+        },
+        {
+          "pos": [
+            531,
+            390
+          ],
+          "color": [
+            1,
+            0.72,
+            0.43
+          ],
+          "energy": 0.45,
+          "scale": 1.2
+        }
+      ],
+      "interactables": [
+        {
+          "id": "canyon_boxes",
+          "pos": [
+            167,
+            179
+          ],
+          "solid": true,
+          "collider_size": [
+            165,
+            24
+          ],
+          "collider_offset": [
+            0,
+            -12
+          ],
+          "trigger_size": [
+            189,
+            72
+          ],
+          "trigger_offset": [
+            0,
+            5
+          ],
+          "indicator_offset": [
+            0,
+            -88
+          ]
+        },
+        {
+          "id": "canyon_lift",
+          "pos": [
+            401,
+            176
+          ],
+          "solid": true,
+          "collider_size": [
+            60,
+            24
+          ],
+          "collider_offset": [
+            0,
+            -12
+          ],
+          "trigger_size": [
+            84,
+            72
+          ],
+          "trigger_offset": [
+            0,
+            5
+          ],
+          "indicator_offset": [
+            0,
+            -84
+          ]
+        },
+        {
+          "id": "canyon_route",
+          "pos": [
+            265,
+            399
+          ],
+          "solid": true,
+          "collider_size": [
+            105,
+            24
+          ],
+          "collider_offset": [
+            0,
+            -12
+          ],
+          "trigger_size": [
+            129,
+            72
+          ],
+          "trigger_offset": [
+            0,
+            5
+          ],
+          "indicator_offset": [
+            0,
+            -58
+          ]
+        }
+      ],
+      "npcs": [
+        {
+          "npc_id": "npc_mia",
+          "pos": [
+            370,
+            269
+          ],
+          "collider_size": [
+            18,
+            12
+          ],
+          "collider_offset": [
+            0,
+            -4
+          ],
+          "trigger_size": [
+            70,
+            72
+          ],
+          "trigger_offset": [
+            0,
+            13
+          ],
+          "indicator_offset": [
+            0,
+            -56
+          ]
+        }
+      ],
+      "portals": [
+        {
+          "id": "red_shift_to_copper_forge",
+          "pos": [
+            506,
+            258
+          ],
+          "size": [
+            76,
+            78
+          ],
+          "target_room": "room_copper_forge",
+          "target_spawn": "from_west",
+          "label": "山口工坊",
+          "show_label": true
+        },
+        {
+          "id": "red_shift_to_iron_pot",
+          "pos": [
+            70,
+            258
+          ],
+          "size": [
+            76,
+            78
+          ],
+          "target_room": "room_iron_pot",
+          "target_spawn": "from_east",
+          "label": "铁砧酒馆",
+          "show_label": true,
+          "requires_flag": "flag_ch1_boxes",
+          "blocked_dialogue": "dlg_count_first"
+        }
+      ],
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_ch1_completed"
+          },
+          "text": "回访井口  ·  手账可查人物支线"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch1_seal_obtained"
+          },
+          "text": "把借出单交给米娅"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch1_valve"
+          },
+          "text": "向西穿过酒馆，沿旧矿轨下井"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch1_signal"
+          },
+          "text": "回酒馆扳动支管阀轮"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch1_boxes"
+          },
+          "text": "向西到铁砧酒馆听锅盖"
+        },
+        {
+          "condition": {},
+          "text": "数一数北墙上的饭盒"
+        }
+      ],
+      "arrival": {
+        "requires_flag": "flag_prologue_completed",
+        "complete_flag": "flag_ch1_arrived",
+        "dialogue": "dlg_shift_start"
+      },
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "legend": {
+        ".": null,
+        "w": [
+          11,
+          1
+        ],
+        "a": [
+          12,
+          1
+        ],
+        "s": [
+          13,
+          1
+        ],
+        "T": [
+          0,
+          7
+        ],
+        "B": [
+          1,
+          7
+        ],
+        "X": [
+          2,
+          7
+        ],
+        "R": [
+          3,
+          7
+        ],
+        "k": [
+          6,
+          1
+        ]
+      }
+    },
+    "room_iron_pot": {
+      "id": "room_iron_pot",
+      "name": "红烟堡 · 铁砧酒馆",
+      "region": "red_canyon",
+      "subtitle": "西下旧矿轨  ·  东回换班房",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        0.95,
+        0.87,
+        0.85
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        441,
+        258
+      ],
+      "spawn_points": {
+        "default": [
+          441,
+          258
+        ],
+        "from_east": [
+          441,
+          258
+        ],
+        "from_west": [
+          135,
+          258
+        ]
+      },
+      "ambience": {
+        "particles": "dust_motes"
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          112
+        ],
+        [
+          0,
+          112,
+          28,
+          338
+        ],
+        [
+          548,
+          112,
+          28,
+          338
+        ],
+        [
+          0,
+          450,
+          576,
+          30
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/taproom.png",
+          "layer": "back",
+          "pos": [
+            288,
+            240
+          ],
+          "z_index": -3
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/guild/oven.png",
+          "pos": [
+            110,
+            173
+          ],
+          "layer": "ysort",
+          "anchor_pad": 4,
+          "solid_rect": [
+            -43,
+            -23,
+            85,
+            23
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/houses/keg.png",
+          "pos": [
+            496,
+            178
+          ],
+          "layer": "ysort",
+          "anchor_pad": 4,
+          "solid_rect": [
+            -26,
+            -23,
+            52,
+            23
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/houses/supper.png",
+          "pos": [
+            298,
+            407
+          ],
+          "layer": "ysort",
+          "anchor_pad": 4,
+          "solid_rect": [
+            -44,
+            -23,
+            88,
+            23
+          ]
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            48,
+            157
+          ],
+          "color": [
+            1,
+            0.72,
+            0.43
+          ],
+          "energy": 0.45,
+          "scale": 1.2
+        },
+        {
+          "pos": [
+            528,
+            157
+          ],
+          "color": [
+            1,
+            0.72,
+            0.43
+          ],
+          "energy": 0.45,
+          "scale": 1.2
+        },
+        {
+          "pos": [
+            45,
+            390
+          ],
+          "color": [
+            1,
+            0.72,
+            0.43
+          ],
+          "energy": 0.45,
+          "scale": 1.2
+        },
+        {
+          "pos": [
+            531,
+            390
+          ],
+          "color": [
+            1,
+            0.72,
+            0.43
+          ],
+          "energy": 0.45,
+          "scale": 1.2
+        }
+      ],
+      "interactables": [
+        {
+          "id": "canyon_pot",
+          "pos": [
+            293,
+            196
+          ],
+          "solid": true,
+          "collider_size": [
+            58,
+            24
+          ],
+          "collider_offset": [
+            0,
+            -12
+          ],
+          "trigger_size": [
+            82,
+            72
+          ],
+          "trigger_offset": [
+            0,
+            5
+          ],
+          "indicator_offset": [
+            0,
+            -76
+          ]
+        },
+        {
+          "id": "canyon_valve",
+          "pos": [
+            131,
+            383
+          ],
+          "solid": true,
+          "collider_size": [
+            64,
+            24
+          ],
+          "collider_offset": [
+            0,
+            -12
+          ],
+          "trigger_size": [
+            88,
+            72
+          ],
+          "trigger_offset": [
+            0,
+            5
+          ],
+          "indicator_offset": [
+            0,
+            -84
+          ]
+        },
+        {
+          "id": "canyon_rolls",
+          "pos": [
+            426,
+            200
+          ],
+          "solid": true,
+          "collider_size": [
+            73,
+            24
+          ],
+          "collider_offset": [
+            0,
+            -12
+          ],
+          "trigger_size": [
+            97,
+            72
+          ],
+          "trigger_offset": [
+            0,
+            5
+          ],
+          "indicator_offset": [
+            0,
+            -104
+          ]
+        },
+        {
+          "id": "canyon_basket",
+          "pos": [
+            434,
+            391
+          ],
+          "solid": true,
+          "collider_size": [
+            62,
+            24
+          ],
+          "collider_offset": [
+            0,
+            -12
+          ],
+          "trigger_size": [
+            86,
+            72
+          ],
+          "trigger_offset": [
+            0,
+            5
+          ],
+          "indicator_offset": [
+            0,
+            -70
+          ]
+        }
+      ],
+      "npcs": [],
+      "portals": [
+        {
+          "id": "iron_pot_to_red_shift",
+          "pos": [
+            506,
+            258
+          ],
+          "size": [
+            76,
+            78
+          ],
+          "target_room": "room_red_shift",
+          "target_spawn": "from_west",
+          "label": "换班房",
+          "show_label": true
+        },
+        {
+          "id": "iron_pot_to_ember_hall",
+          "pos": [
+            70,
+            258
+          ],
+          "size": [
+            76,
+            78
+          ],
+          "target_room": "room_ember_hall",
+          "target_spawn": "from_east",
+          "label": "旧矿轨",
+          "show_label": true,
+          "requires_flag": "flag_ch1_valve",
+          "blocked_dialogue": "dlg_valve_first"
+        }
+      ],
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_ch1_seal_obtained"
+          },
+          "text": "东回换班房找米娅"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch1_valve"
+          },
+          "text": "沿西侧旧矿轨下井"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch1_signal"
+          },
+          "text": "扳动左下方的支管阀轮"
+        },
+        {
+          "condition": {},
+          "text": "听听炉上那口汤锅"
+        }
+      ],
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "legend": {
+        ".": null,
+        "w": [
+          11,
+          1
+        ],
+        "a": [
+          12,
+          1
+        ],
+        "s": [
+          13,
+          1
+        ],
+        "T": [
+          0,
+          7
+        ],
+        "B": [
+          1,
+          7
+        ],
+        "X": [
+          2,
+          7
+        ],
+        "R": [
+          3,
+          7
+        ],
+        "k": [
+          6,
+          1
+        ]
+      }
+    },
+    "room_ember_hall": {
+      "id": "room_ember_hall",
+      "name": "赤铜峡谷 · 锻炉大厅",
+      "region": "red_canyon",
+      "subtitle": "东沿旧矿轨返回铁砧酒馆",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        0.95,
+        0.87,
+        0.85
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        441,
+        258
+      ],
+      "spawn_points": {
+        "default": [
+          441,
+          258
+        ],
+        "from_east": [
+          441,
+          258
+        ],
+        "from_west": [
+          135,
+          258
+        ]
+      },
+      "ambience": {
+        "particles": "dust_motes"
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          112
+        ],
+        [
+          0,
+          112,
+          28,
+          338
+        ],
+        [
+          548,
+          112,
+          28,
+          338
+        ],
+        [
+          0,
+          450,
+          576,
+          30
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/red_canyon/tracks.png",
+          "layer": "back",
+          "pos": [
+            288,
+            240
+          ],
+          "z_index": -3
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/ridge/cart.png",
+          "pos": [
+            450,
+            370
+          ],
+          "layer": "ysort",
+          "anchor_pad": 4,
+          "solid_rect": [
+            -35,
+            -23,
+            70,
+            23
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/guild/furnace.png",
+          "pos": [
+            119,
+            179
+          ],
+          "layer": "ysort",
+          "anchor_pad": 4,
+          "solid_rect": [
+            -48,
+            -23,
+            96,
+            23
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/guild/furnace.png",
+          "pos": [
+            457,
+            179
+          ],
+          "layer": "ysort",
+          "anchor_pad": 4,
+          "solid_rect": [
+            -48,
+            -23,
+            96,
+            23
+          ]
+        },
+        {
+          "sprite_path": "res://assets/sprites/market/guild/tools.png",
+          "pos": [
+            123,
+            391
+          ],
+          "layer": "ysort",
+          "anchor_pad": 4,
+          "solid_rect": [
+            -41,
+            -23,
+            82,
+            23
+          ]
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            48,
+            157
+          ],
+          "color": [
+            1,
+            0.72,
+            0.43
+          ],
+          "energy": 0.45,
+          "scale": 1.2
+        },
+        {
+          "pos": [
+            528,
+            157
+          ],
+          "color": [
+            1,
+            0.72,
+            0.43
+          ],
+          "energy": 0.45,
+          "scale": 1.2
+        },
+        {
+          "pos": [
+            45,
+            390
+          ],
+          "color": [
+            1,
+            0.72,
+            0.43
+          ],
+          "energy": 0.45,
+          "scale": 1.2
+        },
+        {
+          "pos": [
+            531,
+            390
+          ],
+          "color": [
+            1,
+            0.72,
+            0.43
+          ],
+          "energy": 0.45,
+          "scale": 1.2
+        }
+      ],
+      "interactables": [],
+      "npcs": [],
+      "portals": [
+        {
+          "id": "ember_hall_to_iron_pot",
+          "pos": [
+            506,
+            258
+          ],
+          "size": [
+            76,
+            78
+          ],
+          "target_room": "room_iron_pot",
+          "target_spawn": "from_west",
+          "label": "铁砧酒馆",
+          "show_label": true
+        }
+      ],
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_ch1_completed"
+          },
+          "text": "矿轨南端  ·  衔铃喜鹊叼走了铜片"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch1_seal_obtained"
+          },
+          "text": "向东穿过酒馆，回换班房"
+        },
+        {
+          "condition": {},
+          "text": "接近巨像  ·  用弓击破护盾"
+        }
+      ],
+      "arrival": {
+        "requires_flag": "flag_ch1_valve",
+        "complete_flag": "flag_ch1_track",
+        "dialogue": "dlg_track"
+      },
+      "encounters": [
+        {
+          "id": "ember_colossus",
+          "pos": [
+            284,
+            246
+          ],
+          "size": [
+            84,
+            74
+          ],
+          "scale": 0.48,
+          "requires_flag": "flag_ch1_valve"
+        },
+        {
+          "id": "canyon_bells",
+          "pos": [
+            227,
+            376
+          ],
+          "size": [
+            45,
+            40
+          ],
+          "scale": 0.25,
+          "requires_flag": "flag_ch1_completed",
+          "patrol": {
+            "speed": 27,
+            "points": [
+              [
+                345,
+                372
+              ],
+              [
+                287,
+                406
+              ]
+            ]
+          }
+        }
+      ],
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "legend": {
+        ".": null,
+        "w": [
+          11,
+          1
+        ],
+        "a": [
+          12,
+          1
+        ],
+        "s": [
+          13,
+          1
+        ],
+        "T": [
+          0,
+          7
+        ],
+        "B": [
+          1,
+          7
+        ],
+        "X": [
+          2,
+          7
+        ],
+        "R": [
+          3,
+          7
+        ],
+        "k": [
+          6,
+          1
+        ]
+      }
     }
   }
 }

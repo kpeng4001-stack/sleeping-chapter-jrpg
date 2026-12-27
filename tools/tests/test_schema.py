@@ -89,6 +89,14 @@ class SchemaTests(unittest.TestCase):
         quests["badge"]["steps"][0]["has_item"] = "roast_skewer"
         self.assert_rejected("quests.kerchief.steps", "quests.letter", "quests.badge.steps")
 
+    def test_regional_callbacks(self):
+        journey = self.data["journey"]["journey"]
+        journey["milestones"]["lunchboxes"]["on_arrival"] = 1
+        quests = journey["quests"]
+        for key, flag in (("upstairs", "flag_tale_hilda_tab"), ("late_supper", "flag_tale_hilda_flip")):
+            quests[key]["steps"][0]["lines"][0]["condition"] = {"flag": flag}
+        self.assert_rejected("on_arrival must be boolean", "upstairs.steps[0]: callback", "late_supper.steps[0]: callback")
+
     def test_milestones(self):
         cfg = self.data["journey"]["journey"]
         marks = cfg["milestones"]

@@ -11,6 +11,263 @@
         }
       ],
       "actions": []
+    },
+    "dlg_count_first": {
+      "id": "dlg_count_first",
+      "lines": [
+        {
+          "speaker": "米娅",
+          "portrait": "mia",
+          "mood": "neutral",
+          "text": "等等。你看公示，我看饭盒架。咱俩得先把数对上。"
+        }
+      ],
+      "actions": []
+    },
+    "dlg_valve_first": {
+      "id": "dlg_valve_first",
+      "lines": [
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "neutral",
+          "text": "白汽把路堵死了。先听锅盖，再去左下角扳阀轮。"
+        }
+      ],
+      "actions": []
+    },
+    "dlg_shift_start": {
+      "id": "dlg_shift_start",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "升降台哐当一沉。一个姑娘伸出斧柄，恰好接住希尔达滑下肩的锅。"
+        },
+        {
+          "speaker": "米娅",
+          "portrait": "mia",
+          "mood": "neutral",
+          "text": "风信旅团，两个。过路簿上画的饭盒……这道凹角，还是你拿我斧背砸出来的。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "neutral",
+          "text": "米娅。你往镇上订的干粮，我差点只带一份来。"
+        },
+        {
+          "speaker": "米娅",
+          "portrait": "mia",
+          "mood": "neutral",
+          "text": "七。我写急了，横划得长。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "认得。你当年给我开过一张七天的假条。人事处只批了一天。"
+        },
+        {
+          "speaker": "米娅",
+          "portrait": "mia",
+          "mood": "neutral",
+          "text": "剩下六天，先借我半个钟头。元老院要趁午钟封井。看这张公示。",
+          "paper": [
+            "红烟堡　午钟封井",
+            "当班盾卫、矿工全员升井",
+            "末行有七团新刮起的纸毛"
+          ]
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "neutral",
+          "text": "「全员升井」。那你为什么还在往担架上拴绳子？"
+        },
+        {
+          "speaker": "米娅",
+          "portrait": "mia",
+          "mood": "neutral",
+          "text": "副队长。麻烦你照老规矩，去数一遍饭盒。"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch1_arrived"
+        }
+      ]
+    },
+    "dlg_track": {
+      "id": "dlg_track",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "车轮咬上斜轨。白汽里，一个戴白瓷面具的人正反拧支管。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "neutral",
+          "text": "前面道岔卡死了！刹车！"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "那人回过头，望了一眼车上并排的七副空担架。忽然把扳手塞进轨缝，整个人压了上去。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "neutral",
+          "text": "过去了！喂，你的袖子……"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "袖口擦过车沿，落下一小片霜。车底还粘着三张同一天的烤串小票。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "neutral",
+          "text": "他开了错的管，又替咱们撬开道岔。先把这两件事分开记。"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch1_track"
+        }
+      ]
+    },
+    "dlg_brace": {
+      "id": "dlg_brace",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "温度表指着蓝格。巨像一铲一铲，往烧白的炉膛里添煤。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "neutral",
+          "text": "测温管接在废管上！那头三年前就凉透了。它还以为炉子没热。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "neutral",
+          "text": "我顶住排气门。你用弓射抓煤的手，手一松，米娅就能开阀。"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "当。当。盾沿稳稳抵住了门。"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch1_brace"
+        }
+      ]
+    },
+    "dlg_rescue": {
+      "id": "dlg_rescue",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "第一副担架滑出卸煤口，第二副、第三副……第七个人却又把手伸了回去。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "neutral",
+          "text": "小满！你还抓什么！"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "他拖出一只沉甸甸的铜手。指节里还攥着半块煤。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "neutral",
+          "text": "他说要把手改成闸柄。上头的人不肯停，他们自己就能拉。"
+        },
+        {
+          "speaker": "米娅",
+          "portrait": "mia",
+          "mood": "neutral",
+          "text": "管子里听得见。给我也留个指头，我在上头给你装另一把。"
+        }
+      ],
+      "actions": []
+    },
+    "dlg_loan": {
+      "id": "dlg_loan",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "换班册在卸煤口摊开。七个黑手印，齐齐按在「借调」两个字上。"
+        },
+        {
+          "speaker": "米娅",
+          "portrait": "mia",
+          "mood": "neutral",
+          "text": "收印官先生，炉压退了。您还在等什么？"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "笔尖在纸上戳了个小洞。米娅把借出单按在洞上，又递了一支笔。",
+          "paper": [
+            "行会借出单　炽风之印",
+            "领用　风信旅团　　见证　七人",
+            "附记　上下两处皆可停闸"
+          ]
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "neutral",
+          "text": "炽风之印，收好。等一下，队长那格怎么空着？"
+        },
+        {
+          "speaker": "米娅",
+          "portrait": "mia",
+          "mood": "neutral",
+          "text": "我不替下头的人签字。等他们自己挑个队长。回换班房吃饭吧，我还得试一遍闸。"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch1_seal_obtained"
+        },
+        {
+          "type": "add_map_progress",
+          "region": "red_canyon",
+          "amount": 20
+        }
+      ]
     }
   }
 }

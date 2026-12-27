@@ -366,6 +366,12 @@ func _test_tales(saves: SaveSystem) -> void:
 			await _play_tale(id, branch, saves)
 		_check.call("水草那条路" in _dialogue("npc_dolly") and "土豆馅" in _dialogue("home_kettle"), "Dolly and the basket remember the journey")
 		_check.call(GameState.quest_log().main.done and GameState.unlocked_skits.count("skit_low_map") == 1 and GameState.unlocked_skits.count("skit_spoon") == 1, "Independent endings and camp stories")
+		_check.call("upstairs" not in GameState.quest_log() and "late_supper" not in GameState.quest_log(), "No canyon tales before supper")
+		GameState.set_flag("flag_ch1_arrived")
+		GameState.set_flag("flag_ch1_completed")
+		for id: String in route:
+			await _play_tale("upstairs" if id == "raine_green" else "late_supper", branch, saves)
+		_check.call("小学徒" in _dialogue("npc_mia") and "排的班" in _dialogue("npc_mia"), "Mia remembers both endings")
 
 
 func _play_tale(id: String, branch: int, saves: SaveSystem) -> void:
@@ -398,6 +404,10 @@ func _play_tale(id: String, branch: int, saves: SaveSystem) -> void:
 		_check.call(_main.world_map.player.try_interact(), "Reach story prop " + target)
 		var box: DialogueBox = _main.dialogue_box
 		_check.call(box.is_dialogue_active() and quest.title in box.stage_badge.text and not GameState.has_flag(step.flag), "Start scene before writing " + target)
+		if id == "upstairs" and i == 0:
+			_check.call(("沟盖" if branch == 0 else "拓车辙") in str(box._lines) and ("拓车辙" if branch == 0 else "沟盖") not in str(box._lines), "Recall only the chosen survey")
+		if id == "late_supper" and i == 1:
+			_check.call(("厚纸" if branch == 0 else "纸兜") in str(box._lines) and ("纸兜" if branch == 0 else "厚纸") not in str(box._lines), "Recall only the tested wrapper")
 		if i >= 2:
 			_check.call(pick.flag in str(box._lines) and other.flag not in str(box._lines), "Only the chosen path is recalled")
 		for j: int in 30:

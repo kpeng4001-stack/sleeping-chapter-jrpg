@@ -944,7 +944,7 @@ func _test_reforge() -> void:
 	await _travel(Vector2(384, 220), "room_copper_forge")
 	_check.call(GameState.shop_entries("copper_anvil", action).is_empty(), "Read bellows instructions first")
 	var tasks: Dictionary = GameState.quest_log()
-	_check.call("weapon_reed_bow" not in tasks and "风箱" in tasks.forge_red_canyon.goal, "Only reachable objectives at workshop")
+	_check.call("weapon_reed_bow" in tasks and "风箱" in tasks.forge_red_canyon.goal, "Canyon combat opens the bow trial alongside the workshop")
 	await _read_fixture("copper_bellows")
 	_check.call("旧武器" in GameState.quest_log().forge_red_canyon.goal, "First heat asks for an old weapon")
 	await _visit([288, 257], "copper_anvil")

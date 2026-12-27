@@ -59,6 +59,7 @@
 | `unlock_codex` | `id` (`string`) | — | `codex.json` |
 | `unlock_skit` | `id` (`string`) | — | `skits.json` |
 | `add_map_progress` | `amount` (正整数) | `region` (`string`, 默认 `"greenfield"`) | — |
+| `recover_party` | 无 | 战斗外恢复在队成员 HP、SP，不改变世界时间 | — |
 | `set_flag` | `key` (`string`) | `value` (`bool`, 默认 `true`) | — |
 | `toast` | `text` (`string`) | — | — |
 
@@ -82,13 +83,13 @@
 
 每条委托的 `issuer` 指向已有镇民，`note` 是原纸条，`reply` 在领奖后显示，`after` 追加到委托人领奖日的普通对话中。回家后的闲聊、EX 和带选项的事件优先。只有 `inspect` 填写 `scene`，接取后首次有效调查时追加到原文。`replace_flavor` 只允许调查类使用，替换无动作的描述。显示状态由现有接单和领奖日推导，不另存对白。
 
-**人物支线**　`journey.quests` 中的 `companion` 引用角色，`unlock_flag` 达成后按顺序读各幕。每幕包含 `object / goal / lines / flag / journal`，可选一对 `choices`，每项包含 `label / lines / flag / journal`。开关用 `flag_tale_<角色 ID>_` 前缀，全局独占。后续台词可用 `condition.flag` 回应本线此前的选项，主段可带三行 `paper`。对白结束批量写入本幕和已选分支，沿用存档开关、追踪及剧场恢复逻辑。人物剧情不增加普通调查次数。共用物件先处理 EX 或已接的调查委托。
+**人物支线**　`journey.quests` 中的 `companion` 引用角色，`unlock_flag` 达成后按顺序读各幕。每幕包含 `object / goal / lines / flag / journal`，可选一对 `choices`，每项包含 `label / lines / flag / journal`。开关用 `flag_tale_<角色 ID>_` 前缀，全局独占。后续台词可用 `condition.flag` 回应同一角色在配置顺序上更早的选项，含先前地域，未选时跳过该句，主段可带三行 `paper`。对白结束批量写入本幕和已选分支，沿用存档开关、追踪及剧场恢复逻辑。人物剧情不增加普通调查次数。共用物件先处理 EX 或已接的调查委托。
 
 **支线任务**　`journey.quests` 按 ID 登记标题、提示、奖励说明、开放条件 `unlock_flag` 和步骤 `steps`。每步含 `goal` 和 `flag`、`has_item` 二选一。取第一个未满足的目标，末步完成开关优先，避免交付物品消耗后进度倒退。已有任一步进度的旧档也显示该支线。奖励说明只供阅读，原事件负责发奖。`reward_icons` 与 `reward` 中以顿号分隔的一至四项逐一对应，使用物品 ID 或 gold、exp、point、book、codex、skit。日常委托按实际报酬显示铜币，个人任务使用角色 EX 技能 ID。
 
 **journey.json**　`prelude` 按 `GameConstants.Memory` 的小写键提供标题与一至两行短句，`inscription` 和 `address` 是敕令与寄件签。键和长度由 Schema 校验。
 
-**主线进度**　`journey.route` 按总纲顺序列八个稳定 ID，`milestones` 仅配置依序开放的部分。每项含 `title`、起始目标 `start` 和必经的 `steps`。每步以唯一已登记的 `flag` 生效，提供新目标 `goal` 和 `papers` 列表。每件纸页含唯一 `id`、`title`、笔记 `note`、页边回音 `waiting`。每项末步至少一件。把下一项接到表尾即可继续。可选条件不能写入必经步骤。纸页不占行囊，不可卖，不可消耗，无独立存档副本。旧档以已亮的最远步骤推导缺失的前序记录，回访不重复登记。
+**主线进度**　`journey.route` 按总纲顺序列八个稳定 ID，`milestones` 仅配置依序开放的部分。每项含 `title`、起始目标 `start` 和必经的 `steps`。每步以唯一已登记的 `flag` 生效，提供新目标 `goal` 和 `papers` 列表。每件纸页含唯一 `id`、`title`、笔记 `note`、页边回音 `waiting`。每项末步至少一件。可选布尔值 `on_arrival` 延迟显示本章，直到首次抵达的对白点亮首个开关。普通交互主段写入未完成的主线步骤时以章节标题显示，结束后自动保存。可选条件不能写入必经步骤。纸页不占行囊，不可卖，不可消耗，无独立存档副本。旧档以已亮的最远步骤推导缺失的前序记录，回访不重复登记。
 
 **地域分片**　15 张全局表由 `DATA_PATHS` 登记。`REGION_DIRS` 中的绿野对应 [greenfield 目录](../data/regions/greenfield/)，赤铜峡谷对应 [red_canyon 目录](../data/regions/red_canyon/)。新增地域在 `data/regions/<地域 ID>/` 放齐 `rooms.json`、`interactables.json` 和 `dialogues.json`，再按地域 ID 升序在 `DataManager.REGION_DIRS` 登记目录。地域 ID 以小写字母开头，只用小写字母、数字和下划线。每片必须含唯一同名根对象，暂无记录时写空对象。房间的 `region` 必须匹配地域 ID。每张表内的 ID 跨地域唯一，禁止覆盖。表内保留原记录顺序。
 
