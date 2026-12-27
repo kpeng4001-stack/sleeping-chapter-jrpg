@@ -1,6 +1,7 @@
-[gd_resource type="Theme" load_steps=152 format=3]
+[gd_resource type="Theme" load_steps=173 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/mastery.svg" id="mastery"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_encounters.png" id="bindery_encounters"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_rewards.png" id="bindery_rewards"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/greenfield_meadow.png" id="meadow"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/greenfield_ruin.png" id="ruin"]
@@ -768,6 +769,106 @@ atlas = ExtResource("bindery_rewards")
 region = Rect2(96, 0, 96, 96)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="technique_skill_star_frost"]
+atlas = ExtResource("bindery_encounters")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="technique_skill_arc_spark"]
+atlas = ExtResource("bindery_encounters")
+region = Rect2(96, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="technique_skill_double_nick"]
+atlas = ExtResource("bindery_encounters")
+region = Rect2(192, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="technique_skill_pocket_check"]
+atlas = ExtResource("bindery_encounters")
+region = Rect2(288, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="technique_skill_herb_mist"]
+atlas = ExtResource("bindery_encounters")
+region = Rect2(384, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="technique_skill_lullaby_spore"]
+atlas = ExtResource("bindery_encounters")
+region = Rect2(0, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="technique_skill_dune_cleave"]
+atlas = ExtResource("bindery_encounters")
+region = Rect2(96, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="technique_skill_captain_shanty"]
+atlas = ExtResource("bindery_encounters")
+region = Rect2(192, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="technique_heavy_sweep"]
+atlas = ExtResource("bindery_encounters")
+region = Rect2(288, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="technique_wind_gust"]
+atlas = ExtResource("bindery_encounters")
+region = Rect2(384, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="technique_slime_bump"]
+atlas = ExtResource("bindery_encounters")
+region = Rect2(0, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="technique_ram_dash"]
+atlas = ExtResource("bindery_encounters")
+region = Rect2(96, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="technique_straw_fork"]
+atlas = ExtResource("bindery_encounters")
+region = Rect2(192, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="technique_pollen_shower"]
+atlas = ExtResource("bindery_encounters")
+region = Rect2(288, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="technique_honey_sting"]
+atlas = ExtResource("bindery_encounters")
+region = Rect2(384, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="technique_mail_claw"]
+atlas = ExtResource("bindery_encounters")
+region = Rect2(0, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="technique_bell_dive"]
+atlas = ExtResource("bindery_encounters")
+region = Rect2(96, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="technique_bell_echo"]
+atlas = ExtResource("bindery_encounters")
+region = Rect2(192, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="reward_level"]
+atlas = ExtResource("bindery_encounters")
+region = Rect2(288, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="reward_book"]
+atlas = ExtResource("bindery_encounters")
+region = Rect2(384, 288, 96, 96)
+filter_clip = true
+
 [sub_resource type="StyleBoxFlat" id="scroll_track"]
 bg_color = Color(0.14, 0.05, 0.03, 0.8)
 content_margin_left = 5.0
@@ -846,6 +947,26 @@ Combat/icons/guard = SubResource("combat_guard")
 Combat/icons/broken = SubResource("combat_broken")
 Combat/icons/bp = SubResource("combat_bp")
 Combat/icons/boost = SubResource("combat_boost")
+Technique/icons/skill_star_frost = SubResource("technique_skill_star_frost")
+Technique/icons/skill_arc_spark = SubResource("technique_skill_arc_spark")
+Technique/icons/skill_double_nick = SubResource("technique_skill_double_nick")
+Technique/icons/skill_pocket_check = SubResource("technique_skill_pocket_check")
+Technique/icons/skill_herb_mist = SubResource("technique_skill_herb_mist")
+Technique/icons/skill_lullaby_spore = SubResource("technique_skill_lullaby_spore")
+Technique/icons/skill_dune_cleave = SubResource("technique_skill_dune_cleave")
+Technique/icons/skill_captain_shanty = SubResource("technique_skill_captain_shanty")
+Technique/icons/heavy_sweep = SubResource("technique_heavy_sweep")
+Technique/icons/wind_gust = SubResource("technique_wind_gust")
+Technique/icons/slime_bump = SubResource("technique_slime_bump")
+Technique/icons/ram_dash = SubResource("technique_ram_dash")
+Technique/icons/straw_fork = SubResource("technique_straw_fork")
+Technique/icons/pollen_shower = SubResource("technique_pollen_shower")
+Technique/icons/honey_sting = SubResource("technique_honey_sting")
+Technique/icons/mail_claw = SubResource("technique_mail_claw")
+Technique/icons/bell_dive = SubResource("technique_bell_dive")
+Technique/icons/bell_echo = SubResource("technique_bell_echo")
+Reward/icons/level = SubResource("reward_level")
+Reward/icons/book = SubResource("reward_book")
 Reward/icons/gold = SubResource("reward_gold")
 Reward/icons/exp = SubResource("reward_exp")
 Technique/icons/skill_gale_shot = SubResource("medal_skill_gale_shot")

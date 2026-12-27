@@ -163,6 +163,7 @@ Main (scripts/main.gd)
 | `interaction_target_changed` | `(target_info: Dictionary)` | `Player` | `HudOverlay`, `SfxPlayer` |
 | `room_transition_requested` | `(target_room: String, target_spawn: String)` | `MapPortal` | `Main` |
 | `room_loaded` | `(room_id: String)` | `WorldMap` | `Main`, `HudOverlay`, `SfxPlayer` |
+| `item_received` | `(id: String, quantity: int)` | `GameState` | `HudOverlay`, `SfxPlayer` |
 | `toast_requested` | `(message: String, accent_type: String)` | `GameState`, `Main`, `MapPortal`, `ShopMenu` | `HudOverlay`, `SfxPlayer` |
 | `state_changed` | `()` | `GameState`（带重入保护） | `HudOverlay`, `BookReaderUI`, `Player`, `Interactable`, `WorldMap`, `FieldEnemy` |
 | `journal_toggle_requested` | `(default_tab: int)` | `HudOverlay`, `GameState` | `BookReaderUI`, `SfxPlayer` |

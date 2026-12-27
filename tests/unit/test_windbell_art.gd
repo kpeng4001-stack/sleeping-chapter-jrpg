@@ -76,6 +76,10 @@ func _check_bindery(check: Callable) -> void:
 				check.call(DataManager.items.has(id) and gear == DataManager.get_item(id).has("passive"), "Item matches equipment or inventory sheet " + id)
 	for id: String in DataManager.items:
 		check.call(theme.has_icon(id, &"Item"), "Inventory illustration for " + id)
+	for id: String in DataManager.skills:
+		check.call(theme.has_icon(id, &"Technique"), "Illustrated move " + id)
+	for key: String in [GameConstants.TOAST_EXP, GameConstants.TOAST_LEVEL, GameConstants.TOAST_GOLD, GameConstants.TOAST_BOOK]:
+		check.call(theme.has_icon(key, &"Reward"), "Illustrated reward " + key)
 	for actor: String in ["raine", "hilda"]:
 		for id: String in HeroGrowth.courses(DataManager.get_character(actor), DataManager.skills):
 			check.call(theme.has_icon(id, &"Technique"), "Study medal for " + id)

@@ -183,7 +183,15 @@ func _spawn_foe(unit: Dictionary, point: Vector2, solo: bool) -> void:
 	banner.texture = preload("res://assets/sprites/ui/atlas_ribbon.svg")
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(banner)
-	var line: Label = _label(banner, "", 34, 0, 184, 35)
+	var medal := TextureRect.new()
+	medal.name = "Medal"
+	medal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	medal.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	medal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	medal.position = Vector2(17, 3)
+	medal.size = Vector2(30, 30)
+	banner.add_child(medal)
+	var line: Label = _label(banner, "", 48, 0, 169, 35)
 	line.name = "Move"
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.theme_type_variation = &"AccentLabel"
@@ -194,6 +202,7 @@ func _show_intent(card: Panel, slot: int) -> void:
 	var banner: TextureRect = card.get_node("Intent")
 	var id: String = _battle.enemy_intent(slot)
 	banner.visible = not id.is_empty()
+	banner.get_node("Medal").texture = get_theme_icon(id, &"Technique") if banner.visible and has_theme_icon(id, &"Technique") else null
 	if banner.visible:
 		var move: Dictionary = _battle.skill_info(id)
 		var scope: String = "全体" if move.target == GameConstants.TARGET_ALL_ALLIES else "单体"

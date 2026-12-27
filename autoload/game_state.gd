@@ -168,7 +168,7 @@ func _write_flag(key: String, value: bool) -> void:
 		_apply_levels(before)
 		if granted:
 			var message: String = "研习开放  ·  +%d EXP  ·  按 B 分配技艺点" if key == rules.unlock_flag else "委托完成  ·  全队 +%d EXP"
-			EventBus.toast_requested.emit(message % reward, GameConstants.TOAST_INFO)
+			EventBus.toast_requested.emit(message % reward, GameConstants.TOAST_EXP)
 	if granted and key in rules.point_flags:
 		EventBus.toast_requested.emit("全员技艺点 +1  ·  %s" % ("按 B 研习" if has_flag(rules.unlock_flag) else "交印后可研习"), GameConstants.TOAST_INFO)
 
@@ -973,10 +973,7 @@ func _apply_single_action(action: Dictionary) -> void:
 				var item_data: Dictionary = DataManager.get_item(item_id)
 				if item_data.has("passive"):
 					_assign_equipment(item_id, get_leader_id(), false)
-				EventBus.toast_requested.emit(
-					"获得物品：%s ×%d" % [String(item_data.get("name", item_id)), qty],
-					GameConstants.TOAST_ITEM
-				)
+				EventBus.item_received.emit(item_id, qty)
 		GameConstants.EFFECT_ADD_GOLD:
 			var amount: int = int(action.get("amount", 0))
 			if amount != 0:
@@ -1394,7 +1391,7 @@ func _apply_levels(prior: Dictionary) -> void:
 		if stats.level > prior[id].level:
 			changes.append("%s Lv.%d → %d" % [DataManager.get_character(id).name, prior[id].level, stats.level])
 	if not changes.is_empty():
-		EventBus.toast_requested.emit("升级   " + "  ·  ".join(changes), GameConstants.TOAST_INFO)
+		EventBus.toast_requested.emit("升级   " + "  ·  ".join(changes), GameConstants.TOAST_LEVEL)
 
 
 func finish_battle(battle: BattleEngine) -> bool:

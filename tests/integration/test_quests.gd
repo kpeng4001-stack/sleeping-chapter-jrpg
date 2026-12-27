@@ -5,6 +5,39 @@ var _tree: SceneTree
 var _book: BookReaderUI
 
 
+func _test_reward_cards() -> void:
+	var hud: HudOverlay = _main.hud
+	hud.clear_notifications()
+	hud.hide()
+	GameState.apply_actions_batch([
+		{"type": GameConstants.EFFECT_ADD_ITEM, "id": "slime_gel", "qty": 1},
+		{"type": GameConstants.EFFECT_ADD_ITEM, "id": "slime_gel", "qty": 2},
+		{"type": GameConstants.EFFECT_ADD_GOLD, "amount": 30},
+	])
+	EventBus.toast_requested.emit("委托完成  +30 EXP", GameConstants.TOAST_EXP)
+	EventBus.toast_requested.emit("升级", GameConstants.TOAST_LEVEL)
+	await _tree.process_frame
+	_check.call(hud._cards.size() == 2 and hud.toast_vbox.get_child_count() == 0, "Hidden HUD holds awards for return from journal")
+	hud.show()
+	await _tree.process_frame
+	var page: Node = hud.toast_vbox.get_child(0).get_child(0)
+	for i: int in 3:
+		var key: String = ["gold", "exp", "level"][i]
+		_check.call(page.get_child(i).get_child(0).texture == hud.get_theme_icon(key, &"Reward"), "Reward emblem " + key)
+	hud.hide()
+	_check.call(not hud._toast_tween.is_running(), "Stop the timer while a menu covers a receipt")
+	hud.show()
+	hud._toast_tween.custom_step(6)
+	await _tree.process_frame
+	await _tree.process_frame
+	_check.call(hud.toast_vbox.get_child_count() == 1 and hud._cards.is_empty(), "One more receipt after fading out")
+	if hud.toast_vbox.get_child_count() == 1:
+		var row: Node = hud.toast_vbox.get_child(0).get_child(0).get_child(0)
+		_check.call(row.get_child(0).texture == hud.get_theme_icon("slime_gel", &"Item") and "×3" in row.get_child(1).text, "Combine repeated item quantities by ID")
+	hud.clear_notifications()
+	_check.call(hud.toast_vbox.get_child_count() == 0 and hud._cards.is_empty(), "Loading removes old rewards")
+
+
 func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_check = check
 	_tree = parent.get_tree()
@@ -40,6 +73,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_press(GameConstants.ACTION_CANCEL)
 	_check.call(GameState.can_player_move(), "Leave tasks via index")
 	_test_board(saves)
+	await _test_reward_cards()
 	_main.queue_free()
 	await _tree.process_frame
 	_test_progress(saves)

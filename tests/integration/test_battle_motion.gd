@@ -126,6 +126,7 @@ func _test_charged_attack() -> void:
 func _test_sweep() -> void:
 	var fight: BattleEngine = _start("windmill_guardian")
 	var banner: TextureRect = _ui.cast._cards[2].get_node("Intent")
+	_check.call(banner.get_node("Medal").texture == _ui.get_theme_icon("heavy_sweep", &"Technique"), "Intent displays the actual enemy move")
 	_check.call(banner.visible and banner.get_node("Move").text == "全体   ·   锈铁横扫", "Tell is readable before committing")
 	_ui._resolve(fight.act(GameConstants.BattleAction.DEFEND))
 	_check.call(not banner.visible, "No advance disclosure of the next turn during motion")

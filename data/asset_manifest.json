@@ -5533,6 +5533,17 @@
         192,
         96
       ]
+    },
+    "ui_bindery_encounters": {
+      "path": "assets/sprites/ui/bindery_encounters.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        480,
+        384
+      ]
     }
   }
 }
