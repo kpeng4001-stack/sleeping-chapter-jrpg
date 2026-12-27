@@ -55,6 +55,7 @@
       }
     },
     "sfx": {
+      "alchemy": "res://assets/audio/sfx/sfx_alchemy.wav",
       "boost_up": "res://assets/audio/sfx/sfx_boost_up.wav",
       "bow": "res://assets/audio/sfx/sfx_bow.wav",
       "bridge": "res://assets/audio/sfx/sfx_bridge.wav",
@@ -65,6 +66,7 @@
       "door": "res://assets/audio/sfx/sfx_door.wav",
       "equip": "res://assets/audio/sfx/sfx_equip.wav",
       "flame": "res://assets/audio/sfx/sfx_flame.wav",
+      "forge": "res://assets/audio/sfx/sfx_forge.wav",
       "golem": "res://assets/audio/sfx/sfx_golem.wav",
       "guard": "res://assets/audio/sfx/sfx_guard.wav",
       "gust": "res://assets/audio/sfx/sfx_gust.wav",
@@ -72,6 +74,7 @@
       "impact": "res://assets/audio/sfx/sfx_impact.wav",
       "invalid": "res://assets/audio/sfx/sfx_invalid.wav",
       "page_turn": "res://assets/audio/sfx/sfx_page_turn.wav",
+      "quill": "res://assets/audio/sfx/sfx_quill.wav",
       "save": "res://assets/audio/sfx/sfx_save.wav",
       "scan": "res://assets/audio/sfx/sfx_scan.wav",
       "seal_resonance": "res://assets/audio/sfx/sfx_seal_resonance.wav",

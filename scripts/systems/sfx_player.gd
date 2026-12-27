@@ -230,7 +230,7 @@ func _on_sfx_requested(key: String, volume_db: float) -> void:
 			return
 		"wind_dial":
 			_notification_frame = Engine.get_process_frames()
-		"boost_up", "page_turn", "cursor", "scan":
+		"boost_up", "page_turn", "cursor", "scan", "quill":
 			var frame: int = Engine.get_process_frames()
 			if _cue_frames.get(key, -1) == frame:
 				return

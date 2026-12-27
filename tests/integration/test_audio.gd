@@ -165,7 +165,7 @@ func _check_feedback(sound: SfxPlayer) -> void:
 		EventBus.item_received.emit("slime_gel", 1)
 	EventBus.toast_requested.emit("reward", GameConstants.TOAST_EXP)
 	_check.call(sound._next_idx == (index + 1) % sound._players.size(), "One chime for a batch of rewards")
-	for cue: String in ["boost_up", "page_turn", "cursor", "scan"]:
+	for cue: String in ["boost_up", "page_turn", "cursor", "scan", "quill"]:
 		index = sound._next_idx
 		for i: int in 6:
 			EventBus.sfx_requested.emit(cue, -5.0)
@@ -256,4 +256,11 @@ func _check_reading(sound: SfxPlayer) -> void:
 	box.click_text()
 	box.click_text()
 	box.text_speed = GameConstants.NORMAL_TEXT_SPEED
+	cues.clear()
+	box.register.open("sign")
+	box.register.confirm()
+	box.register.confirm()
+	box.register.confirm()
+	_check.call(cues == ["quill", "quill", "quill"], "Writing the party and two names uses pen strokes")
+	box.register.dismiss()
 	EventBus.sfx_requested.disconnect(listen)

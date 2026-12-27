@@ -271,6 +271,18 @@ func _test_floors() -> void:
 	await _travel(Vector2(288, 428), GameConstants.TOWN_ROOM_ID)
 
 
+func _confirm_trade(cue: String) -> void:
+	var cues: Array[String] = []
+	var listen: Callable = func(key: String, _db: float) -> void:
+		cues.append(key)
+	EventBus.sfx_requested.connect(listen)
+	_press(GameConstants.ACTION_INTERACT)
+	_check.call(cues.is_empty(), "Preview stays quiet before " + cue)
+	_press(GameConstants.ACTION_INTERACT)
+	EventBus.sfx_requested.disconnect(listen)
+	_check.call(cues == [cue], "One completion sound for " + cue)
+
+
 func _test_trade() -> void:
 	_check.call(GameState.shop_quote("npc_brann", "iron_wrist", GameConstants.ShopAction.BUY).is_empty(), "Remote shop denied")
 	await _travel(Vector2(208, 1632), "room_red_anvil")
@@ -311,8 +323,7 @@ func _test_trade() -> void:
 	_check.call(GameState.equip("iron_wrist", ""), "Unequip before selling")
 	await _visit([216, 271], "npc_brann")
 	_press(GameConstants.ACTION_MOVE_RIGHT)
-	_press(GameConstants.ACTION_INTERACT)
-	_press(GameConstants.ACTION_INTERACT)
+	_confirm_trade("coin")
 	_check.call(GameState.gold == gold - 19 and GameState.get_item_count("iron_wrist") == 0, "Sell once for half price")
 	_check.call(not GameState.trade("npc_brann", "iron_wrist", GameConstants.ShopAction.SELL), "Cannot sell missing stock")
 	_check.call(not GameState.trade("npc_brann", "iron_wrist", GameConstants.ShopAction.BUY), "Insufficient gold")
@@ -344,8 +355,7 @@ func _test_forge() -> void:
 	_press(GameConstants.ACTION_MOVE_DOWN)
 	_check.call(not GameState.trade("npc_brann", "iron_sand", service) and not GameState.trade("npc_iris", "thorn_bow", service), "No invalid smithing")
 	for level: int in range(1, 4):
-		_press(GameConstants.ACTION_INTERACT)
-		_press(GameConstants.ACTION_INTERACT)
+		_confirm_trade("forge")
 		var auto: Dictionary = _main.save_system.read_slot(0).data
 		_check.call(auto.enhancements.thorn_bow == level and GameState.equipped_stats("raine").atk == 23 + level, "Save and apply forge rank %d" % level)
 	_check.call(GameState.gold == 0 and not GameState.inventory.has("iron_sand"), "Spend exactly the scheduled costs")
@@ -560,8 +570,7 @@ func _test_alchemy() -> void:
 		prior = GameState.to_save_dict()
 		for ingredient: String in quote.costs:
 			_check.call(DataManager.get_item(ingredient).source in menu.get_node("Board/Caption").text, "Show material source " + ingredient)
-		_press(GameConstants.ACTION_INTERACT)
-		_press(GameConstants.ACTION_INTERACT)
+		_confirm_trade("alchemy")
 		var auto: Dictionary = _main.save_system.read_slot(0).data
 		_check.call(auto.gold == prior.gold - quote.price and auto.inventory.get(quote.product) == 1, "Auto-save correct recipe " + key)
 		for ingredient: String in quote.costs:
@@ -957,8 +966,7 @@ func _test_reforge() -> void:
 	_press(GameConstants.ACTION_INTERACT)
 	_press(GameConstants.ACTION_CANCEL)
 	_check.call(GameState.to_save_dict() == before, "Cancel preserves free use")
-	_press(GameConstants.ACTION_INTERACT)
-	_press(GameConstants.ACTION_INTERACT)
+	_confirm_trade("forge")
 	var auto: Dictionary = _main.save_system.read_slot(0).data
 	_check.call(auto.reforged == {"reed_bow": "red_canyon"} and auto.crafts == ["red_canyon"] and auto.gold == 220, "First reforge saved at no cost")
 	_check.call(not GameState.trade("copper_anvil", "reed_bow", action) and not GameState.trade("copper_anvil", "iron_wrist", action), "Reject repeated reforge and accessory")
