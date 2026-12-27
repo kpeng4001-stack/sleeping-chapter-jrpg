@@ -183,12 +183,19 @@ class Schema:
             path = "journey.quests." + key
             if not re.fullmatch("[a-z][a-z0-9_]*", key) or key == "main":
                 self.fail(path, "invalid quest ID")
-            if not self.fields(quest, path, "title note reward unlock_flag steps"):
+            if not self.fields(quest, path, "title note reward reward_icons unlock_flag steps"):
                 continue
             for name, limit in (("title", 12), ("note", 120), ("reward", 46), ("unlock_flag", 80)):
                 value = quest[name]
                 if not isinstance(value, str) or not 0 < len(value.strip()) <= limit:
                     self.fail(path + "." + name, "invalid quest field")
+            icons = quest["reward_icons"]
+            labels = quest["reward"].split("、") if isinstance(quest["reward"], str) else []
+            if (not isinstance(icons, list) or not 1 <= len(icons) <= 4 or len(icons) != len(labels)
+                    or any(not label.strip() for label in labels)
+                    or any(not isinstance(icon, str) or icon not in items and icon not in
+                           {"gold", "exp", "point", "book", "codex", "skit"} for icon in icons)):
+                self.fail(path + ".reward_icons", "expected one known reward icon per displayed entry")
             steps = quest["steps"]
             if not isinstance(steps, list) or not steps or not isinstance(steps[-1], dict) or "flag" not in steps[-1]:
                 self.fail(path, "last step needs a completion flag")

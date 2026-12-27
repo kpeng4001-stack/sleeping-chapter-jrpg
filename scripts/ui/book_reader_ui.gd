@@ -257,11 +257,12 @@ func _show_task(id: String, task: Dictionary) -> void:
 		if task.tracked:
 			status += " · 追踪中"
 	detail_meta.text = "%s    ·    %s    ·    %s" % [task.kind, status, task.progress]
-	detail_body.text = "[b]%s[/b]\n%s\n\n%s" % ["记录" if task.done else "下一步", task.goal, task.note]
+	detail_body.clear()
+	detail_body.append_text("[b]%s[/b]\n%s\n\n%s" % ["记录" if task.done else "下一步", task.goal, task.note])
 	if not task.reward.is_empty():
-		detail_body.text += "\n\n[b]任务报酬[/b]\n" + task.reward
+		_show_rewards(task)
 	if task.has("offered") and not task.done:
-		detail_body.text += "\n\n每日换新，接取后不限时。告示牌、驿站账簿和街上的乔都可办理。"
+		detail_body.add_text("\n\n每日换新，接取后不限时。告示牌、驿站账簿和街上的乔都可办理。")
 	detail_body.scroll_to_line(0)
 	action_btn.visible = not task.done
 	action_btn.text = "取消追踪" if task.tracked else "追踪任务"
@@ -269,6 +270,23 @@ func _show_task(id: String, task: Dictionary) -> void:
 		action_btn.text = "接取委托"
 	elif task.get("ready", false) and GameState.at_commission_board():
 		action_btn.text = "交付物品并领取报酬" if task.delivery else "领取报酬"
+
+
+func _show_rewards(task: Dictionary) -> void:
+	detail_body.append_text("\n\n[b]任务报酬[/b]")
+	var entries: PackedStringArray = task.reward.split("、")
+	for i: int in entries.size():
+		var key: String = task.reward_icons[i]
+		var group: StringName = &"Reward"
+		if DataManager.items.has(key):
+			group = &"Item"
+		elif DataManager.skills.has(key):
+			group = &"Technique"
+		detail_body.newline()
+		if has_theme_icon(key, group):
+			detail_body.add_image(get_theme_icon(key, group), 36, 36)
+			detail_body.add_text("  ")
+		detail_body.add_text(entries[i])
 
 
 func _render_journey() -> void:

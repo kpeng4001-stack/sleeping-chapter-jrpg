@@ -59,7 +59,15 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_press(GameConstants.ACTION_MOVE_DOWN)
 	_press(GameConstants.ACTION_INTERACT)
 	await _tree.process_frame
-	_check.call("乔" in GameState.tracked_goal() and "35 G" in _book.detail_body.text and "追踪中" in _book.detail_meta.text, "Keyboard tracking and rewards")
+	_check.call("乔" in GameState.tracked_goal() and "35 G" in _book.detail_body.get_parsed_text() and "追踪中" in _book.detail_meta.text, "Keyboard tracking and rewards")
+	_check.call(_book.detail_body.get_parsed_text().count("任务报酬") == 1, "Tracking refresh does not append a second receipt")
+	var tasks: Dictionary = GameState.quest_log()
+	_book._show_task("kerchief", tasks.kerchief)
+	var receipt: String = _book.detail_body.get_parsed_text()
+	_check.call("赤铜烤肉串 ×2" in receipt and "40 G" in receipt and "30 EXP" in receipt and "稻草人" not in receipt, "All illustrated entries replace the previous task")
+	_book._show_task("main", tasks.main)
+	_check.call("任务报酬" not in _book.detail_body.get_parsed_text(), "No residual rewards on the main objective")
+	_book._show_task("letter", tasks.letter)
 	_check.call(_book.tasks_btn.get_global_rect().end.x <= 1080 and _book._tabs.get_global_rect().position.x >= 0, "Eight tabs fit")
 	_check.call(_book._selected_task == "letter" and "乔" in _main.hud.room_sub_label.text, "Keep focus and update HUD")
 	_book.action_btn.pressed.emit()
@@ -110,6 +118,8 @@ func _test_progress(saves: SaveSystem) -> void:
 	var tasks: Dictionary = GameState.quest_log()
 	_check.call(tasks.main.done and tasks.kerchief.done and tasks.seventh_bell.progress == "1 / 8 步", "Consumed item, old clear and out-of-order victory")
 	_check.call(tasks.seventh_bell.goal.contains("角羊"), "First unmet step wins")
+	tasks.kerchief.reward_icons.clear()
+	_check.call(GameState.quest_log().kerchief.reward_icons == ["roast_skewer", "gold", "exp"], "Receipt icons do not alias the source table")
 	tasks.kerchief.reward = "changed"
 	_check.call(GameState.quest_log().kerchief.reward != "changed", "Task snapshots isolated")
 

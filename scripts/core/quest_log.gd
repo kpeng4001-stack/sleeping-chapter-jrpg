@@ -27,6 +27,7 @@ static func entries(story: Dictionary, quests: Dictionary, flags: Dictionary, in
 			continue
 		result[key] = {
 			"title": quest.title, "kind": "支线", "goal": "已办妥 · " + steps.back().goal if done else goal,
-			"done": done, "progress": "%d / %d 步" % [count, steps.size()], "note": quest.note, "reward": quest.reward
+			"done": done, "progress": "%d / %d 步" % [count, steps.size()], "note": quest.note,
+			"reward": quest.reward, "reward_icons": quest.reward_icons.duplicate()
 		}
 	return result

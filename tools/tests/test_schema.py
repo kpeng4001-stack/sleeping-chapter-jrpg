@@ -24,6 +24,13 @@ class SchemaTests(unittest.TestCase):
         for message in messages:
             self.assertTrue(any(message in e for e in errors), (message, errors[:5]))
 
+    def test_reward_illustrations_have_one_known_key_per_caption(self):
+        quests = self.data["journey"]["journey"]["quests"]
+        quests["letter"]["reward_icons"][0] = "missing"
+        quests["badge"]["reward_icons"] = []
+        quests["kerchief"]["reward_icons"] = ["gold"]
+        self.assert_rejected("letter.reward_icons", "badge.reward_icons", "kerchief.reward_icons")
+
     def test_all_table_shapes(self):
         self.assertEqual(self.data.keys(), schema.CONFIGS.keys() | schema.RECORDS.keys())
         self.assertEqual(schema.check(self.data, ROOT), [])

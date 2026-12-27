@@ -170,6 +170,7 @@ func _show_transfer(message: String) -> void:
 		var pair: Dictionary = _pairs[index]
 		button.icon = get_theme_icon(pair.left, &"Item")
 		button.theme_type_variation = &"IconChosen" if index == selected else &"IconOrder"
+		PartyPanel.frame_item(button, pair.left)
 		button.text = "%s +%d  ↔  %s +%d" % [DataManager.get_item(pair.left).name, pair.a, DataManager.get_item(pair.right).name, pair.b]
 	$Board/Caption.text = "同类武器免费对调。\n锻法随强化转移，品质和佩戴者保持原样。"
 	$Board/Detail.text = "需要两把强化等级不同的弓或两面强化等级不同的盾。"

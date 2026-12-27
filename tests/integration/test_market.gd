@@ -873,6 +873,8 @@ func _test_transfers() -> void:
 	_press(GameConstants.ACTION_MOVE_RIGHT)
 	_press(GameConstants.ACTION_MOVE_RIGHT)
 	_check.call(menu.action == GameConstants.ShopAction.TRANSFER and "→" in menu.get_node("Board/Detail").text, "Transfer tab previews both changes")
+	var frame: TextureRect = menu._rows[0].get_node_or_null("Quality")
+	_check.call(frame != null and frame.visible and frame.texture == menu.get_theme_icon("tier_0", &"Quality") and menu._rows[0].icon == menu.get_theme_icon(pair.left, &"Item"), "Transfer reuses the first weapon's own quality")
 	var before: Dictionary = GameState.to_save_dict()
 	for id: String in ["reed_bow", "honey_shield", "iron_wrist", "thorn_bow"]:
 		var forged: Dictionary = pair.duplicate()

@@ -278,7 +278,7 @@ func quest_log(board: bool = false) -> Dictionary:
 				"goal": growth.objective.get("goal", "两招 EX 均已习得"),
 				"progress": "%d / %d 步" % [growth.completed.size(), hero.ex_quest.size()],
 				"note": "到达后按 Z 调查。第一招自动装备，第二招可在技艺研习中替换。",
-				"reward": "、".join(abilities),
+				"reward": "、".join(abilities), "reward_icons": hero.ex_skills.duplicate(),
 			}
 	logbook.merge(_board.entries(commission_day(), inventory, board))
 	for id: String in logbook:

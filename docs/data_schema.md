@@ -78,7 +78,7 @@
 
 **麦穗镇委托**　`journey.commissions` 的 `board` 与 `contacts` 引用交互物。每个 `jobs` 条目只出现于一组 `rotations` 或一次性 `chain`，ID 与主支线互斥。按世界日从每组轮取一条。每条配置 `title / note / goal`，正整数 `qty / gold` 及 `kind / target`。普通调查 `inspect` 引用交互物，交付 `delivery` 限材料和料理，讨伐 `hunt` 限可再生编队，炼金 `craft` 引用配方成品。
 
-**支线任务**　`journey.quests` 按 ID 登记标题、提示、奖励说明、开放条件 `unlock_flag` 和步骤 `steps`。每步含 `goal` 和 `flag`、`has_item` 二选一。取第一个未满足的目标，末步完成开关优先，避免交付物品消耗后进度倒退。已有任一步进度的旧档也显示该支线。奖励说明只供阅读，原事件负责发奖。
+**支线任务**　`journey.quests` 按 ID 登记标题、提示、奖励说明、开放条件 `unlock_flag` 和步骤 `steps`。每步含 `goal` 和 `flag`、`has_item` 二选一。取第一个未满足的目标，末步完成开关优先，避免交付物品消耗后进度倒退。已有任一步进度的旧档也显示该支线。奖励说明只供阅读，原事件负责发奖。`reward_icons` 与 `reward` 中以顿号分隔的一至四项逐一对应，使用物品 ID 或 gold、exp、point、book、codex、skit。日常委托按实际报酬显示铜币，个人任务使用角色 EX 技能 ID。
 
 **journey.json**　`prelude` 按 `GameConstants.Memory` 的小写键提供标题与一至两行短句，`inscription` 和 `address` 是敕令与寄件签。键和长度由 Schema 校验。
 
