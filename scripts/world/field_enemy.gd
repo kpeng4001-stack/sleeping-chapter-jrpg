@@ -1,7 +1,6 @@
 class_name FieldEnemy
 extends Area2D
 
-@onready var sprite: Sprite2D = $Sprite
 @onready var hitbox: CollisionShape2D = $CollisionShape2D
 
 var encounter_id: String
@@ -10,32 +9,51 @@ var _next: int = 1
 var _speed: float
 var _retreating: bool = false
 var _stride: float = 0.0
-var _anchor: float
+var _members: Array[Sprite2D] = []
+var _anchors: Array[float] = []
 
 
 func setup(cfg: Dictionary, encounter: Dictionary) -> void:
 	encounter_id = cfg.id
 	position = Vector2(cfg.pos[0], cfg.pos[1])
-	var foe: Dictionary = DataManager.get_enemy(encounter.enemies[0])
-	sprite.texture = DataManager.load_texture(foe.sprite_path)
-	sprite.scale = Vector2.ONE * float(cfg.scale)
-	sprite.position.y = -sprite.texture.get_height() * sprite.scale.y * 0.42
 	var rect: RectangleShape2D = hitbox.shape as RectangleShape2D
 	rect.size = Vector2(cfg.size[0], cfg.size[1])
 	hitbox.position.y = -rect.size.y * 0.28
+	for id: String in encounter.enemies:
+		_add_member(id, cfg.scale, encounter.enemies.size() == 2)
 	body_entered.connect(_on_enter)
 	EventBus.state_changed.connect(_on_state_changed)
 	if cfg.has("patrol"):
 		_speed = cfg.patrol.speed
-		_anchor = sprite.position.y
 		_route.append(position)
 		for point: Array in cfg.patrol.points:
 			_route.append(MapGeometry.vector(point))
 		hide()
 	else:
+		_idle()
+
+
+func _add_member(id: String, field_scale: float, paired: bool) -> void:
+	var foe: Dictionary = DataManager.get_enemy(id)
+	var sprite := Sprite2D.new()
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.texture = DataManager.load_texture(foe.sprite_path)
+	sprite.scale = Vector2.ONE * field_scale * (0.72 if paired else 1.0)
+	sprite.position.y = -sprite.texture.get_height() * sprite.scale.y * 0.42
+	if paired:
+		var offset: float = hitbox.shape.size.x * 0.31
+		sprite.position += Vector2(-offset, -10) if _members.is_empty() else Vector2(offset, 1)
+	add_child(sprite)
+	_members.append(sprite)
+	_anchors.append(sprite.position.y)
+
+
+func _idle() -> void:
+	for i: int in _members.size():
 		var bob: Tween = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-		bob.tween_property(sprite, "position:y", sprite.position.y - 4.0, 0.75)
-		bob.tween_property(sprite, "position:y", sprite.position.y, 0.75)
+		var duration: float = 0.75 + 0.12 * i
+		bob.tween_property(_members[i], "position:y", _anchors[i] - 4.0, duration)
+		bob.tween_property(_members[i], "position:y", _anchors[i], duration)
 
 
 func advance(delta: float, player: Vector2) -> void:
@@ -53,12 +71,13 @@ func advance(delta: float, player: Vector2) -> void:
 			return
 		_retreating = false
 	var target: Vector2 = _route[_next]
-	if absf(target.x - position.x) > 0.1:
-		sprite.flip_h = target.x > position.x
 	var previous: Vector2 = position
 	position = position.move_toward(target, delta * _speed)
 	_stride += previous.distance_to(position)
-	sprite.position.y = _anchor - roundf(absf(sin(_stride * PI / 22.0)) * 4.0)
+	for i: int in _members.size():
+		if absf(target.x - previous.x) > 0.1:
+			_members[i].flip_h = target.x < previous.x
+		_members[i].position.y = _anchors[i] - roundf(absf(sin(_stride * PI / 22.0 + i * PI / 2.0)) * 4.0)
 	if position == target:
 		_next = (_next + 1) % _route.size()
 

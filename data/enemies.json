@@ -1,5 +1,61 @@
 {
   "enemies": {
+    "key_owl": {
+      "id": "key_owl",
+      "name": "发条鸮",
+      "level": 3,
+      "max_hp": 122,
+      "atk": 17,
+      "def": 9,
+      "spd": 12,
+      "max_shield": 3,
+      "weaknesses": [
+        "shield",
+        "wind"
+      ],
+      "exp_reward": 27,
+      "gold_reward": 28,
+      "drops": [
+        {
+          "id": "wind_dust",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "clock_peck"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/key_owl.png",
+      "codex_id": "codex_key_owl",
+      "codex_note": "守着旧风车岭西边的刻线石板。每到整点，它会啄两下铜钉，提醒守桥人换班。值班簿早已空白，发条还在走。"
+    },
+    "wheat_squirrel": {
+      "id": "wheat_squirrel",
+      "name": "麦穗松鼠",
+      "level": 2,
+      "max_hp": 90,
+      "atk": 15,
+      "def": 5,
+      "spd": 18,
+      "max_shield": 2,
+      "weaknesses": [
+        "bow",
+        "fire"
+      ],
+      "exp_reward": 22,
+      "gold_reward": 24,
+      "drops": [
+        {
+          "id": "tough_fiber",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "grain_sweep"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/wheat_squirrel.png",
+      "codex_id": "codex_wheat_squirrel",
+      "codex_note": "把东风盘旁的干草堆当成粮仓，叼着麦穗来回巡逻。一阵东风就够它忙活一下午。"
+    },
     "wheat_slime": {
       "id": "wheat_slime",
       "name": "麦田史莱姆",

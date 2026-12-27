@@ -240,4 +240,4 @@ assets/
 - **西境关口**　`assets/sprites/props/` 中的 `wind_pennant.svg`、`west_overlook.svg` 分别绘制关旗与峡谷远景。
 - **Godot 4 2D 实时光影与动态氛围层**：[world_map.gd](../scripts/world/world_map.gd) 接入 `CanvasModulate` 暖阳染色、多路 `PointLight2D`（石灯暖光、旅店/小屋窗光、青风之印与古石碑青光、阁楼晨光）、[cloud_shadows.gdshader](../assets/shaders/cloud_shadows.gdshader) 户外飘动云影与 [wind_sway.gdshader](../assets/shaders/wind_sway.gdshader) 树冠/灌木/彩旗风摆。
 - 序章两位主角以[双人设定稿](windbell/source/duo_model.png)为准。对话统一采用透明底 Q 版像素半身图。头部占画面过半，深色阶梯轮廓、平涂色块，保留发色、服装、职业配饰与年龄差。原图朝右，己方显示在左侧，其他人镜像显示在右侧。两人的默认头像均与中性表情同源，地图和战斗分别绘制，见[角色图集与实机截图](windbell/README.md)。六位伙伴均已绑定独立资源。
-- 九种敌人均有独立的待机、蓄势、攻击与破防图，见[敌人对照图](windbell/foes.png)。普通敌人单格 240×240，风车傀儡和蒸汽巨像单格 320×320。
+- 十一种敌人均有独立的待机、蓄势、攻击与破防图，见[敌人对照图](windbell/foes.png)。普通敌人单格 240×240，风车傀儡和蒸汽巨像单格 320×320。
