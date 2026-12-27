@@ -208,7 +208,9 @@ func _build_menu(next: GameConstants.BattleMenu, selection: int = 0) -> void:
 		GameConstants.BattleMenu.TARGET:
 			$Commands/Title.text = "选择目标"
 			var group: String = battle.skill_info(_id).get("target", "")
-			if group in [GameConstants.TARGET_ALL_ALLIES, GameConstants.TARGET_ALL_ENEMIES]:
+			if battle.skill_info(_id).get("technique") == "counter":
+				_options.append({"text": cast.display_name(unit.slot), "target": unit.slot})
+			elif group in [GameConstants.TARGET_ALL_ALLIES, GameConstants.TARGET_ALL_ENEMIES]:
 				_options.append({"text": "敌方全体" if group == GameConstants.TARGET_ALL_ENEMIES else "我方全体", "target": -1, "group": group})
 			else:
 				for candidate: Dictionary in battle.result().units:
@@ -300,7 +302,7 @@ func _preview(pulse: bool = false) -> void:
 			hint.text = "无法从本场战斗撤退。" if choice.locked else "撤退成功率 %d%%，失败将消耗本次行动。" % roundi(battle.escape_chance() * 100.0)
 	$Commands/Notes.visible = menu == GameConstants.BattleMenu.TARGET
 	var group: String = choice.get("group", "")
-	var preview: String = cast.refresh(choice.get("target", actor), tags, hits, group)
+	var preview: String = cast.refresh(choice.get("target", actor), tags, hits, group, data_id, _boost)
 	log_text.text = _last_action
 	hint.theme_type_variation = &"WarningLabel" if choice.get("locked", false) else &""
 	if menu == GameConstants.BattleMenu.TARGET:

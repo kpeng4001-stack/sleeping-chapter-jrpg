@@ -17,6 +17,7 @@ func run(check: Callable) -> void:
 	_test_tactics()
 	_test_fields()
 	_test_weapon_paths()
+	_test_specializations()
 	GameState.reset_new_game()
 
 
@@ -284,6 +285,7 @@ func _test_tactics() -> void:
 		var event: Dictionary = fight.enemy_step()
 		_check.call(event.effects[0].target == 1 and event.effects[1].target == 1 and fight.unit(1).heat == 1, "Whole multi-hit move grants heat only once")
 		blocked += int(fight.unit(1).guards)
+		_check.call(fight.shield_preview(2).points == 1, "Route forecasts only guaranteed shield loss while bow weakness hidden")
 		fight.act(GameConstants.BattleAction.ATTACK, 2)
 		_check.call(fight.unit(2).shield == 2 and fight.unit(0).route == 0, "One extra route shield")
 		fight.act(GameConstants.BattleAction.SKILL, -1, "ex_bulwark", 3)
@@ -363,6 +365,8 @@ func _test_weapon_paths() -> void:
 	setup.foes[0].spd = 1
 	var battle: BattleEngine = BattleEngine.new(setup, 1, true)
 	battle.act(GameConstants.BattleAction.SKILL, 2, "skill_survey_eye")
+	var state: Dictionary = battle.result()
+	_check.call(battle.shield_preview(2).points == 1 and battle.shield_preview(2).rivet and state == battle.result(), "Rivet forecast consumes nothing")
 	var hit: Dictionary = battle.act(GameConstants.BattleAction.ATTACK, 2)
 	_check.call(not hit.effects[0].weak and battle.unit(2).shield == 3 and not battle.unit(2).marked, "Rivet consumes red mark for exactly one shield without faking weakness")
 	_quest("raine", 2)
@@ -371,3 +375,27 @@ func _test_weapon_paths() -> void:
 	battle = BattleEngine.new(setup, 2, true)
 	battle.act(GameConstants.BattleAction.SKILL, -1, "ex_skyline", 3)
 	_check.call(battle.unit(0).bp == 1 and battle.unit(0).ex_used, "Echo returns BP without another EX")
+
+
+func _test_specializations() -> void:
+	_trained_party(100000000)
+	_quest("raine", 2)
+	_check.call(GameState.set_study("raine", {"skill_gale_shot": 5}, []), "Max level allows mastery")
+	var setup: Dictionary = GameState.get_battle_setup("windmill_guardian")
+	setup.known_weaknesses = {"windmill_golem": ["bow"]}
+	setup.foes[0].max_hp = 10000
+	var fight: BattleEngine = BattleEngine.new(setup, 0, true)
+	var forecast: Dictionary = fight.shield_preview(2, "skill_gale_shot")
+	_check.call(forecast.points == 3 and forecast.mastery and fight.shield_preview(-1).is_empty(), "Forecast includes mastery, rejects invalid slot")
+	var before: int = fight.unit(0).sp
+	fight.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot")
+	_check.call(fight.unit(2).shield == 1 and fight.unit(0).sp == before - 4, "Mastery preview matches hits and Lv.40 refund")
+	_check.call(GameState.set_study("raine", {"skill_gale_shot": 5}, [], {"alternate": ["skill_gale_shot"]}), "Switch without spending points")
+	setup = GameState.get_battle_setup("windmill_guardian")
+	setup.foes[0].max_hp = 10000
+	setup.foes[0].max_shield = 1
+	fight = BattleEngine.new(setup, 1, true)
+	fight.act(GameConstants.BattleAction.ATTACK, 2)
+	fight.act(GameConstants.BattleAction.ATTACK, 2)
+	var event: Dictionary = fight.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot")
+	_check.call(event.effects.filter(func(hit: Dictionary) -> bool: return hit.has("damage")).size() == 3, "Pursuit adds one hit to a broken target")

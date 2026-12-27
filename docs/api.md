@@ -214,6 +214,7 @@ func enemy_step() -> Dictionary
 func escape_chance() -> float
 func next_order() -> Array[int]
 func result() -> Dictionary
+func shield_preview(slot: int, id: String = "", boost: int = 0) -> Dictionary
 func skill_info(id: String) -> Dictionary
 func turn_order() -> Array[int]
 func unit(slot: int) -> Dictionary

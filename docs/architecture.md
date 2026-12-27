@@ -211,6 +211,8 @@ Main (scripts/main.gd)
 3. `current_actor()` 返回当前槽位，结束后为 -1。`unit(slot)`、`turn_order()` 和 `next_order()` 返回独立快照。同速微调使用独立的回合种子。预测以当前状态为准，后续防御、破盾、击倒会改变顺序。
 4. 角色任务进度由 HeroGrowth 根据已完成开关的连续前缀推导。GameState.set_study 可选传入 active、alternate、ex，逐一复核。战斗快照仅带已装备技能。EX 事件额外返回 line 和 awakened，BattleUI 播放 1.3 秒立绘再启动原有动作时钟。
 
+   `shield_preview(slot, id, boost)` 只按已揭示弱点、借道、归途、五阶破甲、红记和铆钉估算削盾，假定目标能承受所有段数。非法目标、未装备招式与非攻击技能返回空字典。预览不抽随机数，也不写弱点记忆。EX 觉醒在出招时锁定。
+
    我方调用 `act(action, target=-1, id="", boost=0)`，指令见 `GameConstants.BattleAction`。单体目标填槽位，技能和物品填 ID，防御、撤退和全体技能无需指定目标。非法指令返回空字典，保留行动权和资源。`enemy_intent(slot)` 只返回本轮仍在队列的敌人待用技能 ID，无效槽位或没有待用技能时返回空串。预览不抽随机数，不写入存档。`enemy_step()` 共用这个选择结果，按实际行动次数循环技能，执行时才从存活队员中均匀选取单体目标。
 5. 每次有效行动返回 `round / actor / action / id / boost / effects / outcome`。每段伤害单独记录目标、实扣 HP、弱点、暴击、是否刚破盾、剩余 HP 和盾。治疗事件返回实际回复量，鹰眼返回揭露的标签。队列耗尽自动进下一回合。
 6. `result()` 返回编队 ID、回合、状态、单位快照、剩余行囊、已知弱点和奖励。仅胜利时逐敌累加 EXP、铜币并独立抽取掉落，重复读取不会重抽。掉落与剩余行囊分开。胜利、全灭、撤退均拒绝后续行动。

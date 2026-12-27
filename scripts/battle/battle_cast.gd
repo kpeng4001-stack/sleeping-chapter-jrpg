@@ -271,7 +271,7 @@ func _hide_pins() -> void:
 		_pin(slot, false)
 
 
-func refresh(target: int, attack_tags: Array, hits: int, group: String = "") -> String:
+func refresh(target: int, attack_tags: Array, hits: int, group: String = "", move: String = "", boost: int = 0) -> String:
 	_stop_bounces()
 	var report: Dictionary = _battle.result()
 	var preview: String = ""
@@ -291,6 +291,7 @@ func refresh(target: int, attack_tags: Array, hits: int, group: String = "") -> 
 		card.add_theme_stylebox_override("panel", get_theme_stylebox("panel", "BattleTarget" if highlighted else "EnemyPlaque"))
 		_update_card(unit)
 		var known: Array = report.known_weaknesses.get(unit.id, [])
+		var details: PackedStringArray = []
 		var tags: Array = DataManager.get_enemy(unit.id).weaknesses
 		for index: int in range(tags.size()):
 			var tag: String = tags[index]
@@ -300,16 +301,27 @@ func refresh(target: int, attack_tags: Array, hits: int, group: String = "") -> 
 			_weakness(label, tag, tag in known)
 			label.theme_type_variation = &"AccentLabel" if match_tag else &"MutedLabel"
 			if match_tag and unit.shield > 0:
-				var strikes: int = hits + (1 if unit.marked and unit.marked_by != _battle.current_actor() and hits > 0 else 0)
-				preview = "命中「%s」 · 预计削盾 %d" % [label.text, mini(unit.shield, strikes)]
-				if strikes > hits and unit.shield > hits:
-					preview += "（含红记）"
-				if strikes >= unit.shield:
-					preview += "  ·  可破防！"
+				details.append(String(GameConstants.BATTLE_TAGS[tag]))
 				var bounce: Tween = create_tween().set_loops()
 				_bounces.append(bounce)
 				bounce.tween_property(label, "position:y", 46.0, 0.28)
 				bounce.tween_property(label, "position:y", 52.0, 0.28)
+		if not highlighted or hits <= 0 or unit.shield == 0 or not group.is_empty():
+			continue
+		var forecast: Dictionary = _battle.shield_preview(slot, move, boost)
+		if forecast.is_empty() or forecast.points == 0:
+			continue
+		if forecast.path:
+			details.append("借道")
+		if forecast.route:
+			details.append("归途")
+		if forecast.mastery:
+			details.append("破甲")
+		if forecast.rivet or forecast.mark:
+			details.append("铆钉" if forecast.rivet else "红记")
+		preview = "%s · 预计削盾 %d" % [" + ".join(details), forecast.points]
+		if forecast.points >= unit.shield:
+			preview += "  ·  可破防！"
 	return preview
 
 

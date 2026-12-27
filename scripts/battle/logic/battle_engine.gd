@@ -185,6 +185,40 @@ func _valid_skill(actor: BattleUnit, skill: Dictionary, target: int, boost: int)
 	return skill.target == GameConstants.TARGET_ALL_ENEMIES and skill.hits > 0
 
 
+func _rivet_ready(actor: BattleUnit) -> bool:
+	return actor.affix("rivet") > 0 and actor.triggers.get("rivet") != round_number
+
+
+func _armor_mastery(skill: Dictionary, weak: bool) -> bool:
+	return weak and skill.get("rank", 1) == 5 and not skill.get("alternate", false)
+
+
+func shield_preview(slot: int, id: String = "", boost: int = 0) -> Dictionary:
+	if current_actor() < 0 or not _valid_target(slot, true):
+		return {}
+	var actor: BattleUnit = _units[current_actor()]
+	if actor.enemy or boost < 0 or boost > actor.bp or boost >= _rules.damage_boost.size():
+		return {}
+	var skill: Dictionary = _skills.get(id, {})
+	if id and (id not in actor.data.skills or skill.get("hits", 0) <= 0):
+		return {}
+	var victim: BattleUnit = _units[slot]
+	var tags: Array = [actor.data.weapon_type] if not id else [skill.weapon_type, skill.element]
+	var weak: bool = _known_match(victim, tags, _known)
+	var path: bool = actor.path and not _known.get(victim.data.id, []).is_empty() and not weak
+	weak = weak or path
+	var marked: bool = victim.marked_by >= 0 and victim.marked_by != actor.slot
+	var rivet: bool = marked and not weak and _rivet_ready(actor)
+	var mastery: bool = _armor_mastery(skill, weak)
+	var points: int = actor.route + int(mastery) + int(marked and (weak or rivet))
+	if weak:
+		points += int(skill.get("hits", 1 + boost))
+	if skill.get("technique") == "skyline" and actor.awakened():
+		points += 1
+	return {"points": mini(points, victim.shield), "mastery": mastery, "path": path,
+		"route": actor.route, "rivet": rivet, "mark": marked and weak}
+
+
 func enemy_intent(slot: int) -> String:
 	if slot not in _order or not _units[slot].enemy:
 		return ""
@@ -232,6 +266,8 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 		GameConstants.BattleAction.SKILL:
 			if not actor.enemy:
 				actor.sp -= int(skill.sp_cost)
+			if skill.get("technique") == "skyline" and event.get("awakened", false):
+				actor.route += 1
 			_cast(actor, skill, target, boost, effects)
 			if actor.advanced(40) and skill.get("rank") == 5:
 				_recover(actor, GameConstants.HEAL_SP, 1, effects)
@@ -467,7 +503,7 @@ func _after_strike(actor: BattleUnit, victim: BattleUnit, hit: Dictionary, effec
 				if ally.sp * lowest.stats.max_sp < lowest.sp * ally.stats.max_sp:
 					lowest = ally
 			_recover(lowest, GameConstants.HEAL_SP, amount, effects)
-	var rivet: bool = actor.affix("rivet") > 0 and actor.triggers.get("rivet") != round_number
+	var rivet: bool = _rivet_ready(actor)
 	if actor != owner and (hit.weak or rivet):
 		if not hit.weak:
 			actor.triggers["rivet"] = round_number
@@ -551,9 +587,7 @@ func _strike(actor: BattleUnit, victim: BattleUnit, skill: Dictionary, boost: in
 		var hit: Dictionary = _hit(victim, amount, weak, critical)
 		if _hit_index == 0:
 			var shave: int = actor.route
-			if kind == "skyline" and actor.awakened():
-				shave += 1
-			if rank == 5 and not skill.alternate and weak:
+			if _armor_mastery(skill, weak):
 				shave += 1
 			_shave(victim, hit, shave)
 		effects.append(hit)
