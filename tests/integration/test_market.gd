@@ -715,6 +715,8 @@ func _check_inventory_rows(book: BookReaderUI) -> void:
 		_check.call(item.description in detail and item.roast in detail, "Item keeps its effect and flavor " + id)
 		if item.has("quality"):
 			_check.call(item.quality in detail and (PartyPanel.STATS[item.passive.stat] + " +%d" % item.passive.value) in detail, "Inspect the actual quality bonus " + id)
+		if item.get("craft", ""):
+			_check.call(item.craft in detail, "Keep regional craft beside the bonus " + id)
 		if item.has("awakening"):
 			_check.call(item.trial_hint in detail and detail.find("EX · ") < detail.find(item.roast), "Awakening comes before flavor " + id)
 	book._show_item_detail("reed_bow")

@@ -536,6 +536,8 @@ func _equipment_notes(item: Dictionary) -> void:
 		var tint: String = ["#e9b88a", "#75edd2", "#ffcf62"][item.tier]
 		var stat: String = PartyPanel.STATS[item.passive.stat]
 		detail_body.append_text("    [color=%s][b]%s[/b][/color]    [font_size=25]%s +%d[/font_size]" % [tint, item.quality, stat, item.passive.value])
+		if item.get("craft", ""):
+			detail_body.add_text("    " + item.craft)
 		if item.enhancement:
 			detail_body.add_text("    强化 +%d" % item.enhancement)
 	else:
