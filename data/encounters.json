@@ -99,6 +99,30 @@
       ],
       "can_escape": true,
       "respawn_minutes": 36
+    },
+    "ember_colossus": {
+      "id": "ember_colossus",
+      "enemies": [
+        "steam_colossus"
+      ],
+      "can_escape": false,
+      "clear_flag": "flag_ch1_giant",
+      "story": {
+        "intro": "dlg_brace",
+        "intro_flag": "flag_ch1_brace",
+        "outro": [
+          "dlg_rescue",
+          "dlg_loan"
+        ],
+        "outro_flag": "flag_ch1_seal_obtained",
+        "first_break": "铜臂松了！米娅开阀，第一副担架滑过排气口。"
+      }
+    },
+    "canyon_bells": {
+      "id": "canyon_bells",
+      "enemies": ["bell_magpie", "bell_magpie"],
+      "can_escape": true,
+      "respawn_minutes": 36
     }
   }
 }

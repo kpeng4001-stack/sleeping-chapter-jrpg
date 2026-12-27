@@ -103,6 +103,7 @@ const EFFECT_UNLOCK_BOOK := "unlock_book"
 const EFFECT_UNLOCK_CODEX := "unlock_codex"
 const EFFECT_UNLOCK_SKIT := "unlock_skit"
 const EFFECT_ADD_MAP_PROGRESS := "add_map_progress"
+const EFFECT_RECOVER_PARTY := "recover_party"
 const EFFECT_SET_FLAG := "set_flag"
 const EFFECT_TOAST := "toast"
 
@@ -151,6 +152,7 @@ const VALID_EFFECT_TYPES: Array[String] = [
 	EFFECT_UNLOCK_CODEX,
 	EFFECT_UNLOCK_SKIT,
 	EFFECT_ADD_MAP_PROGRESS,
+	EFFECT_RECOVER_PARTY,
 	EFFECT_SET_FLAG,
 	EFFECT_TOAST,
 ]

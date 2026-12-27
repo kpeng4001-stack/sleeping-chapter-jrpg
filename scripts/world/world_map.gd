@@ -490,6 +490,8 @@ func _physics_process(delta: float) -> void:
 
 func _spawn_encounters(list: Array) -> void:
 	for cfg: Dictionary in list:
+		if cfg.has("patrol") and cfg.has("requires_flag") and not GameState.has_flag(cfg.requires_flag):
+			continue
 		var encounter: Dictionary = DataManager.get_encounter(cfg.id)
 		if encounter.is_empty() or (not cfg.has("patrol") and not GameState.encounter_ready(cfg.id)):
 			continue

@@ -159,8 +159,10 @@ class Schema:
         flags, ids = set(), set()
         for key, mark in marks.items():
             path = "journey.milestones." + key
-            if not self.fields(mark, path, "title start steps"):
+            if not self.fields(mark, path, "title start steps", "on_arrival"):
                 continue
+            if type(mark.get("on_arrival", False)) is not bool:
+                self.fail(path, "on_arrival must be boolean")
             if not all(isinstance(mark[k], str) and mark[k].strip() for k in ("title", "start")) or not mark["steps"]:
                 self.fail(path, "empty title, objective or steps")
             for step, where in self.children(mark, path, "steps", ("flag goal papers", "")):
@@ -178,12 +180,12 @@ class Schema:
             if isinstance(mark["steps"], list) and mark["steps"] and not self.errors and not mark["steps"][-1]["papers"]:
                 self.fail(path, "final step needs a keepsake")
 
-    def tale(self, quest, path, tables, used):
+    def tale(self, quest, path, tables, used, history):
         actor = quest["companion"]
         if not isinstance(actor, str) or actor not in tables["characters"]:
             self.fail(path + ".companion", "unknown companion")
             return
-        prior = set()
+        prior = history.setdefault(actor, set())
 
         def scene(record, where, choice):
             flag = record["flag"]
@@ -229,6 +231,7 @@ class Schema:
     def quests(self, quests, tables):
         items = tables["items"]
         tale_flags = set()
+        history = {}
         if not isinstance(quests, dict) or not quests:
             self.fail("journey.quests", "expected side quests")
             return
@@ -254,7 +257,7 @@ class Schema:
                 self.fail(path, "last step needs a completion flag")
                 continue
             if "companion" in quest:
-                self.tale(quest, path, tables, tale_flags)
+                self.tale(quest, path, tables, tale_flags, history)
                 continue
             seen = set()
             for step, where in self.children(quest, path, "steps", ("goal", "flag has_item")):

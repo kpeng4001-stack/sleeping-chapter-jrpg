@@ -159,6 +159,9 @@
       "room_bell_meadow": "meadow",
       "room_old_windmill_ruin": "ruin",
       "room_west_border_gate": "gate",
+      "room_red_shift": "indoors",
+      "room_iron_pot": "indoors",
+      "room_ember_hall": "indoors",
       "room_copper_forge": "indoors",
       "room_red_anvil": "indoors",
       "room_field_goods": "indoors",
@@ -176,6 +179,7 @@
     },
     "battle_default": "battle",
     "encounters": {
+      "ember_colossus": "guardian",
       "windmill_guardian": "guardian"
     },
     "story": {

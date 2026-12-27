@@ -9,7 +9,7 @@ from .tables import REGIONAL, region_dirs
 ACTION_FIELDS = {
     "handover": {"id", "requires_flag", "key", "rewards"},
     "add_item": {"id", "qty"}, "add_gold": {"amount"}, "add_map_progress": {"region", "amount"},
-    "set_flag": {"key", "value"}, "toast": {"text"},
+    "recover_party": set(), "set_flag": {"key", "value"}, "toast": {"text"},
     "unlock_book": {"id"}, "unlock_skit": {"id"}, "unlock_codex": {"id"},
 }
 COUNTS = {"inspect_count_eq", "inspect_count_gte", "min_explored_objects"}

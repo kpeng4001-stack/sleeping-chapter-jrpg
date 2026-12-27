@@ -204,6 +204,8 @@ func journey_progress() -> Dictionary:
 		if not marks.has(id):
 			break
 		var mark: Dictionary = marks[id]
+		if mark.get("on_arrival", false) and not has_flag(mark.steps.front().flag):
+			break
 		for step: Dictionary in mark.steps:
 			chapters.append({"id": id, "title": mark.title, "step": step})
 			if has_flag(step.flag):
@@ -905,15 +907,28 @@ func _tale_dialogue(id: String, target: String) -> Dictionary:
 	}
 
 
+func _milestone_title(entry: Dictionary) -> String:
+	for effect: Dictionary in entry.get("actions", []):
+		if effect.type != GameConstants.EFFECT_SET_FLAG or has_flag(effect.key):
+			continue
+		for mark: Dictionary in DataManager.journey.milestones.values():
+			for step: Dictionary in mark.steps:
+				if step.flag == effect.key:
+					return mark.title
+	return ""
+
+
 func get_interactable_summary(interactable_id: String) -> Dictionary:
 	var data: Dictionary = DataManager.get_interactable(interactable_id)
 	var entries: Array = data.get("default", [])
 	var total: int = maxi(entries.size(), 1)
 	var count: int = get_inspect_count(interactable_id)
 	var exhausted: bool = count >= total
-	if exhausted and not entries.is_empty():
+	var chapter: String = ""
+	if not entries.is_empty():
 		var active: Dictionary = entries[_default_stage(entries, interactable_id)]
-		if active.get("condition", {}).has("has_item"):
+		chapter = _milestone_title(active)
+		if not chapter.is_empty() or active.get("condition", {}).has("has_item"):
 			exhausted = false
 	var display_name: String = data.get("display_name", interactable_id)
 	var shift: Dictionary = DataManager.town.period(interactable_id, day_minute())
@@ -957,6 +972,7 @@ func get_interactable_summary(interactable_id: String) -> Dictionary:
 		"total_stages": total,
 		"has_explored": count > 0,
 		"is_exhausted": exhausted,
+		"chapter": chapter,
 		"tale": tale,
 		"path_action_names": available_actions,
 	}
@@ -1022,6 +1038,7 @@ func resolve_default_interaction(interactable_id: String) -> Dictionary:
 		"id": interactable_id,
 		"display_name": summary.display_name,
 		"entry": matched_entry,
+		"chapter": summary.chapter,
 		"stage_index": matched_idx,
 		"total_stages": maxi(entries.size(), 1),
 	}
@@ -1228,6 +1245,11 @@ func _apply_single_action(action: Dictionary) -> void:
 					"区域探索度 +%d%%（当前 %d%%）" % [next_val - current, next_val],
 					GameConstants.TOAST_INFO
 				)
+		GameConstants.EFFECT_RECOVER_PARTY:
+			if _active_battle == null:
+				for actor: String in party_ids:
+					vitals.erase(actor)
+				EventBus.toast_requested.emit("全队 HP、SP 恢复", GameConstants.TOAST_INFO)
 		GameConstants.EFFECT_SET_FLAG:
 			var key: String = String(action.get("key", ""))
 			if key != "":

@@ -214,7 +214,9 @@ func interact() -> void:
 			"total_stages": int(resolved.get("total_stages", 1)),
 		},
 	}
-	if resolved.has("tale"):
+	if not String(resolved.get("chapter", "")).is_empty():
+		payload.meta = {"type": GameConstants.META_TYPE_DIALOGUE, "milestone": true, "title": resolved.chapter}
+	elif resolved.has("tale"):
 		payload.meta = {
 			"type": GameConstants.META_TYPE_DIALOGUE, "tale": resolved.tale,
 			"title": "✦ %s　%d / %d" % [resolved.display_name, resolved.stage_index + 1, resolved.total_stages]

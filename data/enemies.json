@@ -93,10 +93,10 @@
     "steam_colossus": {
       "id": "steam_colossus",
       "name": "过热蒸汽巨像",
-      "level": 8,
-      "max_hp": 620,
-      "atk": 34,
-      "def": 16,
+      "level": 6,
+      "max_hp": 520,
+      "atk": 26,
+      "def": 13,
       "spd": 10,
       "max_shield": 6,
       "weaknesses": ["ice", "bow", "dagger"],
@@ -106,7 +106,7 @@
       "skills": ["heavy_sweep"],
       "sprite_path": "res://assets/sprites/enemies/boss_steam_colossus.png",
       "codex_id": "",
-      "codex_note": "赤铜峡谷矿井深处因炽风之印过载暴走的蒸汽机械。"
+      "codex_note": "赤铜峡谷矿井深处测温管错接废管、持续添煤的蒸汽机械。"
     },
     "honey_guard": {
       "id": "honey_guard",

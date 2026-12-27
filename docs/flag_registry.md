@@ -18,7 +18,7 @@
 
 ---
 
-## 二、序章：风车绿野（`greenfield`）全量开关表
+## 二、已开放地域的开关表
 
 ### 2.1 已实装开关（当前 `data/` 与 `scripts/` 真实存在）
 
@@ -76,6 +76,25 @@
 | `flag_returned_roland_kerchief` | `side_quest` | `npc_roland` 归还选项结尾的 `handover` | 罗兰回访及交付去重 | 交印后归还金线手帕，获得两串赤铜烤肉、40 G 和 30 EXP |
 
 主线手记用上表从苏醒至关口完成的八个必经开关读出进度，具体顺序见[旅程表](../data/journey.json)。苏醒视为已走完或跳过序幕。没有单独的剧情物件领取开关。
+| `flag_ch1_arrived` | `main_gate` | dlg_shift_start | 换班房抵达 | 米娅接车 |
+| `flag_ch1_boxes` | `main_gate` | canyon_boxes | 酒馆入口 | 核对七只饭盒 |
+| `flag_ch1_signal` | `main_gate` | canyon_pot | 支管阀轮 | 听见换班暗号 |
+| `flag_ch1_valve` | `main_gate` | canyon_valve | 矿轨入口 | 分工、开阀、领补给 |
+| `flag_ch1_track` | `main_gate` | dlg_track | 旧矿轨抵达 | 白瓷面具撬岔 |
+| `flag_ch1_brace` | `main_gate` | dlg_brace | 战前独白 | 认出废管 |
+| `flag_ch1_giant` | `main_gate` | ember_colossus | 战后补演 | 击败蒸汽巨像 |
+| `flag_ch1_seal_obtained` | `main_gate` | dlg_loan | 回访与借出单 | 借得炽风之印 |
+| `flag_ch1_completed` | `main_gate` | npc_mia | 人物支线 | 井口散席 |
+| `flag_tale_raine_lift` | `side_quest` | canyon_lift | 手记与后续对白 | 朝上看的街 · 换班房 · 擦亮升降台刻度盘 |
+| `flag_tale_raine_toast` | `side_quest` | canyon_rolls | 手记与后续对白 | 朝上看的街 · 铁砧酒馆 · 翻看焦面包架 |
+| `flag_tale_raine_load` | `side_quest` | canyon_rolls | 手记与后续对白 | 朝上看的街 · 抱着早饭上车 |
+| `flag_tale_raine_empty` | `side_quest` | canyon_rolls | 手记与后续对白 | 朝上看的街 · 在三层等空车 |
+| `flag_tale_raine_levels` | `side_quest` | canyon_route | 手记与后续对白 | 朝上看的街 · 换班房 · 在送货图桌改图 |
+| `flag_tale_hilda_twine` | `side_quest` | canyon_basket | 手记与后续对白 | 这一筐我来系 · 铁砧酒馆 · 找夜岗麦包筐 |
+| `flag_tale_hilda_stove` | `side_quest` | canyon_pot | 手记与后续对白 | 这一筐我来系 · 铁砧酒馆 · 在汤锅旁烤麦包 |
+| `flag_tale_hilda_flip` | `side_quest` | canyon_pot | 手记与后续对白 | 这一筐我来系 · 把麦包翻个面，绳头留左边 |
+| `flag_tale_hilda_pair` | `side_quest` | canyon_pot | 手记与后续对白 | 这一筐我来系 · 两头都留个小环 |
+| `flag_tale_hilda_supper` | `side_quest` | canyon_boxes | 手记与后续对白 | 这一筐我来系 · 换班房 · 把麦包挂上饭盒架 |
 
 ### 2.2 M4 支线记录
 
@@ -85,7 +104,7 @@
 
 ## 三、全作主线章节与贯穿支线预留命名段（M5 ~ M11）
 
-以下仅为[分章草案](story_bible.md)预留，尚未写入游戏。第二至第五章由当地向导协助完成首次专属行动，正式入队后开放自由使用。主线取得实测记录不依赖书籍、送信或地图探索度。
+第一章取得印与完结开关已启用，见上表。第二封信和后续章节仍按[分章草案](story_bible.md)预留。第二至第五章由当地向导协助完成首次专属行动，正式入队后开放自由使用。主线取得实测记录不依赖书籍、送信或地图探索度。
 
 | 章节 | 队友入队开关 | 风信印回收开关 | 章节完结开关 | 邮差乔支线开关 |
 | :--- | :--- | :--- | :--- | :--- |

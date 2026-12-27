@@ -627,55 +627,133 @@
     },
     "quests": {
       "letter": {
-        "title": "迟到的第一封信", "unlock_flag": "flag_wheat_town_intro_done",
+        "title": "迟到的第一封信",
+        "unlock_flag": "flag_wheat_town_intro_done",
         "note": "老邮差乔有封信要送到镇长手里。按 M 翻到居民页，能查到两人今日的行踪。",
-        "reward": "35 G、稻草人见闻、全员技艺点 +1", "reward_icons": ["gold", "codex", "point"],
+        "reward": "35 G、稻草人见闻、全员技艺点 +1",
+        "reward_icons": [
+          "gold",
+          "codex",
+          "point"
+        ],
         "steps": [
-          {"flag": "flag_joe_letter_01_started", "goal": "麦穗镇 · 找老邮差乔接信"},
-          {"flag": "flag_joe_letter_01_done", "goal": "在镇上把信交给巴顿镇长"}
+          {
+            "flag": "flag_joe_letter_01_started",
+            "goal": "麦穗镇 · 找老邮差乔接信"
+          },
+          {
+            "flag": "flag_joe_letter_01_done",
+            "goal": "在镇上把信交给巴顿镇长"
+          }
         ]
       },
       "kerchief": {
-        "title": "地图上的桂花", "unlock_flag": "flag_wheat_town_intro_done",
+        "title": "地图上的桂花",
+        "unlock_flag": "flag_wheat_town_intro_done",
         "note": "东门草堆里闪着一点金线。认出失主后，等他从遗迹回来再还给他。",
-        "reward": "赤铜烤肉串 ×2、40 G、30 EXP", "reward_icons": ["roast_skewer", "gold", "exp"],
+        "reward": "赤铜烤肉串 ×2、40 G、30 EXP",
+        "reward_icons": [
+          "roast_skewer",
+          "gold",
+          "exp"
+        ],
         "steps": [
-          {"has_item": "roland_kerchief", "goal": "再翻翻麦穗镇东门的草堆"},
-          {"flag": "flag_prologue_seal_obtained", "goal": "先去旧风车岭帮忙，等罗兰回镇"},
-          {"flag": "flag_returned_roland_kerchief", "goal": "在麦穗镇把手帕还给罗兰"}
+          {
+            "has_item": "roland_kerchief",
+            "goal": "再翻翻麦穗镇东门的草堆"
+          },
+          {
+            "flag": "flag_prologue_seal_obtained",
+            "goal": "先去旧风车岭帮忙，等罗兰回镇"
+          },
+          {
+            "flag": "flag_returned_roland_kerchief",
+            "goal": "在麦穗镇把手帕还给罗兰"
+          }
         ]
       },
       "seventh_bell": {
-        "title": "第七声铃", "unlock_flag": "flag_seen_pickle_seal",
+        "title": "第七声铃",
+        "unlock_flag": "flag_seen_pickle_seal",
         "note": "从风铃驿道往南走到响铃牧场。帮牧场的三位街坊解围，听听他们记得的铃声。",
-        "reward": "35 G、100 EXP、托夫见闻、营火剧场", "reward_icons": ["gold", "exp", "codex", "skit"],
+        "reward": "35 G、100 EXP、托夫见闻、营火剧场",
+        "reward_icons": [
+          "gold",
+          "exp",
+          "codex",
+          "skit"
+        ],
         "steps": [
-          {"flag": "flag_meadow_flock", "goal": "响铃牧场 · 拦住逃跑的角羊"},
-          {"flag": "flag_meadow_lina", "goal": "响铃牧场 · 向莉娜打听铜铃"},
-          {"flag": "flag_meadow_orchard", "goal": "响铃牧场 · 清理果园的魔物"},
-          {"flag": "flag_meadow_mira", "goal": "响铃牧场 · 找米拉问问铃声"},
-          {"flag": "flag_meadow_mail", "goal": "响铃牧场 · 追回邮袋"},
-          {"flag": "flag_meadow_finn", "goal": "响铃牧场 · 找芬恩听证词"},
-          {"flag": "flag_meadow_nest", "goal": "响铃牧场 · 找衔铃喜鹊取回铜铃"},
-          {"flag": "flag_meadow_home", "goal": "与托夫商量铜铃挂在哪里"}
+          {
+            "flag": "flag_meadow_flock",
+            "goal": "响铃牧场 · 拦住逃跑的角羊"
+          },
+          {
+            "flag": "flag_meadow_lina",
+            "goal": "响铃牧场 · 向莉娜打听铜铃"
+          },
+          {
+            "flag": "flag_meadow_orchard",
+            "goal": "响铃牧场 · 清理果园的魔物"
+          },
+          {
+            "flag": "flag_meadow_mira",
+            "goal": "响铃牧场 · 找米拉问问铃声"
+          },
+          {
+            "flag": "flag_meadow_mail",
+            "goal": "响铃牧场 · 追回邮袋"
+          },
+          {
+            "flag": "flag_meadow_finn",
+            "goal": "响铃牧场 · 找芬恩听证词"
+          },
+          {
+            "flag": "flag_meadow_nest",
+            "goal": "响铃牧场 · 找衔铃喜鹊取回铜铃"
+          },
+          {
+            "flag": "flag_meadow_home",
+            "goal": "与托夫商量铜铃挂在哪里"
+          }
         ]
       },
       "dividers": {
-        "title": "测绘师的暗格", "unlock_flag": "flag_ruin_hay_cleared",
+        "title": "测绘师的暗格",
+        "unlock_flag": "flag_ruin_hay_cleared",
         "note": "旧风车岭左风盘以西有块石板。沿两条刻线找交点，看看哪里藏着暗格。",
-        "reward": "鹰嘴分规", "reward_icons": ["hawk_dividers"],
-        "steps": [{"flag": "flag_ruin_dividers_found", "goal": "旧风车岭 · 勘读西侧石板"}]
+        "reward": "鹰嘴分规",
+        "reward_icons": [
+          "hawk_dividers"
+        ],
+        "steps": [
+          {
+            "flag": "flag_ruin_dividers_found",
+            "goal": "旧风车岭 · 勘读西侧石板"
+          }
+        ]
       },
       "badge": {
-        "title": "早班守桥人", "unlock_flag": "flag_ruin_hay_cleared",
+        "title": "早班守桥人",
+        "unlock_flag": "flag_ruin_hay_cleared",
         "note": "干草被吹散后，旧风车岭上露出了一只铜扣箱。",
-        "reward": "旧风车铜徽", "reward_icons": ["windmill_badge"],
-        "steps": [{"flag": "flag_ruin_badge_taken", "goal": "旧风车岭 · 打开铜扣箱"}]
+        "reward": "旧风车铜徽",
+        "reward_icons": [
+          "windmill_badge"
+        ],
+        "steps": [
+          {
+            "flag": "flag_ruin_badge_taken",
+            "goal": "旧风车岭 · 打开铜扣箱"
+          }
+        ]
       },
       "raine_green": {
         "title": "矮一截的地图",
         "companion": "raine",
-        "reward_icons": ["skit"],
+        "reward_icons": [
+          "skit"
+        ],
         "unlock_flag": "flag_prologue_completed",
         "note": "朵莉托人退回一张图。她说，从蓝信箱出发，照图走不到药房。我画的路，连步数都标了呀。",
         "reward": "营火剧场《谁把镇子抬高了》",
@@ -929,7 +1007,9 @@
       "hilda_green": {
         "title": "一只手的夜饭",
         "companion": "hilda",
-        "reward_icons": ["skit"],
+        "reward_icons": [
+          "skit"
+        ],
         "unlock_flag": "flag_prologue_completed",
         "note": "早饭篮底压着一张油纸。希尔达看见纸角上那排小牙印，忽然想起红烟堡的夜岗。",
         "reward": "营火剧场《大厨的惯用手》",
@@ -1156,6 +1236,396 @@
             ]
           }
         ]
+      },
+      "upstairs": {
+        "title": "朝上看的街",
+        "companion": "raine",
+        "unlock_flag": "flag_ch1_completed",
+        "note": "同一座升降台，三层的早饭到了七层。莱恩决定跟着一只面包走一趟。",
+        "reward": "手记《两面的地址》",
+        "reward_icons": [
+          "book"
+        ],
+        "steps": [
+          {
+            "flag": "flag_tale_raine_lift",
+            "object": "canyon_lift",
+            "goal": "换班房 · 擦亮升降台刻度盘",
+            "journal": "三层与七层在纸上挨着。早饭一出炉就走错路。",
+            "lines": [
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "糊住刻度的面粉上有个小手印。蹲下来，从这儿往上看……三和七重在一块儿！"
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "沟盖上那条鱼也是这样。大人站着看不见，送货的孩子天天见。",
+                "condition": {
+                  "flag": "flag_tale_raine_fish"
+                }
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "照麦穗镇拓车辙的办法，我把轮槽也拓了一遍。怪了，三层一条满车的深印都没有。",
+                "condition": {
+                  "flag": "flag_tale_raine_ruts"
+                }
+              },
+              {
+                "speaker": "米娅",
+                "portrait": "mia",
+                "mood": "neutral",
+                "text": "三层的小学徒每天抱着凉面包来敲我窗户。我问他要不要换差事，他说想换张图。"
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "给我看看……这张图右下角，是我的名字。"
+              }
+            ]
+          },
+          {
+            "flag": "flag_tale_raine_toast",
+            "object": "canyon_rolls",
+            "goal": "铁砧酒馆 · 翻看焦面包架",
+            "journal": "我的图上只有楼层。小学徒把边角折起来，写上了车里装的东西。",
+            "lines": [
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "三层那份焦了，七层那份凉了。你的图怎么还在架子底下？"
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "sad",
+                "text": "人家写信来问过我。我回了句「按比例画的」。还收了他一张邮票。"
+              },
+              {
+                "speaker": "旁白",
+                "portrait": "narrator",
+                "mood": "neutral",
+                "text": "图背面有一行铅笔字：空车才停三层。送早饭的车，到底算不算空？"
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "我得跟车。希尔达，把早饭递给我。"
+              }
+            ],
+            "choices": [
+              {
+                "flag": "flag_tale_raine_load",
+                "label": "抱着早饭上车",
+                "journal": "满车直上七层，三层的孩子等在回程。",
+                "lines": [
+                  {
+                    "speaker": "莱恩",
+                    "portrait": "raine",
+                    "mood": "sweat",
+                    "text": "上行过三层了！喂，面包给……哎哟。"
+                  },
+                  {
+                    "speaker": "希尔达",
+                    "portrait": "hilda",
+                    "mood": "neutral",
+                    "text": "别伸头！人家早就把接饭的兜挂在下行那边了。"
+                  }
+                ]
+              },
+              {
+                "flag": "flag_tale_raine_empty",
+                "label": "在三层等空车",
+                "journal": "空车回来开后门。孩子背对我，向另一侧伸手。",
+                "lines": [
+                  {
+                    "speaker": "莱恩",
+                    "portrait": "raine",
+                    "mood": "neutral",
+                    "text": "我站在门口等了半天。他们怎么都背朝我？"
+                  },
+                  {
+                    "speaker": "希尔达",
+                    "portrait": "hilda",
+                    "mood": "neutral",
+                    "text": "回程开后门。你也转个身，看，接饭兜就在那儿。"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "flag": "flag_tale_raine_levels",
+            "object": "canyon_route",
+            "goal": "换班房 · 在送货图桌改图",
+            "journal": "两面的地址｜上行七层烤炉，下行三层后门。画图人欠送饭人一张邮票。",
+            "lines": [
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "happy",
+                "text": "上行箭头旁补个鼓鼓的面包袋。别学我在车里探头。",
+                "condition": {
+                  "flag": "flag_tale_raine_load"
+                }
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "happy",
+                "text": "把纸折过来，三层的门就开在背面了。现在跟孩子朝着同一边。",
+                "condition": {
+                  "flag": "flag_tale_raine_empty"
+                }
+              },
+              {
+                "speaker": "米娅",
+                "portrait": "mia",
+                "mood": "neutral",
+                "text": "图上这儿要署谁的名？"
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "他写正面。我写背面，顺便道歉。米娅，能借我一张邮票吗？"
+              },
+              {
+                "speaker": "米娅",
+                "portrait": "mia",
+                "mood": "neutral",
+                "text": "两张。一张还他，一张寄你的信。还有，三层那个孩子叫小葵。"
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "小葵。下一张画雪地，我先问问拉雪橇的人，到哪儿才能掉头。",
+                "paper": [
+                  "两面的地址　小葵、莱恩",
+                  "七层 ↑ 炉前接　　三层 ↓ 后门递",
+                  "附邮票一枚　信封上另贴一枚"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "late_supper": {
+        "title": "这一筐我来系",
+        "companion": "hilda",
+        "unlock_flag": "flag_ch1_completed",
+        "note": "米娅在旧麦包筐底留了一截棉绳。希尔达欠她一句话。",
+        "reward": "手记《夜岗麦包第二回》",
+        "reward_icons": [
+          "book"
+        ],
+        "steps": [
+          {
+            "flag": "flag_tale_hilda_twine",
+            "object": "canyon_basket",
+            "goal": "铁砧酒馆 · 找夜岗麦包筐",
+            "journal": "三年前，她把整筐活结拆了重系。只给我的那份留了一个。",
+            "lines": [
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "这截绳子一头全是牙印。以前米娅给夜岗扎活结，我怕掉在炉灰里，罚她把整筐重系。"
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "第二天我自己的那份，还是活结。"
+              },
+              {
+                "speaker": "莱恩",
+                "portrait": "raine",
+                "mood": "neutral",
+                "text": "当面说的时候，要我出去吗？"
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "不用。这回帮我生火。等她来拿饭，我要她先尝一个。"
+              }
+            ]
+          },
+          {
+            "flag": "flag_tale_hilda_stove",
+            "object": "canyon_pot",
+            "goal": "铁砧酒馆 · 在汤锅旁烤麦包",
+            "journal": "我为那一筐死结道了歉。米娅说，她当时也偷偷骂了我一筐。",
+            "lines": [
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "米娅。那晚你给我留的活结，我一个拇指就拆开了。对不起，我还让你把整筐系死。"
+              },
+              {
+                "speaker": "米娅",
+                "portrait": "mia",
+                "mood": "neutral",
+                "text": "重系一只骂你一句。骂到第二筐……"
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "哪来的第二筐？"
+              },
+              {
+                "speaker": "米娅",
+                "portrait": "mia",
+                "mood": "happy",
+                "text": "想起来还有半筐粗话没用上。"
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "给你。刚烤的麦包。先趁热试试。"
+              },
+              {
+                "speaker": "米娅",
+                "portrait": "mia",
+                "mood": "neutral",
+                "text": "厚纸耳朵？嗯，勾得开。戴手套也行。就是我惯用左手，给我往另一边折。",
+                "condition": {
+                  "flag": "flag_tale_hilda_tab"
+                }
+              },
+              {
+                "speaker": "米娅",
+                "portrait": "mia",
+                "mood": "neutral",
+                "text": "横着一撕，碎屑都落进纸兜。能把撕口换边吗？我握斧头用右手。",
+                "condition": {
+                  "flag": "flag_tale_hilda_seam"
+                }
+              },
+              {
+                "speaker": "米娅",
+                "portrait": "mia",
+                "mood": "neutral",
+                "text": "你看，我空出来的是左手。"
+              }
+            ],
+            "choices": [
+              {
+                "flag": "flag_tale_hilda_flip",
+                "label": "把麦包翻个面，绳头留左边",
+                "journal": "棉绳往左。米娅拉开第一只，又把下一只转回去。",
+                "lines": [
+                  {
+                    "speaker": "希尔达",
+                    "portrait": "hilda",
+                    "mood": "neutral",
+                    "text": "原来你把我的那只倒着放，是因为……"
+                  },
+                  {
+                    "speaker": "米娅",
+                    "portrait": "mia",
+                    "mood": "neutral",
+                    "text": "嗯。你和我，空出来的手刚好相反。"
+                  }
+                ]
+              },
+              {
+                "flag": "flag_tale_hilda_pair",
+                "label": "两头都留个小环",
+                "journal": "一根绳留两头，每个人自己挑。",
+                "lines": [
+                  {
+                    "speaker": "米娅",
+                    "portrait": "mia",
+                    "mood": "neutral",
+                    "text": "哪头都能拉？那站左边的人跟站右边的人，可以拿同一筐了。"
+                  },
+                  {
+                    "speaker": "希尔达",
+                    "portrait": "hilda",
+                    "mood": "happy",
+                    "text": "省下一只筐。也省你半筐粗话。"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "flag": "flag_tale_hilda_supper",
+            "object": "canyon_boxes",
+            "goal": "换班房 · 把麦包挂上饭盒架",
+            "journal": "夜岗麦包第二回｜先问哪只手空着。队长的那份，准时趁热吃。",
+            "lines": [
+              {
+                "speaker": "旁白",
+                "portrait": "narrator",
+                "mood": "neutral",
+                "text": "饭盒架上，棉绳一左一右。米娅摸黑拿对了自己的那只。",
+                "condition": {
+                  "flag": "flag_tale_hilda_flip"
+                }
+              },
+              {
+                "speaker": "旁白",
+                "portrait": "narrator",
+                "mood": "neutral",
+                "text": "米娅左右手各试了一遍，把两只麦包并排塞进一个口袋。",
+                "condition": {
+                  "flag": "flag_tale_hilda_pair"
+                }
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "明早把灶火留给我。我帮你把这一筐都系了。"
+              },
+              {
+                "speaker": "米娅",
+                "portrait": "mia",
+                "mood": "neutral",
+                "text": "不行。你说明早走，我也排好了。明早我休半天。"
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "……好。睡个懒觉？"
+              },
+              {
+                "speaker": "米娅",
+                "portrait": "mia",
+                "mood": "happy",
+                "text": "赶第一班车，上七层看太阳。以前我站在下面，光听你说它像个煎蛋。"
+              },
+              {
+                "speaker": "希尔达",
+                "portrait": "hilda",
+                "mood": "neutral",
+                "text": "那我得赶在日出前写完第一封信。你从上头看，蛋黄是几分熟？",
+                "paper": [
+                  "夜岗麦包　第二回",
+                  "谁的左手？谁的右手？",
+                  "待回信　七层日出，几分熟"
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "route": [
@@ -1267,13 +1737,71 @@
           },
           {
             "flag": "flag_prologue_completed",
-            "goal": "去向已登记。南返驿道可回访绿野、牧场和麦穗镇。",
+            "goal": "过山口工坊向西进红烟堡，南返可回访绿野。",
             "papers": [
               {
                 "id": "first_report",
                 "title": "第一条风信",
                 "note": "去向　红烟堡 · 井口食堂\n风信　新风纪五百年秋，风车湾新桥通行。\n旧桥水位留档。\n风信旅团　莱恩、希尔达。旁边还有只饭盒。",
                 "waiting": "要是有个背地图筒的老头来问，请把这一页翻给他看。"
+              }
+            ]
+          }
+        ]
+      },
+      "lunchboxes": {
+        "title": "第一章 · 七只饭盒",
+        "start": "进红烟堡，找米娅。",
+        "on_arrival": true,
+        "steps": [
+          {
+            "flag": "flag_ch1_arrived",
+            "goal": "换班房 · 数清北墙饭盒架上的饭盒。",
+            "papers": []
+          },
+          {
+            "flag": "flag_ch1_boxes",
+            "goal": "向西去铁砧酒馆，听灶上的汤锅。",
+            "papers": [
+              {
+                "id": "roll_call",
+                "title": "从换班册上刮掉的名字",
+                "note": "阿葵、老石、双胞胎、小钳、舟、小满。\n借调修缮。七只饭盒都没摘。",
+                "waiting": "最上面的那一只，米娅已经够得着了。"
+              }
+            ]
+          },
+          {
+            "flag": "flag_ch1_signal",
+            "goal": "扳动酒馆左下角的支管阀轮。",
+            "papers": []
+          },
+          {
+            "flag": "flag_ch1_valve",
+            "goal": "往西沿旧矿轨下井，接近蒸汽巨像。",
+            "papers": []
+          },
+          {
+            "flag": "flag_ch1_seal_obtained",
+            "goal": "向东穿过酒馆，回换班房找米娅。",
+            "papers": [
+              {
+                "id": "copper_loan",
+                "title": "炽风之印借出单",
+                "note": "出借　红烟堡行会　　领用　风信旅团\n七个手印挨得紧紧的，末尾有个笔尖戳的洞。",
+                "waiting": "那只抓煤的手，要留在井下做停闸把手。"
+              }
+            ]
+          },
+          {
+            "flag": "flag_ch1_completed",
+            "goal": "下一站霜镜高地待开放。可回访酒馆与换班房。",
+            "papers": [
+              {
+                "id": "clock_swing",
+                "title": "沾了辣油的守阀记录",
+                "note": "新地热支管　寒钟响后一摆，炉压倒转。\n白瓷碎片　寒钟修道院学徒器材号。",
+                "waiting": "写信给米娅。后门不必再留。"
               }
             ]
           }

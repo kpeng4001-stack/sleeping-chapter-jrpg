@@ -5590,6 +5590,72 @@
         288,
         96
       ]
+    },
+    "canyon_shift": {
+      "path": "assets/sprites/red_canyon/shift.png",
+      "category": "background",
+      "region": "red_canyon",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "canyon_tracks": {
+      "path": "assets/sprites/red_canyon/tracks.png",
+      "category": "background",
+      "region": "red_canyon",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "canyon_taproom": {
+      "path": "assets/sprites/red_canyon/taproom.png",
+      "category": "background",
+      "region": "red_canyon",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "canyon_boiler": {
+      "path": "assets/sprites/red_canyon/boiler.png",
+      "category": "background",
+      "region": "red_canyon",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        540,
+        480
+      ]
+    },
+    "canyon_lunchboxes": {
+      "path": "assets/sprites/red_canyon/lunchboxes.png",
+      "category": "prop",
+      "region": "red_canyon",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        188,
+        84
+      ]
+    },
+    "canyon_two_shifts": {
+      "path": "assets/sprites/red_canyon/two_shifts.png",
+      "category": "prop",
+      "region": "red_canyon",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        188,
+        84
+      ]
     }
   }
 }
