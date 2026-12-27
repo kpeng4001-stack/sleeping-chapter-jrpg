@@ -210,7 +210,8 @@ static func upgraded(skill: Dictionary, rank: int, rules: Dictionary, alternate:
 ## [QuestLog](../scripts/core/quest_log.gd)
 
 ```gdscript
-static func entries(story: Dictionary, quests: Dictionary, flags: Dictionary, inventory: Dictionary) -> Dictionary
+static func entries(story: Dictionary, quests: Dictionary, flags: Dictionary, inventory: Dictionary, characters: Dictionary) -> Dictionary
+static func tale_index(quest: Dictionary, flags: Dictionary) -> int
 static func trial_matches(step: Dictionary, region: String, feats: Array, source: String) -> bool
 static func weapon_entry(item: Dictionary, count: int, ready: bool) -> Dictionary
 ```

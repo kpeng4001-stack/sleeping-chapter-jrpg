@@ -105,6 +105,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_test_board(saves)
 	await _test_reward_cards()
 	_test_camp()
+	await _test_tales(saves)
 	_main.queue_free()
 	await _tree.process_frame
 	_test_progress(saves)
@@ -218,7 +219,11 @@ func _test_delivery() -> void:
 
 
 func _dialogue(id: String) -> String:
-	return str(GameState.resolve_default_interaction(id).entry.lines)
+	var visible: PackedStringArray = []
+	for line: Dictionary in GameState.resolve_default_interaction(id).entry.lines:
+		if GameState.evaluate_condition(line.get("condition", {}), id):
+			visible.append(line.text)
+	return "\n".join(visible)
 
 
 func _test_story_followups() -> void:
@@ -338,3 +343,78 @@ func _test_camp() -> void:
 		if _main.dialogue_box.is_dialogue_active():
 			_press(GameConstants.ACTION_INTERACT)
 	_check.call(GameState.watched_skits == ["skit_lost"], "Replay is idempotent")
+
+
+func _test_tales(saves: SaveSystem) -> void:
+	GameState.reset_new_game()
+	GameState.set_flag(GameConstants.INTRO_DONE_FLAG)
+	GameState.set_flag(GameConstants.TOWN_INTRO_DONE_FLAG)
+	GameState.set_flag("flag_prologue_seal_obtained")
+	_check.call("raine_green" not in GameState.quest_log() and "hilda_green" not in GameState.quest_log(), "Wait for both signatures")
+	GameState.record_default_inspection("home_kettle")
+	var old: Dictionary = GameState.to_save_dict()
+	old.flags[GameConstants.SIGNED_PASS] = true
+	for branch: int in 2:
+		GameState.from_save_dict(old.duplicate(true))
+		_check.call(GameState.quest_log().raine_green.progress == "0 / 4 幕" and not GameState.get_interactable_summary("home_kettle").is_exhausted, "Signed saves reopen earlier visits")
+		_check.call("raine_green" not in GameState.quest_log(true) and GameState.get_interactable_summary("charts_display").tale.is_empty(), "No early shortcuts or board entries")
+		_check.call("水草那条路" not in _dialogue("npc_dolly") and "土豆馅" not in _dialogue("home_kettle"), "No early epilogue")
+		var route: Array[String] = ["raine_green", "hilda_green"]
+		if branch == 1:
+			route.reverse()
+		for id: String in route:
+			await _play_tale(id, branch, saves)
+		_check.call("水草那条路" in _dialogue("npc_dolly") and "土豆馅" in _dialogue("home_kettle"), "Dolly and the basket remember the journey")
+		_check.call(GameState.quest_log().main.done and GameState.unlocked_skits.count("skit_low_map") == 1 and GameState.unlocked_skits.count("skit_spoon") == 1, "Independent endings and camp stories")
+
+
+func _play_tale(id: String, branch: int, saves: SaveSystem) -> void:
+	var quest: Dictionary = DataManager.journey.quests[id]
+	var pick: Dictionary = quest.steps[1].choices[branch]
+	var other: Dictionary = quest.steps[1].choices[1 - branch]
+	_book.open_journal(GameConstants.QUEST_TAB)
+	_book.list_vbox.get_child(GameState.quest_log().keys().find(id)).pressed.emit()
+	_check.call("人物支线" in _book.detail_meta.text and pick.journal not in _book.detail_body.get_parsed_text(), "No spoilers in " + id)
+	_press(GameConstants.ACTION_INTERACT)
+	_book.close_journal()
+	for i: int in quest.steps.size():
+		var step: Dictionary = quest.steps[i]
+		var target: String = step.object
+		_main.world_map.load_room(DataManager.get_interactable(target).room)
+		await _tree.process_frame
+		if target == "town_mailbox" and branch == 0:
+			var shared: Dictionary = GameState.to_save_dict()
+			shared.commissions.active = {"daily_post": 0}
+			GameState.from_save_dict(shared)
+			_check.call("委托" in GameState.get_interactable_summary(target).display_name, "Handle the letterbox commission first")
+			_read_object(target)
+			_check.call(GameState.quest_log().daily_post.ready and not GameState.has_flag(step.flag), "The same inspection cannot clear two scenes")
+		var count: int = GameState.get_inspect_count(target)
+		_check.call(GameState.get_interactable_summary(target).tale == id and GameState.tracked_goal() == step.goal, "Focus next scene " + target)
+		var prop: Node2D = _main.world_map.entities_layer.get_node("Obj_" + target)
+		_check.call(_main.world_map.restore_player([prop.position.x, prop.position.y + 32], "up"), "Stand by " + target)
+		for frame: int in 4:
+			await _tree.physics_frame
+		_check.call(_main.world_map.player.try_interact(), "Reach story prop " + target)
+		var box: DialogueBox = _main.dialogue_box
+		_check.call(box.is_dialogue_active() and quest.title in box.stage_badge.text and not GameState.has_flag(step.flag), "Start scene before writing " + target)
+		if i >= 2:
+			_check.call(pick.flag in str(box._lines) and other.flag not in str(box._lines), "Only the chosen path is recalled")
+		for j: int in 30:
+			if not box.is_dialogue_active():
+				break
+			if box.choices_panel.visible:
+				await _tree.process_frame
+				_check.call(box.choices_panel.get_global_rect().end.y <= box.stage_badge.get_global_rect().position.y, "Keep choices above the conversation")
+				if branch == 1:
+					_press(GameConstants.ACTION_MOVE_DOWN)
+			_press(GameConstants.ACTION_INTERACT)
+		_check.call(GameState.can_player_move() and GameState.has_flag(step.flag) and count == GameState.get_inspect_count(target), "Preserve the ordinary inspection " + target)
+		var saved: Dictionary = saves.read_slot(GameConstants.AUTO_SLOT).data
+		_check.call(saved.flags.get(step.flag, false), "Autosave each scene " + step.flag)
+		GameState.from_save_dict(saved)
+		if i == 1:
+			_check.call(GameState.has_flag(pick.flag) and not GameState.has_flag(other.flag), "Keep just one choice after reload")
+	var entry: Dictionary = GameState.quest_log()[id]
+	_check.call(entry.done and GameState.tracked_goal().is_empty() and pick.journal in entry.note and other.journal not in entry.note, "Clear tracking and keep the chosen account")
+	_check.call(not GameState.resolve_default_interaction(quest.steps.back().object).has("tale"), "Restore normal text after the ending")

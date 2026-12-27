@@ -686,6 +686,92 @@
           "text": "破的给我！我就爱拿麦包蘸蛋黄。来，盘子我都洗好了。"
         }
       ]
+    },
+    "skit_low_map": {
+      "id": "skit_low_map",
+      "title": "谁把镇子抬高了",
+      "participants": [
+        "raine",
+        "hilda"
+      ],
+      "unlock": {
+        "flag": "flag_tale_raine_done"
+      },
+      "lines": [
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "surprise",
+          "text": "你怎么给镇上画了两张图？一张有屋顶，一张全是鞋。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "neutral",
+          "text": "我照着十年前的图画了一遍。奇了，那时的招牌全挂在云里，今天伸手就够得着。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "难道十年前有人趁你睡着，偷偷把整个镇子抬高了？"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "neutral",
+          "text": "也可能是我长高了。爹走之前，在门框上拿小刀划过一横。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "回去划第二横的时候喊我一声。这次你站直，我替你拿刀。"
+        }
+      ]
+    },
+    "skit_spoon": {
+      "id": "skit_spoon",
+      "title": "大厨的惯用手",
+      "participants": [
+        "raine",
+        "hilda"
+      ],
+      "unlock": {
+        "flag": "flag_tale_hilda_done"
+      },
+      "lines": [
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "sweat",
+          "text": "大厨，你拿左手喝汤干什么？这已经是第三回给袖口喂饭了。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "neutral",
+          "text": "米娅用右手端盾。换成她，得拿左手舀汤。我替她试试。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "neutral",
+          "text": "你那本美食志，米娅占了三页。大厨自己惯用哪只手，怎么没写？"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "embarrassed",
+          "text": "我？我两只手都忙着给你们添汤，哪儿还有手……哎，你拿勺子干吗？"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "happy",
+          "text": "添汤啊。书借我记一笔，希尔达，惯用右手，爱挑锅底的软土豆。"
+        }
+      ]
     }
   }
 }

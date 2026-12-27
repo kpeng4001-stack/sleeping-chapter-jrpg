@@ -266,6 +266,7 @@ func _present_choices() -> void:
 	else:
 		choices_panel.position = _choices_origin.position
 		choices_panel.size = _choices_origin.size
+		choices_panel.position.y = $BoxPanel.position.y - choices_panel.size.y - 16.0
 	_selected_choice_idx = 0
 	_highlight_choice()
 

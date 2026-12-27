@@ -278,7 +278,7 @@ func claim_commission(id: String) -> bool:
 func quest_log(board: bool = false) -> Dictionary:
 	var logbook: Dictionary = {}
 	if not board:
-		logbook = QuestLog.entries(journey_progress(), DataManager.journey.quests, flags, inventory)
+		logbook = QuestLog.entries(journey_progress(), DataManager.journey.quests, flags, inventory, DataManager.characters)
 		for actor: String in party_ids:
 			var hero: Dictionary = DataManager.get_character(actor)
 			var growth: Dictionary = progression(actor)
@@ -802,6 +802,36 @@ func _quest_here(id: String) -> bool:
 	return false
 
 
+func _tale_here(target: String) -> String:
+	for id: String in DataManager.journey.quests:
+		var quest: Dictionary = DataManager.journey.quests[id]
+		if not quest.has("companion") or not has_flag(quest.unlock_flag) or quest.companion not in party_ids:
+			continue
+		var index: int = QuestLog.tale_index(quest, flags)
+		if index < quest.steps.size() and quest.steps[index].object == target:
+			return id
+	return ""
+
+
+func _tale_dialogue(id: String, target: String) -> Dictionary:
+	var quest: Dictionary = DataManager.journey.quests[id]
+	var index: int = QuestLog.tale_index(quest, flags)
+	var step: Dictionary = quest.steps[index]
+	var choices: Array = []
+	for branch: Dictionary in step.get("choices", []):
+		choices.append({
+			"label": branch.label, "lines": branch.lines.duplicate(true),
+			"actions": [{"type": GameConstants.EFFECT_SET_FLAG, "key": branch.flag}]
+		})
+	return {
+		"id": target, "display_name": quest.title, "stage_index": index, "total_stages": quest.steps.size(),
+		"tale": id, "entry": {
+			"lines": step.lines.duplicate(true), "choices": choices,
+			"actions": [{"type": GameConstants.EFFECT_SET_FLAG, "key": step.flag}]
+		}
+	}
+
+
 func get_interactable_summary(interactable_id: String) -> Dictionary:
 	var data: Dictionary = DataManager.get_interactable(interactable_id)
 	var entries: Array = data.get("default", [])
@@ -827,12 +857,18 @@ func get_interactable_summary(interactable_id: String) -> Dictionary:
 		var puzzle: Dictionary = DataManager.get_room(data.room).wind_puzzle
 		display_name += " · 朝%s（顺时针旋转）" % puzzle.labels[wind_direction(interactable_id)]
 		exhausted = has_flag(puzzle.bridge.flag)
+	var tale: String = ""
 	if (data.has("quest") and _quest_here(interactable_id)) or _inspection_weapon(interactable_id):
 		exhausted = false
 		display_name += " · EX"
 	elif not shift.get("home", false) and not _board.inspection_job(interactable_id).is_empty():
 		exhausted = false
 		display_name += " · 委托"
+	else:
+		tale = _tale_here(interactable_id)
+		if not tale.is_empty():
+			exhausted = false
+			display_name += " · " + String(DataManager.characters[DataManager.journey.quests[tale].companion].name)
 	var pa_dict: Dictionary = data.get("path_actions", {})
 	var available_actions: Array[String] = []
 	if is_commission_contact(interactable_id):
@@ -848,6 +884,7 @@ func get_interactable_summary(interactable_id: String) -> Dictionary:
 		"total_stages": total,
 		"has_explored": count > 0,
 		"is_exhausted": exhausted,
+		"tale": tale,
 		"path_action_names": available_actions,
 	}
 
@@ -887,6 +924,9 @@ func resolve_default_interaction(interactable_id: String) -> Dictionary:
 	var entries: Array = data.get("default", [])
 	if data.has("quest") and _quest_here(interactable_id):
 		return {"id": interactable_id, "entry": data.quest, "display_name": data.display_name, "stage_index": 0, "total_stages": 1}
+	var summary: Dictionary = get_interactable_summary(interactable_id)
+	if not summary.tale.is_empty():
+		return _tale_dialogue(summary.tale, interactable_id)
 	var matched_idx: int = _default_stage(entries, interactable_id)
 	var matched_entry: Dictionary = {} if entries.is_empty() else entries[matched_idx]
 	var shift: Dictionary = DataManager.town.period(interactable_id, day_minute())
@@ -907,7 +947,7 @@ func resolve_default_interaction(interactable_id: String) -> Dictionary:
 		matched_entry = _commission_dialogue(interactable_id, matched_entry)
 	return {
 		"id": interactable_id,
-		"display_name": get_interactable_summary(interactable_id).display_name,
+		"display_name": summary.display_name,
 		"entry": matched_entry,
 		"stage_index": matched_idx,
 		"total_stages": maxi(entries.size(), 1),

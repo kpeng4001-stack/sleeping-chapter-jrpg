@@ -3910,6 +3910,13 @@
               "portrait": "dolly",
               "mood": "neutral",
               "text": "妈妈说挑一只最大的。我已经量过三回了。"
+            },
+            {
+              "condition": {"flag": "flag_tale_raine_done"},
+              "speaker": "朵莉",
+              "portrait": "dolly",
+              "mood": "happy",
+              "text": "莱恩哥哥，水草那条路我走通啦。回来的时候我画了条近路，你猜通到哪儿？"
             }
           ]
         },
@@ -3921,6 +3928,13 @@
               "portrait": "dolly",
               "mood": "happy",
               "text": "两只并起来，能算一只吗？"
+            },
+            {
+              "condition": {"flag": "flag_tale_raine_done"},
+              "speaker": "朵莉",
+              "portrait": "dolly",
+              "mood": "happy",
+              "text": "我把面包坊的门也画上啦。你看，回来的路上多了一顿早饭！"
             }
           ]
         }
@@ -3941,6 +3955,13 @@
               "portrait": "narrator",
               "mood": "neutral",
               "text": "篮底有两个还温着的麦包。一旁压着纸条：带地图，带水壶，别又把自己落在家里。"
+            },
+            {
+              "condition": {"flag": "flag_tale_hilda_done"},
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "纸条背面添了一行歪歪扭扭的小字。「给大厨留一个。土豆馅，趁热。」"
             }
           ]
         }
