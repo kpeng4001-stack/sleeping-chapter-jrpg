@@ -250,7 +250,7 @@ func _test_main_scene_integration() -> void:
 	_assert_true(desk.prop_sprite.draw.is_connected(desk._draw_oilpaper), "Desk retains the paper extension after skipping")
 	_assert_true(world_map.ground_layer.get_used_cells().size() > 100, "Raine house should populate 32x32 2.5D TileMapLayer")
 	_assert_true(world_map.player.anim_sprite.sprite_frames.has_animation("run_left"), "Player must load 4-dir walk/run SpriteFrames")
-	_assert_true(world_map.player.anim_sprite.sprite_frames.get_frame_count("walk_down") == 8, "Walk cycle must have 8 timing frames")
+	_assert_true(world_map.player.anim_sprite.sprite_frames.get_frame_count("walk_down") == 16, "Walk cycle spans both legs in 16 frames")
 	_assert_true(world_map.lights_layer.get_child_count() > 0, "Raine house should spawn PointLight2D atmosphere lights")
 
 	_assert_true(GameState.party_ids == ["raine"] and not world_map.follower.visible, "Raine wakes up without a follower")

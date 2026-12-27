@@ -183,7 +183,9 @@ func _process(delta: float) -> void:
 			cast.animate_action(_ex_event)
 			_ex_event = {}
 		return
-	if menu == GameConstants.BattleMenu.RESOLVING and cast.advance(delta):
+	if menu != GameConstants.BattleMenu.RESOLVING:
+		cast.motion.breathe(delta)
+	elif cast.advance(delta):
 		_next_turn()
 
 

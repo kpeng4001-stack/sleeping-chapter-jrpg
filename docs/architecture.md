@@ -1,8 +1,8 @@
 # 《风信旅团》技术架构与模块接口（Architecture）
 
 > **定位**：AI 与开发者阅读和扩展代码时的“单一技术事实来源（SSOT）”。  
-> **引擎与渲染**：Godot 4.8（`GL Compatibility`）｜主窗口 `1080×960`（`canvas_items` + `keep`）｜传统 2.5D 像素逻辑视口 `540×480`（`SubViewportContainer.stretch_shrink = 2` + `NEAREST` + `snap_2d`，`32×32` 2.5D 图块 + `40×60` 四向 6 帧角色规范 + `Player/Camera2D` 平滑大卷轴）｜UI 高清层 `CanvasLayer(layer=10)`。
-> **角色资源**　17 位伙伴的地图图集每方向取六格，人物约 `40×60`，在 `80×80` 透明画布内对齐脚底。人物在逻辑视口中按原生尺寸绘制。走、跑各按八拍播放。25 位具名 NPC 中，麦穗镇 20 人按[日程](market/life.md)活动，响铃牧场 4 人在各自的工作点附近踱步，24 人都按实际位移选择行走帧，米娅在红烟堡守闸。见[角色图集](windbell/README.md)。
+> **引擎与渲染**：Godot 4.8（`GL Compatibility`）｜主窗口 `1080×960`（`canvas_items` + `keep`）｜传统 2.5D 像素逻辑视口 `540×480`（`SubViewportContainer.stretch_shrink = 2` + `NEAREST` + `snap_2d`，`32×32` 2.5D 图块 + `40×60` 四向 16 帧角色规范 + `Player/Camera2D` 平滑大卷轴）｜UI 高清层 `CanvasLayer(layer=10)`。
+> **角色资源**　17 位伙伴的地图图集每方向有 4 格待机、16 格走路、16 格跑步，人物约 `40×60`，在 `80×80` 透明画布内对齐脚底。人物在逻辑视口中按原生尺寸绘制。[FieldStride](../scripts/core/field_stride.gd) 让序幕与探索按位移选帧，脚步声在四分之一圈与四分之三圈时触发。25 位具名 NPC 中，麦穗镇 20 人按[日程](market/life.md)活动，响铃牧场 4 人在各自的工作点附近踱步，24 人都按实际位移选择行走帧，米娅在红烟堡守闸。见[角色图集](windbell/README.md)。
 >
 > **维护规则**：新增 Autoload、核心脚本、`EventBus` 信号、输入模态或系统生命周期时，必须同步更新本文档。
 
@@ -20,6 +20,7 @@ game1/
 │   └── game_state.gd              # 唯一状态写口、条件解析、批量副作用、存档序列化
 ├── scripts/
 │   ├── core/constants.gd          # GameConstants：枚举、动作名、效果类型、碰撞层、常量唯一收口
+│   ├── core/field_stride.gd      # 循环进度、帧号与落脚判定
 │   ├── core/region_tables.gd     # 地域分片结构、归属和重复 ID 检查
 │   ├── core/quest_log.gd          # 主线和支线的目标与进度
 │   ├── core/commission_board.gd   # 日常轮换、连续委托和领奖记录
@@ -149,7 +150,7 @@ Main (scripts/main.gd)
 
 [BookLeaf](../scripts/ui/book_leaf.gd) 只服务双页书架。换书时按需在禁用输入的 `SubViewport` 中绘制旧跨页及新纸背面，单次更新后直接使用视口纹理。沿中缝分条投影，不回读屏幕，不单独维护书目、页码或输入状态。标签、档案与导览使用各自的书签或高光。
 
-战斗单独使用 [CommandFeedback](../scripts/battle/command_feedback.gd) 画指令和蓄力。`BattleEngine` 仍负责即时结算。[BattleMotion](../scripts/battle/battle_motion.gd) 按目标的命中序号将 `effects` 分组，同段并行。`BattleUI` 每帧只推进一个动作时钟。[BattleFootwork](../scripts/battle/battle_footwork.gd) 根据武器、施法风格或敌招安排步法、出手帧与命中时间。弓的离弦帧与弹道共用飞行时间。[BattleWarning](../scripts/battle/battle_warning.gd) 从首段伤害记录取得实际目标，首击时收起。掉帧时依次补齐跨过的命中，`BattleCast.displayed_unit` 用本段 HP、盾数覆盖展示快照，动作完毕后恢复权威读数。[BattleInk](../scripts/battle/battle_ink.gd) 绘制弹道和命中特效。`BattleCast.impact(hits)` 只通知 `BattleUI` 更新显示，不能再扣资源、发奖或推进回合。时间与中断规则见[界面规范](ui_ux_spec.md#41-操作与动画时序)。
+战斗单独使用 [CommandFeedback](../scripts/battle/command_feedback.gd) 画指令和蓄力。`BattleEngine` 仍负责即时结算。[BattleMotion](../scripts/battle/battle_motion.gd) 按目标的命中序号将 `effects` 分组，同段并行。`BattleUI` 每帧只推进一个动作时钟。[BattleFootwork](../scripts/battle/battle_footwork.gd) 根据武器、施法风格或敌招安排步法、出手帧与命中时间。弓的离弦帧与弹道共用飞行时间。双方按槽位错开呼吸，接入动作、受击时在 60 毫秒内淡出待机偏移，收招后用 180 毫秒恢复。守势和施法保留原脚点，飞行和腾跃时影子随离地高度收缩。[BattleWarning](../scripts/battle/battle_warning.gd) 从首段伤害记录取得实际目标，首击时收起。掉帧时依次补齐跨过的命中，`BattleCast.displayed_unit` 用本段 HP、盾数覆盖展示快照，动作完毕后恢复权威读数。[BattleInk](../scripts/battle/battle_ink.gd) 绘制弹道和命中特效。`BattleCast.impact(hits)` 只通知 `BattleUI` 更新显示，不能再扣资源、发奖或推进回合。时间与中断规则见[界面规范](ui_ux_spec.md#41-操作与动画时序)。
 
 ## 3. Autoload 与核心模块契约
 
@@ -246,7 +247,7 @@ Main (scripts/main.gd)
 ### 3.5 场景与结算（M3.2）
 
 - `WorldMap` 从房间配置生成 `FieldEnemy`。收到进入信号时，先按双方当前碰撞形状复核接触，避免切图时沿用旧坐标触发战斗。接触有效后，Main 调用 `GameState.begin_battle(id, seed)` 检查探索状态、当前房间和通关标志。成功时锁定唯一战斗实例，隐藏探索视口和 HUD，打开 BattleUI。原地图与玩家坐标保留。
-- 每组一至三只，共用接触区。每个编队成员由一个 `FieldGait` 显示。游荡时 `FieldEnemy` 把本次实际位移传给各成员，固定编队和撤退等待中的成员在原地做动作。明雷脚点、接触区和阴影独立于姿势偏移。离开自由探索时停止更新。
+- 每组一至三只，共用接触区。每个编队成员由一个 `FieldGait` 显示。游荡时 `FieldEnemy` 把本次实际位移传给各成员，地面成员以实际步幅走完 32 帧，固定编队和撤退等待时按同一进度切入驻足动作。飞行动作按时间播放。明雷脚点、接触区和阴影独立于姿势偏移。离开自由探索时停止更新。
 - 游荡编队由 WorldMap 在探索时推进 FieldEnemy 沿闭合路线移动。GameState.encounter_ready 检查固定编队的胜利开关或游荡编队的再次出现时间。开战仍核对当前房间和前置条件，战胜游荡怪时记录刷新时间、经验、铜币、掉落、战斗记忆和稀有编队进度，不写任务开关。稀有编队还须满足 `lure.wins`。GameState 在胜利结算时按来源编队计数，仅击败该稀有编队才清空其进度。离开原位 64 像素后才能在该处刷新，撤退后拉开同样的距离才恢复巡游。
 - GameState 按巡逻点保存阵容序号。战胜后以战斗种子和地点 ID 初始化的独立随机数生成器等概率抽取其他序号，不消耗战斗随机数。同一时段里切图、撤退和读档保留阵容。DataManager 按时段和序号返回副本，地图显现和战斗快照共用该规则。换班时 FieldEnemy 隐去旧队，等玩家离开出生点后再显示新成员。战斗中保持开战时的成员，见闻按结算快照登记。
 - 游荡怪胜利时 BattleEngine 从快照中的持有量、品质和编队掉落表决定新物品与拆解数量。GameState 确认胜利后提交一次。`item_info` 在物品副本上计算品质加成，手账和实战共用，原始物品表保持只读。

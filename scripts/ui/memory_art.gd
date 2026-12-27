@@ -30,7 +30,7 @@ const INK := Color("5b3828")
 const RED := Color("a44129")
 const GOLD := Color("ffdf69")
 
-const WALK := [0, 1, 1, 2, 3, 4, 4, 5]
+const STRIDE := 48.0
 
 var _sky := Starfall.new()
 var _field: SubViewport
@@ -62,7 +62,7 @@ func attach(canvas: Control) -> void:
 func _person(sheet: Texture2D) -> Sprite2D:
 	var sprite := Sprite2D.new()
 	sprite.texture = sheet
-	sprite.hframes = 6
+	sprite.hframes = sheet.get_width() / GameConstants.FIELD_CELL
 	sprite.vframes = sheet.get_height() / GameConstants.FIELD_CELL
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.offset = GameConstants.FIELD_PERSON_OFFSET
@@ -70,14 +70,20 @@ func _person(sheet: Texture2D) -> Sprite2D:
 	return sprite
 
 
-func advance(child_distance: float, father_distance: float) -> void:
-	_boy_stride = _step(_boy, _boy_stride, child_distance)
-	_dad_stride = _step(_dad, _dad_stride, father_distance)
+func advance(child_distance: float, father_distance: float, running: bool = false) -> bool:
+	var previous: float = _boy_stride
+	_boy_stride = _step(_boy, _boy_stride, child_distance, running)
+	_dad_stride = _step(_dad, _dad_stride, father_distance, running)
+	return child_distance > 0.001 and FieldStride.landed(previous, _boy_stride)
 
 
-func _step(sprite: Sprite2D, phase: float, distance: float) -> float:
-	var cycle: float = fposmod(phase + distance / 36.0, 1.0) if distance > 0.001 else 0.0
-	sprite.frame_coords.x = WALK[roundi(cycle * WALK.size()) % WALK.size()]
+func _step(sprite: Sprite2D, phase: float, distance: float, running: bool) -> float:
+	if distance <= 0.001:
+		sprite.frame_coords.x = 0
+		return 0.0
+	var cycle: float = FieldStride.cycle(phase, distance, GameConstants.RUN_STRIDE if running else STRIDE)
+	var start: int = GameConstants.IDLE_FRAMES + (GameConstants.STRIDE_FRAMES if running else 0)
+	sprite.frame_coords.x = start + FieldStride.frame(cycle, GameConstants.STRIDE_FRAMES)
 	return cycle
 
 
@@ -197,6 +203,14 @@ func _family(beat: int, child: Vector2, father: Vector2, facing: int) -> void:
 		boy_direction = 3
 	elif beat <= Beat.PENCIL or beat == Beat.PAPER:
 		boy_direction = 1
+	if beat == Beat.BOOTS and approach < 1.0:
+		_step(_dad, 0.0, approach * 32, false)
+		_step(_boy, 0.0, approach * 65, false)
+	else:
+		if _dad.frame_coords.x < GameConstants.IDLE_FRAMES or beat == Beat.BOOTS:
+			_dad.frame_coords.x = floori(_time * 1.55) % GameConstants.IDLE_FRAMES
+		if _boy.frame_coords.x < GameConstants.IDLE_FRAMES or beat == Beat.BOOTS:
+			_boy.frame_coords.x = floori(_time * 1.9) % GameConstants.IDLE_FRAMES
 	_dad.position = dad.round()
 	_dad.frame_coords.y = direction
 	_boy.position = boy.round()

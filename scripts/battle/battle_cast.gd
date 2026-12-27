@@ -69,6 +69,8 @@ func setup(engine: BattleEngine) -> void:
 	for slot: int in range(_sprites.size()):
 		var area: Control = Control.new()
 		var sprite: Node2D = _sprites[slot]
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		sprite.material = preload("res://assets/shaders/field_sprite.tres")
 		if _cards.has(slot):
 			var card: Panel = _cards[slot]
 			area.position = Vector2(card.position.x, sprite.position.y * 2 - card.position.y)
@@ -92,7 +94,7 @@ func setup(engine: BattleEngine) -> void:
 		add_child(area)
 	motion = BattleMotion.new()
 	add_child(motion)
-	motion.configure(_sprites, _shadows)
+	motion.configure(_sprites, _shadows, units)
 	motion.contact.connect(_impact)
 
 
@@ -304,6 +306,8 @@ func _impact(hits: Array) -> void:
 	for hit: Dictionary in hits:
 		if hit.has("damage"):
 			_shown[hit.target] = hit
+			if hit["break"] and _cards.has(hit.target):
+				BattlePoses.rest(_sprites[hit.target], displayed_unit(hit.target), GameConstants.BattleOutcome.ACTIVE)
 	var report: Dictionary = _battle.result()
 	for slot: int in _cards:
 		var unit: Dictionary = displayed_unit(slot)

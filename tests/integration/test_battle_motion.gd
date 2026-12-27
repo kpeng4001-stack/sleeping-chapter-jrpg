@@ -15,6 +15,7 @@ func run(parent: Node, check: Callable) -> void:
 	EventBus.sfx_requested.connect(_listen)
 	_test_meters()
 	_test_fields()
+	_test_stance()
 	_test_double_shot()
 	_test_charged_attack()
 	_test_sweep()
@@ -104,6 +105,34 @@ func _test_fields() -> void:
 	_check.call(_ui._battlefield("missing") == fields.room_windbell_road, "Unknown encounter uses the default stage")
 
 
+func _test_stance() -> void:
+	var fight: BattleEngine = _start("windmill_guardian")
+	var cast: BattleCast = _ui.cast
+	var actor: AnimatedSprite2D = cast._sprites[0]
+	var foe: Sprite2D = cast._sprites[2]
+	var home: Vector2 = actor.position
+	var height: float = foe.scale.y
+	var feet: Vector2 = cast._shadows[0].position
+	_ui._process(0.4)
+	_check.call(actor.position != home and not is_equal_approx(foe.scale.y, height), "Both sides breathe while awaiting commands")
+	_check.call(is_equal_approx(actor.position.y + 72 * actor.scale.y, feet.y) and cast._shadows[0].position == feet, "Idle feet stay planted")
+	var inhale: float = actor.position.y
+	_ui._resolve(fight.act(GameConstants.BattleAction.DEFEND))
+	_ui._process(0.01)
+	_check.call(absf(actor.position.y - inhale) < 0.8, "Blend out of the current breath without snapping upright")
+	_ui._process(0.095)
+	_check.call(actor.position.y > home.y and actor.animation == &"guard", "Guard sinks into a brace before contact")
+	_ui._process(0.714)
+	_check.call(actor.position == home and is_zero_approx(actor.rotation) and actor.scale == Vector2.ONE, "Guard settles on the original mark")
+	_start("meadow_orchard")
+	var wing: Sprite2D = cast._sprites[2]
+	var shadow: Sprite2D = cast._shadows[2]
+	var mark: Vector2 = shadow.position
+	var width: float = shadow.scale.x
+	_ui._process(0.4)
+	_check.call(wing.position.y < cast.motion._home[2].y and shadow.position == mark and shadow.scale.x < width, "Hover changes shadow size without shifting ground")
+
+
 func _test_double_shot() -> void:
 	var fight: BattleEngine = _start("windbell_slimes")
 	var cast: BattleCast = _ui.cast
@@ -132,6 +161,8 @@ func _test_double_shot() -> void:
 	_ui._process(0.06)
 	_check.call(bar.value == fight.unit(2).hp and cast.displayed_unit(2).shield == 0 and gauge != null and gauge.value == 0, "Second arrow breaks the shield")
 	_check.call(shield.texture == _ui.get_theme_icon(&"broken", &"Combat"), "Broken shield on impact")
+	var foe: Sprite2D = cast._sprites[2]
+	_check.call(foe.hframes == 3 and foe.frame == 2 and not is_zero_approx(foe.rotation), "Break pose starts on the hit, with directional recoil")
 	_check.call(cast._tags[2][1].texture == _ui.get_theme_icon(&"wind", &"Combat"), "Wind appears on impact")
 	_check.call(_cues == ["gust", "shield_hit", "shield_break"], "Break replaces contact sound on that beat only")
 	var number: Dictionary = cast.motion._numbers["2/damage"]
@@ -192,7 +223,9 @@ func _test_sweep() -> void:
 	var block: float = left.x - _ui.cast._sprites[0].position.x
 	var hurt: float = right.x - _ui.cast._sprites[1].position.x
 	_check.call(hurt > block and block > 0, "Blocking reduces knockback")
-	_ui._process(0.419)
+	_ui._process(0.33)
+	_check.call(foe.hframes == 1 and foe.position == planted, "Guardian lowers the fist when it steps back")
+	_ui._process(0.089)
 	_check.call(_ui.menu == GameConstants.BattleMenu.RESOLVING, "Warning consumes existing time")
 	_ui._process(0.002)
 	_check.call(not banner.visible and foe.position == planted, "Acted enemy returns and its banner stays hidden")
@@ -204,6 +237,7 @@ func _test_support() -> void:
 	_ui._resolve(fight.act(GameConstants.BattleAction.SKILL, 2, "skill_survey_eye"))
 	_ui._process(0.15)
 	_check.call(_ui.cast._tags[3][0].texture == _ui.get_theme_icon(&"fire", &"Combat"), "Survey updates the matching enemy symbol")
+	_check.call(_ui.cast._sprites[0].position != _ui.cast.motion._home[0], "Scan has a casting gesture")
 	_check.call(_cues == ["scan"] and _ui.cast._tags[2][0].texture == _ui.cast._tags[3][0].texture and _ui.cast._tags[2][0].accessibility_name == "火", "Survey reveals all matching enemies without impact")
 	_ui._process(0.68)
 	_ui._resolve(fight.act(GameConstants.BattleAction.SKILL, -1, "skill_skillet_feast"))
@@ -212,7 +246,7 @@ func _test_support() -> void:
 
 
 func _test_footwork() -> void:
-	var times: Dictionary = {"raine": 0.13, "hilda": 0.22, "amu": 0.2, "noah": 0.18, "fina": 0.10, "kasim": 0.17}
+	var times: Dictionary = {"raine": 0.13, "hilda": 0.22, "amu": 0.2, "noah": 0.18, "fina": 0.10, "kasim": 0.17, "mia": 0.18}
 	var recoil: Dictionary = {}
 	for id: String in times:
 		var party: Array[String] = [id, "hilda" if id != "hilda" else "raine"]
@@ -235,12 +269,17 @@ func _test_footwork() -> void:
 				_check.call(travel.x < -15 and travel.y > 5 and actor.frame == 0, "Shield braces low before contact")
 			"fina":
 				_check.call(travel.x > 400, "Daggers reach melee range first")
+			"mia":
+				_check.call(travel.x > 12 and travel.y < -8, "Axe lifts and advances on the downswing")
 			"kasim":
 				_check.call(actor.position.y < cast._shadows[0].position.y - 84, "Sword follows a rising arc")
 			"noah":
 				_check.call(absf(travel.x) < 8 and travel.y < 0, "Star staff raises in place")
 			"amu":
 				_check.call(travel.y < -9 and travel.x > 0, "Leaf staff hops forward")
+		_check.call(not is_zero_approx(actor.rotation), id + " transfers weight while winding up")
+		if id in ["kasim", "mia"]:
+			_check.call(cast._shadows[0].scale.x < 1.35, id + " leaves a smaller shadow during the leap")
 		_ui._process(times[id] - 0.091)
 		_check.call(_ui._damage.is_empty(), id + " waits for contact")
 		_ui._process(0.041)
@@ -248,6 +287,7 @@ func _test_footwork() -> void:
 		_check.call(_ui._damage.size() == 1 and recoil[id] > 0, id + " impacts once")
 		_ui._process(0.779 - times[id])
 		_check.call(actor.position == home and _ui.menu == GameConstants.BattleMenu.RESOLVING, id + " returns within the original window")
+		_check.call(is_zero_approx(actor.rotation) and actor.scale == Vector2.ONE, id + " settles upright")
 	_check.call(recoil.hilda > recoil.kasim and recoil.kasim > recoil.raine and recoil.raine > recoil.fina, "Knockback follows weapon weight")
 
 
@@ -274,7 +314,10 @@ func _test_enemy_moves() -> void:
 			_check.call(not warning.visible and _ui._damage.size() == count, skill + " all contacts by 415 ms")
 			for slot: int in _ui._damage:
 				_check.call(warning.targets.has(motion._feet[slot]) and motion._numbers["%d/damage" % slot].count == info.hits, skill + " warning matches actual victim and hits")
-			_ui._process(0.401)
+			_ui._process(0.37)
+			var actor: Sprite2D = _ui.cast._sprites[2]
+			_check.call(actor.hframes == 1 and actor.position == motion._home[2] and is_zero_approx(actor.rotation), skill + " completes follow-through")
+			_ui._process(0.031)
 			_check.call(motion.get_child_count() == 0 and _ui.menu == GameConstants.BattleMenu.COMMAND, skill + " releases input without a delay")
 
 

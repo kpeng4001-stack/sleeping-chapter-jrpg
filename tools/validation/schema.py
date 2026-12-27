@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 import math
 from pathlib import Path
 import re
+import struct
 
 # Each pair lists required and optional fields. Dynamic maps keep their own key space.
 RECORDS = {
@@ -16,7 +17,7 @@ RECORDS = {
     "dialogues": ("id lines actions", "staging title"),
     "encounters": ("id can_escape enemies", "clear_flag story respawn_minutes gear_drop lure rotation"),
     "enemies": ("id name level max_hp atk def spd max_shield weaknesses exp_reward gold_reward drops skills "
-                "sprite_path family trail_name trace codex_note", "codex_id faces_left field_walk assist"),
+                "sprite_path family trail_name trace codex_note field_walk", "codex_id faces_left assist"),
     "interactables": ("id default display_name room path_actions", "sprite_path sprite_variant wind_dial quest"),
     "items": ("id name category description roast price initial_qty", "battle_effect meal_effect passive material catalyst_rate source affix awakening native"),
     "npcs": ("id name title sprite_frames portrait default_facing interactable_id", ""),
@@ -34,7 +35,7 @@ RECORDS = {
 CONFIGS = {
     "journey": "overture prelude morning inscription address register route milestones quests commissions",
     "audio": "levels fade_seconds duck_db victory_duck_db typing_interval clause_pause target_delay bridge_delay "
-             "step_distance tracks score ambience sfx zones rooms night prelude_zone opening_track battle_default battle_rooms encounters story weapons skills",
+             "tracks score ambience sfx zones rooms night prelude_zone opening_track battle_default battle_rooms encounters story weapons skills",
     "battle_rules": "roaming attack_factor defense_factor keepsake_resistance keepsake_traits weakness_multiplier break_multiplier defend_multiplier variance "
                     "critical_chance critical_multiplier tie_jitter bp_initial bp_cap bp_recovery damage_boost "
                     "heal_boost escape_base escape_speed_factor escape_min escape_max forge reforge field_loot gear_pairs gear_specialties growth defeat",
@@ -609,12 +610,9 @@ class Schema:
                 path = f"{name}.{key}.sprite_frames"
                 before = len(self.errors)
                 self.asset(obj["sprite_frames"], path, (".tres",))
-                if name == "npcs" and len(self.errors) == before:
+                if len(self.errors) == before:
                     source = (self.root / obj["sprite_frames"][6:]).read_text(encoding="utf8")
-                    tracks = set(re.findall(r'"name"\s*:\s*&?"(\w+)"', source))
-                    expected = {f"{gait}_{d}" for gait in ("idle", "walk") for d in ("up", "down", "left", "right")}
-                    if expected - tracks:
-                        self.fail(path, f"missing NPC animations {sorted(expected - tracks)}")
+                    self.field_tracks(source, path, name == "characters")
         for key, obj in tables["path_actions"].items():
             actor = obj["actor_id"]
             if not isinstance(actor, str) or tables["characters"].get(actor, {}).get("path_action_id") != key:
@@ -646,6 +644,14 @@ class Schema:
                     self.asset(motion["sheet"], path + ".sheet", (".png",))
                     if motion["sheet"] != f"res://assets/sprites/gaits/{key}.png":
                         self.fail(path + ".sheet", "expected the matching enemy sheet")
+                    else:
+                        file = self.root / motion["sheet"][6:]
+                        if file.is_file() and file.resolve().is_relative_to(self.root / "assets"):
+                            with file.open("rb") as image:
+                                header = image.read(24)
+                            rows = 2 if motion["gait"] == "fly" else 4
+                            if len(header) < 24 or struct.unpack(">II", header[16:]) not in ((2048, rows * 128), (3072, rows * 192)):
+                                self.fail(path + ".sheet", "expected two strips per 32-frame cycle and a rest cycle on land")
                     if motion["gait"] not in ("step", "hop", "fly"):
                         self.fail(path + ".gait", "expected step, hop or fly")
                     if type(motion["period_ms"]) is not int or motion["period_ms"] <= 0:
@@ -661,6 +667,19 @@ class Schema:
                 notes = page.get("footnotes", [])
                 if not isinstance(notes, list) or not all(isinstance(note, str) for note in notes):
                     self.fail(where + ".footnotes", "expected array of strings")
+
+    def field_tracks(self, source: str, path: str, party: bool) -> None:
+        names = re.findall(r'"frames"\s*:\s*\[([^\]]*)\]\s*,\s*"loop"\s*:\s*(true|false)\s*,\s*"name"\s*:\s*&?"(\w+)"', source)
+        tracks = {name: (re.findall(r'SubResource\("(\w+)"\)', frames), loop) for frames, loop, name in names}
+        for direction in ("down", "left", "up", "right"):
+            used = set()
+            for gait in (("idle", "walk", "run") if party else ("idle", "walk")):
+                name = f"{gait}_{direction}"
+                keys, loop = tracks.get(name, ([], "false"))
+                count = 4 if gait == "idle" else 16
+                if loop != "true" or len(keys) != count or len(set(keys) - used) != count:
+                    self.fail(path, f"{name} needs a complete loop with {count} independent poses")
+                used.update(keys)
 
     def interactions(self, tables: dict) -> None:
         for key, obj in tables["interactables"].items():
@@ -830,13 +849,6 @@ class Schema:
                     self._placement(name, obj, where, bounds, seen)
                     if obj.get("sprite_path", "") != "" or name == "decorations":
                         self.asset(obj["sprite_path"], where + ".sprite_path")
-                    if name == "encounters" and room["region"] == "greenfield":
-                        foes = tables["encounters"].get(str(obj["id"]), {}).get("enemies", [])
-                        if isinstance(foes, list):
-                            for foe in foes:
-                                record = tables["enemies"].get(str(foe), {})
-                                if record and "field_walk" not in record:
-                                    self.fail(f"enemies.{foe}.field_walk", f"missing field animation for {where}")
                     if name not in ("npcs", "interactables"):
                         continue
                     item = obj.get("id")

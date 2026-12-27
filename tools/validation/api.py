@@ -11,6 +11,7 @@ MODULES = {
     "GameState": "autoload/game_state.gd",
     "EventBus": "autoload/event_bus.gd",
     "CommissionBoard": "scripts/core/commission_board.gd",
+    "FieldStride": "scripts/core/field_stride.gd",
     "HeroGrowth": "scripts/core/hero_growth.gd",
     "InteractionRules": "scripts/core/interaction_rules.gd",
     "LessonBook": "scripts/core/lesson_book.gd",

@@ -289,6 +289,7 @@
       "drops": [{ "id": "old_gear", "chance": 1.0 }],
       "skills": ["heavy_sweep"],
       "sprite_path": "res://assets/sprites/enemies/boss_steam_colossus.png",
+      "field_walk": {"sheet": "res://assets/sprites/gaits/steam_colossus.png", "gait": "step", "period_ms": 2600, "stride": 68},
       "codex_id": "",
       "family": "守卫",
       "trail_name": "深井铲煤声",
@@ -429,6 +430,7 @@
         "valve_snap"
       ],
       "sprite_path": "res://assets/sprites/enemies/boiler_crab.png",
+      "field_walk": {"sheet": "res://assets/sprites/gaits/boiler_crab.png", "gait": "step", "period_ms": 1560, "stride": 54},
       "codex_id": "",
       "family": "甲壳",
       "trail_name": "漏气的铜阀",
@@ -466,6 +468,7 @@
         "crystal_roll"
       ],
       "sprite_path": "res://assets/sprites/enemies/geode.png",
+      "field_walk": {"sheet": "res://assets/sprites/gaits/geode.png", "gait": "step", "period_ms": 1920, "stride": 62},
       "codex_id": "",
       "family": "岩灵",
       "trail_name": "会跑的蓝晶",
@@ -503,6 +506,7 @@
         "slag_splash"
       ],
       "sprite_path": "res://assets/sprites/enemies/slag_slime.png",
+      "field_walk": {"sheet": "res://assets/sprites/gaits/slag_slime.png", "gait": "hop", "period_ms": 1420, "stride": 91},
       "codex_id": "",
       "family": "软泥",
       "trail_name": "跳动的余火",
@@ -540,6 +544,7 @@
         "rail_rush"
       ],
       "sprite_path": "res://assets/sprites/enemies/ore_cart.png",
+      "field_walk": {"sheet": "res://assets/sprites/gaits/ore_cart.png", "gait": "step", "period_ms": 1360, "stride": 137},
       "codex_id": "",
       "family": "机巧",
       "trail_name": "矿轨黄灯",

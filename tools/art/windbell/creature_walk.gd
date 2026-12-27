@@ -1,14 +1,15 @@
 extends SceneTree
 
-const FRAMES := 16
+const COLUMNS := 16
+const FRAMES := 32
 const ART := "assets/sprites/gaits/"
 const OUTLINE := Color("402334")
 const LEGS := {
-	"reed_duck": [[0, 98, 240], [67, 125], 206, "e68531"],
-	"cap_courier": [[0, 110, 240], [83, 143], 205, "f5c793"],
-	"moss_stag": [[38, 84, 120, 160, 215], [68, 102, 142, 185], 201, "976350"],
-	"bronze_beetle": [[0, 83, 121, 155, 205, 240], [58, 106, 135, 183, 216], 196, "324353"],
-	"basalt_tortoise": [[0, 75, 105, 174, 240], [45, 90, 140, 202], 205, "645063"],
+	"reed_duck": [[0, 88, 240], [67, 125], 201, "e68531", 8],
+	"cap_courier": [[49, 110, 163], [83, 143], 211, "f5c793", 15],
+	"moss_stag": [[34, 85, 120, 160, 215], [71, 102, 142, 180], 188, "976350", 10],
+	"bronze_beetle": [[0, 80, 118, 154, 201, 240], [58, 106, 135, 183, 216], 195, "324353", 10],
+	"basalt_tortoise": [[0, 75, 105, 172, 240], [45, 90, 140, 202], 203, "645063", 15],
 }
 var _parts: Dictionary = {}
 var _body: Image
@@ -16,6 +17,7 @@ var _board: Image
 var _size: int
 var _center: Vector2
 var _planted: bool
+var _reach: float
 
 
 func _init() -> void:
@@ -24,8 +26,7 @@ func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(base_dir + ART)
 	for id: String in foes:
 		var foe: Dictionary = foes[id]
-		if not foe.has("field_walk"):
-			continue
+		_reach = foe.field_walk.stride * (-0.25 if foe.get("faces_left", false) else 0.25)
 		_body = Image.load_from_file(base_dir + String(foe.sprite_path).trim_prefix("res://"))
 		_body.convert(Image.FORMAT_RGBA8)
 		_size = _body.get_width()
@@ -33,9 +34,9 @@ func _init() -> void:
 		_parts.clear()
 		_split(id)
 		var cell: int = 192 if _size == 320 else 128
-		var rows: int = 2 if foe.field_walk.gait == "step" else 1
-		var sheet := Image.create_empty(cell * FRAMES, cell * rows, false, Image.FORMAT_RGBA8)
-		for i: int in FRAMES * rows:
+		var rows: int = 2 if foe.field_walk.gait == "fly" else 4
+		var sheet := Image.create_empty(cell * COLUMNS, cell * rows, false, Image.FORMAT_RGBA8)
+		for i: int in COLUMNS * rows:
 			_planted = i >= FRAMES
 			_board = Image.create_empty(_size * 2, _size * 2, false, Image.FORMAT_RGBA8)
 			_draw_pose(id, (i % FRAMES) * TAU / FRAMES)
@@ -44,7 +45,7 @@ func _init() -> void:
 			assert(Rect2i(pad, pad, _size * 3 >> 1, _size * 3 >> 1).encloses(rect), id + str(rect))
 			var frame: Image = _board.get_region(Rect2i(pad, pad, _size * 3 >> 1, _size * 3 >> 1))
 			frame.resize(cell, cell, Image.INTERPOLATE_LANCZOS)
-			sheet.blit_rect(frame, Rect2i(0, 0, cell, cell), Vector2i(i % FRAMES * cell, int(_planted) * cell))
+			sheet.blit_rect(frame, Rect2i(0, 0, cell, cell), Vector2i(i % COLUMNS * cell, (i >> 4) * cell))
 		assert(sheet.save_png(base_dir + ART + id + ".png") == OK)
 		print("Field poses ", id)
 	quit()
@@ -72,6 +73,29 @@ func _split(id: String) -> void:
 		_parts["body"] = _body
 		return
 	match id:
+		"steam_colossus":
+			_cut("steam", [0, 0, 154, 0, 154, 73, 128, 64, 107, 69, 93, 78, 0, 80])
+			_cut("vent", [154, 0, 320, 0, 320, 75, 200, 76, 179, 76, 154, 87])
+			_cut("near", [62, 278, 102, 272, 153, 265, 164, 320, 60, 320])
+			_cut("far", [177, 269, 220, 259, 261, 278, 270, 320, 167, 320])
+			_cut("fist", [0, 185, 78, 181, 116, 193, 124, 224, 127, 263, 91, 287, 0, 286])
+			_cut("claw", [228, 193, 270, 185, 320, 188, 320, 289, 254, 283, 230, 254])
+		"boiler_crab":
+			_cut("pincer", [0, 139, 37, 144, 71, 151, 69, 179, 51, 210, 33, 240, 0, 240])
+			_cut("claw", [42, 240, 66, 186, 90, 163, 123, 150, 148, 181, 139, 219, 137, 240])
+			_cut("near", [151, 183, 186, 170, 203, 196, 199, 240, 151, 240])
+			_cut("far", [193, 167, 240, 149, 240, 240, 196, 240, 203, 195])
+			_cut("valve", [72, 0, 153, 0, 157, 85, 97, 88, 72, 84])
+		"geode":
+			_cut("near", [0, 159, 48, 157, 78, 177, 72, 240, 0, 240])
+			_cut("far", [123, 240, 128, 180, 162, 158, 193, 148, 240, 152, 240, 240])
+			_cut("crystals", [77, 0, 240, 0, 240, 159, 203, 145, 182, 109, 145, 97, 117, 86, 71, 75])
+		"slag_slime":
+			_cut("shell", [0, 0, 240, 0, 240, 154, 202, 151, 154, 179, 130, 174, 108, 114, 65, 143, 40, 133, 0, 180])
+		"ore_cart":
+			_cut("ore", [0, 0, 240, 0, 240, 78, 196, 93, 125, 107, 79, 111, 0, 105])
+			_cut("near", [103, 240, 110, 194, 127, 181, 148, 182, 158, 208, 147, 240])
+			_cut("far", [157, 240, 165, 190, 175, 174, 201, 162, 223, 174, 240, 240])
 		"lily_frog":
 			_cut("flower", [128, 0, 240, 0, 240, 87, 204, 99, 150, 81, 128, 50])
 		"soot_drake":
@@ -79,17 +103,17 @@ func _split(id: String) -> void:
 		"mimic":
 			_cut("lid", [0, 0, 240, 0, 240, 118, 189, 121, 133, 111, 88, 111, 0, 121])
 		"peach_fairy":
-			_cut("wing", [116, 126, 155, 89, 150, 40, 181, 0, 240, 0, 240, 216, 174, 197, 156, 140])
+			_cut("wing", [110, 128, 147, 102, 161, 70, 148, 46, 138, 0, 240, 0, 240, 178, 178, 165, 147, 141])
 		"moon_moth":
-			_cut("wing", [91, 108, 127, 42, 240, 21, 240, 240, 174, 235, 146, 178, 95, 143])
+			_cut("wing", [94, 115, 76, 97, 85, 77, 74, 25, 240, 18, 240, 240, 165, 234, 156, 202, 111, 151, 104, 143])
 		"kiln_wyvern":
-			_cut("wing", [132, 0, 240, 0, 240, 130, 194, 154, 163, 138, 133, 133, 112, 117, 133, 83])
+			_cut("wing", [116, 42, 139, 26, 240, 33, 240, 130, 206, 133, 205, 148, 178, 168, 159, 149, 137, 137, 111, 119, 129, 100, 123, 73, 114, 65])
 		"gauge_jelly":
 			_cut("left", [0, 128, 86, 128, 91, 240, 0, 240])
 			_cut("right", [143, 126, 240, 126, 240, 240, 147, 240])
 			_cut("core", [0, 140, 240, 140, 240, 240, 0, 240])
 		"wheat_boar", "clock_lion":
-			var edges: Array = [22, 75, 119, 164, 209] if id == "wheat_boar" else [16, 78, 129, 184, 238]
+			var edges: Array = [22, 76, 116, 162, 212] if id == "wheat_boar" else [16, 76, 129, 189, 238]
 			for i: int in 4:
 				_cut(str(i), [edges[i], 199, edges[i + 1], 199, edges[i + 1], 240, edges[i], 240])
 		"star_hare":
@@ -121,10 +145,10 @@ func _split(id: String) -> void:
 			_cut("key", [0, 0, 210, 0, 207, 50, 133, 49, 86, 62, 0, 65])
 			_cut("wing", [0, 150, 70, 121, 95, 115, 119, 149, 105, 177, 34, 225, 0, 225])
 		"wheat_squirrel":
-			_cut("tail", [0, 0, 124, 0, 130, 67, 93, 58, 108, 121, 54, 154, 88, 203, 91, 220, 0, 220])
+			_cut("tail", [0, 0, 102, 0, 137, 70, 110, 72, 96, 66, 108, 121, 104, 135, 71, 147, 45, 169, 0, 161])
 		"windmill_golem":
-			_cut("near", [58, 268, 161, 260, 163, 320, 51, 320])
-			_cut("far", [181, 260, 278, 253, 302, 320, 170, 320])
+			_cut("near", [58, 272, 139, 268, 164, 260, 169, 320, 51, 320])
+			_cut("far", [184, 262, 228, 268, 282, 256, 302, 320, 170, 320])
 			_cut("fist", [45, 178, 118, 172, 144, 231, 131, 269, 66, 277, 46, 211])
 			_cut("blade", [0, 0, 320, 0, 320, 220, 270, 194, 244, 124, 222, 118, 217, 70, 163, 62, 130, 90, 112, 122, 80, 145, 63, 211, 0, 233])
 		_:
@@ -158,19 +182,31 @@ func _joint(a: Vector2, b: Vector2, radius: int, color: Color) -> void:
 				_board.fill_rect(Rect2i(pos.x - width, pos.y + y, width * 2 + 1, 1), OUTLINE if r == radius else color)
 
 
-func _foot(key: String, pivot: Vector2, phase: float, reach: float, lift: float, radius: int, color: Color) -> void:
+func _wheel(key: String, center: Vector2, roll: float) -> void:
+	_place(key, center, Vector2.ZERO)
+	for i: int in 3:
+		var spoke: Vector2 = Vector2.from_angle(TAU * i / 3.0 - roll) * Vector2(9, 13)
+		spoke.y -= 0.32 * spoke.x
+		_joint(center + spoke * 0.52, center + spoke, 4, Color("e69455" if i == 0 else "936058"))
+
+
+func _foot(key: String, pivot: Vector2, phase: float, lift: float, radius: int, color: Color) -> void:
 	var t: float = fposmod(phase / TAU, 1.0)
 	var x: float = 1.0 - 4.0 * t if t <= 0.5 else cos(TAU * t)
 	var h: float = maxf(0.0, -sin(phase))
-	var move := Vector2(reach * x * (h if _planted else 1.0), -lift * h)
+	x *= signf(_reach)
+	var move := Vector2.ZERO if _planted else Vector2(absf(_reach) * x, -lift * h)
 	_joint(pivot - Vector2(0, 11), pivot + move + Vector2(0, 6), radius, color)
-	_place(key, pivot, move, 0.23 * h * x)
+	_place(key, pivot, move, 0.0 if _planted else 0.23 * h * x)
 
 
 func _draw_pose(id: String, phase: float) -> void:
-	var wave: float = sin(phase)
-	var bounce: float = absf(wave)
-	var arc: float = maxf(0.0, sin(phase * 0.5) - 0.25) / 0.75
+	var wave: float = sin(phase) * (0.42 if _planted else 1.0)
+	var bounce: float = (0.5 - 0.5 * cos(phase)) if _planted else wave * wave
+	var flight: float = clampf((phase / TAU - 0.12) / 0.76, 0.0, 1.0)
+	var arc: float = 0.0 if _planted else 4.0 * flight * (1.0 - flight)
+	var spring: float = 0.032 * sin(phase - 0.6) if _planted else 0.09 * wave - 0.085 * (1.0 - arc)
+	var shape := Vector2(1.0 - spring * 0.5, 1.0 + spring)
 	var up := Vector2.UP
 	if LEGS.has(id):
 		var rig: Array = LEGS[id]
@@ -178,23 +214,63 @@ func _draw_pose(id: String, phase: float) -> void:
 		for i: int in rig[1].size():
 			var opposite: bool = i % 2 == 1 if small or id == "bronze_beetle" else i in [0, 3]
 			var lift: int = 9 if id == "basalt_tortoise" else 13
-			var reach: int = 17 if id == "moss_stag" else 11
-			_foot(str(i), Vector2(rig[1][i], rig[2]), phase + (PI if opposite else 0.0), reach, lift, 8, Color(rig[3]))
-		_place("body", Vector2(120, 179), up * bounce * (6 if small else 3), wave * (0.055 if small else 0.02))
+			_foot(str(i), Vector2(rig[1][i], rig[2]), phase + (PI if opposite else 0.0), lift, rig[4], Color(rig[3]))
+		if id == "cap_courier":
+			_joint(Vector2(91, 191), Vector2(123, 191), 23, Color("e0a279"))
+		_place("body", Vector2(120, 179), up * bounce * (6 if small else 3), wave * (0.045 if small else 0.026))
 		return
 	match id:
+		"steam_colossus":
+			var body := Vector2(5 * wave, -6 * bounce)
+			_place("steam", Vector2(121, 67), body + Vector2(0, 7), 0.18 * sin(phase - 0.6), Vector2(1.0 + 0.09 * wave, 1.0 + 0.24 * cos(phase)))
+			_place("vent", Vector2(188, 76), body + Vector2(0, 6), 0.21 * cos(phase), Vector2(1.0 - 0.12 * wave, 1.0 - 0.25 * cos(phase)))
+			_foot("near", Vector2(118, 272), phase, 18, 24, Color("764842"))
+			_foot("far", Vector2(203, 272), phase + PI, 18, 24, Color("764842"))
+			_place("body", Vector2(160, 190), body, 0.032 * wave)
+			var swing: float = (0.065 if _planted else 0.23) * cos(phase - 0.45)
+			_place("claw", Vector2(258, 198), body + Vector2(-5, -7 + 3 * wave), -swing)
+			_place("fist", Vector2(81, 192), body + Vector2(4, -6 - 4 * wave), swing)
+		"boiler_crab":
+			_foot("far", Vector2(206, 174), phase + PI, 15, 11, Color("386064"))
+			_foot("near", Vector2(179, 179), phase, 17, 11, Color("386064"))
+			var body := Vector2(3 * wave, -6 * bounce)
+			_place("pincer", Vector2(71, 167), body + Vector2(6, -3), 0.21 * sin(phase - 0.4))
+			_place("valve", Vector2(129, 82), body + Vector2(0, 4 - 5 * wave), 0.10 * wave, Vector2(0.93 + 0.07 * cos(phase), 1))
+			_place("body", Vector2(135, 165), body, 0.047 * wave)
+			_place("claw", Vector2(137, 163), body + Vector2(6, 3 * wave), -0.26 * sin(phase - 0.4))
+		"geode":
+			var body := Vector2(5 * wave, -7 * bounce)
+			_place("crystals", Vector2(139, 102), body + Vector2(-4, 7), 0.062 * sin(phase - 0.6))
+			_joint(Vector2(163, 164), Vector2(189, 173), 26, Color("784561"))
+			_place("body", Vector2(120, 191), body, 0.056 * wave)
+			_foot("near", Vector2(48, 171), phase, 19, 21, Color("623949"))
+			_foot("far", Vector2(160, 173), phase + PI, 19, 26, Color("623949"))
+		"slag_slime":
+			var hop: Vector2 = up * 34 * arc
+			_place("body", Vector2(120, 226), hop, 0, Vector2(1.0 - spring, 1.0 + 1.4 * spring))
+			_place("shell", Vector2(119, 134), hop + Vector2(4 * wave, 7 - 112 * spring + 4 * sin(phase - 0.85)), -0.08 * wave)
+		"ore_cart":
+			var body := Vector2.ZERO if _planted else up * (2.5 * bounce)
+			_joint(Vector2(128, 180), Vector2(189, 166), 17, Color("653843"))
+			_place("ore", Vector2(128, 107), body + Vector2(2 * wave, 7 - 4 * wave), -0.043 * wave)
+			_place("body", Vector2(137, 194), body, 0.025 * wave, Vector2(1.0, 1.0 + 0.012 * sin(phase - 0.5)))
+			var roll: float = 0.0 if _planted else phase
+			_wheel("near", Vector2(134, 207), roll)
+			_wheel("far", Vector2(194, 194), roll)
 		"lily_frog", "soot_drake", "mimic":
 			var jump: Vector2 = up * arc * (43 if id == "lily_frog" else 22)
 			var tilt: float = -0.068 * wave
 			if id == "soot_drake":
 				_place("tail", Vector2(179, 192), jump + Vector2(-7, 0), 0.21 * cos(phase))
-			_place("body", Vector2(120, 202), jump, tilt)
+			_place("body", Vector2(120, 202), jump, tilt, shape)
 			if id == "lily_frog":
-				_place("flower", Vector2(178, 76), jump + Vector2(143 * tilt, 4), 0.16 * sin(phase - 0.8))
+				_place("flower", Vector2(178, 76), jump + Vector2(143 * tilt, 4 - spring * 126), 0.16 * sin(phase - 0.8))
 			if id == "mimic":
-				_place("lid", Vector2(189, 115), jump + Vector2(85 * tilt, 3), tilt + 0.14 * arc)
+				_place("lid", Vector2(189, 115), jump + Vector2(85 * tilt, 3 - spring * 87), tilt + 0.14 * arc, shape)
 		"peach_fairy", "moon_moth", "kiln_wyvern":
 			var pivot := Vector2(124, 129) if id == "peach_fairy" else Vector2(103, 132)
+			if id == "kiln_wyvern":
+				pivot = Vector2(125, 126)
 			var strength: float = 0.29 if id == "kiln_wyvern" else 0.42
 			_place("wing", pivot, Vector2(-6, 0), strength * wave, Vector2(0.86 + 0.14 * cos(phase), 1))
 			_place("body", pivot, Vector2.ZERO, -0.055 * cos(phase))
@@ -209,32 +285,32 @@ func _draw_pose(id: String, phase: float) -> void:
 			for i: int in [1, 3, 0, 2]:
 				var swing: float = phase + (PI if i in [0, 3] else 0.0)
 				var fur := Color("a7673d" if boar else "cd9958")
-				_foot(str(i), Vector2(paws[i], 201), swing, 15 if boar else 13, 13, 14, fur if i % 2 == 0 else fur.darkened(0.35))
+				_foot(str(i), Vector2(paws[i], 201), swing, 13, 16, fur if i % 2 == 0 else fur.darkened(0.35))
 			_place("body", Vector2(120, 161), up * bounce * (7 if boar else 4), wave * (0.04 if boar else 0.025))
 		"star_hare":
 			var hop: Vector2 = up * 36 * arc
 			_joint(Vector2(149, 174) + hop, Vector2(168, 209) + hop, 13, Color("ffedd1"))
 			_place("paw", Vector2(151, 195), hop + up * 8 * arc, -0.58 * arc)
-			_place("ears", Vector2(162, 79), hop + Vector2(6, 8), 0.14 * cos(phase))
-			_place("body", Vector2(145, 152), hop, -0.08 * wave)
+			_place("ears", Vector2(162, 79), hop + Vector2(6, 8 - spring * 124), 0.14 * cos(phase))
+			_place("body", Vector2(145, 203), hop, -0.08 * wave, shape)
 		"wheat_slime":
-			var stretch: float = 0.13 * sin(phase - 0.8) - 0.14 * (1.0 - arc)
+			var stretch: float = spring * 1.55
 			var size := Vector2(1.0 - 0.6 * stretch, 1.0 + stretch)
 			var hop: Vector2 = up * 30.0 * arc
 			_place("body", Vector2(120, 231), hop, 0, size)
 			_place("sprout", Vector2(118, 93), hop + up * (138 * stretch - 9), 0.21 * cos(phase))
 		"grumpy_scarecrow":
-			_foot("far", Vector2(153, 195), phase + PI, 26, 19, 8, Color("b47941"))
-			_foot("near", Vector2(101, 195), phase, 26, 19, 8, Color("b47941"))
+			_foot("far", Vector2(153, 195), phase + PI, 19, 8, Color("b47941"))
+			_foot("near", Vector2(101, 195), phase, 19, 8, Color("b47941"))
 			_place("body", Vector2(122, 173), up * 8 * bounce, 0.07 * wave)
 			_place("fork", Vector2(68, 150), Vector2(6 * wave, -7 * bounce), -0.15 * cos(phase))
 		"lost_ram":
 			for i: int in 4:
-				_foot(str(i), Vector2(60 + i * 34, 205), phase + (PI if i in [0, 3] else 0.0), 14, 15, 10, Color("bea184"))
+				_foot(str(i), Vector2(60 + i * 34, 205), phase + (PI if i in [0, 3] else 0.0), 15, 10, Color("bea184"))
 			_place("body", Vector2(133, 151), up * 7 * bounce, 0.045 * wave)
 		"mail_mole":
-			_foot("far", Vector2(175, 203), phase + PI, 15, 12, 14, Color("624354"))
-			_foot("near", Vector2(85, 203), phase, 15, 12, 14, Color("624354"))
+			_foot("far", Vector2(175, 203), phase + PI, 12, 14, Color("624354"))
+			_foot("near", Vector2(85, 203), phase, 12, 14, Color("624354"))
 			_place("mail", Vector2(72, 132), Vector2(9, -5 * bounce), 0.2 * cos(phase))
 			_place("body", Vector2(116, 199), up * 7 * bounce, 0.05 * wave)
 		"honey_guard":
@@ -246,8 +322,8 @@ func _draw_pose(id: String, phase: float) -> void:
 			_joint(Vector2(129, 97), Vector2(146, 149), 5, Color("96a53b"))
 			_place("body", Vector2(145, 154), Vector2.ZERO, -0.18 * sin(phase + 0.6))
 		"bell_magpie":
-			_foot("far", Vector2(142, 193), phase + PI, 18, 14, 6, Color("92603c"))
-			_foot("near", Vector2(110, 195), phase, 18, 14, 6, Color("92603c"))
+			_foot("far", Vector2(142, 193), phase + PI, 14, 6, Color("92603c"))
+			_foot("near", Vector2(110, 195), phase, 14, 6, Color("92603c"))
 			_joint(Vector2(88, 163), Vector2(137, 145), 23, Color("263463"))
 			_place("body", Vector2(118, 190), up * 6 * bounce, -0.05 * wave)
 			_joint(Vector2(85, 169), Vector2(128, 148), 9, Color("345688"))
@@ -257,14 +333,15 @@ func _draw_pose(id: String, phase: float) -> void:
 			_place("key", Vector2(114, 53), hop + Vector2(0, 4), 0.28 * wave, Vector2(0.78 + 0.22 * cos(phase), 1))
 			_joint(Vector2(70, 167) + hop, Vector2(109, 143) + hop, 28, Color("805230"))
 			_place("body", Vector2(121, 223), hop, 0.035 * wave)
-			_place("wing", Vector2(95, 144), hop, 0.83 * arc)
+			_place("wing", Vector2(95, 144), hop, 0.13 * sin(phase - 0.4) if _planted else 0.83 * arc)
 		"wheat_squirrel":
 			var hop: Vector2 = up * 26 * arc
-			_place("tail", Vector2(83, 198), hop + Vector2(9, 0), -0.22 * cos(phase))
-			_place("body", Vector2(123, 219), hop, -0.12 * wave)
+			_joint(Vector2(68, 124) + hop, Vector2(88, 148) + hop, 35, Color("994125"))
+			_place("tail", Vector2(81, 142), hop + Vector2(17, 9), -0.125 * cos(phase))
+			_place("body", Vector2(123, 219), hop, -0.12 * wave, shape)
 		"windmill_golem":
-			_place("blade", Vector2(164, 122), Vector2.ZERO, 0.11 * wave)
-			_foot("near", Vector2(119, 266), phase, 10, 13, 22, Color("766054"))
-			_foot("far", Vector2(237, 266), phase + PI, 10, 13, 22, Color("766054"))
+			_place("blade", Vector2(164, 122), Vector2(0, 4), 0.062 * wave)
+			_foot("near", Vector2(119, 266), phase, 13, 22, Color("766054"))
+			_foot("far", Vector2(237, 266), phase + PI, 13, 22, Color("766054"))
 			_place("body", Vector2(167, 231), up * 5 * bounce, 0.042 * wave)
-			_place("fist", Vector2(89, 180), up * 4 * bounce, -0.17 * cos(phase))
+			_place("fist", Vector2(89, 180), Vector2(4, -3 - 2 * bounce), -0.11 * cos(phase))

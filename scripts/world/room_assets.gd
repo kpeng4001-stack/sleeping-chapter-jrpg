@@ -70,7 +70,7 @@ func _paths(room: Dictionary) -> Dictionary:
 		for enemy: String in pack.enemies:
 			var art: Dictionary = DataManager.enemies[enemy]
 			paths[art.sprite_path] = true
-			paths[art.get("field_walk", {}).get("sheet", "")] = true
+			paths[art.field_walk.sheet] = true
 	for group: Array in [room.get("npcs", []), DataManager.town.visitors(room.id)]:
 		for resident: Dictionary in group:
 			paths[DataManager.npcs[resident.npc_id].sprite_frames] = true

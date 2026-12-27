@@ -28,7 +28,6 @@ var time: float = 0
 var facing: int = 2
 var _turning: bool = false
 var _tiles_fell: bool = false
-var _distance: float = 0
 var _destination: Vector2 = Vector2.ZERO
 var _art: MemoryArt = MemoryArt.new()
 @onready var _caption: MemoryCaption = preload("res://scenes/ui/memory_caption.tscn").instantiate()
@@ -54,7 +53,6 @@ func begin(replay: bool = false) -> void:
 	facing = 2
 	_turning = false
 	_tiles_fell = false
-	_distance = 0.0
 	_destination = Vector2.ZERO
 	_caption.replaying = replay
 	_caption.hide()
@@ -139,10 +137,6 @@ func _walk(direction: Vector2, delta: float) -> void:
 	child = target.clamp(Vector2(62, 177), Vector2(HOME.x + 68, START.y))
 	if not child.is_equal_approx(previous):
 		facing = (1 if direction.x < 0 else 3) if absf(direction.x) > absf(direction.y) else (2 if direction.y < 0 else 0)
-		_distance += child.distance_to(previous)
-		if _distance >= 24:
-			_distance -= 24
-			EventBus.sfx_requested.emit("step_wood" if child.y > 226 else "step_grass", -16.0)
 	if beat == Beat.LEAD:
 		father = father.move_toward(Vector2(EDGE.x, clampf(child.y + 38, EDGE.y, START.y - 28)), step)
 		if child.y <= 221:
@@ -155,7 +149,8 @@ func _walk(direction: Vector2, delta: float) -> void:
 		_turning = turning
 	elif beat == Beat.CHASE:
 		father = father.move_toward(MILL if father.y > MILL.y else HOME, step * 1.25)
-	_art.advance(child.distance_to(previous), father.distance_to(old_father))
+	if _art.advance(child.distance_to(previous), father.distance_to(old_father), beat == Beat.CHASE):
+		EventBus.sfx_requested.emit("step_wood" if child.y > 226 else "step_grass", -16.0)
 	_refresh_direction()
 
 

@@ -20,17 +20,16 @@ static func pose(sprite: AnimatedSprite2D, direction: String, distance: float = 
 		animation = StringName("walk_" + direction)
 		if not sprite.sprite_frames.has_animation(animation):
 			return 0.0
+	if not moving:
+		if sprite.animation != animation or not sprite.is_playing():
+			sprite.play(animation)
+		return 0.0
 	sprite.animation = animation
 	sprite.pause()
-	sprite.position.y = 0.0
-	if not moving:
-		sprite.frame = 0
-		return 0.0
-	var cycle: float = fposmod(phase + distance / (44.0 if running else 36.0), 1.0)
+	var stride: float = GameConstants.RUN_STRIDE if running else GameConstants.WALK_STRIDE
+	var cycle: float = FieldStride.cycle(phase, distance, stride)
 	var frames: int = sprite.sprite_frames.get_frame_count(animation)
-	sprite.frame = roundi(cycle * frames) % frames
-	if running:
-		sprite.position.y = -roundf(3.0 * pow(cos(cycle * TAU), 2))
+	sprite.frame = FieldStride.frame(cycle, frames)
 	return cycle
 
 

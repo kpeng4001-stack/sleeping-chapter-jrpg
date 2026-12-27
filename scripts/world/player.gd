@@ -16,7 +16,6 @@ var _current_target: Interactable = null
 var _steering: bool = false
 var _pointer: Vector2
 var _phase: float = 0.0
-var _step_distance: float = 0.0
 var _last_sample_pos: Vector2 = Vector2.ZERO
 
 
@@ -83,7 +82,6 @@ func stop_pointer() -> void:
 func reset_trail(spawn_pos: Vector2) -> void:
 	stop_pointer()
 	_phase = MapGeometry.pose(anim_sprite, facing_dir)
-	_step_distance = 0.0
 	position = spawn_pos
 	velocity = Vector2.ZERO
 	_last_sample_pos = spawn_pos
@@ -132,13 +130,8 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	var distance: float = get_position_delta().length()
-	_step_distance += distance
-	if _step_distance >= float(DataManager.audio.step_distance):
-		_step_distance = fmod(_step_distance, float(DataManager.audio.step_distance))
-		EventBus.footstep.emit()
-
 	foot_dust.emitting = distance > 0.001 and is_sprinting
-	_phase = MapGeometry.pose(anim_sprite, facing_dir, distance, is_sprinting, _phase)
+	_step(distance)
 
 	var moved_dist: float = position.distance_to(_last_sample_pos)
 	if moved_dist >= GameConstants.FOLLOWER_STEP_DIST:
@@ -149,6 +142,13 @@ func _physics_process(delta: float) -> void:
 
 	_update_sensor_position()
 	_refresh_interact_target()
+
+
+func _step(distance: float) -> void:
+	var previous: float = _phase
+	_phase = MapGeometry.pose(anim_sprite, facing_dir, distance, is_sprinting, _phase)
+	if distance > 0.001 and FieldStride.landed(previous, _phase):
+		EventBus.footstep.emit()
 
 
 func _update_facing(input_vec: Vector2) -> void:

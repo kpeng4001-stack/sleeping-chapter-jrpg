@@ -65,13 +65,14 @@ function draw(ms){
  ctx.fillStyle='#4e6764';ctx.fillRect(0,240,900,2)
  const pet=roles[actor][2]
  if(walking){
-  const step=[0,1,1,2,3,4,4,5][Math.floor(ms/85)%8]
+  const running=ms>=1300
+  const step=(running?20:4)+Math.floor(ms%1300*16*(running?4:3)/1300)%16
   for(let i=0;i<4;i++){
    const center=120+219*i
-   tile(fields[actor],i*6+step,80,center-(pet?32:0),264,false,3.2,6)
-   if(pet)tile(fields[pet],i*6+step,80,center+55,274,false,2.4,6)
+   tile(fields[actor],i*36+step,80,center-(pet?32:0),264,false,3.2,36)
+   if(pet)tile(fields[pet],i*36+step,80,center+55,274,false,2.4,36)
   }
-  $('label').value='四向行走';return
+  $('label').value=running?'四向奔跑':'四向行走';return
  }
  const phase=(times,names)=>{const i=times.filter(t=>ms>=t).length-1;$('label').value=names[i];return i}
  function target(x=152){shadow(x,83);tile(enemy,0,240,x,276)}

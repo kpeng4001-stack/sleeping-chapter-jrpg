@@ -78,6 +78,22 @@ class SchemaTests(unittest.TestCase):
         self.data["npcs"]["npcs"]["npc_lina"]["sprite_frames"] = "res://assets/sprites/windbell/battle/raine.tres"
         self.assert_rejected("npc_lina.sprite_frames", "walk_")
 
+    def test_incomplete_party_stride_and_duplicate_feet(self):
+        sheet = ROOT / "assets/sprites/windbell/field/raine.tres"
+        text = sheet.read_text()
+        line = next(row for row in text.splitlines() if '"walk_left"' in row)
+        feet = re.findall(r'SubResource\("\w+"\)', line)
+        repeated = line.replace(feet[1], feet[0])
+        original = Path.read_text
+        for replacement in (repeated, line.replace('"loop": true', '"loop": false')):
+            with patch.object(Path, "read_text", lambda path, *a, **kw: text.replace(line, replacement)
+                              if path == sheet else original(path, *a, **kw)):
+                self.assert_rejected("characters.raine.sprite_frames", "walk_left")
+
+    def test_independent_step_timer_is_retired(self):
+        self.data["audio"]["audio"]["step_distance"] = 36
+        self.assert_rejected("step_distance")
+
     def test_station_walks_stay_near_the_interaction(self):
         npc = self.data["rooms"]["rooms"]["room_bell_meadow"]["npcs"][0]
         for value in (0, True, 3.4, -99, "left"):
@@ -85,10 +101,12 @@ class SchemaTests(unittest.TestCase):
                 npc["pace_x"] = value
                 self.assert_rejected("pace_x")
 
-    def test_greenfield_foes_need_an_animation(self):
-        foe = self.data["enemies"]["enemies"]["lost_ram"]
-        foe.pop("field_walk", None)
-        self.assert_rejected("lost_ram.field_walk")
+    def test_enemies_in_every_region_need_an_animation(self):
+        for key in ("lost_ram", "steam_colossus", "ore_cart"):
+            foe = self.data["enemies"]["enemies"][key]
+            with self.subTest(key=key), patch.dict(foe):
+                foe.pop("field_walk", None)
+                self.assert_rejected(key, "field_walk")
 
     def test_field_walk_sheet_and_motion(self):
         foes = self.data["enemies"]["enemies"]
@@ -96,6 +114,8 @@ class SchemaTests(unittest.TestCase):
                            ("gait", "slide"), ("stride", 0), ("period_ms", True), ("period_ms", -1)):
             with self.subTest(key=key), patch.dict(foes["lost_ram"]["field_walk"], {key: value}):
                 self.assert_rejected("lost_ram.field_walk." + key)
+        with patch.dict(foes["lost_ram"]["field_walk"], {"gait": "fly", "stride": 0}):
+            self.assert_rejected("lost_ram.field_walk.sheet", "32-frame")
         foes["honey_guard"]["field_walk"]["stride"] = 1
         self.assert_rejected("honey_guard.field_walk.stride")
 

@@ -148,20 +148,15 @@ func _move_stage(targets: Dictionary) -> void:
 		if actor == null:
 			continue
 		var move: Tween = actor.create_tween()
-		if actor is AnimatedSprite2D and DataManager.npcs.has(key):
-			var origin: Vector2 = actor.position
-			move.tween_method(_step_resident.bind(actor, origin, point), 0.0, 1.0, 0.65).set_trans(Tween.TRANS_SINE)
-			continue
 		if actor is AnimatedSprite2D:
-			var direction: String = "left" if actor.position.x > point.x else "right"
-			var walk: String = "walk_" + direction
-			if actor.sprite_frames.has_animation(walk):
-				actor.play(walk)
-				move.finished.connect(actor.play.bind("idle_" + direction))
-		move.tween_property(actor, "position", point, 0.65).set_trans(Tween.TRANS_SINE)
+			move.tween_method(_step_actor.bind(actor, actor.position, point), 0.0, 1.0, 0.65).set_trans(Tween.TRANS_SINE)
+		else:
+			move.tween_property(actor, "position", point, 0.65).set_trans(Tween.TRANS_SINE)
 
 
-func _step_resident(t: float, actor: AnimatedSprite2D, origin: Vector2, point: Vector2) -> void:
+func _step_actor(t: float, actor: AnimatedSprite2D, origin: Vector2, point: Vector2) -> void:
+	if origin.is_equal_approx(point):
+		return
 	actor.position = origin.lerp(point, t)
 	TownPatrol.step(actor, point - origin, actor.position.distance_to(origin))
 	if is_equal_approx(t, 1.0):
