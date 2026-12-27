@@ -78,6 +78,12 @@ fi
     def test_success(self):
         self.run_gate("ok", 0, "4.8.1.stable.official")
 
+    def test_static_lint_failure_stops_before_import(self):
+        (self.root / "tools/validate_project.py").write_text('raise SystemExit("Lint fixture failed")\n')
+        report = self.run_gate("ok", 1)
+        self.assertIn("Lint fixture failed", report)
+        self.assertNotIn("Import fixture", report)
+
     def test_offline_art_scripts_compile_without_running(self):
         path = self.root / "tools/art/sample/preview.gd"
         path.parent.mkdir(parents=True)

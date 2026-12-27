@@ -1,5 +1,7 @@
 """Negative cases for project data, asset metadata and test discovery."""
 
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
 import sys
@@ -20,6 +22,38 @@ class StaticContracts(unittest.TestCase):
         errors = patch.object(validator, "ERRORS", self.errors)
         errors.start()
         self.addCleanup(errors.stop)
+
+    def test_lint_reports_independent_failures_in_one_run(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(validator, "ROOT", Path(tmp)):
+            root = Path(tmp)
+            (root / "project.godot").touch()
+            (root / "README.md").touch()
+            (root / "docs").mkdir()
+            (root / "docs/unused.md").touch()
+            (root / "scripts/core").mkdir(parents=True)
+            (root / "scripts/core/unused.gd").write_text(
+                'func probe() -> void:\n\twhile true:\n\t\tload("res://unused.tres")\n')
+            (root / "scripts/old.gd.bak").touch()
+            for valid in (True, False):
+                self.errors.clear()
+                output = StringIO()
+
+                def load_data():
+                    if not valid:
+                        self.errors.append("[Data] invalid characters")
+                    return {} if valid else {"characters": None}
+
+                with patch.object(validator, "check_json_data", load_data), redirect_stdout(output):
+                    with self.assertRaises(SystemExit) as failure:
+                        validator.main()
+                self.assertEqual(failure.exception.code, 1)
+                report = output.getvalue()
+                for message in ("[Type]", "[API]", "expensive operation in loop", "unconditional loop",
+                                "[Cleanup] docs/unused.md", "[Cleanup] scripts/old.gd.bak"):
+                    self.assertIn(message, report)
+                self.assertEqual("[Cleanup] scripts/core/unused.gd" in report, valid)
+                self.assertEqual("[Data] invalid characters" in report, not valid)
+                self.assertEqual("Runtime reachability requires valid data" in report, not valid)
 
     def test_imported_tilesets_match_shipped_collisions(self):
         for pack in ("lpc", "cainos"):
