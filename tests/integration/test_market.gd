@@ -793,10 +793,13 @@ func _test_party_pages() -> void:
 	_check.call(GameState.study_plan("hilda").ranks.is_empty() and GameState.study_plan("raine").ranks == {"familiar": 1}, "Reset only this actor")
 	_press(GameConstants.ACTION_TOWN_GUIDE)
 	_press(GameConstants.ACTION_INTERACT)
+	var tree: StudyTree = book.party_panel._tree
+	_check.call(not tree._blocked("skill_cover") and tree._blocked("skill_share") and tree._blocked("skill_soup"), "Learned, level-gated and quest-gated medals differ")
 	_check.call("skill_cover" in GameState.study_plan("hilda").active, "Learn cover on advanced page")
 	_press(GameConstants.ACTION_OPEN_SKIT)
 	_check.call("skill_cover" not in GameState.study_plan("hilda").active, "Unequip without refund")
 	_press(GameConstants.ACTION_TOWN_GUIDE)
+	_check.call(tree._blocked("ex_banquet") and tree._blocked("rescue"), "Unavailable EX and high-level passive show a lock")
 	_check.call(book.party_panel._accept.disabled and "大铁灶" in book.party_panel._column.get_node("Trait").text, "Locked EX shows a destination")
 	_press(GameConstants.ACTION_CANCEL)
 	_check.call(book.atlas.is_visible_in_tree() and not accent.is_processing(), "Return to index cancels skill effects")

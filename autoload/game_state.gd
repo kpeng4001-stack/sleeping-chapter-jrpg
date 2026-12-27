@@ -170,7 +170,7 @@ func _write_flag(key: String, value: bool) -> void:
 			var message: String = "研习开放  ·  +%d EXP  ·  按 B 分配技艺点" if key == rules.unlock_flag else "委托完成  ·  全队 +%d EXP"
 			EventBus.toast_requested.emit(message % reward, GameConstants.TOAST_EXP)
 	if granted and key in rules.point_flags:
-		EventBus.toast_requested.emit("全员技艺点 +1  ·  %s" % ("按 B 研习" if has_flag(rules.unlock_flag) else "交印后可研习"), GameConstants.TOAST_INFO)
+		EventBus.toast_requested.emit("全员技艺点 +1  ·  %s" % ("按 B 研习" if has_flag(rules.unlock_flag) else "交印后可研习"), GameConstants.TOAST_POINT)
 
 
 func journey_progress() -> Dictionary:

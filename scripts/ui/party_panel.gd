@@ -388,7 +388,7 @@ func _show_study(hero: Dictionary, growth: Dictionary, build: Dictionary) -> voi
 	_cursor = clampi(_cursor, 0, _ids.size() - 1)
 	var tab: String = ["基础", "进阶", "EX 与被动"][_page]
 	_column.get_node("Title").text = "%s  %d/3    余 %d 点    主动 %d/3    被动 %d/2" % [tab, _page + 1, build.left, build.active.size(), build.worn.size()]
-	_tree.present(hero, build, _ids[_cursor], growth.unlocked, _ids if _page else [])
+	_tree.present(hero, build, _ids[_cursor], growth, _ids if _page else [])
 	var id: String = _ids[_cursor]
 	var skill: Dictionary = DataManager.get_skill(id)
 	var trait_label: Label = _column.get_node("Trait")

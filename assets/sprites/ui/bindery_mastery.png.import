@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bssqmclmya64p"
-path="res://.godot/imported/mastery.svg-8579fa360cb7b480fcea28b6c2b4b3c6.ctex"
+uid="uid://drceaxqvgdtej"
+path="res://.godot/imported/bindery_mastery.png-469c0eac7fedc3b90965a810294b4ab5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/ui/mastery.svg"
-dest_files=["res://.godot/imported/mastery.svg-8579fa360cb7b480fcea28b6c2b4b3c6.ctex"]
+source_file="res://assets/sprites/ui/bindery_mastery.png"
+dest_files=["res://.godot/imported/bindery_mastery.png-469c0eac7fedc3b90965a810294b4ab5.ctex"]
 
 [params]
 
@@ -41,6 +41,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false
