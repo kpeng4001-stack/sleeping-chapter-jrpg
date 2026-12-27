@@ -1,0 +1,16 @@
+{
+  "dialogues": {
+    "dlg_canyon_closed": {
+      "id": "dlg_canyon_closed",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "往北就是赤铜峡谷。先在过路簿上签下旅团的名字吧。"
+        }
+      ],
+      "actions": []
+    }
+  }
+}

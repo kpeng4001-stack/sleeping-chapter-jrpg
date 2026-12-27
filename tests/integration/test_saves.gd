@@ -94,6 +94,8 @@ func _test_files() -> void:
 	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject malformed mastery")
 	damaged.training = {"raine": {"ranks": {}, "worn": []}}
 	damaged.erase("tempered")
+	damaged.erase("crafts")
+	damaged.erase("reforged")
 	damaged.erase("weapon_trials")
 	_file("slot_3.json", JSON.stringify(damaged))
 	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.READY, "Accept pre-EX v6 builds")
@@ -102,6 +104,9 @@ func _test_files() -> void:
 		_file("slot_3.json", JSON.stringify(damaged))
 		_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject invalid weapon trial progress")
 	damaged.erase("weapon_trials")
+	for changes: Dictionary in [{"crafts": [3]}, {"reforged": []}, {"reforged": {"reed_bow": 1}}]:
+		_file("slot_3.json", JSON.stringify(damaged.merged(changes)))
+		_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject malformed craft fields")
 	damaged.tempered = [3]
 	_file("slot_3.json", JSON.stringify(damaged))
 	_check.call(_store.read_slot(3).status == GameConstants.SlotStatus.DAMAGED, "Reject damaged forge choices")

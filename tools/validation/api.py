@@ -13,6 +13,7 @@ MODULES = {
     "CommissionBoard": "scripts/core/commission_board.gd",
     "HeroGrowth": "scripts/core/hero_growth.gd",
     "QuestLog": "scripts/core/quest_log.gd",
+    "Reforge": "scripts/core/reforge.gd",
     "RegionTables": "scripts/core/region_tables.gd",
     "TownSchedule": "scripts/core/town_schedule.gd",
     "BattleEngine": "scripts/battle/logic/battle_engine.gd",
@@ -67,6 +68,15 @@ def signatures(code: str) -> list[str]:
 
 
 def render(root: Path) -> str:
+    for script in sorted((root / "scripts/core").rglob("*.gd")):
+        path = script.relative_to(root).as_posix()
+        if path not in MODULES.values():
+            try:
+                public = signatures(script.read_text(encoding="utf8"))
+            except (OSError, ValueError) as exc:
+                raise ValueError(f"{path}: {exc}") from exc
+            if public:
+                raise ValueError(f"{path}: register this shared interface in api.MODULES")
     lines = [
         "# 公共 API 索引", "",
         "[调用边界和返回约定](architecture.md#21-分层依赖规则) · [变更流程](standards.md#31-运行与排错)", "",

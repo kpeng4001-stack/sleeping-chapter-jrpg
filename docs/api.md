@@ -216,6 +216,15 @@ static func trial_matches(step: Dictionary, region: String, feats: Array, source
 static func weapon_entry(item: Dictionary, count: int, ready: bool) -> Dictionary
 ```
 
+## [Reforge](../scripts/core/reforge.gd)
+
+```gdscript
+static func base(item: Dictionary, row: Dictionary) -> int
+static func quote(item: Dictionary, row: Dictionary, free: bool) -> Dictionary
+static func stage(rules: Array, region: String) -> Dictionary
+static func target(rules: Array, crafts: Array, local: String) -> Dictionary
+```
+
 ## [RegionTables](../scripts/core/region_tables.gd)
 
 ```gdscript

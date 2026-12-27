@@ -231,7 +231,7 @@ def check_battle_data(data: dict) -> None:
         slot = item["passive"].get("slot") if isinstance(item.get("passive"), dict) else None
         if slot == "weapon" or "affix" in item:
             affix = item.get("affix")
-            allowed = {"bow": ("volley", "pierce"), "shield": ("hearth", "plate", "broth")}
+            allowed = {"bow": ("volley", "pierce", "opening", "chime"), "shield": ("hearth", "plate", "broth", "vent")}
             types = allowed.get(str(item["passive"].get("weapon_type")), ()) if slot == "weapon" else ("rivet", "echo", "haste")
             values = affix.get("values") if isinstance(affix, dict) else None
             if (slot not in ("accessory", "weapon") or not isinstance(affix, dict) or set(affix) != {"type", "values", "text"}
@@ -730,7 +730,7 @@ def check_shops(data: dict) -> None:
     items = data["items"]["items"]
     for owner, shop in shops.items():
         room = props.get(owner, {}).get("room")
-        if isinstance(shop, dict) and shop.get("rest") is True:
+        if isinstance(shop, dict) and (shop.get("rest") is True or "lesson" in shop):
             if (shop.get("host") not in npcs or not any(
                     obj.get("id") == owner for obj in rooms.get(room, {}).get("interactables", []))):
                 ERRORS.append(f"[Shop] Invalid rest point or host: {owner}")

@@ -38,7 +38,7 @@ const TALENT_INK := "ink"
 const TALENT_APRON := "apron"
 const TALENT_EXTRA := "extra"
 const PASSIVE_BREAK_PRIORITY := "break_priority"
-enum ShopAction { BUY, SELL, REST, SERVICE, ALCHEMY, TRANSFER }
+enum ShopAction { BUY, SELL, REST, SERVICE, ALCHEMY, TRANSFER, REFORGE }
 const PASSIVE_SWIFT_START := "swift_start"
 const PASSIVE_OPENING_SURVEY := "opening_survey"
 const LEGACY_PROJECT_NAME := "风信纪行：苍环大陆"

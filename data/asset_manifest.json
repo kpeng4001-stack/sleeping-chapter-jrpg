@@ -1599,6 +1599,17 @@
         960
       ]
     },
+    "ui_bindery_copper": {
+      "path": "assets/sprites/ui/bindery_copper.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        192,
+        96
+      ]
+    },
     "ui_bindery_gear": {
       "path": "assets/sprites/ui/bindery_gear.png",
       "category": "ui",

@@ -83,6 +83,15 @@ class QualityLintTests(unittest.TestCase):
             (root / "main.gd").write_text("EventBus.arrived.connect(show)\nEventBus.arrived.emit()")
             self.assertEqual(quality.check_project(root, files), [])
 
+    def test_core_module_requires_api_registration(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            core = root / "scripts/core"
+            core.mkdir(parents=True)
+            module = core / "unlisted.gd"
+            module.write_text("class_name Unlisted\nstatic func read() -> int:\n\treturn 1")
+            self.assertIn("scripts/core/unlisted.gd", str(api.check(root)))
+
     def test_public_api_design(self):
         for code in ('func load_data(source: = 3) -> bool:', 'static var value = 1',
                      'func get_data(input: int,\n\tbad) -> int:', 'func find_item(id: String) -> void:\nfunc find_item() -> void:'):

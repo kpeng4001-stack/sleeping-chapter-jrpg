@@ -3,7 +3,7 @@
 > **所属章节**：序章《压在腌菜缸上的古代圣器》｜**区域 ID**：`greenfield`  
 > [序章分场与对白](00_greenfield_story.md) · [故事总纲](../story_bible.md) · [开关登记](../flag_registry.md) · [数据契约](../data_schema.md) · [视觉色板](../art_bible.md)
 >
-> **M4 主线已至送别**　现有 19 个房间，主路 6 个、[响铃牧场](../chimes/README.md) 1 个、[商街与驿站](../market/README.md) 8 个、四间居民会客室。西境关口可原路返回，第一章尚未接通。
+> **M4 主线已至送别**　现有 19 个房间，主路 6 个、[响铃牧场](../chimes/README.md) 1 个、[商街与驿站](../market/README.md) 8 个、四间居民会客室。西境关口可原路返回，署名后可从北侧进入[山口工坊](../reforge.md)。
 
 ---
 
@@ -60,7 +60,7 @@ flowchart TB
 | `room_windbell_road` | 风车绿野 · 风铃驿道 | 30 × 18 | 史莱姆、补给箱与通往关口的石阶 | `room_wheat_town:from_road`<br/>`room_bell_meadow:from_road`<br/>`room_old_windmill_ruin:from_road`<br/>`room_west_border_gate:from_road` |
 | `room_bell_meadow` | 风车绿野 · 响铃牧场 | 32 × 24 | 四组任务怪、两组游荡怪、三份证词、铜铃悬挂选择 | `room_windbell_road:from_meadow` |
 | `room_old_windmill_ruin` | 旧风车岭 · 古代风道遗迹 | 26 × 22 | 双转盘、隐藏宝箱、桥后傀儡战与交印 | `room_windbell_road:from_ruin` |
-| `room_west_border_gate` | 风车绿野 · 西境关口 | 24 × 17 | 送别演出与序章回访 | `room_windbell_road:from_gate` |
+| `room_west_border_gate` | 风车绿野 · 西境关口 | 24 × 17 | 送别演出与序章回访 | `room_copper_forge:from_gate`<br/>`room_windbell_road:from_gate` |
 
 ---
 
@@ -101,7 +101,7 @@ flowchart LR
 | M3.4 战后 | 已有 `flag_boss_windmill_defeated`，尚无 `flag_prologue_seal_obtained` 时接分场 05–06 | 胜利结算、进入遗迹或读回驿道均检查。分场 05 在父亲的图上补绘风车湾新桥。未交印的中断档从分场 05 重来，不重发战利品 |
 | M3.4 交印 | 老巴叔借印、上一场罗兰赠予的护目镜入账，开共鸣，换锅压缸，写 `flag_prologue_seal_obtained` | 完整提交后更新自动档。未勘察缸者仍可通过缸盖上的星纹压痕补全原见闻与探索度 |
 | M4 遗迹 | 新路线先解双盘，写 `flag_ruin_wind_puzzle_solved` 后过桥。战斗和战前演出迁至桥后 | 保留旧通关状态，已胜利者可直接过桥。未交印者在驿道或遗迹补演同一段，首次完成后关闭两处入口 |
-| M4 送别 | 携印到西境关口，署名并确认标题后写 `flag_prologue_completed`，序章完结 | 可回访交信、归还手帕、看修灶回忆和搜集。第一章尚未开放 |
+| M4 送别 | 携印到西境关口，署名并确认标题后写 `flag_prologue_completed`，序章完结 | 可回访交信、归还手帕、看修灶回忆和搜集。可北上重铸，第一章主线尚未开放 |
 
 ---
 

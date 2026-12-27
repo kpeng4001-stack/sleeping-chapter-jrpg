@@ -139,6 +139,13 @@ theme_override_font_sizes/font_size = 24
 focus_mode = 0
 text = "强化"
 
+[node name="Reforge" type="Button" parent="Board/Tabs"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+focus_mode = 0
+text = "重铸"
+
 [node name="Ledger" type="Panel" parent="Board"]
 material = ExtResource("inlay")
 offset_left = 356

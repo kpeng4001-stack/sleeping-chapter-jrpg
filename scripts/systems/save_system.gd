@@ -105,8 +105,12 @@ func _valid_snapshot(data: Dictionary) -> bool:
 					return false
 			elif not _whole(value):
 				return false
-	if data.has("tempered") and not _string_list(data.tempered):
-		return false
+	for key: String in ["tempered", "crafts"]:
+		if data.has(key) and not _string_list(data[key]):
+			return false
+	if data.has("reforged"):
+		if not data.reforged is Dictionary or not _string_list(data.reforged.values()):
+			return false
 	for key: String in ["grades", "enhancements", "weapon_trials"]:
 		if data.has(key):
 			if not data[key] is Dictionary:
