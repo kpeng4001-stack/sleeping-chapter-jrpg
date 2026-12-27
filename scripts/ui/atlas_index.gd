@@ -10,6 +10,7 @@ var _entries: Array[Button] = []
 
 
 func _ready() -> void:
+	$Clock/Wallet/Coin.texture = get_theme_icon(&"gold", &"Reward")
 	for child: Node in $Contents.get_children():
 		var entry: Button = child as Button
 		entry.pressed.connect(_open.bind(_entries.size()))
@@ -66,7 +67,9 @@ func refresh() -> void:
 	var room: Dictionary = DataManager.get_room(GameState.current_room_id)
 	$Location.text = room.name
 	$Objective.text = GameState.journey_progress().goal
-	$Clock.text = "%s    ·    %d G    ·    探索 %d%%" % [TownSchedule.clock(GameState.day_minute()), GameState.gold, GameState.get_region_progress(room.region)]
+	$Clock/Time.text = TownSchedule.clock(GameState.day_minute())
+	$Clock/Wallet/Gold.text = "%d G" % GameState.gold
+	$Clock/Region.text = "探索 %d%%" % GameState.get_region_progress(room.region)
 	for i: int in range(2):
 		var row: Control = get_node("Hero%d" % i) as Control
 		row.visible = i < GameState.party_ids.size()

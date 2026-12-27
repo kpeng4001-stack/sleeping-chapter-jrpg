@@ -58,7 +58,8 @@ func _check_bindery(check: Callable) -> void:
 			check.call(art.get_used_rect().has_area(), "Visible battle emblem " + key)
 			markers[hash(art.get_data())] = true
 	check.call(markers.size() == 10, "Distinct weakness and status emblems")
-	for group: StringName in [&"Technique", &"Item"]:
+	check.call(theme.has_icon(&"gold", &"Reward") and theme.has_icon(&"exp", &"Reward"), "Currency and experience illustrations")
+	for group: StringName in [&"Technique", &"Item", &"Reward"]:
 		var regions: Dictionary = {}
 		for id: String in theme.get_icon_list(group):
 			var cell: AtlasTexture = theme.get_icon(id, group) as AtlasTexture

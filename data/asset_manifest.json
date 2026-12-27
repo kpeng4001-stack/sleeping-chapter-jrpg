@@ -5514,6 +5514,17 @@
         1672,
         941
       ]
+    },
+    "ui_bindery_rewards": {
+      "path": "assets/sprites/ui/bindery_rewards.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "ai_processed",
+      "protected": false,
+      "expected_size": [
+        192,
+        96
+      ]
     }
   }
 }

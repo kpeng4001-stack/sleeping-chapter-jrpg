@@ -24,6 +24,7 @@ var _confirm: bool = false
 
 
 func _ready() -> void:
+	$Profile/Column/Level/Book.texture = get_theme_icon(&"exp", &"Reward")
 	visibility_changed.connect(_cancel_refund)
 	_tree.picked.connect(func(id: String) -> void: _select(_ids.find(id)))
 	_accept.pressed.connect(_act.bind(1))
@@ -188,7 +189,8 @@ func _show_profile(hero: Dictionary, growth: Dictionary, build: Dictionary) -> v
 	var vitals: Dictionary = GameState.vitals.get(hero.id, {})
 	_profile.get_node("Portrait").texture = load(hero.portrait)
 	var progress: String = "%d / %d" % [growth.current, growth.need] if growth.need else "已满级"
-	_profile.get_node("Level").text = "Lv.%d    EXP  %s" % [stats.level, progress]
+	_profile.get_node("Level/Rank").text = "Lv.%d" % stats.level
+	_profile.get_node("Level/Progress").text = "EXP  %s" % progress
 	_profile.get_node("Meter").ratio = float(growth.current) / growth.need if growth.need else 1.0
 	_profile.get_node("Info").text = "累计经验  %d   技艺点  %d/%d\nHP  %d/%d     SP  %d/%d\n攻 %d    防 %d    速 %d" % [
 		growth.exp, build.left, growth.points, vitals.get("hp", stats.max_hp), stats.max_hp,

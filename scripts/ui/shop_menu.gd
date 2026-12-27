@@ -11,6 +11,7 @@ var _pending: bool = false
 
 
 func _ready() -> void:
+	$Board/Wallet/Coin.texture = get_theme_icon(&"gold", &"Reward")
 	$Board/Tabs/Buy.pressed.connect(_set_action.bind(GameConstants.ShopAction.BUY))
 	$Board/Tabs/Sell.pressed.connect(_set_action.bind(GameConstants.ShopAction.SELL))
 	$Board/Tabs/Alchemy.pressed.connect(_set_action.bind(GameConstants.ShopAction.ALCHEMY))
@@ -75,7 +76,7 @@ func _pick(index: int) -> void:
 
 
 func _refresh(message: String = "") -> void:
-	$Board/Gold.text = "%d G" % GameState.gold
+	$Board/Wallet/Gold.text = "%d G" % GameState.gold
 	var resting: bool = action == GameConstants.ShopAction.REST
 	$Board/Ledger/Columns.text = "起 床 时 辰" if resting else ("进 货 单" if action == GameConstants.ShopAction.SELL else "货 物 清 单")
 	var verb: String = "免费休整" if resting else ("买入" if action == GameConstants.ShopAction.BUY else "卖出")

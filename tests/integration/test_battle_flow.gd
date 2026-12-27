@@ -174,6 +174,9 @@ func _test_victory() -> void:
 		await _wait_for_input()
 	_check.call(_ui.menu == GameConstants.BattleMenu.RESULT and original.outcome == GameConstants.BattleOutcome.VICTORY, "Victory summary after four commands")
 	var details: Label = _ui.get_node("Finish/Panel/Details")
+	var rewards: HBoxContainer = _ui.get_node("Finish/Panel/Rewards")
+	_check.call(rewards.visible and rewards.get_node("Experience/Book").texture == _ui.get_theme_icon("exp", &"Reward") and rewards.get_node("Experience/Amount").text == "+28 EXP", "Victory previews actual experience and book")
+	_check.call(rewards.get_node("Currency/Coin").texture == _ui.get_theme_icon("gold", &"Reward") and rewards.get_node("Currency/Amount").text == "+32 G", "Victory previews actual currency and coins")
 	var loot: HBoxContainer = _ui.get_node("Finish/Panel/Loot")
 	var drops: Array = original.result().rewards.drops.keys()
 	_check.call(loot.visible and loot.get_child_count() == drops.size() and "slime_gel" in drops, "Victory shows each drop once")
@@ -394,6 +397,7 @@ func _test_defeat() -> void:
 	_press(GameConstants.ACTION_INTERACT)
 	await _wait_for_input()
 	_check.call(_ui.menu == GameConstants.BattleMenu.RESULT and _ui.battle.outcome == GameConstants.BattleOutcome.DEFEAT, "Guardian sweep defeats weakened team")
+	_check.call(not _ui.get_node("Finish/Panel/Rewards").visible and not _ui.get_node("Finish/Panel/Loot").visible, "No stale victory rewards on defeat")
 	_press(GameConstants.ACTION_INTERACT)
 	await _tree.process_frame
 	_check.call(_main.sound.music.current_id == "town" and _main.sound.ambience.current_id == "birds", "Defeat restores town instead of ruins")

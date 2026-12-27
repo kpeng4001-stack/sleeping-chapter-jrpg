@@ -133,17 +133,46 @@ theme_override_font_sizes/font_size = 24
 mouse_filter = 2
 
 
-[node name="Clock" type="Label" parent="."]
+[node name="Clock" type="HBoxContainer" parent="."]
 offset_left = 729.0
 offset_top = 709.0
 offset_right = 1047.0
 offset_bottom = 748.0
-text = ""
+alignment = 2
+theme_override_constants/separation = 15
+mouse_filter = 2
+
+[node name="Time" type="Label" parent="Clock"]
+layout_mode = 2
 vertical_alignment = 1
 theme_type_variation = &"InkNote"
 theme_override_font_sizes/font_size = 18
+
+[node name="Wallet" type="HBoxContainer" parent="Clock"]
+layout_mode = 2
+theme_override_constants/separation = 5
+alignment = 1
 mouse_filter = 2
-horizontal_alignment = 2
+
+[node name="Coin" type="TextureRect" parent="Clock/Wallet"]
+layout_mode = 2
+custom_minimum_size = Vector2(26, 26)
+mouse_filter = 2
+texture_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Gold" type="Label" parent="Clock/Wallet"]
+layout_mode = 2
+vertical_alignment = 1
+theme_type_variation = &"InkNote"
+theme_override_font_sizes/font_size = 18
+
+[node name="Region" type="Label" parent="Clock"]
+layout_mode = 2
+vertical_alignment = 1
+theme_type_variation = &"InkNote"
+theme_override_font_sizes/font_size = 18
 
 [node name="Objective" type="Label" parent="."]
 offset_left = 389.0

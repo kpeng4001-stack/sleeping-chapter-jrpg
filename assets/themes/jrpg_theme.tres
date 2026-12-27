@@ -1,5 +1,6 @@
-[gd_resource type="Theme" load_steps=127 format=3]
+[gd_resource type="Theme" load_steps=130 format=3]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_rewards.png" id="bindery_rewards"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/greenfield_meadow.png" id="meadow"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/greenfield_ruin.png" id="ruin"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_marks.svg" id="atlas_marks"]
@@ -672,6 +673,16 @@ atlas = ExtResource("atlas_marks")
 region = Rect2(192, 48, 48, 48)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="reward_gold"]
+atlas = ExtResource("bindery_rewards")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="reward_exp"]
+atlas = ExtResource("bindery_rewards")
+region = Rect2(96, 0, 96, 96)
+filter_clip = true
+
 [sub_resource type="StyleBoxFlat" id="scroll_track"]
 bg_color = Color(0.14, 0.05, 0.03, 0.8)
 content_margin_left = 5.0
@@ -750,6 +761,8 @@ Combat/icons/guard = SubResource("combat_guard")
 Combat/icons/broken = SubResource("combat_broken")
 Combat/icons/bp = SubResource("combat_bp")
 Combat/icons/boost = SubResource("combat_boost")
+Reward/icons/gold = SubResource("reward_gold")
+Reward/icons/exp = SubResource("reward_exp")
 Technique/icons/skill_gale_shot = SubResource("medal_skill_gale_shot")
 Technique/icons/skill_survey_eye = SubResource("medal_skill_survey_eye")
 Technique/icons/skill_fork_arrow = SubResource("medal_skill_fork_arrow")

@@ -61,11 +61,25 @@ theme_override_constants/separation = 12
 layout_mode = 2
 vertical_alignment = 1
 
-[node name="SkitButton" type="Button" parent="TopBar/StatsPanel/StatsHBox"]
-visible = false
+[node name="Wallet" type="HBoxContainer" parent="TopBar/StatsPanel/StatsHBox"]
 layout_mode = 2
-focus_mode = 0
-text = "[H] 剧场(1)"
+theme_override_constants/separation = 5
+alignment = 1
+mouse_filter = 2
+
+[node name="Coin" type="TextureRect" parent="TopBar/StatsPanel/StatsHBox/Wallet"]
+layout_mode = 2
+custom_minimum_size = Vector2(27, 27)
+mouse_filter = 2
+texture_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Gold" type="Label" parent="TopBar/StatsPanel/StatsHBox/Wallet"]
+layout_mode = 2
+vertical_alignment = 1
+theme_type_variation = &"Label"
+theme_override_font_sizes/font_size = 19
 
 [node name="JournalButton" type="Button" parent="TopBar/StatsPanel/StatsHBox"]
 layout_mode = 2
@@ -128,6 +142,13 @@ theme_type_variation = &"HudBottomStrip"
 material = ExtResource("inlay")
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="SkitButton" type="Button" parent="BottomBar/PartyPanel"]
+visible = false
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 17
+text = "[H] 剧场(1)"
 
 [node name="PartyLabel" type="Label" parent="BottomBar/PartyPanel"]
 layout_mode = 2

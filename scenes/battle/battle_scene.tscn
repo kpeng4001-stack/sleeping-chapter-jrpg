@@ -519,9 +519,9 @@ color = Color(0.108, 0.055, 0.024, 0.71)
 
 [node name="Panel" type="Panel" parent="Finish"]
 offset_left = 225.0
-offset_top = 263.0
+offset_top = 239.0
 offset_right = 855.0
-offset_bottom = 697.0
+offset_bottom = 721.0
 theme_override_styles/panel = SubResource("panel")
 mouse_filter = 2
 
@@ -536,11 +536,65 @@ vertical_alignment = 1
 clip_text = true
 theme_override_font_sizes/font_size = 35
 
+[node name="Rewards" type="HBoxContainer" parent="Finish/Panel"]
+offset_left = 23.0
+offset_top = 94.0
+offset_right = 607.0
+offset_bottom = 134.0
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="Rounds" type="Label" parent="Finish/Panel/Rewards"]
+layout_mode = 2
+vertical_alignment = 1
+theme_type_variation = &"Label"
+theme_override_font_sizes/font_size = 20
+
+[node name="Experience" type="HBoxContainer" parent="Finish/Panel/Rewards"]
+layout_mode = 2
+theme_override_constants/separation = 5
+alignment = 1
+mouse_filter = 2
+
+[node name="Book" type="TextureRect" parent="Finish/Panel/Rewards/Experience"]
+layout_mode = 2
+custom_minimum_size = Vector2(39, 39)
+mouse_filter = 2
+texture_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Amount" type="Label" parent="Finish/Panel/Rewards/Experience"]
+layout_mode = 2
+vertical_alignment = 1
+theme_type_variation = &"AccentLabel"
+theme_override_font_sizes/font_size = 23
+
+[node name="Currency" type="HBoxContainer" parent="Finish/Panel/Rewards"]
+layout_mode = 2
+theme_override_constants/separation = 5
+alignment = 1
+mouse_filter = 2
+
+[node name="Coin" type="TextureRect" parent="Finish/Panel/Rewards/Currency"]
+layout_mode = 2
+custom_minimum_size = Vector2(39, 39)
+mouse_filter = 2
+texture_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Amount" type="Label" parent="Finish/Panel/Rewards/Currency"]
+layout_mode = 2
+vertical_alignment = 1
+theme_type_variation = &"AccentLabel"
+theme_override_font_sizes/font_size = 23
+
 [node name="Loot" type="HBoxContainer" parent="Finish/Panel"]
 offset_left = 23.0
-offset_top = 90.0
+offset_top = 143.0
 offset_right = 607.0
-offset_bottom = 130.0
+offset_bottom = 183.0
 theme_override_constants/separation = 14
 alignment = 1
 
@@ -548,7 +602,7 @@ alignment = 1
 offset_left = 23.0
 offset_top = 94.0
 offset_right = 607.0
-offset_bottom = 328.0
+offset_bottom = 373.0
 autowrap_mode = 2
 theme_type_variation = &"Label"
 horizontal_alignment = 1
@@ -558,8 +612,8 @@ theme_override_font_sizes/font_size = 20
 
 [node name="Close" type="Button" parent="Finish/Panel"]
 offset_left = 165.0
-offset_top = 340.0
+offset_top = 385.0
 offset_right = 465.0
-offset_bottom = 396.0
+offset_bottom = 441.0
 focus_mode = 0
 text = "Z   继续旅程"

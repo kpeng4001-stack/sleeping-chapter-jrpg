@@ -44,6 +44,7 @@ var _selected_item_id: String = ""
 
 
 func _ready() -> void:
+	$CenterContainer/ModalPanel/MainVBox/HeaderHBox/Wallet/Coin.texture = get_theme_icon(&"gold", &"Reward")
 	visible = false
 	$CenterContainer/ModalPanel/MainVBox/HeaderHBox/AudioButton.pressed.connect(func() -> void: EventBus.audio_menu_requested.emit())
 	$CenterContainer/ModalPanel/MainVBox/HeaderHBox/SaveButton.pressed.connect(func() -> void: EventBus.save_menu_requested.emit(false))
@@ -102,7 +103,6 @@ func _switch_tab(tab_idx: int) -> void:
 	_active_tab = tab_idx
 	tab_books_btn.text = "风物书架 (%d/%d)" % [GameState.unlocked_books.size(), DataManager.books.size()]
 	tab_codex_btn.text = "见闻录 (%d/%d)" % [GameState.unlocked_codex.size(), DataManager.codex_entries.size()]
-	tab_items_btn.text = "行囊 · %dG" % GameState.gold
 	tab_skits_btn.text = "营火剧场 (%d/%d)" % [GameState.unlocked_skits.size(), DataManager.skits.size()]
 
 	journey_btn.theme_type_variation = &"SelectedButton" if tab_idx == 6 else &""
@@ -178,6 +178,7 @@ func _clear_list() -> void:
 
 
 func _render_current_tab() -> void:
+	$CenterContainer/ModalPanel/MainVBox/HeaderHBox/Wallet/Gold.text = "%d G" % GameState.gold
 	_clear_list()
 	atlas.visible = _active_tab == -1
 	$CenterContainer.visible = not atlas.visible

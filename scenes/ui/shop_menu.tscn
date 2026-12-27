@@ -38,15 +38,27 @@ theme_override_font_sizes/font_size = 33
 vertical_alignment = 1
 theme_type_variation = &"TitleLabel"
 
-[node name="Gold" type="Label" parent="Board"]
-offset_left = 428
+[node name="Wallet" type="HBoxContainer" parent="Board"]
+offset_left = 442
 offset_top = 36
 offset_right = 660
 offset_bottom = 90
-theme_override_font_sizes/font_size = 28
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="Coin" type="TextureRect" parent="Board/Wallet"]
+layout_mode = 2
+custom_minimum_size = Vector2(39, 39)
+mouse_filter = 2
+texture_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Gold" type="Label" parent="Board/Wallet"]
+layout_mode = 2
 vertical_alignment = 1
 theme_type_variation = &"TitleLabel"
-horizontal_alignment = 2
+theme_override_font_sizes/font_size = 28
 
 [node name="Close" type="Button" parent="Board"]
 offset_left = 685

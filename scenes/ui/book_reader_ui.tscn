@@ -54,6 +54,26 @@ size_flags_horizontal = 3
 theme_type_variation = &"TitleLabel"
 text = "    苍环手绘图"
 
+[node name="Wallet" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/HeaderHBox"]
+layout_mode = 2
+theme_override_constants/separation = 5
+alignment = 1
+mouse_filter = 2
+
+[node name="Coin" type="TextureRect" parent="CenterContainer/ModalPanel/MainVBox/HeaderHBox/Wallet"]
+layout_mode = 2
+custom_minimum_size = Vector2(33, 33)
+mouse_filter = 2
+texture_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Gold" type="Label" parent="CenterContainer/ModalPanel/MainVBox/HeaderHBox/Wallet"]
+layout_mode = 2
+vertical_alignment = 1
+theme_type_variation = &"AccentLabel"
+theme_override_font_sizes/font_size = 22
+
 [node name="AudioButton" type="Button" parent="CenterContainer/ModalPanel/MainVBox/HeaderHBox"]
 layout_mode = 2
 focus_mode = 0
@@ -297,10 +317,31 @@ custom_minimum_size = Vector2(0, 184)
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Level" type="Label" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column"]
+[node name="Level" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column"]
 layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+mouse_filter = 2
+
+[node name="Rank" type="Label" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column/Level"]
+layout_mode = 2
+vertical_alignment = 1
 theme_type_variation = &"InkTitle"
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 22
+
+[node name="Book" type="TextureRect" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column/Level"]
+layout_mode = 2
+custom_minimum_size = Vector2(31, 31)
+mouse_filter = 2
+texture_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Progress" type="Label" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column/Level"]
+layout_mode = 2
+vertical_alignment = 1
+theme_type_variation = &"InkTitle"
+theme_override_font_sizes/font_size = 20
 
 [node name="Meter" type="ProgressBar" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column"]
 layout_mode = 2

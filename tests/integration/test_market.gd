@@ -31,6 +31,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_check.call(not _main.town_guide.roster and turn.reverse, "Immediate reversal reuses the same guide highlight")
 	_press(GameConstants.ACTION_CANCEL)
 	_check.call(not _main.town_guide.visible and GameState.can_player_move() and not turn.is_processing(), "Closing guide cancels the highlight")
+	await _test_hud_width()
 	await _check_routes()
 	await _test_homes()
 	await _test_floors()
@@ -328,6 +329,7 @@ func _test_forge() -> void:
 	_press(GameConstants.ACTION_MOVE_LEFT)
 	var menu: ShopMenu = _main.shop_menu
 	_check.call(menu.action == service and menu.goods.size() == 4, "Smith offers all owned weapons")
+	_check_wallet(menu.get_node("Board/Wallet"))
 	var detail: Label = menu.get_node("Board/Detail")
 	_check.call("攻 +5 → +6" in detail.text and "持有 12 / 需要 2" in detail.text, "Grade and forging cost preview")
 	_press(GameConstants.ACTION_INTERACT)
@@ -343,6 +345,7 @@ func _test_forge() -> void:
 		var auto: Dictionary = _main.save_system.read_slot(0).data
 		_check.call(auto.enhancements.thorn_bow == level and GameState.equipped_stats("raine").atk == 23 + level, "Save and apply forge rank %d" % level)
 	_check.call(GameState.gold == 0 and not GameState.inventory.has("iron_sand"), "Spend exactly the scheduled costs")
+	_check_wallet(menu.get_node("Board/Wallet"))
 	_check.call(not GameState.trade("npc_brann", "thorn_bow", service) and menu.get_node("Board/Trade").disabled, "Enforce maximum enhancement")
 	_press(GameConstants.ACTION_CANCEL)
 	GameState.from_save_dict(_main.save_system.read_slot(0).data)
@@ -651,8 +654,32 @@ func _test_paging(book: BookReaderUI) -> void:
 	_check.call(book.atlas.visible, "Return before opening equipment")
 
 
+func _test_hud_width() -> void:
+	var original: Dictionary = GameState.to_save_dict()
+	var busy: Dictionary = original.duplicate(true)
+	busy.gold = 999999
+	busy.current_room_id = "room_red_anvil"
+	busy.world_minutes = 1330
+	busy.unlocked_skits.assign(DataManager.skits.keys())
+	GameState.from_save_dict(busy)
+	_main.hud._refresh_all()
+	await _tree.process_frame
+	await _tree.process_frame
+	var top: HBoxContainer = _main.hud.get_node("TopBar")
+	_check.call("已打烊" in _main.hud.room_sub_label.text and _main.hud.skit_btn.visible, "Closed hours and unseen skits are displayed together")
+	_check.call(top.get_combined_minimum_size().x <= _main.hud.size.x - 36, "Hours and six-digit balance fit inside HUD margins")
+	_check_wallet(top.get_node("StatsPanel/StatsHBox/Wallet"))
+	GameState.from_save_dict(original)
+	_main.hud._refresh_all()
+
+
+func _check_wallet(wallet: HBoxContainer) -> void:
+	_check.call(wallet.get_node("Coin").texture == wallet.get_theme_icon("gold", &"Reward") and wallet.get_node("Gold").text == "%d G" % GameState.gold, "Current balance and currency icon in " + str(wallet.get_path()))
+
+
 func _check_inventory_rows(book: BookReaderUI) -> void:
 	book.open_journal(2)
+	_check_wallet(book.get_node("CenterContainer/ModalPanel/MainVBox/HeaderHBox/Wallet"))
 	await _tree.process_frame
 	await _tree.process_frame
 	_check.call(book.list_vbox.get_child_count() == DataManager.items.size(), "Every item is listed")
@@ -680,10 +707,13 @@ func _test_party_pages() -> void:
 	var book: BookReaderUI = _main.book_reader_ui
 	_press(GameConstants.ACTION_OPEN_JOURNAL)
 	_check.call(book.atlas.is_visible_in_tree(), "Journal opens on illustrated index")
+	_check_wallet(book.atlas.get_node("Clock/Wallet"))
 	await _test_paging(book)
 	_press(GameConstants.ACTION_INTERACT)
 	await _tree.process_frame
 	_check.call(book.party_panel.is_visible_in_tree(), "Open equipment tab")
+	var level: HBoxContainer = book.party_panel.get_node("Profile/Column/Level")
+	_check.call(level.get_node("Book").texture == book.get_theme_icon("exp", &"Reward") and "EXP" in level.get_node("Progress").text, "Character level pairs the journey book with EXP")
 	var summary: String = book.party_panel.get_node("Build/Column/Trait").text
 	_check.call("战斗 45 EXP" in summary and "任务 152 EXP" in summary and "距升级 226 EXP" in summary and "HP +20" in summary, "Show quest and combat credit with next level gains")
 	var rows: VBoxContainer = book.party_panel._rows

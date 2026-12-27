@@ -28,6 +28,8 @@ var _damage: Dictionary = {}
 
 
 func _ready() -> void:
+	$Finish/Panel/Rewards/Currency/Coin.texture = get_theme_icon(&"gold", &"Reward")
+	$Finish/Panel/Rewards/Experience/Book.texture = get_theme_icon(&"exp", &"Reward")
 	cast.impact.connect(_on_impact)
 	cast.target_pointed.connect(_on_target_pointed)
 	for i: int in range(GameConstants.BATTLE_COMMANDS.size()):
@@ -504,7 +506,13 @@ func _show_loot(rewards: Dictionary) -> void:
 		icon.tooltip_text = DataManager.get_item(id).name
 		row.add_child(icon)
 	row.visible = row.get_child_count() > 0
-	$Finish/Panel/Details.offset_top = 132 if row.visible else 94
+	$Finish/Panel/Rewards.visible = not rewards.is_empty()
+	$Finish/Panel/Details.offset_top = 94
+	if not rewards.is_empty():
+		$Finish/Panel/Rewards/Rounds.text = "%d 回合" % battle.round_number
+		$Finish/Panel/Rewards/Experience/Amount.text = "+%d EXP" % rewards.exp
+		$Finish/Panel/Rewards/Currency/Amount.text = "+%d G" % rewards.gold
+		$Finish/Panel/Details.offset_top = 186 if row.visible else 137
 
 
 func _finish() -> void:
@@ -519,26 +527,27 @@ func _finish() -> void:
 		GameConstants.BattleOutcome.VICTORY:
 			EventBus.sfx_requested.emit("victory", -7.0)
 			$Finish/Panel/Title.text = "战斗胜利"
-			details = "%d 回合      +%d EXP      +%d G" % [battle.round_number, report.rewards.exp, report.rewards.gold]
+			var lines: PackedStringArray = []
 			var drops: Array[String] = []
 			var gear: Dictionary = report.rewards.get("gear", {})
 			for id: String in report.rewards.drops:
 				if id != gear.get("id", ""):
 					drops.append("%s ×%d" % [DataManager.get_item(id).name, report.rewards.drops[id]])
 			if drops:
-				details += "\n" + "    ".join(drops)
+				lines.append("    ".join(drops))
 			if gear:
 				var grade: Dictionary = DataManager.battle_rules.field_loot.grades[gear.tier]
 				var gear_status: String = "新装备"
 				if gear.owned:
 					gear_status = "品质提升，旧件拆解" if gear.upgrade else "重复装备，已拆解"
-				details += "\n%s·%s　%s" % [grade.name, DataManager.get_item(gear.id).name, gear_status]
+				lines.append("%s·%s　%s" % [grade.name, DataManager.get_item(gear.id).name, gear_status])
 			var reward: int = report.rewards.exp
 			var growth: Dictionary = GameState.progression(GameState.get_leader_id(), reward)
-			details += "\n已满级" if growth.need == 0 else "\n本级 %d / %d    距升级 %d EXP" % [growth.current, growth.need, growth.need - growth.current]
+			lines.append("已满级" if growth.need == 0 else "本级 %d / %d    距升级 %d EXP" % [growth.current, growth.need, growth.need - growth.current])
 			for member: Dictionary in report.units:
 				if not member.enemy:
-					details += "\n" + _victory_line(member, reward)
+					lines.append(_victory_line(member, reward))
+			details = "\n".join(lines)
 		GameConstants.BattleOutcome.DEFEAT:
 			$Finish/Panel/Title.text = "全队倒下了"
 			details = "回镇休整，体力与精神全部恢复。热茶费 %d G\n驿道南侧有游荡的怪物。击败它们可以升级，\n赚到的铜币能在红砧铁匠铺买武器。" % GameState.defeat_fee()

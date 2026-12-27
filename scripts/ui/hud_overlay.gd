@@ -5,7 +5,7 @@ extends Control
 @onready var room_sub_label: Label = $TopBar/RoomPanel/RoomVBox/RoomSubtitle
 @onready var stats_label: Label = $TopBar/StatsPanel/StatsHBox/StatsLabel
 @onready var journal_btn: Button = $TopBar/StatsPanel/StatsHBox/JournalButton
-@onready var skit_btn: Button = $TopBar/StatsPanel/StatsHBox/SkitButton
+@onready var skit_btn: Button = $BottomBar/PartyPanel/SkitButton
 @onready var prompt_panel: PanelContainer = $PromptPanel
 @onready var prompt_label: Label = $PromptPanel/PromptLabel
 @onready var toast_vbox: VBoxContainer = $ToastVBox
@@ -20,6 +20,7 @@ var _loot: PackedStringArray = []
 
 
 func _ready() -> void:
+	$TopBar/StatsPanel/StatsHBox/Wallet/Coin.texture = get_theme_icon(&"gold", &"Reward")
 	prompt_panel.visible = false
 	$BottomBar/PartyPanel/Settings.pressed.connect(func() -> void: EventBus.audio_menu_requested.emit())
 	$BottomBar/PartyPanel/SaveButton.pressed.connect(func() -> void: EventBus.save_menu_requested.emit(false))
@@ -62,7 +63,7 @@ func _refresh_clock(minute: int) -> void:
 	room_name_label.text += "   %s  %s" % [DataManager.town.sky(minute).label, TownSchedule.clock(minute)]
 	var keeper: String = DataManager.town.keeper(GameState.current_room_id)
 	if not keeper.is_empty() and not GameState.shop_open(keeper):
-		room_sub_label.text = "已打烊　·　营业时间 " + DataManager.town.hours(keeper) + "　·　南门离开"
+		room_sub_label.text = "已打烊  ·  营业时间 " + DataManager.town.hours(keeper) + "  ·  南门离开"
 	if not _current_target.is_empty() and DataManager.town.speed(_current_target.id) > 0:
 		var shift: Dictionary = DataManager.town.period(_current_target.id, minute)
 		_on_target_changed(GameState.get_interactable_summary(_current_target.id) if shift.get("room") == GameState.current_room_id else {})
@@ -73,12 +74,12 @@ func _refresh_stats() -> void:
 	var region_id: String = String(room.get("region", GameConstants.DEFAULT_REGION_ID))
 	var region_pct: int = GameState.get_region_progress(region_id)
 
-	stats_label.text = "◆ 探索 %d%%   ·   藏书 %d/%d   ·   %d G" % [
+	stats_label.text = "探索 %d%%  ·  藏书 %d/%d" % [
 		region_pct,
 		GameState.unlocked_books.size(),
 		DataManager.books.size(),
-		GameState.gold,
 	]
+	$TopBar/StatsPanel/StatsHBox/Wallet/Gold.text = "%d G" % GameState.gold
 
 	var unwatched: Array[String] = GameState.get_unwatched_skits()
 	skit_btn.visible = not unwatched.is_empty()
