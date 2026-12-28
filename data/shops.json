@@ -6,7 +6,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "白日里常有孩童追跑，入夜则有夜邮路过，不妨换个时辰坐坐看。"
+      "caption": "上午孩童围着石井追跑，入夜后夜邮会从广场斜穿过去，换个时辰坐坐各有风景。"
     },
     "inn_bench": {
       "name": "驿站旁的长椅",
@@ -14,7 +14,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "坐着晒会儿太阳、听风铃叮当响吧。入夜后城外游荡的怪物会更凶。"
+      "caption": "坐着晒太阳、听檐下风铃叮当响。若打算出镇，夜里的游荡怪可比白天难缠。"
     },
     "south_west_bench": {
       "name": "南街西椅",
@@ -22,7 +22,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "飘着面粉香和蓝布味的街角长椅，适合等人收摊。入夜后野外怪物会更难缠。"
+      "caption": "左边飘面包坊的麦香，右边飘裁缝铺的浆布味，适合坐着等铺子开门。"
     },
     "south_east_bench": {
       "name": "南街东椅",
@@ -30,7 +30,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "靠着烤串摊暖烘烘的街角长椅，傍晚最热闹。入夜后野外游荡怪会更难对付。"
+      "caption": "挨着塔里克的炭烤摊，一到傍晚便暖烘烘的，街坊收摊前常在这儿站着聊两句。"
     },
     "shop_bench": {
       "name": "杂货店外的长椅",
@@ -38,7 +38,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "买完干粮歇歇脚的好地方，早晚换班时镇民常路过。天黑后野外怪物更凶。"
+      "caption": "买完干粮正好歇脚。早晚换班时，大半条街的熟面孔都会从眼前晃过去。"
     },
     "garden_bench": {
       "name": "菜圃长椅",
@@ -46,7 +46,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "一阵风吹过全是薄荷和泥土味，傍晚伯特大叔常来收菜。入夜后野外怪物更凶。"
+      "caption": "风里混着薄荷与湿泥味，傍晚伯特大叔收完菜常拎着篮子从菜垄边经过。"
     },
     "lane_west_bench": {
       "name": "南巷西椅",
@@ -54,7 +54,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "巷子安静凉快，入夜后四户街坊人家大多亮着灯。城外夜里的怪物会更难对付。"
+      "caption": "巷子安静阴凉，天黑后几户街坊亮起窗灯，正适合串门找人说话。"
     },
     "lane_east_bench": {
       "name": "南巷东椅",
@@ -62,7 +62,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "凉亭旁常听见蓝雀叽喳，傍晚正好能去街坊家串门。入夜后野外游荡怪更凶。"
+      "caption": "凉亭边常能听见蓝雀扑棱翅膀，日头西斜时最舒服，坐着等天黑也行。"
     },
     "road_bench": {
       "name": "驿道长椅",
@@ -70,7 +70,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "赶路歇脚、调调时辰再出发。入夜后草丛里的怪物会变凶，经验也更丰厚。"
+      "caption": "赶路歇脚、换个时辰再走。入夜后草丛里的魔物更凶，打赢的历练也多。"
     },
     "meadow_bench": {
       "name": "牧场长椅",
@@ -78,7 +78,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "听着铜铃和羊群的动静坐一会儿吧。入夜后牧场游荡的怪物会换阵也更难缠。"
+      "caption": "听着铜铃与羊蹄声坐一会儿。天黑后牧场巡游的魔物会换阵，下手也更重。"
     },
     "gate_west_bench": {
       "name": "关口西椅",
@@ -86,7 +86,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "老车夫常在这儿等同行搭伴翻山。调好时辰再启程，入夜后野外怪物会更凶。"
+      "caption": "老车夫常在这儿等同行搭伴翻山。挑个天亮再上路，夜道上魔物不好相与。"
     },
     "gate_east_bench": {
       "name": "关口东椅",
@@ -94,7 +94,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "山口风大，吹来赤铜峡谷的铁锈味。坐着等等天色吧，入夜后怪物会更难对付。"
+      "caption": "山口风硬，带着赤铜峡谷飘来的铁锈味。坐着等等天色，盘算好再动身。"
     },
     "tavern_table": {
       "name": "铁砧酒馆 · 餐桌",
@@ -102,7 +102,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "炉火正旺，趁麦汤还烫嘴，歇够脚再赶路。"
+      "caption": "炉火正旺，趁麦汤还烫嘴，歇够脚再进矿道。"
     },
     "copper_anvil": {
       "name": "山口工坊",
@@ -144,7 +144,7 @@
         "roast_skewer",
         "baked_small_fish"
       ],
-      "caption": "底下两层货架随便挑。远行干粮和材料打包带走更省钱。",
+      "caption": "底下两层货架随便挑。远行干粮和材料打包带走更划算。",
       "rest": false,
       "resale": 0.5,
       "shelves": [
@@ -191,7 +191,7 @@
         "herb_broth",
         "sage_tea"
       ],
-      "caption": "熬药汤少不了鲜薄荷。若没带够，出门右拐杂货店有卖。",
+      "caption": "熬药汤少不了鲜薄荷。手里缺的话，出门右拐杂货店有卖。",
       "rest": false,
       "resale": 0.5,
       "service": {
@@ -310,7 +310,7 @@
         "wheat_roll",
         "berry_tart"
       ],
-      "caption": "带颗脆红苹果来，替你包进麦包里现烤，趁热吃最香。",
+      "caption": "带颗脆红苹果来，替你包进麦包里现烤，刚出炉最香。",
       "rest": false,
       "resale": 0.5,
       "service": {
@@ -335,7 +335,7 @@
       "goods": [
         "quilt_band"
       ],
-      "caption": "披肩下摆缝细铁砂，迎风不飘。缺亚麻布去杂货店买便是。",
+      "caption": "披肩下摆缝着细铁砂，迎风不飘。缺亚麻布去杂货店买就行。",
       "rest": false,
       "resale": 0.5,
       "service": {
@@ -360,7 +360,7 @@
       "goods": [
         "route_pin"
       ],
-      "caption": "翻翻实用图鉴吧。记清怪物弱点，下回交手少吃亏。",
+      "caption": "翻翻实用图鉴吧。先摸清魔物弱点，上路少吃亏。",
       "rest": false,
       "resale": 0.5,
       "service": {
@@ -393,7 +393,7 @@
         "roast_skewer",
         "sage_tea"
       ],
-      "caption": "赶路再急也得吃口热的。困了直接上二楼挑床，熟人免费。",
+      "caption": "赶路再急也得吃口热的。困了直接上二楼挑床，熟人不收房钱。",
       "rest": false,
       "resale": 0.5,
       "service": {
@@ -426,7 +426,7 @@
         "baked_small_fish",
         "smoked_trout"
       ],
-      "caption": "带条烤小鱼配块硬木炭来，现熏两份鳟鱼让你带路上。",
+      "caption": "带条烤小鱼和硬木炭来，现熏两份鳟鱼让你带路上。",
       "rest": false,
       "resale": 0.5,
       "service": {
@@ -451,7 +451,7 @@
       "name": "二楼客房",
       "rest": true,
       "goods": [],
-      "caption": "棉被刚在广场太阳底下晒得蓬松暖和，选好醒来时辰安心睡吧。",
+      "caption": "靠街的床铺晒过午后日头，枕着檐下风铃声选好时辰睡吧。",
       "resale": 0.5
     },
     "inn_east_bed": {
@@ -459,7 +459,7 @@
       "name": "二楼客房",
       "rest": true,
       "goods": [],
-      "caption": "棉被刚在广场太阳底下晒得蓬松暖和，选好醒来时辰安心睡吧。",
+      "caption": "东床挨着屋檐最安静，棉被晒得松软暖和，挑个钟点歇到自然醒。",
       "resale": 0.5
     },
     "npc_rowan": {
@@ -467,7 +467,7 @@
       "goods": [
         "orchard_apple"
       ],
-      "caption": "两颗脆红苹果刚好连皮现榨满满一杯，清甜解渴。",
+      "caption": "两颗脆红苹果连皮现榨满满一杯，清甜解渴。",
       "rest": false,
       "resale": 0.5,
       "service": {
@@ -491,7 +491,7 @@
       "goods": [
         "daisy_dew"
       ],
-      "caption": "带块亚麻布过来，鲜花婆婆先拿雏菊露养着，等你来亲手编花冠。",
+      "caption": "带块亚麻布来，婆婆先拿雏菊露养着花枝，回头替你编花冠。",
       "rest": false,
       "resale": 0.5,
       "service": {
@@ -517,7 +517,7 @@
         "roast_skewer",
         "baked_small_fish"
       ],
-      "caption": "硬木炭带齐了吗？杂货店随时有。拿来，鲜鱼肉串一块儿上炭火。",
+      "caption": "硬木炭带齐没？杂货店随时有。拿来，鲜鱼肉串一块儿上炭火。",
       "rest": false,
       "resale": 0.5,
       "service": {

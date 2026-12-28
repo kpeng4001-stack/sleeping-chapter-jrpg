@@ -61,3 +61,47 @@ class StoryTests(unittest.TestCase):
         self.assertGreaterEqual(joe["age"], 50)
         benches = [shop["caption"] for shop in self.data["shops"]["shops"].values() if shop.get("wait_only")]
         self.assertEqual(len(benches), len(set(benches)))
+        mia_char = self.data["characters"]["characters"]["mia"]
+        mia_npc = self.data["npcs"]["npcs"]["npc_mia"]
+        self.assertEqual(mia_char["title"], mia_npc["title"])
+
+    def test_narrative_texts_avoid_ai_slang_and_template_bloat(self):
+        banned = (
+            "爽点", "高潮设计", "核心钩子", "自行脑补", "温馨提示", "严肃警告",
+            "超隔热", "女大佬", "喜剧战神", "纸片人", "优秀游戏", "化学反应",
+            "全场沸腾", "鸦雀无声", "直冲天灵盖", "得意扬扬", "热情小蜜蜂", "失联",
+        )
+        targets = [
+            ROOT / "docs/story_bible.md",
+            ROOT / "docs/regions/00_greenfield_story.md",
+            ROOT / "docs/regions/01_copper.md",
+            ROOT / "docs/regions/02_frost.md",
+            ROOT / "docs/regions/03_coral.md",
+            ROOT / "docs/regions/04_forest.md",
+            ROOT / "docs/regions/05_sand.md",
+            ROOT / "docs/regions/06_starisland.md",
+            ROOT / "data/items.json",
+            ROOT / "data/books.json",
+            ROOT / "data/codex.json",
+            ROOT / "data/characters.json",
+            ROOT / "data/path_actions.json",
+            ROOT / "data/shops.json",
+            ROOT / "data/skits.json",
+            ROOT / "data/journey.json",
+            ROOT / "data/town_life.json",
+            ROOT / "data/regions/greenfield/dialogues.json",
+            ROOT / "data/regions/greenfield/interactables.json",
+            ROOT / "data/regions/red_canyon/dialogues.json",
+            ROOT / "data/regions/red_canyon/interactables.json",
+        ]
+        for path in targets:
+            content = path.read_text(encoding="utf8")
+            for term in banned:
+                self.assertNotIn(term, content, f"{path.relative_to(ROOT)} contains {term}")
+        items_text = (ROOT / "data/items.json").read_text(encoding="utf8")
+        self.assertLessEqual(items_text.count("！"), 5)
+        for key, action in self.data["path_actions"]["path_actions"].items():
+            self.assertGreaterEqual(len(action["description"]), 14, key)
+        for doc in sorted((ROOT / "docs/regions").glob("0[0-6]_*.md")):
+            self.assertLessEqual(doc.read_text(encoding="utf8").count("——"), 3, doc.name)
+        self.assertLessEqual((ROOT / "docs/story_bible.md").read_text(encoding="utf8").count("——"), 8)

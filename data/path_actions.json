@@ -4,13 +4,13 @@
       "id": "inspect",
       "name": "勘察",
       "actor_id": "raine",
-      "description": "顺着磨痕与地形细看，挖出隐藏线索并推进探索度。",
+      "description": "顺着磨痕、刻线与地形细查，挖出隐藏线索并推进探索度。",
       "fallback_lines": [
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "neutral",
-          "text": "换两个角度量了一遍……嗯，地图上这儿不用改。"
+          "text": "换两个角度量了一遍。嗯，图上这儿不用改。"
         }
       ]
     },
@@ -18,13 +18,13 @@
       "id": "treat",
       "name": "请客",
       "actor_id": "hilda",
-      "description": "分一份热食套近乎、打听消息，碰上馋嘴小动物也能喂。",
+      "description": "递一份热食拉近话头，套出消息，遇上嘴馋的小动物也管用。",
       "fallback_lines": [
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "sweat",
-          "text": "人家眼下不饿。包好收着，留给下个饿肚子的。"
+          "text": "这会儿还不饿。包好收着，留给下个饿肚子的。"
         }
       ]
     },
@@ -32,13 +32,13 @@
       "id": "research",
       "name": "考据",
       "actor_id": "noah",
-      "description": "向当地人核实旧闻、辨读碑文，收录散落藏书。",
+      "description": "对照地方旧档、辨读残碑铭文，将散落各处的藏书收入书架。",
       "fallback_lines": [
         {
           "speaker": "诺亚",
           "portrait": "noah",
           "mood": "neutral",
-          "text": "没落款也没纪年……先抄进算草本，回头再对原档。"
+          "text": "无落款，无纪年。先抄进算草本，回头再核原档。"
         }
       ]
     },
@@ -46,13 +46,13 @@
       "id": "bargain",
       "name": "议价",
       "actor_id": "fina",
-      "description": "三言两语砍出实价，顺手摸清可疑家伙兜里的便条与日程。",
+      "description": "听声辨成色、砍出实价，顺手摸清可疑人兜里的便条与日程。",
       "fallback_lines": [
         {
           "speaker": "菲娜",
           "portrait": "fina",
           "mood": "neutral",
-          "text": "连件像样的货都没有，你打算让我给空气估价？"
+          "text": "连件正经货色都没有，你打算让我给空气开价？"
         }
       ]
     },
@@ -60,13 +60,13 @@
       "id": "soothe",
       "name": "安抚",
       "actor_id": "amu",
-      "description": "听懂草木与鸟兽的动静，安抚受惊的心神。",
+      "description": "听草木与鸟兽的动静，安抚受惊之人，顺手采收林间秘草。",
       "fallback_lines": [
         {
           "speaker": "阿木",
           "portrait": "amu",
           "mood": "neutral",
-          "text": "嘘——听了半天，除了你踩枯叶的响动啥也没有，走吧。"
+          "text": "嘘。听了半天，除了你踩枯叶的响动什么也没有，走吧。"
         }
       ]
     },
@@ -74,13 +74,13 @@
       "id": "duel",
       "name": "切磋",
       "actor_id": "kasim",
-      "description": "以武会友赢取通行，或在酒馆讲古套出知情人消息。",
+      "description": "以武会友赢得放行，或在酒馆讲古引出熟知旧事的线人。",
       "fallback_lines": [
         {
           "speaker": "卡西姆",
           "portrait": "kasim",
           "mood": "neutral",
-          "text": "在这儿拔刀，砸了坛坛罐罐可赔不起。找个荫凉地喝茶去。"
+          "text": "在这儿拔刀，砸了坛坛罐罐可赔不起。找片荫凉喝茶去。"
         }
       ]
     },
@@ -88,13 +88,13 @@
       "id": "service",
       "name": "检修",
       "actor_id": "mia",
-      "description": "井口盾卫队长的利落检修。",
+      "description": "听阀响、验铆钉，查出机关或管道里快要松脱的隐患。",
       "fallback_lines": [
         {
           "speaker": "米娅",
           "portrait": "mia",
           "mood": "neutral",
-          "text": "敲了两下听着瓷实，螺帽一颗没松，放心用。"
+          "text": "敲了两下听着瓷实，螺帽一颗没松。收工。"
         }
       ]
     },
@@ -102,13 +102,13 @@
       "id": "trail_sign",
       "name": "循迹",
       "actor_id": "eve",
-      "description": "雪原猎手的敏锐循迹。",
+      "description": "借雪团嗅味辨认风雪掩盖的足印与动物迁徙路线。",
       "fallback_lines": [
         {
           "speaker": "伊芙",
           "portrait": "eve",
           "mood": "neutral",
-          "text": "雪团转一圈直摇头——风太大，旧脚印早吹散了。"
+          "text": "雪团绕了一圈没停步。风太大，旧印早吹平了。"
         }
       ]
     },
@@ -116,13 +116,13 @@
       "id": "salute_flag",
       "name": "致礼",
       "actor_id": "roland",
-      "description": "白风骑士团长的标准致礼。",
+      "description": "以白风骑士团礼节上前交涉，凭体面与熟脸打听军情路况。",
       "fallback_lines": [
         {
           "speaker": "罗兰",
           "portrait": "roland",
           "mood": "neutral",
-          "text": "完美一记白风骑士礼——而且这回总算没踩到自己披风！"
+          "text": "标准白风骑士礼！而且这回靴跟离披风足有半尺远。"
         }
       ]
     },
@@ -130,13 +130,13 @@
       "id": "appraise",
       "name": "鉴价",
       "actor_id": "viola",
-      "description": "潮汐拍卖阁继承人的精准鉴价。",
+      "description": "从做工、货签与流向断出真伪成色，核对账面破绽。",
       "fallback_lines": [
         {
           "speaker": "维奥拉",
           "portrait": "viola",
           "mood": "neutral",
-          "text": "没看见实物样品之前，拍卖阁从不开空口价。"
+          "text": "未见实物样品与货签，拍卖阁从不开空口价。"
         }
       ]
     },
@@ -144,13 +144,13 @@
       "id": "patrol_round",
       "name": "巡查",
       "actor_id": "finn",
-      "description": "见习哨兵的认真巡查。",
+      "description": "按哨兵点名簿逐一核查周边异动，绝不漏过角落。",
       "fallback_lines": [
         {
           "speaker": "芬恩",
           "portrait": "finn",
           "mood": "neutral",
-          "text": "报告，四周正常！小七别啃路边野花了，快归队！"
+          "text": "报告，四周无异常。小七别啃路边野草了，归队！"
         }
       ]
     },
@@ -158,13 +158,13 @@
       "id": "listen_bell",
       "name": "听振",
       "actor_id": "tov",
-      "description": "老铸铃匠的掌心听振。",
+      "description": "将掌心贴上木石或金属，靠震动听出暗处空腔与远处车声。",
       "fallback_lines": [
         {
           "speaker": "托夫",
           "portrait": "tov",
           "mood": "neutral",
-          "text": "嗯，震动稳稳当当的，半点杂音没有。"
+          "text": "手心底下平平静静的，连只跑过地砖的耗子都没有。"
         }
       ]
     },
@@ -172,13 +172,13 @@
       "id": "pollinate",
       "name": "寻花",
       "actor_id": "mira",
-      "description": "养蜂人的寻花采蜜。",
+      "description": "辨识花期与蜜源动静，借蜂群探明附近草木的细微变化。",
       "fallback_lines": [
         {
           "speaker": "米拉",
           "portrait": "mira",
           "mood": "neutral",
-          "text": "花苞还攥得紧紧的，得再等一场春雨才肯开。"
+          "text": "花苞还攥得紧，工蜂转了一圈就回来了。再等场春雨吧。"
         }
       ]
     },
@@ -186,13 +186,13 @@
       "id": "prayer",
       "name": "祈愿",
       "actor_id": "saen",
-      "description": "白面具修士的静默祈愿。",
+      "description": "借北境祝祷安抚惊惶旅人，或凭教团旧语试探暗线暗号。",
       "fallback_lines": [
         {
           "speaker": "塞恩",
           "portrait": "saen",
           "mood": "neutral",
-          "text": "但愿下一阵顺风，能把平安消息吹到想见的人耳边。"
+          "text": "风平无异。借一步说，这儿没有要修的风标，咱们继续走。"
         }
       ]
     },
@@ -200,13 +200,13 @@
       "id": "identify",
       "name": "辨药",
       "actor_id": "moss",
-      "description": "古林老药师的辨草识药。",
+      "description": "捻叶闻味辨识药性与毒性，为旅途攒下对症的新草。",
       "fallback_lines": [
         {
           "speaker": "苔婆婆",
           "portrait": "moss",
           "mood": "neutral",
-          "text": "别看这野草闻着清淡，熬成汤药能苦得阿木皱三天眉。"
+          "text": "这草闻着清淡，熬成汤能苦得阿木皱三天眉。竹篓先空着吧。"
         }
       ]
     },
@@ -214,13 +214,13 @@
       "id": "postmark",
       "name": "验戳",
       "actor_id": "postman_joe",
-      "description": "环陆老邮差的验戳寻址。",
+      "description": "核对邮戳、笔迹与旧址，凭半世纪人情打听下落不明的人。",
       "fallback_lines": [
         {
           "speaker": "乔",
           "portrait": "postman_joe",
           "mood": "neutral",
-          "text": "地址没错，邮戳也清楚——就是收信人眼下出门溜达去了。"
+          "text": "地址没错，邮戳也清，就是收信人眼下出门溜达去了。"
         }
       ]
     },
@@ -228,13 +228,13 @@
       "id": "night_watch",
       "name": "探夜",
       "actor_id": "miye",
-      "description": "灯塔夜巡少女的探夜。",
+      "description": "借小铃回音与小白的夜眼，在暗处摸清高处与屋檐后的动静。",
       "fallback_lines": [
         {
           "speaker": "弥夜",
           "portrait": "miye",
           "mood": "neutral",
-          "text": "铃声回音干干净净的——小白，别把自己在墙上的影子也算成可疑人物。"
+          "text": "回音干净。小白，别把自己在墙上的影子也算可疑人物。"
         }
       ]
     }

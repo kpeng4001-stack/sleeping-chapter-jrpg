@@ -8,7 +8,7 @@
         { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "跟你吃了三个月早饭，我今天才发现……你煎蛋这口锅背面怎么还钉着皮带？" },
         { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "翻过来就是盾呗。帮我拎一下带子，再歪下去，荷包蛋要溜地上了。" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "sweat", "text": "那要是拿它挡了史莱姆的酸水，顺着边流进早饭里怎么办？" },
-        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "看盾沿这道排水槽，脏水全从那头走了，煎蛋前我还得刷三遍呢——拿我锅铲干什么？" },
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "看盾沿这道排水槽，脏水全从那头走了，煎蛋前我还刷三遍呢。喂，拿我锅铲干什么？" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "embarrassed", "text": "帮你翻个面。要是翻破了算我的，回头赔你一只。" }
       ]
     },
@@ -30,7 +30,7 @@
       "lines": [
         { "speaker": "希尔达", "portrait": "hilda", "mood": "neutral", "text": "芬恩刚给我看了小七寄给托夫那封信。落款那个蹄印，你细看没有？" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "sweat", "text": "看了，左边缺一小块。我还寻思要不要去瞧瞧，小七是不是踩碎石伤着前蹄了。" },
-        { "speaker": "希尔达", "portrait": "hilda", "mood": "neutral", "text": "别忙活了。掏块芬恩送咱们的干粮饼干出来——对，挑缺口那块。" },
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "neutral", "text": "别忙活了。掏块芬恩送的干粮饼干出来，对，挑缺口那块。" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "surprise", "text": "严丝合缝对上了……可饼干中间这道分瓣的缝哪来的？" },
         { "speaker": "希尔达", "portrait": "hilda", "mood": "embarrassed", "text": "他拿指甲自己掐的。掐完还红着脸偷偷问我，羊蹄到底分几瓣来着。" }
       ]
@@ -43,8 +43,8 @@
         { "speaker": "莱恩", "portrait": "raine", "mood": "serious", "text": "铜铃敲完了，手怎么还举在半空？" },
         { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "等那两拍呢。你看，托夫师傅的锤子也还没落下来。" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "sad", "text": "蜜蜂刚飞回蜂箱……咱俩也试着接一回拍子？" },
-        { "speaker": "希尔达", "portrait": "hilda", "mood": "neutral", "text": "杯子递过来。等我敲完，你稳稳跟两下。" },
-        { "speaker": "莱恩", "portrait": "raine", "mood": "happy", "text": "叮，叮。快停快停——整群羊以为开饭，全朝咱们这张桌子过来了！" }
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "neutral", "text": "杯子递过来。等我敲完，你隔两拍跟两下。" },
+        { "speaker": "莱恩", "portrait": "raine", "mood": "happy", "text": "叮，叮。快停快停，整群羊以为开饭，全朝咱们这张桌子过来了！" }
       ]
     },
     "skit_watch": {
@@ -55,7 +55,7 @@
       "lines": [
         { "speaker": "希尔达", "portrait": "hilda", "mood": "neutral", "text": "大半夜还不睡？明早走哪条路，地图都快被你翻出毛边了。" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "要是明早起雾得绕远路，走河边吧，隔着水雾又看不清屋顶……" },
-        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "拿来我瞧一眼——这不是麦穗镇吗？磨坊右边那扇黄窗，你盯自己家看了半宿？" },
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "拿来我瞧一眼。这不是麦穗镇吗？磨坊右边那扇黄窗，你盯自己家看了半宿？" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "embarrassed", "text": "刚躺下忽然想不起来，出门时到底吹灭了阁楼的灯没有。" },
         { "speaker": "希尔达", "portrait": "hilda", "mood": "neutral", "text": "那就让它今晚替咱们守夜呗。点着十年的灯，你还信不过它？" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "信得过。盘子往旁边挪一点，别压着窗户。晚安，希尔达。" }
@@ -71,7 +71,7 @@
         { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "这是给车行画的行车图。你见过哪辆马车半路急着找厕所？" },
         { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "车不急，赶车的人急啊。刚才那车夫来问路，连拉车的马都替他急得连跺四脚。" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "sweat", "text": "行吧行吧，递笔。红三角留给路标了，厕所画个什么记号好认？" },
-        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "两条紧紧交叉的腿！离得再远，急着找地方的人一眼就能认出来。" }
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "两条紧紧交叉的腿。离得再远，急着找地方的人一眼就能认出来。" }
       ]
     },
     "skit_rivet": {
@@ -96,9 +96,9 @@
       "lines": [
         { "speaker": "希尔达", "portrait": "hilda", "mood": "neutral", "text": "刚才不是说吃过了吗？咱俩刚买那两只热麦包，怎么一口没动？" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "描河岸时随手摸块白面团就啃……坏了，那是我擦炭笔灰用的面包心。" },
-        { "speaker": "希尔达", "portrait": "hilda", "mood": "surprise", "text": "难怪嘴角蹭了一道黑！行了，今天这张图归我没收，吃完再画。" },
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "surprise", "text": "难怪嘴角蹭了道黑。行了，今天这张图归我没收，吃完再画。" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "embarrassed", "text": "背面怎么多一行字？「禁止投喂制图师」……明天不管我饭了？" },
-        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "往下看，还有行小字——「等他老实把笔搁下再喂」。" }
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "往下看，还有行小字：「等他老实把笔搁下再喂」。" }
       ]
     },
     "skit_cape": {
@@ -138,7 +138,7 @@
         { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "找最近那家驿站。你在过路簿左页写去向，旁边画只饭盒，我一眼就认得。" },
         { "speaker": "希尔达", "portrait": "hilda", "mood": "neutral", "text": "那要是岔路口正好开了两家驿站，咱俩一左一右进岔了呢？" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "happy", "text": "那我就在店里坐着等呗。以你的脾气，吃完第一家，早晚还得过来尝第二家。" },
-        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "行啊小哥，越来越懂我了！到时候桌上记得给我留块地儿，别全铺上地图。" }
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "行啊小哥，越来越摸清我脾气了。到时候桌上记得留块地儿，别全铺上地图。" }
       ]
     },
     "skit_lamp": {
@@ -147,7 +147,7 @@
       "participants": ["raine", "hilda"],
       "unlock": { "inspect": "raine_window", "requires_flag": "flag_prologue_completed" },
       "lines": [
-        { "speaker": "莱恩", "portrait": "raine", "mood": "surprise", "text": "怪了，我平时剪灯芯老剪歪，今天怎么平得像拿尺子量过？" },
+        { "speaker": "莱恩", "portrait": "raine", "mood": "surprise", "text": "平时剪灯芯我老剪歪，今天怎么平得像拿尺子量过？" },
         { "speaker": "希尔达", "portrait": "hilda", "mood": "neutral", "text": "刚才你趴窗边量影子，我顺手替你修的。剪短了？" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "正好。只是咱们马上要出远门了，这盏灯还点给谁看？" },
         { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "给站在桥头认路回家的人呀。你图上涂的不就是一扇亮着的黄窗吗。" },
@@ -164,7 +164,7 @@
         { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "我拿步子量过，从驿站灶台去广场石井穿后巷近四十步，你怎么老绕大路？" },
         { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "你瘦，侧侧身子就挤过去了。来，教教我怀里这大菜篮怎么侧身？" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "surprise", "text": "难怪你在图上直接把那条巷子涂黑了。旁边点的一串小黑点又是什么？" },
-        { "speaker": "希尔达", "portrait": "hilda", "mood": "neutral", "text": "头一回硬挤后巷蹭掉的面包屑——结果面团一路跟在脚后捡了个饱。" },
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "neutral", "text": "第一次硬挤后巷蹭掉的面包屑，结果面团一路跟在脚后捡了个饱。" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "happy", "text": "看来这图得画两张：大路归你，后巷留给面团。" }
       ]
     },
@@ -202,9 +202,9 @@
       "lines": [
         { "speaker": "希尔达", "portrait": "hilda", "mood": "surprise", "text": "图上怎么空着一小块？上回纸面落个白点，你追着只白蛾跑了半条街。" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "那只蛾偏停在海上，我真当冒出座新岛……靴子往旁边挪挪。" },
-        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "把我的鞋底也描纸上去了？还画这么大一圈！" },
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "把我的鞋底也描纸上去了？还画这么大一圈。" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "留给明天的第一步。以后到了岔路口，你挑条路踩个印子，我跟你走。" },
-        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "行，那你可得看仔细了——底上粘着葱叶那只才是我踩的。" }
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "成，那你可得看仔细，底上粘着葱叶那只才是我踩的。" }
       ]
     },
     "skit_bowl": {
@@ -214,11 +214,11 @@
       "unlock": { "flag": "flag_ex_bulwark" },
       "lines": [
         { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "今晚灶台归我，你歇着洗碗。有件事我从认识你那天起就想试试了。" },
-        { "speaker": "希尔达", "portrait": "hilda", "mood": "surprise", "text": "盐在左手，刀挂右边，锅得先烧热——要不还是我来？" },
-        { "speaker": "莱恩", "portrait": "raine", "mood": "happy", "text": "站住！再往前迈半步，照说好的，我可举盾拦人了。" },
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "surprise", "text": "盐在左手，刀挂右边，锅得先烧热……要不还是我来？" },
+        { "speaker": "莱恩", "portrait": "raine", "mood": "happy", "text": "站住。再往前迈半步，照说好的，我可举盾拦人了。" },
         { "speaker": "希尔达", "portrait": "hilda", "mood": "sweat", "text": "好好好，我退门外头总行吧。锅里噼里啪啦那一阵响是什么情况？" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "embarrassed", "text": "热油碰了鸡蛋而已。第一只煎破的归我，给你那只还好端端在锅里呢。" },
-        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "破的那只给我！我就爱拿麦包蘸流心蛋黄。盘子都洗干净了，端上来吧。" }
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "破的那只给我，我就爱拿麦包蘸流心蛋黄。盘子都洗干净了，端上来吧。" }
       ]
     },
     "skit_low_map": {
@@ -229,7 +229,7 @@
       "lines": [
         { "speaker": "希尔达", "portrait": "hilda", "mood": "surprise", "text": "这两张画的都是麦穗镇？左边满纸屋顶，右边怎么净是鞋？" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "照小时候的高度重画的。那时候得仰着头才看得见招牌，现在伸手就能摸到檐角。" },
-        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "说不定是你睡太沉，半夜有人悄悄把整座镇子垫高了一截。" },
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "说不定是你睡太沉，半夜有人把整座镇子垫高了一截。" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "爹以前在门框上给我刻过身高，那会儿才到门闩。后来就没人划第二道了。" },
         { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "脱靴站直，背贴门框。把你削铅笔的小刀递过来。" }
       ]
@@ -243,7 +243,7 @@
         { "speaker": "莱恩", "portrait": "raine", "mood": "sweat", "text": "快把袖口卷起来。硬拿左手喝汤，汤没喝两口，袖子先蘸饱了。" },
         { "speaker": "希尔达", "portrait": "hilda", "mood": "neutral", "text": "米娅右手常年攥斧头，吃饭只能用左手。我替她试试哪种勺子顺手。" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "米娅的勺子画了整整三页。我翻半本美食志，怎么没见画给自己的那把？" },
-        { "speaker": "希尔达", "portrait": "hilda", "mood": "embarrassed", "text": "我就用锅里那把大勺，顺手给大伙儿添汤多省事——抢走我怎么盛？" },
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "embarrassed", "text": "我就用锅里那把大勺，顺手给大伙儿添汤多省事。抢走我怎么盛？" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "happy", "text": "今晚换我来盛。挑吧，左边这碗肉厚，右边这碗全是锅底炖烂的软土豆。" }
       ]
     }
