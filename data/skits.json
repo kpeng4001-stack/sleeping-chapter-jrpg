@@ -5,8 +5,8 @@
       "title": "关于大盾到底该用来挡刀还是煎蛋",
       "participants": ["raine", "hilda"],
       "lines": [
-        { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "跟你吃了三个月早饭，我今天才发现……你煎蛋这口锅背面怎么还钉着皮带？" },
-        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "翻过来就是盾呗。帮我拎一下带子，再歪下去，荷包蛋要溜地上了。" },
+        { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "跟你吃了三个月早饭，我一直当盾和煎锅是两件……你真拿同一面铁板翻过来煎蛋？" },
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "多省事，擦干翻个面就能开火。帮我拎一下皮带，再歪下去，荷包蛋要溜地上了。" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "sweat", "text": "那要是拿它挡了史莱姆的酸水，顺着边流进早饭里怎么办？" },
         { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "看盾沿这道排水槽，脏水全从那头走了，煎蛋前我还刷三遍呢。喂，拿我锅铲干什么？" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "embarrassed", "text": "帮你翻个面。要是翻破了算我的，回头赔你一只。" }
@@ -40,9 +40,9 @@
       "title": "空出来的两拍",
       "participants": ["raine", "hilda"],
       "lines": [
-        { "speaker": "莱恩", "portrait": "raine", "mood": "serious", "text": "铜铃敲完了，手怎么还举在半空？" },
+        { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "铜铃敲完了，手怎么还举在半空？" },
         { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "等那两拍呢。你看，托夫师傅的锤子也还没落下来。" },
-        { "speaker": "莱恩", "portrait": "raine", "mood": "sad", "text": "蜜蜂刚飞回蜂箱……咱俩也试着接一回拍子？" },
+        { "speaker": "莱恩", "portrait": "raine", "mood": "happy", "text": "蜜蜂刚飞回蜂箱……咱俩也试着接一回拍子？" },
         { "speaker": "希尔达", "portrait": "hilda", "mood": "neutral", "text": "杯子递过来。等我敲完，你隔两拍跟两下。" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "happy", "text": "叮，叮。快停快停，整群羊以为开饭，全朝咱们这张桌子过来了！" }
       ]
@@ -58,7 +58,7 @@
         { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "拿来我瞧一眼。这不是麦穗镇吗？磨坊右边那扇黄窗，你盯自己家看了半宿？" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "embarrassed", "text": "刚躺下忽然想不起来，出门时到底吹灭了阁楼的灯没有。" },
         { "speaker": "希尔达", "portrait": "hilda", "mood": "neutral", "text": "那就让它今晚替咱们守夜呗。点着十年的灯，你还信不过它？" },
-        { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "信得过。盘子往旁边挪一点，别压着窗户。晚安，希尔达。" }
+        { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "信得过。茶杯往旁边挪一点，别压着窗户。晚安，希尔达。" }
       ]
     },
     "skit_privy": {

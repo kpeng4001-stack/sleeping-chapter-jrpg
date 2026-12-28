@@ -470,7 +470,31 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "neutral",
-              "text": "爹刚寄回来那会儿我拆过三回，结果每装回去一回，北边就换一个方向。"
+              "text": "爹刚寄回来那会儿我拆过三回，结果每装回去一回，北边就换一个方向。",
+              "condition": {
+                "flag": "flag_prologue_seal_obtained",
+                "equals": false
+              }
+            },
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "青风之印收进包里后，桌上的旧铜罗盘总算消停了，铜针安稳指着正北。",
+              "condition": {
+                "flag": "flag_prologue_seal_obtained",
+                "equals": true
+              }
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "平时乱晃，贴近圣物就绷直……爹当年带着它出海，莫非也在寻风信印？",
+              "condition": {
+                "flag": "flag_prologue_seal_obtained",
+                "equals": true
+              }
             }
           ]
         }
@@ -832,13 +856,13 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "neutral",
-              "text": "越看越觉得怪。昨晚柴房瓦片先掉下来，天上才亮起字，我描的这个「登」字右下角明显少一块。"
+              "text": "越看越不对劲。昨晚柴房瓦片先落，天上慢一拍才亮字，这个「登」字右下角明显崩了一块。"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "happy",
-              "text": "先别光盯着纸看啦，烤肉串和烤小鱼我都装好包了。遇上口风紧的人咱们请顿饭，面团也算一个。"
+              "text": "我还以为瓦片砸盾震得你手抖呢。真有人搞鬼，空着肚子也查不清，烤串和小鱼我都装包了。"
             }
           ]
         },
@@ -1196,7 +1220,7 @@
               "emphasis": "绿野野菇图鉴"
             },
             {
-              "speaker": "老邮差·乔",
+              "speaker": "乔",
               "portrait": "postman_joe",
               "mood": "neutral",
               "text": "贴出来的活儿天天换。你接了的那张，慢慢办。找不着我，就去驿站翻账簿，钱给你留着。",
@@ -1294,7 +1318,7 @@
               "speaker": "老巴叔",
               "portrait": "uncle_ba",
               "mood": "happy",
-              "text": "莱恩，下来了？昨晚流星砸穿柴房顶，今早翻出来一称，刚好十二斤半，压缸正合适。"
+              "text": "哟，把大厨也叫过来了？缸上这十二斤半纹丝没动，顺道问问压缸石，还是打听早上的热闹？"
             }
           ],
           "choices": [
@@ -1317,7 +1341,7 @@
               ]
             },
             {
-              "label": "罗兰来过了？",
+              "label": "罗兰刚才来过了？",
               "lines": [
                 {
                   "speaker": "老巴叔",
@@ -1548,7 +1572,7 @@
           },
           "lines": [
             {
-              "speaker": "骑士团长·罗兰",
+              "speaker": "罗兰",
               "portrait": "roland",
               "mood": "embarrassed",
               "text": "咳，东门的干草垛本团长刚亲自验过，厚实得很，摔下去伤不着人。至于地上那片萝卜……"
@@ -1576,7 +1600,7 @@
               "speaker": "罗兰",
               "portrait": "roland",
               "mood": "serious",
-              "text": "马已经卸套、木楔也垫稳了。听说旧风车岭那位铜向导听见路钟就会来搭手……它听得见吧？",
+              "text": "刚才东边路钟响得急，莫非旧风车岭那位铜向导真听见了？车虽垫了木楔，我也得赶紧赶去盯着！",
               "emphasis": "旧风车岭"
             }
           ]
@@ -1612,7 +1636,7 @@
               "text": "团长，空只手出来。拿着，油往这边滴，别滴到披风上。"
             },
             {
-              "speaker": "骑士团长·罗兰",
+              "speaker": "罗兰",
               "portrait": "roland",
               "mood": "embarrassed",
               "text": "多谢！请容我回个礼。这枚古代齿轮是巡路时捡的，洗过了，您放心。"
@@ -1814,7 +1838,7 @@
             "speaker": "莱恩",
             "portrait": "raine",
             "mood": "sweat",
-            "text": "我替你算了笔账：一手端滚烫的汤碗，一手举大铁盾，你拿哪只手开门？"
+            "text": "看井绳这套双股滑轮，拎满桶水也不晃。可你一手端滚烫汤碗、一手举大盾，哪腾得出手开门？"
           },
           {
             "speaker": "希尔达",
@@ -1831,7 +1855,7 @@
                 "speaker": "希尔达",
                 "portrait": "hilda",
                 "mood": "happy",
-                "text": "有搭档搭手省事多了。去红砧铁匠铺，趁炉火旺把提绳钉上盾沿。",
+                "text": "有搭档搭手省事多了。去红砧铁匠铺，趁炉火旺把挂环钉上盾沿。",
                 "emphasis": "红砧铁匠铺"
               }
             ],
@@ -1875,7 +1899,7 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "neutral",
-              "text": "我小时候往里扔过一枚，许的愿是捡到两枚。第二天巴顿把井盖钉死了。"
+              "text": "我小时候往里扔过一枚，许愿明天捡两枚回来。巴顿听见后，次日就把井盖加了道铁闩。"
             }
           ]
         },
@@ -1986,13 +2010,13 @@
           },
           "lines": [
             {
-              "speaker": "老邮差·乔",
+              "speaker": "乔",
               "portrait": "postman_joe",
               "mood": "happy",
               "text": "莱恩，签个收……怎么还习惯踮脚？头回送你爹那半本图时，你才同这邮包一般高。"
             },
             {
-              "speaker": "老邮差·乔",
+              "speaker": "乔",
               "portrait": "postman_joe",
               "mood": "neutral",
               "text": "顺路替我跑一趟，这封信给巴顿镇长。上午他在石井旁逛，午后多在长椅晒太阳。",
@@ -2018,13 +2042,13 @@
           },
           "lines": [
             {
-              "speaker": "老邮差·乔",
+              "speaker": "乔",
               "portrait": "postman_joe",
               "mood": "happy",
               "text": "巴顿老爷子看完信什么反应？只要听说有读者写信催更，他比谁跑得都快。"
             },
             {
-              "speaker": "老邮差·乔",
+              "speaker": "乔",
               "portrait": "postman_joe",
               "mood": "happy",
               "text": "南坡晾两只红袜子那家，你画的黄窗我捎到了。小丫头托我问你：风车少了片叶子，现在还转吗？",
@@ -2040,7 +2064,7 @@
           },
           "lines": [
             {
-              "speaker": "老邮差·乔",
+              "speaker": "乔",
               "portrait": "postman_joe",
               "mood": "serious",
               "text": "今天田埂上挤满了蒲公英风灵，我刚没忍住打了个喷嚏，风一卷差点吹飞我半袋信。",
@@ -2050,7 +2074,7 @@
               }
             },
             {
-              "speaker": "老邮差·乔",
+              "speaker": "乔",
               "portrait": "postman_joe",
               "mood": "happy",
               "text": "这半张麦包纸捎去南坡？成，晾两只红袜子那家我熟。别折，黄窗的墨还没干透。",
@@ -2095,7 +2119,7 @@
               "text": "乔大叔，站这儿吃。我替你扶着包，油滴下来也沾不着信。"
             },
             {
-              "speaker": "老邮差·乔",
+              "speaker": "乔",
               "portrait": "postman_joe",
               "mood": "happy",
               "text": "成，替我捎条烤小鱼给广场上的面团。收件的那位没个准头，蹲下它就来了。"
@@ -2124,14 +2148,14 @@
           },
           "lines": [
             {
-              "speaker": "老镇长·巴顿",
+              "speaker": "巴顿",
               "portrait": "mayor_barton",
               "mood": "happy",
               "text": "你爹当年留的那张旧账还夹在风铃驿站一楼的柜台账簿里，认准那个红猫爪印，一翻就找着。",
               "emphasis": "柜台账簿"
             },
             {
-              "speaker": "老镇长·巴顿",
+              "speaker": "巴顿",
               "portrait": "mayor_barton",
               "mood": "serious",
               "text": "出东门沿驿道往南就是响铃牧场。最近那儿的稻草人和角羊脾气大得很，别背对角羊整理披风！",
@@ -2146,14 +2170,14 @@
           },
           "lines": [
             {
-              "speaker": "老镇长·巴顿",
+              "speaker": "巴顿",
               "portrait": "mayor_barton",
               "mood": "surprise",
               "text": "「巴顿先生，照您的书躲过了角羊，却被暴躁稻草人追了二里地，第四版能添条防草叉的法子吗？」",
               "emphasis": "防草叉"
             },
             {
-              "speaker": "老镇长·巴顿",
+              "speaker": "巴顿",
               "portrait": "mayor_barton",
               "mood": "happy",
               "text": "我就说还缺一节！借支红笔，跑腿费拿着。对了，驿站一楼账簿里还夹着你爹的旧欠条。",
@@ -2182,7 +2206,7 @@
           },
           "lines": [
             {
-              "speaker": "老镇长·巴顿",
+              "speaker": "巴顿",
               "portrait": "mayor_barton",
               "mood": "happy",
               "text": "莱恩你评评理，第四版这句「捡到流星，先试凉热」，我划掉一回，老巴就添回来一回。"
@@ -2207,7 +2231,7 @@
           },
           "lines": [
             {
-              "speaker": "老镇长·巴顿",
+              "speaker": "巴顿",
               "portrait": "mayor_barton",
               "mood": "serious",
               "text": "出了东门沿驿道往南就是响铃牧场。当心那儿的稻草人和迷路角羊，尤其别背对角羊整理斗篷！",
@@ -2250,7 +2274,7 @@
               "text": "镇长先生，尝尝这串。我把拌料的方子念给你听，红笔还在吧？"
             },
             {
-              "speaker": "老镇长·巴顿",
+              "speaker": "巴顿",
               "portrait": "mayor_barton",
               "mood": "happy",
               "text": "慢点念，辣椒几颗？我把方子印在第四版封底。这二十五枚铜币算稿费！"
@@ -2498,14 +2522,14 @@
             {
               "speaker": "希尔达",
               "portrait": "hilda",
-              "mood": "happy",
-              "text": "两匹马在吃草，木楔也钉得结实。咱们先看好路再走。"
+              "mood": "serious",
+              "text": "前面拱门外就是旧风车岭。再急也得先瞄一眼碑上画的门道，免得吃暗亏。"
             },
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "守卫还在巡路。碑上画着一张短弓、一团火和一柄斧头。",
+              "text": "碑面刻着旧守卫的图样，旁边画着一张短弓、一团火和一柄斧头。",
               "emphasis": "一张短弓、一团火和一柄斧头"
             }
           ]
@@ -3636,7 +3660,20 @@
               "speaker": "布兰",
               "portrait": "brann",
               "mood": "happy",
-              "text": "新腕扣敲好了，戴上试着挠挠后脑勺，挠得着又不夹肉才算合手。"
+              "text": "新腕扣敲好了，戴上试着挠挠后脑勺，挠得着又不夹肉才算合手。",
+              "condition": {
+                "flag": "flag_prologue_completed",
+                "equals": false
+              }
+            },
+            {
+              "speaker": "布兰",
+              "portrait": "brann",
+              "mood": "happy",
+              "text": "签完过路簿要北上了？翻过关口有我早年搭的山口工坊，左手风箱拉旺，头一炉重铸算我请的。",
+              "condition": {
+                "flag": "flag_prologue_completed"
+              }
             }
           ]
         }
@@ -3763,7 +3800,7 @@
             "speaker": "希尔达",
             "portrait": "hilda",
             "mood": "sweat",
-            "text": "等到换岗，麦包都能烤硬得去钉马掌了。得让热汤慢慢煨着。"
+            "text": "还没等到换岗，汤早熬干，锅底都能烧穿了。得让热汤慢慢煨着。"
           }
         ],
         "choices": [
@@ -3961,7 +3998,20 @@
               "speaker": "索伦",
               "portrait": "soren",
               "mood": "happy",
-              "text": "出门认准黄铜路针。上回有个小伙子光顾着顺面包香走，绕回我柜台整整三趟。"
+              "text": "出门认准黄铜路针。上回有个小伙子光顾着顺面包香走，绕回我柜台整整三趟。",
+              "condition": {
+                "flag": "flag_prologue_completed",
+                "equals": false
+              }
+            },
+            {
+              "speaker": "索伦",
+              "portrait": "soren",
+              "mood": "happy",
+              "text": "真背起图筒去画六域了？把赤铜峡谷的矿道画明白，回来我拿整盒新炭笔跟你换拓本。",
+              "condition": {
+                "flag": "flag_prologue_completed"
+              }
             }
           ]
         }
@@ -3982,8 +4032,7 @@
             "speaker": "希尔达",
             "portrait": "hilda",
             "mood": "neutral",
-            "text": "从前站夜岗，最晚换班回来那个总喝凉汤，油花早结了皮。去金穗面包坊借口热炉。",
-            "emphasis": "金穗面包坊"
+            "text": "从前站夜岗，最晚换班回来那个总喝凉汤，油花早结了皮。灶膛火退得快，得找口厚炉慢慢煨着。"
           }
         ],
         "choices": [
@@ -3994,7 +4043,7 @@
                 "speaker": "希尔达",
                 "portrait": "hilda",
                 "mood": "happy",
-                "text": "去金穗面包坊借贝丝的砖炉煨着。留神碗沿，刚盛出来烫手。",
+                "text": "好，去金穗面包坊借贝丝的砖炉煨着。留神碗沿，刚盛出来烫手。",
                 "emphasis": "金穗面包坊"
               }
             ],
@@ -4152,7 +4201,20 @@
               "speaker": "莫德",
               "portrait": "maud",
               "mood": "happy",
-              "text": "二楼靠窗的床随时留着。下回再拿菜单背面画图，先让我把菜价抄下来。"
+              "text": "二楼靠窗的床随时留着。下回再拿菜单背面画图，先让我把菜价抄下来。",
+              "condition": {
+                "flag": "flag_prologue_completed",
+                "equals": false
+              }
+            },
+            {
+              "speaker": "莫德",
+              "portrait": "maud",
+              "mood": "happy",
+              "text": "这回真结伴去红烟堡了？二楼靠窗两张床一直替你们留着，走累了随时回驿站喝碗热汤。",
+              "condition": {
+                "flag": "flag_prologue_completed"
+              }
             }
           ]
         }
@@ -4218,7 +4280,20 @@
               "speaker": "派珀",
               "portrait": "piper",
               "mood": "happy",
-              "text": "急件走桥这边，别跟着我爷爷，他每到一户都得坐下来喝碗热茶。"
+              "text": "急件走桥这边，别跟着我爷爷，他每到一户都得坐下来喝碗热茶。",
+              "condition": {
+                "flag": "flag_prologue_completed",
+                "equals": false
+              }
+            },
+            {
+              "speaker": "派珀",
+              "portrait": "piper",
+              "mood": "happy",
+              "text": "听说你们要去红烟堡？等我下回跑长途绕去赤铜峡谷，顺道替你们把家信捎回麦穗镇！",
+              "condition": {
+                "flag": "flag_prologue_completed"
+              }
             }
           ]
         }

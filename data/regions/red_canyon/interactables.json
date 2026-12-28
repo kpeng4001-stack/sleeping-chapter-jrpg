@@ -478,7 +478,7 @@
               "speaker": "希尔达",
               "portrait": "hilda",
               "text": "给张厚油纸，折个纸耳朵，拇指一勾就开，另一只手正好扶稳车沿。",
-              "mood": "neutral",
+              "mood": "happy",
               "condition": {
                 "flag": "flag_tale_hilda_tab"
               }
@@ -487,7 +487,7 @@
               "speaker": "希尔达",
               "portrait": "hilda",
               "text": "薄纸裹紧留道横缝，一撕就开，另一只手照样扶得稳车厢。",
-              "mood": "neutral",
+              "mood": "happy",
               "condition": {
                 "flag": "flag_tale_hilda_seam"
               }
@@ -725,7 +725,7 @@
               "speaker": "米娅",
               "portrait": "mia",
               "mood": "happy",
-              "text": "三层的小学徒今早特意送来份早饭，纸袋画个大箭头直指他自己嘴，我笑着分了他半块。",
+              "text": "三层的小葵今早特意送来份早饭，纸袋画个大箭头直指他自己嘴，我笑着分了他半块。",
               "condition": {
                 "flag": "flag_tale_raine_levels"
               }
@@ -779,7 +779,7 @@
             {
               "speaker": "希尔达",
               "portrait": "hilda",
-              "mood": "embarrassed",
+              "mood": "sad",
               "text": "……这三年在外头，我老在想，那天要是把锅留下来就好了。"
             },
             {

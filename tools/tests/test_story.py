@@ -105,3 +105,50 @@ class StoryTests(unittest.TestCase):
         for doc in sorted((ROOT / "docs/regions").glob("0[0-6]_*.md")):
             self.assertLessEqual(doc.read_text(encoding="utf8").count("——"), 3, doc.name)
         self.assertLessEqual((ROOT / "docs/story_bible.md").read_text(encoding="utf8").count("——"), 8)
+
+    def test_speaker_names_and_cross_chapter_continuity(self):
+        speakers_by_portrait = {}
+
+        def collect(node):
+            if isinstance(node, dict):
+                if "text" in node and node.get("portrait") and node.get("speaker"):
+                    speakers_by_portrait.setdefault(node["portrait"], set()).add(node["speaker"])
+                for value in node.values():
+                    collect(value)
+            elif isinstance(node, list):
+                for item in node:
+                    collect(item)
+
+        for key in ("dialogues", "interactables", "journey", "skits", "path_actions"):
+            collect(self.data[key])
+        for portrait, names in speakers_by_portrait.items():
+            if portrait != "narrator":
+                self.assertEqual(len(names), 1, f"{portrait} has inconsistent speaker names: {sorted(names)}")
+
+        amu_bio = self.data["characters"]["characters"]["amu"]["bio"]
+        self.assertNotIn("守了六十年", amu_bio)
+        for doc in (ROOT / "docs/story_bible.md", ROOT / "docs/regions/04_forest.md"):
+            self.assertNotIn("守了六十年", doc.read_text(encoding="utf8"), doc.name)
+
+        chronicle = self.data["books"]["books"]["book_sol_chronicle"]["pages"][0]["footnotes"][0]
+        self.assertIn("近三年", chronicle)
+        self.assertIn("六车木柴", chronicle)
+
+        compass_revisit = self.props["raine_compass"]["default"][1]["lines"]
+        self.assertTrue(any(line.get("condition", {}).get("flag") == "flag_prologue_seal_obtained"
+                            and line.get("condition", {}).get("equals") is True for line in compass_revisit))
+
+        for npc_id, keyword in (("npc_brann", "山口工坊"), ("npc_maud", "红烟堡"),
+                                ("npc_soren", "赤铜峡谷"), ("npc_piper", "红烟堡")):
+            lines = self.props[npc_id]["default"][1]["lines"]
+            self.assertTrue(any(line.get("condition", {}).get("flag") == "flag_prologue_completed"
+                                and line.get("condition", {}).get("equals", True) is True
+                                and keyword in line["text"] for line in lines), npc_id)
+
+        mia_after = self.props["npc_mia"]["default"][0]["lines"]
+        xiaokui = next(line for line in mia_after if line.get("condition", {}).get("flag") == "flag_tale_raine_levels")
+        self.assertIn("小葵", xiaokui["text"])
+        self.assertNotIn("小学徒", xiaokui["text"])
+
+        seventh = self.data["skits"]["skits"]["skit_seventh_note"]["lines"]
+        self.assertNotIn("sad", [line["mood"] for line in seventh])
