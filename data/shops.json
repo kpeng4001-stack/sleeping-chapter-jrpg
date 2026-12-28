@@ -102,7 +102,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "炉火正旺，趁麦汤还烫嘴，歇够脚再继续赶路吧！"
+      "caption": "炉火正旺，趁麦汤还烫嘴，歇够脚再赶路。"
     },
     "copper_anvil": {
       "name": "山口工坊",
@@ -121,7 +121,7 @@
           "riveted_shield"
         ]
       ],
-      "caption": "先拉动左手边的引火风箱烧旺炉火，再上中央铁砧痛快试锤！",
+      "caption": "先拉左手边的引火风箱烧旺炉火，再上中央铁砧试锤。",
       "rest": false,
       "resale": 0.5
     },
@@ -133,7 +133,7 @@
         "reed_bow",
         "riveted_shield"
       ],
-      "caption": "莱恩快试试这张新短弓！那面铆铜锅盾我给希尔达留着呢，可别拿反了！",
+      "caption": "莱恩试试这张短弓。那面铆铜锅盾是替希尔达留的，别拿反。",
       "rest": false,
       "resale": 0.5
     },
@@ -144,7 +144,7 @@
         "roast_skewer",
         "baked_small_fish"
       ],
-      "caption": "底下两层货架也随便挑！出远门干粮材料打包带走更划算哦！",
+      "caption": "底下两层货架随便挑。远行干粮和材料打包带走更省钱。",
       "rest": false,
       "resale": 0.5,
       "shelves": [
@@ -191,7 +191,7 @@
         "herb_broth",
         "sage_tea"
       ],
-      "caption": "熬药汤记得配两片鲜薄荷——没带够？出门右拐隔壁杂货店就有！",
+      "caption": "熬药汤少不了鲜薄荷。若没带够，出门右拐杂货店有卖。",
       "rest": false,
       "resale": 0.5,
       "service": {
@@ -310,7 +310,7 @@
         "wheat_roll",
         "berry_tart"
       ],
-      "caption": "带颗脆红苹果来吧！大婶帮你包进热麦包里现烤，香得掉眉毛！",
+      "caption": "带颗脆红苹果来，替你包进麦包里现烤，趁热吃最香。",
       "rest": false,
       "resale": 0.5,
       "service": {
@@ -335,7 +335,7 @@
       "goods": [
         "quilt_band"
       ],
-      "caption": "披肩下摆缝点细铁砂，迎大风也不乱飘！缺亚麻布去杂货店买就行。",
+      "caption": "披肩下摆缝细铁砂，迎风不飘。缺亚麻布去杂货店买便是。",
       "rest": false,
       "resale": 0.5,
       "service": {
@@ -360,7 +360,7 @@
       "goods": [
         "route_pin"
       ],
-      "caption": "挑本实用图鉴翻翻吧，记清怪物弱点，下回交手就不吃亏啦！",
+      "caption": "翻翻实用图鉴吧。记清怪物弱点，下回交手少吃亏。",
       "rest": false,
       "resale": 0.5,
       "service": {
@@ -393,7 +393,7 @@
         "roast_skewer",
         "sage_tea"
       ],
-      "caption": "赶路再急也得吃口热乎饭！困了直接上二楼挑床睡，老熟人免费！",
+      "caption": "赶路再急也得吃口热的。困了直接上二楼挑床，熟人免费。",
       "rest": false,
       "resale": 0.5,
       "service": {
@@ -426,7 +426,7 @@
         "baked_small_fish",
         "smoked_trout"
       ],
-      "caption": "带条烤小鱼加块硬木炭来，哥哥现给你熏出两份香喷喷的鳟鱼带路上！",
+      "caption": "带条烤小鱼配块硬木炭来，现熏两份鳟鱼让你带路上。",
       "rest": false,
       "resale": 0.5,
       "service": {
@@ -467,7 +467,7 @@
       "goods": [
         "orchard_apple"
       ],
-      "caption": "两颗脆红苹果刚好连皮现榨满满一杯，清甜解渴得很！",
+      "caption": "两颗脆红苹果刚好连皮现榨满满一杯，清甜解渴。",
       "rest": false,
       "resale": 0.5,
       "service": {
@@ -517,7 +517,7 @@
         "roast_skewer",
         "baked_small_fish"
       ],
-      "caption": "硬木炭带齐没？杂货店随时有卖！交给大叔把鲜鱼肉串一块儿炭烤！",
+      "caption": "硬木炭带齐了吗？杂货店随时有。拿来，鲜鱼肉串一块儿上炭火。",
       "rest": false,
       "resale": 0.5,
       "service": {

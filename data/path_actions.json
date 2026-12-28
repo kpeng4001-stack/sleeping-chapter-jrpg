@@ -4,13 +4,13 @@
       "id": "inspect",
       "name": "勘察",
       "actor_id": "raine",
-      "description": "顺着磨痕与地形细细勘察，挖出隐藏线索并推进探索度。",
+      "description": "顺着磨痕与地形细看，挖出隐藏线索并推进探索度。",
       "fallback_lines": [
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "neutral",
-          "text": "换两个角度仔细端详了一遍……嗯，地图上这儿不用改，挺稳当的。"
+          "text": "换两个角度量了一遍……嗯，地图上这儿不用改。"
         }
       ]
     },
@@ -18,13 +18,13 @@
       "id": "treat",
       "name": "请客",
       "actor_id": "hilda",
-      "description": "分一份热乎料理套近乎、打听消息，碰见馋嘴小动物也能投喂！",
+      "description": "分一份热食套近乎、打听消息，碰上馋嘴小动物也能喂。",
       "fallback_lines": [
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "sweat",
-          "text": "哈哈看来人家眼下不饿，这份我先包好，留着碰上个饿肚子的再请客！"
+          "text": "人家眼下不饿。包好收着，留给下个饿肚子的。"
         }
       ]
     },
@@ -32,13 +32,13 @@
       "id": "research",
       "name": "考据",
       "actor_id": "noah",
-      "description": "向当地人核实旧事、辨读古老碑文，顺手收录稀有藏书。",
+      "description": "向当地人核实旧闻、辨读碑文，收录散落藏书。",
       "fallback_lines": [
         {
           "speaker": "诺亚",
           "portrait": "noah",
           "mood": "neutral",
-          "text": "唔，既没有落款又找不到纪年……先记进草稿本里，回头再查原始档案吧。"
+          "text": "没落款也没纪年……先抄进算草本，回头再对原档。"
         }
       ]
     },
@@ -46,13 +46,13 @@
       "id": "bargain",
       "name": "议价",
       "actor_id": "fina",
-      "description": "三言两语砍出好价，顺手瞄一眼可疑人物兜里的便条与日程。",
+      "description": "三言两语砍出实价，顺手摸清可疑家伙兜里的便条与日程。",
       "fallback_lines": [
         {
           "speaker": "菲娜",
           "portrait": "fina",
           "mood": "neutral",
-          "text": "这回就当陪你免费逛街啦——连件像样的货都没有，你让我给空气估价呀？"
+          "text": "连件像样的货都没有，你打算让我给空气估价？"
         }
       ]
     },
@@ -60,13 +60,13 @@
       "id": "soothe",
       "name": "安抚",
       "actor_id": "amu",
-      "description": "倾听草木与鸟兽的细语，安抚受惊的心神。",
+      "description": "听懂草木与鸟兽的动静，安抚受惊的心神。",
       "fallback_lines": [
         {
           "speaker": "阿木",
           "portrait": "amu",
           "mood": "neutral",
-          "text": "嘘——我竖着耳朵听了半天，除了你踩碎枯叶的动静啥也没有，走吧走吧。"
+          "text": "嘘——听了半天，除了你踩枯叶的响动啥也没有，走吧。"
         }
       ]
     },
@@ -74,13 +74,13 @@
       "id": "duel",
       "name": "切磋",
       "actor_id": "kasim",
-      "description": "与挡路豪杰以武会友，或在酒馆讲古套出知情人的秘密。",
+      "description": "以武会友赢取通行，或在酒馆讲古套出知情人消息。",
       "fallback_lines": [
         {
           "speaker": "卡西姆",
           "portrait": "kasim",
           "mood": "neutral",
-          "text": "哎哟在这儿拔弯刀，打坏坛坛罐罐可赔不起！走，找个宽敞地儿喝茶去。"
+          "text": "在这儿拔刀，砸了坛坛罐罐可赔不起。找个荫凉地喝茶去。"
         }
       ]
     },
@@ -88,13 +88,13 @@
       "id": "service",
       "name": "检修",
       "actor_id": "mia",
-      "description": "井下盾卫队长的专业检修。",
+      "description": "井口盾卫队长的利落检修。",
       "fallback_lines": [
         {
           "speaker": "米娅",
           "portrait": "mia",
           "mood": "neutral",
-          "text": "敲了两下听着挺瓷实，螺帽一颗没松，放心用吧！"
+          "text": "敲了两下听着瓷实，螺帽一颗没松，放心用。"
         }
       ]
     },
@@ -102,13 +102,13 @@
       "id": "trail_sign",
       "name": "循迹",
       "actor_id": "eve",
-      "description": "雪原猎人的敏锐循迹。",
+      "description": "雪原猎手的敏锐循迹。",
       "fallback_lines": [
         {
           "speaker": "伊芙",
           "portrait": "eve",
           "mood": "neutral",
-          "text": "雪团转了一圈直摇头——风太大，旧脚印早吹没影儿了。"
+          "text": "雪团转一圈直摇头——风太大，旧脚印早吹散了。"
         }
       ]
     },
@@ -116,13 +116,13 @@
       "id": "salute_flag",
       "name": "致礼",
       "actor_id": "roland",
-      "description": "白风骑士团长的堂堂致礼。",
+      "description": "白风骑士团长的标准致礼。",
       "fallback_lines": [
         {
           "speaker": "罗兰",
           "portrait": "roland",
           "mood": "neutral",
-          "text": "哈！完美标准的一记骑士礼——而且这回总算没踩到自己的披风！"
+          "text": "完美一记白风骑士礼——而且这回总算没踩到自己披风！"
         }
       ]
     },
@@ -136,7 +136,7 @@
           "speaker": "维奥拉",
           "portrait": "viola",
           "mood": "neutral",
-          "text": "抱歉，没亲眼见到实物样品之前，拍卖阁从不开空头价。"
+          "text": "没看见实物样品之前，拍卖阁从不开空口价。"
         }
       ]
     },
@@ -150,7 +150,7 @@
           "speaker": "芬恩",
           "portrait": "finn",
           "mood": "neutral",
-          "text": "报告，四周一切正常！小七你别啃路边野花啦，快跟上巡逻队！"
+          "text": "报告，四周正常！小七别啃路边野花了，快归队！"
         }
       ]
     },
@@ -164,7 +164,7 @@
           "speaker": "托夫",
           "portrait": "tov",
           "mood": "neutral",
-          "text": "嗯，震动稳稳当当的，半点杂音也没有。"
+          "text": "嗯，震动稳稳当当的，半点杂音没有。"
         }
       ]
     },
@@ -178,7 +178,7 @@
           "speaker": "米拉",
           "portrait": "mira",
           "mood": "neutral",
-          "text": "花苞还攥得紧紧的呢，得再等一场春雨才肯开。"
+          "text": "花苞还攥得紧紧的，得再等一场春雨才肯开。"
         }
       ]
     },
@@ -192,7 +192,7 @@
           "speaker": "塞恩",
           "portrait": "saen",
           "mood": "neutral",
-          "text": "但愿下一阵顺风，能把平安的消息吹到想见的人耳边。"
+          "text": "但愿下一阵顺风，能把平安消息吹到想见的人耳边。"
         }
       ]
     },
@@ -200,13 +200,13 @@
       "id": "identify",
       "name": "辨药",
       "actor_id": "moss",
-      "description": "古林药师的辨草识药。",
+      "description": "古林老药师的辨草识药。",
       "fallback_lines": [
         {
           "speaker": "苔婆婆",
           "portrait": "moss",
           "mood": "neutral",
-          "text": "别看这野草闻着清香，真熬成汤药能苦得阿木皱三天眉头呢！"
+          "text": "别看这野草闻着清淡，熬成汤药能苦得阿木皱三天眉。"
         }
       ]
     },
@@ -220,7 +220,7 @@
           "speaker": "乔",
           "portrait": "postman_joe",
           "mood": "neutral",
-          "text": "地址核对无误，邮戳清清楚楚——就是收件人眼下出门溜达去啦！"
+          "text": "地址没错，邮戳也清楚——就是收信人眼下出门溜达去了。"
         }
       ]
     },
@@ -234,7 +234,7 @@
           "speaker": "弥夜",
           "portrait": "miye",
           "mood": "neutral",
-          "text": "铃声回音干干净净的——小白，别把你自己在墙上的大影子也算成可疑分子呀。"
+          "text": "铃声回音干干净净的——小白，别把自己在墙上的影子也算成可疑人物。"
         }
       ]
     }
