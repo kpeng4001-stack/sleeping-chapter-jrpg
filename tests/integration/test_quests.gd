@@ -439,7 +439,7 @@ func _test_tales(saves: SaveSystem) -> void:
 		GameState.set_flag("flag_ch1_completed")
 		for id: String in route:
 			await _play_tale("upstairs" if id == "raine_green" else "late_supper", branch, saves)
-		_check.call("小学徒" in _dialogue("npc_mia") and "排的班" in _dialogue("npc_mia"), "Mia remembers both endings")
+		_check.call("小葵" in _dialogue("npc_mia") and "排的班" in _dialogue("npc_mia"), "Mia remembers both endings")
 
 
 func _play_tale(id: String, branch: int, saves: SaveSystem) -> void:
