@@ -61,7 +61,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "炉火正旺，带上旧武器去中央铁砧试锤吧。",
+              "text": "炭火烧得通红呼呼作响，带上顺手的旧武器去中央铁砧试锤吧。",
               "emphasis": "旧武器"
             }
           ]
@@ -557,7 +557,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "刻度盘下沿新贴着张小纸条：「上七层别探头，下三层走后门。」",
+              "text": "刻度盘下沿新贴着小葵歪歪扭扭的字条：「上七层别探头，下三层走后门。」",
               "condition": {
                 "flag": "flag_tale_raine_levels"
               }
@@ -566,7 +566,7 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "happy",
-              "text": "还漏了半句，笔借我一下……补上「早饭别忘了趁热吃」。",
+              "text": "还漏了最要紧的半句，笔借我一下……补上「早饭别忘了趁热吃」。",
               "condition": {
                 "flag": "flag_tale_raine_levels"
               }
@@ -608,7 +608,7 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "happy",
-              "text": "小葵的签名写得比我的还大气，下回干脆请他替我代签算了。",
+              "text": "小葵这签名写得比我的还大气，下回干脆请这位三层大专家替我代签算了！",
               "condition": {
                 "flag": "flag_tale_raine_levels"
               }
@@ -689,7 +689,7 @@
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "happy",
-              "text": "一看就知道是米娅缝的，你瞧连针脚都整整齐齐跟排队似的。",
+              "text": "这针脚整整齐齐跟排队似的，不用猜肯定是米娅缝的——连个歪线头都不肯留！",
               "condition": {
                 "flag": "flag_tale_hilda_supper"
               }

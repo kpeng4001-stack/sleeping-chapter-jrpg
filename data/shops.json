@@ -14,7 +14,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "坐一会儿吧。入夜后，游荡的怪物会更难对付。"
+      "caption": "坐着晒会儿太阳、听风铃叮当响吧。入夜后城外游荡的怪物会更凶。"
     },
     "south_west_bench": {
       "name": "南街西椅",
@@ -22,7 +22,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "坐一会儿吧。入夜后，游荡的怪物会更难对付。"
+      "caption": "飘着面粉香和蓝布味的街角长椅，适合等人收摊。入夜后野外怪物会更难缠。"
     },
     "south_east_bench": {
       "name": "南街东椅",
@@ -30,7 +30,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "坐一会儿吧。入夜后，游荡的怪物会更难对付。"
+      "caption": "靠着烤串摊暖烘烘的街角长椅，傍晚最热闹。入夜后野外游荡怪会更难对付。"
     },
     "shop_bench": {
       "name": "杂货店外的长椅",
@@ -38,7 +38,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "坐一会儿吧。入夜后，游荡的怪物会更难对付。"
+      "caption": "买完干粮歇歇脚的好地方，早晚换班时镇民常路过。天黑后野外怪物更凶。"
     },
     "garden_bench": {
       "name": "菜圃长椅",
@@ -46,7 +46,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "坐一会儿吧。入夜后，游荡的怪物会更难对付。"
+      "caption": "一阵风吹过全是薄荷和泥土味，傍晚伯特大叔常来收菜。入夜后野外怪物更凶。"
     },
     "lane_west_bench": {
       "name": "南巷西椅",
@@ -54,7 +54,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "坐一会儿吧。入夜后，游荡的怪物会更难对付。"
+      "caption": "巷子安静凉快，入夜后四户街坊人家大多亮着灯。城外夜里的怪物会更难对付。"
     },
     "lane_east_bench": {
       "name": "南巷东椅",
@@ -62,7 +62,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "坐一会儿吧。入夜后，游荡的怪物会更难对付。"
+      "caption": "凉亭旁常听见蓝雀叽喳，傍晚正好能去街坊家串门。入夜后野外游荡怪更凶。"
     },
     "road_bench": {
       "name": "驿道长椅",
@@ -70,7 +70,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "坐一会儿吧。入夜后，游荡的怪物会更难对付。"
+      "caption": "赶路歇脚、调调时辰再出发。入夜后草丛里的怪物会变凶，经验也更丰厚。"
     },
     "meadow_bench": {
       "name": "牧场长椅",
@@ -78,7 +78,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "坐一会儿吧。入夜后，游荡的怪物会更难对付。"
+      "caption": "听着铜铃和羊群的动静坐一会儿吧。入夜后牧场游荡的怪物会换阵也更难缠。"
     },
     "gate_west_bench": {
       "name": "关口西椅",
@@ -86,7 +86,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "坐一会儿吧。入夜后，游荡的怪物会更难对付。"
+      "caption": "老车夫常在这儿等同行搭伴翻山。调好时辰再启程，入夜后野外怪物会更凶。"
     },
     "gate_east_bench": {
       "name": "关口东椅",
@@ -94,7 +94,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "坐一会儿吧。入夜后，游荡的怪物会更难对付。"
+      "caption": "山口风大，吹来赤铜峡谷的铁锈味。坐着等等天色吧，入夜后怪物会更难对付。"
     },
     "tavern_table": {
       "name": "铁砧酒馆 · 餐桌",
