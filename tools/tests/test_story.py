@@ -55,3 +55,9 @@ class StoryTests(unittest.TestCase):
             for line in scene["lines"]:
                 if line.get("speaker") != "旁白":
                     self.assertNotRegex(line["text"], r"按 (Z|Tab|M)")
+
+    def test_character_ages_and_wait_captions_fit_setting(self):
+        joe = self.data["characters"]["characters"]["postman_joe"]
+        self.assertGreaterEqual(joe["age"], 50)
+        benches = [shop["caption"] for shop in self.data["shops"]["shops"].values() if shop.get("wait_only")]
+        self.assertEqual(len(benches), len(set(benches)))
