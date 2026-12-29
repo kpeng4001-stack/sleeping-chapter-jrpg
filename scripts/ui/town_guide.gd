@@ -195,6 +195,7 @@ func _draw() -> void:
 	var local: bool = _zoom == Zoom.TOWN
 	_footer_button(FOOTER_PREV, "←  " + (titles[_page - 1] if local else ZOOM_NAMES[_zoom - 1]), INK)
 	_footer_button(FOOTER_NEXT, (titles[(_page + 1) % Page.size()] if local else ZOOM_NAMES[(_zoom + 1) % Zoom.size()]) + "  →", INK)
+	_write(Vector2(474, 875), "↑↓ 切层级   ·   ←→ 翻页", 330, 17, INK, false, HORIZONTAL_ALIGNMENT_CENTER)
 	_footer_button(FOOTER_CLOSE, "收图  [X]", RUST)
 
 

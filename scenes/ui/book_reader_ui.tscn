@@ -103,57 +103,80 @@ focus_mode = 0
 text = "返回 [X]"
 mouse_default_cursor_shape = 2
 
-[node name="TabHBox" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox"]
+[node name="TabRow" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
-[node name="TabBooks" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabHBox"]
+[node name="PrevTab" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabRow"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ParchmentAction"
+tooltip_text = "上一栏目  Shift+Tab"
+text = "◀"
+
+[node name="TabHBox" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/TabRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="TabBooks" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabRow/TabHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 text = "风物书架"
 
-[node name="TabCodex" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabHBox"]
+[node name="TabCodex" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabRow/TabHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 text = "见闻录"
 
-[node name="TabItems" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabHBox"]
+[node name="TabItems" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabRow/TabHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 text = "行囊"
 
-[node name="TabSkits" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabHBox"]
+[node name="TabSkits" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabRow/TabHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 text = "营火剧场"
 
-[node name="TabGear" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabHBox"]
+[node name="TabGear" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabRow/TabHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 text = "装备"
 
-[node name="TabStudy" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabHBox"]
+[node name="TabStudy" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabRow/TabHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 text = "研习"
 
-[node name="TabJourney" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabHBox"]
+[node name="TabJourney" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabRow/TabHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 text = "主线"
 
-[node name="TabTasks" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabHBox"]
+[node name="TabTasks" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabRow/TabHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 text = "任务"
+
+[node name="NextTab" type="Button" parent="CenterContainer/ModalPanel/MainVBox/TabRow"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ParchmentAction"
+tooltip_text = "下一栏目  Tab"
+text = "▶"
 
 [node name="BagFilters" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox"]
 visible = false
@@ -163,8 +186,8 @@ theme_override_constants/separation = 10
 [node name="Keys" type="Label" parent="CenterContainer/ModalPanel/MainVBox/BagFilters"]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
-text = "分类"
-tooltip_text = "切换分类  Q / E"
+text = "分类 Q/E"
+tooltip_text = "切换分类  Q / E 或 ← / →"
 
 [node name="All" type="Button" parent="CenterContainer/ModalPanel/MainVBox/BagFilters"]
 layout_mode = 2
@@ -563,6 +586,15 @@ custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 focus_mode = 0
 size_flags_horizontal = 3
+
+[node name="GuideBar" type="Label" parent="CenterContainer/ModalPanel/MainVBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 22)
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
 
 [node name="Atlas" parent="." instance=ExtResource("3_atlas")]
 visible = false

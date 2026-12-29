@@ -56,6 +56,8 @@ func _ready() -> void:
 	_previous = _command("◀ 上一页", Rect2(382, 848, 152, 50), _turn.bind(-1), &"ParchmentAction")
 	_counter = _label("", Rect2(536, 848, 84, 50), 21)
 	_next = _command("下一页 ▶", Rect2(622, 848, 152, 50), _turn.bind(1), &"ParchmentAction")
+	var guide: Label = _label("↑↓ 选题  ·  ←→ 翻页  ·  Tab 换分类  ·  X 返回", Rect2(382, 776, 434, 32), 15)
+	guide.theme_type_variation = &"PostHint"
 
 
 func _draw() -> void:

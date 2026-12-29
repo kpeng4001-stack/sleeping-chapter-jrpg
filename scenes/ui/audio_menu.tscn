@@ -110,3 +110,11 @@ size_flags_horizontal = 3
 focus_mode = 0
 theme_type_variation = &"PrimaryAction"
 text = "保存并返回  [X]"
+
+[node name="Controls" type="Label" parent="Center/Panel/Column"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+text = "↑↓ 选项目   ·   ←→ 调数值   ·   Z 静音 / 切换   ·   Q 重置   ·   X / F6 返回"
+mouse_filter = 2

@@ -440,28 +440,20 @@ func _ensure_input_actions() -> void:
 		GameConstants.ACTION_MOVE_RIGHT: [KEY_D, KEY_RIGHT],
 		GameConstants.ACTION_RESET_STUDY: [KEY_R],
 		GameConstants.ACTION_SPRINT: [KEY_SHIFT],
-		GameConstants.ACTION_INTERACT: [KEY_Z, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E],
+		GameConstants.ACTION_INTERACT: [KEY_Z, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE],
 		GameConstants.ACTION_CANCEL: [KEY_X, KEY_ESCAPE, KEY_BACKSPACE],
-		GameConstants.ACTION_PATH_ACTION: [KEY_TAB, KEY_C],
+		GameConstants.ACTION_PATH_ACTION: [KEY_TAB, KEY_V],
 		GameConstants.ACTION_TOWN_GUIDE: [KEY_M],
-		GameConstants.ACTION_OPEN_JOURNAL: [KEY_B, KEY_I],
+		GameConstants.ACTION_OPEN_JOURNAL: [KEY_C, KEY_B, KEY_I],
 		GameConstants.ACTION_OPEN_SKIT: [KEY_H],
 	}
 	for action_name: String in bindings.keys():
 		var action_str: String = String(action_name)
 		if not InputMap.has_action(action_str):
 			InputMap.add_action(action_str)
-		var existing_keys: Array[int] = []
-		for ev in InputMap.action_get_events(action_str):
-			if ev is InputEventKey:
-				var key_ev_existing: InputEventKey = ev
-				existing_keys.append(
-					key_ev_existing.physical_keycode if key_ev_existing.physical_keycode != 0 else key_ev_existing.keycode
-				)
+		InputMap.action_erase_events(action_str)
 		var key_list: Array = bindings[action_name]
 		for kc: int in key_list:
-			var code: int = int(kc)
-			if code not in existing_keys:
-				var key_ev := InputEventKey.new()
-				key_ev.physical_keycode = code as Key
-				InputMap.action_add_event(action_str, key_ev)
+			var key_ev := InputEventKey.new()
+			key_ev.physical_keycode = int(kc) as Key
+			InputMap.action_add_event(action_str, key_ev)
