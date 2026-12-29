@@ -5235,6 +5235,17 @@
         430
       ]
     },
+    "tutorial_stats2": {
+      "path": "assets/tutorials/stats2.png",
+      "category": "tutorial",
+      "region": "global",
+      "tier": "final",
+      "protected": false,
+      "expected_size": [
+        280,
+        522
+      ]
+    },
     "tutorial_status_effect1": {
       "path": "assets/tutorials/status_effect1.png",
       "category": "tutorial",
