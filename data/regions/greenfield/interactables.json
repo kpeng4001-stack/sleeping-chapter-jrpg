@@ -578,6 +578,10 @@
           ],
           "actions": [
             {
+              "type": "unlock_codex",
+              "id": "codex_raine_father"
+            },
+            {
               "type": "add_map_progress",
               "region": "greenfield",
               "amount": 5
@@ -1281,6 +1285,25 @@
       "default": [
         {
           "condition": {
+            "flag": "flag_ch1_completed"
+          },
+          "lines": [
+            {
+              "speaker": "老巴叔",
+              "portrait": "uncle_ba",
+              "mood": "happy",
+              "text": "听说你们在红烟堡救出七个矿工，还借回枚炽风之印？别塞我另一口菜缸上，那缸早满啦。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "unlock_codex",
+              "id": "codex_uncle_ba"
+            }
+          ]
+        },
+        {
+          "condition": {
             "flag": "flag_prologue_seal_obtained",
             "equals": true
           },
@@ -1292,7 +1315,12 @@
               "text": "青风之印都借你了，压缸这口旧锅可别再惦记。再少一样，只能请面团坐缸盖上了。"
             }
           ],
-          "actions": []
+          "actions": [
+            {
+              "type": "unlock_codex",
+              "id": "codex_uncle_ba"
+            }
+          ]
         },
         {
           "condition": {
@@ -1386,7 +1414,12 @@
               "text": "老巴叔，你兜里那半根黄瓜倒个头放吧。盐水都顺着围裙往下滴了。"
             }
           ],
-          "actions": []
+          "actions": [
+            {
+              "type": "unlock_codex",
+              "id": "codex_uncle_ba"
+            }
+          ]
         },
         "treat": {
           "actor": "hilda",
@@ -1436,6 +1469,15 @@
               "portrait": "roland",
               "mood": "embarrassed",
               "text": "小点声……这样巡夜跑起来铜扣就不敲铠甲。上回从东门一路跑过，惊醒了十七户人家。"
+            },
+            {
+              "speaker": "罗兰",
+              "portrait": "roland",
+              "mood": "happy",
+              "text": "快马刚捎来红烟堡捷报。七名矿工安然升井，白风骑士团替两位记下一笔大功！",
+              "condition": {
+                "flag": "flag_ch1_completed"
+              }
             }
           ]
         },
@@ -1557,6 +1599,15 @@
               "mood": "sweat",
               "text": "路过东门边那堆干草要是看见一角白的，麻烦往深处摸摸。别猛抖，金线容易勾丝。",
               "emphasis": "东门边那堆干草"
+            },
+            {
+              "speaker": "罗兰",
+              "portrait": "roland",
+              "mood": "happy",
+              "text": "红烟堡救人的消息都传回麦穗镇了。下回往北去霜镜高地，过路簿抄件记得捎我一份。",
+              "condition": {
+                "flag": "flag_ch1_completed"
+              }
             }
           ],
           "actions": [
@@ -2037,6 +2088,66 @@
         },
         {
           "condition": {
+            "flag": "flag_joe_letter_02_done"
+          },
+          "lines": [
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "happy",
+              "text": "铁砧酒馆老板娘把十年前那笔饭钱早就勾销了？我就说你爹留下的方子管用，还倒贴了两盒热肉。"
+            },
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "neutral",
+              "text": "往北去霜镜高地前再来我这儿逛逛，邮包夹层里说不定还能翻出你爹留给北边的旧信。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_joe_letter_02_started"
+          },
+          "lines": [
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "happy",
+              "text": "那封《炖菜改良方》收好了吧？下回进红烟堡，替我搁在铁砧酒馆账台上，老板娘一眼就认得。",
+              "emphasis": "铁砧酒馆账台"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_ch1_completed"
+          },
+          "lines": [
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "happy",
+              "text": "听说你们在红烟堡救出七位矿工，全镇酒馆都在夸呢！正好，我有封积压十年的旧信得托给你。"
+            },
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "neutral",
+              "text": "寄给铁砧酒馆老板娘的《炖菜改良方》，落款正是你爹。下回过峡谷，顺路送到酒馆账台吧。",
+              "emphasis": "铁砧酒馆"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_joe_letter_02_started",
+              "value": true
+            }
+          ]
+        },
+        {
+          "condition": {
             "flag": "flag_joe_letter_01_done",
             "equals": true
           },
@@ -2160,6 +2271,15 @@
               "mood": "serious",
               "text": "出东门沿驿道往南就是响铃牧场。最近那儿的稻草人和角羊脾气大得很，别背对角羊整理披风！",
               "emphasis": "响铃牧场"
+            },
+            {
+              "speaker": "巴顿",
+              "portrait": "mayor_barton",
+              "mood": "happy",
+              "text": "红烟堡七人脱险的事我全记下了！第四版《防呆指南》特辟附录，专讲怎么敲汤锅传暗号。",
+              "condition": {
+                "flag": "flag_ch1_completed"
+              }
             }
           ]
         },
@@ -2197,6 +2317,10 @@
             {
               "type": "unlock_codex",
               "id": "codex_grumpy_scarecrow"
+            },
+            {
+              "type": "unlock_codex",
+              "id": "codex_mayor_barton"
             }
           ]
         },
@@ -2222,6 +2346,10 @@
             {
               "type": "unlock_codex",
               "id": "codex_grumpy_scarecrow"
+            },
+            {
+              "type": "unlock_codex",
+              "id": "codex_mayor_barton"
             }
           ]
         },
@@ -2236,6 +2364,15 @@
               "mood": "serious",
               "text": "出了东门沿驿道往南就是响铃牧场。当心那儿的稻草人和迷路角羊，尤其别背对角羊整理斗篷！",
               "emphasis": "响铃牧场"
+            },
+            {
+              "speaker": "巴顿",
+              "portrait": "mayor_barton",
+              "mood": "happy",
+              "text": "红烟堡七人脱险的事我全记下了！第四版《防呆指南》特辟附录，专讲怎么敲汤锅传暗号。",
+              "condition": {
+                "flag": "flag_ch1_completed"
+              }
             }
           ]
         }
@@ -3674,6 +3811,15 @@
               "condition": {
                 "flag": "flag_prologue_completed"
               }
+            },
+            {
+              "speaker": "布兰",
+              "portrait": "brann",
+              "mood": "happy",
+              "text": "听说红烟堡那台大铁家伙给你们停住了？山口工坊的炭还留着，北上霜镜高地前顺道来试锤。",
+              "condition": {
+                "flag": "flag_ch1_completed"
+              }
             }
           ]
         }
@@ -3893,6 +4039,15 @@
               "condition": {
                 "flag": "flag_prologue_completed"
               }
+            },
+            {
+              "speaker": "贝丝",
+              "portrait": "bess",
+              "mood": "happy",
+              "text": "希尔达回红烟堡露了一手炖菜？回头把改良方借我瞧瞧，说不定能烤出一炉辣麦包呢。",
+              "condition": {
+                "flag": "flag_ch1_completed"
+              }
             }
           ]
         }
@@ -4011,6 +4166,15 @@
               "text": "真背起图筒去画六域了？把赤铜峡谷的矿道画明白，回来我拿整盒新炭笔跟你换拓本。",
               "condition": {
                 "flag": "flag_prologue_completed"
+              }
+            },
+            {
+              "speaker": "索伦",
+              "portrait": "soren",
+              "mood": "happy",
+              "text": "红烟堡新支管和升降台的图带回来了？好小子，整盒新炭笔归你，下回连霜镜高地也一并画上！",
+              "condition": {
+                "flag": "flag_ch1_completed"
               }
             }
           ]
@@ -4192,6 +4356,12 @@
               "mood": "neutral",
               "text": "饿了先坐下吃口热饭，想歇脚直接走右手楼梯上二楼，两张床单我都刚换洗过。"
             }
+          ],
+          "actions": [
+            {
+              "type": "unlock_codex",
+              "id": "codex_maud"
+            }
           ]
         },
         {
@@ -4214,6 +4384,15 @@
               "text": "这回真结伴去红烟堡了？二楼靠窗两张床一直替你们留着，走累了随时回驿站喝碗热汤。",
               "condition": {
                 "flag": "flag_prologue_completed"
+              }
+            },
+            {
+              "speaker": "莫德",
+              "portrait": "maud",
+              "mood": "happy",
+              "text": "听说井下七个人全接出来了，希尔达也跟老搭档吃了顿热饭。今晚二楼热水管够，好好歇歇。",
+              "condition": {
+                "flag": "flag_ch1_completed"
               }
             }
           ]
@@ -4293,6 +4472,15 @@
               "text": "听说你们要去红烟堡？等我下回跑长途绕去赤铜峡谷，顺道替你们把家信捎回麦穗镇！",
               "condition": {
                 "flag": "flag_prologue_completed"
+              }
+            },
+            {
+              "speaker": "派珀",
+              "portrait": "piper",
+              "mood": "happy",
+              "text": "听爷爷说红烟堡那场大险给你们化解了！往后去霜镜高地，我的长途邮路也跟着往北扩一截。",
+              "condition": {
+                "flag": "flag_ch1_completed"
               }
             }
           ]

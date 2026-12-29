@@ -228,6 +228,10 @@
               "key": "flag_ch1_boxes"
             },
             {
+              "type": "unlock_codex",
+              "id": "codex_mia"
+            },
+            {
               "type": "add_map_progress",
               "region": "red_canyon",
               "amount": 20
@@ -245,7 +249,31 @@
       "room": "room_iron_pot",
       "display_name": "会唱歌的汤锅",
       "sprite_path": "res://assets/sprites/market/guild/cauldron.png",
-      "path_actions": {},
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "happy",
+              "text": "灶沿挂勺钩底下塞着本油渍斑斑的手稿：《盾牌的九十九种烹饪可能》，笔迹跟你一模一样。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "embarrassed",
+              "text": "哎，三年前走得急忘拿了！快收进书架，可别让布兰大叔翻见里头写铆铜盾那几页。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "unlock_book",
+              "id": "book_shield_cooking"
+            }
+          ]
+        }
+      },
       "default": [
         {
           "condition": {
@@ -538,7 +566,25 @@
       "room": "room_red_shift",
       "display_name": "升降台刻度盘",
       "sprite_path": "res://assets/sprites/market/ridge/dial.png",
-      "path_actions": {},
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "happy",
+              "text": "刻度盘底下夹着本油印小册子：《蒸汽电梯防跳层生存手册》，居然还标出了五层暗门规律。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "unlock_book",
+              "id": "book_canyon_elevator"
+            }
+          ]
+        }
+      },
       "default": [
         {
           "condition": {},
@@ -580,7 +626,25 @@
       "room": "room_red_shift",
       "display_name": "送货图桌",
       "sprite_path": "res://assets/sprites/market/guild/draft.png",
-      "path_actions": {},
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "surprise",
+              "text": "桌角压着一册《红烟堡矿脉热力学简史》，末页记着井底那尊蒸汽巨像的弱点，收好留看。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "unlock_book",
+              "id": "book_red_forge_history"
+            }
+          ]
+        }
+      },
       "default": [
         {
           "condition": {},
@@ -928,6 +992,231 @@
               "mood": "neutral",
               "text": "北墙挂钩从左往右数，别把最边上退役那栏也算进去。",
               "emphasis": "北墙挂钩"
+            }
+          ]
+        }
+      ]
+    },
+    "cat_soot": {
+      "id": "cat_soot",
+      "room": "room_red_shift",
+      "display_name": "铁灰矿猫",
+      "sprite_path": "res://assets/sprites/red_canyon/cat_soot.png",
+      "default": [
+        {
+          "condition": {
+            "inspect_count_eq": 0,
+            "flag": "flag_fed_cat_soot",
+            "equals": false
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "happy",
+              "text": "一只毛色像铸铁的灰斑猫团在暖烘烘的蒸汽管口烤肚皮，听见脚步只把铜铃晃了两下。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "inspect_count_gte": 1,
+            "flag": "flag_fed_cat_soot",
+            "equals": false
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "sweat",
+              "text": "铁灰矿猫翻过身晒另一边肚皮，抽了抽鼻子，眼睛直勾勾盯着你兜里带海盐味的烤小鱼。",
+              "emphasis": "烤小鱼"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_fed_cat_soot"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "吃饱的铁灰矿猫缩成颗滚圆的铁灰毛球，随着管壁轻震发出低沉呼噜声。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "happy",
+              "text": "它后背那撮毛总朝暖气管偏半寸，活脱脱一只自带测温表的矿井活招牌。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "unlock_codex",
+              "id": "codex_cat_soot"
+            }
+          ]
+        },
+        "treat": {
+          "actor": "hilda",
+          "cost_item": "baked_small_fish",
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "happy",
+              "text": "铁灰矿猫耳朵一立，慢条斯理叼走香烤小鱼，临缩回管口前从垫布底下扒出两袋细铁砂。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "嚯，比麦穗镇的面团还会过日子，直接拿铁砂抵饭钱。回头正好拿去敲盾！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_item",
+              "id": "iron_sand",
+              "qty": 2
+            },
+            {
+              "type": "unlock_codex",
+              "id": "codex_cat_soot"
+            },
+            {
+              "type": "set_flag",
+              "key": "flag_fed_cat_soot",
+              "value": true
+            }
+          ]
+        }
+      }
+    },
+    "tavern_counter": {
+      "id": "tavern_counter",
+      "room": "room_iron_pot",
+      "display_name": "铁砧酒馆账台",
+      "sprite_path": "res://assets/sprites/market/houses/ledger.png",
+      "path_actions": {},
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_joe_letter_02_done"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "账台边新贴了张油纸抄本，底下加了行红笔小字：「麦穗镇干香草收尾，火候减半刻」。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "闻见没？今天这锅辣炖肉香得连矿轨口都盖不住。回头我也学着添一撮干香草。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_joe_letter_02_started"
+          },
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "账台压着老板娘的字条：「后厨添炭，有事搁账本上」。乔大叔托的信放这儿正合适。"
+            },
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "展开发黄信纸，里头正是莱恩父亲十年前手写的《炖菜改良方》，末行画着只冒热气的铁锅。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "surprise",
+              "text": "快看旁边那页旧账！老板娘早拿红笔划掉了饭钱：「靠这方子多卖三百碗热汤，早两清啦」。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "happy",
+              "text": "台下还留着两盒包好的铁砧辣炖肉，附条写着「老画图匠家的人路过，带走垫肚子」。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "十年前那顿饭钱不仅两清，还倒找咱两盒热肉和四十五枚铜币。走，收进手账！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_joe_letter_02_done",
+              "value": true
+            },
+            {
+              "type": "add_item",
+              "id": "ember_stew",
+              "qty": 2
+            },
+            {
+              "type": "add_gold",
+              "amount": 45
+            },
+            {
+              "type": "unlock_codex",
+              "id": "codex_tavern_recipe"
+            },
+            {
+              "type": "unlock_codex",
+              "id": "codex_raine_father"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_ch1_completed"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "厚账本里夹着张缺了一角的旧菜谱，边上记着「十年前旅人抵饭钱留方」。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "这笔迹像极了我爹……回麦穗镇找老邮差乔问问，说不定他包里正压着寄往这儿的旧信。",
+              "emphasis": "老邮差乔"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "账台上排着辣油罐、碎炭条和老板娘的厚账本，压纸的铜镇纸摸上去还带着灶火余温。"
             }
           ]
         }

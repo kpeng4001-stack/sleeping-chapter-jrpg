@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="480" height="96" viewBox="0 0 480 96">
+<svg xmlns="http://www.w3.org/2000/svg" width="576" height="96" viewBox="0 0 576 96">
 <defs>
 <linearGradient id="c"><stop stop-color="#63251b"/><stop offset=".2" stop-color="#df7128"/><stop offset=".38" stop-color="#ffe597"/><stop offset=".6" stop-color="#b6461f"/><stop offset=".86" stop-color="#e89847"/><stop offset="1" stop-color="#782819"/></linearGradient>
 <linearGradient id="m" x2="0.45" y2="1"><stop stop-color="#f7dfac"/><stop offset=".22" stop-color="#99705b"/><stop offset=".43" stop-color="#343442"/><stop offset=".64" stop-color="#536472"/><stop offset="1" stop-color="#1c182a"/></linearGradient>
 <radialGradient id="h" cx=".36" cy=".25" r=".8"><stop stop-color="#ffefaf"/><stop offset=".4" stop-color="#e48e34"/><stop offset=".8" stop-color="#94361b"/><stop offset="1" stop-color="#49201b"/></radialGradient>
+<radialGradient id="f" cx=".44" cy=".34" r=".72"><stop stop-color="#fff8bf"/><stop offset=".32" stop-color="#ff9933"/><stop offset=".68" stop-color="#cc331a"/><stop offset="1" stop-color="#681410"/></radialGradient>
 </defs>
 <g stroke-linejoin="round" stroke-linecap="round" stroke="#381a15">
 <g transform="translate(48 48) rotate(44)">
@@ -39,5 +40,15 @@
  <path fill="#bd3f24" d="M432 15L455 34L451 58L432 77L410 58L407 34Z"/>
  <path fill="url(#h)" d="M432 15L439 38L432 77L423 41Z"/>
  <path stroke="#ffdb69" fill="none" d="M407 34L424 41M439 38L455 34"/>
+ <g transform="translate(528 48)">
+  <path fill="url(#c)" d="M0 -39Q26 -33 34 -7Q40 16 17 33Q0 43 -17 33Q-40 16 -34 -7Q-26 -33 0 -39Z" stroke-width="3.2"/>
+  <circle cy="2" r="24" fill="url(#f)" stroke-width="2.6"/>
+  <path fill="#ffe89c" d="M0 -24Q11 -8 6 4Q17 -1 14 14Q7 25 0 27Q-11 23 -14 11Q-16 0 -6 -7Q-8 -16 0 -24Z" stroke-width="2"/>
+  <path fill="#cc3218" d="M0 -7Q7 3 3 13Q0 18 -4 13Q-8 5 0 -7Z" stroke="none"/>
+  <path fill="none" stroke="#ffeaab" stroke-width="2.2" d="M-28 -11Q-20 -26 0 -31Q20 -26 28 -11"/>
+  <circle cx="0" cy="-35" r="4" fill="url(#h)" stroke-width="2"/>
+  <circle cx="-30" cy="4" r="3.5" fill="url(#h)" stroke-width="1.8"/>
+  <circle cx="30" cy="4" r="3.5" fill="url(#h)" stroke-width="1.8"/>
+ </g>
 </g>
 </svg>

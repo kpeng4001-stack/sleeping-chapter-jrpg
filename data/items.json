@@ -927,6 +927,42 @@
         "stat": "atk",
         "value": 3
       }
+    },
+    "blaze_wind_seal": {
+      "id": "blaze_wind_seal",
+      "name": "炽风之印",
+      "category": "风信印",
+      "description": "佩戴者破盾时回复 12% HP 与 4 SP，并点燃目标两轮（每场战斗最多两次）。",
+      "roast": "借出单底下按着七个煤灰黑手印，比元老院的火漆印还结实。",
+      "initial_qty": 0,
+      "price": 0,
+      "battle_effect": null,
+      "passive": {
+        "slot": "resonance",
+        "type": "break_blaze",
+        "heal_percent": 12,
+        "sp": 4,
+        "burn_turns": 2,
+        "limit": 2
+      }
+    },
+    "ember_stew": {
+      "id": "ember_stew",
+      "name": "铁砧辣炖肉",
+      "category": "料理",
+      "description": "按老制图师留下的改良方慢火煨透的红烟堡炖肉，收尾添了一撮麦穗镇干香草，辣而不呛。",
+      "roast": "刚揭锅盖，连蹲在蒸汽管口的铁灰矿猫都把耳朵竖成了两个小三角。",
+      "price": 0,
+      "initial_qty": 0,
+      "meal_effect": {
+        "type": "heal_hp",
+        "value": 95,
+        "duration_minutes": 2880,
+        "bonuses": {
+          "atk": 3,
+          "def": 3
+        }
+      }
     }
   }
 }

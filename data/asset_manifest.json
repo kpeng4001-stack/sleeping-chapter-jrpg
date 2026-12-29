@@ -3081,6 +3081,17 @@
         52
       ]
     },
+    "other_cat_soot": {
+      "path": "assets/sprites/red_canyon/cat_soot.png",
+      "category": "other",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        64,
+        48
+      ]
+    },
     "other_greenfield_lpc_tiles": {
       "path": "assets/third_party/lpc/tilesets/greenfield_lpc_tiles.png",
       "category": "other",
@@ -5631,6 +5642,17 @@
         960
       ]
     },
+    "ui_bindery_canyon_food": {
+      "path": "assets/sprites/ui/bindery_canyon_food.svg",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        96,
+        96
+      ]
+    },
     "ui_bindery_copper": {
       "path": "assets/sprites/ui/bindery_copper.svg",
       "category": "ui",
@@ -5638,7 +5660,7 @@
       "tier": "procedural",
       "protected": false,
       "expected_size": [
-        480,
+        576,
         96
       ]
     },

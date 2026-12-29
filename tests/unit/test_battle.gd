@@ -628,6 +628,30 @@ func _test_passives() -> void:
 			fight.act(GameConstants.BattleAction.DEFEND)
 	_check.call(fight.round_number == 6 and fight.unit(0).resonance_uses == 2 and fight.unit(0).bp == source.rules.bp_cap, "Two uses, BP cap and third break")
 	_check.call(fight.current_actor() == 1, "No persistent priority after limit")
+	var blaze_source: Dictionary = _slimes.duplicate(true)
+	blaze_source.foes.resize(1)
+	blaze_source.foes[0].max_hp = 9999
+	blaze_source.foes[0].max_shield = 1
+	blaze_source.heroes[0].passives = {
+		GameConstants.PASSIVE_BREAK_BLAZE: DataManager.get_item("blaze_wind_seal").passive,
+	}
+	blaze_source.heroes[0]["vitals"] = {"hp": 60, "sp": 30}
+	var blaze_fight: BattleEngine = BattleEngine.new(blaze_source, 42, true)
+	var first_blaze: Dictionary = blaze_fight.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot")
+	var expected_heal: int = floori(float(blaze_fight.unit(0).max_hp) * 12 / 100.0)
+	_check.call(first_blaze.get("resonance", false) and first_blaze.get("resonance_name") == "炽风共鸣", "Blaze seal triggers on break")
+	_check.call(blaze_fight.unit(0).hp == 60 + expected_heal and blaze_fight.unit(0).sp == 30 - int(DataManager.skills.skill_gale_shot.sp_cost) + 4, "Blaze seal restores HP percent and SP")
+	_check.call(blaze_fight.unit(2).burn_ticks == 2 and blaze_fight.unit(0).resonance_uses == 1, "Blaze seal ignites broken enemy")
+	for step: int in range(20):
+		if blaze_fight.round_number > 5:
+			break
+		if blaze_fight.current_actor() == 0:
+			var turn: int = blaze_fight.round_number
+			var ev: Dictionary = blaze_fight.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot")
+			_check.call(ev.get("resonance", false) == (turn == 3), "Blaze seal caps at two breaks")
+		else:
+			blaze_fight.act(GameConstants.BattleAction.DEFEND)
+	_check.call(blaze_fight.unit(0).resonance_uses == 2, "Blaze seal honors per-battle limit")
 
 
 func _test_survey_opening() -> void:
