@@ -172,8 +172,9 @@ class SchemaTests(unittest.TestCase):
         skits["skit_cat"]["unlock"] = {"inspect": "missing"}
         skits["skit_watch"]["unlock"] = {"trade": "free"}
         skits["skit_cape"]["unlock"] = {"flag": "flag_x", "trade": "rest"}
-        skits["skit_lamp"]["lines"] = []
-        self.assert_rejected("skit_cat", "skit_watch", "skit_cape", "skit_lamp")
+        skits["skit_lamp"]["lines"] = skits["skit_lamp"]["lines"][:2]
+        skits["skit_shield_egg"]["lines"] = skits["skit_shield_egg"]["lines"] * 2
+        self.assert_rejected("skit_cat", "skit_watch", "skit_cape", "skit_lamp", "skit_shield_egg")
 
     def test_companion_story_contract(self):
         quests = self.data["journey"]["journey"]["quests"]

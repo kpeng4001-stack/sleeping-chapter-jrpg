@@ -5,6 +5,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+import story_report
 from validation import tables
 
 
@@ -187,3 +188,19 @@ class StoryTests(unittest.TestCase):
         for npc_id in ("npc_brann", "npc_maud", "npc_bess", "npc_soren", "npc_piper"):
             lines = self.props[npc_id]["default"][1]["lines"]
             self.assertTrue(any(line.get("condition", {}).get("flag") == "flag_ch1_completed" for line in lines), npc_id)
+
+    def test_dialogue_cadence_and_voice_diversity(self):
+        report = story_report.analyze(self.data)
+        self.assertIn("文本风格体检报告", story_report.format_report(report))
+        self.assertGreaterEqual(report["characters"]["short15_ratio"], 0.12)
+        self.assertGreaterEqual(report["characters"]["short10"], 30)
+        self.assertLessEqual(report["narration"]["note_ratio"], 0.10)
+        mia = report["speakers"]["米娅"]
+        raine = report["speakers"]["莱恩"]
+        self.assertLess(mia["avg_len"], raine["avg_len"] - 3.0)
+        self.assertGreaterEqual(mia["short15_ratio"], 0.20)
+        lengths = report["skit_lengths"]
+        self.assertGreaterEqual(len(set(lengths)), 4)
+        self.assertGreaterEqual(max(lengths) - min(lengths), 4)
+        for bid, info in report["book_pages"].items():
+            self.assertGreaterEqual(info["pages"], 4, bid)

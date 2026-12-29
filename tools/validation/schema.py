@@ -570,8 +570,8 @@ class Schema:
     def skits(self, tables):
         for key, skit in tables["skits"].items():
             path = "skits." + key
-            if not isinstance(skit["lines"], list) or not 4 <= len(skit["lines"]) <= 7:
-                self.fail(path, "expected 4 to 7 lines")
+            if not isinstance(skit["lines"], list) or not 3 <= len(skit["lines"]) <= 10:
+                self.fail(path, "expected 3 to 10 lines")
             if "unlock" not in skit:
                 continue
             gate = skit["unlock"]
