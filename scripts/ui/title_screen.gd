@@ -114,8 +114,8 @@ func _ask_quit(value: bool) -> void:
 func _choose_exit(value: bool) -> void:
 	_commands.invalidate()
 	_leaving = value
-	$Quit/Paper/Leave.theme_type_variation = &"OrderChosen" if value else &"Order"
-	$Quit/Paper/Stay.theme_type_variation = &"Order" if value else &"OrderChosen"
+	$Quit/Paper/Leave.theme_type_variation = &"OrderChosen" if value else &"ParchmentAction"
+	$Quit/Paper/Stay.theme_type_variation = &"ParchmentAction" if value else &"OrderChosen"
 
 
 func handle_input(event: InputEvent) -> void:

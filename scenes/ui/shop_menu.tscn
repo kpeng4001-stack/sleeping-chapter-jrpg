@@ -160,31 +160,33 @@ theme_type_variation = &"OrderSheet"
 mouse_filter = 2
 
 [node name="Columns" type="Label" parent="Board/Ledger"]
-offset_left = 74
+offset_left = 138
 offset_top = 17
-offset_right = 450
+offset_right = 382
 offset_bottom = 52
 theme_type_variation = &"InkTitle"
 horizontal_alignment = 1
 text = "货    单"
 
 [node name="Previous" type="Button" parent="Board/Ledger"]
-offset_left = 68
-offset_top = 13
+offset_left = 84
+offset_top = 15
 offset_right = 132
-offset_bottom = 55
-theme_type_variation = &"Order"
+offset_bottom = 53
+theme_type_variation = &"ParchmentAction"
+theme_override_font_sizes/font_size = 17
 focus_mode = 0
 mouse_default_cursor_shape = 2
 tooltip_text = "上一页"
 text = "◀"
 
 [node name="Next" type="Button" parent="Board/Ledger"]
-offset_left = 392
-offset_top = 13
-offset_right = 456
-offset_bottom = 55
-theme_type_variation = &"Order"
+offset_left = 386
+offset_top = 15
+offset_right = 434
+offset_bottom = 53
+theme_type_variation = &"ParchmentAction"
+theme_override_font_sizes/font_size = 17
 focus_mode = 0
 mouse_default_cursor_shape = 2
 tooltip_text = "下一页"

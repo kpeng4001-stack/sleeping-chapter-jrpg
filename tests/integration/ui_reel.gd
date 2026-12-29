@@ -260,6 +260,13 @@ func _charts() -> void:
 	await _photo("regional")
 	await _press(GameConstants.ACTION_MOVE_UP)
 	await _photo("world")
+	await _press(GameConstants.ACTION_MOVE_DOWN, 14)
+	await _press(GameConstants.ACTION_MOVE_DOWN, 14)
+	await _photo("town_map")
+	await _press(GameConstants.ACTION_MOVE_RIGHT, 14)
+	await _photo("town_roster")
+	await _press(GameConstants.ACTION_MOVE_RIGHT, 14)
+	await _photo("town_homes")
 	await _press(GameConstants.ACTION_CANCEL)
 	var state: Dictionary = GameState.to_save_dict()
 	state.vitals = {"raine": {"hp": 26, "sp": 0}, "hilda": {"hp": 140, "sp": 21}}

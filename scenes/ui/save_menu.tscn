@@ -65,6 +65,7 @@ offset_top = 31.0
 offset_right = 232.0
 offset_bottom = 81.0
 focus_mode = 0
+mouse_default_cursor_shape = 2
 text = "存档  F5"
 
 [node name="Load" type="Button" parent="Board"]
@@ -73,6 +74,7 @@ offset_top = 31.0
 offset_right = 404.0
 offset_bottom = 81.0
 focus_mode = 0
+mouse_default_cursor_shape = 2
 text = "读档  F9"
 
 [node name="New" type="Button" parent="Board"]
@@ -81,6 +83,7 @@ offset_top = 31.0
 offset_right = 540.0
 offset_bottom = 81.0
 focus_mode = 0
+mouse_default_cursor_shape = 2
 text = "新旅程  N"
 
 [node name="Home" type="Button" parent="Board"]
@@ -90,6 +93,7 @@ offset_top = 31.0
 offset_right = 540.0
 offset_bottom = 81.0
 focus_mode = 0
+mouse_default_cursor_shape = 2
 text = "标题  T"
 tooltip_text = "回到标题画面"
 
@@ -99,6 +103,7 @@ offset_top = 31.0
 offset_right = 682.0
 offset_bottom = 81.0
 focus_mode = 0
+mouse_default_cursor_shape = 2
 text = "设置  F6"
 
 [node name="Close" type="Button" parent="Board"]
@@ -107,6 +112,7 @@ offset_top = 31.0
 offset_right = 842.0
 offset_bottom = 81.0
 focus_mode = 0
+mouse_default_cursor_shape = 2
 text = "返回  X"
 
 [node name="Cards" type="VBoxContainer" parent="Board"]
@@ -132,6 +138,7 @@ offset_top = 552.0
 offset_right = 842.0
 offset_bottom = 604.0
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_type_variation = &"OrderChosen"
 text = "保存旅程  Z"
 
@@ -140,29 +147,37 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 visible = false
-color = Color(0.108, 0.055, 0.024, 0.75)
+color = Color(0.108, 0.055, 0.024, 0.78)
 
-[node name="Box" type="NinePatchRect" parent="Confirm"]
+[node name="Box" type="Panel" parent="Confirm"]
 offset_left = 205.0
-offset_top = 329.0
+offset_top = 318.0
 offset_right = 875.0
-offset_bottom = 631.0
-texture = ExtResource("frame")
+offset_bottom = 642.0
+theme_type_variation = &"ModalCard"
 
 [node name="Title" type="Label" parent="Confirm/Box"]
-offset_left = 54.0
+offset_left = 56.0
 offset_top = 32.0
-offset_right = 616.0
-offset_bottom = 88.0
+offset_right = 614.0
+offset_bottom = 84.0
 theme_type_variation = &"TitleLabel"
 vertical_alignment = 1
 horizontal_alignment = 1
 
+[node name="Rule" type="ColorRect" parent="Confirm/Box"]
+offset_left = 96.0
+offset_top = 88.0
+offset_right = 574.0
+offset_bottom = 90.0
+mouse_filter = 2
+color = Color(0.84, 0.62, 0.3, 0.44)
+
 [node name="Record" type="Label" parent="Confirm/Box"]
-offset_left = 38.0
-offset_top = 91.0
-offset_right = 632.0
-offset_bottom = 128.0
+offset_left = 44.0
+offset_top = 100.0
+offset_right = 626.0
+offset_bottom = 136.0
 theme_type_variation = &"MutedLabel"
 theme_override_font_sizes/font_size = 18
 text_overrun_behavior = 3
@@ -170,10 +185,10 @@ vertical_alignment = 1
 horizontal_alignment = 1
 
 [node name="Note" type="Label" parent="Confirm/Box"]
-offset_left = 35.0
-offset_top = 130.0
-offset_right = 635.0
-offset_bottom = 183.0
+offset_left = 42.0
+offset_top = 140.0
+offset_right = 628.0
+offset_bottom = 196.0
 theme_type_variation = &"WarningLabel"
 theme_override_font_sizes/font_size = 21
 vertical_alignment = 1
@@ -181,16 +196,18 @@ horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="No" type="Button" parent="Confirm/Box"]
-offset_left = 106.0
-offset_top = 199.0
-offset_right = 316.0
-offset_bottom = 253.0
+offset_left = 104.0
+offset_top = 216.0
+offset_right = 314.0
+offset_bottom = 270.0
 focus_mode = 0
+mouse_default_cursor_shape = 2
 text = "取消"
 
 [node name="Yes" type="Button" parent="Confirm/Box"]
-offset_left = 354.0
-offset_top = 199.0
-offset_right = 564.0
-offset_bottom = 253.0
+offset_left = 356.0
+offset_top = 216.0
+offset_right = 566.0
+offset_bottom = 270.0
 focus_mode = 0
+mouse_default_cursor_shape = 2
