@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="276" height="48" viewBox="0 0 276 48">
+<defs>
+ <linearGradient id="gold_body" x2="0" y2="1">
+  <stop offset="0" stop-color="#fff2c2"/>
+  <stop offset=".14" stop-color="#f8d277"/>
+  <stop offset=".52" stop-color="#e3ad4b"/>
+  <stop offset=".88" stop-color="#c9892d"/>
+  <stop offset="1" stop-color="#9e621c"/>
+ </linearGradient>
+ <linearGradient id="gold_sheen" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#a8671e" stop-opacity=".35"/>
+  <stop offset=".18" stop-color="#fff7d8" stop-opacity=".24"/>
+  <stop offset=".5" stop-color="#fff7d8" stop-opacity=".08"/>
+  <stop offset=".82" stop-color="#fff7d8" stop-opacity=".24"/>
+  <stop offset="1" stop-color="#a8671e" stop-opacity=".35"/>
+ </linearGradient>
+ <linearGradient id="rim" x2="0" y2="1">
+  <stop offset="0" stop-color="#fff6d2"/>
+  <stop offset=".5" stop-color="#d4973e"/>
+  <stop offset="1" stop-color="#7c4714"/>
+ </linearGradient>
+</defs>
+<path fill="#1e0d06" opacity=".48" d="M12 6H264L274 16V36L264 46H12L2 36V16Z"/>
+<path fill="url(#gold_body)" stroke="#623210" stroke-width="1.6" d="M12 3H264L274 13V33L264 43H12L2 33V13Z"/>
+<path fill="url(#gold_sheen)" d="M12 3H264L274 13V33L264 43H12L2 33V13Z"/>
+<path fill="none" stroke="url(#rim)" stroke-width="1.2" d="M14 6.5H262L270 14.5V31.5L262 39.5H14L6 31.5V14.5Z"/>
+<path fill="none" stroke="#854a18" stroke-opacity=".45" stroke-width=".9" d="M28 9.5H248M28 36.5H248"/>
+<path fill="#7c3614" stroke="#fff0be" stroke-width=".7" d="M18 17L23 23L18 29L13 23ZM258 17L263 23L258 29L253 23Z"/>
+<path fill="#fff4cd" d="M18 20L20.5 23L18 26L15.5 23ZM258 20L260.5 23L258 26L255.5 23Z"/>
+</svg>
