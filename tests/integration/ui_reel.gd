@@ -90,6 +90,12 @@ func _ready() -> void:
 	if "--hud" in OS.get_cmdline_user_args():
 		await _hud()
 		return
+	if "--lessons" in OS.get_cmdline_user_args():
+		_main.book_reader_ui.open_journal(GameConstants.LESSON_PAGE)
+		await _frames(14)
+		await _photo("lessons")
+		await _finish_replay(_main)
+		return
 	if "--saves" in OS.get_cmdline_user_args():
 		await _saves()
 		return

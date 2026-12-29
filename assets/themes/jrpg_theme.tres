@@ -394,8 +394,8 @@ content_margin_top = 4.0
 content_margin_bottom = 4.0
 
 [sub_resource type="StyleBoxFlat" id="ParchmentBtnNormal"]
-bg_color = Color(0.45, 0.24, 0.1, 0.09)
-border_color = Color(0.56, 0.33, 0.16, 0.56)
+bg_color = Color(0.968, 0.908, 0.778, 0.92)
+border_color = Color(0.62, 0.4, 0.19, 0.78)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
@@ -408,10 +408,13 @@ content_margin_left = 14.0
 content_margin_right = 14.0
 content_margin_top = 5.0
 content_margin_bottom = 5.0
+shadow_color = Color(0.28, 0.14, 0.05, 0.14)
+shadow_size = 2
+shadow_offset = Vector2(0, 1)
 
 [sub_resource type="StyleBoxFlat" id="ParchmentBtnHover"]
-bg_color = Color(0.68, 0.28, 0.11, 0.18)
-border_color = Color(0.75, 0.25, 0.12, 0.86)
+bg_color = Color(0.992, 0.955, 0.855, 0.98)
+border_color = Color(0.76, 0.28, 0.13, 0.92)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
@@ -424,6 +427,9 @@ content_margin_left = 14.0
 content_margin_right = 14.0
 content_margin_top = 5.0
 content_margin_bottom = 5.0
+shadow_color = Color(0.32, 0.16, 0.06, 0.18)
+shadow_size = 3
+shadow_offset = Vector2(0, 1)
 
 [sub_resource type="StyleBoxFlat" id="AutosaveBadgeBox"]
 bg_color = Color(0.15, 0.075, 0.045, 0.9)

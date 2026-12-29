@@ -3,7 +3,7 @@ extends Control
 
 signal closed
 
-const ROWS := 11
+const ROWS := 8
 const PAPER := preload("res://assets/sprites/ui/field_journal.png")
 
 var _chapter: Label
@@ -25,36 +25,49 @@ var _commands := MenuCommands.new(GameConstants.UIMode.JOURNAL)
 
 func _ready() -> void:
 	var background := TextureRect.new()
+	background.show_behind_parent = true
 	background.texture = PAPER
 	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_label("旅途教学", Rect2(32, 39, 270, 60), 40)
-	_progress = _label("", Rect2(35, 103, 264, 40), 20)
-	_command("←", Rect2(34, 161, 50, 48), _switch_group.bind(-1))
-	_chapter = _label("", Rect2(83, 161, 169, 48), 23)
-	_command("→", Rect2(250, 161, 50, 48), _switch_group.bind(1))
+	_label("旅途教学", Rect2(32, 36, 270, 58), 38)
+	_progress = _label("", Rect2(35, 98, 264, 36), 20)
+	_command("◀", Rect2(35, 150, 52, 42), _switch_group.bind(-1), &"ParchmentAction")
+	_chapter = _label("", Rect2(88, 150, 158, 42), 22)
+	_command("▶", Rect2(248, 150, 52, 42), _switch_group.bind(1), &"ParchmentAction")
 	for i: int in ROWS:
-		var row: Button = _command("", Rect2(29, 226 + 53 * i, 280, 49), _pick.bind(i))
+		var row: Button = _command("", Rect2(26, 208 + 52 * i, 280, 46), _pick.bind(i))
 		_rows.append(row)
-	_command("返回  X", Rect2(69, 847, 194, 51), closed.emit)
-	_title = _label("", Rect2(395, 48, 563, 69), 37)
+	_command("返回  [X]", Rect2(72, 852, 200, 54), closed.emit, &"ParchmentAction")
+	_title = _label("", Rect2(386, 44, 520, 66), 36)
 	_image = TextureRect.new()
 	_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_image.position = Vector2(388, 152)
-	_image.size = Vector2(620, 420)
+	_image.position = Vector2(392, 146)
+	_image.size = Vector2(612, 392)
 	add_child(_image)
-	_body = _label("", Rect2(391, 588, 612, 202), 24)
+	_body = _label("", Rect2(400, 568, 592, 176), 23)
 	_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_body.theme_type_variation = &"Label"
 	_body.add_theme_color_override("font_color", Color("43281c"))
 	_body.add_theme_constant_override("line_spacing", 7)
-	_previous = _command("←  上一页", Rect2(390, 829, 183, 55), _turn.bind(-1))
-	_counter = _label("", Rect2(572, 829, 221, 55), 22)
-	_next = _command("下一页  →", Rect2(797, 829, 196, 55), _turn.bind(1))
+	_previous = _command("◀ 上一页", Rect2(382, 848, 152, 50), _turn.bind(-1), &"ParchmentAction")
+	_counter = _label("", Rect2(536, 848, 84, 50), 21)
+	_next = _command("下一页 ▶", Rect2(622, 848, 152, 50), _turn.bind(1), &"ParchmentAction")
+
+
+func _draw() -> void:
+	var frame := Rect2(384, 138, 628, 408)
+	draw_rect(Rect2(frame.position + Vector2(4, 5), frame.size), Color("40200b38"))
+	draw_rect(frame, Color("3c2115"))
+	draw_rect(frame, Color("c49048"), false, 2.0)
+	draw_rect(frame.grow(-4), Color("704624"), false, 1.0)
+	var sheet := Rect2(384, 560, 624, 192)
+	draw_rect(Rect2(sheet.position + Vector2(2, 3), sheet.size), Color("58301420"))
+	draw_rect(sheet, Color("faf0d5ef"))
+	draw_rect(sheet, Color("a971369e"), false, 1.4)
 
 
 func _label(caption: String, box: Rect2, pixels: int) -> Label:
@@ -70,13 +83,13 @@ func _label(caption: String, box: Rect2, pixels: int) -> Label:
 	return item
 
 
-func _command(caption: String, box: Rect2, action: Callable) -> Button:
+func _command(caption: String, box: Rect2, action: Callable, variation: StringName = &"IndexEntry") -> Button:
 	var button := Button.new()
 	add_child(button)
-	button.theme_type_variation = &"IndexEntry"
+	button.theme_type_variation = variation
 	button.position = box.position
 	button.size = box.size
-	button.add_theme_font_size_override("font_size", 22)
+	button.add_theme_font_size_override("font_size", 21)
 	button.text = caption
 	button.focus_mode = Control.FOCUS_NONE
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

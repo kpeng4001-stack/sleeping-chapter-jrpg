@@ -52,11 +52,16 @@ theme_override_constants/separation = 14
 theme_override_constants/separation = 10
 layout_mode = 2
 
+[node name="Inset" type="Control" parent="CenterContainer/ModalPanel/MainVBox/HeaderHBox"]
+custom_minimum_size = Vector2(14, 0)
+layout_mode = 2
+mouse_filter = 2
+
 [node name="TitleLabel" type="Label" parent="CenterContainer/ModalPanel/MainVBox/HeaderHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"TitleLabel"
-text = "    苍环手绘图"
+text = "苍环手绘图"
 
 [node name="Wallet" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/HeaderHBox"]
 layout_mode = 2
@@ -364,9 +369,12 @@ bbcode_enabled = true
 
 [node name="Diner" type="Button" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/GenericDetail"]
 visible = false
+custom_minimum_size = Vector2(228, 40)
 layout_mode = 2
+size_flags_horizontal = 4
 focus_mode = 0
-theme_type_variation = &"Order"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ParchmentAction"
 text = "←  换人  →"
 
 [node name="ActionButton" type="Button" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/GenericDetail"]
@@ -391,7 +399,7 @@ custom_minimum_size = Vector2(322, 0)
 
 [node name="Column" type="VBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 6
 
 [node name="Build" type="PanelContainer" parent="CenterContainer/ModalPanel/MainVBox/Party"]
 layout_mode = 2
@@ -409,7 +417,7 @@ layout_mode = 2
 [node name="Portrait" type="TextureRect" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column"]
 material = ExtResource("locket")
 layout_mode = 2
-custom_minimum_size = Vector2(0, 184)
+custom_minimum_size = Vector2(0, 152)
 expand_mode = 1
 stretch_mode = 5
 
@@ -448,18 +456,19 @@ show_percentage = false
 [node name="Info" type="Label" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column"]
 layout_mode = 2
 theme_type_variation = &"InkNote"
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 
-[node name="Sep" type="Control" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column"]
-custom_minimum_size = Vector2(0, 9)
+[node name="Sep" type="ColorRect" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column"]
+custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
-
+mouse_filter = 2
+color = Color(0.55, 0.28, 0.12, 0.32)
 
 [node name="Gear" type="Label" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column"]
 layout_mode = 2
 theme_type_variation = &"InkNote"
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 
 [node name="Title" type="Label" parent="CenterContainer/ModalPanel/MainVBox/Party/Build/Column"]

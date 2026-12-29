@@ -155,7 +155,7 @@ func _choose(id: String) -> void:
 	var record: Dictionary = _records[id]
 	var known: bool = record.known
 	$Portrait.texture = DataManager.load_texture(foe.sprite_path)
-	$Portrait.modulate = Color.WHITE if known else Color(0, 0, 0, 0.79)
+	$Portrait.modulate = Color.WHITE if known else Color(0.02, 0.01, 0.005, 0.96)
 	$Pose.visible = known
 	$Pose.text = "待机  [Z]"
 	$Name.text = foe.name if known else foe.trail_name

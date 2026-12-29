@@ -144,6 +144,7 @@ func refresh() -> void:
 	_combat = GameState.combat_stats(actor)
 	_vitals = GameState.vitals.get(actor, {})
 	_portrait = DataManager.get_portrait_texture(_hero.portrait)
+	$Portrait.texture = _portrait
 	_gear.clear()
 	for i: int in PartyPanel.SLOTS.size():
 		_gear.append(GameState.equipped_item(actor, PartyPanel.SLOTS[i], PartyPanel.slot_index(i)))
@@ -156,42 +157,65 @@ func _text(value: String, x: int, y: int, width: int, font_size: int = 22, color
 	draw_string(font, Vector2(x, y), value, align, width, font_size, color)
 
 
+func _diamond(center: Vector2, radius: float, color: Color) -> void:
+	draw_colored_polygon(PackedVector2Array([
+		center + Vector2.UP * radius,
+		center + Vector2.RIGHT * radius,
+		center + Vector2.DOWN * radius,
+		center + Vector2.LEFT * radius,
+	]), color)
+
+
+func _sheet(area: Rect2) -> void:
+	draw_rect(Rect2(area.position + Vector2(3, 4), area.size), Color("58301424"))
+	draw_rect(area, Color("faf0d5f0"))
+	draw_rect(area, Color("a971369e"), false, 1.5)
+	draw_rect(area.grow(-4), Color("d4a8625e"), false, 1.0)
+	for corner: Vector2 in [
+		area.position + Vector2(6, 6),
+		Vector2(area.end.x - 6, area.position.y + 6),
+		Vector2(area.position.x + 6, area.end.y - 6),
+		area.end - Vector2(6, 6),
+	]:
+		_diamond(corner, 2.8, GOLD)
+
+
 func _rule(y: int) -> void:
-	draw_line(Vector2(390, y), Vector2(1008, y), LINE, 1.5)
-	draw_rect(Rect2(381, y - 3, 6, 6), RED)
+	draw_line(Vector2(394, y), Vector2(1008, y), LINE, 1.5)
+	_diamond(Vector2(384, y), 4.5, GOLD)
+	_diamond(Vector2(384, y), 2.5, RED)
 
 
-func _meter(y: int, key: String, current: int, total: int, color: Color) -> void:
-	_text(key, 48, y, 56, 19, color, true)
+func _meter(y: int, key: String, current: int, total: int, color: Color, bar_type: StringName) -> void:
+	_text(key, 48, y, 56, 18, color, true)
 	var value: String = "%d / %d" % [current, total] if total else "已满级"
-	_text(value, 100, y, 190, 20, INK, true, true)
-	draw_rect(Rect2(48, y + 11, 240, 15), Color("73432d"))
-	draw_rect(Rect2(50, y + 13, 236, 11), Color("c7a478"))
-	var ratio: float = float(current) / total if total else 1.0
-	draw_rect(Rect2(50, y + 13, 236 * ratio, 11), color)
-	draw_rect(Rect2(50, y + 13, 236 * ratio, 2), Color("ffffff5c"))
+	_text(value, 100, y, 188, 19, INK, true, true)
+	draw_style_box(get_theme_stylebox(&"background", bar_type), Rect2(48, y + 10, 240, 14))
+	var ratio: float = clampf(float(current) / total if total else 1.0, 0.0, 1.0)
+	if ratio > 0.0:
+		draw_style_box(get_theme_stylebox(&"fill", bar_type), Rect2(50, y + 12, maxf(6.0, 236.0 * ratio), 10))
 
 
 func _draw() -> void:
 	if _hero.is_empty():
 		return
-	_text("角色状态", 35, 90, 266, 40, INK, true, true)
-	_text("Lv.%d" % _stats.level, 35, 137, 266, 27, RED, true, true)
-	draw_circle(Vector2(168, 276), 117, Color("ab6b291f"))
-	draw_arc(Vector2(168, 276), 118, 0, TAU, 96, GOLD, 2, true)
-	draw_texture_rect(_portrait, Rect2(53, 158, 230, 230), false)
-	_text(_hero.name, 71, 441, 194, 33, INK, true, true)
-	_text(_hero.title, 31, 486, 274, 20, RED, true, true)
-	_text(_hero.role, 31, 524, 274, 19, MUTED, false, true)
+	_text("角色状态", 35, 68, 266, 36, INK, true, true)
+	_text("Lv.%d" % _stats.level, 35, 106, 266, 24, RED, true, true)
+	draw_circle(Vector2(168, 220), 96, Color("5a341824"))
+	_text(_hero.name, 80, 365, 176, 30, INK, true, true)
+	_text(_hero.title, 31, 403, 274, 19, RED, true, true)
+	_text(_hero.role, 31, 432, 274, 18, MUTED, false, true)
+	draw_line(Vector2(54, 452), Vector2(282, 452), LINE, 1.2)
 	var hp: int = _vitals.get("hp", _stats.max_hp)
-	_meter(580, "HP", hp, _stats.max_hp, RED if hp * 4 <= _stats.max_hp else TEAL)
-	_meter(644, "SP", _vitals.get("sp", _stats.max_sp), _stats.max_sp, Color("285f7d"))
-	_meter(708, "EXP", _growth.current, _growth.need, Color("925710"))
-	_text("战斗 %d　任务 %d" % [_growth.battle_exp, _growth.quest_exp], 35, 762, 266, 20, MUTED, false, true)
-	_text("技艺点   %d / %d" % [_build.left, _growth.points], 35, 817, 266, 22, RED, true, true)
-	for y: int in range(174, 414, 4):
-		var alpha: float = 0.68 * smoothstep(174, 233, y) * (1.0 - smoothstep(338, 414, y))
-		draw_rect(Rect2(363, y, 670, 4), Color(1.0, 0.92, 0.77, alpha))
+	var low_hp: bool = hp * 4 <= _stats.max_hp
+	_meter(484, "HP", hp, _stats.max_hp, RED if low_hp else TEAL, &"CriticalBar" if low_hp else &"HealthBar")
+	_meter(538, "SP", _vitals.get("sp", _stats.max_sp), _stats.max_sp, Color("285f7d"), &"SpiritBar")
+	_meter(592, "EXP", _growth.current, _growth.need, Color("925710"), &"ExperienceBar")
+	_text("战斗 %d   ·   任务 %d" % [_growth.battle_exp, _growth.quest_exp], 35, 646, 266, 18, MUTED, false, true)
+	var points_box := Rect2(54, 662, 228, 34)
+	draw_rect(points_box, Color("faf0d5ea"))
+	draw_rect(points_box, Color("a971369e"), false, 1.2)
+	_text("技艺点   %d / %d" % [_build.left, _growth.points], 54, 686, 228, 20, RED, true, true)
 	if _page == 0:
 		_attributes()
 		_next_reward()
@@ -202,7 +226,7 @@ func _draw() -> void:
 
 func _attributes() -> void:
 	_text("属性成长", 381, 86, 220, 36, INK, true)
-	_text("%s  /  %s属性" % [GameConstants.BATTLE_TAGS[_hero.weapon_type], GameConstants.BATTLE_TAGS[_hero.element]], 731, 82, 210, 22, RED)
+	_text("%s  /  %s属性" % [GameConstants.BATTLE_TAGS[_hero.weapon_type], GameConstants.BATTLE_TAGS[_hero.element]], 716, 82, 210, 22, RED)
 	_rule(101)
 	var x: int = 384
 	for key: String in GameConstants.ATTRIBUTES:
@@ -212,7 +236,7 @@ func _attributes() -> void:
 		_text(_gain(_growth.next_gains.get(key, 0)), x + 104, 136, 48, 19, TEAL)
 		x += 160
 	_text("%s提升攻击    ·    力量与体质提升 HP    ·    智力提升 SP 与治疗" % GameConstants.ATTRIBUTES[_hero.attack_attribute], 383, 166, 625, 18, MUTED)
-	_rule(178)
+	_sheet(Rect2(368, 178, 648, 282))
 	var headers := ["能力", "基础", "里程碑", "装备", "料理", "合计", "下一级"]
 	for i: int in headers.size():
 		_text(headers[i], 378 + 90 * i, 204, 90, 18, MUTED, true, true)
@@ -225,12 +249,12 @@ func _attributes() -> void:
 		var gain: int = _growth.next_gains.get(key, 0)
 		var values := [GameConstants.GROWTH_STATS[key], str(_growth.stats[key] - bonus), _gain(bonus), _gain(gear), _gain(meal), str(_stats[key]), _gain(gain)]
 		if row % 2 == 0:
-			draw_rect(Rect2(380, y - 22, 626, 28), Color("b4682217"))
+			draw_rect(Rect2(380, y - 22, 624, 28), Color("b4682217"))
 		for i: int in values.size():
 			var color: Color = RED if i == 5 else (TEAL if i in [4, 6] else INK)
 			_text(values[i], 378 + i * 90, y, 90, 20, color, i == 5, true)
 		row += 1
-	_rule(359)
+	draw_line(Vector2(384, 359), Vector2(1000, 359), LINE, 1.2)
 	var names := ["元素术攻", "元素术防", "防御穿透", "暴击几率", "暴击伤害", "破防追伤", "防御格挡", "防御回气", "治疗加成"]
 	var index: int = 0
 	for key: String in GameConstants.COMBAT_STATS:
@@ -239,7 +263,6 @@ func _attributes() -> void:
 		_text(names[index], left, top, 100, 19, INK)
 		_text(PartyPanel.combat_value(key, _combat[key]), left + 96, top, 84, 20, TEAL, true)
 		index += 1
-	_rule(461)
 	_loadout()
 
 
@@ -282,8 +305,9 @@ func _milestones() -> void:
 	_text("等级里程碑", 381, 86, 310, 36, INK, true)
 	_text("第 %d / %d 页" % [_page, _page_for(entries.size() - 1)], 777, 82, 160, 21, RED)
 	_rule(113)
-	_text("达到等级后自动获得奖励", 383, 157, 440, 20, MUTED)
-	_text("还需经验", 827, 157, 170, 20, MUTED, true, true)
+	_text("达到等级后自动获得奖励", 383, 155, 440, 20, MUTED)
+	_text("还需经验", 827, 155, 170, 20, MUTED, true, true)
+	_sheet(Rect2(368, 172, 648, 554))
 	for i: int in PAGE_SIZE:
 		var index: int = (_page - 1) * PAGE_SIZE + i
 		if index >= entries.size():
@@ -297,8 +321,11 @@ func _milestones() -> void:
 		var y: int = int(row.position.y) + (45 if learning.is_empty() else 34)
 		var ink: Color = TEAL if reached else (RED if index == _target else MUTED)
 		if index == _target:
-			draw_rect(row, Color(ink, 0.09))
+			draw_rect(row, Color(ink, 0.11))
+			draw_rect(row, Color(ink, 0.36), false, 1.2)
 			draw_rect(Rect2(row.position, Vector2(4, row.size.y)), ink)
+		elif i % 2 == 0:
+			draw_rect(row, Color("b468220d"))
 		draw_circle(Vector2(404, y - 7), 9, ink, reached, -1 if reached else 2, true)
 		_text("Lv.%d" % entry.level, 430, y, 85, 22, ink, true)
 		_text(entry.name, 524, y, 156, 24, INK, true)
