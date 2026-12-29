@@ -84,27 +84,28 @@ vertical_alignment = 1
 clip_text = true
 theme_override_font_sizes/font_size = 18
 
-[node name="Current" type="Label" parent="Top"]
+[node name="Current" type="RichTextLabel" parent="Top"]
 offset_left = 180
 offset_top = 8
-offset_right = 602
-offset_bottom = 43
-theme_type_variation = &"AccentLabel"
-horizontal_alignment = 0
+offset_right = 612
+offset_bottom = 44
+bbcode_enabled = true
+scroll_active = false
 vertical_alignment = 1
-clip_text = true
-theme_override_font_sizes/font_size = 17
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 17
+theme_override_font_sizes/bold_font_size = 18
 
-[node name="Next" type="Label" parent="Top"]
+[node name="Next" type="RichTextLabel" parent="Top"]
 offset_left = 180
 offset_top = 42
-offset_right = 607
-offset_bottom = 75
-theme_type_variation = &"MutedLabel"
-horizontal_alignment = 0
+offset_right = 612
+offset_bottom = 76
+bbcode_enabled = true
+scroll_active = false
 vertical_alignment = 1
-clip_text = true
-theme_override_font_sizes/font_size = 15
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 15
 
 [node name="Primer" type="Control" parent="."]
 visible = false
@@ -161,7 +162,7 @@ offset_bottom = 76.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 tooltip_text = "收起本场指引，战后可在手账中回看图解"
-theme_type_variation = &"Order"
+theme_type_variation = &"ParchmentAction"
 theme_override_font_sizes/font_size = 16
 text = "收起\nTab"
 
@@ -229,9 +230,9 @@ text = "▶"
 expand_icon = true
 theme_override_constants/icon_max_width = 34
 theme_override_constants/h_separation = 10
-offset_left = 12
+offset_left = 8
 offset_top = 63
-offset_right = 327
+offset_right = 336
 offset_bottom = 108
 focus_mode = 0
 text = ""
@@ -240,9 +241,9 @@ text = ""
 expand_icon = true
 theme_override_constants/icon_max_width = 34
 theme_override_constants/h_separation = 10
-offset_left = 12
+offset_left = 8
 offset_top = 111
-offset_right = 327
+offset_right = 336
 offset_bottom = 156
 focus_mode = 0
 text = ""
@@ -251,9 +252,9 @@ text = ""
 expand_icon = true
 theme_override_constants/icon_max_width = 34
 theme_override_constants/h_separation = 10
-offset_left = 12
+offset_left = 8
 offset_top = 159
-offset_right = 327
+offset_right = 336
 offset_bottom = 204
 focus_mode = 0
 text = ""
@@ -262,9 +263,9 @@ text = ""
 expand_icon = true
 theme_override_constants/icon_max_width = 34
 theme_override_constants/h_separation = 10
-offset_left = 12
+offset_left = 8
 offset_top = 207
-offset_right = 327
+offset_right = 336
 offset_bottom = 252
 focus_mode = 0
 text = ""
@@ -273,18 +274,18 @@ text = ""
 expand_icon = true
 theme_override_constants/icon_max_width = 34
 theme_override_constants/h_separation = 10
-offset_left = 12
+offset_left = 8
 offset_top = 255
-offset_right = 327
+offset_right = 336
 offset_bottom = 300
 focus_mode = 0
 text = ""
 
 [node name="Action" type="Button" parent="Commands"]
 visible = false
-offset_left = 12
+offset_left = 8
 offset_top = 74
-offset_right = 327
+offset_right = 336
 offset_bottom = 131
 focus_mode = 0
 mouse_filter = 2
@@ -694,10 +695,20 @@ vertical_alignment = 1
 clip_text = true
 theme_override_font_sizes/font_size = 20
 
+[node name="Rule" type="ColorRect" parent="Finish/Panel"]
+offset_left = 72.0
+offset_top = 89.0
+offset_right = 558.0
+offset_bottom = 91.0
+mouse_filter = 2
+color = Color(0.85, 0.63, 0.32, 0.5)
+
 [node name="Close" type="Button" parent="Finish/Panel"]
-offset_left = 165.0
+offset_left = 155.0
 offset_top = 385.0
-offset_right = 465.0
+offset_right = 475.0
 offset_bottom = 441.0
+theme_type_variation = &"PrimaryAction"
+mouse_default_cursor_shape = 2
 focus_mode = 0
 text = "Z   继续旅程"
