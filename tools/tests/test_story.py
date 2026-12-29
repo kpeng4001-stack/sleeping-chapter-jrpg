@@ -161,8 +161,17 @@ class StoryTests(unittest.TestCase):
         self.assertEqual(chars["saen"]["title"], "极风教团外勤修士")
         self.assertEqual(chars["roland"]["title"], self.data["npcs"]["npcs"]["npc_roland"]["title"])
         self.assertEqual(chars["finn"]["title"], self.data["npcs"]["npcs"]["npc_finn"]["title"])
-        for table_file in (ROOT / "data").glob("*.json"):
-            self.assertNotIn("银币", table_file.read_text(encoding="utf8"), table_file.name)
+        for table_file in (ROOT / "data").rglob("*.json"):
+            content = table_file.read_text(encoding="utf8")
+            self.assertNotIn("银币", content, str(table_file.relative_to(ROOT)))
+            self.assertNotIn("金币", content, str(table_file.relative_to(ROOT)))
+            self.assertNotIn("白面具修士", content, str(table_file.relative_to(ROOT)))
+        for doc_file in [ROOT / "README.md", *(ROOT / "docs").rglob("*.md")]:
+            text = doc_file.read_text(encoding="utf8")
+            self.assertNotIn("白面具修士", text, str(doc_file.relative_to(ROOT)))
+            if doc_file != ROOT / "docs/story_bible.md":
+                self.assertNotIn("金币", text, str(doc_file.relative_to(ROOT)))
+                self.assertNotIn("银币", text, str(doc_file.relative_to(ROOT)))
 
         books = self.data["books"]["books"]
         for bid, title in (("book_canyon_elevator", "蒸汽电梯防跳层生存手册"),
