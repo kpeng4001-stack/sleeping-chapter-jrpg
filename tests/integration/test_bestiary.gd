@@ -55,6 +55,7 @@ func _test_index() -> void:
 		_press(GameConstants.ACTION_MOVE_UP)
 	_press(GameConstants.ACTION_INTERACT)
 	_check.call(_guide.is_visible_in_tree() and _guide._rows.size() == DataManager.enemies.size(), "One field guide entry per species")
+	_check.call(_guide.get_node("Scroll").offset_bottom <= 660.0 and _guide.get_node("Portrait").modulate.a >= 0.9, "Bestiary list clears bottom botanicals and unknown silhouette is opaque")
 	var progress: ProgressBar = _guide.get_node_or_null("Collection")
 	_check.call(progress != null and progress.value == 0 and int(progress.max_value) == _guide._rows.size(), "Empty collection uses the entire guide as denominator")
 	_check.call(_guide.get_node("Track").visible and not _guide.get_node("Profile").visible and not _guide.get_node("Pose").visible, "Hidden species has only a clue")
