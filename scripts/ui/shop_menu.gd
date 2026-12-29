@@ -181,6 +181,7 @@ func _refresh(message: String = "", failed: bool = false) -> void:
 	$Board/Higher.visible = resting
 	$Board/Lower.text = "←  提前半小时" if resting else "目标 −1 [Q]"
 	$Board/Higher.text = "推迟半小时  →" if resting else "目标 +1 [E]"
+	$Board/Controls.text = "↑↓ 选时刻 · ←→ 调半小时\nZ 确认 · X 离开" if resting else "↑↓ 选货 · ←→ 切页签\nZ 确认 · Q/E 调强化 · X 离开"
 	if action == GameConstants.ShopAction.TRANSFER:
 		_show_transfer(message, failed)
 		return

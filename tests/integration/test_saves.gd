@@ -294,7 +294,7 @@ func _test_save_feedback() -> void:
 	entries[1] = {"status": GameConstants.SlotStatus.READY, "data": record, "recovered": true}
 	entries[3] = {"status": GameConstants.SlotStatus.FUTURE}
 	_menu.open(entries, true, true)
-	_check.call(not _menu.has_node("Help") and not _menu.has_node("Confirm/Box/Help") and _menu._hint.text.is_empty(), "Normal save selection needs no duplicate instructions")
+	_check.call(not _menu.has_node("Help") and not _menu.has_node("Confirm/Box/Help") and "↑↓" in _menu._hint.text and "Z" in _menu._hint.text, "Normal save selection displays concise key guidance in the hint slot")
 	_check.call(_menu.get_node("Confirm/Box").theme_type_variation == &"ModalCard", "Save confirmation uses 9-slice modal card")
 	_check.call(_menu._cards[0].theme_type_variation == &"SaveCardSelected" and _menu._cards[1].theme_type_variation == &"SaveCardNormal", "Save slots use dedicated card styles")
 	var portrait: TextureRect = _menu._cards[1].get_node("Faces").get_child(0) as TextureRect

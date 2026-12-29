@@ -379,6 +379,8 @@ func _check_waiting() -> void:
 	_check.call("18:30" in _main.shop_menu._rows[1].text, "Choose a preset by wheel and adjust by mouse")
 	_key(KEY_DOWN)
 	_key(KEY_E)
+	_check.call(not _main.shop_menu._pending, "E no longer confirms waiting presets")
+	_key(KEY_Z)
 	_check.call("确认等候" in _main.shop_menu.get_node("Board/Trade").text and "22:00" in _main.shop_menu._rows[2].text, "Changing preset resets the offset before preview")
 	_pointer_button(MOUSE_BUTTON_RIGHT)
 	_check.call(not _main.shop_menu._pending and GameState.world_minutes == before.world_minutes, "Cancel waiting at confirmation")

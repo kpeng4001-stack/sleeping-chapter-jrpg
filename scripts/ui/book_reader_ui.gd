@@ -1,17 +1,22 @@
 class_name BookReaderUI
 extends Control
 
+const PAGE_CYCLE: Array[int] = [0, 1, 2, 3, 4, 5, 6, 7, GameConstants.STATUS_PAGE, GameConstants.BESTIARY_PAGE]
+
 @onready var _heading: Label = $CenterContainer/ModalPanel/MainVBox/HeaderHBox/TitleLabel
 @onready var _journal_title: String = _heading.text
 @onready var close_btn: Button = $CenterContainer/ModalPanel/MainVBox/HeaderHBox/CloseButton
-@onready var tab_books_btn: Button = $CenterContainer/ModalPanel/MainVBox/TabHBox/TabBooks
-@onready var journey_btn: Button = $CenterContainer/ModalPanel/MainVBox/TabHBox/TabJourney
+@onready var _tab_row: HBoxContainer = $CenterContainer/ModalPanel/MainVBox/TabRow
+@onready var _prev_tab_btn: Button = $CenterContainer/ModalPanel/MainVBox/TabRow/PrevTab
+@onready var _next_tab_btn: Button = $CenterContainer/ModalPanel/MainVBox/TabRow/NextTab
+@onready var tab_books_btn: Button = $CenterContainer/ModalPanel/MainVBox/TabRow/TabHBox/TabBooks
+@onready var journey_btn: Button = $CenterContainer/ModalPanel/MainVBox/TabRow/TabHBox/TabJourney
 @onready var list_vbox: VBoxContainer = $CenterContainer/ModalPanel/MainVBox/BodyHBox/ListPanel/ListScroll/ListVBox
 
 @onready var _empty: RichTextLabel = $CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/Empty
 @onready var book_spread: VBoxContainer = $CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread
 @onready var _leaf: BookLeaf = $CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/Leaf
-@onready var _tabs: HBoxContainer = $CenterContainer/ModalPanel/MainVBox/TabHBox
+@onready var _tabs: HBoxContainer = $CenterContainer/ModalPanel/MainVBox/TabRow/TabHBox
 @onready var book_title_label: Label = $CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/BookTitle
 @onready var book_meta_label: Label = $CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/BookMeta
 @onready var left_page_body: RichTextLabel = $CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/LeftPage/LeftVBox/LeftBody
@@ -38,7 +43,8 @@ extends Control
 @onready var lessons: LessonReader = $Lessons
 @onready var atlas: AtlasIndex = $Atlas
 
-@onready var tasks_btn: Button = $CenterContainer/ModalPanel/MainVBox/TabHBox/TabTasks
+@onready var tasks_btn: Button = $CenterContainer/ModalPanel/MainVBox/TabRow/TabHBox/TabTasks
+@onready var _guide_bar: Label = $CenterContainer/ModalPanel/MainVBox/GuideBar
 
 var _selected_task: String = ""
 var _row: int = -1
@@ -66,6 +72,8 @@ func _ready() -> void:
 	atlas.page_chosen.connect(_switch_tab)
 	atlas.closed.connect(close_journal)
 	_commands.bind_button(close_btn, _back)
+	_commands.bind_button(_prev_tab_btn, _cycle_tab.bind(-1))
+	_commands.bind_button(_next_tab_btn, _cycle_tab.bind(1))
 	for tab: Button in _tabs.get_children():
 		tab.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		tab.pressed.connect(_open_tab.bind(tab.get_index()))
@@ -108,7 +116,7 @@ func open_journal(tab_idx: int = -1, lesson_id: String = "") -> void:
 	GameState.set_ui_mode(GameConstants.UIMode.JOURNAL)
 	_active_tab = tab_idx
 	var board: bool = GameState.at_commission_board()
-	_tabs.visible = not board
+	_tab_row.visible = not board
 	_heading.text = "麦穗镇委托 · 第 %d 日" % (GameState.commission_day() + 1) if board else _journal_title
 	close_btn.text = "离开 [X]" if board else "返回 [X]"
 	_selected_task = ""
@@ -193,6 +201,35 @@ func scroll_page(event: InputEventMouseButton) -> bool:
 	return false
 
 
+func _cycle_tab(step: int) -> void:
+	if GameState.at_commission_board():
+		return
+	var index: int = PAGE_CYCLE.find(_active_tab)
+	if index < 0:
+		_switch_tab(PAGE_CYCLE[0] if step > 0 else PAGE_CYCLE[PAGE_CYCLE.size() - 1])
+	else:
+		_switch_tab(PAGE_CYCLE[posmod(index + step, PAGE_CYCLE.size())])
+
+
+func _refresh_guide_bar() -> void:
+	if GameState.at_commission_board():
+		_guide_bar.text = "↑↓ 选委托   ·   Z 接取 / 领奖   ·   X 离开"
+		return
+	match _active_tab:
+		0:
+			_guide_bar.text = "↑↓ 选书   ·   ←→ 翻页 / 切栏   ·   Tab 切栏目   ·   X 目录   ·   C 关闭"
+		2:
+			var diner_multi: bool = _diner.visible and GameState.party_ids.size() > 1
+			_guide_bar.text = "↑↓ 选物   ·   ←→ 换用餐人   ·   Q/E 切分类   ·   Z 食用   ·   Tab 切栏目   ·   X 目录" if diner_multi else "↑↓ 选物   ·   ←→ / Q E 切分类   ·   Z 使用   ·   Tab 切栏目   ·   X 目录"
+		4:
+			var switch_text: String = "←→ 换人" if GameState.party_ids.size() > 1 else "←→ 切栏目"
+			_guide_bar.text = "↑↓ 选栏位   ·   %s   ·   Z 换装   ·   Q 卸下   ·   H 锻法   ·   Tab 切栏目   ·   X 返回" % switch_text
+		5:
+			_guide_bar.text = "方向键 选招式   ·   Z 研习   ·   Q 退阶   ·   H 装卸   ·   E 换人   ·   M 翻页   ·   R 重置   ·   Tab 切栏目"
+		_:
+			_guide_bar.text = "↑↓ 选条目   ·   ←→ / Q E / Tab 切栏目   ·   Z 确认   ·   X 目录   ·   C 关闭"
+
+
 func handle_input(event: InputEvent) -> void:
 	if event.is_action_pressed(GameConstants.ACTION_CANCEL):
 		_back()
@@ -200,39 +237,65 @@ func handle_input(event: InputEvent) -> void:
 		lessons.handle_input(event)
 	elif event.is_action_pressed(GameConstants.ACTION_PATH_ACTION):
 		var reverse: bool = event is InputEventKey and event.shift_pressed
-		var step: int = -1 if reverse else 1
-		var start: int = _active_tab
-		if atlas.visible or bestiary.visible or _status.visible:
-			start = 0 if reverse else -1
-		_switch_tab(posmod(start + step, _tabs.get_child_count()))
+		_cycle_tab(-1 if reverse else 1)
 	elif _status.visible:
-		_status.handle_input(event)
+		if event.is_action_pressed(GameConstants.ACTION_BOOST_DEC):
+			_cycle_tab(-1)
+		elif event.is_action_pressed(GameConstants.ACTION_BOOST_INC):
+			_cycle_tab(1)
+		elif GameState.party_ids.size() <= 1 and (event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT) or event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT)):
+			_cycle_tab(-1 if event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT) else 1)
+		else:
+			_status.handle_input(event)
 	elif bestiary.visible:
-		bestiary.handle_input(event)
+		if event.is_action_pressed(GameConstants.ACTION_BOOST_DEC):
+			_cycle_tab(-1)
+		elif event.is_action_pressed(GameConstants.ACTION_BOOST_INC):
+			_cycle_tab(1)
+		else:
+			bestiary.handle_input(event)
 	elif atlas.visible:
-		atlas.handle_input(event)
+		if event.is_action_pressed(GameConstants.ACTION_BOOST_DEC):
+			_cycle_tab(-1)
+		elif event.is_action_pressed(GameConstants.ACTION_BOOST_INC):
+			_cycle_tab(1)
+		else:
+			atlas.handle_input(event)
 	elif _active_tab in [4, 5]:
-		party_panel.handle_input(event)
+		if _active_tab == 4 and GameState.party_ids.size() <= 1 and party_panel._picking < 0 and (event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT) or event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT)):
+			_cycle_tab(-1 if event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT) else 1)
+		else:
+			party_panel.handle_input(event)
 	elif _active_tab == 2 and event.is_action_pressed(GameConstants.ACTION_BOOST_DEC):
 		_filter_items(_bag_filter - 1)
 	elif _active_tab == 2 and event.is_action_pressed(GameConstants.ACTION_BOOST_INC):
 		_filter_items(_bag_filter + 1)
-	elif _diner.visible and event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT):
-		_change_diner(-1)
-	elif _diner.visible and event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT):
-		_change_diner(1)
+	elif _active_tab == 2 and (event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT) or event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT)):
+		var step: int = -1 if event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT) else 1
+		if _diner.visible and GameState.party_ids.size() > 1:
+			_change_diner(step)
+		else:
+			_filter_items(_bag_filter + step)
+	elif event.is_action_pressed(GameConstants.ACTION_BOOST_DEC):
+		_cycle_tab(-1)
+	elif event.is_action_pressed(GameConstants.ACTION_BOOST_INC):
+		_cycle_tab(1)
 	elif event.is_action_pressed(GameConstants.ACTION_MOVE_UP):
 		_move_row(-1)
 	elif event.is_action_pressed(GameConstants.ACTION_MOVE_DOWN):
 		_move_row(1)
 	elif event.is_action_pressed(GameConstants.ACTION_INTERACT) and action_btn.visible and not action_btn.disabled:
 		_on_detail_action()
-	elif generic_detail.visible and (event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT, true) or event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT, true)):
-		_scroll_text(detail_body, -1 if event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT, true) else 1)
-	elif book_spread.visible and event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT) and not prev_page_btn.disabled:
-		_on_prev_spread()
-	elif book_spread.visible and event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT) and not next_page_btn.disabled:
-		_on_next_spread()
+	elif event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT):
+		if book_spread.visible and not prev_page_btn.disabled:
+			_on_prev_spread()
+		else:
+			_cycle_tab(-1)
+	elif event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT):
+		if book_spread.visible and not next_page_btn.disabled:
+			_on_next_spread()
+		else:
+			_cycle_tab(1)
 
 
 func _move_row(delta: int) -> void:
@@ -314,6 +377,7 @@ func _render_current_tab(lesson_id: String = "") -> void:
 	party_panel.visible = _active_tab in [4, 5]
 	if party_panel.visible:
 		party_panel.render(_active_tab == 5)
+		_refresh_guide_bar()
 		return
 	_empty.hide()
 	$CenterContainer/ModalPanel/MainVBox/BodyHBox/ListPanel.show()
@@ -333,6 +397,7 @@ func _render_current_tab(lesson_id: String = "") -> void:
 			_render_journey()
 		GameConstants.QUEST_TAB:
 			_render_tasks()
+	_refresh_guide_bar()
 
 
 func _render_tasks() -> void:
@@ -721,6 +786,7 @@ func _show_item_detail(item_id: String) -> void:
 		detail_body.add_text(item.description)
 	_add_section("随手记", item.roast)
 	detail_body.scroll_to_line(0)
+	_refresh_guide_bar()
 
 
 func _change_diner(delta: int) -> void:

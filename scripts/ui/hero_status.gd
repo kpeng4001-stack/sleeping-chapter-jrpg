@@ -240,6 +240,12 @@ func _draw() -> void:
 	else:
 		_milestones()
 		_draw_forecast()
+	var guide: String = "←→ 换人  ·  Z 里程碑  ·  Q/E / Tab 切栏  ·  C 关闭"
+	if _page > 0:
+		guide = "↑↓ 选等级  ·  ←→ 换人  ·  Z 翻页  ·  Tab 切栏"
+	elif GameState.party_ids.size() <= 1:
+		guide = "←→ / Q E / Tab 切栏  ·  Z 里程碑  ·  C 关闭"
+	_text(guide, 360, 936, 456, 15, MUTED, false, true)
 
 
 func _attributes() -> void:

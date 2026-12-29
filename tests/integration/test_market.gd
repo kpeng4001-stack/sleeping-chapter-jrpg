@@ -518,8 +518,9 @@ func _test_solo_gear() -> void:
 	_check.call(panel._rows.get_child(0).icon == panel.get_theme_icon("bow", &"Combat"), "Raine's default weapon slot uses the bow symbol")
 	_key(KEY_DOWN)
 	_key(KEY_RIGHT)
-	_check.call(panel._cursor == 1, "Horizontal input cannot reset the solo gear slot")
-	_key(KEY_UP)
+	_check.call(book._active_tab == 5, "Right arrow on solo equipment switches to the next journal tab")
+	_key(KEY_TAB, true)
+	_check.call(book._active_tab == 4 and panel.visible, "Shift Tab returns to solo equipment")
 	_key(KEY_Z)
 	_check.call(panel._ids.is_empty() and panel._empty.visible and "弓" in panel._column.get_node("Text").text, "Empty weapon selection explains what Raine can use")
 	_key(KEY_RIGHT)
@@ -1328,9 +1329,9 @@ func _test_paging(book: BookReaderUI) -> void:
 	await _tree.create_timer(0.32).timeout
 	_check.call(not paper.is_processing() and book._selected_book_id == first, "Real pages remain after turning")
 	_press(GameConstants.ACTION_MOVE_DOWN)
-	for step: int in 16:
+	for step: int in BookReaderUI.PAGE_CYCLE.size() * 2:
 		_press(GameConstants.ACTION_PATH_ACTION)
-		_check.call(book._active_tab == (step + 1) % 8, "Every tab applies in the same frame")
+		_check.call(book._active_tab == BookReaderUI.PAGE_CYCLE[(step + 1) % BookReaderUI.PAGE_CYCLE.size()], "Every page in the cycle applies in the same frame")
 	_check.call(not paper.is_processing() and panel.is_processing(), "Tab change stops page turning and moves bookmark")
 	await _tree.create_timer(0.28).timeout
 	_check.call(not panel.is_processing() and panel.cue == AtlasMotion.Cue.REST, "Bookmark stops processing instead of looping")

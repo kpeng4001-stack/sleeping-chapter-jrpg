@@ -333,6 +333,13 @@ func _test_input_actions() -> void:
 		_assert_true.call(InputMap.has_action(action) and not InputMap.action_get_events(action).is_empty(), "Missing binding " + action)
 	_assert_true.call(actions.size() == 20, "Expected 20 registered player actions")
 	_assert_true.call(InputMap.action_get_events(GameConstants.ACTION_RETURN_TITLE).any(func(key: InputEvent) -> bool: return key is InputEventKey and key.physical_keycode == KEY_T), "Title shortcut matches the in-game menu")
+	var has_key: Callable = func(action: String, code: Key) -> bool:
+		return InputMap.action_get_events(action).any(func(key: InputEvent) -> bool: return key is InputEventKey and key.physical_keycode == code)
+	_assert_true.call(has_key.call(GameConstants.ACTION_INTERACT, KEY_Z) and not has_key.call(GameConstants.ACTION_INTERACT, KEY_E), "Z confirms and E is reserved for boost and filters")
+	_assert_true.call(has_key.call(GameConstants.ACTION_CANCEL, KEY_X) and has_key.call(GameConstants.ACTION_CANCEL, KEY_ESCAPE), "X and Esc cancel")
+	_assert_true.call(has_key.call(GameConstants.ACTION_OPEN_JOURNAL, KEY_C) and has_key.call(GameConstants.ACTION_OPEN_JOURNAL, KEY_B), "C and B toggle the journal")
+	_assert_true.call(has_key.call(GameConstants.ACTION_PATH_ACTION, KEY_TAB) and has_key.call(GameConstants.ACTION_PATH_ACTION, KEY_V) and not has_key.call(GameConstants.ACTION_PATH_ACTION, KEY_C), "Tab and V open path actions while C belongs to the menu")
+	_assert_true.call(has_key.call(GameConstants.ACTION_BOOST_DEC, KEY_Q) and has_key.call(GameConstants.ACTION_BOOST_INC, KEY_E), "Q and E control boost and filter tabs")
 
 
 func _check_read_only(value: Variant, path: String, frozen: bool) -> void:

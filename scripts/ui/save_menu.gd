@@ -210,7 +210,8 @@ func _selection_hint(entry: Dictionary) -> String:
 		return "备份受保护，当前存档只能读取。" if loading else "备份版本过高或无法访问，请另选存档。"
 	match entry.status:
 		GameConstants.SlotStatus.EMPTY:
-			return "空存档" if loading else ""
+			if loading:
+				return "空存档"
 		GameConstants.SlotStatus.FUTURE:
 			return "这份存档来自更新的版本。请先更新游戏。"
 		GameConstants.SlotStatus.UNREADABLE:
@@ -221,7 +222,7 @@ func _selection_hint(entry: Dictionary) -> String:
 		return "原存档无法读取，目前显示的是上一份备份。"
 	if entry.get("legacy_directory", false):
 		return "存档来自旧目录。再次保存时会保留原文件。"
-	return ""
+	return "↑↓ 选槽  ·  Z 读取  ·  N 新旅程  ·  X 返回" if startup else "↑↓ 选槽  ·  ←→ 存/读  ·  Z 确认  ·  T 标题  ·  X 返回"
 
 
 func _activate() -> void:

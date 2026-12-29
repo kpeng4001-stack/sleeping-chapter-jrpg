@@ -155,9 +155,6 @@ def check_sources(files: dict[str, str]) -> list[str]:
                 if re.search(r"(?:[\w)\]]\[|\.get\s*\()$", before):
                     number = raw.count("\n", 0, match.start()) + 1
                     errors.append(f"[Save] {path}:{number}: use SaveRecord for versioned {ref} previews")
-            if source in {"ui", "battle"} and re.match(r"(?:↑\s*↓|←\s*→|方向键)\s*(?:[或/]\s*滚轮\s*)?(?:选择|选取|翻页|筛选)", ref):
-                number = raw.count("\n", 0, match.start()) + 1
-                errors.append(f"[Layout] {path}:{number}: place menu commands on their controls instead of repeating navigation keys")
             if ref in AUTOLOAD_PATHS:
                 errors.append(f"[API] {path}: reference the autoload directly instead of {ref}")
             if ref.endswith((".gd", ".tscn")) and ref.startswith(("res://", "./", "../")):

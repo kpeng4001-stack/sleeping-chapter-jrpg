@@ -81,13 +81,6 @@ EventBus.state_changed.emit()
             self.assertEqual("[Input]" in str(self.check_source("scripts/ui/menu.gd", body)), bad)
         self.assertEqual(self.check_source("scripts/ui/menu.gd", f"if {accept}:\n    run()\nif {boost}:\n    act()"), [])
 
-    def test_redundant_navigation_legends(self):
-        for path in ("scripts/ui/menu.gd", "scenes/battle/card.tscn"):
-            for caption in ("↑ ↓ 选择　 Z 确认", "方向键 / 滚轮  选择", "← → 选择　X 取消", "↑ ↓  翻页    ← → 筛选"):
-                self.assertIn("[Layout]", str(self.check_source(path, f'text = "{caption}"')))
-            for caption in ("确认强化 [Z]", "← → 移笔", "铜币 30 → 10"):
-                self.assertEqual(self.check_source(path, f'text = "{caption}"'), [])
-
     def test_battle_preview_does_not_recalculate_healing(self):
         path = "scripts/battle/battle_forecast.gd"
         for lookup in ("DataManager.battle_rules.heal_boost[boost]", "rules.heal_boost [amount]"):

@@ -7,6 +7,8 @@ signal closed
 var _motion: Tween
 var _selected: int = 0
 var _entries: Array[Button] = []
+var _footer: Array[Button] = []
+var _footer_idx: int = -1
 
 
 func _ready() -> void:
@@ -21,6 +23,7 @@ func _ready() -> void:
 	$Lessons.pressed.connect(page_chosen.emit.bind(GameConstants.LESSON_PAGE))
 	$Audio.pressed.connect(func() -> void: EventBus.audio_menu_requested.emit())
 	$Save.pressed.connect(func() -> void: EventBus.save_menu_requested.emit(false))
+	_footer = [$Lessons, $Audio, $Save, $Close]
 
 
 func _stop_marker() -> void:
@@ -30,16 +33,45 @@ func _stop_marker() -> void:
 
 
 func _open(index: int) -> void:
+	_clear_footer()
 	_selected = index
 	page_chosen.emit(_entries[index].get_meta("page"))
 
 
 func _hover(event: InputEvent, index: int) -> void:
-	if index != _selected and event is InputEventMouseMotion and not event.relative.is_zero_approx():
+	if (index != _selected or _footer_idx >= 0) and event is InputEventMouseMotion and not event.relative.is_zero_approx():
+		_clear_footer()
 		_select(index)
 
 
+func _visible_footer() -> Array[Button]:
+	var buttons: Array[Button] = []
+	for button: Button in _footer:
+		if button.visible:
+			buttons.append(button)
+	return buttons
+
+
+func _clear_footer() -> void:
+	_footer_idx = -1
+	for button: Button in _footer:
+		button.theme_type_variation = &"ParchmentAction"
+
+
+func _focus_footer(index: int) -> void:
+	var buttons: Array[Button] = _visible_footer()
+	if buttons.is_empty():
+		return
+	_footer_idx = wrapi(index, 0, buttons.size())
+	for i: int in buttons.size():
+		buttons[i].theme_type_variation = &"OrderChosen" if i == _footer_idx else &"ParchmentAction"
+	for entry: Button in _entries:
+		entry.theme_type_variation = &"IndexEntry"
+	EventBus.sfx_requested.emit("cursor", -10.0)
+
+
 func _select(index: int) -> void:
+	_clear_footer()
 	var previous: int = _selected
 	_selected = wrapi(index, 0, _entries.size())
 	AtlasMotion.focus(_entries[previous], _entries[_selected])
@@ -55,10 +87,24 @@ func _select(index: int) -> void:
 
 
 func handle_input(event: InputEvent) -> void:
+	if _footer_idx >= 0:
+		if event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT):
+			_focus_footer(_footer_idx - 1)
+		elif event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT):
+			_focus_footer(_footer_idx + 1)
+		elif event.is_action_pressed(GameConstants.ACTION_MOVE_UP) or event.is_action_pressed(GameConstants.ACTION_MOVE_DOWN):
+			_select(_selected)
+		elif event.is_action_pressed(GameConstants.ACTION_INTERACT):
+			var buttons: Array[Button] = _visible_footer()
+			if _footer_idx < buttons.size():
+				buttons[_footer_idx].pressed.emit()
+		return
 	if event.is_action_pressed(GameConstants.ACTION_MOVE_UP):
 		_select(_selected - 1)
 	elif event.is_action_pressed(GameConstants.ACTION_MOVE_DOWN):
 		_select(_selected + 1)
+	elif event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT):
+		_focus_footer(0)
 	elif event.is_action_pressed(GameConstants.ACTION_INTERACT) or event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT):
 		_open(_selected)
 

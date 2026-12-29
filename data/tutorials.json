@@ -102,7 +102,7 @@
       "title": "翻开手账",
       "pages": [
         {
-          "text": "按 B 或 I 打开手账。上下选栏目，按 Z 进入。点纸上的栏目也可以。按 X 回到目录，再按一次合上手账。",
+          "text": "按 C、B 或 Esc 打开手账。上下选栏目，Z 或 → 进入，← 切到底栏按钮。内页按 ← / →、Q / E 或 Tab 换页，X 返回，C 合书。",
           "image": "res://assets/tutorials/journal1.png"
         },
         {

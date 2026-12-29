@@ -179,7 +179,7 @@ Main (scripts/main.gd)
 | `audio_menu_requested` | `()` | `AtlasIndex`, `BookReaderUI`, `HudOverlay`, `SaveMenu`, `TitleScreen` | `Main` |
 | `footstep` | `()` | `Player` | `SfxPlayer` |
 | `battle_music_changed` | `(encounter_id: String)` | `Main` | `SfxPlayer`，空串表示结算成功 |
-| `sfx_requested` | `(sfx_key: String, volume_db: float)` | `Main`, `GameState`, `DialogueBox`, `Prelude`, `Passbook`, `BridgeSurvey`, `BookReaderUI`, `PathActionMenu`, `AudioMenu`, `SaveMenu`, `BattleUI`, `BattleCast`, `BattleMotion`, `TitleScreen`, `WindChronicle`, `TrailGuide`, `BattlePrimer` | `SfxPlayer` |
+| `sfx_requested` | `(sfx_key: String, volume_db: float)` | `Main`, `GameState`, `DialogueBox`, `Prelude`, `Passbook`, `BridgeSurvey`, `AtlasIndex`, `BookReaderUI`, `PathActionMenu`, `AudioMenu`, `SaveMenu`, `BattleUI`, `BattleCast`, `BattleMotion`, `TitleScreen`, `WindChronicle`, `TrailGuide`, `BattlePrimer` | `SfxPlayer` |
 | `town_minute_changed` | `(minute: int)` | `GameState` | `WorldMap`, `HudOverlay`, `SfxPlayer` |
 | `commission_changed` | `()` | `GameState` | `Main` 自动保存 |
 | `shop_transaction_completed` | `()` | `GameState` | `Main` 自动保存 |
@@ -318,10 +318,10 @@ MemoryArt 按两倍像素比例绘制旧桥和人物，童年站位只存在于�
 3. **交易和休整（`UIMode.SHOP`）**　店员、客床或等候点完成默认对话后，Main 按 `interactable_id` 查表，ShopMenu 接管输入。
 4. **存档（`UIMode.SAVE_MENU`）**：由 `SaveMenu` 独占输入。菜单关闭时，仅探索和手账可通过 F5/F9 进入。
 5. **战斗（`UIMode.BATTLE`）**：独立接管战斗指令与 BP 蓄力输入。
-6. **手账/书架（`UIMode.JOURNAL`）**：`open_journal` 合上手账，`cancel` 从候选物返回槽位或从内页返回目录。从手账进入存读档前会先关手账，退出存读档后回到探索。
+6. **手账/书架（`UIMode.JOURNAL`）**：`open_journal`（`C / B / I`）合上手账，`cancel` 从候选物返回槽位或从内页返回目录；`Tab / Shift+Tab`、`Q / E` 与 `← / →` 负责栏目与页内切换。从手账进入存读档前会先关手账，退出存读档后回到探索。
 7. **对话框（`UIMode.DIALOGUE`）**：透传给 `DialogueBox.handle_input(event)`（打字机跳过、翻页、选项上下与确认）。
 8. **地图指令菜单（`UIMode.PATH_ACTION`）**：透传给 `PathActionMenu.handle_input(event)`。
-9. **大地图探索（`UIMode.EXPLORE`）**：依次响应 `open_journal`、`open_skit`、`path_action`、`interact`；移动由 `Player._physics_process` 在 `can_player_move()` 为真时轮询 `Input.get_vector`。
+9. **大地图探索（`UIMode.EXPLORE`）**：依次响应 `cancel`（优先收起新手指引，否则按 `Esc` 呼出手账）、`open_journal`、`open_skit`、`path_action`、`interact`；移动由 `Player._physics_process` 在 `can_player_move()` 为真时轮询 `Input.get_vector`。
 
 `DataManager.get_shop` 返回深拷贝。`GameState.shop_entries` 生成多层货架、特色服务、炼金、强化或休整列表。炼金报价检查队伍等级和原件品质，成交后写入既有背包与品质记录。`GameState.shop_quote` 核对房间、货架、铜币、持有与装备状态。报价和交易末尾的可选参数 `forge_target` 默认为 0，强化时表示升一级。只有锻炉强化接受显式目标，须高于当前等级且不超过 +3。报价返回目标 `target` 和合计费用。`GameState.trade` 在确认时重新报价，先核对全部材料和结果，再更新背包、铜币、弱点记忆、武器强化等级或生命与技能值，发出 `EventBus.shop_transaction_completed`。Main 复用原有自动存档流程。`GameState.switch_temper` 只在探索或手账中切换已装备的 +3 武器，失败时保持原状。武器特效由装备快照带入战斗。`GameState.forge_pairs` 在营业的锻炉所在房间列出同类异级配对。`transfer_forge` 只在商店模式复核报价并原子交换等级与 +3 锻法，成功后复用交易通知自动存档。
 

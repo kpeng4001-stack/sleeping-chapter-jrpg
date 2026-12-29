@@ -611,9 +611,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if not GameState.can_player_move():
 		return
-	if event.is_action_pressed(GameConstants.ACTION_CANCEL) and hud.trail.fold():
-		get_viewport().set_input_as_handled()
-		return
+	if event.is_action_pressed(GameConstants.ACTION_CANCEL):
+		if hud.trail.fold():
+			get_viewport().set_input_as_handled()
+			return
+		if event is InputEventKey and (event.physical_keycode == KEY_ESCAPE or event.keycode == KEY_ESCAPE):
+			book_reader_ui.open_journal()
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed(GameConstants.ACTION_OPEN_JOURNAL):
 		book_reader_ui.open_journal()
 		get_viewport().set_input_as_handled()
