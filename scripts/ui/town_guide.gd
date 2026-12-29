@@ -13,6 +13,9 @@ const GOLD := Color("ffdf93")
 const CREAM := Color("fff2cd")
 const TEAL := Color("125749")
 const TOWN_FRAME := Rect2(83, 121, 436, 702)
+const FOOTER_PREV := Rect2(96, 846, 178, 44)
+const FOOTER_NEXT := Rect2(288, 846, 178, 44)
+const FOOTER_CLOSE := Rect2(812, 846, 166, 44)
 const ZOOM_NAMES := ["世界", "区域", "镇内"]
 const LANDS := {
 	"greenfield": ["风车绿野", Vector2(0.158, 0.698)],
@@ -109,11 +112,11 @@ func click_at(point: Vector2) -> void:
 		if _map_tab(i).has_point(point):
 			change_zoom(i - _zoom)
 			return
-	if Rect2(86, 836, 196, 60).has_point(point):
+	if FOOTER_PREV.has_point(point):
 		switch_page(-1)
-	elif Rect2(282, 836, 196, 60).has_point(point):
+	elif FOOTER_NEXT.has_point(point):
 		switch_page()
-	elif Rect2(778, 836, 230, 60).has_point(point):
+	elif FOOTER_CLOSE.has_point(point):
 		toggle(_point)
 
 
@@ -147,6 +150,18 @@ func _frame(area: Rect2, picture: Texture2D) -> void:
 	draw_texture_rect(picture, area, false)
 
 
+func _card(area: Rect2, accent: Color = Color("b07a3c9e")) -> void:
+	draw_rect(Rect2(area.position + Vector2(2, 3), area.size), Color("1e0d0438"))
+	draw_rect(area, Color("382114f0"))
+	draw_rect(area, accent, false, 1.4)
+	draw_line(area.position + Vector2(2, 2), Vector2(area.end.x - 2, area.position.y + 2), Color("ffdf9322"), 1.0)
+
+
+func _footer_button(area: Rect2, caption: String, color: Color) -> void:
+	draw_style_box(get_theme_stylebox(&"normal", &"ParchmentAction"), area)
+	_write(area.position + Vector2(0, 29), caption, int(area.size.x), 20, color, true, HORIZONTAL_ALIGNMENT_CENTER)
+
+
 func _draw() -> void:
 	if _room.is_empty():
 		return
@@ -178,9 +193,9 @@ func _draw() -> void:
 		if _point.is_finite():
 			_compass(TOWN_FRAME.position + _point * factor)
 	var local: bool = _zoom == Zoom.TOWN
-	_write(Vector2(90, 881), "←  " + (titles[_page - 1] if local else ZOOM_NAMES[_zoom - 1]), 178, 21, INK, true)
-	_write(Vector2(285, 881), (titles[(_page + 1) % Page.size()] if local else ZOOM_NAMES[(_zoom + 1) % Zoom.size()]) + "  →", 180, 21, INK, true)
-	_write(Vector2(782, 881), "收图  X", 190, 21, RUST, true, HORIZONTAL_ALIGNMENT_RIGHT)
+	_footer_button(FOOTER_PREV, "←  " + (titles[_page - 1] if local else ZOOM_NAMES[_zoom - 1]), INK)
+	_footer_button(FOOTER_NEXT, (titles[(_page + 1) % Page.size()] if local else ZOOM_NAMES[(_zoom + 1) % Zoom.size()]) + "  →", INK)
+	_footer_button(FOOTER_CLOSE, "收图  [X]", RUST)
 
 
 func _stamp(at: Vector2, label: String, current: bool, faded: bool = false) -> void:
@@ -200,8 +215,18 @@ func _draw_world() -> void:
 		var land: Array = LANDS[id]
 		_stamp(area.position + area.size * Vector2(land[1]), land[0], id == _current.region, id not in ["greenfield", "red_canyon"])
 	_write(Vector2(422, 343), "星　镜　海", 236, 26, CREAM, true, HORIZONTAL_ALIGNMENT_CENTER)
-	draw_rect(Rect2(125, 764, 352, 43), Color("362217ed"))
-	_write(Vector2(140, 793), "朱印  当前位置    棕签  尚未开放", 332, 20, GOLD)
+	var legend := Rect2(122, 760, 428, 44)
+	_card(legend, Color("d8ab68b8"))
+	var items: Array = [
+		[RUST, "当前位置", 138],
+		[Color("273c37"), "已开放", 272],
+		[Color("594635"), "尚未开放", 392],
+	]
+	for entry: Array in items:
+		var swatch := Rect2(float(entry[2]), 775, 16, 14)
+		draw_rect(swatch, entry[0])
+		draw_rect(swatch, GOLD, false, 1.0)
+		_write(Vector2(float(entry[2]) + 24, 789), String(entry[1]), 108, 18, CREAM, true)
 
 
 func _draw_region() -> void:
@@ -233,7 +258,9 @@ func _draw_region() -> void:
 		var y: int = 207 + 49 * index + (87 if index >= 6 else 0)
 		if current:
 			draw_texture_rect(BRUSH, Rect2(792, y - 32, 209, 45), false)
-		_write(Vector2(811, y), ("◆  " if current else "·   ") + String(site[0]), 182, 21, CREAM if current else INK, current)
+			_write(Vector2(822, y), String(site[0]), 149, 21, CREAM, true, HORIZONTAL_ALIGNMENT_CENTER)
+		else:
+			_write(Vector2(811, y), "·   " + String(site[0]), 182, 21, INK, false)
 		index += 1
 	_write(Vector2(798, 788), "◆  当前所在地", 205, 20, RUST, true, HORIZONTAL_ALIGNMENT_CENTER)
 
@@ -304,7 +331,7 @@ func _draw_families(font: Font, minute: int, origin: Vector2, factor: float) -> 
 			names.append(who + "·" + family.members[id])
 		var point: Vector2 = origin + Vector2(entry.pos[0], entry.pos[1] - 35) * factor
 		var row: Vector2 = Vector2(573, 151 + index * 60)
-		draw_rect(Rect2(row - Vector2(22, 25), Vector2(441, 56)), Color("46301ff2"))
+		_card(Rect2(row - Vector2(22, 25), Vector2(441, 56)), Color("94cf8690") if available else Color("b07a3c96"))
 		index += 1
 		for dot: Vector2 in [point, row]:
 			draw_circle(dot, 15, Color("28442e") if available else Color("462d32"))
@@ -337,8 +364,11 @@ func _draw_roster(font: Font, minute: int) -> void:
 				place = shift.area
 			else:
 				place = String(DataManager.get_room(shift.room).name).trim_prefix(_room.name + " · ")
-		draw_rect(Rect2(point, Vector2(449, 64)), Color("4a3020"))
-		draw_texture_rect(DataManager.load_texture(npc.portrait), Rect2(point + Vector2(5, 4), Vector2(53, 53)), false)
-		draw_string(font, point + Vector2(71, 26), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color("f5d697"))
-		draw_string(font, point + Vector2(71, 51), place, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("f3dbbb"))
-		draw_string(font, point + Vector2(285, 36), task, HORIZONTAL_ALIGNMENT_RIGHT, 136, 20, Color("c2e592") if not shift.is_empty() else Color("c2b5a3"))
+		_card(Rect2(point, Vector2(449, 64)), Color("94cf8680") if not shift.is_empty() else Color("9e6b3a7a"))
+		var portrait_box := Rect2(point + Vector2(6, 5), Vector2(54, 54))
+		draw_rect(portrait_box, Color("1f110a"))
+		draw_texture_rect(DataManager.load_texture(npc.portrait), portrait_box.grow(-2), false)
+		draw_rect(portrait_box, GOLD, false, 1.3)
+		draw_string(font, point + Vector2(72, 26), name_text, HORIZONTAL_ALIGNMENT_LEFT, 216, 21, Color("f5d697"))
+		draw_string(font, point + Vector2(72, 51), place, HORIZONTAL_ALIGNMENT_LEFT, 218, 18, Color("f3dbbb"))
+		draw_string(font, point + Vector2(294, 38), task, HORIZONTAL_ALIGNMENT_RIGHT, 140, 20, Color("c2e592") if not shift.is_empty() else Color("c2b5a3"))

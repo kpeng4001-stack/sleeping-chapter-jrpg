@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160" viewBox="0 0 320 160">
+<defs>
+ <linearGradient id="leather" x1="0" y1="0" x2=".3" y2="1">
+  <stop offset="0" stop-color="#532514"/>
+  <stop offset=".28" stop-color="#3a190d"/>
+  <stop offset=".72" stop-color="#2b1209"/>
+  <stop offset="1" stop-color="#220d07"/>
+ </linearGradient>
+ <linearGradient id="brass" x2="0" y2="1">
+  <stop offset="0" stop-color="#ffe5a3"/>
+  <stop offset=".35" stop-color="#cf9242"/>
+  <stop offset=".75" stop-color="#9e6223"/>
+  <stop offset="1" stop-color="#e3b162"/>
+ </linearGradient>
+ <radialGradient id="gem" cx=".38" cy=".34" r=".65">
+  <stop offset="0" stop-color="#ff8f6b"/>
+  <stop offset=".45" stop-color="#a82414"/>
+  <stop offset="1" stop-color="#4e0c07"/>
+ </radialGradient>
+</defs>
+<rect x="3" y="5" width="314" height="153" rx="10" fill="#120704" opacity=".58"/>
+<rect x="3" y="2" width="314" height="153" rx="9" fill="url(#leather)" stroke="#1d0b05" stroke-width="2"/>
+<rect x="6" y="5" width="308" height="147" rx="7" fill="none" stroke="url(#brass)" stroke-width="2.4"/>
+<rect x="11" y="10" width="298" height="137" rx="4" fill="none" stroke="#9b6633" stroke-opacity=".55" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="16" y="15" width="288" height="127" rx="3" fill="none" stroke="#d9a85d" stroke-opacity=".35" stroke-width="1"/>
+<g fill="url(#brass)" stroke="#4c240d" stroke-width=".9">
+ <path d="M6 12C6 7 9 5 14 5H38L28 15H16V27L6 37Z"/>
+ <path d="M314 12C314 7 311 5 306 5H282L292 15H304V27L314 37Z"/>
+ <path d="M6 145C6 150 9 152 14 152H38L28 142H16V130L6 120Z"/>
+ <path d="M314 145C314 150 311 152 306 152H282L292 142H304V130L314 120Z"/>
+</g>
+<g fill="url(#gem)" stroke="#ffda8e" stroke-width="1">
+ <circle cx="15" cy="14" r="4.2"/>
+ <circle cx="305" cy="14" r="4.2"/>
+ <circle cx="15" cy="143" r="4.2"/>
+ <circle cx="305" cy="143" r="4.2"/>
+</g>
+</svg>

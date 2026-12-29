@@ -311,42 +311,45 @@ mouse_filter = 2
 
 
 [node name="Audio" type="Button" parent="."]
-offset_left = 541.0
-offset_top = 895.0
-offset_right = 696.0
-offset_bottom = 937.0
+offset_left = 544.0
+offset_top = 894.0
+offset_right = 694.0
+offset_bottom = 938.0
 text = "系统设置  F6"
 focus_mode = 0
-theme_type_variation = &"Order"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ParchmentAction"
 theme_override_font_sizes/font_size = 19
 
 [node name="Save" type="Button" parent="."]
-offset_left = 712.0
-offset_top = 895.0
-offset_right = 867.0
-offset_bottom = 937.0
-text = "存读档   F5"
+offset_left = 716.0
+offset_top = 894.0
+offset_right = 866.0
+offset_bottom = 938.0
+text = "存读档  F5"
 focus_mode = 0
-theme_type_variation = &"Order"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ParchmentAction"
 theme_override_font_sizes/font_size = 19
 
 [node name="Close" type="Button" parent="."]
-offset_left = 883.0
-offset_top = 895.0
-offset_right = 1042.0
-offset_bottom = 937.0
-text = "合上   B"
+offset_left = 888.0
+offset_top = 894.0
+offset_right = 1038.0
+offset_bottom = 938.0
+text = "合上  B"
 focus_mode = 0
-theme_type_variation = &"Order"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ParchmentAction"
 theme_override_font_sizes/font_size = 19
 
 [node name="Lessons" type="Button" parent="."]
-offset_left = 350.0
-offset_top = 895.0
-offset_right = 528.0
-offset_bottom = 937.0
+offset_left = 364.0
+offset_top = 894.0
+offset_right = 524.0
+offset_bottom = 938.0
 text = "旅途教学  F1"
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_type_variation = &"Order"
-theme_override_font_sizes/font_size = 21
+theme_type_variation = &"ParchmentAction"
+theme_override_font_sizes/font_size = 19

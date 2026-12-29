@@ -274,7 +274,7 @@ func _clear_list() -> void:
 
 func _render_current_tab(lesson_id: String = "") -> void:
 	if not GameState.at_commission_board():
-		_heading.text = "    藏书  %d / %d" % [GameState.unlocked_books.size(), DataManager.books.size()] if _active_tab == 0 else _journal_title
+		_heading.text = "藏书  %d / %d" % [GameState.unlocked_books.size(), DataManager.books.size()] if _active_tab == 0 else _journal_title
 	$CenterContainer/ModalPanel/MainVBox/HeaderHBox/Wallet/Gold.text = "%d G" % GameState.gold
 	_clear_list()
 	var paper: bool = _paper_page()
@@ -642,7 +642,7 @@ func _matches_filter(id: String) -> bool:
 func _render_items_tab() -> void:
 	for child: Node in _bag_filters.get_children():
 		if child is Button:
-			child.theme_type_variation = &"SelectedButton" if child.get_index() == _bag_filter + 1 else &""
+			child.theme_type_variation = &"FilterChipSelected" if child.get_index() == _bag_filter + 1 else &"FilterChip"
 	var first_item: String = ""
 	for iid: String in GameState.inventory:
 		var qty: int = int(GameState.inventory[iid])

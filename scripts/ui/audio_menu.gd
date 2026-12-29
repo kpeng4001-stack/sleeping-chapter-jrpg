@@ -91,8 +91,8 @@ func _select(index: int) -> void:
 		_labels[i].tooltip_text = "静音  [Z]" if _sliders[i].value else "恢复音量  [Z]"
 		_labels[i].theme_type_variation = &"OrderChosen" if i == _selected else &"LedgerEntry"
 		_values[i].text = "%d%%" % int(_sliders[i].value) if _sliders[i].value else "静音"
-	_speed.text = "对白速度      " + SPEEDS[text_speed]
-	_run.text = "平时移动      " + ("奔跑" if running else "步行")
+	_speed.text = "对白速度    ◀ %s ▶" % SPEEDS[text_speed]
+	_run.text = "平时移动    ◀ %s ▶" % ("奔跑" if running else "步行")
 	_speed.theme_type_variation = &"OrderChosen" if _selected == _sliders.size() else &""
 	_run.theme_type_variation = &"OrderChosen" if _selected == _sliders.size() + 1 else &""
 	_speed.tooltip_text = "切换到%s  [Z]" % SPEEDS[(text_speed + 1) % SPEEDS.size()]

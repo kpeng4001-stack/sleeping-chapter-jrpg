@@ -87,6 +87,7 @@ func _test_trio(parent: Node) -> void:
 	for slot: int in [2, 3, 4]:
 		var rect: Rect2 = cast._areas[slot].get_rect()
 		_check.call(rect.has_point(cast._sprites[slot].position) and rect.end.x < 1080, "Clickable trio sprite")
+		_check.call(cast._cards[slot].scale == Vector2.ONE, "Compact trio cards render at native scale")
 		_check.call(cast._cards[slot].get_node("Assist").visible and cast._cards[slot].get_node("Intent").visible, "Show role and action together")
 		var role: Rect2 = cast._cards[slot].get_node("Assist").get_rect()
 		var symbols: Array = cast._tags[slot]

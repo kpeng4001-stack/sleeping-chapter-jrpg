@@ -16,6 +16,7 @@ const LABELS: Array[String] = ["主武器", "饰品 Ⅰ", "饰品 Ⅱ", "饰品 
 @onready var _wear: Button = $Build/Column/Actions/Wear
 @onready var _reset: Button = $Build/Column/Actions/Reset
 
+@onready var _combat_rule := ColorRect.new()
 @onready var _combat_grid := GridContainer.new()
 var _study: bool = false
 var _page: int = 0
@@ -30,14 +31,18 @@ var _commands := MenuCommands.new(GameConstants.UIMode.JOURNAL)
 
 func _ready() -> void:
 	$Profile/Column/Level/Book.texture = get_theme_icon(&"exp", &"Reward")
+	_combat_rule.custom_minimum_size = Vector2(0, 2)
+	_combat_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_combat_rule.color = Color(0.55, 0.28, 0.12, 0.32)
+	_profile.add_child(_combat_rule)
 	_combat_grid.columns = 3
-	_combat_grid.add_theme_constant_override("v_separation", 3)
+	_combat_grid.add_theme_constant_override("v_separation", 2)
 	_profile.add_child(_combat_grid)
 	for key: String in GameConstants.COMBAT_STATS:
 		var label := Label.new()
 		label.name = key
 		label.theme_type_variation = &"InkNote"
-		label.add_theme_font_size_override("font_size", 17)
+		label.add_theme_font_size_override("font_size", 16)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_combat_grid.add_child(label)
@@ -194,7 +199,7 @@ func _button(parent: Control, label: String, selected: bool, action: Callable, g
 			button.icon = _slot_icon(_rows.get_child_count() if _picking < 0 else _picking)
 		button.theme_type_variation = &"IconChosen" if selected else &"InventoryRow"
 	else:
-		button.theme_type_variation = &"OrderChosen" if selected else &"Order"
+		button.theme_type_variation = &"OrderChosen" if selected else &"ParchmentAction"
 		if selected:
 			button.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if not selected and _study:
@@ -301,6 +306,7 @@ func _show_profile(hero: Dictionary, growth: Dictionary, build: Dictionary) -> v
 	_profile.get_node("Info").text = "累计经验  %d   技艺点  %d/%d\nHP  %d/%d     SP  %d/%d\n攻 %d    防 %d    速 %d" % [
 		growth.exp, build.left, growth.points, vitals.get("hp", stats.max_hp), stats.max_hp,
 		vitals.get("sp", stats.max_sp), stats.max_sp, stats.atk, stats.def, stats.spd]
+	_combat_rule.visible = not _study
 	_combat_grid.visible = not _study
 	if not _study:
 		_profile.get_node("Gear").text = "力量  %d      敏捷  %d\n体质  %d      智力  %d" % [stats.strength, stats.agility, stats.vitality, stats.intelligence]

@@ -105,6 +105,7 @@ offset_top = 148.0
 offset_right = 306.0
 offset_bottom = 207.0
 focus_mode = 0
+mouse_default_cursor_shape = 2
 text = "留下"
 
 [node name="Leave" type="Button" parent="Quit/Paper"]
@@ -113,4 +114,5 @@ offset_top = 148.0
 offset_right = 582.0
 offset_bottom = 207.0
 focus_mode = 0
+mouse_default_cursor_shape = 2
 text = "退出游戏"

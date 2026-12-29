@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hero_status.gd" id="status"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/field_journal.png" id="paper"]
+[ext_resource type="Material" path="res://assets/themes/atlas_locket.tres" id="locket"]
 
 [node name="HeroStatus" type="Control"]
 anchors_preset = 15
@@ -18,42 +19,57 @@ texture_filter = 2
 mouse_filter = 2
 texture = ExtResource("paper")
 
+[node name="Portrait" type="TextureRect" parent="."]
+material = ExtResource("locket")
+offset_left = 72.0
+offset_top = 122.0
+offset_right = 264.0
+offset_bottom = 314.0
+expand_mode = 1
+texture_filter = 2
+stretch_mode = 5
+mouse_filter = 2
+
 [node name="Back" type="Button" parent="."]
-offset_left = 45.0
+offset_left = 72.0
 offset_top = 852.0
-offset_right = 293.0
-offset_bottom = 915.0
-theme_type_variation = &"IndexEntry"
-theme_override_font_sizes/font_size = 22
+offset_right = 272.0
+offset_bottom = 906.0
+theme_type_variation = &"ParchmentAction"
+theme_override_font_sizes/font_size = 21
 focus_mode = 0
+mouse_default_cursor_shape = 2
 text = "目录  [X]"
 
 [node name="Prev" type="Button" parent="."]
-offset_left = 31.0
-offset_top = 402.0
-offset_right = 84.0
-offset_bottom = 455.0
-theme_type_variation = &"IndexEntry"
-theme_override_font_sizes/font_size = 22
+offset_left = 34.0
+offset_top = 332.0
+offset_right = 80.0
+offset_bottom = 378.0
+theme_type_variation = &"ParchmentAction"
+theme_override_font_sizes/font_size = 20
 focus_mode = 0
+mouse_default_cursor_shape = 2
 text = "◀"
 
 [node name="Next" type="Button" parent="."]
-offset_left = 250.0
-offset_top = 402.0
-offset_right = 303.0
-offset_bottom = 455.0
-theme_type_variation = &"IndexEntry"
-theme_override_font_sizes/font_size = 22
+offset_left = 256.0
+offset_top = 332.0
+offset_right = 302.0
+offset_bottom = 378.0
+theme_type_variation = &"ParchmentAction"
+theme_override_font_sizes/font_size = 20
 focus_mode = 0
+mouse_default_cursor_shape = 2
 text = "▶"
 
 [node name="Flip" type="Button" parent="."]
-offset_left = 385.0
-offset_top = 849.0
-offset_right = 993.0
-offset_bottom = 912.0
-theme_type_variation = &"IndexEntry"
-theme_override_font_sizes/font_size = 25
+offset_left = 408.0
+offset_top = 852.0
+offset_right = 762.0
+offset_bottom = 906.0
+theme_type_variation = &"ParchmentAction"
+theme_override_font_sizes/font_size = 22
 focus_mode = 0
+mouse_default_cursor_shape = 2
 text = "查看里程碑  [Z]"

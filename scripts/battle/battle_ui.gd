@@ -59,7 +59,7 @@ var _id: String = ""
 var _last_action: String = ""
 var _break_note: String
 var _damage: Dictionary = {}
-var _cut_in: Panel
+var _cut_in: Control
 var _ex_event: Dictionary = {}
 var _ex_time: float = 0.0
 var _shine: float = 1.0
@@ -176,7 +176,8 @@ func _process(delta: float) -> void:
 		_rare.queue_redraw()
 	if not _ex_event.is_empty():
 		_ex_time += delta
-		_cut_in.position.x = -120.0 * pow(1.0 - minf(1.0, _ex_time * 5.0), 3)
+		var banner: Control = _cut_in.get_node("Banner") as Control
+		banner.position.x = 24.0 - 110.0 * pow(1.0 - minf(1.0, _ex_time * 5.2), 3)
 		_cut_in.modulate.a = clampf(minf(_ex_time * 8.0, (1.3 - _ex_time) * 6.0), 0.0, 1.0)
 		if _ex_time >= 1.3:
 			_cut_in.queue_free()
@@ -205,21 +206,28 @@ func _next_turn() -> void:
 		_build_menu(GameConstants.BattleMenu.COMMAND)
 
 
-func _order_text(order: Array[int]) -> String:
-	var names: PackedStringArray = []
+func _order_text(order: Array[int], current_round: bool) -> String:
+	var parts: PackedStringArray = []
 	var trio: bool = battle.result().units.size() == GameState.party_ids.size() + 3
-	for slot: int in order:
+	for i: int in order.size():
+		var slot: int = order[i]
+		var enemy: bool = battle.unit(slot).enemy
 		var title: String = cast.display_name(slot)
-		if trio and battle.unit(slot).enemy:
+		if trio and enemy:
 			title = title.right(1)
-		names.append(title)
-	return "  ›  ".join(names)
+		if current_round and i == 0:
+			var lead_color: String = "#ffb08a" if enemy else "#ffe588"
+			parts.append("[color=%s][b]◆ %s[/b][/color]" % [lead_color, title])
+		else:
+			var tint: String = ("#ff9c82" if enemy else "#9cf0c6") if current_round else ("#d08976" if enemy else "#90c8b0")
+			parts.append("[color=%s]%s[/color]" % [tint, title])
+	return " [color=#b08858]›[/color] ".join(parts)
 
 
 func _update_status() -> void:
 	$Top/Round.text = "第%d轮" % battle.round_number
-	$Top/Current.text = "当前   " + _order_text(battle.turn_order())
-	$Top/Next.text = "下轮   " + _order_text(battle.next_order())
+	$Top/Current.text = "[color=#f5cf87]当前[/color]  " + _order_text(battle.turn_order(), true)
+	$Top/Next.text = "[color=#bfa17a]下轮[/color]  " + _order_text(battle.next_order(), false)
 	var active: int = battle.current_actor()
 	$Status/Active.visible = active >= 0 and not battle.unit(active).enemy
 	$Status/Active.position.y = 13 + maxi(active, 0) * 77
@@ -726,36 +734,62 @@ func _present_ex(event: Dictionary, move: String) -> void:
 	cast.clear_targets()
 	_ex_event = event
 	_ex_time = 0.0
-	_cut_in = Panel.new()
-	_cut_in.theme_type_variation = &"Folio"
-	_cut_in.position = Vector2(0, 280)
-	_cut_in.size = Vector2(1080, 186)
+	_cut_in = Control.new()
+	_cut_in.position = Vector2.ZERO
+	_cut_in.size = Vector2(1080, 560)
 	_cut_in.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_cut_in)
-	var face: TextureRect = TextureRect.new()
+	var scrim := ColorRect.new()
+	scrim.size = Vector2(1080, 560)
+	scrim.color = Color("120805bf")
+	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cut_in.add_child(scrim)
+	var banner := Panel.new()
+	banner.name = "Banner"
+	banner.theme_type_variation = &"ModalCard"
+	banner.position = Vector2(24, 214)
+	banner.size = Vector2(1032, 188)
+	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cut_in.add_child(banner)
+	var face := TextureRect.new()
+	face.material = preload("res://assets/themes/atlas_locket.tres")
 	face.texture = DataManager.load_texture(DataManager.get_character(battle.unit(event.actor).id).portrait)
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	face.size = Vector2(220, 220)
-	face.position = Vector2(48, -40)
-	_cut_in.add_child(face)
+	face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	face.size = Vector2(162, 162)
+	face.position = Vector2(36, 13)
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	banner.add_child(face)
 	var emblem := TextureRect.new()
 	emblem.texture = get_theme_icon(event.id, &"Technique")
-	emblem.position = Vector2(900, 45)
+	emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	emblem.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	emblem.size = Vector2(104, 104)
+	emblem.position = Vector2(884, 42)
 	emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_cut_in.add_child(emblem)
-	var title: Label = Label.new()
+	banner.add_child(emblem)
+	var title := Label.new()
 	title.text = ("EX 觉醒" if event.awakened else "EX") + "   ·   " + move
-	title.position = Vector2(300, 32)
-	title.theme_type_variation = &"InkTitle"
+	title.position = Vector2(226, 32)
+	title.size = Vector2(630, 52)
+	title.theme_type_variation = &"TitleLabel"
 	title.add_theme_font_size_override("font_size", 36)
-	_cut_in.add_child(title)
-	var line: Label = Label.new()
-	line.position = Vector2(302, 106)
-	line.theme_type_variation = &"InkNote"
-	line.text = event.line
-	line.add_theme_font_size_override("font_size", 26)
-	_cut_in.add_child(line)
+	banner.add_child(title)
+	var rule := ColorRect.new()
+	rule.position = Vector2(226, 92)
+	rule.size = Vector2(620, 2)
+	rule.color = Color(0.95, 0.75, 0.38, 0.65)
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	banner.add_child(rule)
+	var line := Label.new()
+	line.position = Vector2(228, 106)
+	line.size = Vector2(630, 48)
+	line.theme_type_variation = &"AccentLabel"
+	line.text = "「%s」" % event.line
+	line.add_theme_font_size_override("font_size", 25)
+	banner.add_child(line)
 	EventBus.sfx_requested.emit("boost_up", -5.0)
 
 

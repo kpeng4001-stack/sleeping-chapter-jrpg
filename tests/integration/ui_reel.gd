@@ -90,6 +90,12 @@ func _ready() -> void:
 	if "--hud" in OS.get_cmdline_user_args():
 		await _hud()
 		return
+	if "--lessons" in OS.get_cmdline_user_args():
+		_main.book_reader_ui.open_journal(GameConstants.LESSON_PAGE)
+		await _frames(14)
+		await _photo("lessons")
+		await _finish_replay(_main)
+		return
 	if "--saves" in OS.get_cmdline_user_args():
 		await _saves()
 		return
@@ -254,6 +260,13 @@ func _charts() -> void:
 	await _photo("regional")
 	await _press(GameConstants.ACTION_MOVE_UP)
 	await _photo("world")
+	await _press(GameConstants.ACTION_MOVE_DOWN, 14)
+	await _press(GameConstants.ACTION_MOVE_DOWN, 14)
+	await _photo("town_map")
+	await _press(GameConstants.ACTION_MOVE_RIGHT, 14)
+	await _photo("town_roster")
+	await _press(GameConstants.ACTION_MOVE_RIGHT, 14)
+	await _photo("town_homes")
 	await _press(GameConstants.ACTION_CANCEL)
 	var state: Dictionary = GameState.to_save_dict()
 	state.vitals = {"raine": {"hp": 26, "sp": 0}, "hilda": {"hp": 140, "sp": 21}}

@@ -116,15 +116,15 @@ func _label(parent: Control, caption: String, x: int, y: int, w: int, h: int) ->
 	return label
 
 
-func _shield_row(card: Panel, slot: int, layers: int) -> void:
-	var count: Label = _label(card, "", 45, 46, 26, 28)
+func _shield_row(card: Panel, slot: int, layers: int, width: int, compact: bool) -> void:
+	var count: Label = _label(card, "", 38 if compact else 45, 46, 24 if compact else 26, 28)
 	count.name = "Shield"
-	count.add_theme_font_size_override("font_size", 18)
+	count.add_theme_font_size_override("font_size", 17 if compact else 18)
 	var icon := TextureRect.new()
 	icon.name = "Symbol"
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.size = Vector2(24, 24)
-	icon.position = Vector2(-27, 2)
+	icon.size = Vector2(22, 22) if compact else Vector2(24, 24)
+	icon.position = Vector2(-24, 3) if compact else Vector2(-27, 2)
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	count.add_child(icon)
@@ -133,8 +133,8 @@ func _shield_row(card: Panel, slot: int, layers: int) -> void:
 	gauge.theme_type_variation = &"ShieldBar"
 	gauge.show_percentage = false
 	gauge.max_value = layers
-	gauge.position = Vector2(76, 54)
-	gauge.size = Vector2(156, 12)
+	gauge.position = Vector2(64 if compact else 76, 54)
+	gauge.size = Vector2(width - (78 if compact else 96), 12)
 	card.add_child(gauge)
 	gauge.draw.connect(_draw_loss.bind(gauge, slot))
 	for i: int in range(1, layers):
@@ -175,11 +175,13 @@ func _foe_count(units: Array) -> int:
 
 func _spawn_foe(unit: Dictionary, point: Vector2, count: int) -> void:
 	var solo: bool = count == 1
+	var compact: bool = count == 3
+	var width: int = 216 if compact else 252
 	var data: Dictionary = DataManager.get_enemy(unit.id)
 	var foe: Sprite2D = Sprite2D.new()
 	foe.texture = DataManager.load_texture(data.sprite_path)
 	foe.flip_h = not data.get("faces_left", false)
-	foe.scale = Vector2.ONE * (0.82 if solo else (0.58 if count == 3 else 0.66))
+	foe.scale = Vector2.ONE * (0.82 if solo else (0.58 if compact else 0.66))
 	foe.position = point - Vector2(0, foe.texture.get_height() * foe.scale.y * 0.5)
 	var shadow: Sprite2D = Sprite2D.new()
 	shadow.texture = preload("res://assets/sprites/effects/light_radial_soft.png")
@@ -191,26 +193,25 @@ func _spawn_foe(unit: Dictionary, point: Vector2, count: int) -> void:
 	_sprites.append(foe)
 	var card: Panel = Panel.new()
 	card.add_theme_stylebox_override("panel", get_theme_stylebox("panel", "EnemyPlaque"))
-	if count == 3:
-		card.scale.x = 0.85
-	card.position = point - Vector2(126 * card.scale.x, 0)
-	card.size = Vector2(252, 116)
+	card.position = point - Vector2(width * 0.5, 0)
+	card.size = Vector2(width, 116)
 	add_child(card)
 	_cards[unit.slot] = card
 	_shadows[unit.slot] = shadow
-	var title: Label = _label(card, "", 8, 4, 236, 28)
+	var title: Label = _label(card, "", 8, 4, width - 16, 28)
 	title.name = "Name"
+	title.clip_text = true
 	title.theme_type_variation = &"AccentLabel"
-	title.add_theme_font_size_override("font_size", 18)
+	title.add_theme_font_size_override("font_size", 16 if compact else 18)
 	var hp: ProgressBar = ProgressBar.new()
 	hp.name = "HP"
 	hp.theme_type_variation = &"EnemyBar"
 	hp.show_percentage = false
 	hp.max_value = unit.max_hp
-	hp.position = Vector2(20, 35)
-	hp.size = Vector2(212, 10)
+	hp.position = Vector2(14 if compact else 20, 35)
+	hp.size = Vector2(width - (28 if compact else 40), 10)
 	card.add_child(hp)
-	_shield_row(card, unit.slot, unit.shield if unit.shield > 0 else data.max_shield)
+	_shield_row(card, unit.slot, unit.shield if unit.shield > 0 else data.max_shield, width, compact)
 	var mark: AnimatedSprite2D = AnimatedSprite2D.new()
 	mark.name = "Mark"
 	mark.sprite_frames = preload("res://assets/sprites/windbell/battle/party_signals.tres")
@@ -218,29 +219,33 @@ func _spawn_foe(unit: Dictionary, point: Vector2, count: int) -> void:
 	mark.visible = false
 	card.add_child(mark)
 	var icons: Array[TextureRect] = []
-	var weakness: Label = _label(card, "弱点", 16, WEAKNESS_Y, 52, 32)
+	var weakness: Label = _label(card, "弱点", 10 if compact else 16, WEAKNESS_Y, 36 if compact else 44, 32)
 	weakness.theme_type_variation = &"MutedLabel"
-	weakness.add_theme_font_size_override("font_size", 18)
+	weakness.add_theme_font_size_override("font_size", 16 if compact else 18)
+	var icon_side: int = 28 if compact else 32
+	var icon_x: int = 50 if compact else 68
+	var icon_step: int = 34 if compact else 40
+	var icon_y: int = WEAKNESS_Y + (2 if compact else 0)
 	for i: int in data.weaknesses.size():
 		var icon := TextureRect.new()
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icon.position = Vector2(76 + 52 * i, WEAKNESS_Y)
-		icon.size = Vector2(32, 32)
+		icon.position = Vector2(icon_x + icon_step * i, icon_y)
+		icon.size = Vector2(icon_side, icon_side)
 		card.add_child(icon)
 		icons.append(icon)
 	_tags[unit.slot] = icons
 	if data.has("assist"):
-		var assist_label: Label = _label(card, GameConstants.FOE_ASSISTS[data.assist.type], 193, WEAKNESS_Y, 48, 32)
+		var assist_label: Label = _label(card, GameConstants.FOE_ASSISTS[data.assist.type], width - (56 if compact else 59), WEAKNESS_Y, 48, 32)
 		assist_label.name = "Assist"
 		assist_label.theme_type_variation = &"AccentLabel"
-		assist_label.add_theme_font_size_override("font_size", 18)
+		assist_label.add_theme_font_size_override("font_size", 16 if compact else 18)
 	var banner: TextureRect = TextureRect.new()
 	banner.name = "Intent"
 	banner.position = Vector2(0, 114)
 	banner.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	banner.size = Vector2(252, 37)
+	banner.size = Vector2(width, 37)
 	banner.texture = preload("res://assets/sprites/ui/atlas_ribbon.svg")
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(banner)
@@ -249,14 +254,15 @@ func _spawn_foe(unit: Dictionary, point: Vector2, count: int) -> void:
 	medal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	medal.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	medal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	medal.position = Vector2(17, 3)
-	medal.size = Vector2(30, 30)
+	medal.position = Vector2(14 if compact else 17, 4 if compact else 3)
+	medal.size = Vector2(28, 28) if compact else Vector2(30, 30)
 	banner.add_child(medal)
-	var line: Label = _label(banner, "", 48, 0, 169, 35)
+	var line: Label = _label(banner, "", 42 if compact else 48, 0, width - (74 if compact else 83), 35)
 	line.name = "Move"
+	line.clip_text = true
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.theme_type_variation = &"AccentLabel"
-	line.add_theme_font_size_override("font_size", 17)
+	line.add_theme_font_size_override("font_size", 15 if compact else 17)
 
 
 func _show_intent(card: Panel, slot: int) -> void:
@@ -272,8 +278,9 @@ func _show_intent(card: Panel, slot: int) -> void:
 	if banner.visible:
 		var move: Dictionary = _battle.skill_info(id)
 		var scope: String = "全体" if move.target == GameConstants.TARGET_ALL_ALLIES else "单体"
-		var hits: String = " ×%d" % move.hits if move.hits > 1 else ""
-		(banner.get_node("Move") as Label).text = "%s   ·   %s%s" % [scope, move.name, hits]
+		var compact: bool = _cards.size() == 3
+		var hits: String = ("×%d" if compact else " ×%d") % move.hits if move.hits > 1 else ""
+		(banner.get_node("Move") as Label).text = ("%s·%s%s" if compact else "%s   ·   %s%s") % [scope, move.name, hits]
 
 
 func _update_card(unit: Dictionary) -> void:
@@ -396,14 +403,15 @@ func refresh(target: int, attack_tags: Array, hits: int, group: String = "", mov
 			var tag: String = tags[index]
 			var icon: TextureRect = _tags[slot][index]
 			var match_tag: bool = receiving and tag in known and tag in attack_tags
-			icon.position.y = WEAKNESS_Y
+			var base_y: float = WEAKNESS_Y + (2.0 if _cards.size() == 3 else 0.0)
+			icon.position.y = base_y
 			_weakness(icon, tag, tag in known)
 			if match_tag and unit.shield > 0:
 				details.append(String(GameConstants.BATTLE_TAGS[tag]))
 				var bounce: Tween = create_tween().set_loops()
 				_bounces.append(bounce)
-				bounce.tween_property(icon, "position:y", WEAKNESS_Y - 5, 0.28)
-				bounce.tween_property(icon, "position:y", WEAKNESS_Y, 0.28)
+				bounce.tween_property(icon, "position:y", base_y - 5.0, 0.28)
+				bounce.tween_property(icon, "position:y", base_y, 0.28)
 		if slot != recipient or hits <= 0 or unit.shield == 0 or not group.is_empty():
 			continue
 		if forecast.is_empty() or forecast.points == 0:

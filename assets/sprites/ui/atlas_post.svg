@@ -12,5 +12,5 @@
   <path d="M236 222Q298 160 365 204T530 169 670 191T804 207" stroke-width="3" stroke-dasharray="8 6"/>
  </g>
  <path d="M965 227L966 199 996 205Z" fill="#ad7642"/><path d="M970 225L973 205 993 205Z" fill="#fff5d2"/>
- <path fill="#ba4431" d="M38 3H60V20L49 14 38 20Z"/>
+ <path fill="#ba4431" d="M16 3H30V18L23 13 16 18Z"/>
 </svg>

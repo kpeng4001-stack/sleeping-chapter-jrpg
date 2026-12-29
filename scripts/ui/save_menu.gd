@@ -4,6 +4,7 @@ extends Control
 signal back_to_title
 
 const CARD_SCENE: PackedScene = preload("res://scenes/ui/save_card.tscn")
+const LOCKET: Material = preload("res://assets/themes/atlas_locket.tres")
 
 @onready var _hint: Label = $Board/Hint
 @onready var _action: Button = $Board/Action
@@ -140,10 +141,12 @@ func _show_record(entry: Dictionary, room: Label, stats: Label, date: Label, fac
 		var hero: Dictionary = DataManager.get_character(id)
 		var face: TextureRect = TextureRect.new()
 		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		face.material = LOCKET
+		face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		face.texture = DataManager.load_texture(hero.portrait)
 		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		face.custom_minimum_size = Vector2(84, 84)
+		face.custom_minimum_size = Vector2(78, 78)
 		faces.add_child(face)
 		if faces.get_child_count() >= 2:
 			break
@@ -189,7 +192,7 @@ func _select(slot: int) -> void:
 	selected = slot
 	for i: int in range(_cards.size()):
 		_cards[i].get_node("Stamp").visible = i == slot
-		_cards[i].theme_type_variation = &"SelectedButton" if i == slot else &""
+		_cards[i].theme_type_variation = &"SaveCardSelected" if i == slot else &"SaveCardNormal"
 	var entry: Dictionary = _entries[selected]
 	if loading:
 		_action.disabled = entry.status != GameConstants.SlotStatus.READY

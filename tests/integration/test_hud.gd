@@ -188,6 +188,9 @@ func _vitals() -> void:
 	GameState.from_save_dict(state)
 	await _frames()
 	var stats: Dictionary = GameState.progression("raine").stats
+	var face: TextureRect = strip.get_node_or_null("LeaderFace")
+	_check.call(face != null and face.visible and face.texture != null, "Leader locket portrait shown on exploration strip")
+	_check.call(_hud.get_node("Autosave").theme_type_variation == &"AutosaveBadge", "Autosave uses dedicated badge pill")
 	var hp: ProgressBar = strip.get_node("Health/Meter")
 	var sp: ProgressBar = strip.get_node("Spirit/Meter")
 	_check.call(hp.value == 37 and hp.max_value == stats.max_hp and "37 / " in strip.get_node("Health/Value").text, "Health meter agrees with current vitals")
@@ -242,7 +245,10 @@ func _shortcuts() -> void:
 	_check.call(chart._zoom == TownGuide.Zoom.WORLD and chart.LANDS.size() == 7, "Six countries and the central island")
 	chart.click_at(chart._map_tab(2).get_center())
 	_check.call(chart._zoom == TownGuide.Zoom.TOWN and not chart._point.is_finite(), "Remote town visits do not invent a local position")
-	_press(GameConstants.ACTION_CANCEL)
+	chart.click_at(TownGuide.FOOTER_NEXT.get_center())
+	_check.call(chart.roster, "Footer next button opens resident roster")
+	chart.click_at(TownGuide.FOOTER_CLOSE.get_center())
+	_check.call(not chart.visible and GameState.can_player_move(), "Footer close button exits town guide")
 	for id: String in DataManager.rooms:
 		var room: Dictionary = DataManager.get_room(id)
 		_check.call(chart.LANDS.has(room.region) and (chart.SITES.has(id) or DataManager.town.applies(id)), "Chart covers " + id)
