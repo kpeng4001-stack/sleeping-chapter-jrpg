@@ -2300,6 +2300,29 @@
             ]
           }
         ]
+      },
+      "letter_canyon": {
+        "title": "迟到的第二封信",
+        "unlock_flag": "flag_ch1_completed",
+        "note": "乔托过路车队捎来口信：邮包夹层翻出一封十年前寄往铁砧酒馆的旧信，署名正是莱恩的父亲。",
+        "reward": "铁砧辣炖肉 ×2、45 G、旧炖菜方见闻",
+        "reward_icons": [
+          "ember_stew",
+          "gold",
+          "codex"
+        ],
+        "steps": [
+          {
+            "flag": "flag_joe_letter_02_started",
+            "goal": "回麦穗镇找老邮差乔取红烟堡旧信",
+            "journal": "信封里是父亲十年前在红烟堡留下的《炖菜改良方》，乔嘱咐亲手交给铁砧酒馆。"
+          },
+          {
+            "flag": "flag_joe_letter_02_done",
+            "goal": "把炖菜改良方送到铁砧酒馆账台",
+            "journal": "老板娘早靠这方子多卖了十年热汤，老账早已勾销，还留了两盒热腾腾的辣炖肉。"
+          }
+        ]
       }
     },
     "route": [

@@ -246,6 +246,20 @@
         { "speaker": "希尔达", "portrait": "hilda", "mood": "embarrassed", "text": "我就用锅里那把大勺，顺手给大伙儿添汤多省事。抢走我怎么盛？" },
         { "speaker": "莱恩", "portrait": "raine", "mood": "happy", "text": "今晚换我来盛。挑吧，左边这碗肉厚，右边这碗全是锅底炖烂的软土豆。" }
       ]
+    },
+    "skit_rail_grill": {
+      "id": "skit_rail_grill",
+      "title": "为什么矿车轨道旁边要装烧烤架",
+      "participants": ["raine", "hilda"],
+      "unlock": { "flag": "flag_ch1_completed" },
+      "lines": [
+        { "speaker": "莱恩", "portrait": "raine", "mood": "surprise", "text": "矿车轨道旁钉着铁架子，我还以为是给车轮散热的。你真在轨道边架炉子烤肉？" },
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "矿工刚升井饿得前胸贴后背，等走到酒馆腿都软了。趁车过时借点暖风，串正好熟。" },
+        { "speaker": "莱恩", "portrait": "raine", "mood": "sweat", "text": "那煤灰顺着风飘进烤肉里怎么办？上回我站在轨旁记数，笔记本黑了一半。" },
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "看架子顶上那块斜铁皮，煤灰全顺着背风面滑走了。当年我拿旧盾边亲自焊的。" },
+        { "speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "难怪上头刻着两道浅勺印。那矿车开过去晃这么厉害，肉串不会震掉进炭盆里？" },
+        { "speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "震掉半串就归铁灰矿猫加餐。下回赶上换班，我叫米娅把你那份多撒一把干辣椒。" }
+      ]
     }
   }
 }

@@ -196,6 +196,22 @@ func _meter(y: int, key: String, current: int, total: int, color: Color, bar_typ
 		draw_style_box(get_theme_stylebox(&"fill", bar_type), Rect2(50, y + 12, maxf(6.0, 236.0 * ratio), 10))
 
 
+func _bio_card() -> void:
+	var bio: String = String(_hero.get("bio", ""))
+	if bio.is_empty():
+		return
+	var card := Rect2(36, 691, 264, 149)
+	draw_rect(Rect2(card.position + Vector2(2, 3), card.size), Color("5830141e"))
+	draw_rect(card, Color("faf0d5f2"))
+	draw_rect(card, Color("a971369e"), false, 1.3)
+	draw_rect(card.grow(-3), Color("d4a8625e"), false, 1.0)
+	_diamond(Vector2(50, 706), 3.0, GOLD)
+	_diamond(Vector2(50, 706), 1.6, RED)
+	_text("人物档案", 60, 712, 160, 15, RED, true)
+	draw_line(Vector2(46, 719), Vector2(290, 719), LINE, 1.0)
+	draw_multiline_string(get_theme_font(&"font", &"InkNote"), Vector2(46, 738), bio, HORIZONTAL_ALIGNMENT_LEFT, 244, 14, 5, INK)
+
+
 func _draw() -> void:
 	if _hero.is_empty():
 		return
@@ -203,19 +219,21 @@ func _draw() -> void:
 	_text("Lv.%d" % _stats.level, 35, 106, 266, 24, RED, true, true)
 	draw_circle(Vector2(168, 220), 96, Color("5a341824"))
 	_text(_hero.name, 80, 365, 176, 30, INK, true, true)
-	_text(_hero.title, 31, 403, 274, 19, RED, true, true)
-	_text(_hero.role, 31, 432, 274, 18, MUTED, false, true)
-	draw_line(Vector2(54, 452), Vector2(282, 452), LINE, 1.2)
+	_text(_hero.title, 31, 400, 274, 18, RED, true, true)
+	_text(_hero.role, 31, 425, 274, 17, MUTED, false, true)
+	_text("%d 岁  ·  %s" % [_hero.age, _hero.region_name], 31, 448, 274, 16, MUTED, false, true)
+	draw_line(Vector2(54, 461), Vector2(282, 461), LINE, 1.2)
 	var hp: int = _vitals.get("hp", _stats.max_hp)
 	var low_hp: bool = hp * 4 <= _stats.max_hp
-	_meter(484, "HP", hp, _stats.max_hp, RED if low_hp else TEAL, &"CriticalBar" if low_hp else &"HealthBar")
-	_meter(538, "SP", _vitals.get("sp", _stats.max_sp), _stats.max_sp, Color("285f7d"), &"SpiritBar")
-	_meter(592, "EXP", _growth.current, _growth.need, Color("925710"), &"ExperienceBar")
-	_text("战斗 %d   ·   任务 %d" % [_growth.battle_exp, _growth.quest_exp], 35, 646, 266, 18, MUTED, false, true)
-	var points_box := Rect2(54, 662, 228, 34)
+	_meter(489, "HP", hp, _stats.max_hp, RED if low_hp else TEAL, &"CriticalBar" if low_hp else &"HealthBar")
+	_meter(539, "SP", _vitals.get("sp", _stats.max_sp), _stats.max_sp, Color("285f7d"), &"SpiritBar")
+	_meter(589, "EXP", _growth.current, _growth.need, Color("925710"), &"ExperienceBar")
+	_text("战斗 %d   ·   任务 %d" % [_growth.battle_exp, _growth.quest_exp], 35, 639, 266, 17, MUTED, false, true)
+	var points_box := Rect2(54, 653, 228, 32)
 	draw_rect(points_box, Color("faf0d5ea"))
 	draw_rect(points_box, Color("a971369e"), false, 1.2)
-	_text("技艺点   %d / %d" % [_build.left, _growth.points], 54, 686, 228, 20, RED, true, true)
+	_text("技艺点   %d / %d" % [_build.left, _growth.points], 54, 676, 228, 19, RED, true, true)
+	_bio_card()
 	if _page == 0:
 		_attributes()
 		_next_reward()

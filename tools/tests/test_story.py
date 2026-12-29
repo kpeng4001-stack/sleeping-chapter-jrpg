@@ -152,3 +152,28 @@ class StoryTests(unittest.TestCase):
 
         seventh = self.data["skits"]["skits"]["skit_seventh_note"]["lines"]
         self.assertNotIn("sad", [line["mood"] for line in seventh])
+
+    def test_character_titles_and_chapter1_additions_match_story_bible(self):
+        chars = self.data["characters"]["characters"]
+        self.assertEqual(chars["hilda"]["title"], "流浪大厨 / 前盾卫副队长")
+        self.assertEqual(chars["noah"]["title"], "寒钟修道院占星学徒")
+        self.assertEqual(chars["kasim"]["title"], "退隐沙舟老手")
+        self.assertEqual(chars["saen"]["title"], "极风教团外勤修士")
+        self.assertEqual(chars["roland"]["title"], self.data["npcs"]["npcs"]["npc_roland"]["title"])
+        self.assertEqual(chars["finn"]["title"], self.data["npcs"]["npcs"]["npc_finn"]["title"])
+        for table_file in (ROOT / "data").glob("*.json"):
+            self.assertNotIn("银币", table_file.read_text(encoding="utf8"), table_file.name)
+
+        books = self.data["books"]["books"]
+        for bid, title in (("book_canyon_elevator", "蒸汽电梯防跳层生存手册"),
+                           ("book_shield_cooking", "盾牌的九十九种烹饪可能"),
+                           ("book_red_forge_history", "红烟堡矿脉热力学简史")):
+            self.assertEqual(books[bid]["title"], title)
+        self.assertEqual(self.data["skits"]["skits"]["skit_rail_grill"]["title"], "为什么矿车轨道旁边要装烧烤架")
+        self.assertEqual(self.data["items"]["items"]["blaze_wind_seal"]["passive"]["type"], "break_blaze")
+        self.assertIn("cat_soot", self.props)
+        self.assertIn("tavern_counter", self.props)
+        self.assertIn("letter_canyon", self.data["journey"]["journey"]["quests"])
+        for npc_id in ("npc_brann", "npc_maud", "npc_bess", "npc_soren", "npc_piper"):
+            lines = self.props[npc_id]["default"][1]["lines"]
+            self.assertTrue(any(line.get("condition", {}).get("flag") == "flag_ch1_completed" for line in lines), npc_id)

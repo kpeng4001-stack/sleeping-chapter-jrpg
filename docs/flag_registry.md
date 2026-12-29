@@ -95,6 +95,9 @@
 | `flag_tale_hilda_flip` | `side_quest` | canyon_pot | 手记与后续对白 | 这一筐我来系 · 把麦包翻个面，绳头留左边 |
 | `flag_tale_hilda_pair` | `side_quest` | canyon_pot | 手记与后续对白 | 这一筐我来系 · 两头都留个小环 |
 | `flag_tale_hilda_supper` | `side_quest` | canyon_boxes | 手记与后续对白 | 这一筐我来系 · 把麦包挂到换班房的饭盒架上 |
+| `flag_fed_cat_soot` | `world_state` | `red_canyon/interactables.json::cat_soot` (请客) | `cat_soot` 投喂后切换默认对白 | 已用香烤小鱼投喂红烟堡换班房铁灰矿猫并获赠两袋铁砂 |
+| `flag_joe_letter_02_started` | `side_quest` | `greenfield/interactables.json::npc_postman_joe` (第一章完结后) | `npc_postman_joe` 与 `tavern_counter` 交信分支 | 接取老邮差乔第 2 封信（《写给铁砧酒馆老板娘的炖菜改良方》） |
+| `flag_joe_letter_02_done` | `side_quest` | `red_canyon/interactables.json::tavern_counter` (交信分支) | `npc_postman_joe`、`tavern_counter` 回访及任务页结算 | 完成铁砧酒馆旧信（铁砧辣炖肉 ×2、45 G、旧炖菜方与老制图师见闻） |
 
 主线手记按[旅程表](../data/journey.json)记录序章八步和第一章九步。苏醒视为已走完或跳过序幕。独行时以 `morning` 暂代当前目标，收信与早餐不额外占用纸页或剧情开关。矿轨抵达、战前独白与巨像胜利既供演出和续接使用，也更新当前目标。纸页从步骤推导，没有单独的领取开关。旧档恢复时只推断必经步骤，支线和可选的世界状态不参与。
 
@@ -106,7 +109,7 @@
 
 ## 三、全作主线章节与贯穿支线预留命名段（M5 ~ M11）
 
-第一章取得印与完结开关已启用，见上表。第二封信和后续章节仍按[分章草案](story_bible.md)预留。第二至第五章由当地向导协助完成首次专属行动，正式入队后开放自由使用。主线取得实测记录不依赖书籍、送信或地图探索度。
+第一章取得印、完结开关与第二封信均已启用，见上表。第三封信和后续章节仍按[分章草案](story_bible.md)预留。第二至第五章由当地向导协助完成首次专属行动，正式入队后开放自由使用。主线取得实测记录不依赖书籍、送信或地图探索度。
 
 | 章节 | 队友入队开关 | 风信印回收开关 | 章节完结开关 | 邮差乔支线开关 |
 | :--- | :--- | :--- | :--- | :--- |

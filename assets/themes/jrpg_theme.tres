@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=344 format=3]
+[gd_resource type="Theme" load_steps=347 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_keepsakes.svg" id="keepsakes"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/quest_seals.svg" id="sealing_wax"]
@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/depths_moves.svg" id="depths_moves"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/ridge_moves.svg" id="ridge_moves"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_copper.svg" id="copper"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_canyon_food.svg" id="canyon_food"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/bindery_rewards.png" id="bindery_rewards"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/greenfield_meadow.png" id="meadow"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/greenfield_ruin.png" id="ruin"]
@@ -1370,6 +1371,16 @@ atlas = ExtResource("copper")
 region = Rect2(384, 0, 96, 96)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="blaze_wind_seal"]
+atlas = ExtResource("copper")
+region = Rect2(480, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="ember_stew"]
+atlas = ExtResource("canyon_food")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
 [sub_resource type="AtlasTexture" id="technique_valve_snap"]
 atlas = ExtResource("kiln_moves")
 region = Rect2(0, 0, 96, 96)
@@ -1990,6 +2001,8 @@ Item/icons/riveted_shield = SubResource("gear_riveted_shield")
 Item/icons/cartographer_goggles = SubResource("gear_cartographer_goggles")
 Item/icons/windmill_badge = SubResource("gear_windmill_badge")
 Item/icons/green_wind_seal = SubResource("gear_green_wind_seal")
+Item/icons/blaze_wind_seal = SubResource("blaze_wind_seal")
+Item/icons/ember_stew = SubResource("ember_stew")
 Item/icons/iron_wrist = SubResource("gear_iron_wrist")
 Item/icons/quilt_band = SubResource("gear_quilt_band")
 Item/icons/route_pin = SubResource("gear_route_pin")

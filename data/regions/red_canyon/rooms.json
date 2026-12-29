@@ -825,6 +825,34 @@
             0,
             -58
           ]
+        },
+        {
+          "id": "cat_soot",
+          "pos": [
+            498,
+            172
+          ],
+          "solid": true,
+          "collider_size": [
+            36,
+            22
+          ],
+          "collider_offset": [
+            0,
+            -11
+          ],
+          "trigger_size": [
+            58,
+            52
+          ],
+          "trigger_offset": [
+            0,
+            6
+          ],
+          "indicator_offset": [
+            0,
+            -48
+          ]
         }
       ],
       "npcs": [
@@ -1350,6 +1378,34 @@
           "indicator_offset": [
             0,
             -76
+          ]
+        },
+        {
+          "id": "tavern_counter",
+          "pos": [
+            208,
+            186
+          ],
+          "solid": true,
+          "collider_size": [
+            40,
+            22
+          ],
+          "collider_offset": [
+            0,
+            -11
+          ],
+          "trigger_size": [
+            62,
+            62
+          ],
+          "trigger_offset": [
+            0,
+            6
+          ],
+          "indicator_offset": [
+            0,
+            -64
           ]
         },
         {

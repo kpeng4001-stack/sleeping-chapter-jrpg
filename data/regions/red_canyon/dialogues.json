@@ -523,6 +523,15 @@
           "key": "flag_ch1_seal_obtained"
         },
         {
+          "type": "add_item",
+          "id": "blaze_wind_seal",
+          "qty": 1
+        },
+        {
+          "type": "unlock_codex",
+          "id": "codex_blaze_seal"
+        },
+        {
           "type": "add_map_progress",
           "region": "red_canyon",
           "amount": 20

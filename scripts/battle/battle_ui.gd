@@ -720,7 +720,7 @@ func _resolve(event: Dictionary) -> void:
 	if event.boost > 0:
 		log_text.text += "     消耗 %d BP" % event.boost
 	if event.get("resonance", false):
-		log_text.text += "    ·    青风共鸣"
+		log_text.text += "    ·    " + String(event.get("resonance_name", "青风共鸣"))
 	if event.has("keepsake"):
 		log_text.text += "    ·    " + DataManager.battle_rules.keepsake_traits[event.keepsake].name
 	_last_action = log_text.text

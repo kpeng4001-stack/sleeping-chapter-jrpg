@@ -346,6 +346,8 @@ def check_battle_data(data: dict) -> None:
                 fail(key, "passive")
             elif passive.get("type") == "break_priority" and passive.get("slot") == "resonance":
                 integer_fields(passive, key, ("bp", "limit"), 1)
+            elif passive.get("type") == "break_blaze" and passive.get("slot") == "resonance":
+                integer_fields(passive, key, ("heal_percent", "sp", "burn_turns", "limit"), 1)
             elif passive.get("type") == "swift_start" and passive.get("slot") == "accessory":
                 integer_fields(passive, key, ("spd",), 1)
             elif passive.get("type") == "weapon" and passive.get("slot") == "weapon":

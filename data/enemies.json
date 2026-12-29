@@ -290,7 +290,7 @@
       "skills": ["heavy_sweep"],
       "sprite_path": "res://assets/sprites/enemies/boss_steam_colossus.png",
       "field_walk": {"sheet": "res://assets/sprites/gaits/steam_colossus.png", "gait": "step", "period_ms": 2600, "stride": 68},
-      "codex_id": "",
+      "codex_id": "codex_steam_colossus",
       "family": "守卫",
       "trail_name": "深井铲煤声",
       "trace": "红烟堡的矿工都上了井，炉底还有人一铲一铲地添煤。",
@@ -830,7 +830,7 @@
       },
       "trail_name": "两弯月亮",
       "trace": "回风地窖南边的两间岔室里，墙上常映着成对的弯月。",
-      "codex_note": "把箱怪的牙照得像银币。同伴借着月光多打出 20% 伤害，打断振翅就能熄灯。",
+      "codex_note": "把箱怪的牙照得泛着白光。同伴借着月光多打出 20% 伤害，打断振翅就能熄灯。",
       "def": 7,
       "assist": {
         "type": "rally",

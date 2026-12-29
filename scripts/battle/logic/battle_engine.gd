@@ -420,6 +420,19 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 				_recover(actor, GameConstants.HEAL_SP, 2, effects)
 			if actor.on_break(round_number, _rules):
 				event["resonance"] = true
+				event["resonance_name"] = "青风共鸣"
+			var blaze: Dictionary = actor.on_blaze_break()
+			if not blaze.is_empty():
+				event["resonance"] = true
+				event["resonance_name"] = "炽风共鸣"
+				_restore_percent(actor, int(blaze.heal_percent), effects)
+				_recover(actor, GameConstants.HEAL_SP, int(blaze.sp), effects)
+				var broken_foe: BattleUnit = _units[hit.target]
+				if broken_foe.hp > 0:
+					var burn_dmg: int = maxi(1, floori(float(actor.stats.atk) * 0.4))
+					broken_foe.burn = maxi(burn_dmg, broken_foe.burn if broken_foe.burn_ticks > 0 else 0)
+					broken_foe.burn_ticks = maxi(int(blaze.burn_turns), broken_foe.burn_ticks)
+					effects.append({"target": broken_foe.slot, "status": "点燃"})
 	for foe: BattleUnit in _living(true):
 		if foe.marked_by == actor.slot:
 			foe.marked_by = -1
