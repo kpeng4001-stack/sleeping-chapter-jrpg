@@ -170,7 +170,8 @@ class StoryTests(unittest.TestCase):
                            ("book_red_forge_history", "红烟堡矿脉热力学简史")):
             self.assertEqual(books[bid]["title"], title)
         self.assertEqual(self.data["skits"]["skits"]["skit_rail_grill"]["title"], "为什么矿车轨道旁边要装烧烤架")
-        self.assertEqual(self.data["items"]["items"]["blaze_wind_seal"]["passive"]["type"], "break_blaze")
+        blaze = self.data["items"]["items"]["blaze_wind_seal"]["passive"]
+        self.assertEqual(blaze, {"slot": "resonance", "type": "boost_blaze", "min_bp": 2, "damage_percent": 18, "burn_turns": 2})
         self.assertIn("cat_soot", self.props)
         self.assertIn("tavern_counter", self.props)
         self.assertIn("letter_canyon", self.data["journey"]["journey"]["quests"])

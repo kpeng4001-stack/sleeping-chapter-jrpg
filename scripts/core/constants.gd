@@ -90,7 +90,7 @@ const TALENT_INK := "ink"
 const TALENT_APRON := "apron"
 const TALENT_EXTRA := "extra"
 const PASSIVE_BREAK_PRIORITY := "break_priority"
-const PASSIVE_BREAK_BLAZE := "break_blaze"
+const PASSIVE_BOOST_BLAZE := "boost_blaze"
 enum ShopAction { BUY, SELL, REST, SERVICE, ALCHEMY, TRANSFER, REFORGE }
 const PASSIVE_SWIFT_START := "swift_start"
 const PASSIVE_OPENING_SURVEY := "opening_survey"

@@ -227,7 +227,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 - 料理另填 `meal_effect.duration_minutes`（正整数，单位为游戏分钟，1440 分钟算一天）和非空的 `meal_effect.bonuses`。每种加成取正整数。攻击 `atk`、防御 `def`、战斗速度 `spd` 按点数增加，暴击率 `crit` 按百分点增加，探索移速 `haste` 按百分比增加，后两者各至多 100。例如 `"duration_minutes": 2160, "bonuses": {"spd": 3, "crit": 6}` 让全队获得 1 天 12 小时的战斗速度和暴击率加成。
 - 在行囊里给一人吃，HP 或 SP 补到上限。全队加成从当前世界分钟起算，同一道菜再吃刷新时长。不同菜各自计时，同一属性取最高值。如果回复量为零且每项加成都已被同等或更强的效果覆盖到期，不扣库存。战斗中只可使用补给。
 
-- 非消耗装备使用 `passive`。共鸣槽 `resonance` 支持 `break_priority`（`bp` 与 `limit` 分别为破盾回复量和每战上限）与 `break_blaze`（`heal_percent`、`sp`、`burn_turns` 与 `limit` 分别为破盾回复百分比、回复 SP、点燃轮数与每战上限）。饰品槽 `accessory` 支持 `opening_survey`、要求正整数 `spd` 的 `swift_start`，以及 `town_craft`。后者用 `stat` 指定 `atk / def / spd`，用正整数 `value` 指定加成，每次组装战斗副本时应用一次。每人一把武器、三件饰品、一个共鸣印、一件专属信物，每个物品 ID 只分配给一名队员。武器的 `slot` 与 `type` 均为 `weapon`，`weapon_type` 须与角色匹配，属性使用 `stat` 和 `value`。
+- 非消耗装备使用 `passive`。共鸣槽 `resonance` 支持 `break_priority`（`bp` 与 `limit` 分别为破盾回复量和每战上限）与 `boost_blaze`（`min_bp` 1～3、`damage_percent` 1～45、`burn_turns` 正整数，分别为触发所需 BP 下限、额外增伤百分比与灼烧轮数）。饰品槽 `accessory` 支持 `opening_survey`、要求正整数 `spd` 的 `swift_start`，以及 `town_craft`。后者用 `stat` 指定 `atk / def / spd`，用正整数 `value` 指定加成，每次组装战斗副本时应用一次。每人一把武器、三件饰品、一个共鸣印、一件专属信物，每个物品 ID 只分配给一名队员。武器的 `slot` 与 `type` 均为 `weapon`，`weapon_type` 须与角色匹配，属性使用 `stat` 和 `value`。
 - 武器专有 **awakening** 包含任务标题 title、特效名 name、效果标识 effect、说明 description、手记 note 和两步 steps。每步指定角色表已有的地域 region、战斗行为 feat 和目标 goal。调查另指定 object，代挡指定可重生 encounter。校验武器类型、行为顺序、交互和遭遇所在地域以及每个地域至多一个结尾。
 - 工坊量产武器以 native 指定首发地域，使用当地工艺同类基础值加一和专有词条。原有武器仍要求完整的 awakening。工坊由 shops 的 forge、host 及 lesson 配置，lesson 指向同房间独立的引火交互物，host 提供工坊主人肖像。
 - 武器和部分饰品的 `affix` 含 `type`、`values`、`text`。武器取两档递增正整数，强化到 +2 使用第二档，饰品仅一档。说明含一个整数占位符。+3 的额外分支取自 `GameConstants.TEMPER_PATHS`。

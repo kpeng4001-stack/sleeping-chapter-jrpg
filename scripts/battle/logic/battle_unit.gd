@@ -154,11 +154,10 @@ func on_break(turn: int, rules: Dictionary) -> bool:
 	return true
 
 
-func on_blaze_break() -> Dictionary:
-	var passive: Dictionary = data.get("passives", {}).get(GameConstants.PASSIVE_BREAK_BLAZE, {})
-	if passive.is_empty() or resonance_uses >= int(passive.limit):
+func blaze_boost(bp_spent: int) -> Dictionary:
+	var passive: Dictionary = data.get("passives", {}).get(GameConstants.PASSIVE_BOOST_BLAZE, {})
+	if passive.is_empty() or bp_spent < int(passive.min_bp):
 		return {}
-	resonance_uses += 1
 	return passive
 
 
