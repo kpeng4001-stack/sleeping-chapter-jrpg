@@ -251,27 +251,27 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "surprise",
-              "text": "奇怪……北边什么时候跑到老巴叔家的院子里去了？",
-              "emphasis": "老巴叔家的院子"
+              "text": "怪了……北方什么时候挪去老巴叔家院子了？",
+              "emphasis": "老巴叔家院子"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "neutral",
-              "text": "转了半圈，铜针还是直指那间柴房。昨晚那颗流星正好落那边。"
+              "text": "转了半圈，铜针还是死指那间柴房。昨晚那颗星就落那边。"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "neutral",
-              "text": "「重登星岛，改写风向」……爹，你在大海上也看见那八个字了吗？",
+              "text": "「重登星岛，改写风向」……爹，你在海上也看见这八个字了吗？",
               "emphasis": "改写风向"
             },
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "莱恩扣上铜盖。盒底那张旧寄件签，四个角早被摸得圆滚滚的。",
+              "text": "莱恩扣上铜盖。盒底那张旧寄件签，四角早被摸圆了。",
               "paper": [
                 "星镜海内港寄出　·　十年前",
                 "麦穗镇　小莱恩 收",
@@ -286,13 +286,13 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "neutral",
-              "text": "十年了。明明知道那只铁信箱根本塞不下半本图册……"
+              "text": "十年了。明知那铁信箱塞不下半本图册……"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "happy",
-              "text": "可万一这回寄来的只是张明信片呢。下楼看一眼吧。",
+              "text": "万一这回只寄了张明信片呢。下楼看一眼。",
               "emphasis": "下楼"
             }
           ]
@@ -380,19 +380,19 @@
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "happy",
-              "text": "可算下来了，画图的。再晚两步，你那份我就替面团领走了。"
+              "text": "可算下来了。再晚两步，你早饭归面团了。"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "happy",
-              "text": "那我得去问问它，这只挑嘴橘猫从哪天起改吃焦边麦包了。"
+              "text": "那只挑嘴猫从哪天起改吃焦边麦包了？"
             },
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "希尔达从围裙底下摸出两只麦包，焦边贴在一起，隔着油纸还烫手。",
+              "text": "希尔达从围裙底下摸出两只麦包，焦边贴在一起，隔油纸还烫手。",
               "sfx": "lunchbox",
               "sfx_at": "麦包",
               "sfx_db": -10
@@ -401,47 +401,47 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "neutral",
-              "text": "篮里怎么还剩一只？边上好像缺了小半口。",
+              "text": "篮里还剩一只？缺了口。",
               "sketch": "roll"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "neutral",
-              "text": "刚有个搬来南坡的小姑娘，买两只又放回一只，托我留给她爹。",
+              "text": "搬来南坡那小丫头，买两只放回一只，托我留给她爹。",
               "sketch": "roll"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "happy",
-              "text": "我问她为什么先咬一口。小丫头说，这样她爹一看牙印就知道是闺女留的。",
+              "text": "先啃一口当记号。说她爹一看牙印，就认得是闺女留的。",
               "sketch": "roll"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "neutral",
-              "text": "新搬来南坡的……她说过老家在哪儿吗？"
+              "text": "刚搬南坡的……老家哪儿？"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "neutral",
-              "text": "白桦渡口。临走还托我顺嘴问你，图上给家里小羊留的地方够不够宽。",
+              "text": "白桦渡口。临走还托我问你，图上小羊圈画宽了没有。",
               "emphasis": "白桦渡口"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "happy",
-              "text": "……难怪退信回来了。我把新图寄去了她早就搬空的老屋。"
+              "text": "……难怪退信回来了。我把新图寄进了她早就搬空的老屋。"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "happy",
-              "text": "先替我跑一趟吧。老巴叔的牙补好了，今早给他挑哪个？"
+              "text": "先替我跑趟腿。老巴叔牙补好了，挑哪个送他？"
             }
           ],
           "choices": [
@@ -491,32 +491,32 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "happy",
-              "text": "老巴叔，送早饭来了。您这是顺手给柴房开了扇天窗？"
+              "text": "老巴叔，送早饭。您顺手给柴房开了扇天窗？"
             },
             {
               "speaker": "老巴叔",
               "portrait": "uncle_ba",
               "mood": "happy",
-              "text": "昨晚天上白掉的，还附赠块十二斤半的压缸石。压了一宿，一根萝卜也没浮头。"
+              "text": "天上白掉的。还附赠十二斤半压缸石，一宿下来一根萝卜没浮头。"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "sweat",
-              "text": "……您真把昨晚落下来的星星拿来压腌菜缸了？"
+              "text": "……您真拿昨晚掉的星星压腌菜缸了？"
             },
             {
               "speaker": "老巴叔",
               "portrait": "uncle_ba",
               "mood": "neutral",
-              "text": "白风骑士团那小团长管它叫青风之印，非要收走。借走也成，先搬块一样重的石头来。",
+              "text": "罗兰管它叫青风之印非要收。借也行，先扛块一样重的石头来。",
               "emphasis": "青风之印"
             },
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "surprise",
-              "text": "当——东门外忽地传来急促钟声！缸盖青光一闪，怀里的罗盘针甩了半圈。",
+              "text": "当——东门外忽然急促敲响路钟！缸盖青光一闪，兜里罗盘甩了半圈。",
               "sfx": "wind_dial",
               "sfx_at": "当",
               "sfx_db": -4
@@ -525,14 +525,14 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "serious",
-              "text": "上游的路钟？开春洪水把老桥冲断了，这会儿谁在那边招呼车过河？",
+              "text": "上游的路钟？老桥早被春汛冲断了，谁在那边招呼过河？",
               "emphasis": "上游的路钟"
             },
             {
               "speaker": "老巴叔",
               "portrait": "uncle_ba",
               "mood": "surprise",
-              "text": "坏了！今早去南坡送面粉的两辆车走的就是那条道！希尔达帮着装的车，快去问她！",
+              "text": "坏了！去南坡送面粉那两辆车走的就是那条道！快回井边问希尔达！",
               "emphasis": "两辆车"
             }
           ]
@@ -551,55 +551,55 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "serious",
-              "text": "希尔达！今早去南坡送面粉的车夫，拿的是新图还是旧图？"
+              "text": "希尔达！送面粉去南坡那两辆车，拿的新图还是旧图？"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "neutral",
-              "text": "旧的。罗兰说驿道上有位铜向导替人领路。出什么事了？"
+              "text": "旧的。罗兰说驿道上有铜向导领路。怎么了？"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "serious",
-              "text": "上游的老路钟响了。看旧图这条线，过了磨坊直往前走……"
+              "text": "上游路钟响了。照旧图过磨坊直走——"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "surprise",
-              "text": "老桥早冲没了，直走直接掉河里！"
+              "text": "老桥早冲没了，直走掉河里！"
             },
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "希尔达一把解下围裙，伸进早饭篮的手顿在半空。"
+              "text": "希尔达一把扯下围裙，伸进早饭篮的手顿在半空。"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "serious",
-              "text": "刚才那小姑娘的爹，赶的就是头一辆面粉车。"
+              "text": "刚才那小丫头的爹，赶的就是头一辆车。"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "neutral",
-              "text": "小丫头和她爹约好在哪儿碰头？"
+              "text": "他俩约在哪碰头？"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "neutral",
-              "text": "就在这口井边。她说她爹一定找得着。"
+              "text": "就这口井边。她说她爹一定找得着。"
             },
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "莱恩指尖摸到图册里童年那张油纸。两道旧折痕，还是小心绕开了那扇黄窗。",
+              "text": "莱恩指尖摸到图册里童年那张油纸。两道旧折痕，仍小心绕开那扇黄窗。",
               "sfx": "page_turn",
               "sfx_at": "油纸",
               "sfx_db": -12,
@@ -609,7 +609,7 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "serious",
-              "text": "把小姑娘留给她爹的那只麦包给我。"
+              "text": "把那只咬过一口的麦包给我。"
             }
           ],
           "choices": [

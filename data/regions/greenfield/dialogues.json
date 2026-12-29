@@ -7,7 +7,7 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "门缝里飘出热麦汤的香味。铜锁正中凹进去一圈，大小刚好卡得进青风之印。",
+          "text": "门缝里飘出热麦汤味。铜锁正中凹进去一圈，大小刚好卡得进青风之印。",
           "emphasis": "青风之印"
         }
       ],
@@ -20,7 +20,7 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "咔哒。楼下那只蓝信箱的铁盖轻轻合上了。",
+          "text": "咔哒。楼下那只蓝信箱的铁盖合上了。",
           "sfx": "latch",
           "sfx_at": "咔哒",
           "sfx_db": -6
@@ -29,7 +29,7 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "neutral",
-          "text": "听声响只有一封薄信。要是大包裹，乔大叔还会多敲两下门。"
+          "text": "听声只有一封薄信。大包裹的话，乔大叔还会多敲两下门。"
         },
         {
           "speaker": "旁白",
@@ -44,13 +44,13 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "surprise",
-          "text": "……真是包裹？"
+          "text": "……还真是包裹？"
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "又响了一声。这次听清了：不是楼下，是床头那只旧罗盘自己在磕桌沿。",
+          "text": "又响了一声。不是楼下。是床头那只旧罗盘自己在磕桌沿。",
           "emphasis": "旧罗盘",
           "sfx": "wind_dial",
           "sfx_at": "又响",
@@ -73,13 +73,13 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "neutral",
-          "text": "家门口到广场石井，正好一百二十七步。走了十年，闭着眼都能踩准。"
+          "text": "家门口到石井，一百二十七步。走了十年，闭眼都踩不错。"
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "neutral",
-          "text": "顺道拐去翻一眼乔大叔的蓝信箱？那多两步，一百二十九。",
+          "text": "先去翻一眼信箱？那多两步，一百二十九。",
           "emphasis": "信箱"
         }
       ],
@@ -115,7 +115,7 @@
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "neutral",
-          "text": "喂，走过头了。东北角老巴叔那口腌菜缸还没瞧呢，先去看了再出镇。",
+          "text": "喂，走岔了。东北角老巴叔那口腌菜缸还没看呢，先去瞧完再出镇。",
           "emphasis": "腌菜缸"
         }
       ],
@@ -177,7 +177,7 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "风灌进双盘，沉睡的铜向导亮起了眼。它抬手一摆，两车面粉径直滑向上游断桥！",
+          "text": "风灌进双盘，沉睡的铜向导亮起了眼。它抬手一摆，两车面粉径直滑向断桥！",
           "emphasis": "断桥",
           "motion": {
             "prop0": [
@@ -195,7 +195,7 @@
           "speaker": "罗兰",
           "portrait": "roland",
           "mood": "embarrassed",
-          "text": "快踩住我披风！早起刚栽进草垛，再把两车面粉翻进河里，我这团长真没脸干了。",
+          "text": "快踩我披风！早起刚栽草垛，再翻两车面粉，我这团长真没法干了！",
           "condition": {
             "flag": "flag_talked_uncle_ba",
             "equals": true
@@ -205,7 +205,7 @@
           "speaker": "罗兰",
           "portrait": "roland",
           "mood": "sweat",
-          "text": "踩住我披风！别管脏不脏，车轮再滑半步，两车面粉全得砸进河里。",
+          "text": "踩住我披风！别管脏不脏，再滑半步，两车面粉全得砸河里！",
           "condition": {
             "flag": "flag_talked_uncle_ba",
             "equals": false
@@ -215,7 +215,7 @@
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "surprise",
-          "text": "顶住了！不对……我脚一踩稳，这大铁块反倒收了手往后退？",
+          "text": "顶住了！……咦？我脚刚踩稳，这铁块怎么反倒往后退？",
           "motion": {
             "hilda": [
               658,
@@ -232,26 +232,32 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "serious",
-          "text": "它不是来伤人的，是在按五百年前的规矩让行人先过。可它指的那头早没桥了！"
-        },
-        {
-          "speaker": "罗兰",
-          "portrait": "roland",
-          "mood": "sweat",
-          "text": "本团长敲路钟是请它搭把手推车，谁料它走过来头一件事就是拔木楔！"
+          "text": "它不是打架。是按五百年前的规矩让行人先过。"
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "serious",
-          "text": "讲道理它听不懂，只认图上的线。希尔达，先打停它，我把新桥画给它看。",
+          "text": "可它指的那头早没桥了！"
+        },
+        {
+          "speaker": "罗兰",
+          "portrait": "roland",
+          "mood": "sweat",
+          "text": "本团长敲路钟是想请它搭手推车，谁料它走过来头件事就是拔木楔！"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "serious",
+          "text": "跟它讲道理没用，只认图上的线。希尔达，打停它，我画新桥给它看。",
           "emphasis": "新桥"
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "serious",
-          "text": "交给我！团长，搭把手把车推回坡上。三、二、走！",
+          "text": "行！团长，搭把手上坡。三、二、走！",
           "motion": {
             "prop0": [
               506,
@@ -345,7 +351,7 @@
           "speaker": "罗兰",
           "portrait": "roland",
           "mood": "sweat",
-          "text": "桥搬到了下游，这位老守卫还按旧图领路呢。好在两车面粉保住了。",
+          "text": "桥搬到了下游，这位老守卫还按旧图领路。算好，两车面粉保住了。",
           "condition": {
             "flag": "flag_roland_headed_to_ruin",
             "equals": false
@@ -355,7 +361,7 @@
           "speaker": "罗兰",
           "portrait": "roland",
           "mood": "neutral",
-          "text": "桥搬下游的告示贴遍全镇了，偏偏漏了给这位老前辈发一份。",
+          "text": "桥搬下游的告示贴遍全镇，偏偏漏给这位老前辈发一份。",
           "emphasis": "下游",
           "condition": {
             "flag": "flag_roland_headed_to_ruin"
@@ -365,7 +371,7 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "neutral",
-          "text": "我爹的原图上画的还是断桥。顺着两岸的车辙看，新桥接哪儿？",
+          "text": "爹的原图上还是断桥。看两岸的车辙，新桥接哪儿？",
           "emphasis": "两岸的车辙",
           "bridge_survey": {
             "title": "旧风车岭 · 补绘新桥",
@@ -405,20 +411,20 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "serious",
-          "text": "车行邮局的图我改过十七张。就我爹这本……十年没敢动笔。",
+          "text": "车行邮局的图我改过十七张。就爹这本……十年没动过笔。",
           "sfx": "gust"
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "neutral",
-          "text": "万一你爹哪天下了船，兜里揣的也是旧图，你打算让他一脚踩空掉河里？"
+          "text": "万一你爹哪天下船揣的也是旧图，你真打算让他一脚踩空掉河里？"
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "surprise",
-          "text": "等等，它掌心这圈星纹……跟我罗盘背面的刻纹刚好拼成一个整圆。",
+          "text": "等等。它掌心这圈星纹，跟我罗盘背面刚好拼成一个圆。",
           "emphasis": "星纹",
           "condition": {
             "flag": "flag_compass_inspected",
@@ -429,7 +435,7 @@
           "speaker": "罗兰",
           "portrait": "roland",
           "mood": "happy",
-          "text": "南坡两车过桥了！车夫认出麦包牙印，已经奔井边找闺女去了。接着，护目镜归你！",
+          "text": "南坡两车过桥了！车夫认出麦包牙印，奔井边找闺女去了。接着，护目镜归你！",
           "motion": {
             "prop0": [
               920,
@@ -510,7 +516,7 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "surprise",
-          "text": "老巴叔？您搭回程车亲自把青风之印送来了？快借我跟罗盘对一对。",
+          "text": "老巴叔？您搭回程车把青风之印搬来了？快借我跟罗盘对对。",
           "emphasis": "青风之印",
           "paper": [
             "白风骑士团 · 巡防令　重登星岛，改写风向",
@@ -523,7 +529,7 @@
           "speaker": "老巴叔",
           "portrait": "uncle_ba",
           "mood": "happy",
-          "text": "借你。我先拿平底锅顶缸，图背写清十二斤半。车夫还顺手捎来两张单子。",
+          "text": "拿去。平底锅先顶缸，图背写清十二斤半。车夫另捎来两张单子。",
           "emphasis": "十二斤半",
           "paper": [
             "青风之印 · 借据",
@@ -536,7 +542,7 @@
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "serious",
-          "text": "……米娅写的七。她一急就漏那一钩，回头再补，笔尖差点划穿纸。",
+          "text": "……米娅写的七。她一急就漏那一钩，回头再补，差点划穿纸。",
           "emphasis": "米娅",
           "paper": [
             "红烟堡公署　　面粉照常交货",
@@ -549,14 +555,14 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "neutral",
-          "text": "公署照常收面粉，食堂却急改干粮……你红烟堡的朋友出事了？",
+          "text": "公署照常收面粉，食堂急改干粮……红烟堡出事了？",
           "emphasis": "红烟堡"
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "neutral",
-          "text": "以前带过的兵。井口食堂闭着眼我都找得到……小哥，到了能替我敲门吗？",
+          "text": "老部下。井口食堂闭着眼我都找着……小哥，到了能替我敲门吗？",
           "emphasis": "井口食堂",
           "motion": {
             "hilda": [
@@ -591,7 +597,7 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "封路木栏上钉着一张纸条：\n「面粉车困在旧风车岭，沿驿道往东过石拱门就到，急缺人手。——罗兰」",
+          "text": "封路木栏上钉着罗兰歪斜的急报：\n「面粉车困在旧风车岭，沿驿道往东过拱门即到，急缺人手！」",
           "emphasis": "旧风车岭",
           "condition": {
             "flag": "flag_boss_windmill_defeated",
@@ -602,7 +608,7 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "铜向导已经消停了。先回旧风车岭找老巴叔拿到青风之印，再动身出关。",
+          "text": "铜向导消停了。先回旧风车岭找老巴叔借青风之印，再动身出关。",
           "emphasis": "老巴叔",
           "condition": {
             "flag": "flag_boss_windmill_defeated",
@@ -678,7 +684,7 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "关口风大，罗兰的披风又挂上了树枝，他干脆顺手系成测风布。老巴叔摸出只热麦包。",
+          "text": "关口风劲。罗兰的披风又勾上树杈，干脆拿来当风向标。老巴叔从怀里摸出只热麦包。",
           "motion": {
             "prop0": [
               179,
@@ -691,13 +697,13 @@
           "speaker": "老巴叔",
           "portrait": "uncle_ba",
           "mood": "happy",
-          "text": "南坡收着面粉了。白桦渡口搬来那小丫头烤了只焦边麦包，非让头一个送给「画图的哥哥」。"
+          "text": "南坡收着面粉了。搬去那小丫头烤了只焦边麦包，点名送给「画图的哥哥」。"
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "surprise",
-          "text": "她把新家画在麦包纸上了……从石井一路画到南坡，底下还给我空着半张。",
+          "text": "她把新家画包装纸上了……底下还空了半张。",
           "paper": [
             "画图的哥哥　收",
             "我家在南坡，门口晾两只红袜子那家。",
@@ -708,77 +714,83 @@
           "speaker": "罗兰",
           "portrait": "roland",
           "mood": "neutral",
-          "text": "明早我就去新桥立路牌。莱恩，旧桥冲断那道虚线，借我描一下。"
+          "text": "明早我去新桥立牌。莱恩，旧桥冲断那道虚线，借我描一下。"
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "surprise",
-          "text": "桥都没了，留着旧线干吗？我正打算回去擦干净，免得有人看岔。"
+          "text": "桥都没了，留它干吗？我正打算擦了。"
         },
         {
           "speaker": "罗兰",
           "portrait": "roland",
           "mood": "serious",
-          "text": "明年开春还会涨水。我早晚调去别处站岗，接班的新人得知道大水漫到过哪儿。"
+          "text": "明年开春还涨水。我早晚调走，接班新人得知道大水漫到哪儿。"
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "莱恩在旧线旁写上年份，合起图册。罗兰摊开过路簿：左页写去向，右页刻着「风信」。",
+          "text": "莱恩在旧线旁补了年份。罗兰摊开过路簿，左页去向，右页刻着「风信」。",
           "sfx": "page_turn"
         },
         {
           "speaker": "罗兰",
           "portrait": "roland",
           "mood": "neutral",
-          "text": "「风车湾新桥通行」，这就是给后来人的风信。以后有人打听这座桥，让他去哪儿找你？",
+          "text": "「风车湾新桥通行」，这就是给后来人的风信。以后有人打听这桥，去哪找你？",
           "emphasis": "风信"
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "neutral",
-          "text": "照旧写我家吧。过了磨坊，二楼挂着缺叶小风车那间，平时我都在阁楼……"
+          "text": "照旧写我家吧。过了磨坊，二楼挂缺叶小风车那间……"
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "neutral",
-          "text": "送到关口够意思了，小哥。红烟堡那扇门我自己敲就是。明早的焦边麦包，别让面团抢了。"
+          "text": "送到这儿行了，小哥。红烟堡那门我自己敲。明早焦边麦包，别让面团抢了。"
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "serious",
-          "text": "……白桦渡口的小丫头都在南坡生起灶火了。这扇阁楼的窗，我守了十年。"
+          "text": "……搬去南坡的小丫头都生起灶了。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "neutral",
+          "text": "那扇阁楼窗，我守了十年。"
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "happy",
-          "text": "也该出去画一回真地图了。第一站去井口食堂，那扇门我陪你去敲。",
+          "text": "也该出去画回真地图了。第一站井口食堂，那门我陪你敲。",
           "emphasis": "井口食堂"
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "莱恩在麦包纸下半张画下亮着的黄窗，翻开过路簿。去向那一格刚好空着。",
+          "text": "莱恩在麦包纸下半张涂出黄窗，翻开过路簿。去向一格刚好空着。",
           "register": "address"
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "happy",
-          "text": "团长，要是有个背地图筒的老头来打听我，把这页翻给他看。就说我出门画图去了。"
+          "text": "团长，要是有个背地图筒的老头来打听我，翻这页给他看。就说我出门画图了。"
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "happy",
-          "text": "把我也写上。敲开井口食堂那扇门，回头换我陪你把六域走个遍。",
+          "text": "算我一个。敲完那扇门，回头换我陪你走遍六域。",
           "motion": {
             "hilda": [
               401,
@@ -790,20 +802,20 @@
           "speaker": "罗兰",
           "portrait": "roland",
           "mood": "sweat",
-          "text": "结伴出远门总得留个团名。可别写「我们俩」，上个月来领信的「我们俩」就有六对。"
+          "text": "出远门得留团名。可别写「我们俩」，上个月来领信的「我们俩」有六对！"
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "happy",
-          "text": "借你右页这两个字，叫风信旅团。希尔达，把名字签我旁边。",
+          "text": "就借右页这两字——风信旅团。希尔达，签旁边。",
           "register": "sign"
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "希尔达顺手在名字旁画了只小饭盒。等两人走远，罗兰才合上簿子，封面下露出半截纸角。",
+          "text": "希尔达顺手在名字旁画了只瘪角饭盒。等两人走远，罗兰合上簿子，封面下露出半截纸角。",
           "motion": {
             "raine": [
               352,

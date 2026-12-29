@@ -66,7 +66,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "巴顿的本子摊在椅背上。末页写着「留个空位，给走累的人」。"
+              "text": "椅背晒得微烫。巴顿那副找了一早上的老花镜，正明晃晃架在扶手柱上。"
             }
           ]
         }
@@ -97,12 +97,25 @@
       "path_actions": {},
       "default": [
         {
+          "condition": {
+            "inspect_count_eq": 0
+          },
           "lines": [
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "手指抹过椅背，沾了一点裁缝铺的蓝粉笔灰。"
+              "text": "椅背沾满裁缝铺的蓝粉笔灰。谁刚穿白裤子坐过，起身怕是要喜提两条蓝杠。"
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "伊里丝大姐画粉笔灰比我洒炭灰还狠。还是站着吧。"
             }
           ]
         }
@@ -120,7 +133,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "椅背上刻着一颗歪歪扭扭的北辰星。"
+              "text": "扶手被刻得坑坑洼洼，半边是歪星图，半边是有人拿小刀算了一半的烤肉欠账。"
             }
           ]
         }
@@ -138,7 +151,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "一颗黄铜纽扣卡在木缝里。旁边还有半截线头。"
+              "text": "左腿比右腿短半寸，底下垫着本装订倒了的第二版《防呆指南》。"
             }
           ]
         }
@@ -156,7 +169,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "椅脚的薄荷让人踩过，坐下来就闻到了。"
+              "text": "薄荷长疯了，从椅缝里钻出来半截。刚坐下，裤腿就凉飕飕的。"
             }
           ]
         }
@@ -174,7 +187,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "有人把一枚毛线球塞在扶手下。面团大概还会回来。"
+              "text": "扶手底下卡着团啃秃的毛线球。面团上次在这儿和毛线搏斗了整整一下午，平局。"
             }
           ]
         }
@@ -192,7 +205,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "扶手上摆着半只核桃壳，里头铺了一层鸟绒。"
+              "text": "扶手上落着半只核桃壳，里面铺满鸟绒。松鼠和麻雀为了这半个壳已经吵了三天。"
             }
           ]
         }
@@ -291,7 +304,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "座板下留着一排小字：「等到对面那张椅子也坐满了，就发车。」"
+              "text": "椅腿边落满车夫磕的烟灰，座板磨得发亮。坐久了屁股底下一股松脂味。"
             }
           ]
         }
@@ -922,27 +935,33 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "surprise",
-              "text": "大陶缸贴着红纸条：「严禁偷吃，包括橘猫」。缸盖正中压着一块泛着冷青光的古代圆盘。",
+              "text": "大陶缸口压着一块泛冷青光的古代圆盘，缸身拿红漆刷着大字：「偷吃者斩，猫也不行」。",
               "emphasis": "古代圆盘"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "sweat",
-              "text": "老巴叔，您真把昨晚砸穿柴房顶的东西搬来压酸萝卜了？"
+              "text": "老巴叔，您真把天上掉下来的东西搬来压酸萝卜了？"
+            },
+            {
+              "speaker": "老巴叔",
+              "portrait": "uncle_ba",
+              "mood": "neutral",
+              "text": "捅过了。不烫，不炸，十二斤半。"
             },
             {
               "speaker": "老巴叔",
               "portrait": "uncle_ba",
               "mood": "sweat",
-              "text": "拿棍捅过了，不烫不炸，刚好十二斤半。罗兰叫它青风之印非要收，先赔块一样重的石头。",
+              "text": "罗兰管它叫青风之印非要收走。想借？先扛块一样重的石头顶班。",
               "emphasis": "青风之印"
             },
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "话还没说完，东门外忽然响起急促的路钟声！圆盘青光一跳，莱恩怀里的罗盘针直指上游旧桥。",
+              "text": "话没落音，东门外忽然急促敲响路钟！圆盘青光一跳，莱恩兜里的罗盘直指上游。",
               "sfx": "wind_dial",
               "sfx_at": "路钟"
             },
@@ -950,13 +969,13 @@
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "surprise",
-              "text": "怎么这会儿响桥头路钟？那两车面粉今早是我帮着装的，按时辰早该过河了。"
+              "text": "这时候敲哪门子路钟？今早那两车面粉按点早该过桥了。"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "serious",
-              "text": "不对，那是上游那口钟！老桥早被春汛冲断了，快出东门上驿道拦车！",
+              "text": "坏了，是上游那口钟！老桥早冲断了，快出东门拦车！",
               "emphasis": "上游那口钟"
             }
           ],
@@ -983,7 +1002,13 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "缸盖缝里咕嘟冒出一串气泡。莱恩刚俯身凑近，鼻尖便挨了一滴酸萝卜卤。"
+              "text": "缸缝里咕嘟冒出一串泡。莱恩凑近闻，鼻尖啪嗒挨了一滴酸萝卜卤。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "sweat",
+              "text": "……嘶！真酸！"
             }
           ]
         },
@@ -997,8 +1022,8 @@
             {
               "speaker": "老巴叔",
               "portrait": "uncle_ba",
-              "mood": "happy",
-              "text": "站远些，莱恩。你小时候也爱趴缸边偷看，我先后从里头替你捞过两顶帽子。"
+              "mood": "angry",
+              "text": "离缸远点！你小时候趴这儿偷看，我从里头捞过你两顶帽子。"
             }
           ]
         },
@@ -1012,7 +1037,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "旧平底锅压着缸盖。锅柄新刻了一行字：「借走此锅者，须另找十二斤半重物顶缸。」"
+              "text": "一只旧平底锅稳稳压着缸盖。锅柄拿钉子歪歪扭扭刻着：「十二斤半，缺一两不借」。"
             }
           ],
           "actions": []
@@ -1110,13 +1135,13 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "happy",
-              "text": "橘猫面团摊开四爪晒肚皮。手刚挨上去，喉咙里就拉起了风箱。"
+              "text": "橘猫面团四仰八叉晒肚皮。手刚挨上去，喉咙里立刻拉起风箱。"
             }
           ]
         },
         {
           "condition": {
-            "inspect_count_gte": 1,
+            "inspect_count_eq": 1,
             "flag": "flag_fed_cat_dough",
             "equals": false
           },
@@ -1125,7 +1150,29 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "sweat",
-              "text": "你又摸了一把。面团伸出一只爪子，把你的手推到装烤小鱼的口袋上。",
+              "text": "你又摸了一把。面团睁开一只眼，拿爪子精准把你的手推向装烤小鱼的衣兜。",
+              "emphasis": "烤小鱼"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "inspect_count_gte": 2,
+            "flag": "flag_fed_cat_dough",
+            "equals": false
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "sweat",
+              "text": "啪。第三下刚伸过去，面团没亮爪子，只用肉垫狠狠拍开了你的手背。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "sweat",
+              "text": "白嫖额度用完了。没带烤小鱼，它连呼噜都懒得打。",
               "emphasis": "烤小鱼"
             }
           ]
@@ -1139,7 +1186,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "面团把肚皮翻过来，爪子往旁边挪了挪。看来那条鱼还管一回摸肚皮。"
+              "text": "面团大度地翻过肚皮，允许你再蹭两把。至于第二条鱼，它决定先闭眼假装没想。"
             }
           ]
         }
@@ -1152,7 +1199,7 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "neutral",
-              "text": "巴顿在猫窝边画了条线，写着「止步」。面团把窝往线外挪了半尺。"
+              "text": "巴顿在猫窝边画了条粉笔线写「止步」。面团连夜把窝往线外挪了半尺。"
             }
           ],
           "actions": [
@@ -1171,13 +1218,13 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "happy",
-              "text": "面团翻身坐起，三口吃完鱼，从肚皮底下扒出一枚旧铜币，推到莱恩手边。"
+              "text": "面团翻身坐直，三口吞掉烤鱼，从肚皮底下扒出枚旧铜币推到莱恩脚边。"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "happy",
-              "text": "还给钱哪？小哥，快收下。它开始往回勾了！"
+              "text": "哟，还结账？快捡，它反悔开始往回勾了！"
             }
           ],
           "actions": [
@@ -1346,18 +1393,18 @@
               "speaker": "老巴叔",
               "portrait": "uncle_ba",
               "mood": "happy",
-              "text": "哟，把大厨也叫过来了？缸上这十二斤半纹丝没动，顺道问问压缸石，还是打听早上的热闹？"
+              "text": "哟，把大厨也拉来了？十二斤半纹丝没动。问缸，还是打听早上的笑话？"
             }
           ],
           "choices": [
             {
-              "label": "拿这东西压缸，压得住吗？",
+              "label": "拿这东西压缸，真压得住？",
               "lines": [
                 {
                   "speaker": "老巴叔",
                   "portrait": "uncle_ba",
                   "mood": "happy",
-                  "text": "比青石还稳。掀盖瞧一眼，压了一宿，顶上那层酸萝卜一根也没浮头。"
+                  "text": "比青石稳。压了一宿，一根酸萝卜没浮头。"
                 }
               ],
               "actions": [
@@ -1375,8 +1422,14 @@
                   "speaker": "老巴叔",
                   "portrait": "uncle_ba",
                   "mood": "sweat",
-                  "text": "金头发那团长？今早来收圣物踩滑萝卜栽进东门草垛，爬起来头一句竟问头发上的麦穗显不显眼。",
+                  "text": "金毛那团长？踩滑萝卜一头扎进东门草垛。",
                   "emphasis": "东门草垛"
+                },
+                {
+                  "speaker": "老巴叔",
+                  "portrait": "uncle_ba",
+                  "mood": "happy",
+                  "text": "爬起来头一句问的不是摔伤没，是头发上的麦穗显不显眼。"
                 }
               ],
               "actions": [
@@ -1462,19 +1515,19 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "白手帕叠成工整的窄条，严严实实垫在罗兰的披风铜扣底下。"
+              "text": "白手帕叠得方方正正，严严实实垫在罗兰的披风铜扣底下。"
             },
             {
               "speaker": "罗兰",
               "portrait": "roland",
               "mood": "embarrassed",
-              "text": "小点声……这样巡夜跑起来铜扣就不敲铠甲。上回从东门一路跑过，惊醒了十七户人家。"
+              "text": "嘘，小点声。垫上它巡夜才不咣当响。上回从东门跑过，吵醒了十七户。"
             },
             {
               "speaker": "罗兰",
               "portrait": "roland",
               "mood": "happy",
-              "text": "快马刚捎来红烟堡捷报。七名矿工安然升井，白风骑士团替两位记下一笔大功！",
+              "text": "红烟堡捷报到了！七名矿工全数升井，白风骑士团替两位记大功一件！",
               "condition": {
                 "flag": "flag_ch1_completed"
               }
@@ -1491,7 +1544,13 @@
               "speaker": "罗兰",
               "portrait": "roland",
               "mood": "sweat",
-              "text": "制图师，借一步说话……你包边露出的那一角金线，没被草垛勾坏吧？",
+              "text": "制图师，借一步说话。"
+            },
+            {
+              "speaker": "罗兰",
+              "portrait": "roland",
+              "mood": "sweat",
+              "text": "你包边露出那一角金线……没被草垛勾坏吧？",
               "emphasis": "金线"
             }
           ],
@@ -1509,37 +1568,37 @@
                   "speaker": "莱恩",
                   "portrait": "raine",
                   "mood": "happy",
-                  "text": "一根丝也没勾着，顺手把里头夹着的三粒麦子也挑净了。"
+                  "text": "一根丝没勾。里头三粒麦子我也挑净了。"
                 },
                 {
                   "speaker": "罗兰",
                   "portrait": "roland",
                   "mood": "embarrassed",
-                  "text": "咳。事先声明，这上头的桂花香绝非本团长所熏。"
+                  "text": "咳。事先声明，这桂花香绝非本团长所熏！"
                 },
                 {
                   "speaker": "希尔达",
                   "portrait": "hilda",
                   "mood": "happy",
-                  "text": "莱恩刚才只提了麦子，可半个字没说桂花香。"
+                  "text": "莱恩只提了麦子，可没提桂花香。"
                 },
                 {
-                  "speaker": "旁白",
-                  "portrait": "narrator",
-                  "mood": "neutral",
-                  "text": "罗兰耳根骤红，手忙脚乱将手帕折方塞进胸甲。"
+                  "speaker": "罗兰",
+                  "portrait": "roland",
+                  "mood": "embarrassed",
+                  "text": "……"
                 },
                 {
                   "speaker": "罗兰",
                   "portrait": "roland",
                   "mood": "sweat",
-                  "text": "区区谢礼请收下：两串烤肉、四十铜币。至于东门那个坑……图上便不必标了吧。"
+                  "text": "谢礼两串烤肉、四十铜币。东门那个坑……图上就不必标了吧。"
                 },
                 {
                   "speaker": "莱恩",
                   "portrait": "raine",
                   "mood": "happy",
-                  "text": "放心，团长。我把那道坑改画成了一小枝桂花。"
+                  "text": "放心。我把那道坑改画成了一小枝桂花。"
                 }
               ],
               "actions": [
@@ -1569,13 +1628,13 @@
                   "speaker": "莱恩",
                   "portrait": "raine",
                   "mood": "neutral",
-                  "text": "我先替你夹在图册里收好，等你巡完这趟咱们再说。"
+                  "text": "先夹图册里，等你巡完再说。"
                 },
                 {
                   "speaker": "罗兰",
                   "portrait": "roland",
                   "mood": "sweat",
-                  "text": "千万夹在空白页里，上头绣的白鸽子可经不起再印一层等高线。"
+                  "text": "千万夹空白页！白鸽子经不起再印一层等高线！"
                 }
               ]
             }
@@ -1855,7 +1914,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "草缝里还露着一角白。翻过来一看，是张写着「巡逻时请留意脚下」的小纸条。"
+              "text": "草坑边还掉着两根揉皱的鸡毛掸子——像是有人摔完之后试图把现场扫平。"
             }
           ]
         }
@@ -2332,14 +2391,20 @@
             {
               "speaker": "巴顿",
               "portrait": "mayor_barton",
-              "mood": "happy",
-              "text": "莱恩你评评理，第四版这句「捡到流星，先试凉热」，我划掉一回，老巴就添回来一回。"
+              "mood": "angry",
+              "text": "莱恩，你来评评理！"
+            },
+            {
+              "speaker": "巴顿",
+              "portrait": "mayor_barton",
+              "mood": "sweat",
+              "text": "第四版这句「捡到流星，先试凉热」，我划掉一回，老巴就偷摸添回来一回！"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
-              "mood": "sweat",
-              "text": "红笔借我，直接改成「捡到流星，先找老巴」，这回看老爷子还能添啥。"
+              "mood": "happy",
+              "text": "红笔递我，改成「捡到流星，先找老巴」。看老爷子还添啥。"
             }
           ],
           "actions": [
@@ -3758,13 +3823,38 @@
       "sprite_path": "res://assets/sprites/market/guild/furnace.png",
       "default": [
         {
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "风箱一响，炉膛通红。铁砧上偏偏躺着一枚比铜币还小的迷你马蹄铁。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "surprise",
+              "text": "这么小？给哪匹马钉的？"
+            },
+            {
+              "speaker": "布兰",
+              "portrait": "brann",
+              "mood": "embarrassed",
+              "text": "……木马。少打听。"
+            }
+          ]
+        },
+        {
           "condition": {},
           "lines": [
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "风箱一响，炉膛亮起来。一枚比铜币还小的马蹄铁躺在砧上。订单写着「给木马钉上，别让孩子摔下来」。"
+              "text": "炉火烧得旺。那枚迷你马蹄铁还端端正正躺在砧角，布兰没舍得收起来。"
             }
           ]
         }
@@ -3786,7 +3876,13 @@
               "speaker": "布兰",
               "portrait": "brann",
               "mood": "neutral",
-              "text": "手腕抬高一点儿，对，扣子得刚好卡在这儿，挥锤或者拉弓的时候才不磨骨头。"
+              "text": "腕子抬高。"
+            },
+            {
+              "speaker": "布兰",
+              "portrait": "brann",
+              "mood": "neutral",
+              "text": "对，扣卡这儿，拉弓才不磨骨头。少废话，自己戴上试试。"
             }
           ]
         },
@@ -3797,7 +3893,7 @@
               "speaker": "布兰",
               "portrait": "brann",
               "mood": "happy",
-              "text": "新腕扣敲好了，戴上试着挠挠后脑勺，挠得着又不夹肉才算合手。",
+              "text": "戴上挠挠后脑勺。挠得着又不夹肉，就算合手。",
               "condition": {
                 "flag": "flag_prologue_completed",
                 "equals": false
@@ -3807,7 +3903,7 @@
               "speaker": "布兰",
               "portrait": "brann",
               "mood": "happy",
-              "text": "签完过路簿要北上了？翻过关口有我早年搭的山口工坊，左手风箱拉旺，头一炉重铸算我请的。",
+              "text": "签完名要北上了？过关口有我搭的山口工坊，风箱拉旺，头一炉重铸算我请。",
               "condition": {
                 "flag": "flag_prologue_completed"
               }
@@ -3816,7 +3912,7 @@
               "speaker": "布兰",
               "portrait": "brann",
               "mood": "happy",
-              "text": "听说红烟堡那台大铁家伙给你们停住了？山口工坊的炭还留着，北上霜镜高地前顺道来试锤。",
+              "text": "红烟堡那铁家伙给你们捶停了？行。山口工坊炭还热，去北境前再来试锤。",
               "condition": {
                 "flag": "flag_ch1_completed"
               }
@@ -3833,13 +3929,25 @@
       "sprite_path": "res://assets/sprites/market/guild/parcels.png",
       "default": [
         {
-          "condition": {},
+          "condition": {
+            "inspect_count_eq": 0
+          },
           "lines": [
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "左格写着「晴天」，右格写着「下雨」。两边摆的都是油纸袋。"
+              "text": "左格木牌刻着「晴天」，右格刻着「下雨」。两格塞的全是一模一样的油纸袋。"
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "sweat",
+              "text": "问过奈拉区别在哪。她说晴天袋卖三铜币，下雨袋卖四铜币，防潮靠心诚。"
             }
           ]
         }
@@ -3861,7 +3969,7 @@
               "speaker": "奈拉",
               "portrait": "nella",
               "mood": "neutral",
-              "text": "药汤和鼠尾草茶记得塞袋口，打起架来顺手就摸得着。烤鱼趁现在吃，别等上了阵才想起来。"
+              "text": "药汤和茶塞袋口，别压底。烤鱼趁出门前吃完，打起架来没人等你挑鱼刺。"
             }
           ]
         },
@@ -3872,7 +3980,7 @@
               "speaker": "奈拉",
               "portrait": "nella",
               "mood": "happy",
-              "text": "慢慢挑。远行缺干粮或铁砂，底下两层货架都码齐了。"
+              "text": "缺干粮还是缺铁砂？都在底下两层。不讲价。"
             }
           ]
         }
@@ -3886,13 +3994,25 @@
       "sprite_path": "res://assets/sprites/market/guild/apothecary.png",
       "default": [
         {
-          "condition": {},
+          "condition": {
+            "inspect_count_eq": 0
+          },
           "lines": [
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "每只瓶塞上都刻着不同的凹槽。夜里不用点灯，药师也能摸出区别。"
+              "text": "一排玻璃瓶按高矮排得像列队士兵，每只软木塞上都刻了不同的凹槽。"
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "sweat",
+              "text": "别动。上次我不小心把薄荷瓶歪了半寸，奥里盯着我调了三分钟角度。"
             }
           ]
         }
@@ -3913,8 +4033,14 @@
             {
               "speaker": "奥里",
               "portrait": "orio",
-              "mood": "neutral",
-              "text": "柜台绿色那瓶才是给人喝的药汤，窗台上那瓶？那是给薄荷浇水的肥水，千万别端错了。"
+              "mood": "serious",
+              "text": "手别乱碰。柜台绿瓶才是药汤，窗台那瓶是薄荷肥水。"
+            },
+            {
+              "speaker": "奥里",
+              "portrait": "orio",
+              "mood": "sweat",
+              "text": "上个月罗兰顺手端错灌了一大口，硬夸我新配方「回味厚重」。"
             }
           ]
         },
@@ -3924,8 +4050,8 @@
             {
               "speaker": "奥里",
               "portrait": "orio",
-              "mood": "happy",
-              "text": "药汤补气，鼠尾草茶醒神。攒了野外材料，也可以拿来我这儿试着炼两罐。"
+              "mood": "neutral",
+              "text": "药汤补气，鼠尾草茶醒神。带材料来炼药可以，别把泥点蹭我秤盘上。"
             }
           ]
         }
@@ -4014,7 +4140,13 @@
               "speaker": "贝丝",
               "portrait": "bess",
               "mood": "neutral",
-              "text": "刚出炉的麦包烫嘴得很，得先晾两分钟。你瞧门口等着讨渣的那只麻雀，每天比客人还准时。"
+              "text": "刚出炉，烫嘴！晾两分钟再咬。"
+            },
+            {
+              "speaker": "贝丝",
+              "portrait": "bess",
+              "mood": "happy",
+              "text": "瞧门口那三只肥麻雀，每天卡着出炉点准时来讨渣，比账房还准。"
             }
           ]
         },
@@ -4025,7 +4157,7 @@
               "speaker": "贝丝",
               "portrait": "bess",
               "mood": "happy",
-              "text": "今天想吃咸麦包，还是来块甜蓝莓塔？",
+              "text": "咸麦包，还是蓝莓塔？",
               "condition": {
                 "flag": "flag_prologue_completed",
                 "equals": false
@@ -4035,7 +4167,7 @@
               "speaker": "贝丝",
               "portrait": "bess",
               "mood": "happy",
-              "text": "南坡那小姑娘前两天来学烤麦包，头一炉就把边烤焦了。我刚要教她看火，她说照你们爱吃的烤的。",
+              "text": "南坡那小丫头来学烤麦包，头一炉全烤焦了边。我刚要教看火，她说就照你们爱吃的烤。",
               "condition": {
                 "flag": "flag_prologue_completed"
               }
@@ -4044,7 +4176,7 @@
               "speaker": "贝丝",
               "portrait": "bess",
               "mood": "happy",
-              "text": "希尔达回红烟堡露了一手炖菜？回头把改良方借我瞧瞧，说不定能烤出一炉辣麦包呢。",
+              "text": "听说希尔达在红烟堡露了一手炖菜？方子借我瞄一眼，没准能烤出辣麦包呢。",
               "condition": {
                 "flag": "flag_ch1_completed"
               }
@@ -4061,13 +4193,25 @@
       "sprite_path": "res://assets/sprites/market/guild/gown.png",
       "default": [
         {
-          "condition": {},
+          "condition": {
+            "inspect_count_eq": 0
+          },
           "lines": [
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "衣架背后缝了一只口袋，里面躺着两枚备用纽扣和一颗糖。"
+              "text": "试衣架背后暗袋里摸出两枚备用纽扣，外加一颗被压扁的薄荷糖。"
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "糖纸粘着蓝粉笔灰。还是留给朵莉吧。"
             }
           ]
         }
@@ -4089,7 +4233,7 @@
               "speaker": "伊里丝",
               "portrait": "iris",
               "mood": "neutral",
-              "text": "跑远路的人总嫌护甲死板，我把棉花绗成小方格，摔一跤也不会全挤到一头。"
+              "text": "跑远路穿铁甲太死板。我把棉花绗成小方格，栽跟头也不会全挤一坨。"
             }
           ]
         },
@@ -4100,7 +4244,7 @@
               "speaker": "伊里丝",
               "portrait": "iris",
               "mood": "happy",
-              "text": "护带的活结记得打在外侧，跑起来才不硌胳膊。"
+              "text": "活结打外侧，不硌胳膊。弄开线了随时拿回来免费缝。"
             }
           ]
         }
@@ -4120,7 +4264,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "旧图上的广场到这里原本是一条水渠。现在药房门前的石缝里，偶尔还会长出水草。"
+              "text": "泛黄的旧镇图上，广场到药房原本是条水渠。难怪药房石缝里至今还能冒出水草。"
             }
           ]
         }
@@ -4141,8 +4285,14 @@
             {
               "speaker": "索伦",
               "portrait": "soren",
+              "mood": "serious",
+              "text": "莱恩，你上回标的近路笔直穿进了面包坊后厨。"
+            },
+            {
+              "speaker": "索伦",
+              "portrait": "soren",
               "mood": "neutral",
-              "text": "莱恩，你上回标的近路笔直穿过面包坊后厨。下回动笔前，好歹先问问贝丝愿不愿意。"
+              "text": "下回画近路前，好歹问问贝丝愿不愿让人踩她面粉袋。"
             }
           ]
         },
@@ -4153,7 +4303,7 @@
               "speaker": "索伦",
               "portrait": "soren",
               "mood": "happy",
-              "text": "出门认准黄铜路针。上回有个小伙子光顾着顺面包香走，绕回我柜台整整三趟。",
+              "text": "出门别忘路针。上回有位外乡人顺面包香走，绕回我柜台三趟。",
               "condition": {
                 "flag": "flag_prologue_completed",
                 "equals": false
@@ -4163,7 +4313,7 @@
               "speaker": "索伦",
               "portrait": "soren",
               "mood": "happy",
-              "text": "真背起图筒去画六域了？把赤铜峡谷的矿道画明白，回来我拿整盒新炭笔跟你换拓本。",
+              "text": "真出远门画六域了？把赤铜峡谷的矿道画准，回来我拿整盒炭笔换拓本。",
               "condition": {
                 "flag": "flag_prologue_completed"
               }
@@ -4172,7 +4322,7 @@
               "speaker": "索伦",
               "portrait": "soren",
               "mood": "happy",
-              "text": "红烟堡新支管和升降台的图带回来了？好小子，整盒新炭笔归你，下回连霜镜高地也一并画上！",
+              "text": "红烟堡升降台图带回来了？行，整盒炭笔归你，下回霜镜高地也一并画上。",
               "condition": {
                 "flag": "flag_ch1_completed"
               }
@@ -4414,8 +4564,8 @@
             {
               "speaker": "韦德",
               "portrait": "wade",
-              "mood": "neutral",
-              "text": "那只胖橘猫今早已经来排过一回队了。钱是一分没带，倒挺认真地叼来块圆石头抵账。"
+              "mood": "sweat",
+              "text": "胖橘今早又来排队了。一分钱不掏，叼块鹅卵石拍我砧板上，倒挺讲理。"
             }
           ]
         },
@@ -4426,7 +4576,7 @@
               "speaker": "韦德",
               "portrait": "wade",
               "mood": "happy",
-              "text": "待会儿回广场的话，要不要顺手捎条香烤小鱼孝敬一下面团大爷？"
+              "text": "买鱼不？顺便替我捎条烤小鱼堵堵面团大爷的嘴。"
             }
           ]
         }
@@ -4448,7 +4598,7 @@
               "speaker": "派珀",
               "portrait": "piper",
               "mood": "neutral",
-              "text": "想找近路？直接穿过集市中间那条石板街，西边是面包坊，东边挨着杂货店和药房。"
+              "text": "找铺子？直穿石板街。西边面包坊，东边杂货和药房。我赶急件先走了！"
             }
           ]
         },
@@ -4459,7 +4609,7 @@
               "speaker": "派珀",
               "portrait": "piper",
               "mood": "happy",
-              "text": "急件走桥这边，别跟着我爷爷，他每到一户都得坐下来喝碗热茶。",
+              "text": "急件走桥。千万别跟在我爷爷屁股后头，他见人就坐下喝茶。",
               "condition": {
                 "flag": "flag_prologue_completed",
                 "equals": false
@@ -4469,7 +4619,7 @@
               "speaker": "派珀",
               "portrait": "piper",
               "mood": "happy",
-              "text": "听说你们要去红烟堡？等我下回跑长途绕去赤铜峡谷，顺道替你们把家信捎回麦穗镇！",
+              "text": "真去红烟堡啦？下回我跑长途绕去赤铜峡谷，顺道替你们捎家信！",
               "condition": {
                 "flag": "flag_prologue_completed"
               }
@@ -4478,7 +4628,7 @@
               "speaker": "派珀",
               "portrait": "piper",
               "mood": "happy",
-              "text": "听爷爷说红烟堡那场大险给你们化解了！往后去霜镜高地，我的长途邮路也跟着往北扩一截。",
+              "text": "听爷爷说红烟堡那场险给你们解了！下回北上霜镜高地，我的邮路也跟过去。",
               "condition": {
                 "flag": "flag_ch1_completed"
               }
@@ -4503,7 +4653,7 @@
               "speaker": "伯特",
               "portrait": "bert",
               "mood": "neutral",
-              "text": "来挑个结实点的厚麻袋。新麦子才刚入仓几天，地窖里的耗子都快吃得跟猫一样胖了。"
+              "text": "挑厚麻袋呢。地窖耗子吃得快赶上橘猫肥了，薄袋子一啃就漏。"
             }
           ]
         },
@@ -4514,7 +4664,7 @@
               "speaker": "伯特",
               "portrait": "bert",
               "mood": "happy",
-              "text": "你说这袋口缝这么宽，到底是防耗子钻进去，还是方便人家搬家呢？"
+              "text": "袋口缝这么宽，也不知是装麦子，还是给耗子装大门。"
             }
           ]
         }
@@ -4536,7 +4686,13 @@
               "speaker": "吉普",
               "portrait": "kip",
               "mood": "neutral",
-              "text": "地图店的地球仪能转，布兰师傅的砂轮也能转，可惜全镇只有一样肯让我伸手摸。"
+              "text": "地图店地球仪能转，布兰师傅砂轮也能转。"
+            },
+            {
+              "speaker": "吉普",
+              "portrait": "kip",
+              "mood": "sweat",
+              "text": "……全镇就这两样会转的东西，偏偏一样都不准我摸！"
             }
           ]
         },
@@ -4547,7 +4703,7 @@
               "speaker": "吉普",
               "portrait": "kip",
               "mood": "happy",
-              "text": "要找铁匠铺吗？竖起耳朵听着打铁声往西南拐就到了。"
+              "text": "找铁匠铺？听叮当声往西南拐。"
             }
           ]
         }
@@ -4569,7 +4725,7 @@
               "speaker": "朵莉",
               "portrait": "dolly",
               "mood": "neutral",
-              "text": "妈妈让我挑一只最大的麦包，我已经挨个比划三回了。"
+              "text": "妈妈说买最大的麦包。我拿手掌量三遍了，还是左边这只胖一点点。"
             },
             {
               "condition": {
@@ -4578,7 +4734,7 @@
               "speaker": "朵莉",
               "portrait": "dolly",
               "mood": "happy",
-              "text": "莱恩哥哥，顺着石缝水草那条路我走通了！回来时我自己也画了条近路，猜通到哪儿？"
+              "text": "莱恩哥哥，石缝水草那条路我走通啦！我自己也画了条近路，猜通哪儿？"
             }
           ]
         },
@@ -4589,7 +4745,7 @@
               "speaker": "朵莉",
               "portrait": "dolly",
               "mood": "happy",
-              "text": "把两只小麦包并排拼在一起，能不能算成一只大的呀？"
+              "text": "两只小麦包贴一起，算不算一只大的？"
             },
             {
               "condition": {
@@ -4598,7 +4754,7 @@
               "speaker": "朵莉",
               "portrait": "dolly",
               "mood": "happy",
-              "text": "我把金穗面包坊也画上去了。这样回家的路上就多出一顿热早饭。"
+              "text": "我把面包坊也画上去了！以后回家路上直接顺拐吃早饭。"
             }
           ]
         }
@@ -4618,7 +4774,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "篮底压着半张油纸，写着「带地图，带水壶」。底下换了个人的笔迹，「麦包呢？」"
+              "text": "竹篮底落满麦包焦屑，柄上系了根红布条防拿混。希尔达顺手多画了个叉在布条背面。"
             },
             {
               "condition": {
@@ -4627,7 +4783,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "纸条背面添了一行歪歪扭扭的小字。「给大厨留一个。土豆馅，趁热。」"
+              "text": "篮边多塞了个鼓鼓囊囊的油纸包，摸着还烫手，是专给大厨留的土豆馅麦包。"
             }
           ]
         }
@@ -4689,7 +4845,7 @@
               "speaker": "萝文",
               "portrait": "rowan",
               "mood": "neutral",
-              "text": "左边这筐苹果偏脆，右边这筐更甜。至于两筐怎么各少了一只……你去问我那馋嘴弟弟吧。"
+              "text": "左筐偏脆，右筐偏甜。两筐怎么各少一只？去揪我那馋嘴弟弟问。"
             }
           ]
         },
@@ -4700,7 +4856,7 @@
               "speaker": "萝文",
               "portrait": "rowan",
               "mood": "happy",
-              "text": "低头系围裙的工夫，又少了一只红苹果。吉普八成刚溜过去。"
+              "text": "低头系个围裙，又少一只！吉普准刚从这儿溜过。"
             }
           ]
         }
@@ -4722,7 +4878,7 @@
               "speaker": "紫罗",
               "portrait": "violet",
               "mood": "neutral",
-              "text": "这杯菊花露里泡着三朵清晨摘的小雏菊，喝完记得把杯子还我，回头正好拿来插花。"
+              "text": "刚泡的小雏菊露。喝完杯子放回摊角，别像老乔似的端走三天不还。"
             }
           ]
         },
@@ -4733,7 +4889,7 @@
               "speaker": "紫罗",
               "portrait": "violet",
               "mood": "happy",
-              "text": "闻闻看，今天特意换了刚沾着露水的新鲜花瓣。"
+              "text": "闻闻看？今早带露水刚掐的。"
             }
           ]
         }
@@ -4755,7 +4911,7 @@
               "speaker": "塔里克",
               "portrait": "tarek",
               "mood": "neutral",
-              "text": "往左挪半步，今天风大，别让炭烟把二位一块儿熏熟了。"
+              "text": "往左站！风往东吹，别把二位跟肉一块熏熟了。"
             }
           ]
         },
@@ -4766,7 +4922,7 @@
               "speaker": "塔里克",
               "portrait": "tarek",
               "mood": "happy",
-              "text": "闻见香味啦？这回要不要多给你撒点红辣椒？"
+              "text": "来两串？红辣椒双倍不？"
             }
           ]
         }
@@ -4788,7 +4944,7 @@
               "speaker": "卢",
               "portrait": "lew",
               "mood": "neutral",
-              "text": "昨晚我就睡在二楼靠窗那张床，今早鸡还没打鸣呢，先让楼下的烤面包香给馋醒了。"
+              "text": "昨晚睡二楼靠窗。鸡还没叫呢，先被楼下烤面包香活活馋醒了。"
             }
           ]
         },
@@ -4799,7 +4955,7 @@
               "speaker": "卢",
               "portrait": "lew",
               "mood": "happy",
-              "text": "想找面包坊？往南走，闭着眼跟着香味走准没错。"
+              "text": "面包坊？往南闭眼闻着走就行。"
             }
           ]
         }
@@ -4813,13 +4969,25 @@
       "sprite_path": "res://assets/sprites/market/commons/post.png",
       "default": [
         {
-          "condition": {},
+          "condition": {
+            "inspect_count_eq": 0
+          },
           "lines": [
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "门前的信分成两摞。左边捆得整整齐齐，右边只有一封。「爷爷，早饭在锅里。派珀。」"
+              "text": "门前红邮筒塞得鼓囊囊的，信口卡着一只派珀赶早出门落下的羊皮手套。"
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "门廊挂着两只补丁邮包，大的磨透了底，小的扣子上挂了串叮当作响的旧铜铃。"
             }
           ]
         }
@@ -4833,13 +5001,25 @@
       "sprite_path": "res://assets/sprites/market/commons/bell.png",
       "default": [
         {
-          "condition": {},
+          "condition": {
+            "inspect_count_eq": 0
+          },
           "lines": [
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "门上的小铜铃裹着一圈毛线。窗台摆了双巴掌大的鞋，一只穿好了鞋带，另一只还在等。"
+              "text": "门上小铜铃被人拿毛线裹了三层。屋里隐约传出巴顿和老巴叔争吵「一小把盐算几两」的闷响。"
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "窗台晾着两只鞋，一只是巴顿的正装皮靴，另一只沾着半干的酸萝卜卤。"
             }
           ]
         }
@@ -4853,13 +5033,25 @@
       "sprite_path": "res://assets/sprites/market/commons/fisher.png",
       "default": [
         {
-          "condition": {},
+          "condition": {
+            "inspect_count_eq": 0
+          },
           "lines": [
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "桨上有道刻痕，正好和门框上的一道齐平。再往上，歪歪扭扭刻了四个字：「我又长了」。"
+              "text": "檐下晒着一长串干鱼。离地最高那条也缺了个尾巴——不知哪只胖橘跳起来够到的。"
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "sweat",
+              "text": "韦德刚把鱼绳又升了半尺。我赌面团明天会去借隔壁的矮凳。"
             }
           ]
         }
@@ -4873,13 +5065,25 @@
       "sprite_path": "res://assets/sprites/market/commons/garden.png",
       "default": [
         {
-          "condition": {},
+          "condition": {
+            "inspect_count_eq": 0
+          },
           "lines": [
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "花盆底下压着一张旧地图。背面仔细记着，哪一丛喜阴，哪一丛能多晒半个钟头。"
+              "text": "三盆绣球花摆在门阶正中，偏偏挡住索伦每天出门要迈的那只脚。"
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "东侧花盆底有道新划痕。索伦半夜偷挪了半尺，天亮又被紫罗婆婆原样端了回来。"
             }
           ]
         }
@@ -4893,13 +5097,31 @@
       "sprite_path": "res://assets/sprites/market/commons/farm.png",
       "default": [
         {
-          "condition": {},
+          "condition": {
+            "inspect_count_eq": 0
+          },
           "lines": [
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "墙上挂着一把小镰刀，刃口是木头削的。门槛边排着三双沾着麦芒的靴子。"
+              "text": "门槛边三双沾泥的靴子。最小那双靴筒里塞满干草，硬生生垫得比姐姐那双还高半寸。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "happy",
+              "text": "吉普上周硬说自己窜个儿了，结果一走路鞋跟往下漏草，从院门口撒到石井。"
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "门缝后头冷不丁伸出两根指头，飞快把最小那双靴子拖回屋里去了。"
             }
           ]
         }
@@ -4913,13 +5135,25 @@
       "sprite_path": "res://assets/sprites/market/commons/mint.png",
       "default": [
         {
-          "condition": {},
+          "condition": {
+            "inspect_count_eq": 0
+          },
           "lines": [
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "窗缝里透出一股清凉的香味。门边的小碟里留了几片薄荷叶，纸上写着「晕车的邻居请自取」。"
+              "text": "门廊吊着七捆倒挂的薄荷，按长度从左到右排成一条斜线，一根歪叶都没有。"
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "窗台小碟里搁着几片新鲜薄荷。顺手搓了一片，呛得鼻梁直冒凉气。"
             }
           ]
         }
@@ -4933,13 +5167,25 @@
       "sprite_path": "res://assets/sprites/market/commons/hearth.png",
       "default": [
         {
-          "condition": {},
+          "condition": {
+            "inspect_count_eq": 0
+          },
           "lines": [
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "柴垛码得齐齐整整，最底下留了个小洞。一截橘色的尾巴尖刚从里面收回去。"
+              "text": "柴垛码得跟砖墙似的，最底偏偏空着个洞。一截橘尾巴刚从里头缩进去。"
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "墙根靠着两把烤串铁签，尖头被布兰拿铁锤敲得极齐。大概是表弟干活太糙看不过眼。"
             }
           ]
         }
@@ -4953,13 +5199,25 @@
       "sprite_path": "res://assets/sprites/market/commons/bird.png",
       "default": [
         {
-          "condition": {},
+          "condition": {
+            "inspect_count_eq": 0
+          },
           "lines": [
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "鸟屋前的小碗里盛着清水。边上还搁了只更小的碗，里面只有一颗麦粒。"
+              "text": "鸟屋前并排两只水碗。大碗喝水，小碗摆着一颗被蓝雀嫌弃了三天的瘪麦粒。"
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "檐下挂了只蓝布缝的小鸟。风一吹就猛撞窗框，咚咚响得像有人催门。"
             }
           ]
         }
@@ -4973,13 +5231,25 @@
       "sprite_path": "res://assets/sprites/market/commons/lace.png",
       "default": [
         {
-          "condition": {},
+          "condition": {
+            "inspect_count_eq": 0
+          },
           "lines": [
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "窗纱上补了一只蓝蝴蝶。隔着半扇窗，另一只红蝴蝶正好落在它旁边。"
+              "text": "纱窗上缝着只蓝布蝴蝶，用来遮住去年烤炉冒烟熏出的洞。窗边还飘着隔夜焦糖味。"
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "门阶上撒着一圈面包渣，三只麻雀吃得圆滚滚，见你走近连蹦都懒得蹦一下。"
             }
           ]
         }
@@ -4993,13 +5263,50 @@
       "sprite_path": "res://assets/sprites/market/commons/dairy.png",
       "default": [
         {
-          "condition": {},
+          "condition": {
+            "inspect_count_eq": 0
+          },
           "lines": [
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "两只奶罐擦得能照见人影。罐盖上贴着便条：「空罐放左边。要是送来的是奶酪，敲两下门。」"
+              "text": "两只铁奶罐擦得能照人影。左边罐里没装奶，塞了一只刚搓洗完的骑士白手套。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "sweat",
+              "text": "罗兰不敢把白手套晒院里，怕又被路过角羊叼去磨牙。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "inspect_count_eq": 1
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "surprise",
+              "text": "你手欠叩了叩右边那只罐盖。里头闷闷「咕」了一声，一只青蛙顶开盖缝瞪了你一眼。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "sweat",
+              "text": "……嘘，别跟罗兰说。不然今晚全镇都得听他吹号捉青蛙。"
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "右边奶罐盖从里头抵死了。算了，这罐子现在归青蛙管。"
             }
           ]
         }
@@ -5022,13 +5329,13 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "分信柜的最下面一格空着。柜门上原本写着「派珀」，又被小刀刮掉了。"
+              "text": "分信柜最底一格塞满陈年退信，唯独左边空着半掌宽。门板上刻过的「派珀」被拿砂纸磨浅了。"
             },
             {
-              "speaker": "旁白",
-              "portrait": "narrator",
+              "speaker": "莱恩",
+              "portrait": "raine",
               "mood": "neutral",
-              "text": "一张旧签条滑了出来。「爷爷，等我也背上邮包，咱俩轮流往家里寄信吧。」"
+              "text": "派珀十二岁时非要给自己留个专属格，结果半年只收到一封自己寄自己的空白信。"
             }
           ]
         },
@@ -5039,13 +5346,13 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "巴顿寄来一张退回的小纸片。「乔，第四版的防草叉条款写好了，借你家门口试走一次。」"
+              "text": "最底格新塞进一叠巴顿的手稿，标题《第四版防草叉实操细则》，页角被邮戳盖出了油印。"
             },
             {
-              "speaker": "旁白",
-              "portrait": "narrator",
-              "mood": "neutral",
-              "text": "下面用细笔添了一句。「爷爷说行。试走那天，记得把叉子带走。——派珀」"
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "sweat",
+              "text": "派珀在封皮添了句：「借我家门试走可以，叉子别真往我鞋上戳。」"
             }
           ]
         }
@@ -5065,13 +5372,13 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "信封没写地址，只画了一个歪歪扭扭的红邮筒。寄信人一栏里有两枚指印，一大一小。"
+              "text": "一只旧信封没写地址，只画了个歪脖红邮筒，落款一大一小两个墨指印。"
             },
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "背面是乔的字。「第一次独自送到家门口。共走了二十七步，回头找了我六次。」"
+              "text": "背面是乔的红字记账：「派珀首单独立投递：二十七步，回头确认爷爷位置六次，摔跤零次。」"
             }
           ]
         }
@@ -5091,13 +5398,13 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "网梭旁缠着两种结。粗的是韦德常打的渔结，细的和杂货店包糖果的结一模一样。"
+              "text": "网梭上缠着一团死结。粗的是韦德的渔线，细的是奈拉包糖果的红绳，缠得神仙也解不开。"
             },
             {
-              "speaker": "旁白",
-              "portrait": "narrator",
-              "mood": "neutral",
-              "text": "架子上挂着一张收据。「替哥哥补网，收小鱼两条。代面团签收。——奈拉」"
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "sweat",
+              "text": "两兄妹为「到底谁先塞进盒里」吵了一星期，谁也不肯先动剪刀。"
             }
           ]
         }
@@ -5117,13 +5424,13 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "船桨背面刻着两排身高。最上面那道标着「奈拉终于追平哥哥了」。"
+              "text": "船桨背面两排刻痕。最高那道得瑟地标着「奈拉反超韦德」，旁边画了个大笑脸。"
             },
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "把桨立直才发现，妹妹那排是从一只倒扣的小木桶上量起的。"
+              "text": "低头瞧一眼桨脚，下面还留着个木桶圆印——那回量身高，妹妹压根没脱木桶。"
             }
           ]
         }
@@ -5143,13 +5450,13 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "账上记着「脆苹果少一只，甜苹果少一只」。扣在秤盘下的纸上，吉普画了三口锅。"
+              "text": "秤盘边画着三口冒烟的黑锅，旁边用炭灰划掉两笔：「脆的太酸，甜的太糊」。"
             },
             {
-              "speaker": "旁白",
-              "portrait": "narrator",
-              "mood": "neutral",
-              "text": "「试过啦。给爹煮的那锅，一半脆的、一半甜的，最好喝。」旁边有个红笔打的大勾。"
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "happy",
+              "text": "吉普偷摸苹果熬糊了两次锅底，第三次掺半锅才勉强没被萝文赶出厨房。"
             }
           ]
         }
@@ -5169,13 +5476,13 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "最大的靴筒里插着一张便条。「爹，今晚我和吉普替你收菜。」"
+              "text": "三双雨靴齐刷刷沾着黄泥，最大那双里头居然还卡着半根被踩扁的胡萝卜。"
             },
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "两双小一点的靴底都沾着泥。最大的那双也没好到哪儿去。"
+              "text": "伯特嘴上嚷嚷腰疼不下地，鞋底的新泥比两个孩子还厚一倍。"
             }
           ]
         }
@@ -5195,13 +5502,13 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "小蓝鸟的翅膀恰好缺了一块布。伊里丝把另一片用针别在写有「明早」的纸条上。"
+              "text": "小蓝布鸟缺了左翅，旁边躺着一只袖口被死死缝合的围裙——针脚粗得像蜈蚣。"
             },
             {
-              "speaker": "旁白",
-              "portrait": "narrator",
-              "mood": "neutral",
-              "text": "纸条底下有行小字。「妈妈，先补你的袖口吧。它今天站在窗台上，不用飞。」"
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "sweat",
+              "text": "朵莉趁妈妈打盹帮忙补衣服，结果伊里丝清早套袖子卡了五分钟。"
             }
           ]
         }
@@ -5221,13 +5528,13 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "积木围成的小床里坐着一只布鸟。左翅是蓝色，右翅带着妈妈围裙上的白点。"
+              "text": "积木搭的小床里端坐着布鸟，枕头底下藏着三颗朵莉赖账不肯吃的煮豌豆。"
             },
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "小床边靠着另一只歪歪扭扭的针线包。里面缝着朵莉的第一排针脚，越往后越齐。"
+              "text": "旁边针线包扎得像只刺猬。朵莉第一排针脚歪得离谱，到最后总算学会不扎自己手指了。"
             }
           ]
         }
@@ -5249,13 +5556,13 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "热麦汤能回满全队的体力和精力。锅边压着一张守夜人的便条。"
+              "text": "热麦汤能回满全队体力与精力。锅沿被人拿炭条画了三道竖杠和一只长耳兔子。"
             },
             {
-              "speaker": "旁白",
-              "portrait": "narrator",
+              "speaker": "莱恩",
+              "portrait": "raine",
               "mood": "neutral",
-              "text": "「在地窖里打赢三场，北厅就会来一只戴铃铛的小兔子。它怕生，记得离石盘远些。」"
+              "text": "看这记号：地窖里打赢三场，北厅那只戴铃铛的小兔子就会露面。离石盘远些，它怕生。"
             }
           ],
           "actions": [

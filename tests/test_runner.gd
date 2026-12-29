@@ -291,7 +291,12 @@ func _test_main_scene_integration() -> void:
 		_assert_true(book_ui.is_journal_open() and book_ui._active_tab == tab_i, "Journal tab %d" % tab_i)
 		_assert_true(book_ui.party_panel.visible == (tab_i in [4, 5]), "Party view on journal tab %d" % tab_i)
 		if tab_i == 0:
-			_assert_true(not book_ui._empty.visible and not book_ui.page_label.get_parent().visible, "Single spread hides pagination")
+			_assert_true(not book_ui._empty.visible and book_ui.page_label.get_parent().visible, "Multi-spread book shows pagination")
+			_assert_true(not book_ui.next_page_btn.disabled and book_ui.prev_page_btn.disabled, "First spread enables next page only")
+			book_ui._on_next_spread()
+			_assert_true(book_ui._current_spread_idx == 1 and not book_ui.prev_page_btn.disabled, "Turning forward reaches second spread")
+			book_ui._on_prev_spread()
+			_assert_true(book_ui._current_spread_idx == 0, "Turning back restores first spread")
 		if tab_i < entries.size():
 			_check_journal_entries(book_ui, entries[tab_i], unlocked[tab_i])
 	book_ui.close_journal()
