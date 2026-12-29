@@ -628,30 +628,76 @@ func _test_passives() -> void:
 			fight.act(GameConstants.BattleAction.DEFEND)
 	_check.call(fight.round_number == 6 and fight.unit(0).resonance_uses == 2 and fight.unit(0).bp == source.rules.bp_cap, "Two uses, BP cap and third break")
 	_check.call(fight.current_actor() == 1, "No persistent priority after limit")
-	var blaze_source: Dictionary = _slimes.duplicate(true)
-	blaze_source.foes.resize(1)
-	blaze_source.foes[0].max_hp = 9999
-	blaze_source.foes[0].max_shield = 1
+	var blaze_base: Dictionary = _slimes.duplicate(true)
+	blaze_base.foes.resize(1)
+	blaze_base.foes[0].max_hp = 9999
+	blaze_base.foes[0].max_shield = 4
+	blaze_base.rules.bp_initial = 3
+	var blaze_source: Dictionary = blaze_base.duplicate(true)
 	blaze_source.heroes[0].passives = {
-		GameConstants.PASSIVE_BREAK_BLAZE: DataManager.get_item("blaze_wind_seal").passive,
+		GameConstants.PASSIVE_BOOST_BLAZE: DataManager.get_item("blaze_wind_seal").passive,
 	}
-	blaze_source.heroes[0]["vitals"] = {"hp": 60, "sp": 30}
-	var blaze_fight: BattleEngine = BattleEngine.new(blaze_source, 42, true)
-	var first_blaze: Dictionary = blaze_fight.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot")
-	var expected_heal: int = floori(float(blaze_fight.unit(0).max_hp) * 12 / 100.0)
-	_check.call(first_blaze.get("resonance", false) and first_blaze.get("resonance_name") == "炽风共鸣", "Blaze seal triggers on break")
-	_check.call(blaze_fight.unit(0).hp == 60 + expected_heal and blaze_fight.unit(0).sp == 30 - int(DataManager.skills.skill_gale_shot.sp_cost) + 4, "Blaze seal restores HP percent and SP")
-	_check.call(blaze_fight.unit(2).burn_ticks == 2 and blaze_fight.unit(0).resonance_uses == 1, "Blaze seal ignites broken enemy")
-	for step: int in range(20):
-		if blaze_fight.round_number > 5:
-			break
-		if blaze_fight.current_actor() == 0:
-			var turn: int = blaze_fight.round_number
-			var ev: Dictionary = blaze_fight.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot")
-			_check.call(ev.get("resonance", false) == (turn == 3), "Blaze seal caps at two breaks")
-		else:
-			blaze_fight.act(GameConstants.BattleAction.DEFEND)
-	_check.call(blaze_fight.unit(0).resonance_uses == 2, "Blaze seal honors per-battle limit")
+	blaze_source.heroes[1].passives = {
+		GameConstants.PASSIVE_BOOST_BLAZE: DataManager.get_item("blaze_wind_seal").passive,
+	}
+	var base_1bp: BattleEngine = BattleEngine.new(blaze_base, 42, true)
+	var blaze_1bp: BattleEngine = BattleEngine.new(blaze_source, 42, true)
+	var base_ev1: Dictionary = base_1bp.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot", 1)
+	var blaze_ev1: Dictionary = blaze_1bp.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot", 1)
+	_check.call(not blaze_ev1.get("resonance", false) and blaze_ev1.effects[0].damage == base_ev1.effects[0].damage and blaze_1bp.unit(2).burn_ticks == 0, "Blaze seal ignores 1 BP attacks")
+	var base_2bp: BattleEngine = BattleEngine.new(blaze_base, 42, true)
+	var blaze_2bp: BattleEngine = BattleEngine.new(blaze_source, 42, true)
+	var base_ev2: Dictionary = base_2bp.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot", 2)
+	var blaze_ev2: Dictionary = blaze_2bp.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot", 2)
+	var expected_2bp: int = floori(float(32) * 1.15 * 1.9 * 1.2 * 1.18 / 2.0)
+	var ignite_count: int = blaze_ev2.effects.filter(func(e: Dictionary) -> bool: return e.get("status") == "点燃").size()
+	_check.call(blaze_ev2.get("resonance", false) and blaze_ev2.get("resonance_name") == "炽风共鸣", "Blaze seal triggers on 2 BP skill attack")
+	_check.call(blaze_ev2.effects[0].damage == expected_2bp and blaze_ev2.effects[0].damage > base_ev2.effects[0].damage, "Blaze seal adds +18% damage on 2 BP skill")
+	_check.call(blaze_2bp.unit(2).burn_ticks == 2 and ignite_count == 1, "Blaze seal applies 2-turn burn once per target")
+	var heal_ev: Dictionary = blaze_2bp.act(GameConstants.BattleAction.SKILL, -1, "skill_skillet_feast", 2)
+	_check.call(not heal_ev.get("resonance", false), "Blaze seal does not trigger on 2 BP healing skill")
+	var foe_hp_before_burn: int = blaze_2bp.unit(2).hp
+	var foe_step: Dictionary = blaze_2bp.enemy_step()
+	var burn_tick_dmg: int = maxi(1, floori(float(blaze_source.heroes[0].stats.atk) * 0.4))
+	_check.call(blaze_2bp.unit(2).burn_ticks == 1 and foe_hp_before_burn - blaze_2bp.unit(2).hp == burn_tick_dmg and not foe_step.effects.is_empty(), "Blaze burn deals 40% ATK damage after foe acts")
+	var basic_base: BattleEngine = BattleEngine.new(blaze_base, 42, true)
+	var basic_blaze: BattleEngine = BattleEngine.new(blaze_source, 42, true)
+	var basic_ev0: Dictionary = basic_base.act(GameConstants.BattleAction.ATTACK, 2, "", 2)
+	var basic_ev1: Dictionary = basic_blaze.act(GameConstants.BattleAction.ATTACK, 2, "", 2)
+	var basic_ignites: int = basic_ev1.effects.filter(func(e: Dictionary) -> bool: return e.get("status") == "点燃").size()
+	_check.call(basic_ev1.get("resonance", false) and basic_ev1.effects[0].damage == floori(32.0 * 1.18) and basic_ev1.effects[0].damage > basic_ev0.effects[0].damage, "Blaze seal boosts 2 BP basic attack hits")
+	_check.call(basic_blaze.unit(2).burn_ticks == 2 and basic_ignites == 1, "Blaze seal burns basic attack target once across 3 hits")
+	var aoe_base: Dictionary = _slimes.duplicate(true)
+	aoe_base.rules.bp_initial = 3
+	for foe: Dictionary in aoe_base.foes:
+		foe.max_hp = 9999
+		foe.max_shield = 6
+	aoe_base.heroes[0].skills = ["ex_skyline"]
+	aoe_base.skills["ex_skyline"] = DataManager.get_skill("ex_skyline")
+	var aoe_source: Dictionary = aoe_base.duplicate(true)
+	aoe_source.heroes[0].passives = {
+		GameConstants.PASSIVE_BOOST_BLAZE: DataManager.get_item("blaze_wind_seal").passive,
+	}
+	var aoe_base_fight: BattleEngine = BattleEngine.new(aoe_base, 42, true)
+	var aoe_fight: BattleEngine = BattleEngine.new(aoe_source, 42, true)
+	var aoe_base_ev: Dictionary = aoe_base_fight.act(GameConstants.BattleAction.SKILL, -1, "ex_skyline", 3)
+	var aoe_ev: Dictionary = aoe_fight.act(GameConstants.BattleAction.SKILL, -1, "ex_skyline", 3)
+	_check.call(aoe_ev.get("resonance", false) and aoe_ev.effects[0].damage > aoe_base_ev.effects[0].damage and aoe_fight.unit(2).burn_ticks == 2 and aoe_fight.unit(3).burn_ticks == 2, "Blaze seal triggers on 3 BP EX AoE and burns all living foes")
+	var cap_source: Dictionary = blaze_source.duplicate(true)
+	cap_source.heroes[0].skills = ["skill_flare"]
+	cap_source.heroes[0]["trait"] = GameConstants.TRAIT_EMBERS
+	cap_source.heroes[0]["bonuses"] = {GameConstants.TALENT_EMBER: 2}
+	cap_source.skills["skill_flare"] = DataManager.get_skill("skill_flare")
+	var cap_fight: BattleEngine = BattleEngine.new(cap_source, 42, true)
+	var cap_ev: Dictionary = cap_fight.act(GameConstants.BattleAction.SKILL, -1, "skill_flare", 2)
+	var expected_cap: int = floori(float(32) * 1.35 * 1.9 * 1.2 * 1.45)
+	_check.call(cap_ev.get("resonance", false) and cap_ev.effects[0].damage == expected_cap, "Blaze seal respects +45% extra damage cap")
+	var lethal_source: Dictionary = blaze_source.duplicate(true)
+	lethal_source.foes[0].max_hp = 1
+	var lethal_fight: BattleEngine = BattleEngine.new(lethal_source, 42, true)
+	var lethal_ev: Dictionary = lethal_fight.act(GameConstants.BattleAction.ATTACK, 2, "", 2)
+	var dead_ignites: int = lethal_ev.effects.filter(func(e: Dictionary) -> bool: return e.get("status") == "点燃").size()
+	_check.call(lethal_ev.get("resonance", false) and lethal_fight.unit(2).hp == 0 and dead_ignites == 0, "Blaze seal does not attach burn to defeated target")
 
 
 func _test_survey_opening() -> void:

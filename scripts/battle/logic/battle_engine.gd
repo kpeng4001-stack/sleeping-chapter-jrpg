@@ -369,6 +369,8 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 		actor.add_heat(1, round_number)
 		_recover(actor, GameConstants.HEAL_SP, int(actor.combat.focus) + actor.bonus(GameConstants.TALENT_BANKED), effects)
 		_restore_percent(actor, actor.talent(GameConstants.TALENT_BALLAST), effects)
+	var blaze: Dictionary = actor.blaze_boost(boost) if not actor.enemy and (action == GameConstants.BattleAction.ATTACK or skill.get("hits", 0) > 0) else {}
+	var blaze_bonus: float = float(blaze.damage_percent) / 100.0 if not blaze.is_empty() else 0.0
 	if skill.has("line"):
 		actor.ex_used = true
 		actor.bp = mini(int(_rules.bp_cap), actor.bp + actor.affix("echo"))
@@ -383,13 +385,13 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 			event["guard"] = target
 	match action:
 		GameConstants.BattleAction.ATTACK:
-			_strike(actor, _units[target], {}, boost, effects)
+			_strike(actor, _units[target], {}, boost, effects, 1.0, blaze_bonus)
 		GameConstants.BattleAction.SKILL:
 			if not actor.enemy:
 				actor.sp -= int(skill.sp_cost)
 			if skill.get("technique") == "skyline" and event.get("awakened", false):
 				actor.route += 1
-			_cast(actor, skill, target, boost, effects)
+			_cast(actor, skill, target, boost, effects, blaze_bonus)
 			if actor.advanced(40) and skill.get("rank") == 5:
 				_recover(actor, GameConstants.HEAL_SP, 1, effects)
 		GameConstants.BattleAction.ITEM:
@@ -399,6 +401,8 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 			if _rng.randf() < escape_chance():
 				outcome = GameConstants.BattleOutcome.ESCAPED
 	_partners.finish(actor, action, skill, target, round_number, _hit, effects)
+	if not blaze.is_empty():
+		_apply_blaze(actor, blaze, event, effects)
 	if actor.enemy and actor.burn_ticks > 0 and actor.hp > 0:
 		actor.burn_ticks -= 1
 		effects.append(_hit(actor, actor.burn, false, false))
@@ -421,18 +425,6 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 			if actor.on_break(round_number, _rules):
 				event["resonance"] = true
 				event["resonance_name"] = "青风共鸣"
-			var blaze: Dictionary = actor.on_blaze_break()
-			if not blaze.is_empty():
-				event["resonance"] = true
-				event["resonance_name"] = "炽风共鸣"
-				_restore_percent(actor, int(blaze.heal_percent), effects)
-				_recover(actor, GameConstants.HEAL_SP, int(blaze.sp), effects)
-				var broken_foe: BattleUnit = _units[hit.target]
-				if broken_foe.hp > 0:
-					var burn_dmg: int = maxi(1, floori(float(actor.stats.atk) * 0.4))
-					broken_foe.burn = maxi(burn_dmg, broken_foe.burn if broken_foe.burn_ticks > 0 else 0)
-					broken_foe.burn_ticks = maxi(int(blaze.burn_turns), broken_foe.burn_ticks)
-					effects.append({"target": broken_foe.slot, "status": "点燃"})
 	for foe: BattleUnit in _living(true):
 		if foe.marked_by == actor.slot:
 			foe.marked_by = -1
@@ -451,6 +443,24 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 		_partners.deliver(current_actor(), _inventory, effects, actor.enemy)
 	event["outcome"] = outcome
 	return event
+
+
+func _apply_blaze(actor: BattleUnit, blaze: Dictionary, event: Dictionary, effects: Array[Dictionary]) -> void:
+	event["resonance"] = true
+	event["resonance_name"] = "炽风共鸣"
+	var burn_dmg: int = maxi(1, floori(float(actor.stats.atk) * 0.4))
+	var turns: int = int(blaze.burn_turns)
+	var burned: Array[int] = []
+	for hit: Dictionary in effects.duplicate():
+		if not hit.has("damage") or hit.target in burned:
+			continue
+		var foe: BattleUnit = _units[hit.target]
+		if not foe.enemy or foe.hp <= 0:
+			continue
+		burned.append(foe.slot)
+		foe.burn = maxi(burn_dmg, foe.burn if foe.burn_ticks > 0 else 0)
+		foe.burn_ticks = maxi(turns, foe.burn_ticks)
+		effects.append({"target": foe.slot, "status": "点燃"})
 
 
 func _keepsake(actor: BattleUnit, event: Dictionary, skill: Dictionary, target: int) -> void:
@@ -552,7 +562,7 @@ func _support_rank(recipient: BattleUnit, skill: Dictionary, effects: Array[Dict
 				recipient.barrier = maxi(recipient.barrier, 15)
 
 
-func _cast(actor: BattleUnit, skill: Dictionary, target: int, boost: int, effects: Array[Dictionary]) -> void:
+func _cast(actor: BattleUnit, skill: Dictionary, target: int, boost: int, effects: Array[Dictionary], extra_bonus: float = 0.0) -> void:
 	var kind: String = skill.get("technique", "")
 	if actor.enemy:
 		for ally: BattleUnit in (_living(false) if skill.target == GameConstants.TARGET_ALL_ALLIES else [_units[target]]):
@@ -579,7 +589,7 @@ func _cast(actor: BattleUnit, skill: Dictionary, target: int, boost: int, effect
 		for foe: BattleUnit in _living(true):
 			if skill.target == GameConstants.TARGET_SINGLE_ENEMY and foe.slot != target and not (kind == "migrate" and foe.slot == actor.focus):
 				continue
-			_strike(actor, foe, skill, boost, effects)
+			_strike(actor, foe, skill, boost, effects, 1.0, extra_bonus)
 			if foe.hp == 0:
 				continue
 			if kind == "lullaby_spore" and _can_escape and foe.shield > 0 and not foe.triggers.has("sleep"):
@@ -840,7 +850,7 @@ func _attack_bonus(actor: BattleUnit, victim: BattleUnit, tags: Array) -> float:
 	return percent / 100.0
 
 
-func _strike(actor: BattleUnit, victim: BattleUnit, skill: Dictionary, boost: int, effects: Array[Dictionary], mitigation: float = 1.0) -> void:
+func _strike(actor: BattleUnit, victim: BattleUnit, skill: Dictionary, boost: int, effects: Array[Dictionary], mitigation: float = 1.0, extra_bonus: float = 0.0) -> void:
 	var basic: bool = skill.is_empty()
 	var tags: Array = _attack_tags(actor, skill)
 	var mark: bool = not basic and actor.data.get("trait") == GameConstants.TRAIT_MARK and _known_match(victim, tags, _known)
@@ -883,7 +893,7 @@ func _strike(actor: BattleUnit, victim: BattleUnit, skill: Dictionary, boost: in
 	var variance: float = float(_rules.variance)
 	var roll: float = 1.0 if _fixed else _rng.randf_range(1.0 - variance, 1.0 + variance)
 	var rank: int = skill.get("rank", 1)
-	var bonus: float = actor.affix("opening") / 100.0 if round_number == 1 else 0.0
+	var bonus: float = (actor.affix("opening") / 100.0 if round_number == 1 else 0.0) + extra_bonus
 	if victim.enemy:
 		bonus += _attack_bonus(actor, victim, tags) + _partners.bonus(actor, victim, kind) / 100.0
 	if "bow" in tags:

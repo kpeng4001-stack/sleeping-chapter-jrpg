@@ -227,7 +227,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 - 料理另填 `meal_effect.duration_minutes`（正整数，单位为游戏分钟，1440 分钟算一天）和非空的 `meal_effect.bonuses`。每种加成取正整数。攻击 `atk`、防御 `def`、战斗速度 `spd` 按点数增加，暴击率 `crit` 按百分点增加，探索移速 `haste` 按百分比增加，后两者各至多 100。例如 `"duration_minutes": 2160, "bonuses": {"spd": 3, "crit": 6}` 让全队获得 1 天 12 小时的战斗速度和暴击率加成。
 - 在行囊里给一人吃，HP 或 SP 补到上限。全队加成从当前世界分钟起算，同一道菜再吃刷新时长。不同菜各自计时，同一属性取最高值。如果回复量为零且每项加成都已被同等或更强的效果覆盖到期，不扣库存。战斗中只可使用补给。
 
-- 非消耗装备使用 `passive`。共鸣槽 `resonance` 支持 `break_priority`（`bp` 与 `limit` 分别为破盾回复量和每战上限）与 `break_blaze`（`heal_percent`、`sp`、`burn_turns` 与 `limit` 分别为破盾回复百分比、回复 SP、点燃轮数与每战上限）。饰品槽 `accessory` 支持 `opening_survey`、要求正整数 `spd` 的 `swift_start`，以及 `town_craft`。后者用 `stat` 指定 `atk / def / spd`，用正整数 `value` 指定加成，每次组装战斗副本时应用一次。每人一把武器、三件饰品、一个共鸣印、一件专属信物，每个物品 ID 只分配给一名队员。武器的 `slot` 与 `type` 均为 `weapon`，`weapon_type` 须与角色匹配，属性使用 `stat` 和 `value`。
+- 非消耗装备使用 `passive`。共鸣槽 `resonance` 支持 `break_priority`（`bp` 与 `limit` 分别为破盾回复量和每战上限）与 `boost_blaze`（`min_bp` 1～3、`damage_percent` 1～45、`burn_turns` 正整数，分别为触发所需 BP 下限、额外增伤百分比与灼烧轮数）。饰品槽 `accessory` 支持 `opening_survey`、要求正整数 `spd` 的 `swift_start`，以及 `town_craft`。后者用 `stat` 指定 `atk / def / spd`，用正整数 `value` 指定加成，每次组装战斗副本时应用一次。每人一把武器、三件饰品、一个共鸣印、一件专属信物，每个物品 ID 只分配给一名队员。武器的 `slot` 与 `type` 均为 `weapon`，`weapon_type` 须与角色匹配，属性使用 `stat` 和 `value`。
 - 武器专有 **awakening** 包含任务标题 title、特效名 name、效果标识 effect、说明 description、手记 note 和两步 steps。每步指定角色表已有的地域 region、战斗行为 feat 和目标 goal。调查另指定 object，代挡指定可重生 encounter。校验武器类型、行为顺序、交互和遭遇所在地域以及每个地域至多一个结尾。
 - 工坊量产武器以 native 指定首发地域，使用当地工艺同类基础值加一和专有词条。原有武器仍要求完整的 awakening。工坊由 shops 的 forge、host 及 lesson 配置，lesson 指向同房间独立的引火交互物，host 提供工坊主人肖像。
 - 武器和部分饰品的 `affix` 含 `type`、`values`、`text`。武器取两档递增正整数，强化到 +2 使用第二档，饰品仅一档。说明含一个整数占位符。+3 的额外分支取自 `GameConstants.TEMPER_PATHS`。
@@ -405,7 +405,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 - `world_minutes` 保存游戏世界累计分钟，可包含小数。v5 兼容未带此项的旧档，缺失、非数字、非有限、负值或超出支持范围时采用开局时间。一天 1440 分钟，位置与营业状态按当前时段重建。
 - `played_seconds` 是非负整秒，存读档界面暂停计时。v1～v3 即使有同名附加字段也从 0 开始，显示「旧版存档」，位置和朝向使用默认值。v4 起日期异常时显示「日期不详」。卡片上的等级、成员顺序和时长按读档规则计算。
 - v2 及更早快照恢复为满 HP/SP、0 队伍经验、空弱点记忆。自 v3 起保存战后资源，按当前配表过滤失效 ID、重复弱点并限制数值范围。未记录的成员默认满值。战斗中的行动队列和 BP 不保存。
-- 金币、经验、库存、游玩秒数等整数字段须能精确往返 JSON，非负且不超过 `2^53 - 1`，配表或玩法有更小上限时按其限制。可选的 `tertiary`、`keepsakes`、`gear_misses` 分别检查字符串列表、字符串映射和非负整数映射。
+- 铜币、经验、库存、游玩秒数等整数字段须能精确往返 JSON，非负且不超过 `2^53 - 1`，配表或玩法有更小上限时按其限制。可选的 `tertiary`、`keepsakes`、`gear_misses` 分别检查字符串列表、字符串映射和非负整数映射。
 - 高版本或不可访问的备份也受保护。此时有效主档仍能载入，菜单提示另选存档，自动和手动写入都返回 `ERR_UNAVAILABLE`。备份临时文件未通过回读校验时不更换主档。
 - [SaveSystem](../scripts/systems/save_system.gd) 先验证磁盘文件结构，损坏文件不会交给 [GameState](../autoload/game_state.gd) 修补。恢复有效记录时过滤失效角色、道具、收藏、交互与战斗 ID。`flags` 保留布尔值，`region_progress` 保留区域键并将数值限制到 0～100。变更键名时要显式迁移。下一次保存写为 v6。高版本与无法访问的文件禁止覆盖。单文件上限 4 MiB，忽略中断遗留的 `.tmp`。主文件缺失或损坏时优先读取同槽上一次有效的 `.bak`，不在读档时改写文件。
 

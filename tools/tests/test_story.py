@@ -161,8 +161,17 @@ class StoryTests(unittest.TestCase):
         self.assertEqual(chars["saen"]["title"], "极风教团外勤修士")
         self.assertEqual(chars["roland"]["title"], self.data["npcs"]["npcs"]["npc_roland"]["title"])
         self.assertEqual(chars["finn"]["title"], self.data["npcs"]["npcs"]["npc_finn"]["title"])
-        for table_file in (ROOT / "data").glob("*.json"):
-            self.assertNotIn("银币", table_file.read_text(encoding="utf8"), table_file.name)
+        for table_file in (ROOT / "data").rglob("*.json"):
+            content = table_file.read_text(encoding="utf8")
+            self.assertNotIn("银币", content, str(table_file.relative_to(ROOT)))
+            self.assertNotIn("金币", content, str(table_file.relative_to(ROOT)))
+            self.assertNotIn("白面具修士", content, str(table_file.relative_to(ROOT)))
+        for doc_file in [ROOT / "README.md", *(ROOT / "docs").rglob("*.md")]:
+            text = doc_file.read_text(encoding="utf8")
+            self.assertNotIn("白面具修士", text, str(doc_file.relative_to(ROOT)))
+            if doc_file != ROOT / "docs/story_bible.md":
+                self.assertNotIn("金币", text, str(doc_file.relative_to(ROOT)))
+                self.assertNotIn("银币", text, str(doc_file.relative_to(ROOT)))
 
         books = self.data["books"]["books"]
         for bid, title in (("book_canyon_elevator", "蒸汽电梯防跳层生存手册"),
@@ -170,7 +179,8 @@ class StoryTests(unittest.TestCase):
                            ("book_red_forge_history", "红烟堡矿脉热力学简史")):
             self.assertEqual(books[bid]["title"], title)
         self.assertEqual(self.data["skits"]["skits"]["skit_rail_grill"]["title"], "为什么矿车轨道旁边要装烧烤架")
-        self.assertEqual(self.data["items"]["items"]["blaze_wind_seal"]["passive"]["type"], "break_blaze")
+        blaze = self.data["items"]["items"]["blaze_wind_seal"]["passive"]
+        self.assertEqual(blaze, {"slot": "resonance", "type": "boost_blaze", "min_bp": 2, "damage_percent": 18, "burn_turns": 2})
         self.assertIn("cat_soot", self.props)
         self.assertIn("tavern_counter", self.props)
         self.assertIn("letter_canyon", self.data["journey"]["journey"]["quests"])

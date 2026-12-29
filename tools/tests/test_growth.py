@@ -217,6 +217,17 @@ class GrowthContracts(unittest.TestCase):
             self.assertIn("reed_bow", str(errors))
             self.assertIn("flag_unknown_reward", str(errors))
 
+    def test_boost_blaze_passive_contract(self):
+        seal = self.data["items"]["items"]["blaze_wind_seal"]["passive"]
+        with patch.object(validator, "ERRORS", []) as errors:
+            validator.check_battle_data(self.data)
+            self.assertEqual(errors, [])
+        for change in ({"min_bp": 0}, {"min_bp": 4}, {"damage_percent": 0}, {"damage_percent": 46},
+                       {"burn_turns": 0}, {"extra": 1}):
+            with self.subTest(change=change), patch.dict(seal, change), patch.object(validator, "ERRORS", []) as errors:
+                validator.check_battle_data(self.data)
+                self.assertIn("blaze_wind_seal", str(errors))
+
     def test_loadout_contract(self):
         heroes = self.data["characters"]["characters"]
         skills = self.data["skills"]["skills"]
