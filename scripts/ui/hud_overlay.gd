@@ -12,7 +12,9 @@ signal guide_requested()
 @onready var skit_btn: Button = $BottomBar/PartyPanel/SkitButton
 @onready var prompt_panel: PanelContainer = $PromptPanel
 @onready var _inspect: Button = $PromptPanel/Actions/Inspect
+@onready var _split: Label = $PromptPanel/Actions/Split
 @onready var _path: Button = $PromptPanel/Actions/Path
+@onready var _leader_face: TextureRect = $BottomBar/PartyPanel/LeaderFace
 @onready var _health: ProgressBar = $BottomBar/PartyPanel/Health/Meter
 @onready var _spirit: ProgressBar = $BottomBar/PartyPanel/Spirit/Meter
 @onready var toast_vbox: VBoxContainer = $ToastVBox
@@ -114,7 +116,7 @@ func _refresh_clock(minute: int) -> void:
 	var phase: String = DataManager.town.sky(minute).label
 	if _has_patrols:
 		phase += " · 敌强" if DataManager.town.time_of_day(minute) == "night" else " · 敌弱"
-	room_name_label.text += "   %s  %s" % [phase, TownSchedule.clock(minute)]
+	room_name_label.text += "  ·  %s  %s" % [phase, TownSchedule.clock(minute)]
 	var keeper: String = DataManager.town.keeper(GameState.current_room_id)
 	if not keeper.is_empty() and not GameState.shop_open(keeper):
 		room_sub_label.theme_type_variation = &"WarningLabel"
@@ -143,6 +145,7 @@ func _refresh_party_bar() -> void:
 	var hp: int = int(stats.get("max_hp", 100))
 	var sp: int = int(stats.get("max_sp", 30))
 	var current: Dictionary = GameState.vitals.get(GameState.get_leader_id(), {})
+	_leader_face.texture = DataManager.get_portrait_texture(String(leader.get("portrait", "")))
 	party_label.text = "%s  Lv.%d" % [leader_name, lv]
 	_health.max_value = hp
 	_health.value = current.get("hp", hp)
@@ -175,6 +178,7 @@ func _on_target_changed(target_info: Dictionary) -> void:
 		_inspect.text = "[Z] %s   %s" % [verb, target_info.display_name]
 		var actions: Array = target_info.path_action_names
 		_path.visible = not actions.is_empty()
+		_split.visible = _path.visible
 		_path.text = "[Tab] " + " · ".join(actions)
 	_refresh_prompt_visibility()
 

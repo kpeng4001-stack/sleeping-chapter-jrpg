@@ -1,6 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Material" path="res://assets/themes/atlas_inlay.tres" id="inlay"]
+[ext_resource type="Material" path="res://assets/themes/atlas_locket.tres" id="locket"]
 [ext_resource type="Script" path="res://scripts/ui/hud_overlay.gd" id="1_hud"]
 
 [ext_resource type="Script" path="res://scripts/ui/trail_guide.gd" id="trail"]
@@ -87,6 +88,7 @@ theme_override_font_sizes/font_size = 19
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
+theme_type_variation = &"PromptAction"
 text = "手账  B"
 
 [node name="TrailGuide" type="Control" parent="."]
@@ -131,7 +133,7 @@ offset_bottom = 208.0
 tooltip_text = "收起这一步的指引，仍可在手账中回看"
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_type_variation = &"Order"
+theme_type_variation = &"ParchmentAction"
 theme_override_font_sizes/font_size = 18
 text = "收起 X"
 
@@ -168,20 +170,31 @@ theme_type_variation = &"PromptPanel"
 [node name="Actions" type="HBoxContainer" parent="PromptPanel"]
 layout_mode = 2
 alignment = 1
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
 [node name="Inspect" type="Button" parent="PromptPanel/Actions"]
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 mouse_default_cursor_shape = 2
+theme_type_variation = &"PromptAction"
 text = "[Z] 调查"
+
+[node name="Split" type="Label" parent="PromptPanel/Actions"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+theme_override_font_sizes/font_size = 15
+text = "◆"
+vertical_alignment = 1
+mouse_filter = 2
 
 [node name="Path" type="Button" parent="PromptPanel/Actions"]
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 mouse_default_cursor_shape = 2
+theme_type_variation = &"PromptAction"
 text = "[Tab] 地图指令"
 
 [node name="BottomBar" type="PanelContainer" parent="."]
@@ -206,9 +219,19 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 9
 
+[node name="LeaderFace" type="TextureRect" parent="BottomBar/PartyPanel"]
+material = ExtResource("locket")
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
 [node name="PartyLabel" type="Label" parent="BottomBar/PartyPanel"]
 layout_mode = 2
-custom_minimum_size = Vector2(116, 0)
+custom_minimum_size = Vector2(106, 0)
 theme_type_variation = &"AccentLabel"
 theme_override_font_sizes/font_size = 19
 horizontal_alignment = 1
@@ -262,6 +285,7 @@ visible = false
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
+theme_type_variation = &"PromptAction"
 theme_override_font_sizes/font_size = 18
 text = "[H] 剧场"
 
@@ -269,8 +293,16 @@ text = "[H] 剧场"
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
+theme_type_variation = &"PromptAction"
 theme_override_font_sizes/font_size = 18
 text = "地图  M"
+
+[node name="Divider" type="ColorRect" parent="BottomBar/PartyPanel"]
+custom_minimum_size = Vector2(2, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.84, 0.65, 0.38, 0.42)
 
 [node name="Settings" type="Button" parent="BottomBar/PartyPanel"]
 layout_mode = 2
@@ -278,6 +310,7 @@ focus_mode = 0
 mouse_default_cursor_shape = 2
 custom_minimum_size = Vector2(78, 42)
 tooltip_text = "设置  F6"
+theme_type_variation = &"PromptAction"
 text = "设置"
 theme_override_font_sizes/font_size = 18
 
@@ -288,6 +321,7 @@ focus_mode = 0
 mouse_default_cursor_shape = 2
 custom_minimum_size = Vector2(78, 42)
 tooltip_text = "存档  F5"
+theme_type_variation = &"PromptAction"
 text = "存档"
 
 [node name="LoadButton" type="Button" parent="BottomBar/PartyPanel"]
@@ -297,6 +331,7 @@ mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 18
 custom_minimum_size = Vector2(78, 42)
 tooltip_text = "读档  F9"
+theme_type_variation = &"PromptAction"
 text = "读档"
 
 [node name="MealBonuses" type="PanelContainer" parent="."]
@@ -330,12 +365,12 @@ mouse_filter = 2
 
 [node name="Autosave" type="Label" parent="."]
 visible = false
-offset_left = 802.0
-offset_top = 88.0
-offset_right = 1048.0
-offset_bottom = 126.0
-theme_type_variation = &"ExitLabel"
-theme_override_font_sizes/font_size = 18
+offset_left = 884.0
+offset_top = 86.0
+offset_right = 1060.0
+offset_bottom = 118.0
+theme_type_variation = &"AutosaveBadge"
 text = "◆  已自动保存"
-horizontal_alignment = 2
+horizontal_alignment = 1
+vertical_alignment = 1
 mouse_filter = 2

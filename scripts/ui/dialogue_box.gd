@@ -235,7 +235,9 @@ func _process(delta: float) -> void:
 		_advance_text(delta)
 	elif not _waiting_for_choice:
 		_blink_time += delta
-		continue_label.modulate.a = 0.9 + 0.1 * sin(_blink_time * 3.0)
+		var wave: float = sin(_blink_time * 3.6)
+		continue_label.modulate.a = 0.84 + 0.16 * wave
+		continue_label.position.y = roundf(wave * 1.5)
 
 
 func _advance_text(delta: float) -> void:
@@ -284,6 +286,7 @@ func _finish_typing_current_line() -> void:
 	text_label.visible_characters = -1
 	_blink_time = 0.0
 	continue_label.modulate.a = 1.0
+	continue_label.position.y = 0.0
 
 	if survey.tracing == 2 and not survey.drawing:
 		continue_label.text = "Z / 点击　松开纸角，画在原图上"
