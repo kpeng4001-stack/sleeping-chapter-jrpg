@@ -70,6 +70,8 @@ class Schema:
     def __init__(self, root: Path):
         self.root = root
         self.errors: list[str] = []
+        self.actors = {"player", "follower"}
+        self.props: set[str] = set()
 
     def fail(self, path: str, reason: str) -> None:
         self.errors.append(f"[Schema] {path}: {reason}")
@@ -126,12 +128,14 @@ class Schema:
             if "emote" in line:
                 emote = line["emote"]
                 if (not isinstance(emote, dict) or not emote
-                        or any(not isinstance(k, str) or not k.strip() or v not in VALID_EMOTES for k, v in emote.items())):
+                        or any((k not in self.actors and k not in self.props) or not isinstance(v, str)
+                               or v not in VALID_EMOTES for k, v in emote.items())):
                     self.fail(where + ".emote", "expected actor-to-emote map (!, ?, ..., sweat, angry)")
             if "face" in line:
                 face = line["face"]
                 if (not isinstance(face, dict) or not face
-                        or any(not isinstance(k, str) or not k.strip() or v not in VALID_DIRECTIONS for k, v in face.items())):
+                        or any(k not in self.actors or not isinstance(v, str) or v not in VALID_DIRECTIONS
+                               for k, v in face.items())):
                     self.fail(where + ".face", "expected actor-to-direction map (up, down, left, right)")
             if "shake" in line:
                 shake = line["shake"]
@@ -226,6 +230,9 @@ class Schema:
                     self.fields(obj, f"{name}.{key}", *RECORDS[name])
             else:
                 self.fail(name, "missing schema")
+        self.actors.update(tables.get("characters", {}))
+        self.actors.update(tables.get("npcs", {}))
+        self.props.update(tables.get("interactables", {}))
         return tables
 
     def milestones(self, config: dict, objects: dict) -> None:

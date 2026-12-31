@@ -26,6 +26,7 @@ func run(parent: Node, check: Callable, root: String) -> void:
 	_check_taps(sound)
 	_check_feedback(sound)
 	_check_reading(sound)
+	_check_stage_turns()
 	_check_menu(sound, path)
 	_check_preferences(root)
 	_check_setting_files(root)
@@ -646,3 +647,31 @@ func _check_phases(sound: SfxPlayer) -> void:
 	_check.call(music._wanted == 1, "Enemy health can trigger drums without a break")
 	EventBus.battle_music_changed.emit("")
 	_check.call(music._stage == 0 and music._wanted == 0, "Exiting before the beat cancels the accent")
+
+
+func _check_stage_turns() -> void:
+	var world: WorldMap = _main.world_map
+	var box: DialogueBox = _main.dialogue_box
+	box.text_speed = GameConstants.TEXT_SPEED_FACTORS.find(0.0)
+	var stage := {"focus": [250, 220], "actors": [{"id": "raine", "pos": [250, 220], "facing": "down"}]}
+	box.start_dialogue({"staging": stage, "lines": [
+		{"text": "走。", "motion": {"raine": [280, 220]}, "face": {"raine": "up"}},
+		{"text": "回来！", "face": {"player": "left"}, "emote": {"player": "!"}},
+		{"text": "再走两步。", "motion": {"raine": [280, 250]}},
+		{"text": "回头看。", "motion": {"raine": [305, 250]}, "face": {"raine": "up"}},
+	]})
+	var actor: AnimatedSprite2D = world._stage.get_node("raine")
+	world._stage_moves[0].custom_step(0.1)
+	box.click_text()
+	_check.call(world._bubbles[0].get_parent() == actor, "The emote follows the moving actor")
+	world._stage_moves[0].custom_step(1.0)
+	_check.call(actor.position == Vector2(280, 220) and actor.animation == &"idle_left", "A rapid page turn retains the newest facing after travel")
+	box.click_text()
+	world._stage_moves[0].custom_step(1.0)
+	_check.call(actor.animation == &"idle_down", "An earlier turn does not affect a fresh move")
+	box.click_text()
+	world._stage_moves[0].custom_step(1.0)
+	_check.call(actor.position == Vector2(305, 250) and actor.animation == &"idle_up", "A face cue on a movement line is the arrival direction")
+	box.click_text()
+	_check.call(world._stage == null and world._stage_moves.is_empty() and world._arrival_facing.is_empty(), "Close the stage after fast forwarding")
+	box.text_speed = GameConstants.NORMAL_TEXT_SPEED

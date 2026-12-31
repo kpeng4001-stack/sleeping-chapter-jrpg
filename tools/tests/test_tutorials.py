@@ -15,6 +15,15 @@ class IllustratedGuide(unittest.TestCase):
     def test_catalog(self):
         self.assertEqual(contracts.check_tutorials(self.entries, ROOT), [])
 
+    def test_attic_help_matches_the_visible_controls(self):
+        lesson = self.entries["paper"]
+        self.assertEqual(lesson["event"], "start")
+        self.assertEqual(len(lesson["pages"]), 2)
+        text = "".join(page["text"] for page in lesson["pages"])
+        for term in ("木窗", "图钉", "罗盘", "翻盖", "收起"):
+            self.assertIn(term, text)
+        self.assertNotIn("把小屋移到", text)
+
     def test_corrupt_page(self):
         for field, value in (("image", "res://assets/tutorials/missing.png"), ("text", ""), ("image", "../x.png")):
             entries = copy.deepcopy(self.entries)

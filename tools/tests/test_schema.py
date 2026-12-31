@@ -256,6 +256,15 @@ class SchemaTests(unittest.TestCase):
         line.update(emote={"raine": "heart"}, face={"raine": "north"}, shake=True, pause=2.5)
         self.assert_rejected("lines[0].emote", "lines[0].face", "lines[0].shake", "lines[0].pause")
 
+    def test_cue_targets_and_types(self):
+        line = self.jar["default"][0]["lines"][0]
+        line.update(face={"player": "left", "npc_roland": "up"}, emote={"follower": "!", "raine": "?"})
+        self.assertEqual(schema.check(self.data, ROOT), [])
+        line.update(face={"rianne": "up"}, emote={"../MapRoot": "!"})
+        self.assert_rejected("lines[0].face", "lines[0].emote")
+        line.update(face={"raine": ["up"]}, emote={"hilda": {}})
+        self.assert_rejected("lines[0].face", "lines[0].emote")
+
     def test_delivery_uses_item_name(self):
         self.data["journey"]["journey"]["commissions"]["jobs"]["daily_bread"]["goal"] = "交付麦包 × 2"
         self.assert_rejected("daily_bread.goal")

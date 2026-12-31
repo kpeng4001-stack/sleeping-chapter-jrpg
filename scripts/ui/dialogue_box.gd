@@ -408,7 +408,7 @@ func _present_choices() -> void:
 		choices_panel.size.y = maxf(choices_panel.size.y, choices_vbox.get_combined_minimum_size().y + choices_panel.get_theme_stylebox("panel").get_minimum_size().y)
 		var box_top: float = size.y + box_panel.offset_top
 		var bottom: float = portrait_rect.position.y if portrait_rect.flip_h else box_top
-		var leave_stage_clear: bool = _meta.has("milestone") and not _lines[_line_index].has("paper")
+		var leave_stage_clear: bool = (_meta.has("milestone") or _meta.has("morning")) and not _lines[_line_index].has("paper")
 		choices_panel.position.y = 46.0 if leave_stage_clear else bottom - choices_panel.size.y - 16.0
 	_selected_choice_idx = 0
 	_choice_buttons[0].theme_type_variation = &"IconChosen"
