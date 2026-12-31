@@ -265,6 +265,18 @@ class SchemaTests(unittest.TestCase):
         line.update(face={"raine": ["up"]}, emote={"hilda": {}})
         self.assert_rejected("lines[0].face", "lines[0].emote")
 
+    def test_stage_variant_uses_a_prop_settled_in_the_same_scene(self):
+        scene = self.data["dialogues"]["dialogues"]["dlg_borrow_seal"]
+        receipt = scene["lines"][1]
+        self.assertEqual(receipt.get("show_variant"), "pickle_jar_01")
+        self.assertEqual(schema.check(self.data, ROOT), [])
+        for invalid in ("not_a_prop", "raine_window", "ruin_survey_plate", []):
+            receipt["show_variant"] = invalid
+            self.assert_rejected("dlg_borrow_seal.lines[1].show_variant")
+        receipt["show_variant"] = "pickle_jar_01"
+        scene["actions"] = []
+        self.assert_rejected("dlg_borrow_seal.lines[1].show_variant")
+
     def test_delivery_uses_item_name(self):
         self.data["journey"]["journey"]["commissions"]["jobs"]["daily_bread"]["goal"] = "交付麦包 × 2"
         self.assert_rejected("daily_bread.goal")

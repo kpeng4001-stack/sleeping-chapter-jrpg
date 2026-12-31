@@ -211,7 +211,7 @@ func _show_current_line() -> void:
 	if line.has("motion"):
 		EventBus.stage_motion.emit(line.motion)
 	var cue: Dictionary = {}
-	for key: String in ["emote", "face", "shake"]:
+	for key: String in ["emote", "face", "shake", "show_variant"]:
 		if line.has(key):
 			cue[key] = line[key]
 	EventBus.stage_cue.emit(cue)

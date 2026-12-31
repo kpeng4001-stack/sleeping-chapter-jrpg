@@ -25,6 +25,10 @@ var _direction: int = -1
 var _original_path: String
 var _variant_path: String
 var _variant_flag: String
+var preview_variant: bool = false:
+	set(value):
+		preview_variant = value
+		_refresh_indicator_texture()
 var _targeted: bool = false
 var _time: float = 0.0
 var _sprite_frames_path: String = ""
@@ -184,7 +188,7 @@ func _refresh_indicator_texture() -> void:
 	if _needle != null:
 		_point_dial(GameState.wind_direction(interactable_id))
 	if not _variant_flag.is_empty():
-		var desired: String = _variant_path if GameState.has_flag(_variant_flag) else _original_path
+		var desired: String = _variant_path if preview_variant or GameState.has_flag(_variant_flag) else _original_path
 		if prop_sprite.texture.resource_path != desired:
 			prop_sprite.texture = DataManager.load_texture(desired)
 			if _anchor_bottom:

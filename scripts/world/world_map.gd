@@ -49,6 +49,7 @@ var _bridge: Dictionary = {}
 var _convoy: Node2D
 var _stage: Node2D
 var _staged_locals: Array[Interactable] = []
+var _staged_props: Array[Interactable] = []
 var _stage_moves: Array[Tween] = []
 var _arrival_facing: Dictionary[AnimatedSprite2D, String] = {}
 var _bubbles: Array[Node2D] = []
@@ -212,6 +213,10 @@ func _clear_stage(_meta: Dictionary) -> void:
 		if is_instance_valid(local):
 			local.show()
 	_staged_locals.clear()
+	for prop: Interactable in _staged_props:
+		if is_instance_valid(prop):
+			prop.preview_variant = false
+	_staged_props.clear()
 	_stage.hide()
 	for move: Tween in _stage_moves:
 		if move.is_valid():
@@ -231,6 +236,11 @@ func _apply_stage_cue(cue: Dictionary) -> void:
 	if cue.is_empty():
 		_reset_shake()
 		return
+	if _stage != null and cue.has("show_variant"):
+		var prop: Interactable = entities_layer.get_node_or_null("Obj_" + String(cue.show_variant)) as Interactable
+		if prop != null and prop not in _staged_props:
+			_staged_props.append(prop)
+			prop.preview_variant = true
 	var faces: Variant = cue.get("face")
 	if faces is Dictionary:
 		for actor_id: Variant in faces:

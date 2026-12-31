@@ -212,20 +212,23 @@ func _ready() -> void:
 
 
 func _pages() -> void:
-	GameState.reset_new_game()
+	GameState.begin_journey()
 	GameState.set_flag(GameConstants.INTRO_DONE_FLAG)
-	GameState.set_flag(GameConstants.TOWN_INTRO_DONE_FLAG)
-	GameState.set_current_room(GameConstants.TOWN_ROOM_ID)
-	_main.world_map.load_room(GameState.current_room_id)
-	await _frames(12)
 	var box: DialogueBox = _main.dialogue_box
 	box.text_speed = GameConstants.TEXT_SPEED_FACTORS.find(0.0)
-	var intro: Dictionary = DataManager.get_dialogue(GameConstants.TOWN_INTRO_DIALOGUE_ID)
-	box.start_dialogue({"lines": intro.lines, "meta": {"title": intro.get("title", "")}})
-	await _frames(10)
+	_main.world_map.load_room(GameConstants.TOWN_ROOM_ID, "from_house")
+	await _frames(22)
+	if not box.is_dialogue_active() or GameState.party_ids != ["raine"] or _main.world_map.follower.visible:
+		push_error("The first town dialogue must open with Raine alone")
+		await _finish_replay(_main, 1)
+		return
 	await _photo("dialogue")
-	for i: int in intro.lines.size():
+	for i: int in box._lines.size():
 		box.click_text()
+	if not GameState.has_flag(GameConstants.TOWN_INTRO_DONE_FLAG):
+		push_error("The town introduction did not finish")
+		await _finish_replay(_main, 1)
+		return
 	if not GameState.open_commissions("notice_board_01"):
 		push_error("Failed to open the commission board")
 		await _finish_replay(_main, 1)

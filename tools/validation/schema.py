@@ -71,7 +71,7 @@ class Schema:
         self.root = root
         self.errors: list[str] = []
         self.actors = {"player", "follower"}
-        self.props: set[str] = set()
+        self.props: dict = {}
 
     def fail(self, path: str, reason: str) -> None:
         self.errors.append(f"[Schema] {path}: {reason}")
@@ -111,7 +111,7 @@ class Schema:
         alternatives = defaultdict(set)
         scene = path.startswith("dialogues.")
         keepsake = scene or (path.startswith("interactables.") and ".default[" in path and not choice)
-        extra = " motion alias requires_book requires_skit" if scene else ""
+        extra = " motion alias requires_book requires_skit show_variant" if scene else ""
         if not scene and keepsake and "staging" in obj:
             extra += " motion"
         if keepsake:
@@ -125,6 +125,17 @@ class Schema:
             for field in ("speaker", "mood", "text"):
                 if field in line and not isinstance(line[field], str):
                     self.fail(where + "." + field, "expected string")
+            if "show_variant" in line:
+                target = line["show_variant"]
+                prop = self.props.get(target) if isinstance(target, str) else None
+                variant = prop.get("sprite_variant") if isinstance(prop, dict) else None
+                actions = obj.get("actions")
+                if (not obj.get("staging") or not isinstance(variant, dict) or not variant.get("flag")
+                        or not isinstance(actions, list) or not any(
+                            isinstance(action, dict) and action.get("type") == "set_flag"
+                            and action.get("key") == variant["flag"] and action.get("value") is True
+                            for action in actions)):
+                    self.fail(where + ".show_variant", "expected a staged prop whose variant flag is set by this scene")
             if "emote" in line:
                 emote = line["emote"]
                 if (not isinstance(emote, dict) or not emote
@@ -232,7 +243,7 @@ class Schema:
                 self.fail(name, "missing schema")
         self.actors.update(tables.get("characters", {}))
         self.actors.update(tables.get("npcs", {}))
-        self.props.update(tables.get("interactables", {}))
+        self.props = tables.get("interactables", {})
         return tables
 
     def milestones(self, config: dict, objects: dict) -> None:
