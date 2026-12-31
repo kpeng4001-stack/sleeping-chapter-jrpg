@@ -116,6 +116,8 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 ### 2.1 `data/characters.json`（根键：`characters`）
 角色表含 17 份伙伴配置。当前主线队伍为莱恩和希尔达，配置齐全不代表已有招募剧情。
 
+状态页默认使用 `bio` 和 `portrait`。可选的 `bio_updates` 按主线步骤先后排列，每条含 `flag`、`label`（1～6 字）、`text`（1～68 字）与 `mood`。标题和正文都写成单段。开关须来自 `journey.milestones.*.steps`，不能重复或倒序。中性表情沿用原头像，其他表情须有对应的 `faces/<id>_<mood>.png`。打开状态页或换人时显示已达成的最后一条，读档按原有开关还原，存档不增加字段。
+
 每名角色的 `keepsakes` 按全局唯一 ID 索引，不能与行囊物品同名。风、火、冰、雷、叶、光、暗各一件。每件仅含 `name`（1～6 字）、`element`（技能元素，排除 none）、`trait`（战斗特性，同一角色不可重复）。`battle_rules.keepsake_traits` 为每种特性登记 `name`（1～5 字）与 `description`（1～26 字）。指路限莱恩，加餐和添柴限希尔达。`battle_rules.keepsake_resistance` 为同系伤害减免比例，大于 0 且小于 1。
 
 `stats.level` 为 1 至等级上限之间的整数。`stats` 另含力量、敏捷、体质和智力四项初值（1～999 整数）。`per_level` 只含 `strength / agility / vitality / intelligence` 四个正数，最大 99，至多一位小数。`attack_attribute` 指定攻击成长使用力量、敏捷或智力。按[属性公式](balance_and_formulas.md#31-升级经验公式与角色每级成长基准)计算自然增量。`trait` 支持 `red_mark`、`embers` 和[十一项伙伴特性](skill_growth.md#伙伴试演)，与角色固定对应，配 `trait_text`。17 名伙伴的 `study_skill` 引用相同武器的进修技。`talents` 按被动 ID 索引，每项含 `name`、仅一处 `%d` 占位的 `description` 和两阶正整数 `values`，文案中的百分号写作 `%%`。`study_paths` 每行从一个自带主动起步，后续节点依次依赖前一项。根可共享，非根每项恰好出现一次，覆盖首个进修技和基础被动。带 `learn_level` 的额外被动列入第三页。只有莱恩和希尔达开放进阶页和 EX 页，`advanced` 列出六项进阶主动，`ex_skills` 列出两招 EX。`quest_title / ex_quest` 定义四步角色任务，每步含 object、goal、complete_flag，可配 requires_flag 与 gate_hint。目标物件的 quest 包含 lines 和 choices，唯一正确分支写入对应完成开关。按前缀连续完成才解锁，未开放的阶段不覆盖普通调查。
@@ -222,6 +224,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 ### 2.9 `data/codex.json`（根键：`entries` —— 注意根键名不是 `codex`）
 《万物见闻录》词条。
 - **核心字段**：`id`, `category`, `title`, `subtitle`, `description`, `roast_note`。
+- 「人物」词条另需 `portrait`，填写 `assets/sprites/portraits/` 下不带扩展名的头像名。能对应角色 ID 时，见闻录同时显示角色表中的姓名、年龄与出身。其他类别不填此字段。
 
 ### 2.10 `data/items.json`（根键：`items`）
 道具、料理、关键物与战利品。

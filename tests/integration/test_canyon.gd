@@ -24,6 +24,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_world = _main.world_map
 	await _tree.process_frame
 	_check.call(GameState.quest_log().main.done and "工坊" in GameState.journey_progress().goal, "Old signed saves point to the workshop")
+	_expect_profiles("过路簿", "砸瘪", "embarrassed")
 	var sound: SfxPlayer = _main.sound
 	_check.call(sound.music.current_id == "canyon" and sound.ambience.current_id == "furnace", "Signed save starts in the foundry soundscape")
 	var voice: int = sound.music._active
@@ -35,6 +36,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_check.call(_sketches == ["lunchbox"], "Mia recognizes the drawing on the gate copy")
 	_expect_field()
 	_check.call(GameState.journey_progress().current == "lunchboxes" and not GameState.quest_log().main.done, "Start chapter at the shift room")
+	_expect_profiles("过路簿", "门轴", "embarrassed")
 	await _move(Vector2(70, 258))
 	_check.call(GameState.current_room_id == "room_red_shift" and _main.dialogue_box.is_dialogue_active(), "Count the boxes first")
 	_read()
@@ -75,6 +77,30 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_main.queue_free()
 	await _tree.process_frame
 	GameState.reset_new_game()
+
+
+func _expect_profiles(raine: String, hilda: String, mood: String) -> void:
+	var book: BookReaderUI = _main.book_reader_ui
+	book.open_journal(GameConstants.STATUS_PAGE)
+	var status: HeroStatus = book._status
+	_check.call(status.is_visible_in_tree() and raine in status._bio and "塞恩" not in status._bio, "Raine records only known clues " + raine)
+	status._turn(1)
+	_check.call(hilda in status._bio and status._portrait == DataManager.get_portrait_texture("hilda", mood), "Hilda recalls " + hilda)
+	_check.call(GameState.has_flag("flag_ch1_arrived") or "米娅" not in status._bio, "The signature shows the dent before Mia explains it")
+	_check.call(("后门" in status._bio) == GameState.has_flag("flag_ch1_completed"), "Mia's overnight wait stays private until supper")
+	_check.call("后门" not in DataManager.characters.hilda.bio, "Showing a profile preserves the initial biography")
+	book.close_journal()
+
+
+func _expect_codex() -> void:
+	var book: BookReaderUI = _main.book_reader_ui
+	book.open_journal(1)
+	book._show_codex_detail("codex_mia")
+	_check.call(book._illustration.is_visible_in_tree() and book._illustration.texture == DataManager.get_portrait_texture("mia"), "Mia has her own portrait")
+	_check.call("23 岁" in book.detail_meta.text and "红烟堡" in book.detail_meta.text and "七口锅" in book.detail_meta.text, "Her profile accompanies the original subtitle")
+	book._show_codex_detail("codex_blaze_seal")
+	_check.call(not book._illustration.visible and book._illustration.texture == null and "23 岁" not in book.detail_meta.text, "Non-person entries clear portrait and biography")
+	book.close_journal()
 
 
 func _ride() -> void:
@@ -214,6 +240,7 @@ func _rescue(saves: SaveSystem) -> void:
 	_read(true)
 	_expect_field()
 	_check.call(GameState.has_flag("flag_ch1_seal_obtained") and GameState.get_item_count("blaze_wind_seal") == 1 and GameState.gold == checkpoint.gold and GameState.get_region_progress("red_canyon") == 80, "Reload completes the loan without second payout")
+	_expect_profiles("道岔", "三十六班", "serious")
 	await _move(Vector2(506, 258))
 	await _talk("Obj_canyon_rolls")
 	_check.call(_sketches == ["tickets"], "Compare the unclaimed stubs at the bread rack")
@@ -223,6 +250,8 @@ func _rescue(saves: SaveSystem) -> void:
 	await _talk("Npc_npc_mia")
 	_check.call(GameState.vitals.is_empty(), "Shared supper restores both heroes")
 	_check.call("codex_mia" in GameState.unlocked_codex and "skit_rail_grill" in GameState.unlocked_skits, "Chapter 1 completion unlocks Mia codex and rail grill skit")
+	_expect_profiles("辣油", "头一站", "happy")
+	_expect_codex()
 	var tasks: Dictionary = GameState.quest_log()
 	_check.call(tasks.main.done and "upstairs" in tasks and "late_supper" in tasks and "letter_canyon" in tasks and GameState.get_region_progress("red_canyon") == 100, "Supper opens both tales and Joe's second letter without Greenfield prerequisites")
 	await _test_canyon_collections()

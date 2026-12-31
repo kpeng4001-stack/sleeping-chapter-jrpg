@@ -62,6 +62,12 @@ class ProgressionTests(unittest.TestCase):
         steps[:] = [s for s in steps if s["flag"] != "flag_ch1_valve"]
         self.assertIn("unordered arrival checkpoints in room_ember_hall", str(self.errors()))
 
+    def test_profiles_use_distinct_main_story_steps_in_order(self):
+        notes = self.data["characters"]["characters"]["hilda"]["bio_updates"]
+        for flag in (notes[0]["flag"], notes[-1]["flag"], "flag_meadow_home"):
+            notes[1]["flag"] = flag
+            self.assertIn("characters.hilda.bio_updates", str(self.errors()))
+
     def test_key_behind_own_gate(self):
         gate = next(p for p in self.rooms["room_wheat_town"]["portals"] if p["target_room"] == "room_windbell_road")
         gate["requires_flag"] = "flag_boss_windmill_defeated"

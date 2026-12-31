@@ -20,7 +20,7 @@ else:
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ERRORS: list[str] = []
 
-VALID_MOODS = {"neutral", "happy", "sweat", "surprise", "angry", "embarrassed", "sad", "serious"}
+VALID_MOODS = schema.VALID_MOODS
 VALID_ACTIONS = set(contracts.ACTION_FIELDS)
 
 
@@ -668,6 +668,10 @@ def check_story(data: dict) -> None:
     def ordered(*keys: str) -> bool:
         return (all(isinstance(key, str) and key in positions for key in keys)
                 and all(positions[a] < positions[b] for a, b in zip(keys, keys[1:])))
+
+    for actor, hero in data["characters"]["characters"].items():
+        if not ordered(*(note["flag"] for note in hero.get("bio_updates", []))):
+            ERRORS.append(f"[Story] unordered or unknown milestones in characters.{actor}.bio_updates")
 
     for rid, room in data["rooms"]["rooms"].items():
         event = room.get("arrival", {})

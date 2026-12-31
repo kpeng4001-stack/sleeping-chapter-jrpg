@@ -58,6 +58,20 @@ class SchemaTests(unittest.TestCase):
         line.update(speaker="莱恩", text="按 B 键翻书。")
         self.assert_rejected("skits.skit_watch.lines[0].text", "interactables.pickle_jar_01.default[0].lines[0].text")
 
+    def test_profiles_need_a_flag_and_must_fit_the_card(self):
+        notes = self.data["characters"]["characters"]["hilda"]["bio_updates"]
+        notes[1]["flag"] = None
+        notes[2].update(flag="", label="换班房" * 3, text="灯" * 69, mood="frown")
+        self.assert_rejected("hilda.bio_updates[1].flag", "hilda.bio_updates[2].flag",
+                             "hilda.bio_updates[2].label", "hilda.bio_updates[2].text", "hilda.bio_updates[2].mood")
+
+    def test_codex_people_require_a_real_portrait(self):
+        entries = self.data["codex"]["entries"]
+        del entries["codex_mia"]["portrait"]
+        entries["codex_roland_cape"]["portrait"] = "missing"
+        entries["codex_blaze_seal"]["portrait"] = "hilda"
+        self.assert_rejected("codex_mia.portrait", "codex_roland_cape.portrait", "codex_blaze_seal.portrait")
+
     def test_explicit_dialogue_breaks_must_fit_the_postcard(self):
         line = self.jar["default"][0]["lines"][0]
         line.pop("emphasis", None)
