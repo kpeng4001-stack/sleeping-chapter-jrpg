@@ -33,7 +33,7 @@ RECORDS = {
     "skits": ("id title participants lines", "unlock"),
 }
 CONFIGS = {
-    "journey": "overture prelude morning inscription address register route milestones quests commissions",
+    "journey": "prelude morning inscription address register route milestones quests commissions",
     "audio": "levels fade_seconds duck_db victory_duck_db typing_interval clause_pause target_delay bridge_delay "
              "tracks score ambience sfx zones rooms night prelude_zone opening_track battle_default battle_rooms encounters story weapons skills",
     "battle_rules": "roaming attack_factor defense_factor keepsake_resistance keepsake_traits weakness_multiplier break_multiplier defend_multiplier variance "
@@ -417,34 +417,6 @@ class Schema:
                 if type(job[field]) is not int or job[field] < 1:
                     self.fail(where, "invalid " + field)
 
-    def overture(self, frames):
-        path = "journey.overture"
-        cuts = "wind peach famine instrument release flight exodus course bridge"
-        self.fields(frames, path, cuts)
-        if not isinstance(frames, dict):
-            return
-
-        def fits(text, limit):
-            return (isinstance(text, str) and text.strip() == text and 0 < len(text) <= limit
-                    and all(ch.isprintable() or ch == "　" for ch in text))
-
-        for key in cuts.split():
-            name = path + "." + key
-            if key not in frames or not self.fields(frames[key], name, "legend lines seconds"):
-                continue
-            entry = frames[key]
-            lines = entry["lines"]
-            if not fits(entry["legend"], 18):
-                self.fail(name + ".legend", "expected single-line heading")
-            if (not isinstance(lines, list) or not 1 <= len(lines) <= 2
-                    or (key == "bridge" and len(lines) != 2)
-                    or any(not fits(s, 13 if key == "bridge" else 24) for s in lines)):
-                self.fail(name + ".lines", "expected one or two lines that fit the subtitle area")
-            seconds = entry["seconds"]
-            if (type(seconds) not in (int, float) or not math.isfinite(seconds)
-                    or (seconds != 0 if key == "release" else not 3 <= seconds <= 12)):
-                self.fail(name + ".seconds", "expected 3–12 seconds or zero to wait for release")
-
     def _companion_lines(self, lines, path, alone=True):
         if not isinstance(lines, list):
             return
@@ -557,7 +529,6 @@ class Schema:
             self._companion_lines(lines, path + ".asides." + key)
 
     def journey(self, config: dict, objects: dict) -> None:
-        self.overture(config["overture"])
         self.milestones(config, objects)
         book = config["register"]
         if self.fields(book, "journey.register", "home inn town place band year report names columns retry prompts"):
@@ -569,14 +540,14 @@ class Schema:
                     self.fail("journey.register." + name, "invalid register text")
             if [book[k] for k in ("band", "town", "place", "names")] != ["风信旅团", "红烟堡", "井口食堂", ["莱恩", "希尔达"]]:
                 self.fail("journey.register", "unexpected signature or destination")
-        beats = "boots back pencil lead wait boot sock paper place wrong look trace turn chase lamp late away promise crease post stove chimney still stars guard copy buns tear"
+        beats = "mist wind chart away promise window lit flash"
         if self.fields(config["prelude"], "journey.prelude", beats):
-            prompts = set("pencil lead wait boot sock place look trace turn chase".split())
-            portraits = set("boots back paper wrong lamp late away promise crease stove chimney still guard copy buns".split())
+            single = {"mist", "wind", "window"}
+            portraits = {"away", "promise", "lit"}
             for name, lines in config["prelude"].items():
                 header = 10 if name in portraits else 24
                 limit = 26 if name in portraits else 31
-                if (not isinstance(lines, list) or not 2 <= len(lines) <= (2 if name in prompts else 3)
+                if (not isinstance(lines, list) or not 2 <= len(lines) <= (2 if name in single else 3)
                         or any(not isinstance(s, str) or not s.strip() or not s.replace("　", " ").isprintable()
                                or len(s) > (header if i == 0 else limit)
                                for i, s in enumerate(lines))):
@@ -711,7 +682,9 @@ class Schema:
                 if not isinstance(drop["id"], str):
                     self.fail(where + ".id", "expected item ID")
         for key, obj in tables["books"].items():
-            for page, where in self.children(obj, f"books.{key}", "pages", ("body", "footnotes")):
+            for page, where in self.children(obj, f"books.{key}", "pages", ("body", "footnotes image")):
+                if "image" in page:
+                    self.asset(page["image"], where + ".image")
                 notes = page.get("footnotes", [])
                 if not isinstance(notes, list) or not all(isinstance(note, str) for note in notes):
                     self.fail(where + ".footnotes", "expected array of strings")

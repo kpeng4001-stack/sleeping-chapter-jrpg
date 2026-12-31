@@ -73,63 +73,20 @@ func play_memory() -> void:
 		press("cancel")
 		press()
 		return
-	for key: String in WindChronicle.CUTS:
-		var story: WindChronicle = memory.chronicle
-		if not story.visible or story.current() != key:
-			fail("Out of order opening " + key)
-			return
-		print("Overture ", key)
-		if fast:
-			press()
-			continue
-		await pause(2.3)
-		await photo("opening_" + key)
-		if key == "release":
-			press()
-		else:
-			while story.visible and story.current() == key:
-				await get_tree().process_frame
 	const Beat = GameConstants.Memory
-	for i: int in 40:
+	for i: int in 16:
 		if not memory.visible:
 			return
 		var current: int = memory.beat
 		var key: String = Beat.keys()[current].to_lower()
 		print("Prelude ", key)
-		if current == Beat.STARS:
-			await pause(0.59)
+		if current == Beat.FLASH:
+			await pause(0.55)
 			await photo("meteors")
-			await pause(Starfall.READY - 0.53)
-		await pause(0.04 if fast else 2.5)
+			await pause(Starfall.READY - 0.45)
+		await pause(0.04 if fast else 2.2)
 		await photo(key)
-		match current:
-			Beat.LEAD:
-				Input.action_press(keys[2])
-				await pause((Prelude.START.y - Prelude.MILL.y) / Prelude.SPEED)
-				Input.action_release(keys[2])
-			Beat.WAIT:
-				Input.action_press(keys[3])
-				await pause(0.5)
-				Input.action_release(keys[3])
-				press()
-			Beat.PLACE:
-				press(keys[1])
-				press()
-			Beat.TRACE:
-				press(keys[2])
-			Beat.TURN:
-				press(keys[1])
-			Beat.CHASE:
-				Input.action_press(keys[1])
-				await pause(1.8)
-				await photo("orchard")
-				await pause((Prelude.HOME.x - Prelude.MILL.x) / Prelude.SPEED - 1.1)
-				Input.action_release(keys[1])
-				await pause(0.25)
-				await photo("window")
-				press()
-			_:
-				press()
+		press()
 	fail("stuck at " + Beat.keys()[memory.beat])
 
 

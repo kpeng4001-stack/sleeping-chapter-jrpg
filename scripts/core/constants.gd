@@ -34,7 +34,7 @@ const MAX_DEFEATED := 2147483647
 const MAIN_QUEST := "main"
 
 enum Register { FRONT, TOWN, KITCHEN, ADDRESS, BAND, RAINE, HILDA, SIGNED, TITLE, READ }
-enum Memory { BOOTS, BACK, PENCIL, LEAD, WAIT, BOOT, SOCK, PAPER, PLACE, WRONG, LOOK, TRACE, TURN, CHASE, LAMP, LATE, AWAY, PROMISE, CREASE, POST, STOVE, CHIMNEY, STILL, STARS, GUARD, COPY, BUNS, TEAR }
+enum Memory { MIST, WIND, CHART, AWAY, PROMISE, WINDOW, LIT, FLASH }
 
 const AUDIO_CHANNELS: Array[String] = ["music", "ambience", "effects", "dialogue"]
 const AUDIO_SETTINGS_PATH := "user://audio.cfg"
@@ -118,7 +118,6 @@ const FIELD_CELL := 80
 const WALK_STRIDE := 54.0
 const RUN_STRIDE := 72.0
 const IDLE_FRAMES := 4
-const STRIDE_FRAMES := 16
 const FIELD_PERSON_OFFSET := Vector2(0, -33)
 const TOWN_PERSONAL_SPACE := 24.0
 const DEFAULT_GOLD := 50

@@ -1,7 +1,7 @@
 class_name SfxPlayer
 extends Node
 
-enum Passage { WORLD, OPENING, BRIDGE, EVE }
+enum Passage { WORLD, OPENING, BRIDGE }
 
 @onready var music: MusicDirector = MusicDirector.new()
 @onready var ambience: AudioLayer = AudioLayer.new()
@@ -68,11 +68,6 @@ func set_opening() -> void:
 
 func set_prelude(active: bool) -> void:
 	_passage = Passage.BRIDGE if active else Passage.WORLD
-	_refresh_layers()
-
-
-func set_sundown() -> void:
-	_passage = Passage.EVE
 	_refresh_layers()
 
 
@@ -176,11 +171,9 @@ func _refresh_layers(fade_seconds: float = 0.0) -> void:
 	var zone: Dictionary = _zone
 	if _passage == Passage.BRIDGE:
 		zone = _config.zones[_config.prelude_zone]
-	elif _passage == Passage.EVE:
-		zone = _config.zones.get(_config.rooms.get(GameConstants.TOWN_ROOM_ID, ""), _zone)
 	var track: String = zone.music
 	var environment: String = zone.ambience
-	if _passage == Passage.EVE or (_night and _passage == Passage.WORLD):
+	if _night and _passage == Passage.WORLD:
 		track = _config.night.music.get(track, track)
 		environment = _config.night.ambience.get(environment, environment)
 	if _passage == Passage.OPENING:

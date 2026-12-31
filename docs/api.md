@@ -459,6 +459,5 @@ func save_levels(changed: bool = true) -> Error
 func set_level(channel: String, value: int) -> void
 func set_opening() -> void
 func set_prelude(active: bool) -> void
-func set_sundown() -> void
 var levels: Dictionary
 ```

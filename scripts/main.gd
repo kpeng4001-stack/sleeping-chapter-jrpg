@@ -39,7 +39,6 @@ func _ready() -> void:
 	prelude.hide()
 	$UILayer/UIRoot.add_child(prelude)
 	prelude.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	prelude.sundown.connect(sound.set_sundown)
 	prelude.starfall.connect(sound.set_opening)
 	prelude.crossing.connect(sound.set_prelude.bind(true))
 	prelude.finished.connect(_wake)

@@ -101,11 +101,11 @@
 
 **支线任务**　`journey.quests` 按 ID 登记标题、提示、奖励说明、开放条件 `unlock_flag` 和步骤 `steps`。每步含 `goal`、完成后显示的 `journal`（1 至 64 字）和 `flag`、`has_item` 二选一。首次显示任务引子，之后只显示连续完成的最后一步手记。乱序完成后段时保留当前线索，结案后只留末步手记，隐藏行动提示。取第一个未满足的目标，末步完成开关优先，避免交付物品消耗后进度倒退。已有任一步进度的旧档也显示该支线。奖励说明只供阅读，原事件负责发奖。`reward_icons` 与 `reward` 中以顿号分隔的一至四项逐一对应，使用物品 ID 或 gold、exp、point、book、codex、skit。日常委托按实际报酬显示铜币，个人任务使用角色 EX 技能 ID。
 
-**journey.json**　`overture` 在童年前依次演出 `wind / peach / famine / instrument / release / flight / exodus / course / bridge`。每幕提供地点或纪年 `legend`（1～18 字）、字幕 `lines`（1～2 行，每行最多 24 字）和自动停留秒数 `seconds`（3～12）。放飞六印的 `release` 必须填 0，等待玩家确认。章名 `bridge` 需两行，每行最多 13 字。每项文字独占一行，不含换行及首尾空白。
+**journey.json**　`prelude` 按 `GameConstants.Memory` 的小写键（`mist / wind / chart / away / promise / window / lit / flash`）提供标题与一至两行短句。带立绘的 `away / promise / lit` 标题最多 10 字、每行最多 26 字，其余分别为 24 和 31 字。黑幕定调与点灯提示仅一行正文，所有单项禁止换行和控制字符。`inscription` 和 `address` 是敕令与寄件签。键和长度由 Schema 校验。
+
+`books.json` 的每页除正文 `body` 与可选 `footnotes` 外，还可配可选 `image`（指向 `res://assets/` 下的插画），在手账翻书与阁楼翻阅《永春之祸》残卷时展示。
 
 `morning` 描述苏醒后的独行，`friend` 指定希尔达、镇内站位和碰撞范围，`steps` 依次为 `compass`、`letter`、`breakfast`、`delivery`、`answer`。每步引用目标、教学、目标短句与对白。两次井边交谈各有两条仅改变应答的选项。提前交谈、交付后折返和单人调查由 `early`、`waiting`、`jar`、`echo` 和 `asides` 分流。纸条 `paper` 为三行，`sketch` 可取港口 `harbor`、羊角 `ram`、石井麦包 `buns`。独立特写 `home` 展开旧桥油纸，`roll` 展示孩子留给父亲的麦包，两者均不带纸条。
-
-`prelude` 按 `GameConstants.Memory` 的小写键提供标题与一至两行短句。带立绘时标题最多 10 字、每行最多 26 字，其余分别为 24 和 31 字。操作纸条仅一行正文，所有单项禁止换行和控制字符。`inscription` 和 `address` 是敕令与寄件签。键和长度由 Schema 校验。
 
 **主线进度**　`journey.route` 按总纲顺序列八个稳定 ID，`milestones` 仅配置依序开放的部分。每项含 `title`、起始目标 `start` 和必经的 `steps`。每步以唯一已登记的 `flag` 生效，提供新目标 `goal` 和 `papers` 列表。每件纸页含唯一 `id`、`title`、笔记 `note`、页边回音 `waiting`。每项末步至少一件。可选布尔值 `on_arrival` 延迟显示本章，直到首次抵达的对白点亮首个开关。若普通交互主段或任一选项可写入未完成的主线步骤，则显示章节标题，整场都不累计调查次数。仅当主段或实际所选分支写入该步骤时，才在结束后自动保存。只有要按普通调查次数切换回访台词的首访步骤填写 `first_inspection`，指向写入该开关且首段条件为 `inspect_count_eq: 0` 的物件。触发时至少记一次调查。旧档若已有本步、后续主线或该物件的普通调查记录，首访至少记一次，缺失的通行条件只用于查询，原始开关保持不变，不重放奖励。地图指令记录不参与推导。可选条件不能写入必经步骤。纸页不占行囊，不可卖，不可消耗，无独立存档副本。旧档以已亮的最远步骤推导缺失的前序记录，回访不重复登记。每步必须登记为 `main_gate`。进房前提早于抵达，剧情遭遇按战前、胜利、交接排序。同一房间的主线提示按进度从后往前排列，避免旧指引挡住当前目标。
 

@@ -289,6 +289,15 @@ theme_type_variation = &"BookPagePanel"
 layout_mode = 2
 theme_override_constants/separation = 8
 
+[node name="LeftArt" type="TextureRect" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/LeftPage/LeftVBox"]
+visible = false
+custom_minimum_size = Vector2(0, 174)
+layout_mode = 2
+mouse_filter = 2
+texture_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
 [node name="LeftBody" type="RichTextLabel" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/LeftPage/LeftVBox"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -309,6 +318,15 @@ theme_type_variation = &"BookPagePanel"
 [node name="RightVBox" type="VBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/RightPage"]
 layout_mode = 2
 theme_override_constants/separation = 8
+
+[node name="RightArt" type="TextureRect" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/RightPage/RightVBox"]
+visible = false
+custom_minimum_size = Vector2(0, 174)
+layout_mode = 2
+mouse_filter = 2
+texture_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="RightBody" type="RichTextLabel" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/RightPage/RightVBox"]
 layout_mode = 2

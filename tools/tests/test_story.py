@@ -41,7 +41,7 @@ class StoryTests(unittest.TestCase):
 
     def test_window_remembers_the_playable_walk_home(self):
         prelude = self.data["journey"]["journey"]["prelude"]
-        self.assertIn("家门口", str(prelude["turn"]))
+        self.assertIn("家门口", str(prelude["chart"]))
         window = self.props["raine_window"]["quest"]
         self.assertNotIn("只画到桥头", str(window))
         self.assertIn("家门口", str(window["lines"]))

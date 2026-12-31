@@ -336,31 +336,24 @@ class SchemaTests(unittest.TestCase):
         self.data["dialogues"]["dialogues"]["dlg_borrow_seal"]["lines"][0]["paper"] = ["x", "", "x"]
         self.assert_rejected("dlg_borrow_seal.lines[0].paper")
 
-    def test_overture_order_timing_and_legibility(self):
-        cfg = self.data["journey"]["journey"]
-        self.assertIn("overture", cfg)
-        frames = cfg["overture"]
-        self.assertEqual(list(frames), "wind peach famine instrument release flight exodus course bridge".split())
-        del frames["famine"]
-        frames["release"]["seconds"] = 5
-        frames["wind"]["seconds"] = False
-        frames["course"]["seconds"] = 0
-        frames["peach"]["lines"] = [" ", "桂" * 32]
-        frames["exodus"]["legend"] = "霜鏡\n高地"
-        frames["bridge"]["unlisted"] = "tech"
-        self.assert_rejected("overture", "overture.release.seconds", "overture.wind.seconds",
-                             "overture.course.seconds", "overture.peach.lines", "overture.exodus.legend",
-                             "overture.bridge")
+    def test_book_page_illustrations_require_existing_assets(self):
+        pages = self.data["books"]["books"]["book_sol_chronicle"]["pages"]
+        self.assertEqual(len(pages), 4)
+        self.assertTrue(all("image" in page for page in pages))
+        self.assertEqual(schema.check(self.data, ROOT), [])
+        pages[0]["image"] = "res://assets/sprites/ui/missing_plate.png"
+        pages[1]["image"] = "/tmp/plate.png"
+        self.assert_rejected("books.book_sol_chronicle.pages[0].image", "books.book_sol_chronicle.pages[1].image")
 
     def test_memory_text_fits_the_portrait_and_direction_strip(self):
         lines = self.data["journey"]["journey"]["prelude"]
-        lines["guard"][1] = "瓦" * 28
-        lines["paper"][1] = "两行\n台词"
-        lines["turn"][0] = "标" * 33
-        lines["chase"][1] = "走\t路"
-        lines["wait"].append("第三行会压住下沿")
-        self.assert_rejected("journey.prelude.guard", "journey.prelude.paper",
-                             "journey.prelude.turn", "journey.prelude.wait", "journey.prelude.chase")
+        lines["away"][1] = "风" * 28
+        lines["promise"][1] = "两行\n台词"
+        lines["chart"][0] = "标" * 33
+        lines["flash"][1] = "走\t路"
+        lines["window"].append("第三行会压住下沿")
+        self.assert_rejected("journey.prelude.away", "journey.prelude.promise",
+                             "journey.prelude.chart", "journey.prelude.window", "journey.prelude.flash")
 
     def test_field_guidance_requires_a_local_target_and_fitting_text(self):
         lessons = self.data["tutorials"]["tutorials"]
@@ -387,11 +380,11 @@ class SchemaTests(unittest.TestCase):
 
     def test_prelude(self):
         script = self.data["journey"]["journey"]
-        script["prelude"]["lamp"] = ["", "x"]
+        script["prelude"]["lit"] = ["", "x"]
         script["inscription"] = "登"
-        self.assert_rejected("journey.prelude.lamp", "journey.inscription")
-        del script["prelude"]["trace"]
-        self.assert_rejected("trace")
+        self.assert_rejected("journey.prelude.lit", "journey.inscription")
+        del script["prelude"]["window"]
+        self.assert_rejected("window")
 
     def test_root_keys_and_prefixes(self):
         self.data["codex"]["codex"] = {}

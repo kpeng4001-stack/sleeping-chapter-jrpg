@@ -236,7 +236,7 @@ func _test_main_scene_integration() -> void:
 	start.action = GameConstants.ACTION_INTERACT
 	start.pressed = true
 	get_viewport().push_input(start, true)
-	_assert_true(main_node.prelude.visible and main_node.prelude.chronicle.visible and not GameState.can_player_move(), "New journey opens on the continent")
+	_assert_true(main_node.prelude.visible and main_node.prelude.beat == GameConstants.Memory.MIST and not GameState.can_player_move(), "New journey opens on the yellow window dream")
 	for action: String in ["cancel", "cancel", "open_save_menu", "open_journal", "cancel", "interact"]:
 		var event := InputEventAction.new()
 		event.action = action
@@ -282,6 +282,7 @@ func _test_main_scene_integration() -> void:
 	book_ui.close_journal()
 	GameState.apply_actions_batch([
 		{ "type": GameConstants.EFFECT_UNLOCK_BOOK, "id": "book_greenfield_guide" },
+		{ "type": GameConstants.EFFECT_UNLOCK_BOOK, "id": "book_sol_chronicle" },
 		{ "type": GameConstants.EFFECT_UNLOCK_CODEX, "id": "codex_pickle_jar" },
 		{ "type": GameConstants.EFFECT_UNLOCK_SKIT, "id": "skit_shield_egg" },
 	])
@@ -293,11 +294,16 @@ func _test_main_scene_integration() -> void:
 		_assert_true(book_ui.party_panel.visible == (tab_i in [4, 5]), "Party view on journal tab %d" % tab_i)
 		if tab_i == 0:
 			_assert_true(not book_ui._empty.visible and book_ui.page_label.get_parent().visible, "Multi-spread book shows pagination")
+			_assert_true(not book_ui.left_page_art.visible and not book_ui.right_page_art.visible, "Text-only book hides plate slots")
 			_assert_true(not book_ui.next_page_btn.disabled and book_ui.prev_page_btn.disabled, "First spread enables next page only")
 			book_ui._on_next_spread()
 			_assert_true(book_ui._current_spread_idx == 1 and not book_ui.prev_page_btn.disabled, "Turning forward reaches second spread")
 			book_ui._on_prev_spread()
 			_assert_true(book_ui._current_spread_idx == 0, "Turning back restores first spread")
+			book_ui._show_book_spread("book_sol_chronicle", 0)
+			_assert_true(book_ui.left_page_art.visible and book_ui.right_page_art.visible and book_ui.left_page_art.texture != null and book_ui.right_page_art.texture != null, "Illustrated chronicle renders both plates on spread 0")
+			book_ui._on_next_spread()
+			_assert_true(book_ui.left_page_art.visible and book_ui.right_page_art.visible, "Illustrated chronicle renders both plates on spread 1")
 		if tab_i < entries.size():
 			_check_journal_entries(book_ui, entries[tab_i], unlocked[tab_i])
 	book_ui.close_journal()
