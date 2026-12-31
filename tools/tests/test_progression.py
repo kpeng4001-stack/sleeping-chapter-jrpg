@@ -85,10 +85,13 @@ class ProgressionTests(unittest.TestCase):
 
     def test_hidden_branch_and_repeat_payout(self):
         self.objects["raine_bed"]["default"][0].pop("condition")
-        self.objects["canyon_boxes"]["default"][1]["condition"] = {"flag": "flag_ch1_signal"}
+        rack = self.objects["canyon_boxes"]["default"]
+        repeat = next(row for row in rack if row.get("condition", {}).get("flag") == "flag_ch1_boxes")
+        repeat["condition"] = {"flag": "flag_ch1_signal"}
+        payout = next(i for i, row in enumerate(rack) if row.get("actions"))
         errors = str(self.errors())
         self.assertIn("raine_bed.default[1]: shadowed", errors)
-        self.assertIn("canyon_boxes.default[2]: repeatable reward", errors)
+        self.assertIn(f"canyon_boxes.default[{payout}]: repeatable reward", errors)
 
     def test_item_and_camp_story_have_no_source(self):
         actions = self.objects["cat_dough"]["path_actions"]["treat"]["actions"]

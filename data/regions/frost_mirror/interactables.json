@@ -57,7 +57,7 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "serious",
-              "text": "木栏伸向湖心，早封死了。街那头倒有道细水印往南岸淌……"
+              "text": "木栏一直伸进湖心。街口那道水印还冒着热气，往南岸去了。"
             },
             {
               "speaker": "希尔达",
@@ -81,7 +81,7 @@
                   "speaker": "旁白",
                   "portrait": "narrator",
                   "mood": "neutral",
-                  "text": "树枝刚点上冰面便咔嚓折断。小羊拽紧绳，四蹄钉在岸上不肯迈步。"
+                  "text": "树枝刚往下一压，冰面就裂开一道缝。小羊往后退了两步。"
                 },
                 {
                   "speaker": "莱恩",
@@ -140,7 +140,7 @@
                   "speaker": "牧童",
                   "portrait": "",
                   "mood": "neutral",
-                  "text": "喏，我拿树枝划过这儿——雪底下那片泥还是软的。"
+                  "text": "喏，水印边上这块泥，我拿树枝一戳就陷下去了。"
                 }
               ]
             }
@@ -208,25 +208,27 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "冻红的小手从莱恩背后伸出来，轻轻掀起了纸角。"
+              "text": "牧童伸出冻红的手指，掀起纸角。"
             },
             {
               "speaker": "牧童",
               "portrait": "",
               "mood": "neutral",
-              "text": "这面呢？"
+              "text": "这面呢？",
+              "pause": 0.18,
+              "emote": {"npc_noah": "!"}
             },
             {
               "speaker": "诺亚",
               "portrait": "noah",
               "mood": "happy",
-              "text": "对，背面空着！这是旧木栏，绕过冰往南……莱恩，红铅笔借我一下。"
+              "text": "对，翻过来。你们是沿着这道水印走的吧？莱恩，借支红铅笔。"
             },
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "诺亚翻过算草纸落笔，莱恩蹲在雪地里，替他按住迎风乱翘的纸角。",
+              "text": "风一吹，算草纸直往上卷。莱恩蹲下来，替诺亚按住两角。",
               "paper": [
                 "白雾温泉乡　放羊图",
                 "旧木栏　已封冻",
@@ -238,25 +240,25 @@
               "speaker": "诺亚",
               "portrait": "noah",
               "mood": "serious",
-              "text": "草尖后头留段空。明早冰线再往南挪，让你妹妹拿这支笔自己往下接。"
+              "text": "草尖后头先空着。明早冰线再挪，让你妹妹把新路接上。"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "happy",
-              "text": "……对。笔留给你。"
+              "text": "笔留给你妹妹。画错了就拿这头擦。"
             },
             {
-              "speaker": "希尔达",
-              "portrait": "hilda",
+              "speaker": "莱恩",
+              "portrait": "raine",
               "mood": "happy",
-              "text": "半里路能绕三圈，给羊画图倒一笔不偏。"
+              "text": "哎，诺亚，你忘签名了。"
             },
             {
               "speaker": "诺亚",
               "portrait": "noah",
               "mood": "embarrassed",
-              "text": "羊走的路，得问羊。上山清完雪，我带你们去修道院。"
+              "text": "让羊先走一趟，肯吃草我再签。山路通了，我带你们去修道院。"
             }
           ],
           "actions": [
@@ -299,6 +301,17 @@
       "display_name": "温泉出水口",
       "path_actions": {},
       "default": [
+        {
+          "condition": {"flag": "flag_ch2_shore"},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "水沟边多了一串小蹄印。到了南岸，一双手套印按在蹄印旁。"
+            }
+          ]
+        },
         {
           "lines": [
             {
