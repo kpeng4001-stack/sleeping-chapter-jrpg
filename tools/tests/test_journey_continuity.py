@@ -188,13 +188,20 @@ class JourneyContinuity(unittest.TestCase):
         self.assertIn("新支管", text(loan, "raine"))
         self.assertIn("七个", text(loan))
         self.assertIn("换班房", text(loan, "mia"))
+        self.assertTrue(any(line["speaker"] == "矿工阿葵" and line["portrait"] == "" for line in loan))
         supper = pages(self.props["npc_mia"]["default"][1])
         order = ("后门", "对不起", "副队……希尔达", "守阀记录", "写信", "洗完")
         positions = [text(supper).rindex(word) for word in order]
         self.assertEqual(positions, sorted(positions))
         self.assertNotIn("明早往北", text(supper))
+        self.assertNotIn("停在半空", text(supper))
         self.assertIn("寒钟修道院", text(supper, "raine"))
         self.assertIn("辣油", text(supper))
+        track = pages(self.scenes["dlg_track"])
+        self.assertIn("井下早空了", text(track, "raine"))
+        cat_narr = text([line for row in self.props["cat_soot"]["default"] for line in row["lines"]], "narrator")
+        self.assertNotIn("你", cat_narr)
+        self.assertNotIn("铁灰矿猫缩成颗滚圆的铁灰", cat_narr)
 
     def test_return_to_the_attic_is_after_the_departure(self):
         lamp = self.skits["skit_lamp"]
