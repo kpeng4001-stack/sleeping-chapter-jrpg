@@ -33,7 +33,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	check.call(_world._outdoor and _world._street_lamps.size() == 5 and _world.ambience_particles.amount == 108, "Snow and five lamps follow the outdoor sky")
 	check.call(_world._stage != null and _world.entities_layer.has_node("Npc_npc_noah"), "The two travelers meet Noah on the street")
 	var first: String = _read()
-	check.call("eggs" in first and "半里" in first and "续借条" not in first and "六车" not in first, "Only known clues on a minimal save")
+	check.call("eggs" in first and "半里" in first and "莱恩" in first and "续借条" not in first and "六车" not in first, "Only known clues on a minimal save")
 	var arrival: Dictionary = saves.read_slot(GameConstants.AUTO_SLOT).data
 	check.call(arrival.flags.get("flag_ch2_arrived", false) and GameState.journey_progress().papers.back().id == "snow_post", "The letter is sent after the introduction")
 	for history: int in [1, 2, 3]:

@@ -1,16 +1,9 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=8 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/portraits/narrator.png" id="compass"]
 [ext_resource type="Script" path="res://scripts/ui/bridge_survey.gd" id="survey"]
 [ext_resource type="Material" path="res://assets/themes/atlas_inlay.tres" id="inlay"]
 [ext_resource type="Script" path="res://scripts/ui/dialogue_box.gd" id="1_dlg"]
-[ext_resource type="Shader" path="res://assets/shaders/atlas_locket.gdshader" id="locket"]
 [ext_resource type="Shader" path="res://assets/shaders/portrait.gdshader" id="edge"]
-
-[sub_resource type="ShaderMaterial" id="dial"]
-shader = ExtResource("locket")
-shader_parameter/sample_center = Vector2(0.5, 0.5)
-shader_parameter/sample_radius = 0.47
 
 [sub_resource type="ShaderMaterial" id="paper"]
 shader = ExtResource("edge")
@@ -75,20 +68,6 @@ theme_type_variation = &"Postcard"
 [node name="ContentHBox" type="HBoxContainer" parent="BoxPanel"]
 layout_mode = 2
 theme_override_constants/separation = 20
-
-[node name="PortraitPanel" type="CenterContainer" parent="BoxPanel/ContentHBox"]
-custom_minimum_size = Vector2(172, 172)
-layout_mode = 2
-size_flags_vertical = 4
-
-[node name="PortraitTexture" type="TextureRect" parent="BoxPanel/ContentHBox/PortraitPanel"]
-material = SubResource("dial")
-custom_minimum_size = Vector2(172, 172)
-texture_filter = 2
-layout_mode = 2
-texture = ExtResource("compass")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="LeftMargin" type="Control" parent="BoxPanel/ContentHBox"]
 visible = false

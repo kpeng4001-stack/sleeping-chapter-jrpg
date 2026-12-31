@@ -113,7 +113,7 @@ assets/
 
 [白雾温泉乡](../assets/sprites/frost_mirror/)的雪街与牧童牵羊图由内置 ImageGen 生成。保留原图，Godot 导入时将长边分别限制为 576 和 61 像素。雪街随室外天色变暗，五盏暖灯入夜后照亮门前与街角。蓝门帘对应诺亚的站位，旧木栏和南岸草尖是选路依据。诺亚复用伙伴图集与原有表情。
 
-现有 26 位具名 NPC 均有四向站姿和独立立绘。麦穗镇 20 人巡游时复用四向图，脚底碰撞体沿路线移动。木隔断、集市布局、日照和摊位灯光见[麦穗镇的一天](market/life.md)。新增的 16 位麦穗镇居民各有平静和开心两种表情，职业服装、四种摊位、九栋原有建筑与[十户民宅](market/commons.md)、室内工位与实际尺寸见[麦穗镇商街](market/README.md)。麦穗镇的老巴叔、罗兰、巴顿、乔分别有 4、8、4、3 种表情，响铃牧场四人各有 2 种。橘猫面团使用 64×48 睡姿，旁白使用黄铜罗盘。下列为全作规划。
+现有 26 位具名 NPC 均有四向站姿和独立立绘。麦穗镇 20 人巡游时复用四向图，脚底碰撞体沿路线移动。木隔断、集市布局、日照和摊位灯光见[麦穗镇的一天](market/life.md)。新增的 16 位麦穗镇居民各有平静和开心两种表情，职业服装、四种摊位、九栋原有建筑与[十户民宅](market/commons.md)、室内工位与实际尺寸见[麦穗镇商街](market/README.md)。麦穗镇的老巴叔、罗兰、巴顿、乔分别有 4、8、4、3 种表情，响铃牧场四人各有 2 种。橘猫面团使用 64×48 睡姿，对白框中的真实旁白改用无头像无名牌的收窄羊皮纸版面，黄铜罗盘仅作应用图标与缺省资源回退。下列为全作规划。
 
 * **4 位核心配角规划**（可招募角色按上表补到八表情和整套动作，奥古斯特另需剧情战斗精灵）：
   * `npc_august`（暂定 ID，大司祭·奥古斯特）：白发高冠、霜蓝祭司长袍、星象权杖。
@@ -173,9 +173,9 @@ assets/
 
 ### 6.1 系统字体与界面图集（`assets/sprites/ui/`）
 1. **中文字体**　[主题](../assets/themes/jrpg_theme.tres)使用 `SystemFont`，标题优先查找 Noto Serif CJK SC、思源宋体，字重 700。正文与数值优先使用 Noto Sans CJK SC、思源黑体，字重 500。当前没有随包字体。发布前检查无首选字体环境下的字形、换行与缺字。
-2. **手账装帧与图标**　项目图标与旁白共用[金色罗盘](../assets/sprites/portraits/narrator.png)。当前界面由 `jrpg_theme.tres` 统一分配材质。面板、按钮与 HUD 使用的主题项见[界面规范](ui_ux_spec.md)。
+2. **手账装帧与图标**　应用图标、代办指令项与缺省肖像回退共用[金色罗盘](../assets/sprites/portraits/narrator.png)；剧情对白框的旁白不再显示罗盘头像。当前界面由 `jrpg_theme.tres` 统一分配材质。面板、按钮与 HUD 使用的主题项见[界面规范](ui_ux_spec.md)。
    * `bindery_leather.png` 保留皮面压纹、缝线、麦穗包角与宝石。`bindery_paper.png` 用于暖纸人物卡和导览底页。主面板整幅铺放，切勿把边角拉进文字区。
-   * `assets/themes/atlas_inlay.tres` 给矢量底板叠加纸纤维和皮纹，`atlas_locket.tres` 为头像加圆形金属边。店主沿用人像取景，旁白罗盘改用居中的采样点，保留外圈刻度。两者分别对应 `assets/shaders/` 下的同名着色器。正文和按键由 Godot 绘制，避免把文字烘焙进底图。
+   * `assets/themes/atlas_inlay.tres` 给矢量底板叠加纸纤维和皮纹，`atlas_locket.tres` 为圆形徽像加金属边。两者分别对应 `assets/shaders/` 下的同名着色器。正文和按键由 Godot 绘制，避免把文字烘焙进底图。
    * `bindery_medals.png` 按 4×3 排列 11 枚招式、天赋徽章和一枚锁，`bindery_gear.png` 按 4×2 排列八件装备。两图导入均设置 `process/size_limit=384`、`mipmaps/generate=false`，导入后每格 96×96。用 `AtlasTexture` 按数据 ID 登记在主题的 `Technique` 和 `Item` 下。[补充装备图集](../assets/sprites/ui/bindery_kit.png)按 3×3 排列其余九件装备，每格 96×96。[赤铜装备图集](../assets/sprites/ui/bindery_copper.svg)为 6×1，依次为矿索弓、泄压盾、芦苇哨、鹿角铃、赤窑逆鳞和炽风之印。三张装备图集合计覆盖 8 件主武器、13 件饰品和 2 枚风信印（共 23 件带被动装备）。
    * [餐食图集](../assets/sprites/ui/bindery_feast.png)为 4×4，含 10 种料理及 6 种战斗补给。[物资图集](../assets/sprites/ui/bindery_supplies.png)为 4×3，含琥珀灵药、九种材料和两件关键物品。[赤铜餐食图集](../assets/sprites/ui/bindery_canyon_food.svg)为 1×1，为铁砧辣炖肉。每格 96×96。六张物品图集共用主题 `Item`，按 `items.json` 的 ID 查图（共 52 种物品），新增物品须同步登记。
    * [招式与奖励圆章](../assets/sprites/ui/bindery_encounters.png)按 5×4 排列，前八格为另外四位已配置伙伴的招式，随后十格对应敌方出招预告。末两格为升级和收录藏书。每格 96×96，战斗下方的技能选择和敌方出招预告都用 `Technique` 按招式 ID 查图。

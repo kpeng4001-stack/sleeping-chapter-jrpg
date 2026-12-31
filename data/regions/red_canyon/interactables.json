@@ -904,7 +904,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "希尔达卷到一半的袖子停在半空。"
+              "text": "铁板渐渐静下来。希尔达捏着那只饭盒盖，半晌没吭声。"
             },
             {
               "speaker": "希尔达",
@@ -925,10 +925,22 @@
               "text": "……副队……希尔达。"
             },
             {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "嗯。这盒全归你，楼上值夜的早另盛出一大份了。"
+            },
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "希尔达把热饭盒推过去。米娅低头夹了块肉，才从大衣袋摸出本卷边册子，纸角蹭上道红辣油。"
+            },
+            {
               "speaker": "米娅",
               "portrait": "mia",
               "mood": "serious",
-              "text": "洗完锅，帮我跑趟北边。看这本守阀记录。",
+              "text": "先吃饭。吃完洗了锅，帮我跑趟北边——这是近三月的守阀记录。",
               "emphasis": "守阀记录"
             },
             {
@@ -941,38 +953,14 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "serious",
-              "text": "学徒器材编号——霜镜高地的寒钟修道院。借张纸画新支管，蹭点辣油无妨。",
+              "text": "学徒器材编号——霜镜高地的寒钟修道院。借张纸描新支管，蹭点辣油无妨。",
               "emphasis": "寒钟修道院"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "serious",
-              "text": "行，洗完锅就去工坊搭运炉管的车。到了头一站先给你写信。"
-            },
-            {
-              "speaker": "旁白",
-              "portrait": "narrator",
-              "mood": "neutral",
-              "text": "希尔达把热饭盒往对面一推，记录纸角蹭上一道红辣油。"
-            },
-            {
-              "speaker": "米娅",
-              "portrait": "mia",
-              "mood": "neutral",
-              "text": "别盛这么满，楼上值夜的还没吃。"
-            },
-            {
-              "speaker": "希尔达",
-              "portrait": "hilda",
-              "mood": "happy",
-              "text": "早留出一大份了。这盒全归你。"
-            },
-            {
-              "speaker": "旁白",
-              "portrait": "narrator",
-              "mood": "neutral",
-              "text": "米娅低头夹起最厚一块肉咬了口，含糊哼了一声。"
+              "text": "行。洗完锅去工坊搭运炉管的车，到了头一站先给你写信。"
             },
             {
               "speaker": "米娅",
@@ -1083,7 +1071,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "sweat",
-              "text": "它翻个身烤另一面，抽了两下鼻子，眼珠死死锁住你兜里的烤小鱼。",
+              "text": "它翻个身烤另一面，抽了两下鼻子，眼珠死死锁住衣兜里的烤小鱼。",
               "emphasis": "烤小鱼"
             }
           ]
@@ -1099,7 +1087,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "sweat",
-              "text": "你刚伸手想顺毛，它一甩尾巴拍起一小股煤灰，糊了你一袖口。"
+              "text": "莱恩刚伸手想顺毛，它一甩尾巴拍起一小股煤灰，糊了一袖口。"
             },
             {
               "speaker": "希尔达",
@@ -1118,7 +1106,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "吃饱的铁灰矿猫缩成颗滚圆的铁灰毛球，随着管壁轻震发出低沉呼噜声。"
+              "text": "吃饱的矿猫缩成颗滚圆的铁灰毛球，随着管壁轻震发出低沉呼噜声。"
             }
           ]
         }

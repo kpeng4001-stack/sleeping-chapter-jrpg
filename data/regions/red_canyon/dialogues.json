@@ -214,7 +214,7 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "当啷！车轮咬上斜轨，接煤车轰隆下冲。岔口立着个白瓷面具，正反拧支管阀。",
+          "text": "当啷！车轮咬上斜轨，接煤车轰隆下冲。岔口有个戴白瓷面具的人，正反拧支管阀。",
           "emphasis": "支管阀",
           "sfx": "rail",
           "sfx_at": "咬上",
@@ -310,16 +310,16 @@
           ]
         },
         {
-          "speaker": "莱恩",
-          "portrait": "raine",
+          "speaker": "希尔达",
+          "portrait": "hilda",
           "mood": "serious",
-          "text": "热得烤人的矿井，哪来的霜？"
+          "text": "热得烤人的矿井哪来的霜？刚才明明在反拧支管，怎么转头又拿命撬岔？"
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "serious",
-          "text": "他看见担架才松的阀。希尔达，灯举高点，我看一眼这根管子。"
+          "text": "他以为井下早空了。希尔达，灯举高点，我看一眼那根管子。"
         }
       ],
       "actions": [
@@ -599,7 +599,7 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "阿葵擦了擦拇指，反手往脸上又抹了把黑灰。七个煤灰手印啪啪按落，盖死了「借调」。",
+          "text": "阿葵往脸上又抹了把炭灰。七个黑手印啪啪按落，盖死了「借调」。",
           "sketch": "prints",
           "paper": [
             "红烟堡 · 夜班换班册",
@@ -624,7 +624,19 @@
           "speaker": "米娅",
           "portrait": "mia",
           "mood": "serious",
-          "text": "阿葵，行不？……好。先生，行会把印借风信旅团。笔在手边。"
+          "text": "阿葵，七位弟兄，这印借不借？"
+        },
+        {
+          "speaker": "矿工阿葵",
+          "portrait": "",
+          "mood": "happy",
+          "text": "借！人家替咱把闸焊回井下了，信得过！"
+        },
+        {
+          "speaker": "米娅",
+          "portrait": "mia",
+          "mood": "serious",
+          "text": "听见了。先生，行会把印借风信旅团。笔在手边。"
         },
         {
           "speaker": "旁白",

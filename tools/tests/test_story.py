@@ -56,6 +56,20 @@ class StoryTests(unittest.TestCase):
             for line in scene["lines"]:
                 if line.get("speaker") != "旁白":
                     self.assertNotRegex(line["text"], r"按 (Z|Tab|M)")
+        for prop_id in ("ruin_mural_01", "town_market_sign"):
+            for stage in self.props[prop_id]["default"]:
+                for line in stage["lines"]:
+                    self.assertNotRegex(line["text"], r"按 (Z|Tab|M)", prop_id)
+        west_bed = self.props["inn_west_bed"]["default"][0]["lines"][0]["text"]
+        east_bed = self.props["inn_east_bed"]["default"][0]["lines"][0]["text"]
+        self.assertNotEqual(west_bed, east_bed)
+        for prop_id in ("cat_dough", "home_dairy"):
+            narr = "".join(
+                line["text"] for stage in self.props[prop_id]["default"]
+                for line in stage["lines"] if line.get("portrait") == "narrator"
+            )
+            self.assertNotIn("你", narr, prop_id)
+        self.assertNotIn("手欠", str(self.props["home_dairy"]))
 
     def test_character_ages_and_wait_captions_fit_setting(self):
         joe = self.data["characters"]["characters"]["postman_joe"]
@@ -132,6 +146,20 @@ class StoryTests(unittest.TestCase):
         chronicle = self.data["books"]["books"]["book_sol_chronicle"]["pages"][0]["footnotes"][0]
         self.assertIn("近三年", chronicle)
         self.assertIn("六车木柴", chronicle)
+        chronicle_p4 = self.data["books"]["books"]["book_sol_chronicle"]["pages"][3]["body"]
+        self.assertIn("仅余十字", chronicle_p4)
+        self.assertNotIn("仅余八字", chronicle_p4)
+
+        chars = self.data["characters"]["characters"]
+        self.assertNotIn("复核人", chars["noah"]["bio"])
+        self.assertNotIn("签下自己名字", chars["noah"]["bio"])
+        self.assertNotIn("白瓷面具", chars["saen"]["bio"])
+        self.assertNotIn("撬开道岔", chars["saen"]["bio"])
+        hilda_frost = next(
+            row["text"] for row in chars["hilda"]["bio_updates"] if row["flag"] == "flag_ch2_arrived"
+        )
+        self.assertNotIn("纸袋", hilda_frost)
+        self.assertIn("袖口", hilda_frost)
 
         compass_revisit = self.props["raine_compass"]["default"][1]["lines"]
         self.assertTrue(any(line.get("condition", {}).get("flag") == "flag_prologue_seal_obtained"

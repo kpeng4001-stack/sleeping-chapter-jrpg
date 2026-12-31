@@ -466,8 +466,14 @@ func _check_reading(sound: SfxPlayer) -> void:
 	_main.get_viewport().push_input(cancel, true)
 	cues.clear()
 	box.text_speed = 2
-	box.start_dialogue({"lines": [{"text": "走".repeat(100)}]})
-	_check.call(not box.portrait_rect.visible and box.get_node("BoxPanel/ContentHBox/PortraitPanel").visible, "Compass returns on narration")
+	box.start_dialogue({"lines": [
+		{"text": "走".repeat(100)},
+		{"speaker": "牧童", "portrait": "", "text": "我的羊往哪儿赶？"},
+		{"speaker": "希尔达", "portrait": "hilda", "mood": "happy", "text": "交给我们。"},
+	]})
+	_check.call(not box.portrait_rect.visible and not box.speaker_panel.visible and box.speaker_label.text.is_empty(), "Narration hides portrait and speaker nameplate")
+	_check.call(not box.has_node("BoxPanel/ContentHBox/PortraitPanel") and box.text_label.theme_type_variation == &"NarrationBodyText", "Narration removes compass slot and uses sepia prose style")
+	_check.call(box.box_panel.offset_left > 40.0 and box.box_panel.offset_top > -258.0, "Narration uses a calmer, slimmer parchment card")
 	var elapsed: float = 0.0
 	var last: float = 0.0
 	for frame: int in range(60):
@@ -478,6 +484,13 @@ func _check_reading(sound: SfxPlayer) -> void:
 			_check.call(elapsed - last + 0.0001 >= float(DataManager.audio.typing_interval), "Fast text respects the sound interval")
 			last = elapsed
 	_check.call(not cues.is_empty() and cues[0] == "type_narrator", "Regular text still makes sound")
+	box.click_text()
+	box.click_text()
+	_check.call(not box.portrait_rect.visible and box.speaker_panel.visible and box.speaker_label.text == "牧童", "Portraitless speaker keeps nameplate without a compass bust")
+	_check.call(box.text_label.theme_type_variation == &"DialogueBodyText", "Portraitless speech uses normal dialogue ink")
+	box.click_text()
+	box.click_text()
+	_check.call(box.portrait_rect.visible and box.speaker_panel.visible and box.speaker_label.text == "希尔达" and is_equal_approx(box.box_panel.offset_left, 40.0), "Returning to a party speaker restores bust and full card")
 	box.click_text()
 	box.click_text()
 	box.text_speed = GameConstants.NORMAL_TEXT_SPEED

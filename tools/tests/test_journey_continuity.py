@@ -188,13 +188,20 @@ class JourneyContinuity(unittest.TestCase):
         self.assertIn("新支管", text(loan, "raine"))
         self.assertIn("七个", text(loan))
         self.assertIn("换班房", text(loan, "mia"))
+        self.assertTrue(any(line["speaker"] == "矿工阿葵" and line["portrait"] == "" for line in loan))
         supper = pages(self.props["npc_mia"]["default"][1])
         order = ("后门", "对不起", "副队……希尔达", "守阀记录", "写信", "洗完")
         positions = [text(supper).rindex(word) for word in order]
         self.assertEqual(positions, sorted(positions))
         self.assertNotIn("明早往北", text(supper))
+        self.assertNotIn("停在半空", text(supper))
         self.assertIn("寒钟修道院", text(supper, "raine"))
         self.assertIn("辣油", text(supper))
+        track = pages(self.scenes["dlg_track"])
+        self.assertIn("井下早空了", text(track, "raine"))
+        cat_narr = text([line for row in self.props["cat_soot"]["default"] for line in row["lines"]], "narrator")
+        self.assertNotIn("你", cat_narr)
+        self.assertNotIn("铁灰矿猫缩成颗滚圆的铁灰", cat_narr)
 
     def test_return_to_the_attic_is_after_the_departure(self):
         lamp = self.skits["skit_lamp"]
@@ -224,8 +231,45 @@ class JourneyContinuity(unittest.TestCase):
         self.assertNotIn("你家", book)
         self.assertIn("四个月", book)
         self.assertIn("红笔", book)
+        self.assertIn("念叨", book)
+
+    def test_frost_springs_recognition_and_portraitless_speakers(self):
+        arrival = self.scenes["dlg_frost_arrival"]["lines"]
+        for has_skit, has_book in product((False, True), repeat=2):
+            shown = [
+                line for line in arrival
+                if (not line.get("requires_skit") or has_skit)
+                and (not line.get("requires_book") or has_book)
+            ]
+            with self.subTest(has_skit=has_skit, has_book=has_book):
+                self.assertIn("诺亚", text(shown, "raine"))
+                self.assertIn("莱恩", text(shown, "noah"))
+                self.assertTrue(any(line["speaker"] == "门内老板娘" and line["portrait"] == "" for line in shown))
+                self.assertNotIn("风铃驿站", text(shown))
+                if has_book:
+                    self.assertIn("阁楼书架", text(shown, "raine"))
+                    self.assertIn("每年多烧六车木柴", text(shown, "noah"))
+
+        shepherd = self.props["frost_shepherd"]["default"]
+        first_talk = shepherd[-1]
+        self.assertTrue(any(line["speaker"] == "牧童" and line["portrait"] == "" for line in first_talk["lines"]))
+        self.assertIn("麦包", text(first_talk["lines"], "hilda"))
+        self.assertNotIn("我的蛋", text(first_talk["lines"]))
+        shore_revisit = next(row for row in shepherd if row.get("condition", {}).get("flag") == "flag_ch2_shore")
+        self.assertTrue(any(line["speaker"] == "牧童" and line["portrait"] == "" for line in shore_revisit["lines"]))
+        self.assertNotIn("明早来放羊的是我妹妹", text(shore_revisit["lines"]))
+
+        noah_draw = next(row for row in self.props["npc_noah"]["default"]
+                         if row.get("condition", {}).get("flag") == "flag_ch2_shore")
+        self.assertTrue(any(line["speaker"] == "牧童" and line["portrait"] == "" and line["text"] == "这面呢？"
+                            for line in noah_draw["lines"]))
 
     def test_neighbors_distinguish_the_morning_from_the_return(self):
+        jar = self.journey["morning"]["jar"]
+        self.assertTrue(any(line["speaker"] == "柴房老巴叔" and line["portrait"] == "" for line in jar))
+        bench = self.props["square_bench"]["default"]
+        self.assertTrue(any(line["speaker"] == "广场小姑娘" and line["portrait"] == "" for line in bench[0]["lines"]))
+        self.assertTrue(any(line["speaker"] == "夜班信使" and line["portrait"] == "" for line in bench[1]["lines"]))
         mayor = text(pages(self.props["npc_mayor_barton"]["default"][2]))
         self.assertIn("划掉", mayor)
         self.assertIn("添回来", mayor)
