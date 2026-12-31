@@ -5,6 +5,7 @@ extends Control
 var text_speed: int = GameConstants.NORMAL_TEXT_SPEED
 
 @onready var survey: BridgeSurvey = $BridgeSurvey
+@onready var exhibit: AtticExhibit = $AtticExhibit
 @onready var box_panel: PanelContainer = $BoxPanel
 @onready var speaker_panel: PanelContainer = $SpeakerPanel
 @onready var speaker_label: Label = $SpeakerPanel/SpeakerLabel
@@ -55,6 +56,7 @@ func _ready() -> void:
 	register.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	register.turned.connect(_advance_line)
 	survey.located.connect(_advance_line)
+	exhibit.completed.connect(_advance_line)
 	EventBus.dialogue_requested.connect(start_dialogue)
 
 
@@ -78,6 +80,7 @@ func start_dialogue(payload: Dictionary) -> void:
 		return
 
 	survey.fold()
+	exhibit.dismiss()
 	register.dismiss()
 	close_up.texture = payload.get("choice_detail")
 	choice_detail.visible = false
@@ -243,6 +246,10 @@ func _show_current_line() -> void:
 		register.open(line.register)
 		_finish_typing_current_line()
 		continue_label.text = "西境关口　·　过路簿"
+	elif line.has("exhibit"):
+		exhibit.open(line.exhibit)
+		_finish_typing_current_line()
+		continue_label.text = "← → 检视　Z 确认　X 收起"
 	elif line.has("bridge_survey"):
 		survey.unfold(line.bridge_survey)
 		_finish_typing_current_line()
@@ -448,7 +455,7 @@ func click_text() -> void:
 	if register.visible:
 		register.confirm()
 		return
-	if survey.selecting:
+	if exhibit.visible or survey.selecting:
 		return
 	if _active and not _waiting_for_choice:
 		if _is_typing:
@@ -470,6 +477,9 @@ func handle_input(event: InputEvent) -> bool:
 			register.pick(event.position)
 		elif event is InputEventMouseMotion and not event.relative.is_zero_approx():
 			register.pick(event.position, false)
+		return true
+	if exhibit.visible:
+		exhibit.handle_input(event)
 		return true
 	if survey.selecting:
 		survey.handle_input(event)

@@ -275,8 +275,12 @@ static func valid(id: String, entry: Variant) -> bool
 func _init(rules: Dictionary, id: String) -> void
 func accepts(target: String, room: String) -> bool
 func alone(id: String, entry: Dictionary) -> Dictionary
+func attic_done(counts: Dictionary) -> int
+func attic_goal(counts: Dictionary) -> String
+func attic_hint(counts: Dictionary) -> String
+func attic_next(counts: Dictionary) -> String
 func here(room: String) -> bool
-func lesson(room: Dictionary) -> Dictionary
+func lesson(room: Dictionary, counts: Dictionary = {}) -> Dictionary
 func next_stage() -> String
 func prompt(target: String, room: String) -> Dictionary
 func stage() -> String
@@ -459,6 +463,5 @@ func save_levels(changed: bool = true) -> Error
 func set_level(channel: String, value: int) -> void
 func set_opening() -> void
 func set_prelude(active: bool) -> void
-func set_sundown() -> void
 var levels: Dictionary
 ```

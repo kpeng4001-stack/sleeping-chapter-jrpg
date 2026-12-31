@@ -73,63 +73,20 @@ func play_memory() -> void:
 		press("cancel")
 		press()
 		return
-	for key: String in WindChronicle.CUTS:
-		var story: WindChronicle = memory.chronicle
-		if not story.visible or story.current() != key:
-			fail("Out of order opening " + key)
-			return
-		print("Overture ", key)
-		if fast:
-			press()
-			continue
-		await pause(2.3)
-		await photo("opening_" + key)
-		if key == "release":
-			press()
-		else:
-			while story.visible and story.current() == key:
-				await get_tree().process_frame
 	const Beat = GameConstants.Memory
-	for i: int in 40:
+	for i: int in 16:
 		if not memory.visible:
 			return
 		var current: int = memory.beat
 		var key: String = Beat.keys()[current].to_lower()
 		print("Prelude ", key)
-		if current == Beat.STARS:
-			await pause(0.59)
+		if current == Beat.FLASH:
+			await pause(0.55)
 			await photo("meteors")
-			await pause(Starfall.READY - 0.53)
-		await pause(0.04 if fast else 2.5)
+			await pause(Starfall.READY - 0.45)
+		await pause(0.04 if fast else 2.2)
 		await photo(key)
-		match current:
-			Beat.LEAD:
-				Input.action_press(keys[2])
-				await pause((Prelude.START.y - Prelude.MILL.y) / Prelude.SPEED)
-				Input.action_release(keys[2])
-			Beat.WAIT:
-				Input.action_press(keys[3])
-				await pause(0.5)
-				Input.action_release(keys[3])
-				press()
-			Beat.PLACE:
-				press(keys[1])
-				press()
-			Beat.TRACE:
-				press(keys[2])
-			Beat.TURN:
-				press(keys[1])
-			Beat.CHASE:
-				Input.action_press(keys[1])
-				await pause(1.8)
-				await photo("orchard")
-				await pause((Prelude.HOME.x - Prelude.MILL.x) / Prelude.SPEED - 1.1)
-				Input.action_release(keys[1])
-				await pause(0.25)
-				await photo("window")
-				press()
-			_:
-				press()
+		press()
 	fail("stuck at " + Beat.keys()[memory.beat])
 
 
@@ -157,7 +114,10 @@ func read_pages(tag: String) -> void:
 				await pause(2.6)
 			await photo("register" + str(page))
 			press()
-		elif tag in ["breakfast", "answer"] and box.choices_panel.visible:
+		elif box.exhibit.visible:
+			await photo("exhibit_" + box.exhibit.mode + str(n))
+			press()
+		elif tag in ["letter", "breakfast"] and box.choices_panel.visible:
 			await photo(tag + "_choice")
 			if survey_ruin:
 				press(GameConstants.ACTION_MOVE_DOWN)
@@ -392,12 +352,18 @@ func play_morning() -> void:
 	if GameState.party_ids != ["raine"] or main.world_map.follower.visible:
 		fail("A companion appeared before breakfast")
 		return
+	await inspect_at("raine_window", 302, 114, 1, "window")
+	await inspect_at("raine_map_poster", 218, 114, 1, "world_map")
+	await inspect_at("raine_bookshelf", 382, 180, 1, "chronicle")
 	await inspect_at("raine_compass", 154, 186, 1, "compass")
 	if not fast:
 		await pause(2.45)
 	await photo("stairs")
 	await walk(248, 396)
 	await photo("living")
+	await inspect_at("home_kettle", 200, 176, 1, "kettle")
+	await inspect_at("home_door_chime", 132, 114, 1, "chime")
+	await inspect_at("home_map_tube", 192, 384, 1, "map_tube")
 	await walk(288, 428)
 	await read_pages("town")
 	await photo("postbox")
@@ -408,22 +374,20 @@ func play_morning() -> void:
 	press("cancel")
 	await photo("find_friend")
 	await inspect_at("morning_hilda", 668, 542, 1, "breakfast")
-	await photo("errand")
-	await inspect_at("pickle_jar_01", 1174, 326, 1, "delivery")
-	await photo("bell")
-	if GameState.party_ids != ["raine"] or GameState.has_flag("flag_seen_pickle_seal"):
-		fail("Leaving town before the invitation")
-		return
-	await inspect_at("morning_hilda", 668, 542, 1, "answer")
 	if not fast:
 		await pause(0.68)
 		await photo("joining")
 	await pause(0.4 if fast else 3.2)
 	await photo("together")
-	if GameState.party_ids != ["raine", "hilda"] or not main.world_map.follower.visible or not GameState.has_flag("flag_seen_pickle_seal"):
-		fail("The two friends did not set out together")
+	if GameState.party_ids != ["raine", "hilda"] or not main.world_map.follower.visible or GameState.has_flag("flag_seen_pickle_seal"):
+		fail("Hilda did not join cleanly at the stone well")
 		return
-	log_event("friends joined")
+	await inspect_at("pickle_jar_01", 1174, 326, 1, "yard_seal")
+	await photo("bell")
+	if not GameState.has_flag("flag_seen_pickle_seal"):
+		fail("Inspecting the yard jar did not open the east gate")
+		return
+	log_event("friends joined and east gate opened")
 
 
 func _ready() -> void:
@@ -486,11 +450,15 @@ func _ready() -> void:
 	if retry:
 		await lose_and_return()
 	await fight("guardian")
+	await read_pages("redraw")
+	await pause(0.3)
+	await walk(416, 390)
+	await walk(416, 653)
+	await walk(46, 304)
 	await read_pages("seal")
 	await pause(0.3)
 	await photo("upgrade")
-	await walk(416, 390)
-	await walk(416, 653)
+	await walk(1378, 624)
 	await walk(495, 270)
 	await walk(423, 193)
 	await read_pages("farewell")

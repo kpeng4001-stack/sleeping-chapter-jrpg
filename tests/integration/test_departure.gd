@@ -61,45 +61,32 @@ func _check_opening() -> void:
 	_check.call(is_equal_approx(GameState.played_seconds, elapsed + 3.25), "The first viewing belongs to a real journey")
 	_main.save_menu.back_to_title.emit()
 	_check.call(_main.prelude.visible and not _main.title_screen.visible, "A late slot signal cannot put a title over an active prologue")
-	var story: Node = _main.prelude.get_node_or_null("Chronicle")
-	_check.call(story != null and story.visible and not _main.prelude._caption.visible, "The whole continent precedes the family memory")
-	_check.call(_main.sound.music.current_id == "overture" and _main.sound.ambience.current_id.is_empty(), "Continue the overture through the world crisis")
-	if story == null:
-		return
-	_check.call(story.current() == "wind" and not story.manual, "The map breathes before the first input")
-	_key(KEY_TAB)
-	story._process(45.0)
-	_check.call(story.manual and story.current() == "wind", "Manual reading holds")
+	_check.call(_main.prelude.beat == GameConstants.Memory.MIST and _main.prelude._caption.visible, "New journey starts directly in the yellow window dream")
+	_check.call(_main.sound.music.current_id == "memory" and _main.sound.ambience.current_id == "river", "Dream begins with bridge music and river")
 	_key(KEY_ESCAPE)
-	var time: float = story.elapsed
-	story._process(32.5)
+	var time: float = _main.prelude.elapsed
+	_main.prelude._process(12.5)
 	_key(KEY_F5)
 	_key(KEY_B)
 	_key(KEY_F1)
-	_check.call(story.paused and is_equal_approx(story.elapsed, time) and not _main.book_reader_ui.visible and not _main.save_menu.visible, "The pause sheet suspends time and blocks gameplay shortcuts")
+	_check.call(_main.prelude.skipping and is_equal_approx(_main.prelude.elapsed, time) and not _main.book_reader_ui.visible and not _main.save_menu.visible, "The skip sheet suspends time and blocks gameplay shortcuts")
 	_pointer_button(MOUSE_BUTTON_LEFT, Vector2(79, 235))
-	_check.call(story.paused and story.visible, "Empty space never confirms skipping")
+	_check.call(_main.prelude.skipping and _main.prelude.visible, "Empty space never confirms skipping")
 	_pointer_button(MOUSE_BUTTON_RIGHT)
-	_pointer_button(MOUSE_BUTTON_LEFT, Vector2(530, 810))
-	_check.call(story.current() == "peach", "One click shows the capital in bloom")
-	_key(KEY_LEFT)
-	_check.call(story.current() == "wind", "Read the decree again")
-	_key(KEY_TAB)
-	for key: String in ["peach", "famine", "instrument", "release"]:
-		story._process(8.5)
-		_check.call(story.current() == key, "Automatic cinematic " + key)
-	story._process(30.0)
-	_key(KEY_RIGHT)
-	_pointer_button(MOUSE_BUTTON_LEFT, Vector2(60, 104))
-	_check.call(story.current() == "release", "Release the seals deliberately")
-	_pointer_button(MOUSE_BUTTON_LEFT, Vector2(542, 285))
-	_check.call(story.current() == "flight" and not GameState.can_player_move(), "Release the six seals with the astrolabe")
-	for key: String in ["exodus", "course", "bridge"]:
+	_check.call(not _main.prelude.skipping and _main.prelude.beat == GameConstants.Memory.MIST, "Right click resumes the dream")
+	for expected: int in [
+		GameConstants.Memory.WIND,
+		GameConstants.Memory.CHART,
+		GameConstants.Memory.AWAY,
+		GameConstants.Memory.PROMISE,
+		GameConstants.Memory.WINDOW,
+	]:
 		_key(KEY_ENTER)
-		_check.call(story.current() == key, "A single confirmation advances to " + key)
+		_check.call(_main.prelude.beat == expected, "Advance dream to " + GameConstants.Memory.keys()[expected])
+	_pointer_button(MOUSE_BUTTON_LEFT, MemoryCaption.LIGHT_BTN.get_center())
+	_check.call(_main.prelude.beat == GameConstants.Memory.LIT, "Button lights the yellow window")
 	_key(KEY_ENTER)
-	_check.call(not story.visible and _main.prelude.beat == GameConstants.Memory.BOOTS and _main.prelude._caption.visible, "The chapter card leads into the bridge without dropping a line")
-	_check.call(_main.sound.music.current_id == "memory" and _main.sound.ambience.current_id == "river", "Bridge music starts with the first playable scene")
+	_check.call(_main.prelude.beat == GameConstants.Memory.FLASH and _main.sound.music.current_id == "overture", "Flash shifts to overture")
 
 
 func _hold(control: Control, pressed: bool) -> void:
@@ -170,15 +157,12 @@ func _check_returning(title: Control, before: Array[Dictionary]) -> void:
 	_main.prelude.finished.emit()
 	_check.call(GameState.ui_mode == GameConstants.UIMode.TITLE and not _main.dialogue_box.visible and not _main.hud.visible, "A duplicate prelude completion cannot wake the player behind the title")
 	_key(KEY_ENTER)
-	_key(KEY_ESCAPE)
-	_key(KEY_DOWN)
-	_key(KEY_ENTER)
-	_check.call(_main.prelude._caption.visible and _main.prelude.beat == GameConstants.Memory.BOOTS, "Start replay from the bridge")
+	_check.call(_main.prelude._caption.visible and _main.prelude.beat == GameConstants.Memory.MIST, "Replay starts from the dream")
 	GameState._process(23.5)
-	_check.call(is_equal_approx(seconds, GameState.played_seconds), "The playable bridge memory remains in replay")
+	_check.call(is_equal_approx(seconds, GameState.played_seconds), "The yellow window dream remains in replay")
 	_key(KEY_ESCAPE)
 	_key(KEY_ENTER)
-	_check.call(title.visible and before == _store.slots() and _main.sound.music.current_id == "overture", "Leave replay from the bridge without changing records")
+	_check.call(title.visible and before == _store.slots() and _main.sound.music.current_id == "overture", "Leave replay from the dream without changing records")
 	_key(KEY_N)
 	_key(KEY_RIGHT)
 	_key(KEY_ENTER)

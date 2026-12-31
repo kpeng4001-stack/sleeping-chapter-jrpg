@@ -2,38 +2,80 @@ class_name Starfall
 extends RefCounted
 
 const NIGHT := preload("res://assets/sprites/ui/windbell_night.png")
-const PAPER := preload("res://assets/sprites/ui/bindery_paper.png")
+const SEALS := [Color("85ffb9"), Color("ff8561"), Color("b2deff"), Color("c7ed63"), Color("46fde7"), Color("ffce62")]
 const ORIGIN := Vector2(510, 214)
 const ENDS := [Vector2(928, 604), Vector2(-75, 442), Vector2(-60, 98), Vector2(668, -70), Vector2(1170, 38), Vector2(1190, 403)]
-const IMPACT := 1.62
-const WRITING := 2.14
-const READY := 3.42
-const INK := Color("452523")
+const IMPACT := 1.48
+const READY := 2.15
 const GOLD := Color("ffe899")
-const Beat = GameConstants.Memory
+const CHIP_CENTER := Vector2(345, 252)
 
 var _canvas: Control
 var _night: Rect2
 var _time: float
 
 
-func paint(canvas: Control, beat: int, age: float, time: float) -> void:
+func paint_flash(canvas: Control, age: float, time: float) -> void:
 	_canvas = canvas
 	_time = time
 	_night = Rect2(Vector2.ZERO, canvas.size)
 	_canvas.draw_set_transform(Vector2.ZERO)
 	_canvas.draw_texture_rect(NIGHT, _night, false)
-	_dust(beat > Beat.STARS or age >= IMPACT)
-	if beat == Beat.STARS and age < WRITING:
+	var opening_tear: float = 1.0 - smoothstep(0.0, 0.42, age)
+	if opening_tear > 0.0:
+		_canvas.draw_rect(_night, Color("cafff4", opening_tear * 0.72))
+	_dust(age >= IMPACT)
+	if age < READY:
 		_rain(age)
-	if beat > Beat.STARS or age >= WRITING:
-		var reveal: float = clampf((age - WRITING) / 0.88, 0, 1) if beat == Beat.STARS else 1.0
-		_inscription(Vector2(207, 253), 74, GOLD, reveal, true)
-	if beat == Beat.COPY:
-		var pulse: float = 0.5 + sin(age * 4.1) * 0.5
-		_canvas.draw_arc(Vector2(345, 252), 16 + 4 * pulse, -0.6, PI * 1.72, 42, Color("ffe6a2", 0.53 + pulse * 0.4), 2.1, true)
-	elif beat >= Beat.BUNS:
-		_menu(beat == Beat.TEAR, age)
+
+
+func paint_window_sky(canvas: Control, rect: Rect2, time: float, traced: bool, pulse_chip: bool) -> void:
+	_canvas = canvas
+	_time = time
+	_night = rect
+	_canvas.draw_set_transform(Vector2.ZERO)
+	_canvas.draw_texture_rect(NIGHT, _night, false, Color("d4e2ef"))
+	for i: int in 36:
+		var rx: float = rect.position.x + fposmod(i * 101.0, rect.size.x)
+		var ry: float = rect.position.y + fposmod(i * 267.0, rect.size.y * 0.56)
+		var pulse: float = 0.5 + 0.5 * sin(i + _time * (1.3 + 0.05 * (i % 7)))
+		_canvas.draw_circle(Vector2(rx, ry), 0.7 + pulse * 0.9, Color("fffbe0", pulse * 0.78))
+	var glow_at: Vector2 = rect.position + Vector2(rect.size.x * 0.84, rect.size.y * 0.67)
+	for i: int in 6:
+		_canvas.draw_circle(glow_at, 6.0 + 9.0 * i, Color("72ffcd", 0.042 + 0.024 * sin(_time * 3.1)))
+	var px: int = int(roundf(rect.size.x * 0.068))
+	var start := rect.position + Vector2(rect.size.x * 0.16, rect.size.y * 0.34)
+	var fade: float = 0.78 if traced else (0.86 + 0.08 * sin(_time * 2.2))
+	draw_inscription(canvas, start, px, Color(GOLD, fade), 1.0, true, rect)
+	if pulse_chip:
+		var chip_at: Vector2 = start + Vector2(px * 1.88, -px * 0.02)
+		var beat: float = 0.5 + 0.5 * sin(_time * 4.4)
+		var tint: Color = Color("8fffd6", 0.82) if traced else Color("ffe6a2", 0.58 + beat * 0.38)
+		_canvas.draw_arc(chip_at, px * 0.25 + 4.0 * beat, -0.5, PI * 1.72, 42, tint, 2.4, true)
+
+
+func draw_inscription(canvas: Control, start: Vector2, pixels: int, tint: Color, reveal: float, sky: bool, night_rect: Rect2) -> void:
+	var letters: String = DataManager.journey.inscription
+	var font: Font = canvas.get_theme_font("font", "InkTitle")
+	var at: Vector2 = start
+	for i: int in letters.length():
+		var alpha: float = clampf(reveal * letters.length() - i, 0.0, 1.0)
+		if alpha <= 0.0:
+			break
+		var glyph: String = letters[i]
+		if sky:
+			canvas.draw_string_outline(font, at, glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, 8, Color("233152", alpha * tint.a * 0.94))
+		canvas.draw_string(font, at, glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, Color(tint, alpha * tint.a))
+		at.x += pixels
+	if reveal * letters.length() <= 1.0:
+		return
+	var corner := Rect2(start + Vector2(pixels * 1.77, -pixels * 0.11), Vector2.ONE * pixels * 0.27)
+	if sky:
+		var ratio: Vector2 = NIGHT.get_size() / night_rect.size
+		var src := Rect2((corner.position - night_rect.position) * ratio, corner.size * ratio)
+		canvas.draw_texture_rect_region(NIGHT, corner, src, Color("d4e2ef"))
+	else:
+		canvas.draw_rect(corner, Color("fae6bf"))
 
 
 func _dust(lit: bool) -> void:
@@ -44,47 +86,47 @@ func _dust(lit: bool) -> void:
 	if not lit:
 		return
 	for i: int in 6:
-		_canvas.draw_circle(ENDS[0], 5 + 8 * i, Color("72ffcd", 0.034 + 0.025 * sin(_time * 3)))
+		_canvas.draw_circle(ENDS[0], 5 + 8 * i, Color("72ffcd", 0.038 + 0.025 * sin(_time * 3)))
 
 
 func _rain(age: float) -> void:
-	var flare: float = 1.0 - smoothstep(0.16, 0.75, age)
-	if flare > 0:
+	var flare: float = 1.0 - smoothstep(0.14, 0.68, age)
+	if flare > 0.0:
 		_flare(ORIGIN, 20 + 63 * flare, Color("dafff7"), flare)
 	for i: int in ENDS.size():
-		var reach: float = IMPACT if i == 0 else 1.55 + i * 0.05
-		var travel: float = clampf((age - 0.23) / (reach - 0.23), 0, 1)
-		var power: float = 1.0 - smoothstep(reach, reach + 0.19, age)
-		if travel > 0.002 and power > 0:
+		var reach: float = IMPACT if i == 0 else 1.42 + i * 0.05
+		var travel: float = clampf((age - 0.18) / (reach - 0.18), 0.0, 1.0)
+		var power: float = 1.0 - smoothstep(reach, reach + 0.2, age)
+		if travel > 0.002 and power > 0.0:
 			_meteor(i, travel, power)
-	var shock: float = (age - IMPACT) / (WRITING - IMPACT)
-	if shock >= 0.0:
+	var shock: float = clampf((age - IMPACT) / (READY - IMPACT), 0.0, 1.0)
+	if age >= IMPACT:
 		var place: Vector2 = ENDS[0]
-		_canvas.draw_rect(_night, Color("bffff4", (1.0 - shock) ** 3 * 0.49))
-		_canvas.draw_arc(place, 15 + 430 * shock, 0, TAU, 80, Color("f2ffdd", 0.78 * (1 - shock)), 2.8, true)
-		_flare(place, 109 * (1 - shock), Color("8affdd"), 1.0 - shock)
+		_canvas.draw_rect(_night, Color("bffff4", (1.0 - shock) ** 3 * 0.52))
+		_canvas.draw_arc(place, 15 + 430 * shock, 0.0, TAU, 80, Color("f2ffdd", 0.78 * (1.0 - shock)), 2.8, true)
+		_flare(place, 109 * (1.0 - shock), Color("8affdd"), 1.0 - shock)
 		for i: int in 23:
 			var speed := Vector2(-453 + i * 79 % 728, -192 - i * 117 % 298)
 			var at: Vector2 = place + speed * shock + Vector2(0, shock * shock * 518)
-			_canvas.draw_line(at, at + speed * 0.024, Color("ffc292", 1 - shock), 3 + i % 7, true)
+			_canvas.draw_line(at, at + speed * 0.024, Color("ffc292", 1.0 - shock), 3 + i % 7, true)
 
 
 func _meteor(index: int, travel: float, power: float) -> void:
 	var end: Vector2 = ENDS[index]
 	var arc: Vector2 = (ORIGIN + end) * 0.5 + Vector2(0, -95 - 13 * index)
-	var tone: Color = ChronicleArt.SEALS[index]
+	var tone: Color = SEALS[index]
 	var extent: float = 1.35 if index == 0 else 0.82
 	var tip: Vector2 = ORIGIN.bezier_interpolate(arc, arc, end, travel)
 	var path := PackedVector2Array()
 	var halo := PackedColorArray()
 	var spark := PackedColorArray()
 	for j: int in 25:
-		var k: float = maxf(0, travel - 0.023 * j)
-		var fade: float = (1 - j / 24.0) * power
+		var k: float = maxf(0.0, travel - 0.023 * j)
+		var fade: float = (1.0 - j / 24.0) * power
 		path.append(ORIGIN.bezier_interpolate(arc, arc, end, k))
 		halo.append(Color(tone, 0.45 * fade * fade))
 		spark.append(Color(Color.WHITE, fade))
-		if k <= 0:
+		if k <= 0.0:
 			break
 	_canvas.draw_polyline_colors(path, halo, 12 * extent, true)
 	_canvas.draw_polyline_colors(path, spark, 2.8 * extent, true)
@@ -98,47 +140,3 @@ func _flare(at: Vector2, radius: float, color: Color, power: float) -> void:
 	for i: int in 4:
 		var ray := Vector2.RIGHT.rotated(i * PI * 0.5 + 0.14)
 		_canvas.draw_line(at, at + ray * 2 * radius, Color(color, power), 2, true)
-
-
-func _inscription(start: Vector2, pixels: int, tint: Color, reveal: float, sky: bool) -> void:
-	var letters: String = DataManager.journey.inscription
-	var font: Font = _canvas.get_theme_font("font", "InkTitle")
-	var at: Vector2 = start
-	for i: int in letters.length():
-		var alpha: float = clampf(reveal * letters.length() - i, 0, 1)
-		if alpha <= 0:
-			break
-		var glyph: String = letters[i]
-		if sky:
-			_canvas.draw_string_outline(font, at, glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, 9, Color("233152", alpha * 0.94))
-		_canvas.draw_string(font, at, glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, Color(tint, alpha))
-		at.x += pixels
-	if reveal * letters.length() <= 1:
-		return
-	var corner := Rect2(start + Vector2(pixels * 1.77, -pixels * 0.11), Vector2.ONE * pixels * 0.27)
-	if sky:
-		var ratio: Vector2 = NIGHT.get_size() / _night.size
-		_canvas.draw_texture_rect_region(NIGHT, corner, Rect2(corner.position * ratio, corner.size * ratio))
-	else:
-		_canvas.draw_rect(corner, Color("fae6bf"))
-
-
-func _menu(torn: bool, age: float) -> void:
-	var distance: float = smoothstep(0, 0.48, age) * 58 if torn else 0.0
-	var paper_size: Vector2 = PAPER.get_size()
-	var middle := Vector2(paper_size.x * 0.5, 0)
-	var half := Vector2(middle.x, paper_size.y)
-	_canvas.draw_texture_rect_region(PAPER, Rect2(164 - distance, 332, 356, 195), Rect2(Vector2.ZERO, half))
-	_canvas.draw_texture_rect_region(PAPER, Rect2(520 + distance, 332, 372, 195), Rect2(middle, half))
-	_inscription(Vector2(550 + distance, 410), 34, INK, 1.0 if torn else smoothstep(0, 0.55, age), false)
-	_canvas.draw_set_transform(Vector2(-distance, 0))
-	_canvas.draw_dashed_line(Vector2(520, 335), Vector2(520, 523), INK, 2, 6)
-	_canvas.draw_polyline(PackedVector2Array([Vector2(226, 484), Vector2(226, 401), Vector2(310, 401), Vector2(310, 360)]), INK, 9)
-	_canvas.draw_polyline(PackedVector2Array([Vector2(266, 484), Vector2(266, 440), Vector2(350, 440), Vector2(350, 360)]), INK, 4)
-	_canvas.draw_dashed_line(Vector2(246, 484), Vector2(246, 420), INK, 2, 6)
-	_canvas.draw_dashed_line(Vector2(246, 420), Vector2(330, 420), INK, 2, 6)
-	_canvas.draw_dashed_line(Vector2(330, 420), Vector2(330, 352), INK, 2, 6)
-	_canvas.draw_arc(Vector2(333, 434), 23, 0, TAU, 24, Color("aa4328"), 3)
-	_canvas.draw_dashed_line(Vector2(355, 440), Vector2(455, 465), Color("aa4328"), 3, 7)
-	_canvas.draw_set_transform(Vector2.ZERO)
-	Postmark.breakfast(_canvas, Vector2(712 + distance, 459), 0.85, 1.0 if torn else smoothstep(0.32, 0.75, age))

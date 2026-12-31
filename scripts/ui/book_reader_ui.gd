@@ -19,8 +19,10 @@ const PAGE_CYCLE: Array[int] = [0, 1, 2, 3, 4, 5, 6, 7, GameConstants.STATUS_PAG
 @onready var _tabs: HBoxContainer = $CenterContainer/ModalPanel/MainVBox/TabRow/TabHBox
 @onready var book_title_label: Label = $CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/BookTitle
 @onready var book_meta_label: Label = $CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/BookMeta
+@onready var left_page_art: TextureRect = $CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/LeftPage/LeftVBox/LeftArt
 @onready var left_page_body: RichTextLabel = $CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/LeftPage/LeftVBox/LeftBody
 @onready var left_page_foot: Label = $CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/LeftPage/LeftVBox/LeftFootnote
+@onready var right_page_art: TextureRect = $CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/RightPage/RightVBox/RightArt
 @onready var right_page_body: RichTextLabel = $CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/RightPage/RightVBox/RightBody
 @onready var right_page_foot: Label = $CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/RightPage/RightVBox/RightFootnote
 @onready var prev_page_btn: Button = $CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PageBar/PrevPageButton
@@ -601,8 +603,8 @@ func _show_book_spread(book_id: String, spread_idx: int) -> void:
 
 	var left_idx: int = _current_spread_idx * 2
 	var right_idx: int = left_idx + 1
-	_fill_page(left_page_body, left_page_foot, pages, left_idx)
-	_fill_page(right_page_body, right_page_foot, pages, right_idx)
+	_fill_page(left_page_art, left_page_body, left_page_foot, pages, left_idx)
+	_fill_page(right_page_art, right_page_body, right_page_foot, pages, right_idx)
 	if turning:
 		_leaf.turn()
 
@@ -613,12 +615,21 @@ func _show_book_spread(book_id: String, spread_idx: int) -> void:
 	next_page_btn.disabled = _current_spread_idx >= max_spread
 
 
-func _fill_page(body_lbl: RichTextLabel, foot_lbl: Label, pages: Array, idx: int) -> void:
+func _fill_page(art_rect: TextureRect, body_lbl: RichTextLabel, foot_lbl: Label, pages: Array, idx: int) -> void:
 	if idx < 0 or idx >= pages.size():
+		art_rect.texture = null
+		art_rect.hide()
 		body_lbl.text = ""
 		foot_lbl.text = ""
 		return
 	var page: Dictionary = pages[idx]
+	var image_path: String = String(page.get("image", ""))
+	if image_path.is_empty():
+		art_rect.texture = null
+		art_rect.hide()
+	else:
+		art_rect.texture = DataManager.load_texture(image_path)
+		art_rect.visible = art_rect.texture != null
 	body_lbl.text = String(page.get("body", ""))
 	var footnotes: Array = page.get("footnotes", [])
 	if footnotes.is_empty():

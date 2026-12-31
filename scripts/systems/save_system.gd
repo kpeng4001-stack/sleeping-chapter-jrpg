@@ -72,7 +72,7 @@ func _read_file(path: String) -> Dictionary:
 	var version: Variant = data.get("schema_version")
 	if (version is int or version is float) and version > GameConstants.SAVE_SCHEMA_VERSION and version == floor(version):
 		return {"status": GameConstants.SlotStatus.FUTURE}
-	if not _whole(version) or version < 1 or not _valid_snapshot(data):
+	if not _whole(version) or version < 1 or not _valid_snapshot(data, true):
 		return {"status": GameConstants.SlotStatus.DAMAGED}
 	return {"status": GameConstants.SlotStatus.READY, "data": data}
 
@@ -90,14 +90,16 @@ func _string_list(value: Variant) -> bool:
 	return true
 
 
-func _valid_snapshot(data: Dictionary) -> bool:
+func _valid_snapshot(data: Dictionary, allow_legacy: bool = false) -> bool:
 	if not data.get("current_room_id") is String or not _whole(data.get("gold")):
 		return false
 	for key: String in ["party_ids", "unlocked_books", "unlocked_codex", "unlocked_skits", "watched_skits"]:
 		if not _string_list(data.get(key)):
 			return false
-	if data.has("morning") and (not data.morning is String or data.morning not in MorningRoute.STAGES or data.party_ids != ["raine"]):
-		return false
+	if data.has("morning"):
+		var valid_stage: bool = data.morning is String and (data.morning in MorningRoute.STAGES or (allow_legacy and data.morning in MorningRoute.LEGACY_STAGES))
+		if not valid_stage or data.party_ids != ["raine"]:
+			return false
 	if data.party_ids.is_empty():
 		return false
 	for key: String in ["inspect_counts", "inventory", "region_progress", "flags", "path_action_used"]:

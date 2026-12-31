@@ -11,7 +11,7 @@
 
 | 项目 | 设定值 |
 | :--- | :--- |
-| **在队主角** | 莱恩（【勘察】）+ 希尔达（【请客】），开局即双人同行 |
+| **在队主角** | 莱恩（【勘察】）+ 希尔达（【请客】）；新游戏阁楼独醒，麦穗镇广场石井边希尔达提前入队同行 |
 | **核心配角** | 老巴叔、骑士团长·罗兰、老镇长·巴顿、老邮差·乔。两名副官仅在设定中 |
 | **视觉与音频** | 麦黄 `#E8C56B` / 草绿 `#6FA85B` / 红瓦 `#D95B43`｜已接入地图、战斗与交印配乐，见[房间与事件](../audio.md#房间与事件) |
 | **专属迷宫机关** | **风车风道与叶片转向**（转动风向转盘切换气流，吹散遮住铜扣箱的干草、驱动古代风力石桥） |
@@ -43,7 +43,7 @@ flowchart TB
 | 房间 ID | 名称 | 宽 × 高（格） | 主要用途 | 出口目标（`target_room:target_spawn`） |
 | --- | --- | --- | --- | --- |
 | `room_raine_house` | 莱恩家 · 二楼阁楼 | 18 × 14 | 开场、个人物件与藏书 | `room_raine_living:from_attic` |
-| `room_raine_living` | 莱恩家 · 一楼客厅 | 18 × 15 | 下楼调查餐桌旁的留言，从南门去广场 | `room_wheat_town:from_house`<br/>`room_raine_house:from_town` |
+| `room_raine_living` | 莱恩家 · 一楼客厅 | 18 × 15 | 餐桌希尔达早饭留条、玄关旧地图筒与海靴、窗檐倒响铜风铃，南门去广场 | `room_wheat_town:from_house`<br/>`room_raine_house:from_town` |
 | `room_wheat_town` | 麦穗镇 | 46 × 74 | 调查腌菜缸、交信、逛集市、查看导览、走访[十户民宅](../market/commons.md) | `room_raine_living:from_town`<br/>`room_windbell_road:from_town`<br/>`room_red_anvil:from_town`<br/>`room_field_goods:from_town`<br/>`room_mint_leaf:from_town`<br/>`room_golden_loaf:from_town`<br/>`room_blue_stitch:from_town`<br/>`room_north_star:from_town`<br/>`room_windbell_inn:from_town`<br/>`room_home_post:from_town`<br/>`room_home_fisher:from_town`<br/>`room_home_farm:from_town`<br/>`room_home_bird:from_town` |
 | `room_home_post` | 麦穗镇 · 红邮筒小屋 | 18 × 15 | 乔和派珀的分信间，拜访居民和调查家具 | `room_wheat_town:from_home_post` |
 | `room_home_fisher` | 麦穗镇 · 河湾渔家 | 18 × 15 | 韦德和奈拉的河边客厅，拜访居民和调查家具 | `room_wheat_town:from_home_fisher` |
@@ -71,37 +71,38 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-    Old["十一岁 · 旧桥"] --> Paper["接长油纸、点黄窗"] --> Night["前夜 · 流星与菜单"] --> A["次晨阁楼"]
-    Old -.跳过.-> A
-    A --> Brass["床头罗盘"] --> Living["下楼穿过客厅"] --> B["进镇引导"]
-    B --> Mail["蓝信箱退信"] --> Well["井边早饭"] --> C["送早饭，听见路钟"] --> Choice["回井边结伴"]
-    Choice --> D["东口放行"]
+    Dream["黄窗惊梦 · 30秒"] --> Flash["点亮黄窗 → 青光惊醒"] --> A["破晓阁楼 08:00"]
+    Dream -.跳过.-> A
+    A --> Clues["自由查三线索+《永春之祸》残卷"] --> Living["客厅留条、旧筒与风铃"] --> B["进镇引导"]
+    B --> Mail["蓝信箱退信遇乔"] --> Well["石井早饭 · 希尔达入队"] --> Jar["东北院勘察青风之印、现场响钟"]
+    Jar --> D["东口直接放行"]
     D --> R["驿道东端石拱门进入遗迹"]
     R --> E["左北右东放桥，过桥触碰傀儡"]
     R -.断柱与盘座的红刻痕.-> S["测绘师的暗格 · 鹰嘴分规"]
     R -.左盘朝东.-> T["铜扣箱 · 旧风车铜徽"]
     E --> K["首次演罗兰守车，随后开战"]
-    K --> F["胜利结算、清除明雷、自动保存"]
-    F --> L["改图、借印与赠镜，再次自动保存"]
-    L --> N["沿原路回驿道，北上西境关口"]
+    K --> F["胜利结算、自动保存"]
+    F --> Redraw["原图补绘新桥（flag_bridge_redrawn）"]
+    Redraw --> Return["回麦穗镇老巴叔院借印、赠镜与红烟堡急单"]
+    Return --> N["整备后沿驿道北上西境关口"]
     N --> Book["翻面、填写去向、共同署名"] --> P["标题结束自动保存，可回访"]
     K -->|全灭| G["广场石井复活"]
     G --> D
-    B -.可选.-> H["老巴叔、乔与巴顿、草垛手帕"]
+    Well -.自由逛镇.-> H["老巴叔、乔与巴顿、草垛手帕"]
     D -.可绕行.-> I["双史莱姆"]
     D -.可选.-> J["响铃牧场 · 第七声铃"]
 ```
 
-东口仍读 `flag_seen_pickle_seal`。新游戏独行阶段，阁楼楼梯与东口会提示尚未完成的约定。给老巴叔或到缸旁送早饭都能听见路钟，回井边说定拦车后一次写入原有调查与开关。旧档原来的双人路线仍由 `dlg_road_closed` 指路。普通调查与【勘察】分开计数。史莱姆胜利只清本组明雷。全灭保留物件、开关和已扣消耗品，满血回城并支付[热茶费](../balance_and_formulas.md)。
+东口仍读 `flag_seen_pickle_seal`。阁楼调查期不锁楼梯；独行出门后在蓝信箱遇乔、石井边遇希尔达即正式双人同行，随后可自由逛镇再去东北角腌菜缸触发青风之印与路钟，一次写入调查与东口放行。补绘新桥后返回麦穗镇触发老巴叔院子交印。普通调查与【勘察】分开计数。史莱姆胜利只清本组明雷。全灭保留物件、开关和已扣消耗品，满血回城并支付[热茶费](../balance_and_formulas.md)。
 
 ### 3.2 演出、旧档入口与后续规划
 
 | 阶段 | 触发与结果 | 失败、重访与存读档 |
 | --- | --- | --- |
-| M3.4 战前 | 第一次触碰傀儡先演罗兰守车，结束写 `flag_roland_headed_to_ruin`，随后开战 | 再战不重播。老巴叔、旧罗盘只影响用词 |
-| M3.4 战后 | 已有 `flag_boss_windmill_defeated`，尚无 `flag_prologue_seal_obtained` 时接分场 05–06 | 胜利结算、进入遗迹或读回驿道均检查。分场 05 在父亲的图上补绘风车湾新桥。未交印的中断档从分场 05 重来，不重发战利品 |
-| M3.4 交印 | 老巴叔借印、上一场罗兰赠予的护目镜入账，开共鸣，换锅压缸，写 `flag_prologue_seal_obtained` | 完整提交后更新自动档。未勘察缸者仍可通过缸盖上的星纹压痕补全原见闻与探索度 |
-| M4 遗迹 | 新路线先解双盘，写 `flag_ruin_wind_puzzle_solved` 后过桥。战斗和战前演出迁至桥后 | 保留旧通关状态，已胜利者可直接过桥。未交印者在驿道或遗迹补演同一段，首次完成后关闭两处入口 |
+| M3.4 战前 | 第一次触碰傀儡先演罗兰守车，统一因果为破晓怪风早唤醒、落桥风鸣触发拔楔，结束写 `flag_roland_headed_to_ruin` 后开战 | 再战不重播。老巴叔、旧罗盘只影响用词 |
+| M3.4 战后 | 已有 `flag_boss_windmill_defeated` 且尚无 `flag_bridge_redrawn` 时接分场 05，在父亲原图补绘风车湾新桥后写入 `flag_bridge_redrawn` | 胜利结算、进入遗迹或读回驿道均检查。未改图的中断档从分场 05 重来，不重发战利品 |
+| B1 回镇交印 | 已有 `flag_bridge_redrawn` 且尚无 `flag_prologue_seal_obtained` 时，返回麦穗镇由 `room_wheat_town.arrival` 触发分场 06：老巴叔借印换锅、罗兰赠镜发通行证、红烟堡米娅急单，写 `flag_prologue_seal_obtained` | 完整提交后更新自动档并恢复罗兰巡逻。未勘察缸者仍可通过缸盖上的星纹压痕补全原见闻与探索度 |
+| M4 遗迹 | 新路线先解双盘，写 `flag_ruin_wind_puzzle_solved` 后过桥。战斗和战前演出迁至桥后 | 保留旧通关状态，已胜利者可直接过桥。已战败未改图者在驿道或遗迹补演分场 05 |
 | M4 送别 | 携印到西境关口，署名并确认标题后写 `flag_prologue_completed`，序章完结 | 可回访交信、归还手帕、看修灶回忆和搜集。北上可在山口工坊重铸，向西进入[第一章主线](01_red_canyon_story.md) |
 
 ---
@@ -115,10 +116,10 @@ flowchart LR
 | `id` | 名称 | 普通多阶段产出 | 莱恩【勘察】产出 | 希尔达【请客】 |
 | :--- | :--- | :--- | :--- | :---: |
 | `raine_bed` | 莱恩的单人床 | 第 2 次 `+25 G`、`flag_found_bed_coins` | 探索度 `+4%` | — |
-| `raine_compass` | 父亲留下的旧罗盘 | 第 1 次解锁 `codex_raine_compass` | `flag_compass_inspected`、探索度 `+6%` | — |
-| `raine_map_poster` | 墙上的苍环大陆草图 | 揭示父亲红字“大司南仪并非兵器” | 探索度 `+5%` | — |
-| `raine_window` | 朝向广场的阁楼木窗 | 第 2 次解锁 `codex_wheat_slime` | 探索度 `+4%` | — |
-| `raine_bookshelf` | 塞满游记的松木书架 | 第 1 次 `book_greenfield_guide`；第 2 次 `book_sol_chronicle` | 解锁 `book_battle_memo`、探索度 `+5%` | — |
+| `raine_compass` | 父亲留下的旧罗盘 | 第 1 次旋转翻盖勘察星纹、看寄件签并解锁 `codex_raine_compass` | `flag_compass_inspected`、探索度 `+6%` | — |
+| `raine_map_poster` | 墙上的苍环大陆草图 | 第 1 次点读苍环四处图钉、见父亲红字“大司南仪并非兵器” | 探索度 `+5%` | — |
+| `raine_window` | 朝向广场的阁楼木窗 | 第 1 次推窗观象、放大拓描缺角「登」字；第 2 次解锁 `codex_wheat_slime` | 探索度 `+4%` | — |
+| `raine_bookshelf` | 塞满游记的松木书架 | 第 1 次翻阅四幅插画版 `book_sol_chronicle`；第 2 次解锁 `book_greenfield_guide` | 解锁 `book_battle_memo`、探索度 `+5%` | — |
 | `raine_wardrobe` | 旅行斗篷衣柜 | 三件长短不同的旧披风 | — | — |
 | `raine_desk` | 沾满墨水的制图桌 | 提示带烤肉串与烤小鱼出门 | 探索度 `+5%` | — |
 
@@ -130,7 +131,7 @@ flowchart LR
 
 | `id` | 名称 | 普通多阶段产出 | 莱恩【勘察】产出 | 希尔达【请客】产出 |
 | :--- | :--- | :--- | :--- | :--- |
-| `pickle_jar_01` | 老巴叔的腌菜缸 | 新档井边结伴时、旧档双人首次调查时写入 `flag_seen_pickle_seal`，计一次调查并解锁 `skit_shield_egg`。第二次看到缸里冒泡 | `codex_pickle_jar`、探索度 `+10%` | 消耗 `roast_skewer` → `wind_pickle ×1`、`flag_traded_wind_pickle` |
+| `pickle_jar_01` | 老巴叔的腌菜缸 | 双人首次调查上演青风之印共鸣与东门路钟，写入 `flag_seen_pickle_seal`、计一次调查并解锁 `skit_shield_egg`。第二次看到缸里冒泡 | `codex_pickle_jar`、探索度 `+10%` | 消耗 `roast_skewer` → `wind_pickle ×1`、`flag_traded_wind_pickle` |
 | `cat_dough` | 橘猫“面团” | 投喂前两段，投喂后改为摸肚皮 | 探索度 `+5%` | 消耗 `baked_small_fish` → `old_copper_coin ×1`、`codex_cat_dough`、`flag_fed_cat_dough` |
 | `notice_board_01` | 风铃驿站告示牌 | 第 1 次解锁 `skit_noah_lost` | `codex_windmill_golem`、探索度 `+8%` | — |
 | `town_windmill` | 麦穗镇旧风车 | 呼应《防呆指南》炒面梗 | 揭示旧帝国白石塔基、探索度 `+8%` | — |
@@ -204,7 +205,7 @@ flowchart LR
 
 ### 5.5 莱恩家客厅与专门店
 
-`home_kettle` 在莱恩家一楼，与驿站一楼的铁灶分开。六间店的展示物分别为铁匠铺 `forge_display`、杂货店 `supply_display`、药房 `herbs_display`、面包坊 `bakery_display`、裁缝铺 `tailor_display`、地图店 `charts_display`。调查展示物读当地对白，找当班店员交易。货品见[商街清单](../market/README.md)，店员与访客到岗时间见[作息](../market/life.md)。
+`home_kettle`（餐桌与希尔达早饭留条）、`home_map_tube`（玄关父亲空皮地图筒与海靴）、`home_door_chime`（被东北怪风吹响的窗檐铜风铃）均在莱恩家一楼，与驿站一楼的铁灶分开。六间店的展示物分别为铁匠铺 `forge_display`、杂货店 `supply_display`、药房 `herbs_display`、面包坊 `bakery_display`、裁缝铺 `tailor_display`、地图店 `charts_display`。调查展示物读当地对白，找当班店员交易。货品见[商街清单](../market/README.md)，店员与访客到岗时间见[作息](../market/life.md)。
 
 ---
 

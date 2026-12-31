@@ -1,5 +1,6 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
+[ext_resource type="Script" path="res://scripts/ui/attic_exhibit.gd" id="exhibit"]
 [ext_resource type="Script" path="res://scripts/ui/bridge_survey.gd" id="survey"]
 [ext_resource type="Material" path="res://assets/themes/atlas_inlay.tres" id="inlay"]
 [ext_resource type="Script" path="res://scripts/ui/dialogue_box.gd" id="1_dlg"]
@@ -49,6 +50,17 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("survey")
+
+[node name="AtticExhibit" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("exhibit")
 
 [node name="BoxPanel" type="PanelContainer" parent="."]
 material = ExtResource("inlay")

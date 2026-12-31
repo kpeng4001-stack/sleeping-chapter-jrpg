@@ -46,11 +46,16 @@ func _fit(page: PanelContainer) -> void:
 func _copy(index: int, source: PanelContainer) -> void:
 	var row: PanelContainer = _copies[index]
 	var column: Node = row.get_child(0)
-	var text: RichTextLabel = column.get_child(0)
-	var original: RichTextLabel = source.get_child(0).get_child(0)
+	var source_column: Node = source.get_child(0)
+	var art: TextureRect = column.get_child(0)
+	var source_art: TextureRect = source_column.get_child(0)
+	art.texture = source_art.texture
+	art.visible = source_art.visible
+	var text: RichTextLabel = column.get_child(1)
+	var original: RichTextLabel = source_column.get_child(1)
 	text.text = original.text
 	text.get_v_scroll_bar().value = original.get_v_scroll_bar().value
-	(column.get_child(1) as Label).text = (source.get_child(0).get_child(1) as Label).text
+	(column.get_child(2) as Label).text = (source_column.get_child(2) as Label).text
 	row.position = Vector2(index * _left.size.x, 0)
 	_fit(row)
 

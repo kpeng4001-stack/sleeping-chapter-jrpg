@@ -487,14 +487,21 @@
             "flag": "flag_prologue_seal_obtained"
           },
           "pin": "portal_to_windbell_road",
-          "text": "从东门上驿道，再往北走"
+          "text": "整备好行装，出东门上驿道往北出关"
+        },
+        {
+          "condition": {
+            "flag": "flag_bridge_redrawn"
+          },
+          "pin": "pickle_jar_01",
+          "text": "回老巴叔院子核对青风之印"
         },
         {
           "condition": {
             "flag": "flag_seen_pickle_seal"
           },
           "pin": "portal_to_windbell_road",
-          "text": "下石阶，沿大路往东出镇"
+          "text": "沿大路直接往东出镇救面粉车"
         },
         {
           "condition": {},
@@ -502,6 +509,11 @@
           "text": "去东北角看看那口腌菜缸"
         }
       ],
+      "arrival": {
+        "requires_flag": "flag_bridge_redrawn",
+        "complete_flag": "flag_prologue_seal_obtained",
+        "dialogue": "dlg_borrow_seal"
+      },
       "tileset": "res://assets/tilesets/wheat_town.tres",
       "tile_size": 32,
       "width_tiles": 46,
@@ -6968,6 +6980,7 @@
       "hints": [
         {"condition": {"flag": "flag_prologue_completed"}, "text": "往西回麦穗镇，往南去响铃牧场"},
         {"condition": {"flag": "flag_prologue_seal_obtained"}, "text": "到驿道中段，沿石阶往北出关"},
+        {"condition": {"flag": "flag_bridge_redrawn"}, "text": "先往西回麦穗镇，找老巴叔核对青风之印"},
         {"condition": {"flag": "flag_road_slimes_defeated"}, "text": "穿过东边拱门进遗迹　战前吃烤鱼回 SP"},
         {"condition": {}, "text": "穿过东边拱门进遗迹　路牌旁有补给"}
       ],
@@ -8199,6 +8212,10 @@
       "id": "room_bell_meadow",
       "name": "风车绿野 · 响铃牧场",
       "subtitle": "找回第七声铃　往北回驿道",
+      "hints": [
+        {"condition": {"flag": "flag_boss_windmill_defeated"}, "text": "找回第七声铃　往北回驿道"},
+        {"condition": {}, "text": "面粉车还在风车岭等着，随时可往北先去援救"}
+      ],
       "region": "greenfield",
       "tileset": "res://assets/tilesets/wheat_town.tres",
       "tile_size": 32,
@@ -9774,6 +9791,7 @@
       "subtitle": "转动两座风盘，让风吹向桥头　往南回驿道",
       "hints": [
         {"condition": {"flag": "flag_prologue_seal_obtained"}, "text": "绕过石碑，往南回驿道，再向西找石阶"},
+        {"condition": {"flag": "flag_bridge_redrawn"}, "text": "往南回驿道再往西回麦穗镇，找老巴叔核对青风之印"},
         {"condition": {"flag": "flag_boss_windmill_defeated"}, "text": "在原图上找出新桥的位置"},
         {"condition": {"flag": "flag_ruin_wind_puzzle_solved"}, "text": "过桥去见守卫　用鹰眼看破弱点"},
         {"condition": {}, "text": "读石碑，勘察风向，再转动风盘"}
@@ -15410,6 +15428,56 @@
           "indicator_offset": [
             0,
             -64
+          ]
+        },
+        {
+          "id": "home_map_tube",
+          "pos": [
+            192,
+            352
+          ],
+          "solid": true,
+          "collider_size": [
+            40,
+            18
+          ],
+          "collider_offset": [
+            0,
+            -8
+          ],
+          "trigger_size": [
+            58,
+            44
+          ],
+          "trigger_offset": [
+            0,
+            -4
+          ],
+          "indicator_offset": [
+            0,
+            -52
+          ]
+        },
+        {
+          "id": "home_door_chime",
+          "pos": [
+            132,
+            82
+          ],
+          "solid": false,
+          "anchor_bottom": false,
+          "z_index": 2,
+          "trigger_size": [
+            52,
+            54
+          ],
+          "trigger_offset": [
+            0,
+            32
+          ],
+          "indicator_offset": [
+            0,
+            -28
           ]
         }
       ],

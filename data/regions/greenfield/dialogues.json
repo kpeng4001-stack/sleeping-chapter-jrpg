@@ -19,24 +19,10 @@
         {
           "speaker": "旁白",
           "portrait": "narrator",
-          "mood": "neutral",
-          "text": "咔哒。楼下那只蓝信箱的铁盖合上了。",
-          "sfx": "latch",
-          "sfx_at": "咔哒",
-          "sfx_db": -6
-        },
-        {
-          "speaker": "莱恩",
-          "portrait": "raine",
-          "mood": "neutral",
-          "text": "听声只有一封薄信。大包裹的话，乔大叔还会多敲两下门。"
-        },
-        {
-          "speaker": "旁白",
-          "portrait": "narrator",
           "mood": "surprise",
-          "text": "嗒、嗒。",
-          "sfx": "knock",
+          "text": "嗒、嗒、嗒——床头那只旧铜罗盘贴着木桌急促乱磕，指针死死绷向东北窗外。",
+          "emphasis": "旧铜罗盘",
+          "sfx": "wind_dial",
           "sfx_at": "嗒、嗒",
           "sfx_db": -9
         },
@@ -44,17 +30,30 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "surprise",
-          "text": "……还真是包裹？"
+          "text": "……梦里那扇黄窗被青光劈开，原来不是错觉。刚刚那声瓦片响，就在老巴叔柴房那边。"
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "又响了一声。不是楼下。是床头那只旧罗盘自己在磕桌沿。",
-          "emphasis": "旧罗盘",
-          "sfx": "wind_dial",
-          "sfx_at": "又响",
-          "sfx_db": -11
+          "text": "窗缝透进破晓微光，天边隐约浮着八个正在淡去的青字：「重登星岛，改写风向」。",
+          "emphasis": "重登星岛，改写风向"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "咔哒。楼下那只蓝信箱的铁盖顺着早风合上了。",
+          "sfx": "latch",
+          "sfx_at": "咔哒",
+          "sfx_db": -7
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "neutral",
+          "text": "乔大叔这么早就送信来了？先去阁楼窗边、草图和旧罗盘看看这回怪事，再下楼。",
+          "emphasis": "旧罗盘"
         }
       ],
       "actions": [
@@ -73,14 +72,14 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "neutral",
-          "text": "家门口到石井，一百二十七步。走了十年，闭眼都踩不错。"
+          "text": "推门一看，整条街都在议论破晓天上那八个字。风铃声倒是又响起来了。"
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "neutral",
-          "text": "先去翻一眼信箱？那多两步，一百二十九。",
-          "emphasis": "信箱"
+          "text": "门口那只蓝信箱刚合上盖，乔大叔好像还在旁边理邮包。先过去翻一眼吧。",
+          "emphasis": "蓝信箱"
         }
       ],
       "actions": [
@@ -90,7 +89,7 @@
           "value": true
         }
       ],
-      "title": "麦穗镇　·　送信的早晨",
+      "title": "麦穗镇　·　流星后的早晨",
       "staging": {
         "focus": [
           380,
@@ -115,7 +114,7 @@
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "neutral",
-          "text": "喂，走岔了。东北角老巴叔那口腌菜缸还没看呢，先去瞧完再出镇。",
+          "text": "昨晚怪风吹倒了不少树枝，白风骑士团还在查路呢。咱先去东北角老巴叔院子看看那口腌菜缸吧。",
           "emphasis": "腌菜缸"
         }
       ],
@@ -177,7 +176,7 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "风灌进双盘，沉睡的铜向导亮起了眼。它抬手一摆，两车面粉径直滑向断桥！",
+          "text": "石桥落下的风鸣掠过北岸——本就被破晓怪风惊醒的铜向导误当成放行信号，抬手拔掉木楔，两车面粉滑向断桥！",
           "emphasis": "断桥",
           "motion": {
             "prop0": [
@@ -232,19 +231,19 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "serious",
-          "text": "它不是打架。是按五百年前的规矩让行人先过。"
+          "text": "它不是疯了，也没打算伤人。它是五百年前造的向导，按规矩让行人先过，眼里只有旧图上那条线。"
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "serious",
-          "text": "可它指的那头早没桥了！"
+          "text": "可老桥早冲断了，旧图不会自己改！"
         },
         {
           "speaker": "罗兰",
           "portrait": "roland",
           "mood": "sweat",
-          "text": "本团长敲路钟是想请它搭手推车，谁料它走过来头件事就是拔木楔！"
+          "text": "本团长先赶到时死卡住木楔，谁料石桥落下的风鸣一响，它把桥风当成催行铃，头件事就拔楔推车！"
         },
         {
           "speaker": "莱恩",
@@ -368,11 +367,17 @@
           }
         },
         {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "莱恩在青石上摊开父亲那本旧图册。红铅笔悬在春汛冲断的虚线上空，迟迟没落下。"
+        },
+        {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "neutral",
-          "text": "爹的原图上还是断桥。看两岸的车辙，新桥接哪儿？",
-          "emphasis": "两岸的车辙",
+          "text": "爹的原图上还是断桥。先看清两岸的新车辙，新桥到底该接在哪儿？",
+          "emphasis": "两岸的新车辙",
           "bridge_survey": {
             "title": "旧风车岭 · 补绘新桥",
             "hint": "往河下游看，风车旁的两道车辙正好隔岸相对。",
@@ -411,7 +416,7 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "serious",
-          "text": "车行邮局的图我改过十七张。就爹这本……十年没动过笔。",
+          "text": "车行邮局的图我改过十七张。唯独爹这一本……十年没舍得动一笔。",
           "sfx": "gust"
         },
         {
@@ -432,10 +437,17 @@
           }
         },
         {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "serious",
+          "text": "一尊只认旧图的铜向导差点害翻两车面粉……五百年前星岛上的大司南仪，也是照旧图放风的。",
+          "emphasis": "大司南仪"
+        },
+        {
           "speaker": "罗兰",
           "portrait": "roland",
           "mood": "happy",
-          "text": "南坡两车过桥了！车夫认出麦包牙印，奔井边找闺女去了。接着，护目镜归你！",
+          "text": "南坡两车过桥了！车夫认出麦包牙印，笑说回头让闺女把南坡新家画在油纸上捎来！",
           "motion": {
             "prop0": [
               920,
@@ -455,69 +467,104 @@
             ]
           },
           "sfx": "step_wood"
+        },
+        {
+          "speaker": "罗兰",
+          "portrait": "roland",
+          "mood": "neutral",
+          "text": "忙了一上午，先回麦穗镇歇口气吧！我这就去老巴叔院子，替你们把青风之印的借据和通行证一起办妥。",
+          "emphasis": "回麦穗镇"
         }
       ],
-      "actions": []
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_bridge_redrawn",
+          "value": true
+        }
+      ]
     },
     "dlg_borrow_seal": {
       "id": "dlg_borrow_seal",
       "title": "十二斤半的借据",
       "staging": {
         "focus": [
-          690,
-          278
+          1138,
+          316
         ],
         "actors": [
           {
+            "id": "npc_uncle_ba",
+            "pos": [
+              1124,
+              312
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "npc_roland",
+            "pos": [
+              1088,
+              342
+            ],
+            "facing": "right"
+          },
+          {
             "id": "raine",
             "pos": [
-              704,
-              298
+              1178,
+              332
             ],
             "facing": "left"
           },
           {
             "id": "hilda",
             "pos": [
-              738,
-              336
+              1216,
+              344
             ],
             "facing": "left"
-          },
-          {
-            "id": "npc_roland",
-            "pos": [
-              615,
-              333
-            ],
-            "facing": "right"
-          },
-          {
-            "id": "npc_uncle_ba",
-            "pos": [
-              652,
-              298
-            ],
-            "facing": "right"
-          }
-        ],
-        "props": [
-          {
-            "sprite_path": "res://assets/sprites/market/ridge/cart.png",
-            "pos": [
-              540,
-              253
-            ]
           }
         ]
       },
       "lines": [
         {
+          "speaker": "老巴叔",
+          "portrait": "uncle_ba",
+          "mood": "happy",
+          "text": "听罗兰说你们救下两车面粉，还替老铜卫补画了新桥！来，拿去跟罗盘对对。"
+        },
+        {
+          "speaker": "老巴叔",
+          "portrait": "uncle_ba",
+          "mood": "neutral",
+          "text": "旧平底锅先顶缸。借青风之印行，图背写清十二斤半，回头给我挑条平路运萝卜。",
+          "emphasis": "十二斤半",
+          "paper": [
+            "青风之印 · 借据",
+            "今借老巴叔压缸石一件，重十二斤半。　莱恩",
+            "圆盘一贴近罗盘，青光顺着风势直指西北。"
+          ],
+          "sfx": "seal_resonance"
+        },
+        {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "surprise",
-          "text": "老巴叔？您搭回程车把青风之印搬来了？快借我跟罗盘对对。",
-          "emphasis": "青风之印",
+          "text": "铜针消停了！青风之印一贴近，青光稳稳指着西北——赤铜峡谷方向。",
+          "emphasis": "赤铜峡谷"
+        },
+        {
+          "speaker": "罗兰",
+          "portrait": "roland",
+          "mood": "happy",
+          "text": "接着，这副制图师护目镜和通行证归你！风车岭这趟多亏二位撑场。"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "罗兰翻过白风骑士团收缴凭单，反手盖上团印改写成沿途查风通行证。",
           "paper": [
             "白风骑士团 · 巡防令　重登星岛，改写风向",
             "罗兰翻过收缴凭单，反手改写成通行证。",
@@ -526,17 +573,10 @@
           "sfx": "page_turn"
         },
         {
-          "speaker": "老巴叔",
-          "portrait": "uncle_ba",
-          "mood": "happy",
-          "text": "拿去。平底锅先顶缸，图背写清十二斤半。车夫另捎来两张单子。",
-          "emphasis": "十二斤半",
-          "paper": [
-            "青风之印 · 借据",
-            "今借老巴叔压缸石一件，重十二斤半。　莱恩",
-            "圆盘一贴近罗盘，青光顺着河湾直指西北。"
-          ],
-          "sfx": "seal_resonance"
+          "speaker": "峡谷车夫",
+          "portrait": "",
+          "mood": "neutral",
+          "text": "借过借过！刚从赤铜峡谷赶进镇，听说希尔达大姐在麦穗镇，顺路捎来红烟堡两张急单！"
         },
         {
           "speaker": "希尔达",
@@ -555,22 +595,47 @@
         {
           "speaker": "莱恩",
           "portrait": "raine",
-          "mood": "neutral",
-          "text": "公署照常收面粉，食堂急改干粮……红烟堡出事了？",
+          "mood": "serious",
+          "text": "公署照常收面粉，井口食堂却急把七份热饭改过夜干粮……红烟堡出事了？",
           "emphasis": "红烟堡"
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
+          "mood": "sad",
+          "text": "三年前我在红烟堡当守备副队，跟上面吵翻摔牌走人，把整个食堂班丢给副手米娅一个人扛。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "sad",
+          "text": "这三年我一封信都没敢寄回去。她绝不会平白把热饭改干粮——井下肯定卡住人了。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
           "mood": "neutral",
-          "text": "老部下。井口食堂闭着眼我都找着……小哥，到了能替我敲门吗？",
+          "text": "井口食堂闭着眼我都找着……小哥，真到了门口，能替我敲一下门吗？",
           "emphasis": "井口食堂",
           "motion": {
             "hilda": [
-              685,
+              1198,
               340
             ]
           }
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "happy",
+          "text": "青风之印也指着西北。正好同路，门我替你敲。"
+        },
+        {
+          "speaker": "老巴叔",
+          "portrait": "uncle_ba",
+          "mood": "happy",
+          "text": "别急着冲。先在镇里逛逛补给、打把趁手家伙，收拾妥当再去驿道北边西境关口找罗兰。",
+          "emphasis": "西境关口"
         }
       ],
       "actions": [
@@ -609,8 +674,8 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "铜向导消停了。先回旧风车岭找老巴叔借青风之印，再动身出关。",
-          "emphasis": "老巴叔",
+          "text": "铜向导消停了，新桥也补上了。先回麦穗镇找老巴叔借青风之印，再动身出关。",
+          "emphasis": "麦穗镇",
           "condition": {
             "flag": "flag_boss_windmill_defeated",
             "equals": true
@@ -771,7 +836,7 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "happy",
-          "text": "也该出去画回真地图了。第一站井口食堂，那门我陪你敲。",
+          "text": "也该出去画回真地图了。第一站井口食堂，那门我陪你敲，顺着青风之印查清缺角天书和六域怪风。",
           "emphasis": "井口食堂"
         },
         {
@@ -785,7 +850,7 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "happy",
-          "text": "团长，要是有个背地图筒的老头来打听我，翻这页给他看。就说我出门画图了。"
+          "text": "团长，要是哪天有个背地图筒的老头回镇打听我，翻这页给他看，就说我出门画真地图去了。"
         },
         {
           "speaker": "希尔达",

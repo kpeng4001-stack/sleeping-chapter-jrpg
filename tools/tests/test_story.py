@@ -19,29 +19,31 @@ class StoryTests(unittest.TestCase):
         intro = self.data["dialogues"]["dialogues"]["dlg_prologue_wakeup"]
         book = self.data["journey"]["journey"]
         beats = book["morning"]["steps"]
-        words = str(intro["lines"]) + str(beats["compass"]["lines"])
+        compass = self.props["raine_compass"]["default"][0]["lines"]
+        window = self.props["raine_window"]["default"][0]["lines"]
+        words = str(intro["lines"]) + str(beats["attic"]["lines"]) + str(compass) + str(window)
         for detail in ("星镜海", "十年", "罗盘", book["inscription"]):
             self.assertIn(detail, words)
         self.assertIn("下楼", beats["letter"]["goal"])
-        self.assertEqual(intro["lines"][0]["sfx"], "latch")
+        self.assertTrue(any(line.get("sfx") == "latch" for line in intro["lines"]))
         self.assertIn("序章", intro["title"])
         town = self.data["dialogues"]["dialogues"]["dlg_wheat_town_intro"]
         self.assertIn("信箱", str(town["lines"]))
-        for scene in (intro, town, beats["compass"], beats["letter"], beats["delivery"]):
+        for scene in (intro, town, beats["attic"], beats["letter"]):
             self.assertNotIn("hilda", str(scene.get("staging", {})))
             self.assertNotIn("hilda", str(scene["lines"]))
         self.assertIn("霜镜高地", str(beats["letter"]["lines"]))
         self.assertIn("南坡", str(beats["breakfast"]["lines"]))
-        self.assertIn("面粉", str(beats["delivery"]["lines"]))
-        self.assertIn("南坡", str(beats["answer"]["lines"]))
-        for branch in beats["answer"]["choices"]:
-            self.assertIn("东门", str(branch["lines"]))
+        for branch in beats["breakfast"]["choices"]:
+            self.assertIn("腌菜缸", str(branch["lines"]))
         jar = self.props["pickle_jar_01"]["default"][0]
+        self.assertIn("面粉", str(jar["lines"]))
+        self.assertIn("南坡", str(jar["lines"]))
         self.assertIn("东门", jar["lines"][-1]["text"])
 
     def test_window_remembers_the_playable_walk_home(self):
         prelude = self.data["journey"]["journey"]["prelude"]
-        self.assertIn("家门口", str(prelude["turn"]))
+        self.assertIn("家门口", str(prelude["chart"]))
         window = self.props["raine_window"]["quest"]
         self.assertNotIn("只画到桥头", str(window))
         self.assertIn("家门口", str(window["lines"]))

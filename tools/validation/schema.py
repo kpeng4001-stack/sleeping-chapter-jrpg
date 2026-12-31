@@ -33,7 +33,7 @@ RECORDS = {
     "skits": ("id title participants lines", "unlock"),
 }
 CONFIGS = {
-    "journey": "overture prelude morning inscription address register route milestones quests commissions",
+    "journey": "prelude morning inscription address register route milestones quests commissions",
     "audio": "levels fade_seconds duck_db victory_duck_db typing_interval clause_pause target_delay bridge_delay "
              "tracks score ambience sfx zones rooms night prelude_zone opening_track battle_default battle_rooms encounters story weapons skills",
     "battle_rules": "roaming attack_factor defense_factor keepsake_resistance keepsake_traits weakness_multiplier break_multiplier defend_multiplier variance "
@@ -111,7 +111,7 @@ class Schema:
         if not scene and keepsake and "staging" in obj:
             extra += " motion"
         if keepsake:
-            extra += " paper sketch"
+            extra += " paper sketch exhibit"
         if path.startswith(("journey.quests.", "journey.morning.")) and not choice:
             extra = " paper"
         if path.startswith("journey.morning.steps.") and not choice:
@@ -147,10 +147,15 @@ class Schema:
                         or (section == "read" and not path.startswith("interactables.gate_milestone."))
                         or (section != "read" and path != "dialogues.dlg_west_farewell")):
                     self.fail(where + ".register", "invalid passbook section or location")
+            if "exhibit" in line:
+                kind = line["exhibit"]
+                if (kind not in ("window", "world_map", "compass", "chronicle") or "condition" in line
+                        or "bridge_survey" in line or "register" in line or "paper" in line or "sketch" in line):
+                    self.fail(where + ".exhibit", "invalid attic exhibit or conflicting overlay")
             if "sketch" in line:
                 motif = line["sketch"]
                 paper = line.get("paper")
-                motifs = ("seven", "lunchbox", "prints", "tickets", "eggs", "grass") if keepsake else ("harbor", "ram", "buns", "home", "roll")
+                motifs = ("seven", "lunchbox", "prints", "tickets", "eggs", "grass", "harbor", "buns", "home") if keepsake else ("harbor", "ram", "buns", "home", "roll")
                 if (motif not in motifs or (motif in ("home", "roll")) == ("paper" in line)
                         or (isinstance(paper, list) and any(isinstance(s, str) and len(s) > 16 for s in paper))):
                     self.fail(where + ".sketch", "expected a matching illustration with short paper lines or a standalone memory")
@@ -417,34 +422,6 @@ class Schema:
                 if type(job[field]) is not int or job[field] < 1:
                     self.fail(where, "invalid " + field)
 
-    def overture(self, frames):
-        path = "journey.overture"
-        cuts = "wind peach famine instrument release flight exodus course bridge"
-        self.fields(frames, path, cuts)
-        if not isinstance(frames, dict):
-            return
-
-        def fits(text, limit):
-            return (isinstance(text, str) and text.strip() == text and 0 < len(text) <= limit
-                    and all(ch.isprintable() or ch == "　" for ch in text))
-
-        for key in cuts.split():
-            name = path + "." + key
-            if key not in frames or not self.fields(frames[key], name, "legend lines seconds"):
-                continue
-            entry = frames[key]
-            lines = entry["lines"]
-            if not fits(entry["legend"], 18):
-                self.fail(name + ".legend", "expected single-line heading")
-            if (not isinstance(lines, list) or not 1 <= len(lines) <= 2
-                    or (key == "bridge" and len(lines) != 2)
-                    or any(not fits(s, 13 if key == "bridge" else 24) for s in lines)):
-                self.fail(name + ".lines", "expected one or two lines that fit the subtitle area")
-            seconds = entry["seconds"]
-            if (type(seconds) not in (int, float) or not math.isfinite(seconds)
-                    or (seconds != 0 if key == "release" else not 3 <= seconds <= 12)):
-                self.fail(name + ".seconds", "expected 3–12 seconds or zero to wait for release")
-
     def _companion_lines(self, lines, path, alone=True):
         if not isinstance(lines, list):
             return
@@ -486,16 +463,17 @@ class Schema:
     def _morning_step(self, name, step, target, tables):
         path = "journey.morning.steps." + name
         meeting = target == "morning_hilda"
-        if not self.fields(step, path, "target lesson title goal hint heading text near lines" + (" choices" if meeting else "")):
+        has_choices = target in ("town_mailbox", "morning_hilda")
+        if not self.fields(step, path, "target lesson title goal hint heading text near lines" + (" choices" if has_choices else "")):
             return
         if step["target"] != target:
             self.fail(path + ".target", f"expected {target}")
         if not meeting:
-            room = "room_raine_house" if name == "compass" else "room_wheat_town"
+            room = "room_raine_house" if name == "attic" else "room_wheat_town"
             obj = tables["interactables"].get(target, {})
             if obj.get("room") != room or not obj.get("default"):
                 self.fail(path + ".target", "expected a local, inspectable object")
-        events = ("start",) if name == "compass" else ("start", "town")
+        events = ("start",) if name == "attic" else ("start", "town")
         if tables["tutorials"].get(str(step["lesson"]), {}).get("event") not in events:
             self.fail(path + ".lesson", "teach something available at this point")
         for field, limit in (("hint", 15), ("text", 28), ("near", 28), ("goal", 45), ("heading", 12), ("title", 20)):
@@ -505,7 +483,7 @@ class Schema:
                 self.fail(path + "." + field, "expected short, single-line guidance")
         self.lines(step, path)
         self._companion_lines(step["lines"], path + ".lines", not meeting)
-        if meeting:
+        if has_choices:
             if not isinstance(step["choices"], list) or len(step["choices"]) != 2:
                 self.fail(path + ".choices", "expected two replies")
             for branch, where in self.children(step, path, "choices", ("label lines", "")):
@@ -513,23 +491,22 @@ class Schema:
                 if not isinstance(label, str) or not 0 < len(label.strip()) <= 19 or not label.isprintable():
                     self.fail(where + ".label", "expected a short reply")
                 self.lines(branch, where, choice=True)
-                self._companion_lines(branch["lines"], where + ".lines", False)
+                self._companion_lines(branch["lines"], where + ".lines", not meeting)
                 if not branch["lines"]:
                     self.fail(where + ".lines", "empty reply")
 
     def morning(self, route, tables):
         path = "journey.morning"
-        if not self.fields(route, path, "friend steps early waiting jar echo asides"):
+        if not self.fields(route, path, "friend steps early jar asides"):
             return
         self._morning_cast(route["friend"], tables)
-        targets = {"compass": "raine_compass", "letter": "town_mailbox", "breakfast": "morning_hilda",
-                   "delivery": "pickle_jar_01", "answer": "morning_hilda"}
+        targets = {"attic": "raine_window", "letter": "town_mailbox", "breakfast": "morning_hilda"}
         if self.fields(route["steps"], path + ".steps", " ".join(targets)):
             for name, target in targets.items():
                 self._morning_step(name, route["steps"][name], target, tables)
-        for key in ("early", "waiting", "jar", "echo"):
+        for key in ("early", "jar"):
             self.lines(route, path, key)
-            self._companion_lines(route[key], path + "." + key, key in ("jar", "echo"))
+            self._companion_lines(route[key], path + "." + key, key == "jar")
         for key in ("dlg_prologue_wakeup", "dlg_wheat_town_intro"):
             scene = tables["dialogues"].get(key, {})
             self._companion_lines(scene.get("lines"), "dialogues." + key + ".lines")
@@ -557,7 +534,6 @@ class Schema:
             self._companion_lines(lines, path + ".asides." + key)
 
     def journey(self, config: dict, objects: dict) -> None:
-        self.overture(config["overture"])
         self.milestones(config, objects)
         book = config["register"]
         if self.fields(book, "journey.register", "home inn town place band year report names columns retry prompts"):
@@ -569,14 +545,14 @@ class Schema:
                     self.fail("journey.register." + name, "invalid register text")
             if [book[k] for k in ("band", "town", "place", "names")] != ["风信旅团", "红烟堡", "井口食堂", ["莱恩", "希尔达"]]:
                 self.fail("journey.register", "unexpected signature or destination")
-        beats = "boots back pencil lead wait boot sock paper place wrong look trace turn chase lamp late away promise crease post stove chimney still stars guard copy buns tear"
+        beats = "mist wind chart away promise window lit flash"
         if self.fields(config["prelude"], "journey.prelude", beats):
-            prompts = set("pencil lead wait boot sock place look trace turn chase".split())
-            portraits = set("boots back paper wrong lamp late away promise crease stove chimney still guard copy buns".split())
+            single = {"mist", "wind", "window"}
+            portraits = {"away", "promise", "lit"}
             for name, lines in config["prelude"].items():
                 header = 10 if name in portraits else 24
                 limit = 26 if name in portraits else 31
-                if (not isinstance(lines, list) or not 2 <= len(lines) <= (2 if name in prompts else 3)
+                if (not isinstance(lines, list) or not 2 <= len(lines) <= (2 if name in single else 3)
                         or any(not isinstance(s, str) or not s.strip() or not s.replace("　", " ").isprintable()
                                or len(s) > (header if i == 0 else limit)
                                for i, s in enumerate(lines))):
@@ -711,7 +687,9 @@ class Schema:
                 if not isinstance(drop["id"], str):
                     self.fail(where + ".id", "expected item ID")
         for key, obj in tables["books"].items():
-            for page, where in self.children(obj, f"books.{key}", "pages", ("body", "footnotes")):
+            for page, where in self.children(obj, f"books.{key}", "pages", ("body", "footnotes image")):
+                if "image" in page:
+                    self.asset(page["image"], where + ".image")
                 notes = page.get("footnotes", [])
                 if not isinstance(notes, list) or not all(isinstance(note, str) for note in notes):
                     self.fail(where + ".footnotes", "expected array of strings")

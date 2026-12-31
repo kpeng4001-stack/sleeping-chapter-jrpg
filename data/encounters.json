@@ -124,10 +124,9 @@
         "first_break": "铜臂翻开了！掌心刻着一座磨得发亮的旧桥。",
         "intro_flag": "flag_roland_headed_to_ruin",
         "outro": [
-          "dlg_redraw_bridge",
-          "dlg_borrow_seal"
+          "dlg_redraw_bridge"
         ],
-        "outro_flag": "flag_prologue_seal_obtained"
+        "outro_flag": "flag_bridge_redrawn"
       }
     },
     "meadow_flock": {

@@ -28,7 +28,7 @@ game1/
 │   ├── core/town_schedule.gd      # 营业时间与居民行程查询
 │   ├── main.gd                    # 根节点编排：渲染初始化、开场/进镇演出、统一输入模态仲裁
 │   ├── world/                     # 像素世界层（WorldMap, RoomAssets, RoomScenery, Player, Follower, Interactable, MapPortal, TownPatrol, FieldEnemy, FieldGait, MapGeometry）
-│   ├── ui/                        # 1080×960 高清 UI 层（HudOverlay, DialogueBox / BridgeSurvey, PathActionMenu, BookReaderUI, TownGuide, ShopMenu, SaveMenu, AudioMenu）
+│   ├── ui/                        # 1080×960 高清 UI 层（HudOverlay, DialogueBox / BridgeSurvey / AtticExhibit, PathActionMenu, BookReaderUI, TownGuide, ShopMenu, SaveMenu, AudioMenu）
 │   ├── battle/                    # BattleUI / BattleCast / BattlePoses / BattleMotion / BattleFootwork / BattleWarning / BattleInk / CommandFeedback 表现
 │   │   └── logic/                 # BattleEngine / BattleUnit / BattlePartners 纯战斗规则
 │   └── systems/                   # 运行时子系统（SfxPlayer 混音、MusicDirector 选曲与 AudioLayer 循环播放；SaveSystem 存档读写、TravelPreferences 文字与移动偏好）
@@ -179,7 +179,7 @@ Main (scripts/main.gd)
 | `audio_menu_requested` | `()` | `AtlasIndex`, `BookReaderUI`, `HudOverlay`, `SaveMenu`, `TitleScreen` | `Main` |
 | `footstep` | `()` | `Player` | `SfxPlayer` |
 | `battle_music_changed` | `(encounter_id: String)` | `Main` | `SfxPlayer`，空串表示结算成功 |
-| `sfx_requested` | `(sfx_key: String, volume_db: float)` | `Main`, `GameState`, `DialogueBox`, `Prelude`, `Passbook`, `BridgeSurvey`, `AtlasIndex`, `BookReaderUI`, `PathActionMenu`, `AudioMenu`, `SaveMenu`, `BattleUI`, `BattleCast`, `BattleMotion`, `TitleScreen`, `WindChronicle`, `TrailGuide`, `BattlePrimer` | `SfxPlayer` |
+| `sfx_requested` | `(sfx_key: String, volume_db: float)` | `Main`, `GameState`, `DialogueBox`, `Prelude`, `Passbook`, `BridgeSurvey`, `AtticExhibit`, `AtlasIndex`, `BookReaderUI`, `PathActionMenu`, `AudioMenu`, `SaveMenu`, `BattleUI`, `BattleCast`, `BattleMotion`, `TitleScreen`, `TrailGuide`, `BattlePrimer` | `SfxPlayer` |
 | `town_minute_changed` | `(minute: int)` | `GameState` | `WorldMap`, `HudOverlay`, `SfxPlayer` |
 | `commission_changed` | `()` | `GameState` | `Main` 自动保存 |
 | `shop_transaction_completed` | `()` | `GameState` | `Main` 自动保存 |
@@ -300,15 +300,15 @@ Main (scripts/main.gd)
 ### 4.1 统一输入仲裁（`scripts/main.gd::_unhandled_input`）
 [TitleScreen](../scripts/ui/title_screen.gd) 在 `TITLE` 模式独占输入。标题、存档列表和重温序幕（`REPLAY`）暂停游戏计时，音量设置沿用进入时的计时状态。新旅程的序幕（`PRELUDE`）计入游玩时长。初始房间没有操作权。标题通过本地信号请求新旅程、重温或继续。Main 处理设置和槽位菜单的返回顺序，读档落地后才撤掉标题。重温只复用演出，不进入阁楼、触发苏醒或写盘。开始新旅程时由 GameState.begin_journey 重置临时状态，仅莱恩在队。
 
-[MorningRoute](../scripts/core/morning_route.gd) 读取旅程表中的五段晨间流程，解析交互目标、独行旁白与提示，只有 GameState 可以更换当前段。WorldMap 在麦穗镇临时放置井边的希尔达，离镇移除。两人决定出发时才结算缸的首次调查、切换跟随者和开放小剧场。旧双人存档继续走房间原有交互。
+[MorningRoute](../scripts/core/morning_route.gd) 读取旅程表中的三段晨间流程（`attic / letter / breakfast`），解析阁楼三处任意顺序线索、蓝信箱遇乔、石井边早饭、独行旁白与提示，只有 GameState 可以更换当前段。阁楼调查期不锁楼梯，[AtticExhibit](../scripts/ui/attic_exhibit.gd) 挂载在 `DialogueBox` 中，承担推窗描字、苍环草图点读、旋转翻盖旧罗盘与四幅插画版《永春之祸》残卷翻阅；右上角轻量化的 [TrailGuide](../scripts/ui/trail_guide.gd) 在阁楼期隐藏跳动箭头以免遮挡探索。WorldMap 在麦穗镇临时放置井边的希尔达并负责信箱/石井分场，井边早饭结束后希尔达立即入队并开放自由逛镇，随后两人赴东北角老巴叔院子勘察腌菜缸并现场听钟直出东门。旧风车岭战后补绘新桥写入 `flag_bridge_redrawn`，回麦穗镇由 `room_wheat_town.arrival` 触发老巴叔院子借印与红烟堡急单。旧双人存档继续走房间原有交互。
 
 [MenuCommands](../scripts/ui/menu_commands.gd) 在按下按钮时记录当前选项和界面的修订号。首页和存档页变更选择、取消或重开确认框时作废旧点击。GameState 切换操作模式时推进 `ui_revision`，因此按住按钮打开设置、返回再松开，也不能写入另一格或开始新旅程。修订号仅在运行期有效。
 
 从游戏内的存读档菜单回到标题时，SaveMenu 先要求确认。Main 核对菜单、操作类型和忙碌状态，忽略迟到或重复的信号。取消旧的自动保存浮签和动画、清理通知与本局进度后先进入 TITLE，再重建默认房间，避免加载房间触发自动存档或到达事件。
 
-新旅程在 UIRoot 显示 `Prelude`，以 `PRELUDE` 独占按键。[WindChronicle](../scripts/ui/wind_chronicle.gd) 处理开场的阅读时钟、回看、放飞和跳过。手动阅读只停止翻页，跳过面板冻结演出。[ChronicleArt](../scripts/ui/chronicle_art.gd) 绘制星仪、风路与天气。首段沿用标题曲，`crossing` 信号才让 Main 开启桥头音乐、水声与角色控制。演出数据缺失时回到旧桥。进入童年前不运行步行和流星时钟。
+新旅程在 UIRoot 显示 `Prelude`，以 `PRELUDE` 独占按键。开场直接进入简短的「黄窗惊梦」：`crossing` 信号让 Main 开启旧桥音乐与远处流水声，从两句定调黑幕淡入十年前的旧桥油纸与家门口，只保留一次点亮二楼黄窗的交互，随后以青白强光与东北瓦片闷响转入阁楼苏醒。
 
-MemoryArt 按两倍像素比例绘制旧桥和人物，童年站位只存在于控件。TrailMark 绘制指路图钉。Starfall 在高清层按场景时钟绘制流星、冲击与残缺敕令，菜单抄字复用同一缺口。MemoryCaption 复用 HUD、明信片和名牌主题，按剧情步骤显示立绘或操作提示。Prelude 统一处理输入，用同一组矩形做悬停和点击判定，纸面小屋的命中仍由 MemoryArt 计算。村庄镜头跟随莱恩，按像素取整并限制在两岸和果林内，收图后的鼠标落点加回镜头偏移。纸面与夜景沿用固定镜头。DialogueBox 用 Postmark 绘制寄件签与井边短笺。回忆油纸时复用 MemoryArt 的旧桥图，显示期间不接受制图输入。正常结束和确认跳过均由 Main 接阁楼，沿用苏醒开关。重温时两种出口都回到标题。旧档直接恢复所在房间。
+MemoryArt 按两倍像素比例绘制旧桥、家门与人物（十年前的父亲与小莱恩，以及十年后的莱恩），TrailMark 指向二楼木窗。Starfall 在高清层绘制破晓青白强光、六道流星与冲击波，并提供天幕残字绘制供阁楼推窗复用。MemoryCaption 复用 HUD、明信片和名牌主题，黑幕定调段居中呈现诗行，其余段按剧情显示立绘、点灯按钮或跳过确认。Prelude 统一处理键盘与鼠标输入，跳过面板冻结流星时钟。DialogueBox 用 Postmark 绘制寄件签与短笺，回忆油纸时复用 MemoryArt 的旧桥图。正常结束和确认跳过均由 Main 接阁楼，沿用苏醒开关；重温时两种出口都回到标题。旧档直接恢复所在房间。
 
 右键和滚轮由 Main 按当前界面派发，复用取消和方向动作。战斗、过路簿和桥址选取保留独立命中逻辑。滑块和可滚动的正文优先消费指针下的滚轮。
 
@@ -356,6 +356,6 @@ WorldMap 切图时依据剧情离场条件组装候选居民，每分钟按班�
 
 ## 5. 声音服务
 
-`Main` 在初次建图后把只读音频表的深拷贝、当前房间、偏好文件路径和当天分钟数传给 `SfxPlayer.configure`。省略分钟数时沿用白天配置。切图和读档时，`Main` 收到 `room_loaded` 后调用 `SfxPlayer.enter_room(room, minute)`，一次应用房间和时间。探索和休整期间，声音服务根据 `town_minute_changed` 判断是否需要切换昼夜。`Main` 让 `SfxPlayer` 在标题和流星时用 `set_opening`，过桥时用 `set_prelude(true)`，驿站前夜用 `set_sundown`，苏醒时用 `set_prelude(false)`。演出期间保留实际房间及其时段。`Main` 在配置和 `state_changed` 时同步剧情进度，并将 `BattleUI.pressure_changed` 连接到 `MusicDirector.pressure`。命中时传画面显示的敌方总血量比例和破盾状态，结算时传零。声音服务只保留配乐相关的标记副本，不读写 `GameState`。`AudioLayer` 只维护两路播放与淡化。`AudioMenu` 以 `UIMode.AUDIO` 独占输入，由 `Main` 接线到音量与保存接口，关闭后回到探索、原手账页面或存读档菜单。详见[配置、事件和复用](audio.md)。
+`Main` 在初次建图后把只读音频表的深拷贝、当前房间、偏好文件路径和当天分钟数传给 `SfxPlayer.configure`。省略分钟数时沿用白天配置。切图和读档时，`Main` 收到 `room_loaded` 后调用 `SfxPlayer.enter_room(room, minute)`，一次应用房间和时间。探索和休整期间，声音服务根据 `town_minute_changed` 判断是否需要切换昼夜。`Main` 让 `SfxPlayer` 在标题和破晓强光时用 `set_opening`，黄窗梦境时用 `set_prelude(true)`，苏醒时用 `set_prelude(false)`。演出期间保留实际房间及其时段。`Main` 在配置和 `state_changed` 时同步剧情进度，并将 `BattleUI.pressure_changed` 连接到 `MusicDirector.pressure`。命中时传画面显示的敌方总血量比例和破盾状态，结算时传零。声音服务只保留配乐相关的标记副本，不读写 `GameState`。`AudioLayer` 只维护两路播放与淡化。`AudioMenu` 以 `UIMode.AUDIO` 独占输入，由 `Main` 接线到音量与保存接口，关闭后回到探索、原手账页面或存读档菜单。详见[配置、事件和复用](audio.md)。
 
 主场景作为入口运行时接管窗口关闭，嵌入测试或回放时由宿主控制。关闭窗口和确认退出都走 Main 的同一条路径，阻止重复输入，等待 `SfxPlayer.drain` 停播后退出。启动数据损坏发生在音频初始化之前，仍从 DataManager 直接报错退出。

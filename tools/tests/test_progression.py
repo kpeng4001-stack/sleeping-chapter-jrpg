@@ -28,7 +28,7 @@ class ProgressionTests(unittest.TestCase):
 
     def test_mandatory_story_checkpoints_are_ordered(self):
         steps = self.data["journey"]["journey"]["milestones"]["signature"]["steps"]
-        steps[-3], steps[-2] = steps[-2], steps[-3]
+        steps[-4], steps[-3] = steps[-3], steps[-4]
         self.assertIn("unordered story checkpoints in windmill_guardian", str(self.errors()))
 
     def test_railcar_only_moves_staged_riders_together(self):

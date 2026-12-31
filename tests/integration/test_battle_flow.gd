@@ -78,7 +78,7 @@ func _test_gate_and_road() -> void:
 	_check.call(_main.dialogue_box.text_label.get_parsed_text() == DataManager.interactables.pickle_jar_01.default[1].lines[0].text, "Second visit plays the short follow-up")
 	_dismiss_dialogue()
 	_check.call(GameState.get_inspect_count("pickle_jar_01") == 2 and GameState.journey_progress().papers.size() == pages, "Revisits advance ordinary dialogue only")
-	_check.call(GameState.room_guidance().get("pin") == "portal_to_windbell_road" and "石阶" in GameState.room_hint(), "East road marked after jar")
+	_check.call(GameState.room_guidance().get("pin") == "portal_to_windbell_road" and "往东出镇" in GameState.room_hint(), "East road marked after jar")
 	var pose: Transform2D = _world.player.global_transform
 	for x: int in [1072, 1104]:
 		pose.origin = Vector2(x, 368)
@@ -535,25 +535,36 @@ func _test_guardian_retry() -> void:
 	_check.call(_ui.battle.outcome == GameConstants.BattleOutcome.VICTORY, "Retry wins against guardian")
 	_press(GameConstants.ACTION_INTERACT)
 	var settled: Dictionary = _main.save_system.read_slot(0).data
-	_check.call(settled.flags.has("flag_boss_windmill_defeated") and not settled.flags.has("flag_prologue_seal_obtained"), "Checkpoint precedes handoff")
+	_check.call(settled.flags.has("flag_boss_windmill_defeated") and not settled.flags.has("flag_bridge_redrawn") and not settled.flags.has("flag_prologue_seal_obtained"), "Checkpoint precedes bridge redraw")
 	_check.call(_main.dialogue_box.is_dialogue_active() and not GameState.can_player_move(), "Redraw the bridge after payout")
 	var redraw: Array = _main.dialogue_box._lines.duplicate()
-	_finish_scene("下一幕", 1)
-	var handoff: Array = redraw + _main.dialogue_box._lines
-	var seconds: float = 0.0
-	for line: Dictionary in handoff:
-		seconds += maxf(1.6, String(line.text).length() / 7.0 + 0.45)
-	_check.call(not redraw.is_empty() and handoff.size() > redraw.size() and handoff.size() <= 10 and seconds <= 50.0, "Guardian handoff budget including both scenes")
-	_check.call(_main.sound.music.current_id == "seal", "Handoff uses story music")
-	_check.call(_main.dialogue_box.is_dialogue_active() and _world._stage.has_node("npc_uncle_ba") and GameState.equipped == {"windmill_badge": "raine"} and GameState.get_item_count("green_wind_seal") == 0 and GameState.get_item_count("cartographer_goggles") == 0, "Only hidden badge is held before handoff")
+	_finish_scene("结束", 1)
+	_check.call(not redraw.is_empty() and GameState.has_flag("flag_bridge_redrawn") and not GameState.has_flag("flag_prologue_seal_obtained"), "Bridge redraw completes before returning to Wheat Town")
+	_check.call(GameState.equipped == {"windmill_badge": "raine"} and GameState.get_item_count("green_wind_seal") == 0 and GameState.get_item_count("cartographer_goggles") == 0, "Only hidden badge is held before returning to town for the seal")
+	_check.call(_main.sound.music.current_id == "ruin" and _main.sound.music.duck == 1.0, "Resume ruin music after redrawing the bridge")
+	_check.call(_world._stage == null and _world.player.anim_sprite.visible and _world.player.camera.position == original_camera, "Restore exploration after bridge redraw")
+	_check.call("回麦穗镇" in _main.hud.room_sub_label.text, "HUD points back to Wheat Town for the seal handoff")
+	_world.load_room(GameConstants.TOWN_ROOM_ID)
+	await _tree.process_frame
+	_check.call(_main.dialogue_box.is_dialogue_active() and _world._stage != null and _world._stage.has_node("npc_uncle_ba"), "Returning to Wheat Town triggers the yard seal handoff")
+	_check.call(_main.sound.music.current_id == "seal", "Town seal handoff uses story music")
 	_finish_scene("结束")
 	_check.call(_main.sound._stream_cache.has("seal_resonance"), "Compass contact triggers resonance")
-	_check.call(_main.sound.music.current_id == "ruin" and _main.sound.music.duck == 1.0, "Resume on handoff completion")
-	_check.call(_world._stage == null and _world.player.anim_sprite.visible and _world.player.camera.position == original_camera, "Restore exploration after handoff")
 	var saved: Dictionary = _main.save_system.read_slot(0).data
-	_check.call(saved.flags.has("flag_prologue_seal_obtained") and saved.equipped.size() == 2 and saved.gold == before + 80, "Seal and gear commit after handoff")
+	_check.call(saved.flags.has("flag_prologue_seal_obtained") and saved.equipped.size() == 2 and saved.gold == before + 80, "Seal and gear commit after town handoff")
 	_check.call(GameState.progression("raine").exp == int(saved.party_exp) + 122 and GameState.progression("hilda").stats.level == 4, "Real handoff applies level and story EXP")
-	_check.call("往南回驿道" in _main.hud.room_sub_label.text and "Lv.4" in _main.hud.party_label.text, "HUD points back after handoff")
+	_check.call("Lv.4" in _main.hud.party_label.text, "HUD reflects level 4 after handoff")
+	_check.call(_world.entities_layer.has_node("Npc_npc_roland"), "Roland returns to the square")
+	var jar: Interactable = _world.entities_layer.get_node("Obj_pickle_jar_01") as Interactable
+	var jar_art: Dictionary = DataManager.get_interactable("pickle_jar_01")
+	_check.call(jar_art.sprite_path != jar_art.sprite_variant.path and jar.prop_sprite.texture.resource_path == jar_art.sprite_variant.path and jar.prop_sprite.texture.resource_path.ends_with("/pan_jar.png"), "Pan replaces seal")
+	_check.call("锅柄" in GameState.resolve_default_interaction("pickle_jar_01").entry.lines[0].text, "Pan revisit")
+	var inspect: Dictionary = GameState.resolve_path_action("pickle_jar_01", "inspect")
+	_check.call(inspect.success, "Jar inspection remains available")
+	GameState.apply_actions_batch(inspect.actions)
+	_check.call("codex_pickle_jar" in GameState.unlocked_codex, "Late jar codex")
+	_world.load_room("room_old_windmill_ruin")
+	await _tree.process_frame
 	await _portal(Vector2(416, 151), "room_wind_cellar")
 	_check.call(not _world.entities_layer.get_node("Enemy_cellar_star").visible, "No hare before three wins")
 	for side: int in [-1, 1]:
@@ -564,17 +575,6 @@ func _test_guardian_retry() -> void:
 		_check.call(_ridge_path([Vector2(x, 534), Vector2(544, 534), Vector2(544, 402)]), "Reach the lion")
 	await _portal(Vector2(544, 750), "room_old_windmill_ruin")
 	_check.call(_world.player.position == Vector2(416, 208) and GameState.can_player_move(), "Return to the safe side of the door")
-	_world.load_room(GameConstants.TOWN_ROOM_ID)
-	await _tree.process_frame
-	_check.call(_world.entities_layer.has_node("Npc_npc_roland"), "Roland returns to the square")
-	var jar: Interactable = _world.entities_layer.get_node("Obj_pickle_jar_01") as Interactable
-	var jar_art: Dictionary = DataManager.get_interactable("pickle_jar_01")
-	_check.call(jar_art.sprite_path != jar_art.sprite_variant.path and jar.prop_sprite.texture.resource_path == jar_art.sprite_variant.path and jar.prop_sprite.texture.resource_path.ends_with("/pan_jar.png"), "Pan replaces seal")
-	_check.call("锅柄" in GameState.resolve_default_interaction("pickle_jar_01").entry.lines[0].text, "Pan revisit")
-	var inspect: Dictionary = GameState.resolve_path_action("pickle_jar_01", "inspect")
-	_check.call(inspect.success, "Jar inspection remains available")
-	GameState.apply_actions_batch(inspect.actions)
-	_check.call("codex_pickle_jar" in GameState.unlocked_codex, "Late jar codex")
 	_world.load_room("room_windbell_road")
 	await _tree.process_frame
 	_check.call(not _main.dialogue_box.is_dialogue_active() and GameState.get_item_count("cartographer_goggles") == 1 and GameState.gold == before + 80, "No repeat payouts")

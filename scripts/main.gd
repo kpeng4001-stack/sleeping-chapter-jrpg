@@ -39,7 +39,6 @@ func _ready() -> void:
 	prelude.hide()
 	$UILayer/UIRoot.add_child(prelude)
 	prelude.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	prelude.sundown.connect(sound.set_sundown)
 	prelude.starfall.connect(sound.set_opening)
 	prelude.crossing.connect(sound.set_prelude.bind(true))
 	prelude.finished.connect(_wake)
@@ -473,7 +472,7 @@ func _input(event: InputEvent) -> void:
 		world_map.player.stop_pointer()
 	if prelude.visible:
 		return
-	if event is InputEventMouse and (dialogue_box.survey.selecting or dialogue_box.register.visible):
+	if event is InputEventMouse and (dialogue_box.exhibit.visible or dialogue_box.survey.selecting or dialogue_box.register.visible):
 		dialogue_box.handle_input(event)
 		get_viewport().set_input_as_handled()
 		return

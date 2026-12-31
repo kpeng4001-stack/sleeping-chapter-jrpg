@@ -1,6 +1,6 @@
 {
   "town_life": {
-    "start_minute": 600,
+    "start_minute": 480,
     "minutes_per_second": 0.5,
     "day_start": 300,
     "night_start": 1140,

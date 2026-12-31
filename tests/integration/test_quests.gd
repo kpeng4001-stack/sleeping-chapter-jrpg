@@ -258,7 +258,7 @@ func _test_delivery() -> void:
 	_book.close_journal()
 	GameState.set_current_room(DataManager.get_interactable("inn_west_bed").room)
 	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
-	_check.call(GameState.trade("inn_west_bed", "", GameConstants.ShopAction.REST, 0), "Rest until morning")
+	_check.call(GameState.trade("inn_west_bed", "", GameConstants.ShopAction.REST, 2) and GameState.trade("inn_west_bed", "", GameConstants.ShopAction.REST, 0), "Rest until tomorrow morning")
 	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
 	_check.call(not GameState.open_commissions("inn_display"), "Ledger unavailable upstairs")
 	GameState.set_current_room(DataManager.get_interactable("inn_display").room)

@@ -282,38 +282,41 @@ class SchemaTests(unittest.TestCase):
 
     def test_morning_illustration_and_letter_width(self):
         steps = self.data["journey"]["journey"]["morning"]["steps"]
-        roll = steps["breakfast"]["lines"][3]
+        roll = steps["breakfast"]["lines"][4]
         roll["sketch"] = "roll"
         self.assertEqual(schema.check(self.data, ROOT), [])
         roll["paper"] = ["井边", "咬了一口", "留给爹"]
-        self.assert_rejected("breakfast.lines[3].sketch")
-        steps["compass"]["lines"][3]["sketch"] = "bad"
+        self.assert_rejected("breakfast.lines[4].sketch")
+        compass = self.data["interactables"]["interactables"]["raine_compass"]["default"][0]["lines"]
+        compass[0]["exhibit"] = "bad"
+        compass[2]["sketch"] = "bad"
         steps["letter"]["lines"][1]["paper"][0] = "信" * 17
-        steps["answer"]["lines"][8]["sketch"] = "buns"
-        self.assert_rejected("compass.lines[3].sketch", "letter.lines[1].sketch", "answer.lines[8].sketch")
+        jar = self.data["interactables"]["interactables"]["pickle_jar_01"]["default"][0]["lines"]
+        jar[8]["sketch"] = "buns"
+        self.assert_rejected("raine_compass.default[0].lines[0].exhibit", "raine_compass.default[0].lines[2].sketch",
+                             "letter.lines[1].sketch", "pickle_jar_01.default[0].lines[8].sketch")
 
     def test_morning_targets_choices_and_solo_visits(self):
         route = self.data["journey"]["journey"]["morning"]
         route["steps"]["letter"]["target"] = "pickle_jar_01"
-        route["steps"]["delivery"]["lines"].pop()
         route["steps"]["breakfast"]["choices"][1]["actions"] = [{"type": "add_gold", "amount": 50}]
-        route["steps"]["answer"]["lesson"] = "encounter"
-        route["steps"]["compass"]["text"] = "长" * 29
+        route["steps"]["letter"]["lesson"] = "encounter"
+        route["steps"]["attic"]["text"] = "长" * 29
         route["friend"]["pos"] = [9999, 300]
         route["asides"].pop("raine_wardrobe")
-        self.assert_rejected("morning.steps.letter.target", "breakfast.choices[1]", "morning.steps.answer.lesson",
-                             "morning.steps.compass.text", "morning.friend.pos", "morning.asides.raine_wardrobe")
+        self.assert_rejected("morning.steps.letter.target", "breakfast.choices[1]", "morning.steps.letter.lesson",
+                             "morning.steps.attic.text", "morning.friend.pos", "morning.asides.raine_wardrobe")
 
     def test_morning_cannot_show_the_companion_in_the_bedroom(self):
         route = self.data["journey"]["journey"]["morning"]
-        route["steps"]["compass"]["lines"][0]["portrait"] = "hilda"
+        route["steps"]["attic"]["lines"][0]["portrait"] = "hilda"
         route["asides"]["raine_desk"][0]["speaker"] = "希尔达"
-        route["steps"]["delivery"]["lines"] = []
-        route["steps"]["answer"]["choices"].clear()
+        route["steps"]["letter"]["choices"][0]["lines"][0]["portrait"] = "hilda"
+        route["steps"]["breakfast"]["choices"].clear()
         route["friend"]["collider_size"] = [0, 23]
         self.data["dialogues"]["dialogues"]["dlg_prologue_wakeup"]["lines"][0]["portrait"] = "hilda"
-        self.assert_rejected("morning.steps.compass.lines", "morning.asides.raine_desk", "morning.steps.delivery.lines",
-                             "morning.steps.answer.choices", "morning.friend.collider_size", "dlg_prologue_wakeup.lines")
+        self.assert_rejected("morning.steps.attic.lines", "morning.asides.raine_desk", "letter.choices[0].lines",
+                             "morning.steps.breakfast.choices", "morning.friend.collider_size", "dlg_prologue_wakeup.lines")
 
     def test_milestone_first_inspection(self):
         stage = self.data["journey"]["journey"]["milestones"]["signature"]["steps"][1]
@@ -333,34 +336,27 @@ class SchemaTests(unittest.TestCase):
         self.assert_rejected("journey.register.names", "dlg_west_farewell.register")
 
     def test_receipt(self):
-        self.data["dialogues"]["dialogues"]["dlg_borrow_seal"]["lines"][0]["paper"] = ["x", "", "x"]
-        self.assert_rejected("dlg_borrow_seal.lines[0].paper")
+        self.data["dialogues"]["dialogues"]["dlg_borrow_seal"]["lines"][1]["paper"] = ["x", "", "x"]
+        self.assert_rejected("dlg_borrow_seal.lines[1].paper")
 
-    def test_overture_order_timing_and_legibility(self):
-        cfg = self.data["journey"]["journey"]
-        self.assertIn("overture", cfg)
-        frames = cfg["overture"]
-        self.assertEqual(list(frames), "wind peach famine instrument release flight exodus course bridge".split())
-        del frames["famine"]
-        frames["release"]["seconds"] = 5
-        frames["wind"]["seconds"] = False
-        frames["course"]["seconds"] = 0
-        frames["peach"]["lines"] = [" ", "桂" * 32]
-        frames["exodus"]["legend"] = "霜鏡\n高地"
-        frames["bridge"]["unlisted"] = "tech"
-        self.assert_rejected("overture", "overture.release.seconds", "overture.wind.seconds",
-                             "overture.course.seconds", "overture.peach.lines", "overture.exodus.legend",
-                             "overture.bridge")
+    def test_book_page_illustrations_require_existing_assets(self):
+        pages = self.data["books"]["books"]["book_sol_chronicle"]["pages"]
+        self.assertEqual(len(pages), 4)
+        self.assertTrue(all("image" in page for page in pages))
+        self.assertEqual(schema.check(self.data, ROOT), [])
+        pages[0]["image"] = "res://assets/sprites/ui/missing_plate.png"
+        pages[1]["image"] = "/tmp/plate.png"
+        self.assert_rejected("books.book_sol_chronicle.pages[0].image", "books.book_sol_chronicle.pages[1].image")
 
     def test_memory_text_fits_the_portrait_and_direction_strip(self):
         lines = self.data["journey"]["journey"]["prelude"]
-        lines["guard"][1] = "瓦" * 28
-        lines["paper"][1] = "两行\n台词"
-        lines["turn"][0] = "标" * 33
-        lines["chase"][1] = "走\t路"
-        lines["wait"].append("第三行会压住下沿")
-        self.assert_rejected("journey.prelude.guard", "journey.prelude.paper",
-                             "journey.prelude.turn", "journey.prelude.wait", "journey.prelude.chase")
+        lines["away"][1] = "风" * 28
+        lines["promise"][1] = "两行\n台词"
+        lines["chart"][0] = "标" * 33
+        lines["flash"][1] = "走\t路"
+        lines["window"].append("第三行会压住下沿")
+        self.assert_rejected("journey.prelude.away", "journey.prelude.promise",
+                             "journey.prelude.chart", "journey.prelude.window", "journey.prelude.flash")
 
     def test_field_guidance_requires_a_local_target_and_fitting_text(self):
         lessons = self.data["tutorials"]["tutorials"]
@@ -387,11 +383,11 @@ class SchemaTests(unittest.TestCase):
 
     def test_prelude(self):
         script = self.data["journey"]["journey"]
-        script["prelude"]["lamp"] = ["", "x"]
+        script["prelude"]["lit"] = ["", "x"]
         script["inscription"] = "登"
-        self.assert_rejected("journey.prelude.lamp", "journey.inscription")
-        del script["prelude"]["trace"]
-        self.assert_rejected("trace")
+        self.assert_rejected("journey.prelude.lit", "journey.inscription")
+        del script["prelude"]["window"]
+        self.assert_rejected("window")
 
     def test_root_keys_and_prefixes(self):
         self.data["codex"]["codex"] = {}
