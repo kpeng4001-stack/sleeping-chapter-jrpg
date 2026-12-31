@@ -26,7 +26,7 @@
 | :--- | :---: | :--- | :--- | :--- |
 | `flag_prologue_wakeup_done` | `main_gate` | `dialogues.json::dlg_prologue_wakeup` | `scripts/main.gd::_wake` | 序章阁楼苏醒开场演出已播放（防切回小屋重复播放） |
 | `flag_wheat_town_intro_done` | `main_gate` | `dialogues.json::dlg_wheat_town_intro` | `scripts/main.gd::_resume_room_story` | 首次踏入麦穗镇广场引导对话已播放 |
-| `flag_seen_pickle_seal` | `main_gate` | `interactables.json::pickle_jar_01` (default[0]) | `rooms.json::portal_to_windbell_road` 的 `requires_flag` | 井边希尔达入队后，两人在老巴叔院子勘察青风之印并听见东门路钟，东口放行，尚未借得青风之印 |
+| `flag_seen_pickle_seal` | `main_gate` | `interactables.json::pickle_jar_01` (default[0]) | `rooms.json::portal_to_windbell_road` 的 `requires_flag`、罗兰离镇 | 井边希尔达入队后，两人在老巴叔院子勘察青风之印并听见东门路钟，东口放行，尚未借得青风之印 |
 | `flag_talked_uncle_ba` | `world_state` | `interactables.json::npc_uncle_ba` (分支 0/1) | `dlg_road_guard` 替换罗兰战前台词 | 已任选一个话题，不要求听完两项 |
 | `flag_meadow_flock` | `world_state` | `meadow_flock` 胜利结算 | `WorldMap` 与 `npc_lina` | 牧场明雷与对应回访 |
 | `flag_meadow_orchard` | `world_state` | `meadow_orchard` 胜利结算 | `WorldMap` 与 `npc_mira` | 牧场明雷与对应回访 |
@@ -36,13 +36,13 @@
 | `flag_meadow_mira` | `side_quest` | `npc_mira` 战后交谈 | 本人回访与 `npc_tov` | 第七声铃证词 |
 | `flag_meadow_finn` | `side_quest` | `npc_finn` 战后交谈 | 本人回访与 `npc_tov` | 第七声铃证词 |
 | `flag_meadow_home` | `side_quest` | `npc_tov` 结尾选择 | `road_signpost_01` | 牧场收尾、路牌变化与队伍 100 EXP |
-| `flag_meadow_high` | `side_quest` | `npc_tov` 结尾选择 | `npc_tov` | 高挂铜铃 |
-| `flag_meadow_low` | `side_quest` | `npc_tov` 结尾选择 | `npc_tov` | 系在扶手 |
+| `flag_meadow_high` | `side_quest` | `npc_tov` 结尾选择 | 托夫、莉娜、米拉、芬恩的回访 | 高挂铜铃 |
+| `flag_meadow_low` | `side_quest` | `npc_tov` 结尾选择 | 托夫、莉娜、米拉、芬恩的回访 | 系在扶手 |
 | `flag_road_slimes_defeated` | `world_state` | `windbell_slimes` 胜利结算 | `WorldMap` 明雷生成、`GameState.begin_battle` | 风铃驿道教学战已通关，撤退不写入 |
 | `flag_boss_windmill_defeated` | `main_gate` | `windmill_guardian` 胜利结算 | `WorldMap` 明雷生成、`GameState.begin_battle` | 防止重复挑战和领奖，胜利后可恢复补绘新桥演出 |
 | `flag_bridge_redrawn` | `main_gate` | `dialogues.json::dlg_redraw_bridge` 结束 | `rooms.json::room_wheat_town.arrival`、`dlg_west_closed`、`GameState._past_guardian` | 已在父亲原图上补绘风车湾新桥，回麦穗镇后触发老巴叔院子交印与红烟堡急单 |
 | `flag_prologue_seal_obtained` | `main_gate` | `dlg_borrow_seal` 结束（回麦穗镇触发），同次获得制图师护目镜 | `pickle_jar_01` 换平底锅态、获得可装备的青风之印、西境关口放行、结束新手指引、计入交印经验并开放研习 | 正式获得「青风之印」 |
-| `flag_roland_headed_to_ruin` | `main_gate` | `dlg_road_guard` 结束 | 重试战斗、镇上罗兰位置、战后首句分支 | 防重复播放，已胜利旧档不要求补写此前置 |
+| `flag_roland_headed_to_ruin` | `main_gate` | `dlg_road_guard` 结束 | 重试战斗、驿道路标、战后首句分支 | 防重复播放，已胜利旧档不要求补写此前置 |
 | `flag_ruin_wind_puzzle_solved` | `main_gate` | `room_old_windmill_ruin` 风车风道双转盘机关 | `room_old_windmill_ruin` 石桥通行、守卫准入与战败后保持开启 | 遗迹风力石桥已降下（战败不重置） |
 | `flag_prologue_completed` | `main_gate` | `room_west_border_gate` 送别启程演出 | 过路簿签名页、补给箱筷子、送别防重播、全员技艺点 +1 与自动保存 | 序章完结，启程前往赤铜峡谷 |
 | `flag_tale_raine_draft` | `side_quest` | `raine_desk` 人物支线 | 手记与下一幕 | 矮一截的地图 · 回麦穗镇阁楼，看看制图桌上的退件 |

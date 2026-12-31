@@ -56,6 +56,32 @@ class StoryTests(unittest.TestCase):
         self.assertNotIn("慢半拍", menu["note"])
         self.assertIn("慢半拍", str(story["morning"]["steps"]["breakfast"]["lines"]))
 
+    def test_road_bell_and_meadow_revisits_keep_events_in_order(self):
+        journal = self.data["journey"]["journey"]["milestones"]["signature"]["steps"]
+        bell = next(p for step in journal for p in step["papers"] if p["id"] == "bell")
+        self.assertIn("东门", bell["note"])
+        jar = self.props["pickle_jar_01"]["default"][0]["lines"]
+        redraw = self.data["dialogues"]["dialogues"]["dlg_redraw_bridge"]["lines"]
+        self.assertIn("锤", str(jar))
+        self.assertNotIn("红铅笔", str(redraw))
+        inference = next(line for line in redraw if "大司南仪" in line["text"])
+        self.assertTrue(inference["text"].endswith("？"))
+        self.assertNotIn("压了一宿", str(self.props["npc_uncle_ba"]))
+        self.assertNotIn("一模一样", str(self.props["supply_display"]))
+        for entry in self.props["road_signpost_01"]["default"]:
+            lines = entry["lines"]
+            self.assertIn("旧风车岭", str(lines))
+        rescue = next(line for entry in self.props["road_signpost_01"]["default"]
+                      for line in entry["lines"] if "罗兰" in line["text"])
+        self.assertEqual(rescue["condition"], {"flag": "flag_roland_headed_to_ruin", "equals": False})
+        tov = self.props["npc_tov"]["default"]
+        ending = next(e for e in tov if "choices" in e)
+        self.assertIn("两拍", str(ending["lines"]))
+        for choice in ending["choices"]:
+            self.assertIn("两拍", choice["lines"][0]["text"])
+            self.assertIn("小七", str(choice["lines"]))
+            self.assertIn("第七声", str(choice["lines"]))
+
     def test_window_remembers_the_playable_walk_home(self):
         prelude = self.data["journey"]["journey"]["prelude"]
         self.assertIn("家门口", str(prelude["chart"]))

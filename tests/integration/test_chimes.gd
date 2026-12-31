@@ -390,6 +390,9 @@ func _play_branch(branch: int) -> void:
 	_check.call(ending.get("choices", []).size() == 2, "Two ways to hang the bell")
 	if not ending.has("choices"):
 		return
+	var before_bell: Dictionary = {}
+	for npc: String in ["npc_lina", "npc_mira", "npc_finn"]:
+		before_bell[npc] = GameState.resolve_default_interaction(npc).entry.lines
 	var before: int = GameState.gold
 	GameState.apply_actions_batch(ending.actions + ending.choices[branch].actions)
 	GameState.from_save_dict(JSON.parse_string(JSON.stringify(GameState.to_save_dict())))
@@ -397,6 +400,10 @@ func _play_branch(branch: int) -> void:
 	_check.call(growth.exp == 234 and growth.stats.level == 4 and not growth.unlocked, "Both endings grant 100 EXP, study waits for seal")
 	_check.call(GameState.gold == before + 35 and GameState.has_flag("flag_meadow_home"), "Keep ending")
 	_check.call(GameState.has_flag("flag_meadow_high") == (branch == 0) and GameState.has_flag("flag_meadow_low") == (branch == 1), "Exclusive bell location")
+	for npc: String in ["npc_lina", "npc_mira", "npc_finn"]:
+		var after: Dictionary = GameState.resolve_default_interaction(npc).entry
+		_check.call(after.lines != before_bell[npc] and not after.has("actions"), "Recall the bell without paying twice at " + npc)
+		_check.call(after.condition.flag == ("flag_meadow_high" if branch == 0 else "flag_meadow_low"), "Remember the bell height at " + npc)
 	_check.call(not GameState.resolve_default_interaction("npc_tov").entry.has("actions"), "No duplicate ending reward")
 	_check.call(GameState.resolve_default_interaction("road_signpost_01").stage_index == 0, "Road sign responds")
 	_check.call("skit_hoof_print" in GameState.unlocked_skits and "skit_seventh_note" in GameState.unlocked_skits, "Camp stories")

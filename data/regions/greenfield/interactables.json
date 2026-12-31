@@ -1042,7 +1042,7 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "sweat",
-              "text": "老巴叔，您拿天上掉的石头压酸萝卜？星纹跟罗盘一样！",
+              "text": "老巴叔，您拿天上掉的石头压酸萝卜？瞧，凑近了两边一起亮！",
               "emote": {
                 "raine": "sweat"
               }
@@ -1061,7 +1061,7 @@
               "speaker": "老巴叔",
               "portrait": "uncle_ba",
               "mood": "neutral",
-              "text": "捅过了，不烫，整十二斤半。想借？先扛块同重石头顶缸！"
+              "text": "不烫，整十二斤半。等我拿锤试试硬度。想借？先找块石头顶缸！"
             },
             {
               "speaker": "旁白",
@@ -1080,13 +1080,13 @@
               "speaker": "报信伙计",
               "portrait": "",
               "mood": "surprise",
-              "text": "团长！去南坡两车面粉照老图走，铜向导把车往断桥赶了！"
+              "text": "团长！送去南坡的两车面粉照老图走，铜向导把车往断桥赶了！"
             },
             {
               "speaker": "罗兰",
               "portrait": "roland",
               "mood": "serious",
-              "text": "糟！我先去卡车轮！石桥翘着，二位快去风车岭搭把手！",
+              "text": "我先去卡住车轮！石桥还翘着，二位快去风车岭搭把手！",
               "motion": {
                 "npc_roland": [
                   1136,
@@ -1553,7 +1553,7 @@
                   "speaker": "老巴叔",
                   "portrait": "uncle_ba",
                   "mood": "happy",
-                  "text": "比青石稳。压了一宿，一根酸萝卜没浮头。"
+                  "text": "比青石稳。刚往缸口一压，浮头的萝卜就沉下去啦。"
                 }
               ],
               "actions": [
@@ -1852,8 +1852,6 @@
         },
         {
           "condition": {
-            "flag": "flag_seen_pickle_seal",
-            "equals": false,
             "inspect_count_gte": 1
           },
           "lines": [
@@ -1861,22 +1859,8 @@
               "speaker": "罗兰",
               "portrait": "roland",
               "mood": "serious",
-              "text": "破晓那星落在东北角老巴叔院子，本团长正要去查，你也来。",
+              "text": "我去东北角老巴叔院子查那颗星。记住，东门路钟一响，先给车让道！",
               "emphasis": "老巴叔院子"
-            }
-          ]
-        },
-        {
-          "condition": {
-            "inspect_count_gte": 1
-          },
-          "lines": [
-            {
-              "speaker": "罗兰",
-              "portrait": "roland",
-              "mood": "serious",
-              "text": "东边路钟响得急，旧风车岭那铜向导怕醒了！我得赶紧去盯车！",
-              "emphasis": "旧风车岭"
             }
           ]
         }
@@ -2707,7 +2691,11 @@
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "serious",
-              "text": "罗兰先去北岸卡车了，快走。怪风把田里史莱姆都搅躁了。"
+              "text": "罗兰赶去北岸拦车了。快走，咱们去搭把手！",
+              "condition": {
+                "flag": "flag_roland_headed_to_ruin",
+                "equals": false
+              }
             },
             {
               "speaker": "旁白",
@@ -2890,6 +2878,20 @@
         },
         {
           "condition": {
+            "flag": "flag_bridge_redrawn"
+          },
+          "lines": [
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "neutral",
+              "text": "车过桥了。咱们顺着车辙往西，回麦穗镇找老巴叔。",
+              "emphasis": "往西"
+            }
+          ]
+        },
+        {
+          "condition": {
             "flag": "flag_roland_headed_to_ruin"
           },
           "lines": [
@@ -3047,7 +3049,7 @@
               "speaker": "莉娜",
               "portrait": "lina",
               "mood": "neutral",
-              "text": "试过了，不认。托夫师傅打的那只老铜铃敲完还带着一声长长的嗡，小七一辈子只认那一声。",
+              "text": "试过了，不认。只有托夫师傅那只老铜铃，敲完还拖着一声长长的嗡。",
               "emphasis": "嗡"
             }
           ],
@@ -3065,6 +3067,32 @@
               "type": "add_item",
               "id": "roast_skewer",
               "qty": 2
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_meadow_high"
+          },
+          "lines": [
+            {
+              "speaker": "莉娜",
+              "portrait": "lina",
+              "mood": "happy",
+              "text": "刚才数了好几遍，怎么总多一只？原来小七听见坡上的铃，绕回来又排了回队！"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_meadow_low"
+          },
+          "lines": [
+            {
+              "speaker": "莉娜",
+              "portrait": "lina",
+              "mood": "happy",
+              "text": "小七回圈了。绕着扶手蹭了一圈，托夫师傅袖口都沾上羊毛啦。"
             }
           ]
         },
@@ -3147,13 +3175,13 @@
               "speaker": "托夫",
               "portrait": "tov",
               "mood": "neutral",
-              "text": "我每晚点名，七只羊敲七下铃。昨晚敲到第六下，手里突然一轻……只剩半截断绳和一根黑羽毛。"
+              "text": "每晚点名，七只羊敲七下铃。昨晚敲完第六下，手里就剩半截绳和一根黑羽毛。"
             },
             {
               "speaker": "托夫",
               "portrait": "tov",
               "mood": "neutral",
-              "text": "莉娜在西边，麻烦先去帮她拦住小七。找不着那只老羊，她哪有心思说话。",
+              "text": "莉娜在西边，替我问问她，小七没听见那声铃，找得着圈门吗？",
               "emphasis": "莉娜在西边"
             }
           ]
@@ -3168,7 +3196,7 @@
               "speaker": "托夫",
               "portrait": "tov",
               "mood": "neutral",
-              "text": "小七还听得见那声尾音……连我自己都快听不见高音了。东边米拉家的蜂跟着唱过，去问问她。",
+              "text": "小七还听得见那声嗡啊。东边米拉养的蜂也跟着唱过，帮我问问她。",
               "emphasis": "东边米拉"
             }
           ]
@@ -3219,7 +3247,7 @@
               "speaker": "托夫",
               "portrait": "tov",
               "mood": "neutral",
-              "text": "磕缺的那道边摸着还硌手。小哥帮我扯下绳头，今早我差点把锤子全送人了。"
+              "text": "缺口还硌手呢。幸亏小七来信，今晚差点就把锤子送人了。"
             },
             {
               "speaker": "莱恩",
@@ -3231,7 +3259,13 @@
               "speaker": "托夫",
               "portrait": "tov",
               "mood": "neutral",
-              "text": "挂高些，走夜路的人听得远；系扶手这眼，我贴手心能数震动。绳短了只够挑一个，你定。",
+              "text": "第六下空两拍，这我还记得。就是高音听不清，绳子又只够一头。"
+            },
+            {
+              "speaker": "托夫",
+              "portrait": "tov",
+              "mood": "neutral",
+              "text": "挂高些，夜里赶路的人听得远。系在扶手上，我这双手还能数着。",
               "emphasis": "扶手"
             }
           ],
@@ -3262,13 +3296,20 @@
                   "speaker": "旁白",
                   "portrait": "narrator",
                   "mood": "neutral",
-                  "text": "清脆的第七声铃越过麦浪传向远方。小七立刻竖起耳朵，踏着暮色朝羊圈走去。"
+                  "text": "当、当……第六下，托夫停了两拍。蜂群轻轻哼了起来。",
+                  "pause": 0.36
+                },
+                {
+                  "speaker": "旁白",
+                  "portrait": "narrator",
+                  "mood": "neutral",
+                  "text": "第七声翻过坡顶。小七竖起耳朵，领着六只羊钻进圈门。"
                 },
                 {
                   "speaker": "托夫",
                   "portrait": "tov",
                   "mood": "happy",
-                  "text": "听见了，脚底下咚咚咚全跑回来了。慢些走小七，别撞着门框。"
+                  "text": "咚咚咚，脚底下全是蹄子响。慢点儿，小七！明天我还来。"
                 }
               ],
               "actions": [
@@ -3286,13 +3327,20 @@
                   "speaker": "旁白",
                   "portrait": "narrator",
                   "mood": "neutral",
-                  "text": "木扶手随铃声轻轻一震。托夫把掌心贴上去，另一只手笑着替小七打起拍子。"
+                  "text": "当、当……第六下，托夫停了两拍。蜂群轻轻哼了起来。",
+                  "pause": 0.36
+                },
+                {
+                  "speaker": "旁白",
+                  "portrait": "narrator",
+                  "mood": "neutral",
+                  "text": "第七声沿着扶手传到托夫掌心。小七湿漉漉的鼻头也贴了过来。"
                 },
                 {
                   "speaker": "托夫",
                   "portrait": "tov",
                   "mood": "neutral",
-                  "text": "嗯，七只羊一只没少。明天的点名，我还在这儿守着。"
+                  "text": "嗯，掌心里正好七下。小七，明天还来这儿点名。"
                 }
               ],
               "actions": [
@@ -3315,7 +3363,7 @@
               "speaker": "托夫",
               "portrait": "tov",
               "mood": "neutral",
-              "text": "夜里路灯坏了，多亏这铃挂得高。你从坡底下走一趟就知道，快到家那段最响。"
+              "text": "从坡底下就能听见，他们都这么说。小七到坡顶就竖起耳朵啦。"
             }
           ]
         },
@@ -3329,7 +3377,7 @@
               "speaker": "托夫",
               "portrait": "tov",
               "mood": "happy",
-              "text": "有人隔着扶手敲了两下，我也回了两下。下回得商量商量，怎么敲才算报个名。"
+              "text": "有人隔着扶手敲了两下，我也回了两下。小七倒好，一头顶过来！"
             }
           ]
         }
@@ -3428,7 +3476,7 @@
               "speaker": "米拉",
               "portrait": "mira",
               "mood": "happy",
-              "text": "嗡——停两拍，嗡——听，蜜蜂们还记着旧铜铃怎么唱。"
+              "text": "嗡……停两拍，嗡……听，蜜蜂还记着旧铜铃怎么唱。"
             },
             {
               "speaker": "莱恩",
@@ -3457,6 +3505,32 @@
               "type": "add_item",
               "id": "wind_pickle",
               "qty": 2
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_meadow_high"
+          },
+          "lines": [
+            {
+              "speaker": "米拉",
+              "portrait": "mira",
+              "mood": "happy",
+              "text": "铃声传得远了。这头才停两拍，坡那头的蜂也跟着哼起来了。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_meadow_low"
+          },
+          "lines": [
+            {
+              "speaker": "米拉",
+              "portrait": "mira",
+              "mood": "happy",
+              "text": "托夫把手贴在扶手上数。数到第六下，蜂儿们就落满了他的指头。"
             }
           ]
         },
@@ -3578,7 +3652,13 @@
               "speaker": "芬恩",
               "portrait": "finn",
               "mood": "neutral",
-              "text": "一口嫩草呗。我替它写了句「明天也来点名吧」。师傅近来听不见高音，打算今晚把锤子送人。"
+              "text": "一口嫩草呗。师傅近来听不清高音，今晚就要把锤子送人了。"
+            },
+            {
+              "speaker": "芬恩",
+              "portrait": "finn",
+              "mood": "neutral",
+              "text": "小七怕他不来了。信上就一句，「明天也来点名吧」。"
             }
           ],
           "actions": [
@@ -3594,6 +3674,32 @@
             {
               "type": "unlock_skit",
               "id": "skit_hoof_print"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_meadow_high"
+          },
+          "lines": [
+            {
+              "speaker": "芬恩",
+              "portrait": "finn",
+              "mood": "happy",
+              "text": "坡底下都听得见第七声。我要再写封信，就写「明天见」。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_meadow_low"
+          },
+          "lines": [
+            {
+              "speaker": "芬恩",
+              "portrait": "finn",
+              "mood": "happy",
+              "text": "托夫叫我去摸扶手。第七下还没震完，他就托我给小七捎句「明天见」。"
             }
           ]
         },
@@ -4126,7 +4232,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "左格木牌刻着「晴天」，右格刻着「下雨」。两格塞的全是一模一样的油纸袋。"
+              "text": "左格「晴天」，右格「下雨」。迎着光看，只有晴天袋透得出手指。"
             }
           ]
         },
@@ -4136,7 +4242,7 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "sweat",
-              "text": "问过奈拉区别在哪。她说晴天袋卖三铜币，下雨袋卖四铜币，防潮靠心诚。"
+              "text": "下雨袋多卖一铜币。摸摸折角，抵得上两层晴天袋。"
             }
           ]
         }

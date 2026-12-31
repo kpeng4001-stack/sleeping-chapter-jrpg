@@ -171,8 +171,15 @@ func _pose(main: Node, key: String, point: Array, target: String) -> bool:
 			dialogue.click_text()
 			dialogue.click_text()
 		if key in ["wake", "wait"]:
-			dialogue.click_text()
+			for i: int in 10:
+				if not dialogue.is_dialogue_active():
+					break
+				dialogue.click_text()
+			if not main.shop_menu.visible or main.shop_menu.action != GameConstants.ShopAction.REST:
+				return false
 			if key == "wait":
+				if main.shop_menu.goods.size() < 3:
+					return false
 				main.shop_menu._pick(2)
 			await _frames(30)
 			return main.shop_menu.visible
