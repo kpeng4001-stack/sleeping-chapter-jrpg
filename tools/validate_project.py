@@ -11,11 +11,11 @@ import sys
 if __package__:
     from .art.image_size import image_size
     from .check_integrity import project_files
-    from .validation import api, architecture, audio, cleanup, contracts, growth, progression, quality, schema, tables
+    from .validation import api, architecture, audio, cleanup, contracts, growth, narrative, progression, quality, schema, tables
 else:
     from art.image_size import image_size
     from check_integrity import project_files
-    from validation import api, architecture, audio, cleanup, contracts, growth, progression, quality, schema, tables
+    from validation import api, architecture, audio, cleanup, contracts, growth, narrative, progression, quality, schema, tables
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ERRORS: list[str] = []
@@ -1563,8 +1563,11 @@ def main() -> None:
     if len(ERRORS) > before_data:
         data = None
         print("[Review] Runtime reachability requires valid data. Fix data errors and rerun lint.")
+    if data is not None:
+        ERRORS.extend(narrative.check(data, ROOT))
     ERRORS.extend(cleanup.check(ROOT, files, data, VALID_MOODS))
     cleanup.review_changes(ROOT)
+    narrative.review_changes(ROOT)
     check_scenes_and_resources()
     check_asset_manifest()
     check_duplicate_art()
