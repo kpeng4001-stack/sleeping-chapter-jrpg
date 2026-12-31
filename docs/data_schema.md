@@ -211,6 +211,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 - 可选 `lines[].condition` 按对话开始时的状态筛选，支持 `{"flag": "flag_talked_uncle_ba", "equals": false}`。遭遇剧情每段至少保留一行无条件台词。
 - `lines[].requires_skit`、`lines[].requires_book` 分别引用已解锁的小剧场和藏书 ID。与其他条件须同时成立。可选行不能充当保底对白。例见 [dlg_frost_arrival](../data/regions/frost_mirror/dialogues.json)。
 - 演出可配置 `staging`，使用时需同时填写 `title`。镜头中心 `focus` 与脚底 `pos` 均为房间像素坐标 `[x,y]`。`actors[]` 指定角色或 NPC 的 `id`、`pos`、`facing`（四向）。可选 `props[]` 指定 `sprite_path`、`pos` 与正数 `scale`（默认 1）。
+- 台词行支持轻量低成本演出：`emote`（演员 ID 到 `!` / `?` / `...` / `sweat` / `angry` 的头顶气泡映射）、`face`（演员 ID 到四向朝向的原地转身映射）、`shake`（`0.5..6.0` 镜头轻震强度）与 `pause`（`0.05..1.5` 秒句首停顿，点击或即时显示可跳过）。
 - 角色未自报姓名时，`lines[].alias` 只替换名牌，保留 `speaker` 和 `portrait` 的角色对应。限单行一至六字。
 - `dlg_track` 的 `staging.railcar` 以 `pos` 指定车头起点，`riders` 列出车上演员的 ID，不可重复。乘员站位仍用房间坐标，上车后随车移动。`motion` 可移动 `railcar`、左轨道岔 `points` 与车外演员，不能单独移动乘员。过轨演出不生成交互、碰撞或战斗单位。
 - **核心字段**：`id`, `lines` (`DialogueLine[]`), `actions` (`ActionEffect[]`)。

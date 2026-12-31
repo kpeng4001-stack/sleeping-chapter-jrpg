@@ -138,4 +138,12 @@ func _confirm() -> void:
 func _draw() -> void:
 	if not visible:
 		return
+	var jitter := Vector2.ZERO
+	if beat == Beat.FLASH and _tiles_fell:
+		var since: float = elapsed - Starfall.IMPACT
+		if since >= 0.0 and since < 0.36:
+			var power: float = (1.0 - since / 0.36) * 7.0
+			jitter = Vector2(roundf(sin(since * 82.0) * power), roundf(cos(since * 67.0) * power * 0.6))
+	draw_set_transform(jitter)
 	_art.paint(self, beat, time, elapsed)
+	draw_set_transform(Vector2.ZERO)

@@ -2,6 +2,7 @@ extends Node
 
 signal dialogue_requested(payload: Dictionary)
 signal stage_motion(targets: Dictionary)
+signal stage_cue(cue: Dictionary)
 signal dialogue_started(payload: Dictionary)
 signal dialogue_finished(meta: Dictionary)
 

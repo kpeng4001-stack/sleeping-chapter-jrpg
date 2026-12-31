@@ -210,6 +210,11 @@ func _show_current_line() -> void:
 	_sketch = next_sketch
 	if line.has("motion"):
 		EventBus.stage_motion.emit(line.motion)
+	var cue: Dictionary = {}
+	for key: String in ["emote", "face", "shake"]:
+		if line.has(key):
+			cue[key] = line[key]
+	EventBus.stage_cue.emit(cue)
 	var speaker: String = String(line.get("speaker", "旁白"))
 	var alias_name: String = String(line.get("alias", ""))
 	var mood: String = String(line.get("mood", GameConstants.MOOD_NEUTRAL))
@@ -231,7 +236,7 @@ func _show_current_line() -> void:
 	if line.has("sfx"):
 		_cue_position = _plain_text.find(line.sfx_at) + 1 if line.has("sfx_at") else 0
 		_play_line_cue(0)
-	_pause_remaining = 0.0
+	_pause_remaining = float(line.get("pause", 0.0))
 	_type_elapsed = 0.0
 	if portrait_key == "raine":
 		_current_speaker_sfx = "type_raine"
@@ -338,6 +343,7 @@ func _play_line_cue(visible_count: int) -> void:
 func _finish_typing_current_line() -> void:
 	_play_line_cue(_plain_text.length())
 	_is_typing = false
+	_pause_remaining = 0.0
 	text_label.visible_characters = -1
 	_blink_time = 0.0
 	continue_label.modulate.a = 1.0
@@ -546,4 +552,5 @@ func _close_dialogue() -> void:
 		GameState.apply_actions_batch(actions_to_run)
 
 	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
+	EventBus.stage_cue.emit({})
 	EventBus.dialogue_finished.emit(completed_meta)

@@ -53,6 +53,8 @@ PLACEMENTS = {
 }
 PREFIX = {"books": "book_", "codex": "codex_", "dialogues": "dlg_", "rooms": "room_", "npcs": "npc_", "skits": "skit_"}
 VALID_MOODS = {"neutral", "happy", "sweat", "surprise", "angry", "embarrassed", "sad", "serious"}
+VALID_EMOTES = {"!", "?", "...", "sweat", "angry"}
+VALID_DIRECTIONS = {"up", "down", "left", "right"}
 
 
 def vector(value: object, size: int = 2) -> bool:
@@ -116,11 +118,29 @@ class Schema:
             extra = " paper"
         if path.startswith("journey.morning.steps.") and not choice:
             extra += " sketch"
-        spec = ("text", "speaker portrait mood emphasis sfx sfx_at sfx_db bridge_survey register" + extra + ("" if choice else " condition"))
+        spec = ("text", "speaker portrait mood emphasis sfx sfx_at sfx_db emote face shake pause bridge_survey register" + extra + ("" if choice else " condition"))
         for line, where in self.children(obj, path, key, spec):
             for field in ("speaker", "mood", "text"):
                 if field in line and not isinstance(line[field], str):
                     self.fail(where + "." + field, "expected string")
+            if "emote" in line:
+                emote = line["emote"]
+                if (not isinstance(emote, dict) or not emote
+                        or any(not isinstance(k, str) or not k.strip() or v not in VALID_EMOTES for k, v in emote.items())):
+                    self.fail(where + ".emote", "expected actor-to-emote map (!, ?, ..., sweat, angry)")
+            if "face" in line:
+                face = line["face"]
+                if (not isinstance(face, dict) or not face
+                        or any(not isinstance(k, str) or not k.strip() or v not in VALID_DIRECTIONS for k, v in face.items())):
+                    self.fail(where + ".face", "expected actor-to-direction map (up, down, left, right)")
+            if "shake" in line:
+                shake = line["shake"]
+                if type(shake) not in (int, float) or not math.isfinite(shake) or not 0.5 <= shake <= 6.0:
+                    self.fail(where + ".shake", "expected shake intensity in 0.5..6.0")
+            if "pause" in line:
+                pause = line["pause"]
+                if type(pause) not in (int, float) or not math.isfinite(pause) or not 0.05 <= pause <= 1.5:
+                    self.fail(where + ".pause", "expected pause seconds in 0.05..1.5")
             text = line["text"]
             if "alias" in line:
                 alias = line["alias"]
