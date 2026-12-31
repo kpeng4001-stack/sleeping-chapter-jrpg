@@ -3,6 +3,7 @@ extends "res://tests/integration/main_scene_suite.gd"
 var _tree: SceneTree
 var _check: Callable
 var _world: WorldMap
+var _sketches: Array[String] = []
 
 
 func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
@@ -31,6 +32,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_check.call(GameState.current_room_id == "room_red_shift" and _main.dialogue_box.is_dialogue_active(), "Workshop leads to Mia")
 	_expect_stage(false)
 	_read()
+	_check.call(_sketches == ["lunchbox"], "Mia recognizes the drawing on the gate copy")
 	_expect_field()
 	_check.call(GameState.journey_progress().current == "lunchboxes" and not GameState.quest_log().main.done, "Start chapter at the shift room")
 	await _move(Vector2(70, 258))
@@ -64,6 +66,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_check.call(GameState.get_item_count("roast_skewer") == before + 5, "Issue the rescue supplies only once")
 	await _move(Vector2(70, 258))
 	_read()
+	_check.call(_sketches == ["tickets"], "Find three stubs on the rescue cart")
 	_check.call(GameState.has_flag("flag_ch1_track") and GameState.get_region_progress("red_canyon") == 60, "Track scene and three milestones")
 	await _rescue(saves)
 	_main.queue_free()
@@ -93,11 +96,16 @@ func _move(point: Vector2) -> void:
 func _read(expect_loan: bool = false) -> void:
 	var initial: Node2D = _world._stage
 	var loan_pending: bool = expect_loan
+	_sketches.clear()
+	var box: DialogueBox = _main.dialogue_box
 	for i: int in 50:
-		if not _main.dialogue_box.is_dialogue_active():
+		if not box.is_dialogue_active():
 			if expect_loan:
 				_check.call(not loan_pending, "The loan follows the seven rescues")
+				_check.call(_sketches == ["prints"], "Seven prints appear when the shift record is corrected")
 			return
+		if not box._sketch.is_empty() and not box._is_typing:
+			_sketches.append(box._sketch)
 		if loan_pending and _world._stage != initial:
 			_expect_stage(true)
 			loan_pending = false
@@ -172,6 +180,8 @@ func _rescue(saves: SaveSystem) -> void:
 	_expect_field()
 	_check.call(GameState.has_flag("flag_ch1_seal_obtained") and GameState.get_item_count("blaze_wind_seal") == 1 and GameState.gold == checkpoint.gold and GameState.get_region_progress("red_canyon") == 80, "Reload completes the loan without second payout")
 	await _move(Vector2(506, 258))
+	await _talk("Obj_canyon_rolls")
+	_check.call(_sketches == ["tickets"], "Compare the unclaimed stubs at the bread rack")
 	await _move(Vector2(506, 258))
 	_check.call(GameState.current_room_id == "room_red_shift" and "upstairs" not in GameState.quest_log(), "Return to Mia")
 	await _talk("Npc_npc_mia", "flag_ch1_completed")

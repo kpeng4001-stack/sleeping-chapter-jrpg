@@ -104,7 +104,11 @@ class Schema:
     def lines(self, obj, path, key="lines", choice=False):
         guaranteed = False
         alternatives = defaultdict(set)
-        extra = " motion paper" if path.startswith("dialogues.") else ""
+        scene = path.startswith("dialogues.")
+        keepsake = scene or (path.startswith("interactables.") and ".default[" in path and not choice)
+        extra = " motion" if scene else ""
+        if keepsake:
+            extra += " paper sketch"
         if path.startswith(("journey.quests.", "journey.morning.")) and not choice:
             extra = " paper"
         if path.startswith("journey.morning.steps.") and not choice:
@@ -138,11 +142,14 @@ class Schema:
             if "sketch" in line:
                 motif = line["sketch"]
                 paper = line.get("paper")
-                if (motif not in ("harbor", "ram", "buns", "home", "roll") or (motif in ("home", "roll")) == ("paper" in line)
+                motifs = ("seven", "lunchbox", "prints", "tickets") if keepsake else ("harbor", "ram", "buns", "home", "roll")
+                if (motif not in motifs or (motif in ("home", "roll")) == ("paper" in line)
                         or (isinstance(paper, list) and any(isinstance(s, str) and len(s) > 16 for s in paper))):
-                    self.fail(where + ".sketch", "use a short letter for a stamp and no paper for the roll or memory of home")
+                    self.fail(where + ".sketch", "expected a matching illustration with short paper lines or a standalone memory")
             if "paper" in line:
                 paper = line["paper"]
+                if "bridge_survey" in line or "register" in line:
+                    self.fail(where + ".paper", "paper cannot cover an interactive map or passbook")
                 if (not isinstance(paper, list) or len(paper) != 3
                         or not all(isinstance(s, str) and s.strip() and len(s) <= 24 for s in paper)):
                     self.fail(where + ".paper", "expected three short lines")

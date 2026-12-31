@@ -80,6 +80,31 @@ class JourneyContinuity(unittest.TestCase):
         self.assertIn("封井钟", arrival)
         self.assertIn("七天假条", arrival)
 
+    def test_canyon_papers_match_the_props_the_characters_recognize(self):
+        def illustrated(lines, symbol):
+            matches = [line for line in lines if line.get("sketch") == symbol]
+            self.assertEqual(len(matches), 1, symbol)
+            return matches[0]
+
+        order = illustrated(pages(self.scenes["dlg_borrow_seal"]), "seven")
+        self.assertIn("七份", "".join(order["paper"]))
+        self.assertIn("钩", order["text"])
+        copy = illustrated(pages(self.scenes["dlg_shift_start"]), "lunchbox")
+        for name in [self.book["band"], self.book["place"], *self.book["names"]]:
+            self.assertIn(name, "".join(copy["paper"]))
+        self.assertIn("瘪", copy["text"])
+        register = illustrated(pages(self.scenes["dlg_loan"]), "prints")
+        self.assertIn("借调", "".join(register["paper"]))
+        self.assertIn("七个", register["text"])
+        ticket = illustrated(pages(self.scenes["dlg_track"]), "tickets")
+        rolls = self.props["canyon_rolls"]["default"]
+        self.assertEqual(rolls[0]["condition"], {"flag": "flag_ch1_seal_obtained"})
+        revisit = illustrated(pages(rolls[0]), "tickets")
+        self.assertIn("三张", ticket["text"])
+        self.assertEqual(ticket["paper"], revisit["paper"])
+        self.assertIn("右角", revisit["text"])
+        self.assertNotIn("tickets", str(rolls[-1]))
+
     def test_optional_shared_route_ends_at_the_well(self):
         route = text(pages(self.skits["skit_menu"]))
         self.assertIn("石井", route)

@@ -67,6 +67,21 @@ class SchemaTests(unittest.TestCase):
             line.update(text=caption)
             self.assert_rejected("interactables.pickle_jar_01.default[0].lines[0].text")
 
+    def test_story_sketches_leave_space_for_the_illustration(self):
+        scene = self.data["dialogues"]["dialogues"]["dlg_shift_start"]
+        line = scene["lines"][0]
+        line.update(sketch="lunchbox", paper=["过路簿", "莱恩", "希尔达"])
+        self.assertEqual(schema.check(self.data, ROOT), [])
+        for symbol in ("roll", "ram", "unknown", ["seven"]):
+            line["sketch"] = symbol
+            self.assert_rejected("dlg_shift_start.lines[0].sketch")
+        line.update(sketch="seven", paper=["七" * 17, "莱恩", "希尔达"])
+        self.assert_rejected("dlg_shift_start.lines[0].sketch")
+        del line["paper"]
+        self.assert_rejected("dlg_shift_start.lines[0].sketch")
+        self.jar["default"][0]["lines"][0].update(sketch="home", paper=["烤串", "存根", "取肉"])
+        self.assert_rejected("pickle_jar_01.default[0].lines[0].sketch")
+
     def test_reward_illustrations_have_one_known_key_per_caption(self):
         quests = self.data["journey"]["journey"]["quests"]
         quests["letter"]["reward_icons"][0] = "missing"
