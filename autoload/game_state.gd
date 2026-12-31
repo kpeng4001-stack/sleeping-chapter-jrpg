@@ -277,6 +277,8 @@ func journey_progress() -> Dictionary:
 			break
 		goal = cursor.step.goal
 		for paper: Dictionary in cursor.step.papers:
+			if paper.id == "menu" and _morning != null and not has_explored("raine_window") and not has_flag(GameConstants.TOWN_INTRO_DONE_FLAG):
+				continue
 			var copy: Dictionary = paper.duplicate(true)
 			copy.chapter = cursor.title
 			papers.append(copy)
