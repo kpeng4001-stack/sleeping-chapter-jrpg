@@ -183,7 +183,13 @@ func _talk(id: String, flag: String = "") -> void:
 	for i: int in 4:
 		await _tree.physics_frame
 	_check.call(_world.player.try_interact(), "Reach " + id)
+	if flag == "flag_ch1_completed":
+		_expect_stage(true)
+		_check.call(not obj.visible, "Supper replaces the standing guard with the staged captain")
 	_read()
+	if flag == "flag_ch1_completed":
+		_expect_field()
+		_check.call(obj.visible, "Mia returns to duty after supper")
 	if not flag.is_empty():
 		_check.call(_main.save_system.read_slot(GameConstants.AUTO_SLOT).data.flags.get(flag, false), "Autosave " + flag)
 

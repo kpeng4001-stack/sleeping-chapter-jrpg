@@ -6512,7 +6512,7 @@
         },
         {
           "npc_id": "npc_roland",
-          "absent_after": "flag_roland_headed_to_ruin",
+          "absent_after": "flag_seen_pickle_seal",
           "return_after": "flag_prologue_seal_obtained",
           "pos": [
             1148,

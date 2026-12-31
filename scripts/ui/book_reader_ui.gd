@@ -638,7 +638,7 @@ func _fill_page(art_rect: TextureRect, body_lbl: RichTextLabel, foot_lbl: Label,
 		var joined: PackedStringArray = PackedStringArray()
 		for fn: String in footnotes:
 			joined.append(String(fn))
-		foot_lbl.text = "脚注\n" + "\n".join(joined)
+		foot_lbl.text = "\n".join(joined)
 
 
 func _on_prev_spread() -> void:

@@ -213,6 +213,14 @@ class SchemaTests(unittest.TestCase):
         jobs["forge_fire"]["scene"][0]["actions"] = []
         self.assert_rejected("daily_well", "daily_mill", "daily_apple", "daily_wax", "daily_grass", "forge_fire")
 
+    def test_solo_commissions_keep_roadside_conversations_out_of_town(self):
+        jobs = self.data["journey"]["journey"]["commissions"]["jobs"]
+        self.assertTrue(any(line["portrait"] == "hilda" for line in jobs["daily_sign"]["scene"]))
+        self.assertEqual(schema.check(self.data, ROOT), [])
+        jobs["daily_well"]["scene"][0]["portrait"] = "hilda"
+        jobs["forge_fire"]["scene"][0]["speaker"] = "希尔达"
+        self.assert_rejected("jobs.daily_well.scene[0]", "jobs.forge_fire.scene[0]")
+
     def test_camp_story_triggers(self):
         skits = self.data["skits"]["skits"]
         skits["skit_cat"]["unlock"] = {"inspect": "missing"}

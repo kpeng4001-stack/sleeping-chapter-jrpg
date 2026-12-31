@@ -11,11 +11,11 @@ import sys
 if __package__:
     from .art.image_size import image_size
     from .check_integrity import project_files
-    from .validation import api, architecture, audio, cleanup, contracts, growth, narrative, progression, quality, schema, tables
+    from .validation import api, architecture, audio, cleanup, contracts, growth, lore, narrative, progression, quality, schema, tables
 else:
     from art.image_size import image_size
     from check_integrity import project_files
-    from validation import api, architecture, audio, cleanup, contracts, growth, narrative, progression, quality, schema, tables
+    from validation import api, architecture, audio, cleanup, contracts, growth, lore, narrative, progression, quality, schema, tables
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ERRORS: list[str] = []
@@ -1155,6 +1155,7 @@ def check_loaded_data(data: dict) -> None:
 
     ERRORS.extend(audio.check(data, ROOT))
     ERRORS.extend(growth.check(data))
+    ERRORS.extend(lore.check(data))
     theme = ROOT / "assets/themes/jrpg_theme.tres"
     ERRORS.extend(growth.check_medals(data, theme.read_text(encoding="utf8") if theme.is_file() else ""))
     check_shops(data)

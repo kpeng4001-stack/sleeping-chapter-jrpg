@@ -444,14 +444,13 @@ func _sync_company() -> void:
 		_set_follower()
 	if _room_id != GameConstants.TOWN_ROOM_ID:
 		return
-	var restored: bool = false
-	for cfg: Dictionary in DataManager.rooms.get(_room_id, {}).get("npcs", []):
-		if cfg.has("absent_after") and not (GameState.has_flag(cfg.absent_after) and not GameState.has_flag(cfg.return_after)):
-			if DataManager.town.speed(cfg.npc_id) > 0.0 and not _town_cast.any(func(entry: Dictionary) -> bool: return entry.npc_id == cfg.npc_id):
-				_town_cast.append(cfg)
-				restored = true
-	if restored:
-		_update_town(GameState.day_minute())
+	for cfg: Dictionary in _town_cast:
+		if not cfg.has("absent_after"):
+			continue
+		var scheduled: bool = DataManager.town.period(cfg.npc_id, GameState.day_minute()).get("room") == _room_id
+		if _patrols.has(cfg.npc_id) != (scheduled and not _away_on_duty(cfg)):
+			_update_town(GameState.day_minute())
+			break
 	var person: Dictionary = GameState.waiting_friend()
 	if _friend != null and person.is_empty():
 		if _friend.is_targeted():
@@ -773,15 +772,19 @@ func _spawn_interactables(list: Array) -> void:
 		entities_layer.add_child(inst)
 
 
+func _away_on_duty(cfg: Dictionary) -> bool:
+	return cfg.has("absent_after") and GameState.has_flag(cfg.absent_after) and not GameState.has_flag(cfg.return_after)
+
+
 func _spawn_npcs(list: Array) -> void:
 	for raw: Variant in list:
 		if typeof(raw) != TYPE_DICTIONARY:
 			continue
 		var cfg: Dictionary = raw
-		if cfg.has("absent_after") and GameState.has_flag(cfg.absent_after) and not GameState.has_flag(cfg.return_after):
-			continue
 		if DataManager.town.speed(cfg.npc_id) > 0.0:
 			_town_cast.append(cfg)
+		elif _away_on_duty(cfg):
+			continue
 		elif cfg.has("pace_x"):
 			var patrol := TownPatrol.new(_add_npc(cfg))
 			patrol.pace(cfg.pace_x)
@@ -849,7 +852,7 @@ func _update_town(minute: int, arriving: bool = false) -> void:
 		var id: String = cfg.npc_id
 		var shift: Dictionary = DataManager.town.period(id, minute)
 		var patrol: TownPatrol = _patrols.get(id)
-		if shift.get("room") != _room_id:
+		if shift.get("room") != _room_id or _away_on_duty(cfg):
 			if patrol != null:
 				patrol.actor.hide()
 				patrol.actor.queue_free()

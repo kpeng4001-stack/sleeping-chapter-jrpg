@@ -101,7 +101,25 @@ func _test_visual_requests() -> void:
 	loader.free()
 
 
+func _test_dawn_clues() -> void:
+	GameState.begin_journey()
+	GameState.set_flag(GameConstants.INTRO_DONE_FLAG)
+	var before: Dictionary = GameState.to_save_dict()
+	_assert_true.call(GameState.journey_progress().papers.size() == 2 and DataManager.journey.inscription not in str(GameState.journey_progress()), "The journal cannot reveal the decree before looking outside")
+	GameState.record_default_inspection("raine_window")
+	_assert_true.call(GameState.journey_progress().papers.back().id == "menu", "Tracing the window adds the half menu")
+	GameState.from_save_dict(before)
+	GameState.set_current_room("room_raine_living")
+	GameState.from_save_dict(GameState.to_save_dict())
+	_assert_true.call(GameState.journey_progress().papers.size() == 2, "Leaving the attic and reloading do not imply tracing the window")
+	GameState.set_current_room(GameConstants.TOWN_ROOM_ID)
+	GameState.set_flag(GameConstants.TOWN_INTRO_DONE_FLAG)
+	GameState.from_save_dict(GameState.to_save_dict())
+	_assert_true.call(GameState.journey_progress().papers.back().id == "menu" and not GameState.has_explored("raine_window"), "The street supplies the missed clue without consuming the window visit")
+
+
 func _test_journey() -> void:
+	_test_dawn_clues()
 	GameState.reset_new_game()
 	var fresh: Dictionary = GameState.to_save_dict()
 	_assert_true.call(GameState.journey_progress().papers.is_empty(), "No future pages during childhood")
