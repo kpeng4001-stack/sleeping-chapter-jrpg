@@ -54,15 +54,15 @@ func _clock_and_legacy() -> void:
 	var legacy: Dictionary = GameState.to_save_dict()
 	legacy.erase("world_minutes")
 	GameState.from_save_dict(legacy)
-	_check.call(GameState.day_minute() == 600, "Legacy starts in business hours")
-	_check.call("明日 10:00" in GameState.wake_label(0) and "今日 10:30" in GameState.wake_label(0, 30), "Next occurrence of the chosen time")
+	_check.call(GameState.day_minute() == 480, "Legacy starts at early morning 08:00")
+	_check.call("今日 10:00" in GameState.wake_label(0) and "今日 10:30" in GameState.wake_label(0, 30), "Next occurrence of the chosen time")
 	_check.call(GameState.wake_label(-1).is_empty() and GameState.wake_label(0, 1).is_empty(), "Invalid times have no label")
 	for mode: int in GameConstants.UIMode.values():
 		if mode == GameConstants.UIMode.EXPLORE:
 			continue
 		GameState.set_ui_mode(mode as GameConstants.UIMode)
 		GameState._process(15.0)
-		_check.call(GameState.world_minutes == 600.0, "Modal clock paused: %d" % mode)
+		_check.call(GameState.world_minutes == 480.0, "Modal clock paused: %d" % mode)
 	legacy.world_minutes = 1439.0
 	GameState.from_save_dict(legacy)
 	GameState._process(2.0)
@@ -71,7 +71,7 @@ func _clock_and_legacy() -> void:
 	_check.call(GameState.day_minute() == 1 and GameState.world_minutes == 1441.0, "Midnight rollover")
 	legacy.world_minutes = -100
 	GameState.from_save_dict(legacy)
-	_check.call(GameState.world_minutes == 600.0, "Discard invalid time")
+	_check.call(GameState.world_minutes == 480.0, "Discard invalid time")
 
 
 func _check_movement() -> void:

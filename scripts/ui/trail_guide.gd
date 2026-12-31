@@ -4,7 +4,7 @@ extends Control
 signal read_requested(id: String)
 
 const PIN := preload("res://assets/sprites/ui/atlas_pin.svg")
-const PAPER := Rect2(118, 132, 844, 104)
+const PAPER := Rect2(584, 114, 478, 92)
 const INK := Color("402619")
 const RUST := Color("942f18")
 
@@ -91,7 +91,7 @@ func _project() -> void:
 	var view: Vector4 = project.call(target, _via)
 	_point_at = Vector2(view.x, view.y)
 	_feet = Vector2(view.z, view.w)
-	var clear: bool = not _covered and (_feet.y > PAPER.end.y + 142 or _feet.x < PAPER.position.x - 48 or _feet.x > PAPER.end.x + 48)
+	var clear: bool = not _covered and (_feet.y > PAPER.end.y + 112 or _feet.x < PAPER.position.x - 48)
 	if body.visible != clear:
 		body.visible = clear
 		_read.visible = clear
@@ -101,12 +101,13 @@ func _project() -> void:
 func _draw() -> void:
 	if _tip.is_empty() or not project.is_valid():
 		return
-	_point(_point_at)
+	if not _tip.get("quiet", false):
+		_point(_point_at)
 	if not body.visible:
 		return
 	draw_style_box(get_theme_stylebox("panel", "Postcard"), PAPER)
-	draw_texture_rect(PIN, Rect2(145, 158, 44, 52), false)
-	draw_string(get_theme_font("font", "InkTitle"), Vector2(207, 174), _tip.heading, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, RUST)
+	draw_texture_rect(PIN, Rect2(600, 125, 24, 28), false)
+	draw_string(get_theme_font("font", "InkTitle"), Vector2(630, 147), _tip.heading, HORIZONTAL_ALIGNMENT_LEFT, 248, 18, RUST)
 
 
 func _point(at: Vector2) -> void:

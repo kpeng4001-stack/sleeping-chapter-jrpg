@@ -1,8 +1,10 @@
 class_name MorningRoute
 extends RefCounted
 
-const STAGES := ["compass", "letter", "breakfast", "delivery", "answer"]
-const TARGETS := ["raine_compass", "town_mailbox", "morning_hilda", "pickle_jar_01", "morning_hilda"]
+const STAGES := ["attic", "letter", "breakfast", "delivery", "answer"]
+const LEGACY_STAGES := ["compass"]
+const ATTIC_CLUES := ["raine_window", "raine_map_poster", "raine_compass"]
+const TARGETS := ["raine_window", "town_mailbox", "morning_hilda", "pickle_jar_01", "morning_hilda"]
 const FRIEND := "morning_hilda"
 const SEAL := "pickle_jar_01"
 
@@ -40,6 +42,9 @@ static func valid(raw: Variant, rooms: Dictionary, objects: Dictionary, actors: 
 			return false
 	for key: String in raw.asides:
 		if not objects.has(key) or not _lines_valid(raw.asides[key]):
+			return false
+	for clue: String in ATTIC_CLUES:
+		if objects.get(clue, {}).get("room") != GameConstants.DEFAULT_ROOM_ID:
 			return false
 	for index: int in STAGES.size():
 		var entry: Variant = raw.steps.get(STAGES[index])
@@ -100,11 +105,36 @@ func step() -> Dictionary:
 	return _rules.steps[_id]
 
 
+func attic_done(counts: Dictionary) -> int:
+	var count: int = 0
+	for clue: String in ATTIC_CLUES:
+		if int(counts.get(clue, 0)) > 0:
+			count += 1
+	return count
+
+
+func attic_next(counts: Dictionary) -> String:
+	for clue: String in ATTIC_CLUES:
+		if int(counts.get(clue, 0)) <= 0:
+			return clue
+	return ATTIC_CLUES[0]
+
+
+func attic_hint(counts: Dictionary) -> String:
+	return "%s（%d/%d）" % [step().hint, attic_done(counts), ATTIC_CLUES.size()]
+
+
+func attic_goal(counts: Dictionary) -> String:
+	return "%s（%d/%d）" % [step().goal, attic_done(counts), ATTIC_CLUES.size()]
+
+
 func here(room: String) -> bool:
-	return room == (GameConstants.DEFAULT_ROOM_ID if _id == "compass" else GameConstants.TOWN_ROOM_ID)
+	return room == (GameConstants.DEFAULT_ROOM_ID if _id == "attic" else GameConstants.TOWN_ROOM_ID)
 
 
 func accepts(target: String, room: String) -> bool:
+	if _id == "attic":
+		return here(room) and target in ATTIC_CLUES
 	return here(room) and (target == step().target or (_id == "delivery" and target == "npc_uncle_ba"))
 
 
@@ -114,6 +144,8 @@ func next_stage() -> String:
 
 
 func prompt(target: String, room: String) -> Dictionary:
+	if _id == "attic":
+		return {}
 	if accepts(target, room):
 		var beat: Dictionary = step()
 		return {"id": target, "morning": _id, "chapter": beat.title, "stage_index": 0, "total_stages": 1,
@@ -141,13 +173,17 @@ func alone(id: String, entry: Dictionary) -> Dictionary:
 	return entry
 
 
-func lesson(room: Dictionary) -> Dictionary:
+func lesson(room: Dictionary, counts: Dictionary = {}) -> Dictionary:
 	var beat: Dictionary = step()
+	var focus_target: String = attic_next(counts) if _id == "attic" else String(beat.target)
 	var pos: Array = _rules.friend.pos
-	if beat.target != FRIEND:
+	if focus_target != FRIEND:
 		for obj: Dictionary in room.interactables:
-			if obj.id == beat.target:
+			if obj.id == focus_target:
 				pos = obj.pos
 				break
-	var tip: Dictionary = {"target": beat.target, "heading": beat.heading, "text": beat.text, "near": beat.near}
+	var heading: String = "%s（%d/%d）" % [beat.heading, attic_done(counts), ATTIC_CLUES.size()] if _id == "attic" else String(beat.heading)
+	var tip: Dictionary = {"target": focus_target, "heading": heading, "text": beat.text, "near": beat.near}
+	if _id == "attic":
+		tip["quiet"] = true
 	return {"id": beat.lesson, "tip": tip, "position": Vector2(pos[0], pos[1])}

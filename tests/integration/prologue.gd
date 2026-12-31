@@ -114,6 +114,9 @@ func read_pages(tag: String) -> void:
 				await pause(2.6)
 			await photo("register" + str(page))
 			press()
+		elif box.exhibit.visible:
+			await photo("exhibit_" + box.exhibit.mode + str(n))
+			press()
 		elif tag in ["breakfast", "answer"] and box.choices_panel.visible:
 			await photo(tag + "_choice")
 			if survey_ruin:
@@ -349,12 +352,18 @@ func play_morning() -> void:
 	if GameState.party_ids != ["raine"] or main.world_map.follower.visible:
 		fail("A companion appeared before breakfast")
 		return
+	await inspect_at("raine_window", 302, 114, 1, "window")
+	await inspect_at("raine_map_poster", 218, 114, 1, "world_map")
+	await inspect_at("raine_bookshelf", 382, 180, 1, "chronicle")
 	await inspect_at("raine_compass", 154, 186, 1, "compass")
 	if not fast:
 		await pause(2.45)
 	await photo("stairs")
 	await walk(248, 396)
 	await photo("living")
+	await inspect_at("home_kettle", 200, 176, 1, "kettle")
+	await inspect_at("home_door_chime", 132, 114, 1, "chime")
+	await inspect_at("home_map_tube", 192, 384, 1, "map_tube")
 	await walk(288, 428)
 	await read_pages("town")
 	await photo("postbox")

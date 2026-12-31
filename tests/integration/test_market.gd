@@ -13,6 +13,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	GameState.set_flag(GameConstants.TOWN_INTRO_DONE_FLAG)
 	GameState.set_current_room(GameConstants.TOWN_ROOM_ID)
 	var snapshot: Dictionary = GameState.to_save_dict()
+	snapshot.world_minutes = 600.0
 	snapshot.vitals = {"raine": {"hp": 2, "sp": 0}}
 	GameState.from_save_dict(snapshot)
 	_main = preload("res://scenes/main.tscn").instantiate()

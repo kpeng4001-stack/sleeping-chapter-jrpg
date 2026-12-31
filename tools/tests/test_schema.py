@@ -287,10 +287,13 @@ class SchemaTests(unittest.TestCase):
         self.assertEqual(schema.check(self.data, ROOT), [])
         roll["paper"] = ["井边", "咬了一口", "留给爹"]
         self.assert_rejected("breakfast.lines[3].sketch")
-        steps["compass"]["lines"][3]["sketch"] = "bad"
+        compass = self.data["interactables"]["interactables"]["raine_compass"]["default"][0]["lines"]
+        compass[0]["exhibit"] = "bad"
+        compass[2]["sketch"] = "bad"
         steps["letter"]["lines"][1]["paper"][0] = "信" * 17
         steps["answer"]["lines"][8]["sketch"] = "buns"
-        self.assert_rejected("compass.lines[3].sketch", "letter.lines[1].sketch", "answer.lines[8].sketch")
+        self.assert_rejected("raine_compass.default[0].lines[0].exhibit", "raine_compass.default[0].lines[2].sketch",
+                             "letter.lines[1].sketch", "answer.lines[8].sketch")
 
     def test_morning_targets_choices_and_solo_visits(self):
         route = self.data["journey"]["journey"]["morning"]
@@ -298,21 +301,21 @@ class SchemaTests(unittest.TestCase):
         route["steps"]["delivery"]["lines"].pop()
         route["steps"]["breakfast"]["choices"][1]["actions"] = [{"type": "add_gold", "amount": 50}]
         route["steps"]["answer"]["lesson"] = "encounter"
-        route["steps"]["compass"]["text"] = "长" * 29
+        route["steps"]["attic"]["text"] = "长" * 29
         route["friend"]["pos"] = [9999, 300]
         route["asides"].pop("raine_wardrobe")
         self.assert_rejected("morning.steps.letter.target", "breakfast.choices[1]", "morning.steps.answer.lesson",
-                             "morning.steps.compass.text", "morning.friend.pos", "morning.asides.raine_wardrobe")
+                             "morning.steps.attic.text", "morning.friend.pos", "morning.asides.raine_wardrobe")
 
     def test_morning_cannot_show_the_companion_in_the_bedroom(self):
         route = self.data["journey"]["journey"]["morning"]
-        route["steps"]["compass"]["lines"][0]["portrait"] = "hilda"
+        route["steps"]["attic"]["lines"][0]["portrait"] = "hilda"
         route["asides"]["raine_desk"][0]["speaker"] = "希尔达"
         route["steps"]["delivery"]["lines"] = []
         route["steps"]["answer"]["choices"].clear()
         route["friend"]["collider_size"] = [0, 23]
         self.data["dialogues"]["dialogues"]["dlg_prologue_wakeup"]["lines"][0]["portrait"] = "hilda"
-        self.assert_rejected("morning.steps.compass.lines", "morning.asides.raine_desk", "morning.steps.delivery.lines",
+        self.assert_rejected("morning.steps.attic.lines", "morning.asides.raine_desk", "morning.steps.delivery.lines",
                              "morning.steps.answer.choices", "morning.friend.collider_size", "dlg_prologue_wakeup.lines")
 
     def test_milestone_first_inspection(self):

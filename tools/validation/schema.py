@@ -111,7 +111,7 @@ class Schema:
         if not scene and keepsake and "staging" in obj:
             extra += " motion"
         if keepsake:
-            extra += " paper sketch"
+            extra += " paper sketch exhibit"
         if path.startswith(("journey.quests.", "journey.morning.")) and not choice:
             extra = " paper"
         if path.startswith("journey.morning.steps.") and not choice:
@@ -147,10 +147,15 @@ class Schema:
                         or (section == "read" and not path.startswith("interactables.gate_milestone."))
                         or (section != "read" and path != "dialogues.dlg_west_farewell")):
                     self.fail(where + ".register", "invalid passbook section or location")
+            if "exhibit" in line:
+                kind = line["exhibit"]
+                if (kind not in ("window", "world_map", "compass", "chronicle") or "condition" in line
+                        or "bridge_survey" in line or "register" in line or "paper" in line or "sketch" in line):
+                    self.fail(where + ".exhibit", "invalid attic exhibit or conflicting overlay")
             if "sketch" in line:
                 motif = line["sketch"]
                 paper = line.get("paper")
-                motifs = ("seven", "lunchbox", "prints", "tickets", "eggs", "grass") if keepsake else ("harbor", "ram", "buns", "home", "roll")
+                motifs = ("seven", "lunchbox", "prints", "tickets", "eggs", "grass", "harbor", "buns") if keepsake else ("harbor", "ram", "buns", "home", "roll")
                 if (motif not in motifs or (motif in ("home", "roll")) == ("paper" in line)
                         or (isinstance(paper, list) and any(isinstance(s, str) and len(s) > 16 for s in paper))):
                     self.fail(where + ".sketch", "expected a matching illustration with short paper lines or a standalone memory")
@@ -463,11 +468,11 @@ class Schema:
         if step["target"] != target:
             self.fail(path + ".target", f"expected {target}")
         if not meeting:
-            room = "room_raine_house" if name == "compass" else "room_wheat_town"
+            room = "room_raine_house" if name == "attic" else "room_wheat_town"
             obj = tables["interactables"].get(target, {})
             if obj.get("room") != room or not obj.get("default"):
                 self.fail(path + ".target", "expected a local, inspectable object")
-        events = ("start",) if name == "compass" else ("start", "town")
+        events = ("start",) if name == "attic" else ("start", "town")
         if tables["tutorials"].get(str(step["lesson"]), {}).get("event") not in events:
             self.fail(path + ".lesson", "teach something available at this point")
         for field, limit in (("hint", 15), ("text", 28), ("near", 28), ("goal", 45), ("heading", 12), ("title", 20)):
@@ -494,7 +499,7 @@ class Schema:
         if not self.fields(route, path, "friend steps early waiting jar echo asides"):
             return
         self._morning_cast(route["friend"], tables)
-        targets = {"compass": "raine_compass", "letter": "town_mailbox", "breakfast": "morning_hilda",
+        targets = {"attic": "raine_window", "letter": "town_mailbox", "breakfast": "morning_hilda",
                    "delivery": "pickle_jar_01", "answer": "morning_hilda"}
         if self.fields(route["steps"], path + ".steps", " ".join(targets)):
             for name, target in targets.items():

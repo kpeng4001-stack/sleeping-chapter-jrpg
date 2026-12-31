@@ -130,7 +130,7 @@ func _test_data_manager_registries() -> void:
 	_assert_true(DataManager.characters.size() == 17, "Expected 17 characters")
 	_assert_true(DataManager.path_actions.size() == 17, "Expected 17 path actions")
 	_assert_true(DataManager.rooms.size() == 25, "Expected 20 greenfield, four canyon and one highland room")
-	_assert_true(DataManager.interactables.size() == 108, "Expected 91 greenfield, 13 copper and four highland interactables")
+	_assert_true(DataManager.interactables.size() == 110, "Expected 93 greenfield, 13 copper and four highland interactables")
 	_assert_true(DataManager.shops.size() == 27, "Expected 7 interior vendors, 4 stands, 2 beds, 13 waiting points and copper forge")
 	_assert_true(DataManager.books.size() == 6, "Expected 6 books")
 	_assert_true(DataManager.skits.size() == 20, "Expected 20 skits")

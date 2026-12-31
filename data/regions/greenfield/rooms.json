@@ -15411,6 +15411,56 @@
             0,
             -64
           ]
+        },
+        {
+          "id": "home_map_tube",
+          "pos": [
+            192,
+            352
+          ],
+          "solid": true,
+          "collider_size": [
+            40,
+            18
+          ],
+          "collider_offset": [
+            0,
+            -8
+          ],
+          "trigger_size": [
+            58,
+            44
+          ],
+          "trigger_offset": [
+            0,
+            -4
+          ],
+          "indicator_offset": [
+            0,
+            -52
+          ]
+        },
+        {
+          "id": "home_door_chime",
+          "pos": [
+            132,
+            82
+          ],
+          "solid": false,
+          "anchor_bottom": false,
+          "z_index": 2,
+          "trigger_size": [
+            52,
+            54
+          ],
+          "trigger_offset": [
+            0,
+            32
+          ],
+          "indicator_offset": [
+            0,
+            -28
+          ]
         }
       ],
       "npcs": [],

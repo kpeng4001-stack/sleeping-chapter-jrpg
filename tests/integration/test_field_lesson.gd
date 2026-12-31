@@ -73,7 +73,7 @@ func _auto() -> Dictionary:
 func _check_solo() -> void:
 	for id: String in DataManager.journey.morning.asides:
 		var data: Dictionary = DataManager.interactables[id]
-		var route := MorningRoute.new(DataManager.journey.morning, "compass")
+		var route := MorningRoute.new(DataManager.journey.morning, "attic")
 		for entry: Dictionary in data.default:
 			var adapted: Dictionary = route.alone(id, entry)
 			_check.call(not adapted.lines.any(func(line: Dictionary) -> bool: return line.portrait == "hilda"), "No absent speaker at " + id)
@@ -89,28 +89,39 @@ func _check_solo() -> void:
 	bad = DataManager.journey.morning.duplicate(true)
 	bad.steps.letter.lines = []
 	_check.call(not MorningRoute.valid(bad, DataManager.rooms, DataManager.interactables, DataManager.characters), "Reject an unreadable letter")
-	_check.call(not GameState.finish_morning_step("compass", "raine_desk") and not GameState.finish_morning_step("answer", "morning_hilda"), "Stale cues cannot advance a new journey")
-	_check.call("罗盘" in GameState.journey_progress().goal and "罗盘" in GameState.room_hint(), "The diary and HUD agree on the first task")
+	_check.call(not GameState.finish_morning_step("attic", "raine_desk") and not GameState.finish_morning_step("answer", "morning_hilda"), "Stale cues cannot advance a new journey")
+	_check.call("0/3" in GameState.journey_progress().goal and "0/3" in GameState.room_hint(), "The diary and HUD agree on the attic clue count")
 	var basics: Array = GameState.lesson_index().entries
 	_check.call("map" not in basics and "forge" not in basics and "transfer" not in basics, "First steps do not explain unseen maps, smithing or party transfers")
 	_check.call(GameState.get_party_path_actions().size() == 1 and not GameState.resolve_path_action("cat_dough", "treat").success, "Hilda cannot use her field action yet")
 
 
-func _visit_compass() -> void:
+func _visit_attic_clues() -> void:
 	var world: WorldMap = _main.world_map
-	await _stand(248, 394)
-	_check.call(GameState.current_room_id == GameConstants.DEFAULT_ROOM_ID and GameState.can_player_move(), "Walking onto the stairs early never strands the player")
+	await _stand(302, 114)
+	_key(KEY_Z)
+	_check.call(_main.dialogue_box.exhibit.visible and _main.dialogue_box.exhibit.mode == "window", "Window opens the dawn sky exhibit")
+	_finish_chat()
+	await _settle()
+	_check.call(GameState.get_inspect_count("raine_window") == 1 and "1/3" in GameState.room_hint(), "Tracing the window updates attic count to 1/3")
+	await _stand(218, 114)
+	_key(KEY_Z)
+	_check.call(_main.dialogue_box.exhibit.visible and _main.dialogue_box.exhibit.mode == "world_map", "Wall map opens interactive Caelring pins")
+	_finish_chat()
+	await _settle()
+	_check.call(GameState.get_inspect_count("raine_map_poster") == 1 and "2/3" in GameState.room_hint(), "Checking the wall map updates attic count to 2/3")
 	await _stand(154, 186)
 	_key(KEY_Z)
 	_check.call(not _main.hud.toast_vbox.is_visible_in_tree(), "Put away the previous reminder while reading a story")
-	_check.call(_main.dialogue_box.is_dialogue_active() and GameState.get_inspect_count("raine_compass") == 0, "Inspect before putting the compass away")
+	_check.call(_main.dialogue_box.is_dialogue_active() and _main.dialogue_box.exhibit.visible and _main.dialogue_box.exhibit.mode == "compass", "Compass opens the rotating cover exhibit")
+	_check.call(GameState.get_inspect_count("raine_compass") == 0, "Inspect before putting the compass away")
 	_finish_chat()
 	await _settle()
 	_check.call(_main.hud.toast_vbox.is_visible_in_tree() and _main.hud._toast_tween != null, "Resume interrupted notifications after the last line")
 	await _settle_notifications()
 	_check.call("codex_raine_compass" in GameState.unlocked_codex and GameState.get_inspect_count("raine_compass") == 1, "Keep the normal compass reward once")
-	_check.call(_auto().get("morning") == "letter" and _auto().get("party_ids") == ["raine"], "Save the solo journey only after the last line")
-	_check.call(not GameState.finish_morning_step("compass", "raine_compass"), "Cannot turn in the compass twice")
+	_check.call(_auto().get("morning") == "letter" and _auto().get("party_ids") == ["raine"], "Save the solo journey after completing all three attic clues")
+	_check.call(not GameState.finish_morning_step("attic", "raine_compass"), "Cannot finish attic clues twice")
 	_check.call(GameState.departure_reminder("room_raine_living").is_empty() and not world.follower.visible, "Free to leave the bedroom alone")
 
 
@@ -220,14 +231,14 @@ func _meet_friend() -> void:
 func _explore() -> void:
 	_check_solo()
 	var hud: HudOverlay = _main.hud
-	_check.call(_trail.lesson_id == "walk" and "WASD" in _trail.body.text and _trail.target == Vector2(154, 155), "Lead the player to the compass before leaving home")
+	_check.call(_trail.lesson_id == "walk" and "WASD" in _trail.body.text and _trail.target == Vector2(302, 76), "Lead the player to the attic clues without locking the room")
 	_check.call(hud.toast_vbox.get_child_count() == 0, "No lesson toast on top of the field strip")
 	var walker: Player = _main.world_map.player
-	walker.reset_trail(Vector2(302, 116))
+	walker.reset_trail(Vector2(420, 128))
 	walker.camera.force_update_scroll()
 	await _settle()
-	_check.call(not _trail.body.is_visible_in_tree() and not _trail.get_node("Read").is_visible_in_tree(), "Leave the window and player uncovered")
-	walker.reset_trail(Vector2(288, 256))
+	_check.call(not _trail.body.is_visible_in_tree() and not _trail.get_node("Read").is_visible_in_tree(), "Leave the top-right attic area and player uncovered")
+	walker.reset_trail(Vector2(200, 256))
 	walker.camera.force_update_scroll()
 	await _settle()
 	_check.call(_trail.body.is_visible_in_tree(), "Restore the direction when the player moves clear")
@@ -247,7 +258,7 @@ func _explore() -> void:
 	_check.call(_main.book_reader_ui.lessons._id == "walk" and "walk" in GameState.lesson_index().read, "Read a dismissed hint in the illustrated book")
 	_key(KEY_B)
 	await _settle()
-	await _visit_compass()
+	await _visit_attic_clues()
 	_main.world_map.load_room("room_raine_living", "from_attic")
 	await _settle()
 	_check.call(_trail.visible and _trail.lesson_id == "doors", "A new control at the front door")

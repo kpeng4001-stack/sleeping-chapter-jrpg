@@ -73,62 +73,27 @@
         }
       },
       "steps": {
-        "compass": {
-          "target": "raine_compass",
+        "attic": {
+          "target": "raine_window",
           "lesson": "walk",
-          "title": "今早的北方",
-          "goal": "看看阁楼床边那只自己响起来的旧罗盘。",
-          "hint": "看看床边的旧罗盘",
-          "heading": "床边有响声",
-          "text": "方向键或 WASD 走到罗盘旁，也可按住地面移动。",
-          "near": "按 Z 或点下方的名字，看看罗盘怎么了。",
+          "title": "破晓的线索",
+          "goal": "先看看阁楼木窗、苍环草图与床边旧罗盘再下楼",
+          "hint": "查看阁楼窗外与手边线索",
+          "heading": "阁楼里的线索",
+          "text": "方向键或 WASD 走动，看看窗外、草图与旧罗盘。",
+          "near": "按 Z 或点下方名字，凑近查看眼前的线索。",
           "lines": [
             {
               "speaker": "莱恩",
               "portrait": "raine",
-              "mood": "surprise",
-              "text": "怪了……北方什么时候挪去老巴叔家院子了？",
-              "emphasis": "老巴叔家院子"
-            },
-            {
-              "speaker": "莱恩",
-              "portrait": "raine",
               "mood": "neutral",
-              "text": "转了半圈，铜针还是死指那间柴房。昨晚那颗星就落那边。"
-            },
-            {
-              "speaker": "莱恩",
-              "portrait": "raine",
-              "mood": "neutral",
-              "text": "「重登星岛，改写风向」……爹，你在海上也看见这八个字了吗？",
-              "emphasis": "改写风向"
-            },
-            {
-              "speaker": "旁白",
-              "portrait": "narrator",
-              "mood": "neutral",
-              "text": "莱恩扣上铜盖。盒底那张旧寄件签，四角早被摸圆了。",
-              "paper": [
-                "星镜海内港寄出　·　十年前",
-                "麦穗镇　小莱恩 收",
-                "手绘图半本、铜罗盘一只"
-              ],
-              "sfx": "latch",
-              "sfx_at": "扣上",
-              "sfx_db": -10,
-              "sketch": "harbor"
-            },
-            {
-              "speaker": "莱恩",
-              "portrait": "raine",
-              "mood": "neutral",
-              "text": "十年了。明知那铁信箱塞不下半本图册……"
+              "text": "破晓砸向柴房的那颗星、死指东北的旧罗盘，还有天上那个缺角的「登」字……"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "happy",
-              "text": "万一这回只寄了张明信片呢。下楼看一眼。",
+              "text": "光在阁楼里翻旧纸可想不通。下楼看看客厅和信箱，再去镇上瞧瞧。",
               "emphasis": "下楼"
             }
           ]
@@ -554,13 +519,13 @@
             "speaker": "莱恩",
             "portrait": "raine",
             "mood": "neutral",
-            "text": "昨晚描到这个「登」字，瓦片正好砸在希尔达盾面上，震得墨水瓶跳起半寸。"
+            "text": "半本《苍环手绘图》还摊在桌上，旁边叠着童年那张画到家门口的旧油纸。"
           },
           {
             "speaker": "莱恩",
             "portrait": "raine",
             "mood": "neutral",
-            "text": "她以为是我手抖。可右下角确实缺了一块，天上的字生来就是残的。",
+            "text": "刚在窗边随手勾下的「登」字墨迹未干。右下角确实齐口缺了一块。",
             "emphasis": "缺了一块"
           }
         ],

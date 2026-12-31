@@ -179,6 +179,8 @@ func set_current_room(room_id: String) -> void:
 		_lessons.fold(field_lesson().get("id", ""))
 		player_position = []
 	current_room_id = room_id
+	if _morning != null and _morning.stage() == "attic" and room_id == GameConstants.TOWN_ROOM_ID:
+		_morning = MorningRoute.new(DataManager.journey.morning, "letter")
 	var puzzle: Dictionary = DataManager.rooms.get(room_id, {}).get("wind_puzzle", {})
 	if not puzzle.is_empty() and has_flag(puzzle.bridge.legacy_flag) and not has_flag(puzzle.bridge.flag):
 		_implied_flags[puzzle.bridge.flag] = true
@@ -281,7 +283,7 @@ func journey_progress() -> Dictionary:
 		if cursor.step.flag == current.steps.back().flag:
 			completed.append(cursor.id)
 	if _morning != null:
-		goal = _morning.step().goal
+		goal = _morning.attic_goal(inspect_counts) if _morning.stage() == "attic" else String(_morning.step().goal)
 	return {"current": cursor.get("id", ""), "title": cursor.get("title", ""),
 		"goal": goal, "completed": completed, "papers": papers}
 
@@ -437,6 +439,8 @@ func room_hint() -> String:
 
 func room_guidance() -> Dictionary:
 	if _morning != null and _morning.here(current_room_id):
+		if _morning.stage() == "attic":
+			return {"text": _morning.attic_hint(inspect_counts), "pin": _morning.attic_next(inspect_counts)}
 		var beat: Dictionary = _morning.step()
 		return {"text": beat.hint, "pin": beat.target}
 	var room: Dictionary = DataManager.rooms.get(current_room_id, {})
@@ -457,7 +461,7 @@ func waiting_friend() -> Dictionary:
 func departure_reminder(target_room: String) -> String:
 	if _morning == null:
 		return ""
-	if _morning.stage() == "compass" or target_room == "room_windbell_road":
+	if target_room == "room_windbell_road":
 		return _morning.step().goal
 	return ""
 
@@ -467,6 +471,15 @@ func finish_morning_step(id: String, target: String) -> bool:
 		return false
 	if not can_player_move() or _emitting_state_changed or _applying_actions or _active_battle != null:
 		return false
+	if id == "attic":
+		if get_inspect_count(target) == 0:
+			_record_inspection(target)
+		if _morning.attic_done(inspect_counts) < MorningRoute.ATTIC_CLUES.size():
+			_emit_state_changed()
+			return false
+		_morning = MorningRoute.new(DataManager.journey.morning, _morning.next_stage())
+		_emit_state_changed()
+		return true
 	var next: String = _morning.next_stage()
 	var record: String = MorningRoute.SEAL if next.is_empty() else _morning.step().target
 	if next.is_empty():
@@ -1191,8 +1204,13 @@ func get_interactable_summary(interactable_id: String) -> Dictionary:
 			exhausted = false
 			display_name += " · " + String(DataManager.characters[DataManager.journey.quests[tale].companion].name)
 	if _morning != null and _morning.accepts(interactable_id, current_room_id):
-		exhausted = false
-		chapter = _morning.step().title
+		if _morning.stage() != "attic":
+			exhausted = false
+			chapter = _morning.step().title
+		elif get_inspect_count(interactable_id) == 0:
+			exhausted = false
+			if _morning.attic_done(inspect_counts) == MorningRoute.ATTIC_CLUES.size() - 1:
+				chapter = _morning.step().title
 	var pa_dict: Dictionary = data.get("path_actions", {})
 	var available_actions: Array[String] = []
 	if is_commission_contact(interactable_id):
@@ -1264,7 +1282,7 @@ func resolve_default_interaction(interactable_id: String) -> Dictionary:
 		matched_entry = {"lines": [{"speaker": npc.name, "portrait": interactable_id.trim_prefix("npc_"), "mood": GameConstants.MOOD_HAPPY, "text": shift.remark}]}
 	if not (shift.get("home", false) and shift.room == current_room_id):
 		matched_entry = _commission_dialogue(interactable_id, matched_entry)
-	return {
+	var response: Dictionary = {
 		"id": interactable_id,
 		"display_name": summary.display_name,
 		"entry": matched_entry,
@@ -1272,6 +1290,12 @@ func resolve_default_interaction(interactable_id: String) -> Dictionary:
 		"stage_index": matched_idx,
 		"total_stages": maxi(entries.size(), 1),
 	}
+	if _morning != null and _morning.stage() == "attic" and _morning.accepts(interactable_id, current_room_id) and get_inspect_count(interactable_id) == 0 and _morning.attic_done(inspect_counts) == MorningRoute.ATTIC_CLUES.size() - 1:
+		var closing: Dictionary = matched_entry.duplicate(true)
+		closing.lines.append_array(_morning.step().lines.duplicate(true))
+		response.entry = closing
+		response["morning"] = "attic"
+	return response
 
 
 func _commission_dialogue(target: String, entry: Dictionary) -> Dictionary:
@@ -1380,7 +1404,7 @@ func record_default_inspection(interactable_id: String) -> void:
 	var shift: Dictionary = DataManager.town.period(interactable_id, day_minute())
 	if shift.get("home", false) and shift.room == current_room_id:
 		return
-	if _morning != null and (interactable_id == MorningRoute.SEAL or _morning.accepts(interactable_id, current_room_id)):
+	if _morning != null and (interactable_id == MorningRoute.SEAL or (_morning.stage() != "attic" and _morning.accepts(interactable_id, current_room_id))):
 		return
 	_record_inspection(interactable_id)
 	_emit_state_changed()
@@ -1527,7 +1551,7 @@ func field_lesson() -> Dictionary:
 	if _morning != null and _morning.here(current_room_id):
 		if not _lessons.available_tip(_morning.step().lesson):
 			return {}
-		return _morning.lesson(DataManager.rooms[current_room_id])
+		return _morning.lesson(DataManager.rooms[current_room_id], inspect_counts)
 	var ids: Array[String] = _lessons.trails(current_room_id)
 	if ids.is_empty():
 		return {}
@@ -1811,11 +1835,13 @@ func _restore_morning(data: Dictionary) -> void:
 	if not data.has("morning") or party_ids != ["raine"]:
 		return
 	var id: Variant = data.morning
+	if id is String and id == "compass":
+		id = "attic"
 	var town: Dictionary = DataManager.rooms[current_room_id]
 	if not id is String or id not in MorningRoute.STAGES or has_flag("flag_seen_pickle_seal") or town.region != GameConstants.DEFAULT_REGION_ID or town.has("encounters"):
 		party_ids = DataManager.get_initial_party_ids()
 		return
-	if id == "compass" and current_room_id != GameConstants.DEFAULT_ROOM_ID:
+	if id == "attic" and current_room_id != GameConstants.DEFAULT_ROOM_ID:
 		id = "letter"
 	_morning = MorningRoute.new(DataManager.journey.morning, id)
 

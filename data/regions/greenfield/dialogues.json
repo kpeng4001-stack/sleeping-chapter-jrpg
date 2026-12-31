@@ -19,24 +19,10 @@
         {
           "speaker": "旁白",
           "portrait": "narrator",
-          "mood": "neutral",
-          "text": "咔哒。楼下那只蓝信箱的铁盖合上了。",
-          "sfx": "latch",
-          "sfx_at": "咔哒",
-          "sfx_db": -6
-        },
-        {
-          "speaker": "莱恩",
-          "portrait": "raine",
-          "mood": "neutral",
-          "text": "听声只有一封薄信。大包裹的话，乔大叔还会多敲两下门。"
-        },
-        {
-          "speaker": "旁白",
-          "portrait": "narrator",
           "mood": "surprise",
-          "text": "嗒、嗒。",
-          "sfx": "knock",
+          "text": "嗒、嗒、嗒——床头那只旧铜罗盘贴着木桌急促乱磕，指针死死绷向东北窗外。",
+          "emphasis": "旧铜罗盘",
+          "sfx": "wind_dial",
           "sfx_at": "嗒、嗒",
           "sfx_db": -9
         },
@@ -44,17 +30,30 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "surprise",
-          "text": "……还真是包裹？"
+          "text": "……梦里那扇黄窗被青光劈开，原来不是错觉。刚刚那声瓦片响，就在老巴叔柴房那边。"
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "又响了一声。不是楼下。是床头那只旧罗盘自己在磕桌沿。",
-          "emphasis": "旧罗盘",
-          "sfx": "wind_dial",
-          "sfx_at": "又响",
-          "sfx_db": -11
+          "text": "窗缝透进破晓微光，天边隐约浮着八个正在淡去的青字：「重登星岛，改写风向」。",
+          "emphasis": "重登星岛，改写风向"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "咔哒。楼下那只蓝信箱的铁盖顺着早风合上了。",
+          "sfx": "latch",
+          "sfx_at": "咔哒",
+          "sfx_db": -7
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "neutral",
+          "text": "乔大叔这么早就送信来了？先去阁楼窗边、草图和旧罗盘看看这回怪事，再下楼。",
+          "emphasis": "旧罗盘"
         }
       ],
       "actions": [
