@@ -19,9 +19,9 @@ const GOLD := Color("ffdf7e")
 const CREAM := Color("fff2cd")
 
 const SKY_SPOTS := [
-	{"name": "东北柴房", "pos": Vector2(0.84, 0.67), "note": "瓦片砸穿了老巴叔柴房，缝里正冒着淡淡的青光。"},
-	{"name": "八字残光", "pos": Vector2(0.54, 0.34), "note": "「重登星岛，改写风向」正在破晓云层里缓缓淡去。"},
-	{"name": "「登」字缺角", "pos": Vector2(0.30, 0.34), "note": "右下角切口整齐得像镜片崩角——不像神迹，倒像投影！"},
+	{"name": "东北柴房", "pos": Vector2(0.84, 0.67), "note": "瓦片砸穿老巴叔柴房，破缝正冒青光。"},
+	{"name": "八字残光", "pos": Vector2(0.54, 0.34), "note": "「重登星岛，改写风向」正在破晓云层里淡去。"},
+	{"name": "「登」字缺角", "pos": Vector2(0.30, 0.34), "note": "右角齐口崩裂像镜片缺口，不像神迹，倒像投影！"},
 ]
 
 const MAP_PINS := [

@@ -300,7 +300,7 @@ func _spawn_bubble(actor_id: String, kind: String) -> void:
 	var bubble := Node2D.new()
 	bubble.z_index = 40
 	bubble.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	bubble.position = Vector2(0.0, -52.0 if target is AnimatedSprite2D else -54.0)
+	bubble.position = Vector2(0.0, -58.0)
 	bubble.scale = Vector2(0.35, 0.35)
 	bubble.draw.connect(_draw_bubble.bind(bubble, kind))
 	target.add_child(bubble)
