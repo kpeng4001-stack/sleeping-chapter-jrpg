@@ -111,6 +111,28 @@ class JourneyContinuity(unittest.TestCase):
         self.assertNotIn("我家", route)
         self.assertIn("面团", route)
 
+    def test_track_switch_opens_before_the_rescue_car_crosses(self):
+        scene = self.scenes["dlg_track"]
+        stage = scene.get("staging", {})
+        self.assertEqual({actor["id"] for actor in stage.get("actors", [])}, {"raine", "hilda", "saen"})
+        self.assertEqual(stage["railcar"]["riders"], ["raine", "hilda"])
+        lines = pages(scene)
+        masked = [line for line in lines if line["portrait"] == "saen"]
+        self.assertTrue(masked)
+        self.assertTrue(all(line.get("alias") == "白瓷面具" for line in masked))
+        self.assertNotIn("塞恩", text(lines))
+        self.assertIn("担架", text(masked))
+        switch = next(i for i, line in enumerate(lines) if "points" in line.get("motion", {}))
+        self.assertLess(lines.index(masked[0]), switch)
+        self.assertEqual(lines[switch]["sfx"], "latch")
+        points = lines[switch]["motion"]["points"]
+        ride = [(i, line["motion"]["railcar"][1]) for i, line in enumerate(lines)
+                if "railcar" in line.get("motion", {})]
+        self.assertLess(ride[0][1], points[1])
+        self.assertGreater(ride[-1][1], points[1])
+        self.assertTrue(all(y < points[1] or i > switch for i, y in ride))
+        self.assertEqual(scene["actions"], [{"type": "set_flag", "key": "flag_ch1_track"}])
+
     def test_old_signed_save_reaches_mia_with_no_extras(self):
         door = pages(self.scenes["dlg_shift_start"])
         self.assertIn("敲门", text(door, "narrator"))

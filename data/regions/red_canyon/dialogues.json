@@ -218,34 +218,84 @@
           "emphasis": "支管阀",
           "sfx": "rail",
           "sfx_at": "咬上",
-          "sfx_db": -6
+          "sfx_db": -6,
+          "motion": {
+            "railcar": [
+              288,
+              166
+            ]
+          }
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "surprise",
-          "text": "道岔卡死了！拉死刹车！"
+          "text": "左边的岔舌没收回去！希尔达，刹车！",
+          "motion": {
+            "railcar": [
+              288,
+              192
+            ]
+          }
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "angry",
-          "text": "拉到底了，刹不住！前头戴面具的闪开，你动的手脚？！"
+          "text": "闸把都快掰断了！喂，戴面具的，闪开！"
+        },
+        {
+          "speaker": "塞恩",
+          "alias": "白瓷面具",
+          "portrait": "saen",
+          "mood": "serious",
+          "text": "……七副担架？井下还有人？",
+          "motion": {
+            "saen": [
+              154,
+              251
+            ]
+          }
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "那人一瞥见车上七副空担架，浑身一僵，甩开阀轮扑进轨缝，塞进大扳手整个人压了上去。",
+          "text": "那人甩开阀轮，扑到轨边，把大扳手塞进岔缝，整个人压了上去。",
           "sfx": "latch",
           "sfx_at": "塞进",
-          "sfx_db": -6
+          "sfx_db": -6,
+          "motion": {
+            "points": [
+              181,
+              247
+            ]
+          }
+        },
+        {
+          "speaker": "塞恩",
+          "alias": "白瓷面具",
+          "portrait": "saen",
+          "mood": "sweat",
+          "text": "松闸！过！",
+          "motion": {
+            "railcar": [
+              288,
+              262
+            ]
+          }
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "surprise",
-          "text": "过岔了！喂，松手，轮子要卷胳膊了！"
+          "text": "过岔了！快松手，轮子要卷着你袖子了！",
+          "motion": {
+            "railcar": [
+              288,
+              306
+            ]
+          }
         },
         {
           "speaker": "旁白",
@@ -269,7 +319,7 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "serious",
-          "text": "而且他一见空担架就扑上来撬岔，多半不知底下还有人。停稳了替我举灯，我要查那根管子。"
+          "text": "他看见担架才松的阀。希尔达，灯举高点，我看一眼这根管子。"
         }
       ],
       "actions": [
@@ -278,7 +328,49 @@
           "key": "flag_ch1_track"
         }
       ],
-      "title": "下坡的接煤车"
+      "title": "下坡的接煤车",
+      "staging": {
+        "focus": [
+          288,
+          240
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              254,
+              106
+            ],
+            "facing": "down"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              324,
+              106
+            ],
+            "facing": "down"
+          },
+          {
+            "id": "saen",
+            "pos": [
+              122,
+              220
+            ],
+            "facing": "left"
+          }
+        ],
+        "railcar": {
+          "pos": [
+            288,
+            117
+          ],
+          "riders": [
+            "raine",
+            "hilda"
+          ]
+        }
+      }
     },
     "dlg_brace": {
       "id": "dlg_brace",

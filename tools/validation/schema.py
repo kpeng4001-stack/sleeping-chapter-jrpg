@@ -106,7 +106,7 @@ class Schema:
         alternatives = defaultdict(set)
         scene = path.startswith("dialogues.")
         keepsake = scene or (path.startswith("interactables.") and ".default[" in path and not choice)
-        extra = " motion" if scene else ""
+        extra = " motion alias" if scene else ""
         if keepsake:
             extra += " paper sketch"
         if path.startswith(("journey.quests.", "journey.morning.")) and not choice:
@@ -119,6 +119,11 @@ class Schema:
                 if field in line and not isinstance(line[field], str):
                     self.fail(where + "." + field, "expected string")
             text = line["text"]
+            if "alias" in line:
+                alias = line["alias"]
+                if (not isinstance(alias, str) or not 1 <= len(alias.strip()) <= 6 or "\n" in alias
+                        or not line.get("speaker") or line.get("portrait") in (None, "", "narrator")):
+                    self.fail(where + ".alias", "expected a short name for a speaking character")
             if isinstance(text, str):
                 if "emphasis" in line:
                     term = line["emphasis"]

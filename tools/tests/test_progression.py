@@ -31,6 +31,22 @@ class ProgressionTests(unittest.TestCase):
         steps[-3], steps[-2] = steps[-2], steps[-3]
         self.assertIn("unordered story checkpoints in windmill_guardian", str(self.errors()))
 
+    def test_railcar_only_moves_staged_riders_together(self):
+        scene = self.data["dialogues"]["dialogues"]["dlg_track"]
+        stage = scene["staging"]
+        car = stage["railcar"]
+        cast = self.data["characters"]["characters"]
+        for riders in ([], ["raine", "raine"], ["noah"], [None], "raine"):
+            with patch.object(validator, "ERRORS", []) as errors:
+                stage["railcar"] = dict(car, riders=riders)
+                validator.check_staging("dlg_track", scene, cast)
+                self.assertIn("railcar", str(errors))
+        stage["railcar"] = car
+        scene["lines"][0]["motion"]["hilda"] = [234, 215]
+        with patch.object(validator, "ERRORS", []) as errors:
+            validator.check_staging("dlg_track", scene, cast)
+            self.assertIn("Invalid motion", str(errors))
+
     def test_hint_for_a_later_stage_cannot_be_shadowed(self):
         rows = self.rooms["room_ember_hall"]["hints"]
         rows[0], rows[1] = rows[1], rows[0]

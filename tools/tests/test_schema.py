@@ -82,6 +82,13 @@ class SchemaTests(unittest.TestCase):
         self.jar["default"][0]["lines"][0].update(sketch="home", paper=["烤串", "存根", "取肉"])
         self.assert_rejected("pickle_jar_01.default[0].lines[0].sketch")
 
+    def test_masked_speakers_still_need_an_actor_and_a_short_name(self):
+        line = self.data["dialogues"]["dialogues"]["dlg_track"]["lines"][0]
+        line["alias"] = "白瓷面具"
+        self.assert_rejected("dlg_track.lines[0].alias")
+        line.update(speaker="塞恩", portrait="saen", alias="一二三四五六七")
+        self.assert_rejected("dlg_track.lines[0].alias")
+
     def test_reward_illustrations_have_one_known_key_per_caption(self):
         quests = self.data["journey"]["journey"]["quests"]
         quests["letter"]["reward_icons"][0] = "missing"

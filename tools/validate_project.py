@@ -579,6 +579,17 @@ def check_staging(key: str, dialogue: dict, cast: dict) -> None:
         else:
             seen.add(actor["id"])
     targets = seen | {"camera"} | {f"prop{i}" for i in range(len(stage.get("props", [])))}
+    if "railcar" in stage:
+        car = stage["railcar"]
+        riders = car.get("riders") if isinstance(car, dict) else None
+        if (key != "dlg_track" or not isinstance(riders, list) or not riders
+                or not all(isinstance(r, str) and r in seen for r in riders)
+                or len(set(riders)) != len(riders) or not schema.vector(car.get("pos"))
+                or set(car) != {"pos", "riders"}):
+            ERRORS.append(f"[Story] Invalid railcar or passengers in {key}")
+            return
+        targets.difference_update(riders)
+        targets.update(("railcar", "points"))
     for i, line in enumerate(dialogue.get("lines", [])):
         if "motion" in line:
             motion = line["motion"]

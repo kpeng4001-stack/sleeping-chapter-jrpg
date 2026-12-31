@@ -207,6 +207,8 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 由剧情事件/进房触发的独立演出对话。
 - 可选 `lines[].condition` 按对话开始时的状态筛选，支持 `{"flag": "flag_talked_uncle_ba", "equals": false}`。遭遇剧情每段至少保留一行无条件台词。
 - 演出可配置 `staging`，使用时需同时填写 `title`。镜头中心 `focus` 与脚底 `pos` 均为房间像素坐标 `[x,y]`。`actors[]` 指定角色或 NPC 的 `id`、`pos`、`facing`（四向）。可选 `props[]` 指定 `sprite_path`、`pos` 与正数 `scale`（默认 1）。
+- 角色未自报姓名时，`lines[].alias` 只替换名牌，保留 `speaker` 和 `portrait` 的角色对应。限单行一至六字。
+- `dlg_track` 的 `staging.railcar` 以 `pos` 指定车头起点，`riders` 列出车上演员的 ID，不可重复。乘员站位仍用房间坐标，上车后随车移动。`motion` 可移动 `railcar`、左轨道岔 `points` 与车外演员，不能单独移动乘员。过轨演出不生成交互、碰撞或战斗单位。
 - **核心字段**：`id`, `lines` (`DialogueLine[]`), `actions` (`ActionEffect[]`)。
 
 ### 2.7 `data/books.json`（根键：`books`）

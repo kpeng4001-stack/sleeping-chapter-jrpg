@@ -65,13 +65,48 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	await _talk("Obj_canyon_valve")
 	_check.call(GameState.get_item_count("roast_skewer") == before + 5, "Issue the rescue supplies only once")
 	await _move(Vector2(70, 258))
-	_read()
-	_check.call(_sketches == ["tickets"], "Find three stubs on the rescue cart")
+	await _ride()
+	_expect_field()
 	_check.call(GameState.has_flag("flag_ch1_track") and GameState.get_region_progress("red_canyon") == 60, "Track scene and three milestones")
+	_check.call(saves.read_slot(GameConstants.AUTO_SLOT).data.flags.get("flag_ch1_track", false), "Autosave after crossing")
+	_main._resume_room_story()
+	_check.call(not _main.dialogue_box.is_dialogue_active(), "Restoring the hall after crossing skips the switch")
 	await _rescue(saves)
 	_main.queue_free()
 	await _tree.process_frame
 	GameState.reset_new_game()
+
+
+func _ride() -> void:
+	var scene: Node2D = _world._stage
+	_check.call(scene != null and scene.has_node("railcar/raine") and scene.has_node("railcar/hilda") and scene.has_node("saen"), "Two riders meet the masked operator")
+	if scene == null or not scene.has_node("railcar"):
+		_read()
+		return
+	var car: Node2D = scene.get_node("railcar")
+	var rider: AnimatedSprite2D = car.get_node("hilda")
+	var seat: Vector2 = rider.position
+	var box: DialogueBox = _main.dialogue_box
+	var speeches: int = 0
+	for i: int in 36:
+		if not box.is_dialogue_active() or box._sketch == "tickets":
+			break
+		if not box._is_typing and box.speaker_label.text == "白瓷面具":
+			speeches += 1
+			var face: Texture2D = DataManager.get_portrait_texture("saen", "serious" if speeches == 1 else "sweat")
+			_check.call(box.portrait_rect.texture == face and box.portrait_rect.flip_h, "Mask changes expression on the far side")
+			if speeches == 2:
+				var lever: Node2D = scene.get_node("points")
+				_check.call(lever.position.x < 192 and car.position.y < lever.position.y, "Even on fast-forward the turnout clears before the cart")
+		_check.call("塞恩" not in box.speaker_label.text, "Keep the operator anonymous until Frost")
+		box.click_text()
+	_check.call(speeches == 2 and box._sketch == "tickets", "See the operator twice before the tickets fall")
+	await _tree.create_timer(0.75).timeout
+	var points: Node2D = scene.get_node("points")
+	_check.call(points.position.x < 192 and car.position.y > points.position.y and rider.position == seat, "Open turnout and carry both riders through rapid page turns")
+	_check.call(not GameState.has_flag("flag_ch1_track"), "Wait for the last line before completing the descent")
+	_read()
+	_check.call(_sketches == ["tickets"], "Find three stubs on the rescue cart")
 
 
 func _expect_stage(mia_enters: bool) -> void:
