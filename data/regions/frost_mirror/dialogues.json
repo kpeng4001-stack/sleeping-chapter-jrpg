@@ -7,7 +7,7 @@
           "speaker": "货车夫",
           "portrait": "",
           "mood": "neutral",
-          "text": "一车炉管等着发往白雾温泉乡。封井钟悬在头顶，这会儿谁也出不了山。",
+          "text": "这一车炉管送白雾温泉乡。封井钟没撤，出山的路还封着。",
           "condition": {
             "flag": "flag_ch1_seal_obtained",
             "equals": false
@@ -40,7 +40,8 @@
             "id": "hilda",
             "pos": [252, 322],
             "facing": "left"
-          }
+          },
+          {"id": "npc_noah", "pos": [186, 216], "facing": "down"}
         ]
       },
       "lines": [
@@ -58,7 +59,7 @@
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "happy",
-          "text": "劳驾带给红烟堡的米娅！信上画的是蛋，可别当成两枚铜币！",
+          "text": "劳驾捎给红烟堡的米娅！她要问我吃没吃，就说我正挑呢！",
           "paper": [
             "寄　红烟堡井口食堂",
             "米娅亲启　头一站到了",
@@ -70,7 +71,7 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "蓝门帘前，一个长袖学徒正抱着厚法典，小心翼翼往袖口里揣温泉蛋。",
+          "text": "蓝门帘前，一个学徒抱着法典，往长出一截的袖口里揣温泉蛋。",
           "motion": {
             "raine": [271, 247],
             "hilda": [222, 267]
@@ -80,44 +81,48 @@
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "happy",
-          "text": "喂，小哥，你这蛋哪家买的？隔半条街都闻见香。"
+          "text": "小哥，你这蛋在哪儿买的？我在车上就闻见香了。",
+          "face": {"hilda": "up", "raine": "left"}
         },
         {
           "speaker": "诺亚",
           "portrait": "noah",
           "mood": "happy",
-          "text": "顺大路往前走半里，蓝门帘左边。两颗算一颗半，比修道院食堂划算。",
+          "text": "从蓝门帘往东走半里，红灯笼底下。两颗只收一颗半的钱。",
           "alias": "抱书的少年"
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "sweat",
-          "text": "……蓝门帘就在你背后三步。"
+          "text": "半里？那只红灯笼，站这儿能看清篮里剩几个蛋。",
+          "face": {"raine": "right"}
         },
         {
           "speaker": "门内老板娘",
           "portrait": "",
           "mood": "neutral",
-          "text": "诺亚！又忘了找零！"
+          "text": "诺亚！找你的三枚铜币！",
+          "emote": {"npc_noah": "!"}
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "蓝帘唰地掀开一角，三枚铜币叮当落进他兜里。"
+          "text": "蓝帘一掀，伸出一只手。铜币在他兜里叮当一响。"
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "happy",
-          "text": "诺亚？半年前在麦穗镇，顺直路走两钟头钻进南磨坊那位？"
+          "text": "诺亚？半年前，麦穗镇南磨坊。你头发里那把草屑挑干净了？",
+          "face": {"raine": "left"}
         },
         {
           "speaker": "诺亚",
           "portrait": "noah",
           "mood": "surprise",
-          "text": "麦穗镇画图的莱恩？！"
+          "text": "莱恩！你给我画的出镇图，我还夹在书里呢。"
         },
         {
           "speaker": "希尔达",
@@ -137,13 +142,21 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "serious",
-          "text": "先别翻兜了。我们从红烟堡来，这块寒钟修道院的白瓷片，认得吗？"
+          "text": "帮我认个东西。红烟堡的阀里卡着这块白瓷片，刻着寒钟修道院。"
         },
         {
           "speaker": "诺亚",
           "portrait": "noah",
           "mood": "serious",
-          "text": "……后院旧观测室的器材号。我游学半年刚回来，档案库至今不让进。"
+          "text": "这号我认得。后院旧观测室的管件，怎么跑到山那边去了？",
+          "pause": 0.2,
+          "emote": {"npc_noah": "?"}
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "serious",
+          "text": "我刚游学回来。半年了，他们还不许我进档案库查账。"
         },
         {
           "speaker": "莱恩",
@@ -156,20 +169,21 @@
           "speaker": "诺亚",
           "portrait": "noah",
           "mood": "serious",
-          "text": "页边红字还在吧？近三年每年多烧六车木柴，不核原账绝说不通。",
+          "text": "红字还在吧？近三年每年多烧六车木柴。我一直想核那本账。",
           "requires_book": "book_sol_chronicle"
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "东边传来一声羊叫。冰湖岸边，一个牧童正拿树枝敲打冻进冰里的黑木栏。"
+          "text": "羊叫了一声。东边冰湖旁，牧童拿树枝敲着冻在冰里的木栏。",
+          "face": {"raine": "right", "hilda": "right", "npc_noah": "right"}
         },
         {
           "speaker": "诺亚",
           "portrait": "noah",
           "mood": "serious",
-          "text": "上山还在清雪。那孩子又来找夏牧场了，你们先去东边冰湖帮他找块露草的岸？",
+          "text": "山路还在清雪。能去东边冰湖帮那孩子找块草地吗？他的羊饿了一早上。",
           "emphasis": "东边冰湖"
         }
       ],

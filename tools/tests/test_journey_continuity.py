@@ -165,6 +165,22 @@ class JourneyContinuity(unittest.TestCase):
         self.assertIn("阀", text(pages(pot, *tapped)))
         self.assertIn("矿轨", text(pages(pot, *tapped, "flag_ch1_valve")))
 
+    def test_canyon_backtracking_distinguishes_open_valve_and_finished_crossing(self):
+        flags = ["flag_ch1_boxes", "flag_ch1_signal", "flag_ch1_valve"]
+        for crossed in (False, True):
+            if crossed:
+                flags.append("flag_ch1_track")
+            for key in ("canyon_boxes", "canyon_valve", "npc_mia"):
+                with self.subTest(key=key, crossed=crossed):
+                    block = next(row for row in self.props[key]["default"]
+                                 if row.get("condition", {}).get("flag") in flags)
+                    shown = text(pages(block, *flags))
+                    self.assertNotIn("还没拧开", shown)
+                    self.assertIn("巨像" if crossed else "矿轨", shown)
+                    if crossed:
+                        self.assertNotIn("松刹", shown)
+                    self.assertFalse(block.get("actions"))
+
     def test_tale_callbacks_never_gate_the_rescue(self):
         for choice in ("", "fish", "ruts"):
             pot = pages(self.props["canyon_pot"]["default"][-1], "flag_tale_raine_" + choice)
@@ -205,6 +221,22 @@ class JourneyContinuity(unittest.TestCase):
         cat_narr = text([line for row in self.props["cat_soot"]["default"] for line in row["lines"]], "narrator")
         self.assertNotIn("你", cat_narr)
         self.assertNotIn("铁灰矿猫缩成颗滚圆的铁灰", cat_narr)
+
+    def test_two_distinct_decisions_on_the_roll_and_loan_form(self):
+        rescue = pages(self.scenes["dlg_rescue"])
+        apprentice = [line for line in rescue if line["speaker"] == "矿工小满"]
+        self.assertIn("闸柄", text(apprentice))
+        self.assertTrue(all(line["portrait"] == "" for line in apprentice))
+        loan = pages(self.scenes["dlg_loan"])
+        record = next(i for i, line in enumerate(loan) if line.get("sketch") == "prints")
+        vote = next(i for i, line in enumerate(loan) if line["speaker"] == "矿工阿葵")
+        signed = next(i for i, line in enumerate(loan) if "借出单" in "".join(line.get("paper", [])))
+        self.assertLess(record, vote)
+        self.assertLess(vote, signed)
+        self.assertIn("借调", loan[record]["text"])
+        self.assertIn("借", loan[vote]["text"])
+        self.assertNotIn("焊回井下了", loan[vote]["text"])
+        self.assertIn("七人", "".join(loan[signed]["paper"]))
 
     def test_return_to_the_attic_is_after_the_departure(self):
         lamp = self.skits["skit_lamp"]
@@ -266,6 +298,22 @@ class JourneyContinuity(unittest.TestCase):
                          if row.get("condition", {}).get("flag") == "flag_ch2_shore")
         self.assertTrue(any(line["speaker"] == "牧童" and line["portrait"] == "" and line["text"] == "这面呢？"
                             for line in noah_draw["lines"]))
+
+    def test_first_visit_has_evidence_and_the_guide_checks_it_on_return(self):
+        crossing = self.props["frost_shepherd"]["default"][-1]
+        self.assertIn("热", text(crossing["lines"]))
+        self.assertIn("冰", text(crossing["choices"][0]["lines"]))
+        self.assertIn("泥", text(crossing["choices"][2]["lines"]))
+        pool = self.props["frost_pool"]["default"]
+        before = text(pages(pool[-1]))
+        after = text(pages(pool[0], "flag_ch2_shore", "flag_ch2_grass"))
+        self.assertNotEqual(before, after)
+        self.assertIn("南", before)
+        self.assertNotIn("兴许", after)
+        chart = next(row for row in self.props["npc_noah"]["default"]
+                     if row.get("condition", {}).get("flag") == "flag_ch2_shore")
+        self.assertIn("水印", text(chart["lines"], "noah"))
+        self.assertIn("妹妹", text(chart["lines"], "noah"))
 
     def test_neighbors_distinguish_the_morning_from_the_return(self):
         jar = self.journey["morning"]["jar"]
