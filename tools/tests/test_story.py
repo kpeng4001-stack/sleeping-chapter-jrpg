@@ -56,6 +56,20 @@ class StoryTests(unittest.TestCase):
             for line in scene["lines"]:
                 if line.get("speaker") != "旁白":
                     self.assertNotRegex(line["text"], r"按 (Z|Tab|M)")
+        for prop_id in ("ruin_mural_01", "town_market_sign"):
+            for stage in self.props[prop_id]["default"]:
+                for line in stage["lines"]:
+                    self.assertNotRegex(line["text"], r"按 (Z|Tab|M)", prop_id)
+        west_bed = self.props["inn_west_bed"]["default"][0]["lines"][0]["text"]
+        east_bed = self.props["inn_east_bed"]["default"][0]["lines"][0]["text"]
+        self.assertNotEqual(west_bed, east_bed)
+        for prop_id in ("cat_dough", "home_dairy"):
+            narr = "".join(
+                line["text"] for stage in self.props[prop_id]["default"]
+                for line in stage["lines"] if line.get("portrait") == "narrator"
+            )
+            self.assertNotIn("你", narr, prop_id)
+        self.assertNotIn("手欠", str(self.props["home_dairy"]))
 
     def test_character_ages_and_wait_captions_fit_setting(self):
         joe = self.data["characters"]["characters"]["postman_joe"]

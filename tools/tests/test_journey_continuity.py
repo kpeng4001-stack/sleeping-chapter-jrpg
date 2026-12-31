@@ -265,6 +265,11 @@ class JourneyContinuity(unittest.TestCase):
                             for line in noah_draw["lines"]))
 
     def test_neighbors_distinguish_the_morning_from_the_return(self):
+        jar = self.journey["morning"]["jar"]
+        self.assertTrue(any(line["speaker"] == "柴房老巴叔" and line["portrait"] == "" for line in jar))
+        bench = self.props["square_bench"]["default"]
+        self.assertTrue(any(line["speaker"] == "广场小姑娘" and line["portrait"] == "" for line in bench[0]["lines"]))
+        self.assertTrue(any(line["speaker"] == "夜班信使" and line["portrait"] == "" for line in bench[1]["lines"]))
         mayor = text(pages(self.props["npc_mayor_barton"]["default"][2]))
         self.assertIn("划掉", mayor)
         self.assertIn("添回来", mayor)

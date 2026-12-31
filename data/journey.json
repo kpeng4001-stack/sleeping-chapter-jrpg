@@ -679,7 +679,13 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "粗陶缸盖下隐隐透出青光。柴房里传来老巴叔闷闷的喊声：「别急，等我搭稳梯子下来。」"
+          "text": "粗陶缸盖下隐隐透出青光。柴房里响起梯子靠墙的闷响。"
+        },
+        {
+          "speaker": "柴房老巴叔",
+          "portrait": "",
+          "mood": "neutral",
+          "text": "别急，等我搭稳梯子下来！"
         }
       ],
       "echo": [
