@@ -15,7 +15,7 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "红线拐弯的地方，小羊正往雪里拱鼻子。再抬头，嘴角多了半截草。"
+              "text": "红线拐弯处，小羊正往雪里拱鼻子。再抬头，嘴角沾着半截青草。"
             },
             {
               "speaker": "希尔达",
@@ -31,16 +31,16 @@
           },
           "lines": [
             {
-              "speaker": "旁白",
-              "portrait": "narrator",
+              "speaker": "牧童",
+              "portrait": "",
               "mood": "neutral",
-              "text": "牧童把树枝递过来。「你说的那条路，能画下来吗？明早来放羊的是我妹妹。」"
+              "text": "图画好了吗？天黑前要是起风，小羊踩出来的脚印就扫平了。"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "happy",
-              "text": "当然。等我去蓝门帘下借诺亚一张纸。",
+              "text": "这就去蓝门帘借诺亚一张纸。",
               "emphasis": "蓝门帘"
             }
           ]
@@ -48,22 +48,22 @@
         {
           "lines": [
             {
-              "speaker": "旁白",
-              "portrait": "narrator",
+              "speaker": "牧童",
+              "portrait": "",
               "mood": "neutral",
-              "text": "牧童蹲在雪地里，拿树枝画出个羊圈。「官图说这儿是夏牧场，可栅栏都冻在冰底下了。我的羊往哪儿赶？」"
+              "text": "官图说这儿是夏牧场，可木栏全冻在冰底下了。我的羊往哪儿赶？"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "serious",
-              "text": "旧栅栏向湖心延伸。岸边倒有一溜细细的水印，沿着它往南看……"
+              "text": "木栏伸向湖心，早封死了。街那头倒有道细水印往南岸淌……"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "neutral",
-              "text": "瞧它鼻子，连我的蛋都不闻了。小哥，你领它往哪儿走？"
+              "text": "瞧它鼻子直往雪里拱，连我兜里的麦包都不闻了。小哥，往哪儿领？"
             }
           ],
           "staging": {
@@ -81,13 +81,13 @@
                   "speaker": "旁白",
                   "portrait": "narrator",
                   "mood": "neutral",
-                  "text": "树枝刚碰上冰，就折了。小羊拽着绳子，四蹄牢牢钉在岸上。"
+                  "text": "树枝刚点上冰面便咔嚓折断。小羊拽紧绳，四蹄钉在岸上不肯迈步。"
                 },
                 {
                   "speaker": "莱恩",
                   "portrait": "raine",
                   "mood": "serious",
-                  "text": "先退回来。旧图画的是夏天的草场。再看一眼岸上，哪儿还有草尖？",
+                  "text": "退回来。冰面撑不住。再看一眼岸边，哪儿还露着草尖？",
                   "emphasis": "草尖"
                 }
               ]
@@ -99,25 +99,25 @@
                   "speaker": "旁白",
                   "portrait": "narrator",
                   "mood": "neutral",
-                  "text": "莱恩拨开薄雪，一丛嫩草支棱起来。小羊张嘴就咬，连他的手套也叼了进去。"
+                  "text": "莱恩拨开薄雪，一丛青草支棱出来。小羊张嘴就啃，连他手套角也叼了进去。"
                 },
                 {
                   "speaker": "莱恩",
                   "portrait": "raine",
                   "mood": "surprise",
-                  "text": "哎哎，松口！这只手还得画图呢。"
+                  "text": "哎，松口！这只手还得画图。"
                 },
                 {
-                  "speaker": "旁白",
-                  "portrait": "narrator",
+                  "speaker": "牧童",
+                  "portrait": "",
                   "mood": "neutral",
-                  "text": "「能给我妹妹也画一张吗？她明早来放羊。」牧童把手里的树枝递了过来。"
+                  "text": "能给我妹妹画下来吗？明早轮到她放羊。"
                 },
                 {
                   "speaker": "希尔达",
                   "portrait": "hilda",
                   "mood": "happy",
-                  "text": "雪上画的，一夜就埋了。找蓝门帘前的诺亚借张纸吧。",
+                  "text": "雪上画的一夜就埋了。去蓝门帘找诺亚借张纸。",
                   "emphasis": "诺亚"
                 }
               ],
@@ -137,10 +137,10 @@
               "label": "再看看岸边",
               "lines": [
                 {
-                  "speaker": "旁白",
-                  "portrait": "narrator",
+                  "speaker": "牧童",
+                  "portrait": "",
                   "mood": "neutral",
-                  "text": "牧童拿树枝沿着冰面轻轻划了一道，停在一小片露出泥土的地方。"
+                  "text": "喏，我拿树枝划过这儿——雪底下那片泥还是软的。"
                 }
               ]
             }
@@ -164,7 +164,7 @@
               "speaker": "诺亚",
               "portrait": "noah",
               "mood": "neutral",
-              "text": "上山那段还在清雪。等路通了，我带你们去饭堂看那十二根测雪尺。"
+              "text": "上山那段还在清雪。等路通了，带你们去饭堂看那十二根测雪尺。"
             },
             {
               "speaker": "希尔达",
@@ -196,7 +196,7 @@
                 "hilda": [284, 285],
                 "npc_noah": [340, 296]
               },
-              "text": "湖心木栏都冻住了。南岸还有草，那个孩子想给妹妹留张图。小哥，借张纸？"
+              "text": "湖心木栏冻死了，南岸还有草。孩子想留张图给妹妹，借张纸？"
             },
             {
               "speaker": "诺亚",
@@ -208,19 +208,25 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "牧童冻红的小手从莱恩背后伸出来，轻轻掀起纸角。「这面呢？」"
+              "text": "冻红的小手从莱恩背后伸出来，轻轻掀起了纸角。"
+            },
+            {
+              "speaker": "牧童",
+              "portrait": "",
+              "mood": "neutral",
+              "text": "这面呢？"
             },
             {
               "speaker": "诺亚",
               "portrait": "noah",
               "mood": "happy",
-              "text": "这面好。这里是旧栅栏。再往南一点……莱恩，红铅笔借我一下。"
+              "text": "对，背面空着！这是旧木栏，绕过冰往南……莱恩，红铅笔借我一下。"
             },
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "诺亚翻过算草纸。莱恩按住纸角，一道弯弯的红线绕开冰面，停在第一丛草尖旁。",
+              "text": "诺亚翻过算草纸落笔，莱恩蹲在雪地里，替他按住迎风乱翘的纸角。",
               "paper": [
                 "白雾温泉乡　放羊图",
                 "旧木栏　已封冻",
@@ -232,25 +238,25 @@
               "speaker": "诺亚",
               "portrait": "noah",
               "mood": "serious",
-              "text": "这儿得留个空。明早冰线又往前走，你妹妹拿这支笔，自己往下接。"
+              "text": "草尖后头留段空。明早冰线再往南挪，让你妹妹拿这支笔自己往下接。"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "happy",
-              "text": "……对，笔也给你。"
+              "text": "……对。笔留给你。"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "happy",
-              "text": "小哥，你半里路能多绕三圈，这张给羊走的图倒画得挺准。"
+              "text": "半里路能绕三圈，给羊画图倒一笔不偏。"
             },
             {
               "speaker": "诺亚",
               "portrait": "noah",
               "mood": "embarrassed",
-              "text": "羊走的路，得问羊。上山的路等雪扫完，我给你们带。"
+              "text": "羊走的路，得问羊。上山清完雪，我带你们去修道院。"
             }
           ],
           "actions": [
@@ -275,13 +281,13 @@
               "speaker": "诺亚",
               "portrait": "noah",
               "mood": "sad",
-              "text": "东边湖畔那个牵羊的孩子，去年还在旧木栏那儿捉过蚂蚱。现在木栏都冻住了。"
+              "text": "东边冰湖那个牵羊的孩子，去年还在木栏边捉蚂蚱。今年栏杆全冻进了冰里。"
             },
             {
               "speaker": "诺亚",
               "portrait": "noah",
               "mood": "neutral",
-              "text": "你们帮他找找哪儿有草，我在这儿摊纸。"
+              "text": "你们先去帮他找块露草的岸，我在这儿收拾纸笔。"
             }
           ]
         }
@@ -299,13 +305,13 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "水汽打湿了睫毛。热水从石缝流到街对面，在雪上烫出一条细细的沟。"
+              "text": "石缝淌出的热水穿过雪街，在积雪上烫出一道细细的暗沟。"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "neutral",
-              "text": "沟底的泥还是软的。顺水往南，兴许能长草。"
+              "text": "沟底的泥还软着。顺水往南看，兴许没冻透。"
             }
           ]
         }
@@ -323,13 +329,13 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "篮边竖着块小木牌。「两枚蛋，收一枚半的钱。借袖口捂蛋的客人，记得领找零。」"
+              "text": "竹篮边立着块小木牌：\n「两颗算一颗半。借袖口捂蛋的客人，记得领找零。」"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "happy",
-              "text": "蛋得竖着放。他把法典往怀里一夹，回头就只能喝蛋花汤了。"
+              "text": "蛋得竖着揣。他拿法典往怀里一夹，回头只能喝蛋花汤。"
             }
           ]
         }

@@ -132,6 +132,20 @@ class StoryTests(unittest.TestCase):
         chronicle = self.data["books"]["books"]["book_sol_chronicle"]["pages"][0]["footnotes"][0]
         self.assertIn("近三年", chronicle)
         self.assertIn("六车木柴", chronicle)
+        chronicle_p4 = self.data["books"]["books"]["book_sol_chronicle"]["pages"][3]["body"]
+        self.assertIn("仅余十字", chronicle_p4)
+        self.assertNotIn("仅余八字", chronicle_p4)
+
+        chars = self.data["characters"]["characters"]
+        self.assertNotIn("复核人", chars["noah"]["bio"])
+        self.assertNotIn("签下自己名字", chars["noah"]["bio"])
+        self.assertNotIn("白瓷面具", chars["saen"]["bio"])
+        self.assertNotIn("撬开道岔", chars["saen"]["bio"])
+        hilda_frost = next(
+            row["text"] for row in chars["hilda"]["bio_updates"] if row["flag"] == "flag_ch2_arrived"
+        )
+        self.assertNotIn("纸袋", hilda_frost)
+        self.assertIn("袖口", hilda_frost)
 
         compass_revisit = self.props["raine_compass"]["default"][1]["lines"]
         self.assertTrue(any(line.get("condition", {}).get("flag") == "flag_prologue_seal_obtained"

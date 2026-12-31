@@ -224,6 +224,38 @@ class JourneyContinuity(unittest.TestCase):
         self.assertNotIn("你家", book)
         self.assertIn("四个月", book)
         self.assertIn("红笔", book)
+        self.assertIn("念叨", book)
+
+    def test_frost_springs_recognition_and_portraitless_speakers(self):
+        arrival = self.scenes["dlg_frost_arrival"]["lines"]
+        for has_skit, has_book in product((False, True), repeat=2):
+            shown = [
+                line for line in arrival
+                if (not line.get("requires_skit") or has_skit)
+                and (not line.get("requires_book") or has_book)
+            ]
+            with self.subTest(has_skit=has_skit, has_book=has_book):
+                self.assertIn("诺亚", text(shown, "raine"))
+                self.assertIn("莱恩", text(shown, "noah"))
+                self.assertTrue(any(line["speaker"] == "门内老板娘" and line["portrait"] == "" for line in shown))
+                self.assertNotIn("风铃驿站", text(shown))
+                if has_book:
+                    self.assertIn("阁楼书架", text(shown, "raine"))
+                    self.assertIn("每年多烧六车木柴", text(shown, "noah"))
+
+        shepherd = self.props["frost_shepherd"]["default"]
+        first_talk = shepherd[-1]
+        self.assertTrue(any(line["speaker"] == "牧童" and line["portrait"] == "" for line in first_talk["lines"]))
+        self.assertIn("麦包", text(first_talk["lines"], "hilda"))
+        self.assertNotIn("我的蛋", text(first_talk["lines"]))
+        shore_revisit = next(row for row in shepherd if row.get("condition", {}).get("flag") == "flag_ch2_shore")
+        self.assertTrue(any(line["speaker"] == "牧童" and line["portrait"] == "" for line in shore_revisit["lines"]))
+        self.assertNotIn("明早来放羊的是我妹妹", text(shore_revisit["lines"]))
+
+        noah_draw = next(row for row in self.props["npc_noah"]["default"]
+                         if row.get("condition", {}).get("flag") == "flag_ch2_shore")
+        self.assertTrue(any(line["speaker"] == "牧童" and line["portrait"] == "" and line["text"] == "这面呢？"
+                            for line in noah_draw["lines"]))
 
     def test_neighbors_distinguish_the_morning_from_the_return(self):
         mayor = text(pages(self.props["npc_mayor_barton"]["default"][2]))
