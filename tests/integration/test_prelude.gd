@@ -52,6 +52,7 @@ func run(root: Node, check: Callable, saves: SaveSystem) -> void:
 	check.call(not memory.visible and _main.dialogue_box.is_dialogue_active() and not _main.world_map.follower.visible, "Dream ends directly in playable attic alone")
 	check.call(_main.sound.music.current_id == "town" and _main.sound.ambience.current_id.is_empty(), "Waking up restores attic audio")
 	check.call(minute == GameState.day_minute() and saves.read_slot(0).status == GameConstants.SlotStatus.EMPTY, "No time or save during dream")
+	_test_exhibits(check)
 	_main.queue_free()
 	await root.get_tree().process_frame
 	await _start_memory(root, saves)
@@ -149,3 +150,38 @@ func _check_portrait(caption: MemoryCaption, key: String, on_right: bool, check:
 	check.call(bust.visible and bust.texture.resource_path == "res://assets/sprites/portraits/%s.png" % key, "Speaker artwork " + key)
 	check.call(caption.speaker.visible and (bust.position.x > 540) == on_right, "Speaker side " + key)
 	check.call(caption.body.visible and not caption.body.get_rect().intersects(bust.get_rect()), "Text clears the portrait " + key)
+
+
+func _test_exhibits(check: Callable) -> void:
+	var panels: Dictionary = DataManager.journey.exhibits.duplicate(true)
+	check.call(DataManager._valid_exhibits(panels), "All exhibit notes are available")
+	panels.pins.pop_back()
+	check.call(not DataManager._valid_exhibits(panels), "Reject missing map notes before displaying the atlas")
+	var box: DialogueBox = _main.dialogue_box
+	for i: int in 16:
+		if not box.is_dialogue_active():
+			break
+		_press("interact")
+	for mode: String in ["chronicle", "window", "world_map", "compass"]:
+		var exhibit: AtticExhibit = box.exhibit
+		box.start_dialogue({"lines": [{"text": "翻开。", "exhibit": mode}, {"text": "收好。"}]})
+		check.call(exhibit.visible and box._line_index == 0, "Open exhibit " + mode)
+		check.call(exhibit.is_processing() == (mode in ["window", "compass"]), "Only animated exhibits redraw each frame")
+		if mode == "chronicle":
+			_click(AtticExhibit.BTN_MAIN.get_center())
+			check.call(exhibit.page == 1, "The central button advances the book")
+			_click(AtticExhibit.BTN_PREV.get_center())
+			check.call(exhibit.page == 0, "Previous returns to the opening plate")
+		if mode == "compass":
+			_press("move_right")
+			check.call(exhibit.rotated and not exhibit.flipped, "Rotate before reading the engraving")
+			_press("interact")
+			check.call(exhibit.flipped and not exhibit.is_processing(), "Turn over the cover and stop redrawing the needle")
+		_click(AtticExhibit.BTN_CLOSE.get_center())
+		check.call(not exhibit.visible and box._line_index == 1, "One click closes the exhibit without skipping the reply " + mode)
+		if mode == "window":
+			check.call(exhibit.traced, "Closing the window preserves the tracing")
+		for i: int in 8:
+			if not box.is_dialogue_active():
+				break
+			_press("interact")

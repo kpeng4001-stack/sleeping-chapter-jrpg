@@ -388,6 +388,21 @@ class SchemaTests(unittest.TestCase):
         entries["boost"]["cue"] = ["标题", 1]
         self.assert_rejected(*(f"tutorials.{key}.cue" for key in ("commands", "weakness", "target", "items", "boost")))
 
+    def test_attic_exhibit_labels_and_notes_must_fit_their_slots(self):
+        journey = self.data["journey"]["journey"]
+        self.assertIn("exhibits", journey)
+        self.assertEqual(schema.check(self.data, ROOT), [])
+        panels = journey["exhibits"]
+        panels["sky"][0] = "风" * 42
+        panels["pins"].pop()
+        panels["plates"][1] = "  "
+        panels["compass"][2] = None
+        panels["places"][2] = "一行\n两行"
+        del panels["traced"]
+        self.assert_rejected("journey.exhibits", "traced")
+        panels["traced"] = "记下了。"
+        self.assert_rejected(*(f"journey.exhibits.{key}" for key in ("sky", "pins", "plates", "compass", "places")))
+
     def test_prelude(self):
         script = self.data["journey"]["journey"]
         script["prelude"]["lit"] = ["", "x"]

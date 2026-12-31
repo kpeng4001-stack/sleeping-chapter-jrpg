@@ -9,7 +9,7 @@ const MAP_RECT := Rect2(82, 102, 594, 450)
 const PLATE_RECT := Rect2(76, 108, 456, 434)
 const BTN_PREV := Rect2(84, 570, 178, 46)
 const BTN_MAIN := Rect2(388, 570, 316, 46)
-const BTN_NEXT := Rect2(818, 570, 178, 46)
+const BTN_CLOSE := Rect2(818, 570, 178, 46)
 const COMPASS_ART := preload("res://assets/sprites/market/houses/compass.png")
 const BRUSH := preload("res://assets/sprites/ui/atlas_brush.svg")
 const INK := Color("402619")
@@ -18,20 +18,8 @@ const TEAL := Color("14564e")
 const GOLD := Color("ffdf7e")
 const CREAM := Color("fff2cd")
 
-const SKY_SPOTS := [
-	{"name": "东北柴房", "pos": Vector2(0.84, 0.67), "note": "瓦片砸穿老巴叔柴房，破缝正冒青光。"},
-	{"name": "八字残光", "pos": Vector2(0.54, 0.34), "note": "「重登星岛，改写风向」正在破晓云层里淡去。"},
-	{"name": "「登」字缺角", "pos": Vector2(0.30, 0.34), "note": "右角齐口崩裂像镜片缺口，不像神迹，倒像投影！"},
-]
-
-const MAP_PINS := [
-	{"name": "中央星岛 · 星镜海", "pos": Vector2(0.50, 0.57), "note": "环海正中。爹用红笔连画三圈，写着「大司南仪并非兵器」。"},
-	{"name": "风车绿野", "pos": Vector2(0.16, 0.69), "note": "麦穗镇就在西岸。暖风原该过绿野吹往西北，替高地挡寒。"},
-	{"name": "赤铜与霜镜", "pos": Vector2(0.34, 0.27), "note": "西北炉膛压着北境冰线。可这几年，北边牧村接连往南搬。"},
-	{"name": "外海风墙", "pos": Vector2(0.82, 0.77), "note": "六域之外全是狂风迷雾。十年前，爹的船就是往星镜海开的。"},
-]
-
-const PLATE_TITLES := ["一 · 天枢冬桃", "二 · 白絮轻寒", "三 · 冰线南压", "四 · 六星分行"]
+const SKY_SPOTS := [Vector2(0.84, 0.67), Vector2(0.54, 0.34), Vector2(0.289, 0.34)]
+const MAP_PINS := [Vector2(0.50, 0.57), Vector2(0.16, 0.69), Vector2(0.34, 0.27), Vector2(0.945, 0.89)]
 
 var mode: String = ""
 var selected: int = 0
@@ -73,7 +61,7 @@ func open(kind: String) -> void:
 	elif mode == "chronicle":
 		_pages = DataManager.get_book("book_sol_chronicle").get("pages", [])
 	show()
-	set_process(true)
+	set_process(mode in ["window", "compass"])
 	queue_redraw()
 	EventBus.sfx_requested.emit("wind_dial" if mode == "compass" else "page_turn", -9.0)
 
@@ -125,6 +113,7 @@ func _flip_compass() -> void:
 		return
 	if not flipped:
 		flipped = true
+		set_process(false)
 		EventBus.sfx_requested.emit("latch", -8.0)
 		queue_redraw()
 		return
@@ -174,8 +163,6 @@ func _cancel() -> void:
 		selected = 2
 		traced = true
 		EventBus.sfx_requested.emit("quill", -7.0)
-		queue_redraw()
-		return
 	_finish()
 
 
@@ -225,19 +212,13 @@ func _hover_at(point: Vector2) -> void:
 
 func _buttons() -> Array[Rect2]:
 	if mode == "chronicle":
-		return [BTN_PREV, BTN_MAIN, BTN_NEXT]
-	return [BTN_MAIN, BTN_NEXT]
+		return [BTN_PREV, BTN_MAIN, BTN_CLOSE]
+	return [BTN_MAIN, BTN_CLOSE]
 
 
 func _click(point: Vector2) -> void:
-	if BTN_NEXT.has_point(point):
-		if mode == "chronicle":
-			if page + 1 < _pages.size():
-				_turn_chronicle(1)
-			else:
-				_finish()
-		else:
-			_cancel()
+	if BTN_CLOSE.has_point(point):
+		_cancel()
 		return
 	if mode == "chronicle" and BTN_PREV.has_point(point):
 		_turn_chronicle(-1)
@@ -247,7 +228,7 @@ func _click(point: Vector2) -> void:
 		return
 	if mode == "window":
 		for i: int in SKY_SPOTS.size():
-			var center: Vector2 = SKY_RECT.position + SKY_RECT.size * Vector2(SKY_SPOTS[i].pos)
+			var center: Vector2 = SKY_RECT.position + SKY_RECT.size * SKY_SPOTS[i]
 			if center.distance_to(point) <= 58.0:
 				if i == 2 and selected == 2 and not traced:
 					_confirm()
@@ -256,7 +237,7 @@ func _click(point: Vector2) -> void:
 				return
 	elif mode == "world_map":
 		for i: int in MAP_PINS.size():
-			var center: Vector2 = MAP_RECT.position + MAP_RECT.size * Vector2(MAP_PINS[i].pos)
+			var center: Vector2 = MAP_RECT.position + MAP_RECT.size * MAP_PINS[i]
 			if center.distance_to(point) <= 56.0:
 				_select_spot(i)
 				return
@@ -308,8 +289,7 @@ func _draw_window() -> void:
 	draw_rect(SKY_RECT.grow(3), Color("b58240"), false, 2.0)
 	_sky.paint_window_sky(self, SKY_RECT, _time, traced, true)
 	for i: int in SKY_SPOTS.size():
-		var spot: Dictionary = SKY_SPOTS[i]
-		var at: Vector2 = SKY_RECT.position + SKY_RECT.size * Vector2(spot.pos)
+		var at: Vector2 = SKY_RECT.position + SKY_RECT.size * SKY_SPOTS[i]
 		var active: bool = i == selected
 		var pulse: float = 0.5 + 0.5 * sin(_time * 4.0 + i)
 		draw_circle(at, 26.0 if active else 18.0, Color("162436", 0.58))
@@ -317,7 +297,7 @@ func _draw_window() -> void:
 		var tag := Rect2(at.x - 68, at.y + 32, 136, 30)
 		draw_rect(tag, Color("182032d9"))
 		draw_rect(tag, GOLD if active else Color("98b2c4"), false, 1.4)
-		_caption(spot.name, tag, 17, GOLD if active else CREAM, active)
+		_caption(DataManager.journey.exhibits.spots[i], tag, 17, GOLD if active else CREAM, active)
 	if selected == 2 or traced:
 		var loupe := Rect2(106, 362, 248, 148)
 		draw_rect(loupe, Color("142038e8"))
@@ -329,12 +309,12 @@ func _draw_window() -> void:
 		var chip := Rect2(loupe.position + Vector2(88, 92), Vector2(28, 28))
 		draw_rect(chip, Color("142038"))
 		draw_rect(chip, Color("ff7f66"), false, 2.0)
-		_caption("已拓描进图册" if traced else "右下角齐口崩裂", Rect2(loupe.position.x + 122, loupe.position.y + 56, 118, 64), 17, Color("8effd6") if traced else CREAM, true)
-	var note_text: String = "缺角「登」字已拓描进图册，带去井边给希尔达核对。" if traced else SKY_SPOTS[selected].note
+		_caption("已描在菜单上" if traced else "右下缺一角", Rect2(loupe.position.x + 122, loupe.position.y + 56, 118, 64), 17, Color("8effd6") if traced else CREAM, true)
+	var note_text: String = DataManager.journey.exhibits.traced if traced else DataManager.journey.exhibits.sky[selected]
 	_caption(note_text, Rect2(84, 536, 912, 32), 20, TEAL if traced else RED, true)
-	var main_label: String = "[Z]  收起图册" if traced else ("[Z]  拓描缺角「登」" if selected == 2 else "[Z]  查看下一处")
+	var main_label: String = "[Z]  收好菜单" if traced else ("[Z]  描下缺角" if selected == 2 else "[Z]  查看下一处")
 	_draw_btn(BTN_MAIN, main_label, true)
-	_draw_btn(BTN_NEXT, "[X]  拓描并合窗" if not traced else "[X]  合窗")
+	_draw_btn(BTN_CLOSE, "[X]  描好合窗" if not traced else "[X]  合窗")
 
 
 func _draw_world_map() -> void:
@@ -343,8 +323,7 @@ func _draw_world_map() -> void:
 	draw_rect(MAP_RECT.grow(3), Color("b58240"), false, 2.0)
 	draw_texture_rect(TownGuide.WORLD, MAP_RECT, false)
 	for i: int in MAP_PINS.size():
-		var pin: Dictionary = MAP_PINS[i]
-		var at: Vector2 = MAP_RECT.position + MAP_RECT.size * Vector2(pin.pos)
+		var at: Vector2 = MAP_RECT.position + MAP_RECT.size * MAP_PINS[i]
 		var active: bool = i == selected
 		var seen: bool = i < visited.size() and visited[i]
 		draw_circle(at, 19.0 if active else 15.0, INK)
@@ -363,15 +342,15 @@ func _draw_world_map() -> void:
 		else:
 			draw_rect(row, Color("e6cea2" if i % 2 == 0 else "efe0be"))
 		var prefix: String = "✓ " if (i < visited.size() and visited[i]) else "· "
-		_caption(prefix + MAP_PINS[i].name, Rect2(row.position.x + 36, row.position.y, row.size.x - 50, row.size.y), 19, CREAM if active else INK, active, HORIZONTAL_ALIGNMENT_LEFT)
+		_caption(prefix + DataManager.journey.exhibits.places[i], Rect2(row.position.x + 36, row.position.y, row.size.x - 50, row.size.y), 19, CREAM if active else INK, active, HORIZONTAL_ALIGNMENT_LEFT)
 	var note_box := Rect2(708, 392, 276, 146)
 	draw_rect(note_box, Color("fdf3d9"))
 	draw_rect(note_box, Color("b07a3c"), false, 1.2)
 	var font: Font = get_theme_font("font", "Label")
-	draw_multiline_string(font, note_box.position + Vector2(12, 30), MAP_PINS[selected].note, HORIZONTAL_ALIGNMENT_LEFT, note_box.size.x - 24, 19, -1, INK, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_GRAPHEME_BOUND)
+	draw_multiline_string(font, note_box.position + Vector2(12, 30), DataManager.journey.exhibits.pins[selected], HORIZONTAL_ALIGNMENT_LEFT, note_box.size.x - 24, 19, -1, INK, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_GRAPHEME_BOUND)
 	var all_seen: bool = visited.find(false) < 0
 	_draw_btn(BTN_MAIN, "[Z]  收起草图" if all_seen else "[Z]  看下一枚图钉", true)
-	_draw_btn(BTN_NEXT, "[X]  收图")
+	_draw_btn(BTN_CLOSE, "[X]  收图")
 
 
 func _draw_compass() -> void:
@@ -408,25 +387,32 @@ func _draw_compass() -> void:
 			draw_circle(p, 7.0, Starfall.SEALS[i])
 		draw_arc(center, 118.0, 0.0, TAU, 48, GOLD, 2.2, true)
 		draw_circle(center, 22.0, Color("84ffd6", 0.35))
+		draw_rect(Rect2(center.x - 68, center.y - 67, 136, 30), Color("25343f"))
+		draw_rect(Rect2(center.x - 86, center.y + 35, 172, 30), Color("25343f"))
 		_caption("索尔王朝星纹", Rect2(center.x - 90, center.y - 68, 180, 32), 19, GOLD, true)
-		_caption("六风归位 · 星镜自明", Rect2(center.x - 98, center.y + 34, 196, 32), 18, Color("b8ffee"), true)
+		_caption(DataManager.journey.exhibits.engraving, Rect2(center.x - 98, center.y + 34, 196, 32), 18, Color("b8ffee"), true)
 	var card := Rect2(560, 140, 434, 392)
 	draw_rect(card, Color("f6e4bf"))
 	draw_rect(card, Color("b07a3c"), false, 2.0)
+	var step: int = 2 if flipped else int(rotated)
+	var titles := ["针尖在响", "转过盒身", "十年前的寄件签"]
+	var commands := ["[Z / ← →]  转动盒身", "[Z]  翻开铜盖", "[Z]  扣上铜盖"]
+	var tint: Color = TEAL if rotated and not flipped else RED
+	_caption(titles[step], Rect2(card.position + Vector2(24, 24), Vector2(380, 38)), 24, tint, true, HORIZONTAL_ALIGNMENT_LEFT)
 	var font: Font = get_theme_font("font", "Label")
-	if not rotated:
-		_caption("铜针异常偏移", Rect2(card.position.x + 20, card.position.y + 24, card.size.x - 40, 38), 24, RED, true, HORIZONTAL_ALIGNMENT_LEFT)
-		draw_multiline_string(font, card.position + Vector2(22, 92), "旧铜罗盘嗒嗒乱颤，针尖死死偏在东北。\n\n试着按 ← / → 或点击表盘转动盒身，看看铜针会不会松动。", HORIZONTAL_ALIGNMENT_LEFT, card.size.x - 44, 21, -1, INK, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_GRAPHEME_BOUND)
-		_draw_btn(BTN_MAIN, "[Z / ← →]  转动罗盘盒身", true)
-	elif not flipped:
-		_caption("铜针纹丝不动", Rect2(card.position.x + 20, card.position.y + 24, card.size.x - 40, 38), 24, TEAL, true, HORIZONTAL_ALIGNMENT_LEFT)
-		draw_multiline_string(font, card.position + Vector2(22, 92), "无论怎么转表盘，铜针依旧死死绷向东北窗外！\n\n铜盖背面似乎刻着暗纹——翻开盒盖勘察一番。", HORIZONTAL_ALIGNMENT_LEFT, card.size.x - 44, 21, -1, INK, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_GRAPHEME_BOUND)
-		_draw_btn(BTN_MAIN, "[Z]  翻开铜盖背面 · 勘察", true)
+	var inset := Rect2(card.position + Vector2(24, 82), Vector2(386, 124))
+	if flipped:
+		draw_rect(inset, Color("fff4d7"))
+		draw_rect(inset, Color("b07a3c"), false, 1.5)
+		_caption(DataManager.journey.address, Rect2(inset.position + Vector2(12, 14), Vector2(362, 40)), 22, RED, true)
+		draw_dashed_line(inset.position + Vector2(16, 63), inset.position + Vector2(370, 63), Color("ad845a"), 1.0, 5.0)
+		_caption(DataManager.journey.exhibits.contents, Rect2(inset.position + Vector2(12, 68), Vector2(362, 40)), 20, INK)
 	else:
-		_caption("铜盖刻字与旧寄件签", Rect2(card.position.x + 20, card.position.y + 20, card.size.x - 40, 36), 23, RED, true, HORIZONTAL_ALIGNMENT_LEFT)
-		draw_multiline_string(font, card.position + Vector2(22, 82), "背面刻着索尔王朝六星环纹：\n「六风归位，星镜自明」。\n\n盒底压着十年前的寄件签：\n星镜海内港寄出 · 小莱恩 收\n手绘图半本、铜罗盘一只。", HORIZONTAL_ALIGNMENT_LEFT, card.size.x - 44, 20, -1, INK, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_GRAPHEME_BOUND)
-		_draw_btn(BTN_MAIN, "[Z]  扣上铜盖", true)
-	_draw_btn(BTN_NEXT, "[X]  收起")
+		draw_line(inset.position, inset.position + Vector2(inset.size.x, 0), Color("b07a3c"), 1.5)
+	var origin: Vector2 = inset.position + Vector2(0, 164 if flipped else 48)
+	draw_multiline_string(font, origin, DataManager.journey.exhibits.compass[step], HORIZONTAL_ALIGNMENT_LEFT, inset.size.x, 21, -1, INK, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_GRAPHEME_BOUND)
+	_draw_btn(BTN_MAIN, commands[step], true)
+	_draw_btn(BTN_CLOSE, "[X]  收起")
 
 
 func _draw_chronicle() -> void:
@@ -434,7 +420,8 @@ func _draw_chronicle() -> void:
 	if _pages.is_empty():
 		return
 	var entry: Dictionary = _pages[page]
-	var plate_title: String = PLATE_TITLES[page] if page < PLATE_TITLES.size() else "第 %d 页" % (page + 1)
+	var plates: Array = DataManager.journey.exhibits.plates
+	var plate_title: String = plates[page] if page < plates.size() else "第 %d 页" % (page + 1)
 	draw_rect(PLATE_RECT.grow(5), INK)
 	draw_rect(PLATE_RECT.grow(3), Color("b58240"), false, 2.0)
 	var image_path: String = String(entry.get("image", ""))
@@ -458,5 +445,5 @@ func _draw_chronicle() -> void:
 		draw_rect(note_box, Color("9e3422"), false, 1.5)
 		draw_multiline_string(font, note_box.position + Vector2(12, 28), String(notes[0]), HORIZONTAL_ALIGNMENT_LEFT, note_box.size.x - 24, 17, -1, RED, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_GRAPHEME_BOUND)
 	_draw_btn(BTN_PREV, "←  上一页", false, page <= 0)
-	_draw_btn(BTN_MAIN, "[Z]  下一页  →" if page + 1 < _pages.size() else "[Z]  收入行囊", true)
-	_draw_btn(BTN_NEXT, "[X]  合上残卷")
+	_draw_btn(BTN_MAIN, "[Z]  下一页  →" if page + 1 < _pages.size() else "[Z]  收入书架", true)
+	_draw_btn(BTN_CLOSE, "[X]  合上残卷")

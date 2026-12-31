@@ -89,6 +89,8 @@
 
 剧情对白和普通调查的 `default[].lines[]` 可在 `paper` 右侧配 `sketch`。急单补钩用 `seven`，关口饭盒用 `lunchbox`，三张缺角小票用 `tickets`，七枚煤灰印用 `prints`，温泉蛋用 `eggs`，湖岸草路用 `grass`，港口寄件签用 `harbor`，石井麦包留条用 `buns`，童年旧桥油纸特写用 `home`（不带纸条）。配图时每行限 16 字，不能与过路簿或桥址选点同页。`default[].lines[]` 另支持可选 `exhibit`（`window / world_map / compass / chronicle`），在 `AtticExhibit` 中呈现阁楼推窗描字、世界地图点读、旧罗盘翻盖勘察与插画残卷翻页，且不能与 `paper / sketch / register / bridge_survey` 同页。独行晨间的图案另见下文。
 
+阁楼特写从 `journey.exhibits` 读取文字。木窗三处标签与批注分别放在 `spots / sky`，描完显示 `traced`。草图四处地名与说明放在 `places / pins`。罗盘的 `compass` 三段按转动前、转动后、翻盖排列，翻盖时显示 `engraving` 与 `contents`，收件地址复用 `journey.address`。`plates` 四个题签按残卷页序排列，图、正文与红笔批注取自 `book_sol_chronicle`。各项均为非空纯文本，换行由界面处理。加载时先核对列表数量和文本类型，静态校验另查字数与未知字段。
+
 **分场演出**　独立对白的 `motion` 把演员 ID、按顺序编号的 `prop0` 等道具或 `camera` 映射到演出坐标，两轴都必须是有限数。编队 `story.roadside` 为真时在场上预摆战前道具和非队员，`first_break` 为首次破盾日志。
 
 **营火剧场**　`skits` 的可选 `unlock` 只指定一种触发条件，剧情 `flag`、普通调查 `inspect` 或成交 `trade`（`rest` 休整、`food_pair` 购入后同种料理至少两份）。仅调查可加 `requires_flag`，要求该次调查前已经点亮。原先由动作发放的剧场继续使用 `unlock_skit`。读档时先从已完成的开关和无前置的普通调查补录，再按原顺序保留已解锁的观看记录。未知或尚未开放的剧场不能提前标为已看。

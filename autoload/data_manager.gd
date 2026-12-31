@@ -133,7 +133,26 @@ func _read_sections() -> Dictionary:
 	}
 
 
+func _valid_exhibits(panel: Variant) -> bool:
+	if not panel is Dictionary:
+		return false
+	for key: String in ["traced", "engraving", "contents"]:
+		if not panel.get(key) is String or panel[key].strip_edges().is_empty():
+			return false
+	var counts := {"spots": 3, "sky": 3, "places": 4, "pins": 4, "compass": 3, "plates": 4}
+	for key: String in counts:
+		var rows: Variant = panel.get(key)
+		if not rows is Array or rows.size() != counts[key]:
+			return false
+		for entry: Variant in rows:
+			if not entry is String or entry.strip_edges().is_empty():
+				return false
+	return true
+
+
 func _story_index(config: Dictionary) -> Dictionary:
+	if not _valid_exhibits(config.get("exhibits")):
+		return {}
 	if not config.get("route") is Array or not config.get("milestones") is Dictionary or not config.get("commissions") is Dictionary:
 		return {}
 	if config.route.slice(0, config.milestones.size()) != config.milestones.keys():

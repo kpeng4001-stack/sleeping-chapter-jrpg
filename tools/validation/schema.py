@@ -33,7 +33,7 @@ RECORDS = {
     "skits": ("id title participants lines", "unlock"),
 }
 CONFIGS = {
-    "journey": "prelude morning inscription address register route milestones quests commissions",
+    "journey": "exhibits prelude morning inscription address register route milestones quests commissions",
     "audio": "levels fade_seconds duck_db victory_duck_db typing_interval clause_pause target_delay bridge_delay "
              "tracks score ambience sfx zones rooms night prelude_zone opening_track battle_default battle_rooms encounters story weapons skills",
     "battle_rules": "roaming attack_factor defense_factor keepsake_resistance keepsake_traits weakness_multiplier break_multiplier defend_multiplier variance "
@@ -553,7 +553,24 @@ class Schema:
             self.lines(route["asides"], path + ".asides", key)
             self._companion_lines(lines, path + ".asides." + key)
 
+    def exhibits(self, panel):
+        sizes = {
+            "spots": (3, 7), "sky": (3, 40), "traced": (0, 40), "places": (4, 11),
+            "pins": (4, 40), "compass": (3, 48), "engraving": (0, 10),
+            "contents": (0, 17), "plates": (4, 16),
+        }
+        path = "journey.exhibits"
+        if not self.fields(panel, path, " ".join(sizes)):
+            return
+        for key, (count, limit) in sizes.items():
+            lines = panel[key] if count else [panel[key]]
+            if (not isinstance(lines, list) or len(lines) != (count or 1)
+                    or any(not isinstance(s, str) or not s.strip() or len(s) > limit
+                           or not s.replace("　", " ").isprintable() for s in lines)):
+                self.fail(f"{path}.{key}", f"expected {count or 1} caption(s) of up to {limit} characters")
+
     def journey(self, config: dict, objects: dict) -> None:
+        self.exhibits(config["exhibits"])
         self.milestones(config, objects)
         book = config["register"]
         if self.fields(book, "journey.register", "home inn town place band year report names columns retry prompts"):
