@@ -58,6 +58,18 @@ func _test_replay(parent: Node) -> void:
 	for event: String in ["friends joined", "meadow visit OK", "manual reload OK", "retry OK", "bridge located", "rewards 152 G, 73 battle EXP", "END "]:
 		_check.call(event in report, "Complete the route across two physics steps per frame: " + event)
 
+	for retry: bool in [false, true]:
+		var bypass: PackedStringArray = ["--quick", "--avoid-slimes"]
+		if retry:
+			bypass.append("--retry")
+		var route: String = SessionFiles.check_replay(_check, "res://tests/integration/prologue.tscn", bypass, 30 if retry else 60)
+		_check.call(route.count("slimes bypassed east") == (2 if retry else 1), "Take the north path on every trip to the ruins")
+		_check.call(route.count("slimes bypassed west") == 1, "Carry the updated map back past both live slimes")
+		_check.call(route.count("slimes bypassed gate") == 1, "Go north again after borrowing the seal")
+		_check.call(("retry OK" in route) == retry and "battle slimes" not in route, "No bypass turns into a slime fight")
+		var rewards: String = "rewards %d G, 45 battle EXP, 167 total EXP" % (120 if retry else 130)
+		_check.call(rewards in route and "END " in route, "Check the bypassed gate save after the guardian")
+
 
 func _settle() -> void:
 	await _world.get_tree().physics_frame

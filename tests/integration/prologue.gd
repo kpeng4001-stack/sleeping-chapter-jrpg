@@ -205,6 +205,9 @@ func walk(x: int, y: int) -> void:
 			fail("stuck " + str(dest))
 	release()
 	await pause(0.35)
+	if avoid_slimes and room == "room_windbell_road" and main.battle_ui.visible:
+		fail("unexpected battle on the road at %s while heading to %s" % [player.position, dest])
+		return
 	log_event("arrived " + str(player.get_current_target_summary().get("id", "")))
 
 
@@ -312,8 +315,8 @@ func lose_and_return() -> void:
 		return
 	log_event("revived")
 	await walk(1378, 624)
-	if avoid_slimes:
-		await bypass_slimes()
+	if avoid_slimes and not await bypass_slimes("east"):
+		return
 	await walk(816, 190)
 	await walk(416, 390)
 	await walk(512, 202)
@@ -323,14 +326,21 @@ func lose_and_return() -> void:
 	log_event("retry OK")
 
 
-func bypass_slimes() -> void:
-	await walk(320, 260)
-	await walk(492, 260)
-	if not GameState.can_player_move() or GameState.party_exp != 0:
-		fail("unexpected battle on the north path")
-		return
-	log_event("slimes bypassed")
-	await photo("bypass")
+func bypass_slimes(leg: String) -> bool:
+	var exp_before: int = GameState.party_exp
+	var points: Array[int] = [320, 492]
+	if leg == "west":
+		points.reverse()
+	elif leg == "gate":
+		points[1] = 424
+	for x: int in points:
+		await walk(x, 274)
+		if GameState.current_room_id != "room_windbell_road" or not GameState.can_player_move() or GameState.party_exp != exp_before or GameState.has_flag("flag_road_slimes_defeated"):
+			fail("north path interrupted heading %s at %s" % [leg, player.position])
+			return false
+	log_event("slimes bypassed " + leg)
+	await photo("bypass_retry" if leg == "east" and GameState.has_flag("flag_roland_headed_to_ruin") else "bypass_" + leg)
+	return true
 
 
 func check_rewards(saved: Dictionary) -> bool:
@@ -427,7 +437,8 @@ func _ready() -> void:
 			return
 		log_event("meadow visit OK")
 	if avoid_slimes:
-		await bypass_slimes()
+		if not await bypass_slimes("east"):
+			return
 	else:
 		await walk(420, 332)
 		await fight("slimes")
@@ -454,12 +465,18 @@ func _ready() -> void:
 	await pause(0.3)
 	await walk(416, 390)
 	await walk(416, 653)
+	if avoid_slimes and not await bypass_slimes("west"):
+		return
 	await walk(46, 304)
 	await read_pages("seal")
 	await pause(0.3)
 	await photo("upgrade")
 	await walk(1378, 624)
-	await walk(495, 270)
+	if avoid_slimes:
+		if not await bypass_slimes("gate"):
+			return
+	else:
+		await walk(495, 270)
 	await walk(423, 193)
 	await read_pages("farewell")
 	press(GameConstants.ACTION_OPEN_JOURNAL)
