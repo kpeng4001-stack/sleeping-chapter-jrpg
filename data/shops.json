@@ -6,7 +6,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "上午孩童围着石井追跑，入夜后夜邮会从广场斜穿过去，换个时辰坐坐各有风景。"
+      "caption": "石井边晒着一排湿鞋。入夜再来，留意斜穿广场的夜邮信使。"
     },
     "inn_bench": {
       "name": "驿站旁的长椅",
@@ -62,7 +62,7 @@
       "wait_only": true,
       "goods": [],
       "resale": 0.5,
-      "caption": "凉亭边常能听见蓝雀扑棱翅膀，日头西斜时最舒服，坐着等天黑也行。"
+      "caption": "蓝雀在凉亭横梁上搭了窝。坐东边那头，别坐正底下。"
     },
     "road_bench": {
       "name": "驿道长椅",
@@ -191,7 +191,7 @@
         "herb_broth",
         "sage_tea"
       ],
-      "caption": "熬药汤少不了鲜薄荷。手里缺的话，出门右拐杂货店有卖。",
+      "caption": "调浓薄荷剂，用一碗薄荷药汤、两片嫩薄荷。叶子先洗净，别把泥带上秤。",
       "rest": false,
       "resale": 0.5,
       "service": {
@@ -310,7 +310,7 @@
         "wheat_roll",
         "berry_tart"
       ],
-      "caption": "带颗脆红苹果来，替你包进麦包里现烤，刚出炉最香。",
+      "caption": "一只盐花麦包，一颗脆红苹果。切片夹进去烤，苹果汁一滴都漏不掉。",
       "rest": false,
       "resale": 0.5,
       "service": {
@@ -335,7 +335,7 @@
       "goods": [
         "quilt_band"
       ],
-      "caption": "披肩下摆缝着细铁砂，迎风不飘。缺亚麻布去杂货店买就行。",
+      "caption": "双层披肩裁两块亚麻布，下摆缝两份铁砂。风再大，领口也扯不歪。",
       "rest": false,
       "resale": 0.5,
       "service": {
@@ -491,7 +491,7 @@
       "goods": [
         "daisy_dew"
       ],
-      "caption": "带块亚麻布来，婆婆先拿雏菊露养着花枝，回头替你编花冠。",
+      "caption": "一块亚麻布拆成线，再拿三瓶雏菊露润花枝。编好了，戴半天也不蔫。",
       "rest": false,
       "resale": 0.5,
       "service": {
@@ -517,7 +517,7 @@
         "roast_skewer",
         "baked_small_fish"
       ],
-      "caption": "硬木炭带齐没？杂货店随时有。拿来，鲜鱼肉串一块儿上炭火。",
+      "caption": "香烤小鱼、赤铜烤肉串、硬木炭各来一份。鱼我给你熏透，肉串搁上头。",
       "rest": false,
       "resale": 0.5,
       "service": {

@@ -1329,6 +1329,7 @@ func _test_paging(book: BookReaderUI) -> void:
 	_check.call(book._selected_book_id == first and paper.reverse and paper._paper.gui_disable_input, "Reversing uses an input-free copy")
 	await _tree.create_timer(0.32).timeout
 	_check.call(not paper.is_processing() and book._selected_book_id == first, "Real pages remain after turning")
+	await _test_readable_spreads(book)
 	_press(GameConstants.ACTION_MOVE_DOWN)
 	for step: int in BookReaderUI.PAGE_CYCLE.size() * 2:
 		_press(GameConstants.ACTION_PATH_ACTION)
@@ -1338,6 +1339,19 @@ func _test_paging(book: BookReaderUI) -> void:
 	_check.call(not panel.is_processing() and panel.cue == AtlasMotion.Cue.REST, "Bookmark stops processing instead of looping")
 	_press(GameConstants.ACTION_CANCEL)
 	_check.call(book.atlas.visible, "Return before opening equipment")
+
+
+func _test_readable_spreads(book: BookReaderUI) -> void:
+	var first: String = book._selected_book_id
+	for id: String in DataManager.books:
+		var pages: Array = DataManager.books[id].pages
+		for spread: int in ceili(pages.size() / 2.0):
+			book._show_book_spread(id, spread)
+			await _tree.process_frame
+			await _tree.process_frame
+			for body: RichTextLabel in [book.left_page_body, book.right_page_body]:
+				_check.call(body.get_content_height() <= body.size.y, "%s spread %d %s fits without scrolling" % [id, spread, body.name])
+	book._show_book_spread(first, 0)
 
 
 func _test_hud_width() -> void:

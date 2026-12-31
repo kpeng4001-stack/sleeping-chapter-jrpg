@@ -291,7 +291,7 @@ theme_override_constants/separation = 8
 
 [node name="LeftArt" type="TextureRect" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/LeftPage/LeftVBox"]
 visible = false
-custom_minimum_size = Vector2(0, 174)
+custom_minimum_size = Vector2(0, 148)
 layout_mode = 2
 mouse_filter = 2
 texture_filter = 2
@@ -302,7 +302,7 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_vertical = 3
 theme_type_variation = &"BookBodyText"
-theme_override_constants/line_separation = 5
+theme_override_constants/line_separation = 2
 bbcode_enabled = true
 
 [node name="LeftFootnote" type="Label" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/LeftPage/LeftVBox"]
@@ -321,7 +321,7 @@ theme_override_constants/separation = 8
 
 [node name="RightArt" type="TextureRect" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/RightPage/RightVBox"]
 visible = false
-custom_minimum_size = Vector2(0, 174)
+custom_minimum_size = Vector2(0, 148)
 layout_mode = 2
 mouse_filter = 2
 texture_filter = 2
@@ -332,7 +332,7 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_vertical = 3
 theme_type_variation = &"BookBodyText"
-theme_override_constants/line_separation = 5
+theme_override_constants/line_separation = 2
 bbcode_enabled = true
 
 [node name="RightFootnote" type="Label" parent="CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel/DetailVBox/BookSpread/PagesHBox/RightPage/RightVBox"]
