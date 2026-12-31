@@ -249,6 +249,13 @@ class SchemaTests(unittest.TestCase):
             line["emphasis"] = term
             self.assert_rejected("lines[0].emphasis")
 
+    def test_stage_cues_validate_emote_face_shake_and_pause(self):
+        line = self.jar["default"][0]["lines"][0]
+        line.update(emote={"raine": "!"}, face={"raine": "right"}, shake=2.5, pause=0.25)
+        self.assertEqual(schema.check(self.data, ROOT), [])
+        line.update(emote={"raine": "heart"}, face={"raine": "north"}, shake=True, pause=2.5)
+        self.assert_rejected("lines[0].emote", "lines[0].face", "lines[0].shake", "lines[0].pause")
+
     def test_delivery_uses_item_name(self):
         self.data["journey"]["journey"]["commissions"]["jobs"]["daily_bread"]["goal"] = "交付麦包 × 2"
         self.assert_rejected("daily_bread.goal")

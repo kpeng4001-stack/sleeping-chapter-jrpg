@@ -232,3 +232,38 @@ class StoryTests(unittest.TestCase):
         self.assertGreaterEqual(max(lengths) - min(lengths), 4)
         for bid, info in report["book_pages"].items():
             self.assertGreaterEqual(info["pages"], 4, bid)
+
+    def test_prologue_and_chapter1_pixel_ui_and_anti_ai_guardrails(self):
+        ai_cliches = ("某种意义上", "仿佛", "不得不说", "命运", "残酷的真相")
+        morning = self.data["journey"]["journey"]["morning"]
+        buckets = []
+        for step_id, step in morning["steps"].items():
+            buckets.append((f"morning.steps.{step_id}", step["lines"]))
+            for idx, branch in enumerate(step.get("choices", [])):
+                buckets.append((f"morning.steps.{step_id}.choices[{idx}]", branch["lines"]))
+        for key in ("early", "jar"):
+            buckets.append((f"morning.{key}", morning[key]))
+        for did, dlg in self.data["dialogues"]["dialogues"].items():
+            if did in ("dlg_frost_arrival", "dlg_snow_cart"):
+                continue
+            buckets.append((f"dialogues.{did}", dlg["lines"]))
+        core_props = (
+            "raine_window", "raine_compass", "raine_map_poster", "raine_bookshelf",
+            "home_kettle", "home_map_tube", "home_door_chime",
+            "pickle_jar_01", "npc_uncle_ba", "npc_roland", "npc_postman_joe", "road_signpost_01",
+            "copper_bellows", "copper_anvil", "canyon_boxes", "canyon_pot", "canyon_valve", "canyon_rolls", "npc_mia",
+        )
+        for pid in core_props:
+            for idx, block in enumerate(self.props[pid]["default"]):
+                buckets.append((f"interactables.{pid}.default[{idx}]", block["lines"]))
+        cued_lines = 0
+        for label, lines in buckets:
+            for idx, line in enumerate(lines):
+                text = line["text"]
+                self.assertLessEqual(len(text), 36, f"{label}[{idx}] exceeds 36 chars ({len(text)}): {text}")
+                self.assertNotIn("——", text, f"{label}[{idx}] uses em-dash: {text}")
+                for term in ai_cliches:
+                    self.assertNotIn(term, text, f"{label}[{idx}] contains AI cliche {term}: {text}")
+                if {"emote", "face", "shake", "pause"} & line.keys():
+                    cued_lines += 1
+        self.assertGreaterEqual(cued_lines, 25)

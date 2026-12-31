@@ -494,6 +494,27 @@ func _check_reading(sound: SfxPlayer) -> void:
 	box.click_text()
 	box.click_text()
 	box.text_speed = GameConstants.NORMAL_TEXT_SPEED
+	var stage_cues: Array[Dictionary] = []
+	var cue_listen: Callable = func(cue: Dictionary) -> void:
+		stage_cues.append(cue)
+	EventBus.stage_cue.connect(cue_listen)
+	box.start_dialogue({"lines": [
+		{"speaker": "莱恩", "portrait": "raine", "mood": "surprise", "text": "等等，先看窗外。", "emote": {"raine": "!"}, "face": {"raine": "up"}, "shake": 2.0, "pause": 0.2},
+		{"speaker": "莱恩", "portrait": "raine", "mood": "neutral", "text": "没事。"},
+	]})
+	_check.call(stage_cues.size() == 1 and stage_cues[0].get("emote", {}).get("raine") == "!", "Dialogue emits overhead emote cue")
+	_check.call(_main.world_map._bubbles.size() == 1 and _main.world_map.player.facing_dir == "up" and _main.world_map._shake_time > 0.0, "WorldMap applies bubble, turn, and camera shake")
+	box._process(0.1)
+	_check.call(box.text_label.visible_characters == 0, "Line pause holds typing before the first glyph")
+	box._process(0.15)
+	_check.call(box.text_label.visible_characters > 0 and box._is_typing, "Typing resumes cleanly after line pause")
+	box.click_text()
+	box.click_text()
+	_check.call(_main.world_map._bubbles.is_empty(), "Advancing to a line without emote clears previous bubbles")
+	box.click_text()
+	box.click_text()
+	_check.call(is_zero_approx(_main.world_map.player.camera.offset.length()), "Closing dialogue resets camera shake offset")
+	EventBus.stage_cue.disconnect(cue_listen)
 	cues.clear()
 	box.register.open("sign")
 	box.register.confirm()

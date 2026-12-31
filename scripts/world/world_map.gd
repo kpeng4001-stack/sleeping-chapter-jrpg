@@ -50,6 +50,9 @@ var _convoy: Node2D
 var _stage: Node2D
 var _staged_locals: Array[Interactable] = []
 var _stage_moves: Array[Tween] = []
+var _bubbles: Array[Node2D] = []
+var _shake_time: float = 0.0
+var _shake_power: float = 0.0
 var _camera_home: Vector2
 var _rotating_props: Array[Dictionary] = []
 
@@ -61,6 +64,7 @@ func _ready() -> void:
 	EventBus.state_changed.connect(_update_bridge)
 	EventBus.state_changed.connect(_sync_company)
 	EventBus.stage_motion.connect(_move_stage)
+	EventBus.stage_cue.connect(_apply_stage_cue)
 	EventBus.dialogue_started.connect(_stage_dialogue)
 	EventBus.dialogue_finished.connect(_clear_stage)
 	map_root.scale = Vector2.ONE
@@ -68,6 +72,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_clear_bubbles()
 	_assets.discard()
 	for room: RoomScenery in _stored.values():
 		room.discard()
@@ -193,6 +198,8 @@ func _step_actor(t: float, actor: AnimatedSprite2D, origin: Vector2, point: Vect
 
 
 func _clear_stage(_meta: Dictionary) -> void:
+	_clear_bubbles()
+	_reset_shake()
 	if _stage == null:
 		return
 	if _friend != null:
@@ -213,9 +220,143 @@ func _clear_stage(_meta: Dictionary) -> void:
 	player.camera.reset_smoothing()
 
 
+func _apply_stage_cue(cue: Dictionary) -> void:
+	_clear_bubbles()
+	if cue.is_empty():
+		_reset_shake()
+		return
+	var faces: Variant = cue.get("face")
+	if faces is Dictionary:
+		for actor_id: Variant in faces:
+			_face_actor(String(actor_id), String(faces[actor_id]))
+	var emotes: Variant = cue.get("emote")
+	if emotes is Dictionary:
+		for actor_id: Variant in emotes:
+			_spawn_bubble(String(actor_id), String(emotes[actor_id]))
+	var shake: Variant = cue.get("shake")
+	if shake is int or shake is float:
+		_shake_power = clampf(float(shake), 0.5, 6.0)
+		_shake_time = 0.28
+
+
+func _clear_bubbles() -> void:
+	for bubble: Node2D in _bubbles:
+		if is_instance_valid(bubble):
+			bubble.queue_free()
+	_bubbles.clear()
+
+
+func _reset_shake() -> void:
+	_shake_time = 0.0
+	_shake_power = 0.0
+	if is_instance_valid(player) and is_instance_valid(player.camera):
+		player.camera.offset = Vector2.ZERO
+
+
+func _resolve_cue_actor(actor_id: String) -> Node2D:
+	if _stage != null:
+		var staged: Node2D = _stage.get_node_or_null(actor_id) as Node2D
+		if staged != null:
+			return staged
+		if _stage is RailDescent:
+			var car: Node2D = _stage.get_node_or_null("railcar") as Node2D
+			if car != null:
+				var rider: Node2D = car.get_node_or_null(actor_id) as Node2D
+				if rider != null:
+					return rider
+	if actor_id == "player" or actor_id == GameState.get_leader_id():
+		return player
+	if (actor_id == "follower" or actor_id == GameState.get_follower_id()) and follower.visible:
+		return follower
+	var npc: Node2D = entities_layer.get_node_or_null("Npc_" + actor_id) as Node2D
+	if npc != null and npc.visible:
+		return npc
+	return entities_layer.get_node_or_null("Obj_" + actor_id) as Node2D
+
+
+func _face_actor(actor_id: String, direction: String) -> void:
+	if not GameConstants.FACING_VECTORS.has(direction):
+		return
+	var target: Node2D = _resolve_cue_actor(actor_id)
+	if target == null:
+		return
+	if target is AnimatedSprite2D:
+		var sprite: AnimatedSprite2D = target
+		sprite.play("idle_" + direction)
+	elif target == player:
+		player.restore_facing(direction)
+	elif target == follower:
+		follower.anim_sprite.play("idle_" + direction)
+	elif target is Interactable:
+		var prop: Interactable = target
+		if prop.anim_sprite.visible:
+			prop.anim_sprite.play("idle_" + direction)
+
+
+func _spawn_bubble(actor_id: String, kind: String) -> void:
+	var target: Node2D = _resolve_cue_actor(actor_id)
+	if target == null:
+		return
+	var bubble := Node2D.new()
+	bubble.z_index = 40
+	bubble.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bubble.position = Vector2(0.0, -58.0)
+	bubble.scale = Vector2(0.35, 0.35)
+	bubble.draw.connect(_draw_bubble.bind(bubble, kind))
+	target.add_child(bubble)
+	_bubbles.append(bubble)
+	var pop: Tween = bubble.create_tween()
+	pop.tween_property(bubble, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _draw_bubble(node: Node2D, kind: String) -> void:
+	var ink := Color("271923")
+	var fill := Color("fff5d8")
+	var edge := Color("d2b482")
+	var accent := Color("b63322")
+	node.draw_rect(Rect2(-11.0, -17.0, 22.0, 15.0), ink)
+	node.draw_rect(Rect2(-12.0, -16.0, 24.0, 13.0), ink)
+	node.draw_rect(Rect2(-10.0, -16.0, 20.0, 13.0), fill)
+	node.draw_rect(Rect2(-11.0, -15.0, 22.0, 11.0), fill)
+	node.draw_rect(Rect2(-10.0, -4.0, 20.0, 1.0), edge)
+	node.draw_colored_polygon(PackedVector2Array([Vector2(-4.0, -2.0), Vector2(4.0, -2.0), Vector2(0.0, 3.0)]), ink)
+	node.draw_colored_polygon(PackedVector2Array([Vector2(-2.0, -3.0), Vector2(2.0, -3.0), Vector2(0.0, 1.0)]), fill)
+	match kind:
+		"!":
+			node.draw_rect(Rect2(-1.5, -14.0, 3.0, 6.0), accent)
+			node.draw_rect(Rect2(-1.5, -7.0, 3.0, 2.0), accent)
+		"?":
+			var navy := Color("1d5c6b")
+			node.draw_rect(Rect2(-3.0, -14.0, 6.0, 2.0), navy)
+			node.draw_rect(Rect2(1.0, -12.0, 2.0, 2.0), navy)
+			node.draw_rect(Rect2(-1.0, -10.0, 3.0, 2.0), navy)
+			node.draw_rect(Rect2(-1.0, -7.0, 2.0, 2.0), navy)
+		"...":
+			for x: float in [-5.0, 0.0, 5.0]:
+				node.draw_rect(Rect2(x - 1.0, -10.5, 2.0, 2.0), ink)
+		"sweat":
+			var drop := Color("4ba3e3")
+			node.draw_colored_polygon(PackedVector2Array([Vector2(0.0, -14.0), Vector2(3.5, -8.5), Vector2(0.0, -5.5), Vector2(-3.5, -8.5)]), drop)
+			node.draw_rect(Rect2(-1.5, -10.0, 1.5, 2.0), Color.WHITE)
+		"angry":
+			for side_x: float in [-1.0, 1.0]:
+				for side_y: float in [-1.0, 1.0]:
+					var p := Vector2(side_x * 2.0, -9.5 + side_y * 2.0)
+					node.draw_line(p, p + Vector2(side_x * 3.0, 0.0), accent, 1.8)
+					node.draw_line(p, p + Vector2(0.0, side_y * 3.0), accent, 1.8)
+
+
 func _process(delta: float) -> void:
 	_assets.advance(player.position)
 	_advance_sky(delta)
+	if _shake_time > 0.0:
+		_shake_time = maxf(0.0, _shake_time - delta)
+		if _shake_time <= 0.0:
+			player.camera.offset = Vector2.ZERO
+		else:
+			var decay: float = _shake_time / 0.28
+			var phase: float = _shake_time * 75.0
+			player.camera.offset = Vector2(roundf(sin(phase) * _shake_power * decay), roundf(cos(phase * 1.3) * _shake_power * 0.65 * decay))
 	for entry in _rotating_props:
 		var node: Node2D = entry["node"] as Node2D
 		if is_instance_valid(node):
@@ -223,6 +364,8 @@ func _process(delta: float) -> void:
 
 
 func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_KEY) -> void:
+	_clear_bubbles()
+	_reset_shake()
 	var cfg: Dictionary = DataManager.rooms.get(room_id, {})
 	if cfg.is_empty():
 		push_error("[WorldMap] Room config not found: %s" % room_id)

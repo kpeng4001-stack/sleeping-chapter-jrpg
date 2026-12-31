@@ -7,7 +7,7 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "往北翻过山口就是赤铜峡谷。先回西境关口，把旅团的名字签上过路簿。",
+          "text": "北面山口通往赤铜峡谷。先回西境关口签好过路簿。",
           "emphasis": "过路簿"
         }
       ],
@@ -20,13 +20,16 @@
           "speaker": "米娅",
           "portrait": "mia",
           "mood": "serious",
-          "text": "副队长，站住。"
+          "text": "副队长，站住。",
+          "emote": {
+            "npc_mia": "!"
+          }
         },
         {
           "speaker": "米娅",
           "portrait": "mia",
           "mood": "serious",
-          "text": "升井的人都会摘走饭盒。先看北墙还挂着几只。",
+          "text": "升井的人都会摘饭盒。先看北墙挂着几只。",
           "emphasis": "北墙"
         }
       ],
@@ -39,7 +42,7 @@
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "serious",
-          "text": "别乱放汽！先听灶上那口汤锅。底下要是贴着管子，一开阀人就没了。",
+          "text": "别乱放汽！先听灶上汤锅，底下贴着管子一开阀要出人命。",
           "emphasis": "汤锅",
           "condition": {
             "flag": "flag_ch1_signal",
@@ -50,7 +53,7 @@
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "serious",
-          "text": "烫手！先拧左下角那只阀轮把白汽引开，旧矿轨才能放。",
+          "text": "烫手！先拧左下角那只阀轮引开白汽，旧矿轨才放得下。",
           "emphasis": "左下角",
           "condition": {
             "flag": "flag_ch1_signal"
@@ -66,7 +69,7 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "莱恩手刚抬起要敲门，铁门从里拉开了。升降台哐当一沉，战斧柄横过来托住希尔达滑歪的锅。",
+          "text": "莱恩刚抬手要敲门，铁门从里拉开。战斧柄横托住滑歪的锅，哐当一沉。",
           "sfx": "lift",
           "sfx_at": "哐当",
           "sfx_db": -7,
@@ -85,19 +88,26 @@
           "speaker": "米娅",
           "portrait": "mia",
           "mood": "neutral",
-          "text": "……真回来了，副队长。"
+          "text": "……真回来了，副队长。",
+          "pause": 0.25,
+          "emote": {
+            "npc_mia": "..."
+          }
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "embarrassed",
-          "text": "嗯。门轴还没换。"
+          "text": "嗯。门轴还没换。",
+          "emote": {
+            "hilda": "sweat"
+          }
         },
         {
           "speaker": "米娅",
           "portrait": "mia",
           "mood": "neutral",
-          "text": "罗兰派快马捎了抄件。我砸瘪那只饭盒，连凹进去的那一角都画上了。",
+          "text": "罗兰派马捎了抄件。砸瘪那只饭盒，连凹角都画上了。",
           "sketch": "lunchbox",
           "paper": [
             "西境关口 · 过路簿抄件",
@@ -109,20 +119,21 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "sweat",
-          "text": "那个坑她非逼我补的，说不画你认不出。"
+          "text": "那坑她非逼我补，说不画你认不出。"
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "embarrassed",
-          "text": "米娅……你那单子写太急，我差点真只带一人份干粮。"
+          "text": "米娅，你单子写太急，我差点只带一人干粮。"
         },
         {
           "speaker": "米娅",
           "portrait": "mia",
           "mood": "neutral",
           "text": "七份。",
-          "emphasis": "七份"
+          "emphasis": "七份",
+          "pause": 0.14
         },
         {
           "speaker": "米娅",
@@ -134,7 +145,7 @@
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "happy",
-          "text": "认得。以前你替我写七天假条，管事硬只批了一天。"
+          "text": "认得。当年你替我写七天假条，管事硬只批一天。"
         },
         {
           "speaker": "米娅",
@@ -146,26 +157,36 @@
             "红烟堡急令 · 封井钟封井",
             "当班盾卫与矿工已全员升井",
             "末行留有七处新刮掉名字的纸毛"
-          ]
+          ],
+          "emote": {
+            "npc_mia": "!"
+          }
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "surprise",
-          "text": "告示明明写着「全员升井」。那门口排的七副空担架，抬谁的？",
-          "emphasis": "全员升井"
+          "text": "告示写着「全员升井」。门口那七副空担架，抬谁？",
+          "emphasis": "全员升井",
+          "emote": {
+            "raine": "?"
+          }
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "angry",
-          "text": "炉压一高就封井捂盖子，底下还有七个大活人！"
+          "text": "炉压一高就封井捂盖子，底下还有七个大活人！",
+          "emote": {
+            "hilda": "angry"
+          },
+          "shake": 1.8
         },
         {
           "speaker": "米娅",
           "portrait": "mia",
           "mood": "serious",
-          "text": "别信墙上废纸。老规矩，自己去数北墙上的饭盒。",
+          "text": "别信废纸。老规矩，自己数北墙上的饭盒。",
           "emphasis": "北墙上的饭盒",
           "motion": {
             "hilda": [
@@ -214,11 +235,12 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "当啷！车轮咬上斜轨，接煤车轰隆下冲。岔口有个戴白瓷面具的人，正反拧支管阀。",
+          "text": "当啷！接煤车咬轨下冲。岔口有个白瓷面具，正反拧支管阀。",
           "emphasis": "支管阀",
           "sfx": "rail",
-          "sfx_at": "咬上",
+          "sfx_at": "咬轨",
           "sfx_db": -6,
+          "shake": 2.4,
           "motion": {
             "railcar": [
               288,
@@ -230,7 +252,10 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "surprise",
-          "text": "左边的岔舌没收回去！希尔达，刹车！",
+          "text": "左岔舌没收！希尔达，刹车！",
+          "emote": {
+            "raine": "!"
+          },
           "motion": {
             "railcar": [
               288,
@@ -242,7 +267,10 @@
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "angry",
-          "text": "闸把都快掰断了！喂，戴面具的，闪开！"
+          "text": "闸把快掰断了！喂，戴面具的，闪开！",
+          "emote": {
+            "hilda": "angry"
+          }
         },
         {
           "speaker": "塞恩",
@@ -250,6 +278,10 @@
           "portrait": "saen",
           "mood": "serious",
           "text": "……七副担架？井下还有人？",
+          "pause": 0.16,
+          "emote": {
+            "saen": "!"
+          },
           "motion": {
             "saen": [
               154,
@@ -261,10 +293,11 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "那人甩开阀轮，扑到轨边，把大扳手塞进岔缝，整个人压了上去。",
+          "text": "那人甩开阀轮扑向轨边，大扳手塞进岔缝死压上去。",
           "sfx": "latch",
           "sfx_at": "塞进",
           "sfx_db": -6,
+          "shake": 2.5,
           "motion": {
             "points": [
               181,
@@ -278,6 +311,9 @@
           "portrait": "saen",
           "mood": "sweat",
           "text": "松闸！过！",
+          "emote": {
+            "saen": "sweat"
+          },
           "motion": {
             "railcar": [
               288,
@@ -289,7 +325,7 @@
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "surprise",
-          "text": "过岔了！快松手，轮子要卷着你袖子了！",
+          "text": "过岔了！松手，轮子要卷袖子了！",
           "motion": {
             "railcar": [
               288,
@@ -301,7 +337,7 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "黑袖擦过车沿，抖落一层细霜。三张烤串小票跟着飘进车厢。",
+          "text": "黑袖擦过车沿，抖落一层细霜。三张烤串小票飘进车厢。",
           "sketch": "tickets",
           "paper": [
             "铁砧酒馆 · 炉边烤串",
@@ -313,13 +349,16 @@
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "serious",
-          "text": "热得烤人的矿井哪来的霜？刚才明明在反拧支管，怎么转头又拿命撬岔？"
+          "text": "烤人的矿井哪来的霜？刚反拧支管，转头又拿命撬岔？",
+          "emote": {
+            "hilda": "?"
+          }
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "serious",
-          "text": "他以为井下早空了。希尔达，灯举高点，我看一眼那根管子。"
+          "text": "他以为井下早空了。希尔达，举灯，看一眼那根管。"
         }
       ],
       "actions": [
@@ -379,7 +418,7 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "油灯举高。炉膛烧得发白，温度表针却死停蓝格，铜巨像还在闷头铲煤。",
+          "text": "炉膛烧得发白，温度表针却死停蓝格，巨像还在闷头铲煤。",
           "motion": {
             "hilda": [
               336,
@@ -391,36 +430,43 @@
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "surprise",
-          "text": "这大铁块疯了？炉壁都快化了还添煤！"
+          "text": "大铁块疯了？炉壁都快化了还添煤！",
+          "emote": {
+            "hilda": "!"
+          }
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "surprise",
-          "text": "看背后！测温管错接在报废冷管上了，它以为火快灭了！",
-          "emphasis": "测温管"
+          "text": "看背后！测温管错接在报废冷管上，它以为火快灭了！",
+          "emphasis": "测温管",
+          "emote": {
+            "raine": "!"
+          }
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "serious",
-          "text": "跟绿野那尊旧向导一样死脑筋。不打停它，炉压一炸，底下七个人全没命。"
+          "text": "跟绿野那铜卫一样死脑筋。不打停它，炉压一炸七人全完。"
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "serious",
-          "text": "我顶铁门！你盯它抓煤那只手，松手就能开阀。",
+          "text": "我顶铁门！你盯它抓煤那只手，松手就开阀。",
           "emphasis": "抓煤那只手"
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "大盾哐当抵死铁门。希尔达抄起锅勺，照传声管重敲两下：当、当。",
+          "text": "大盾哐当抵死铁门。希尔达抄勺敲传声管：当、当。",
           "sfx": "lid_reply",
           "sfx_at": "当、当",
           "sfx_db": -8,
+          "shake": 2.2,
           "motion": {
             "raine": [
               391,
@@ -468,7 +514,7 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "担架一副接一副滑出卸煤口。轮到第七副，上头小伙一翻身，竟又把手探回炉口。",
+          "text": "担架接连滑出。轮到第七副，小伙一翻身竟把手探回炉口。",
           "emphasis": "第七副",
           "motion": {
             "raine": [
@@ -485,13 +531,16 @@
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "surprise",
-          "text": "小满你不要命了？！缩手！"
+          "text": "小满你不要命了？！缩手！",
+          "emote": {
+            "hilda": "!"
+          }
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "小满蹬死车沿，硬把巨像崩断的半截铜手拖了出来，指缝还死攥着半块煤。",
+          "text": "小满蹬死车沿，硬把巨像崩断的半截铜手拖了出来。",
           "sfx": "lift",
           "sfx_at": "铜手",
           "sfx_db": -9
@@ -500,13 +549,16 @@
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "sweat",
-          "text": "拼命拖只废铜手干什么？"
+          "text": "拼命拖只废铜手干什么？",
+          "emote": {
+            "hilda": "sweat"
+          }
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "happy",
-          "text": "米娅，听得见吗？小满要焊个井下闸柄——以后上头不肯停，底下自己拉。",
+          "text": "米娅听着没？小满要焊井下闸柄，以后上头不停，底下自己拉。",
           "motion": {
             "raine": [
               384,
@@ -518,7 +570,8 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "传声管静了一秒，掉下来一声短笑。"
+          "text": "传声管静了一秒，掉下一声短笑。",
+          "pause": 0.2
         },
         {
           "speaker": "米娅",
@@ -561,10 +614,11 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "封井钟响时炉压刚退。米娅拿斧柄挑断封条，搭收印官的车直下井底，啪把换班册拍上桌。",
+          "text": "封井钟响时炉压刚退。米娅挑断封条下井，啪拍上换班册。",
           "sfx": "page_turn",
           "sfx_at": "拍上",
           "sfx_db": -8,
+          "shake": 2.0,
           "motion": {
             "npc_mia": [
               314,
@@ -593,13 +647,16 @@
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "angry",
-          "text": "三年了还这套！为抢头功拿印，七条命笔尖一划就成「借调」！"
+          "text": "三年了还这套！为抢印，七条命笔尖一划就成「借调」！",
+          "emote": {
+            "hilda": "angry"
+          }
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "阿葵往脸上又抹了把炭灰。七个黑手印啪啪按落，盖死了「借调」。",
+          "text": "阿葵往脸抹了把炭灰。七个黑手印啪啪落纸，盖死「借调」。",
           "sketch": "prints",
           "paper": [
             "红烟堡 · 夜班换班册",
@@ -611,13 +668,16 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "surprise",
-          "text": "这就是炉心里取的风信印？怪了，红光顺管壁往上爬，半道怎么往北拐？"
+          "text": "炉心里取的风信印？怪了，红光顺管壁爬，半道怎么往北拐？",
+          "emote": {
+            "raine": "?"
+          }
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "serious",
-          "text": "米娅，借我们几天。我想顺新支管查清，热气半道到底被谁截走了。",
+          "text": "米娅，借几天。我要顺新支管查清，热气半道被谁截走了。",
           "emphasis": "新支管"
         },
         {
@@ -642,7 +702,7 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "收印官脸黑得像炭，落笔一下戳破了纸。米娅面不改色把单子挪半寸，递过去第二支笔。",
+          "text": "收印官脸黑如炭，落笔戳破纸。米娅挪半寸，递出第二支笔。",
           "sfx": "quill",
           "sfx_at": "落笔",
           "sfx_db": -7,
@@ -656,7 +716,7 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "neutral",
-          "text": "炽风之印收好了。井下队长那格怎么空着，忘签了？",
+          "text": "炽风之印收好了。井下队长那格空着，忘签了？",
           "emphasis": "炽风之印",
           "sfx": "seal_resonance",
           "sfx_at": "炽风之印",
@@ -671,9 +731,19 @@
         {
           "speaker": "米娅",
           "portrait": "mia",
-          "mood": "happy",
-          "text": "先回换班房吃晚饭。我试完新闸就来。",
-          "emphasis": "换班房"
+          "mood": "neutral",
+          "text": "锅还欠我三年。回换班房，把晚饭吃了再谈走不走。",
+          "emphasis": "换班房",
+          "pause": 0.2,
+          "emote": {
+            "npc_mia": "..."
+          }
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "neutral",
+          "text": "正好过铁砧酒馆，顺手对一下白面具掉的那三张票。"
         }
       ],
       "actions": [

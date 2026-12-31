@@ -163,6 +163,7 @@ Main (scripts/main.gd)
 | `battle_finished` | `(battle: BattleEngine)` | `BattleUI` | `Main` |
 | `dialogue_id_requested` | `(dialogue_id: String)` | `MapPortal` | `Main` |
 | `stage_motion` | `(targets: Dictionary)` | `DialogueBox` | `WorldMap` |
+| `stage_cue` | `(cue: Dictionary)` | `DialogueBox` | `WorldMap` |
 | `dialogue_started` | `(payload: Dictionary)` | `DialogueBox` | `WorldMap`, `HudOverlay`, `SfxPlayer`, `Main` |
 | `dialogue_finished` | `(meta: Dictionary)` | `DialogueBox` | `HudOverlay`, `WorldMap`, `Main`, `SfxPlayer` |
 | `path_action_menu_requested` | `(target_info: Dictionary)` | `Main` | `PathActionMenu` |
