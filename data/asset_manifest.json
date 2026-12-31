@@ -4648,8 +4648,8 @@
       "tier": "final",
       "protected": false,
       "expected_size": [
-        620,
-        337
+        640,
+        440
       ]
     },
     "tutorial_codex1": {
@@ -5067,7 +5067,7 @@
       "protected": false,
       "expected_size": [
         620,
-        420
+        257
       ]
     },
     "tutorial_paper2": {
@@ -5077,8 +5077,8 @@
       "tier": "final",
       "protected": false,
       "expected_size": [
-        715,
-        440
+        610,
+        466
       ]
     },
     "tutorial_patrol1": {
@@ -5286,8 +5286,8 @@
       "tier": "final",
       "protected": false,
       "expected_size": [
-        608,
-        463
+        570,
+        445
       ]
     },
     "tutorial_study1": {
@@ -5452,7 +5452,7 @@
       "protected": false,
       "expected_size": [
         620,
-        420
+        464
       ]
     },
     "tutorial_weakness1": {

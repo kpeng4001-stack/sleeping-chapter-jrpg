@@ -89,6 +89,8 @@
 
 剧情对白和普通调查的 `default[].lines[]` 可在 `paper` 右侧配 `sketch`。急单补钩用 `seven`，关口饭盒用 `lunchbox`，三张缺角小票用 `tickets`，七枚煤灰印用 `prints`，温泉蛋用 `eggs`，湖岸草路用 `grass`，港口寄件签用 `harbor`，石井麦包留条用 `buns`，童年旧桥油纸特写用 `home`（不带纸条）。配图时每行限 16 字，不能与过路簿或桥址选点同页。`default[].lines[]` 另支持可选 `exhibit`（`window / world_map / compass / chronicle`），在 `AtticExhibit` 中呈现阁楼推窗描字、世界地图点读、旧罗盘翻盖勘察与插画残卷翻页，且不能与 `paper / sketch / register / bridge_survey` 同页。独行晨间的图案另见下文。
 
+阁楼特写从 `journey.exhibits` 读取文字。木窗三处标签与批注分别放在 `spots / sky`，描完显示 `traced`。草图四处地名与说明放在 `places / pins`。罗盘的 `compass` 三段按转动前、转动后、翻盖排列，翻盖时显示 `engraving` 与 `contents`，收件地址复用 `journey.address`。`plates` 四个题签按残卷页序排列，图、正文与红笔批注取自 `book_sol_chronicle`。各项均为非空纯文本，换行由界面处理。加载时先核对列表数量和文本类型，静态校验另查字数与未知字段。
+
 **分场演出**　独立对白的 `motion` 把演员 ID、按顺序编号的 `prop0` 等道具或 `camera` 映射到演出坐标，两轴都必须是有限数。编队 `story.roadside` 为真时在场上预摆战前道具和非队员，`first_break` 为首次破盾日志。
 
 **营火剧场**　`skits` 的可选 `unlock` 只指定一种触发条件，剧情 `flag`、普通调查 `inspect` 或成交 `trade`（`rest` 休整、`food_pair` 购入后同种料理至少两份）。仅调查可加 `requires_flag`，要求该次调查前已经点亮。原先由动作发放的剧场继续使用 `unlock_skit`。读档时先从已完成的开关和无前置的普通调查补录，再按原顺序保留已解锁的观看记录。未知或尚未开放的剧场不能提前标为已看。
@@ -211,7 +213,9 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 - 可选 `lines[].condition` 按对话开始时的状态筛选，支持 `{"flag": "flag_talked_uncle_ba", "equals": false}`。遭遇剧情每段至少保留一行无条件台词。
 - `lines[].requires_skit`、`lines[].requires_book` 分别引用已解锁的小剧场和藏书 ID。与其他条件须同时成立。可选行不能充当保底对白。例见 [dlg_frost_arrival](../data/regions/frost_mirror/dialogues.json)。
 - 演出可配置 `staging`，使用时需同时填写 `title`。镜头中心 `focus` 与脚底 `pos` 均为房间像素坐标 `[x,y]`。`actors[]` 指定角色或 NPC 的 `id`、`pos`、`facing`（四向）。可选 `props[]` 指定 `sprite_path`、`pos` 与正数 `scale`（默认 1）。
-- 台词行支持轻量低成本演出：`emote`（演员 ID 到 `!` / `?` / `...` / `sweat` / `angry` 的头顶气泡映射）、`face`（演员 ID 到四向朝向的原地转身映射）、`shake`（`0.5..6.0` 镜头轻震强度）与 `pause`（`0.05..1.5` 秒句首停顿，点击或即时显示可跳过）。
+- 台词行支持轻量低成本演出：`emote`（演员 ID 到 `!` / `?` / `...` / `sweat` / `angry` 的头顶气泡映射）、`face`（演员 ID 到四向朝向的转身映射）、`shake`（`0.5..6.0` 镜头轻震强度）与 `pause`（`0.05..1.5` 秒句首停顿，点击或即时显示可跳过）。
+- 转身的目标使用角色 ID、NPC ID 或队伍别名 `player`、`follower`，气泡还可指向物件 ID。别名优先命中场上对应的替身。站定时立即转身，走动时以到达前最后一条 `face` 为准。
+- `lines[].show_variant` 仅用于有 `staging` 的独立分场，值为已有 `sprite_variant` 的物件 ID。本场动作须开启对应开关。从该句起显示新外观，结束时依实际开关还原。借据展开时旧锅顶缸，青风之印仍在整场读完后才入手。
 - 角色未自报姓名时，`lines[].alias` 只替换名牌，保留 `speaker` 和 `portrait` 的角色对应。限单行一至六字。
 - `dlg_track` 的 `staging.railcar` 以 `pos` 指定车头起点，`riders` 列出车上演员的 ID，不可重复。乘员站位仍用房间坐标，上车后随车移动。`motion` 可移动 `railcar`、左轨道岔 `points` 与车外演员，不能单独移动乘员。过轨演出不生成交互、碰撞或战斗单位。
 - **核心字段**：`id`, `lines` (`DialogueLine[]`), `actions` (`ActionEffect[]`)。

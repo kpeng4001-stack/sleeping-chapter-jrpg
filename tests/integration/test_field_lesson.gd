@@ -131,6 +131,7 @@ func _choose_reply() -> void:
 			break
 		_key(KEY_Z)
 	_check.call(_main.dialogue_box.choices_panel.visible and GameState.party_ids == ["raine"], "Listen to the whole conversation before choosing a reply")
+	_check.call(_main.dialogue_box.choices_panel.get_rect().end.y < 260.0, "Morning choices leave the actors and basket unobstructed")
 	_key(KEY_DOWN)
 	_key(KEY_ENTER)
 	_check.call(not _main.world_map.follower.visible and GameState.party_ids == ["raine"], "The reply must finish before joining")

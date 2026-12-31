@@ -49,7 +49,9 @@ var _bridge: Dictionary = {}
 var _convoy: Node2D
 var _stage: Node2D
 var _staged_locals: Array[Interactable] = []
+var _staged_props: Array[Interactable] = []
 var _stage_moves: Array[Tween] = []
+var _arrival_facing: Dictionary[AnimatedSprite2D, String] = {}
 var _bubbles: Array[Node2D] = []
 var _shake_time: float = 0.0
 var _shake_power: float = 0.0
@@ -178,23 +180,24 @@ func _move_stage(targets: Dictionary) -> void:
 			player.camera.reset_smoothing()
 			continue
 		var actor: Node2D = _stage.get_node_or_null(key) as Node2D
-		if actor == null:
+		if actor == null or actor.position.is_equal_approx(point):
 			continue
 		var move: Tween = actor.create_tween()
 		_stage_moves.append(move)
 		if actor is AnimatedSprite2D:
+			_arrival_facing[actor as AnimatedSprite2D] = ""
 			move.tween_method(_step_actor.bind(actor, actor.position, point), 0.0, 1.0, 0.65).set_trans(Tween.TRANS_SINE)
 		else:
 			move.tween_property(actor, "position", point, 0.65).set_trans(Tween.TRANS_SINE)
 
 
 func _step_actor(t: float, actor: AnimatedSprite2D, origin: Vector2, point: Vector2) -> void:
-	if origin.is_equal_approx(point):
-		return
 	actor.position = origin.lerp(point, t)
 	TownPatrol.step(actor, point - origin, actor.position.distance_to(origin))
-	if is_equal_approx(t, 1.0):
-		actor.play(actor.animation.replace("walk_", "idle_"))
+	if t >= 1.0:
+		var facing: String = _arrival_facing.get(actor, "")
+		_arrival_facing.erase(actor)
+		actor.play(actor.animation.replace("walk_", "idle_") if facing.is_empty() else "idle_" + facing)
 
 
 func _clear_stage(_meta: Dictionary) -> void:
@@ -210,8 +213,16 @@ func _clear_stage(_meta: Dictionary) -> void:
 		if is_instance_valid(local):
 			local.show()
 	_staged_locals.clear()
+	for prop: Interactable in _staged_props:
+		if is_instance_valid(prop):
+			prop.preview_variant = false
+	_staged_props.clear()
 	_stage.hide()
+	for move: Tween in _stage_moves:
+		if move.is_valid():
+			move.kill()
 	_stage_moves.clear()
+	_arrival_facing.clear()
 	_stage.queue_free()
 	_stage = null
 	player.anim_sprite.show()
@@ -225,6 +236,11 @@ func _apply_stage_cue(cue: Dictionary) -> void:
 	if cue.is_empty():
 		_reset_shake()
 		return
+	if _stage != null and cue.has("show_variant"):
+		var prop: Interactable = entities_layer.get_node_or_null("Obj_" + String(cue.show_variant)) as Interactable
+		if prop != null and prop not in _staged_props:
+			_staged_props.append(prop)
+			prop.preview_variant = true
 	var faces: Variant = cue.get("face")
 	if faces is Dictionary:
 		for actor_id: Variant in faces:
@@ -254,6 +270,12 @@ func _reset_shake() -> void:
 
 
 func _resolve_cue_actor(actor_id: String) -> Node2D:
+	if actor_id == "player":
+		actor_id = GameState.get_leader_id()
+	elif actor_id == "follower":
+		actor_id = GameState.get_follower_id()
+	if actor_id.is_empty():
+		return null
 	if _stage != null:
 		var staged: Node2D = _stage.get_node_or_null(actor_id) as Node2D
 		if staged != null:
@@ -264,9 +286,9 @@ func _resolve_cue_actor(actor_id: String) -> Node2D:
 				var rider: Node2D = car.get_node_or_null(actor_id) as Node2D
 				if rider != null:
 					return rider
-	if actor_id == "player" or actor_id == GameState.get_leader_id():
+	if actor_id == GameState.get_leader_id():
 		return player
-	if (actor_id == "follower" or actor_id == GameState.get_follower_id()) and follower.visible:
+	if actor_id == GameState.get_follower_id() and follower.visible:
 		return follower
 	var npc: Node2D = entities_layer.get_node_or_null("Npc_" + actor_id) as Node2D
 	if npc != null and npc.visible:
@@ -282,7 +304,10 @@ func _face_actor(actor_id: String, direction: String) -> void:
 		return
 	if target is AnimatedSprite2D:
 		var sprite: AnimatedSprite2D = target
-		sprite.play("idle_" + direction)
+		if _arrival_facing.has(sprite):
+			_arrival_facing[sprite] = direction
+		else:
+			sprite.play("idle_" + direction)
 	elif target == player:
 		player.restore_facing(direction)
 	elif target == follower:

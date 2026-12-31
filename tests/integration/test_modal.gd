@@ -24,6 +24,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	await _frames()
 	await _test_duplicate_stage()
 	await _test_filtered_lines()
+	_test_stage_variant()
 	_test_callbacks()
 	_test_overlays()
 	await _test_transition()
@@ -87,6 +88,23 @@ func _test_filtered_lines() -> void:
 	_read()
 	await _tree.process_frame
 	_check.call(GameState.gold == before + 3 and _main.sound._story.is_empty(), "Accepted passage settles once")
+
+
+func _test_stage_variant() -> void:
+	var jar: Interactable = _world.entities_layer.get_node("Obj_pickle_jar_01")
+	var prop: Dictionary = DataManager.interactables.pickle_jar_01
+	var scene: Dictionary = DataManager.get_dialogue("dlg_borrow_seal")
+	var speed: int = _box.text_speed
+	_box.text_speed = GameConstants.TEXT_SPEED_FACTORS.find(0.0)
+	_box.start_dialogue({"lines": scene.lines, "staging": scene.staging})
+	_check.call(jar.prop_sprite.texture.resource_path == prop.sprite_path, "The seal still weights the jar when the scene opens")
+	_box.click_text()
+	_check.call(jar.prop_sprite.texture.resource_path == prop.sprite_variant.path, "The frying pan appears with the receipt")
+	_box.click_text()
+	_check.call(jar.prop_sprite.texture.resource_path == prop.sprite_variant.path and not GameState.has_flag(prop.sprite_variant.flag), "The staged lid persists without awarding the seal")
+	_read()
+	_check.call(jar.prop_sprite.texture.resource_path == prop.sprite_path, "A preview without settlement restores the original jar")
+	_box.text_speed = speed
 
 
 func _test_callbacks() -> void:

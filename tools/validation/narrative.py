@@ -1,7 +1,9 @@
 """Static anti-AI narrative, pixel-UI cadence, and character voice gate."""
 
 from collections import defaultdict
+from itertools import product
 from pathlib import Path
+import json
 import re
 import subprocess
 
@@ -47,7 +49,7 @@ TOUR_GUIDE_RE = re.compile(
 )
 PUNCT_SPAM_RE = re.compile(r"！{2,}|？{3,}|！？！？")
 NOTE_PATTERN = re.compile(r"纸条|便条|写着|小字|留着一行|字条|纸片")
-DIFF_TEXT_RE = re.compile(r'^\+\s*"text"\s*:\s*"((?:\\.|[^"\\])*)"')
+DIFF_TEXT_RE = re.compile(r'"text"\s*:\s*("(?:\\.|[^"\\])*")')
 
 CORE_STORY_PROPS = (
     "raine_window", "raine_compass", "raine_map_poster", "raine_bookshelf",
@@ -68,32 +70,43 @@ def _walk_lines(node: object, path: str, out: list[tuple[str, dict]]) -> None:
             _walk_lines(item, f"{path}[{idx}]", out)
 
 
-def _mutually_exclusive(prev: dict, curr: dict) -> bool:
-    c1 = prev.get("condition")
-    c2 = curr.get("condition")
-    if not isinstance(c1, dict) or not isinstance(c2, dict):
-        return False
-    if set(c1) <= {"flag", "equals"} and set(c2) <= {"flag", "equals"} and "flag" in c1 and c1["flag"] == c2.get("flag"):
-        return bool(c1.get("equals", True)) != bool(c2.get("equals", True))
-    return False
-
-
-def _effective_lines(lines: list[dict]) -> list[dict]:
-    selected: list[dict] = []
-    seen_flags: dict[str, set[bool]] = defaultdict(set)
+def _visible_sequences(lines: list[dict]):
+    """Keep each scene's switches fixed, just as DialogueBox does when opening."""
+    requirements = []
+    switches = set()
+    periods = {"day"}
+    counts = {0}
+    explored = {0}
     for line in lines:
-        cond = line.get("condition")
-        if isinstance(cond, dict) and set(cond) <= {"flag", "equals"} and "flag" in cond:
-            flag = str(cond["flag"])
-            val = bool(cond.get("equals", True))
-            if (not val) in seen_flags[flag]:
-                continue
-            seen_flags[flag].add(val)
-        selected.append(line)
-    return selected
+        cond = line.get("condition", {})
+        required = {(key, line[key]): True for key in ("requires_book", "requires_skit") if key in line}
+        if "flag" in cond:
+            required["flag", cond["flag"]] = cond.get("equals", True)
+        if "has_item" in cond:
+            required["has_item", cond["has_item"]] = True
+        switches.update(required)
+        requirements.append((cond, required))
+        if "time_of_day" in cond:
+            periods.add("night")
+        if "inspect_count_eq" in cond:
+            value = cond["inspect_count_eq"]
+            counts.update((value, value + 1))
+        counts.add(cond.get("inspect_count_gte", 0))
+        explored.add(cond.get("min_explored_objects", 0))
+
+    keys = sorted(switches)
+    for values in product((False, True), repeat=len(keys)):
+        state = dict(zip(keys, values))
+        for period, count, seen in product(sorted(periods), sorted(counts), sorted(explored)):
+            yield [(idx, lines[idx]) for idx, (cond, required) in enumerate(requirements)
+                   if cond.get("time_of_day", period) == period
+                   and cond.get("inspect_count_eq", count) == count
+                   and cond.get("inspect_count_gte", 0) <= count
+                   and cond.get("min_explored_objects", 0) <= seen
+                   and all(state[key] == value for key, value in required.items())]
 
 
-def _check_box_strict(lines: list[dict], label: str, errors: list[str], allow_trailing_dash: bool = True) -> None:
+def _check_box_strict(lines: list[dict], label: str, errors: list[str]) -> None:
     for idx, line in enumerate(lines):
         text = line.get("text", "")
         if not isinstance(text, str):
@@ -103,53 +116,32 @@ def _check_box_strict(lines: list[dict], label: str, errors: list[str], allow_tr
             errors.append(f"{where}: exceeds {MAX_MAIN_CHARS} chars ({len(text)}) for pixel UI: {text}")
         if text.count("\n") > MAX_MAIN_NEWLINES:
             errors.append(f"{where}: exceeds {MAX_MAIN_NEWLINES + 1} lines: {text}")
-        if "——" in text:
-            if not allow_trailing_dash or not text.endswith("——") or text.count("——") > 1:
-                errors.append(f"{where}: mid-sentence or dense em-dash (——) forbidden: {text}")
+        if "——" in text and (not text.endswith("——") or text.count("——") > 1):
+            errors.append(f"{where}: mid-sentence or dense em-dash (——) forbidden: {text}")
 
 
 def _check_scene_rhythm(did: str, lines: list[dict], errors: list[str]) -> None:
-    effective = _effective_lines(lines)
-    narr_run = 0
-    prev_line: dict | None = None
-    for idx, line in enumerate(lines):
-        is_narr = line.get("speaker", "旁白") == "旁白"
-        if is_narr:
-            if prev_line is not None and prev_line.get("speaker", "旁白") == "旁白" and _mutually_exclusive(prev_line, line):
-                narr_run = 1
-            else:
-                narr_run += 1
+    label = f"[Narrative] dialogues.{did}"
+    problems: set[str] = set()
+    for visible in _visible_sequences(lines):
+        narr_run = long_run = narr_count = exclaim_count = 0
+        for idx, line in visible:
+            narrator = line.get("speaker", "旁白") == "旁白"
+            text = line.get("text", "")
+            narr_count += narrator
+            exclaim_count += "！" in text
+            narr_run = narr_run + 1 if narrator else 0
+            long_run = long_run + 1 if not narrator and len(text) >= MONOTONE_LONG_CHARS else 0
             if narr_run > MAX_CONSECUTIVE_NARRATION:
-                errors.append(f"[Narrative] dialogues.{did}.lines[{idx}]: {narr_run} consecutive narration boxes (max {MAX_CONSECUTIVE_NARRATION})")
-        else:
-            narr_run = 0
-        prev_line = line
-
-    if len(effective) >= 4:
-        narr_count = sum(l.get("speaker", "旁白") == "旁白" for l in effective)
-        if narr_count / len(effective) > MAX_NARRATION_RATIO:
-            errors.append(
-                f"[Narrative] dialogues.{did}: narration ratio {narr_count}/{len(effective)} exceeds {int(MAX_NARRATION_RATIO * 100)}%"
-            )
-
-    if len(effective) >= 6:
-        exclaim_count = sum("！" in l.get("text", "") for l in effective)
-        if exclaim_count / len(effective) > MAX_EXCLAMATION_RATIO:
-            errors.append(
-                f"[Narrative] dialogues.{did}: exclamation ratio {exclaim_count}/{len(effective)} exceeds {int(MAX_EXCLAMATION_RATIO * 100)}%"
-            )
-        long_run = 0
-        for idx, line in enumerate(effective):
-            is_char = line.get("speaker", "旁白") != "旁白"
-            if is_char and len(line.get("text", "")) >= MONOTONE_LONG_CHARS:
-                long_run += 1
-                if long_run >= MONOTONE_RUN_LIMIT:
-                    errors.append(
-                        f"[Narrative] dialogues.{did}: {long_run} consecutive long character lines (>={MONOTONE_LONG_CHARS} chars); vary cadence"
-                    )
-                    break
-            else:
-                long_run = 0
+                problems.add(f"{label}.lines[{idx}]: {narr_run} consecutive narration boxes (max {MAX_CONSECUTIVE_NARRATION})")
+            if long_run == MONOTONE_RUN_LIMIT:
+                problems.add(f"{label}.lines[{idx}]: {long_run} consecutive long character lines (>={MONOTONE_LONG_CHARS} chars)")
+        total = len(visible)
+        if total >= 4 and narr_count / total > MAX_NARRATION_RATIO:
+            problems.add(f"{label}: narration ratio {narr_count}/{total} exceeds {int(MAX_NARRATION_RATIO * 100)}%")
+        if total >= 6 and exclaim_count / total > MAX_EXCLAMATION_RATIO:
+            problems.add(f"{label}: exclamation ratio {exclaim_count}/{total} exceeds {int(MAX_EXCLAMATION_RATIO * 100)}%")
+    errors.extend(sorted(problems))
 
 
 def _check_lexicon_and_punctuation(all_lines: list[tuple[str, dict]], errors: list[str]) -> None:
@@ -262,6 +254,12 @@ def _check_lore_and_docs(data: dict, root: Path, errors: list[str]) -> None:
                 errors.append(f"[Narrative] {rel}: too many em-dashes ({content.count('——')} > 3)")
 
 
+def _check_block(block: dict, path: str, errors: list[str]) -> None:
+    _check_box_strict(block.get("lines", []), path + ".lines", errors)
+    for idx, branch in enumerate(block.get("choices", [])):
+        _check_box_strict(branch.get("lines", []), f"{path}.choices[{idx}].lines", errors)
+
+
 def check(data: dict, root: Path) -> list[str]:
     errors: list[str] = []
     if not isinstance(data, dict) or not {"dialogues", "interactables", "skits", "journey"} <= data.keys():
@@ -274,9 +272,9 @@ def check(data: dict, root: Path) -> list[str]:
 
     morning = data["journey"].get("journey", {}).get("morning", {})
     for step_id, step in morning.get("steps", {}).items():
-        _check_box_strict(step.get("lines", []), f"journey.morning.steps.{step_id}.lines", errors)
-        for idx, branch in enumerate(step.get("choices", [])):
-            _check_box_strict(branch.get("lines", []), f"journey.morning.steps.{step_id}.choices[{idx}].lines", errors)
+        _check_block(step, f"journey.morning.steps.{step_id}", errors)
+    for target, aside in morning.get("asides", {}).items():
+        _check_box_strict(aside, f"journey.morning.asides.{target}", errors)
     for key in ("early", "jar"):
         _check_box_strict(morning.get(key, []), f"journey.morning.{key}", errors)
 
@@ -284,11 +282,14 @@ def check(data: dict, root: Path) -> list[str]:
         _check_box_strict(skit.get("lines", []), f"skits.{sid}.lines", errors)
 
     props = data["interactables"].get("interactables", {})
-    for pid in CORE_STORY_PROPS:
-        if pid not in props:
-            continue
-        for idx, block in enumerate(props[pid].get("default", [])):
-            _check_box_strict(block.get("lines", []), f"interactables.{pid}.default[{idx}].lines", errors)
+    milestones = data["journey"]["journey"].get("milestones", {})
+    flags = {step["flag"] for chapter in milestones.values() for step in chapter["steps"]}
+    for pid, prop in props.items():
+        for idx, block in enumerate(prop.get("default", [])):
+            advances = any(action["type"] == "set_flag" and action["key"] in flags
+                           for branch in (block, *block.get("choices", [])) for action in branch.get("actions", []))
+            if pid in CORE_STORY_PROPS or advances:
+                _check_block(block, f"interactables.{pid}.default[{idx}]", errors)
 
     all_lines: list[tuple[str, dict]] = []
     for section in ("dialogues", "interactables", "skits", "journey", "path_actions"):
@@ -309,14 +310,19 @@ def review_diff_text(diff_text: str) -> list[str]:
             continue
         if not current_file.startswith("data/regions/") or not current_file.endswith("/interactables.json"):
             continue
-        match = DIFF_TEXT_RE.match(raw)
-        if not match:
+        if not raw.startswith("+"):
             continue
-        text = match.group(1).replace('\\"', '"').replace("\\n", "\n")
-        if len(text) > MAX_MAIN_CHARS:
-            hints.append(f"{current_file}: added interactable text exceeds {MAX_MAIN_CHARS} chars ({len(text)}): {text}")
-        if "——" in text and not text.endswith("——"):
-            hints.append(f"{current_file}: added interactable text uses mid-sentence em-dash: {text}")
+        for quoted in DIFF_TEXT_RE.findall(raw):
+            try:
+                text = json.loads(quoted)
+            except json.JSONDecodeError:
+                continue
+            if len(text) > MAX_MAIN_CHARS:
+                hints.append(f"{current_file}: added interactable text exceeds {MAX_MAIN_CHARS} chars ({len(text)}): {text}")
+            if text.count("\n") > MAX_MAIN_NEWLINES:
+                hints.append(f"{current_file}: added interactable text exceeds {MAX_MAIN_NEWLINES + 1} lines: {text}")
+            if "——" in text and (not text.endswith("——") or text.count("——") > 1):
+                hints.append(f"{current_file}: added interactable text uses mid-sentence em-dash: {text}")
     return hints
 
 
