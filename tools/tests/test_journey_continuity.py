@@ -80,11 +80,58 @@ class JourneyContinuity(unittest.TestCase):
         self.assertIn("封井钟", arrival)
         self.assertIn("七天假条", arrival)
 
+    def test_canyon_papers_match_the_props_the_characters_recognize(self):
+        def illustrated(lines, symbol):
+            matches = [line for line in lines if line.get("sketch") == symbol]
+            self.assertEqual(len(matches), 1, symbol)
+            return matches[0]
+
+        order = illustrated(pages(self.scenes["dlg_borrow_seal"]), "seven")
+        self.assertIn("七份", "".join(order["paper"]))
+        self.assertIn("钩", order["text"])
+        copy = illustrated(pages(self.scenes["dlg_shift_start"]), "lunchbox")
+        for name in [self.book["band"], self.book["place"], *self.book["names"]]:
+            self.assertIn(name, "".join(copy["paper"]))
+        self.assertIn("瘪", copy["text"])
+        register = illustrated(pages(self.scenes["dlg_loan"]), "prints")
+        self.assertIn("借调", "".join(register["paper"]))
+        self.assertIn("七个", register["text"])
+        ticket = illustrated(pages(self.scenes["dlg_track"]), "tickets")
+        rolls = self.props["canyon_rolls"]["default"]
+        self.assertEqual(rolls[0]["condition"], {"flag": "flag_ch1_seal_obtained"})
+        revisit = illustrated(pages(rolls[0]), "tickets")
+        self.assertIn("三张", ticket["text"])
+        self.assertEqual(ticket["paper"], revisit["paper"])
+        self.assertIn("右角", revisit["text"])
+        self.assertNotIn("tickets", str(rolls[-1]))
+
     def test_optional_shared_route_ends_at_the_well(self):
         route = text(pages(self.skits["skit_menu"]))
         self.assertIn("石井", route)
         self.assertNotIn("我家", route)
         self.assertIn("面团", route)
+
+    def test_track_switch_opens_before_the_rescue_car_crosses(self):
+        scene = self.scenes["dlg_track"]
+        stage = scene.get("staging", {})
+        self.assertEqual({actor["id"] for actor in stage.get("actors", [])}, {"raine", "hilda", "saen"})
+        self.assertEqual(stage["railcar"]["riders"], ["raine", "hilda"])
+        lines = pages(scene)
+        masked = [line for line in lines if line["portrait"] == "saen"]
+        self.assertTrue(masked)
+        self.assertTrue(all(line.get("alias") == "白瓷面具" for line in masked))
+        self.assertNotIn("塞恩", text(lines))
+        self.assertIn("担架", text(masked))
+        switch = next(i for i, line in enumerate(lines) if "points" in line.get("motion", {}))
+        self.assertLess(lines.index(masked[0]), switch)
+        self.assertEqual(lines[switch]["sfx"], "latch")
+        points = lines[switch]["motion"]["points"]
+        ride = [(i, line["motion"]["railcar"][1]) for i, line in enumerate(lines)
+                if "railcar" in line.get("motion", {})]
+        self.assertLess(ride[0][1], points[1])
+        self.assertGreater(ride[-1][1], points[1])
+        self.assertTrue(all(y < points[1] or i > switch for i, y in ride))
+        self.assertEqual(scene["actions"], [{"type": "set_flag", "key": "flag_ch1_track"}])
 
     def test_old_signed_save_reaches_mia_with_no_extras(self):
         door = pages(self.scenes["dlg_shift_start"])

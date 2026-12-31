@@ -190,6 +190,32 @@
         "skill_survey_eye"
       ],
       "bio": "十一岁那年，他把回家的路画在麦包油纸背面，替父亲留了盏二楼黄窗。麦穗镇大半街坊都找他改图，唯有左手食指那道墨痕和那扇窗，一守就是十年。",
+      "bio_updates": [
+        {
+          "flag": "flag_prologue_seal_obtained",
+          "label": "重画新桥",
+          "mood": "happy",
+          "text": "车行邮局的图他改过十七张，父亲那本却有十年没敢下笔。一想到老头子照着旧图走，准得一脚踩进河里，他终于把桥画到了下游。"
+        },
+        {
+          "flag": "flag_prologue_completed",
+          "label": "关口署名",
+          "mood": "happy",
+          "text": "守了十年的黄窗，如今画在麦包纸上。他托罗兰捎句话，万一有个背地图筒的老头来打听他，就翻开过路簿，告诉老头，儿子出门画图去了。"
+        },
+        {
+          "flag": "flag_ch1_track",
+          "label": "接煤车",
+          "mood": "serious",
+          "text": "下坡时，他盯着左边的道岔。过了岔，他还在回头看。那人瞧见七副担架才松开阀轮，黑袖上抖落的霜，转眼就化了。"
+        },
+        {
+          "flag": "flag_ch1_completed",
+          "label": "换班房晚饭",
+          "mood": "happy",
+          "text": "莱恩照着守阀记录画起了新支管。图上多了两处红，一处是半道拐向北方的炉火，一处是希尔达推饭盒时蹭上的辣油。"
+        }
+      ],
       "advanced": [
         "skill_redirect",
         "skill_blank",
@@ -390,7 +416,39 @@
         "skill_iron_bash",
         "skill_skillet_feast"
       ],
-      "bio": "红烟堡旧日的盾卫副队长。三年前一锅扣翻克扣夜班口粮的元老，摔牌出走。一路靠一口铁锅盾讨生活，谁饿着都不行，只老把自己排在最后。",
+      "bio": "红烟堡旧日的盾卫副队长。出门带一口铁锅，赶路时当盾，歇脚时给大伙儿做饭。分饭总从最饿的那个数起，数到最后，常常忘了自己。",
+      "bio_updates": [
+        {
+          "flag": "flag_prologue_seal_obtained",
+          "label": "食堂急单",
+          "mood": "sad",
+          "text": "单子上那个「七」少了一钩，又补得快戳破了纸。她一眼就认出是米娅写的。井口食堂闭着眼都找得着，敲门却想请莱恩代劳。"
+        },
+        {
+          "flag": "flag_prologue_completed",
+          "label": "关口署名",
+          "mood": "embarrassed",
+          "text": "说好红烟堡那扇门自己敲，小哥偏要陪她去。她在他名字旁边画了只饭盒，特地把砸瘪的那一角也画了进去。"
+        },
+        {
+          "flag": "flag_ch1_arrived",
+          "label": "换班房门口",
+          "mood": "embarrassed",
+          "text": "莱恩的手刚抬起来，米娅先开了门。隔了三年，听见那声「副队长」，她嘴里只蹦出一句门轴还没换。"
+        },
+        {
+          "flag": "flag_ch1_valve",
+          "label": "阀轮边",
+          "mood": "serious",
+          "text": "三年前，她一锅扣翻克扣口粮的元老，摔牌走了。余下三十六班，全是米娅守的阀。今天她松开阀轮，叫了声「米娅队长」。"
+        },
+        {
+          "flag": "flag_ch1_completed",
+          "label": "换班房晚饭",
+          "mood": "happy",
+          "text": "三年来，她一直后悔没把锅留下。今晚才知道，米娅那天把后门留到了天亮。这回她挽起袖子，答应洗完锅再走，到了头一站就写信。"
+        }
+      ],
       "advanced": [
         "skill_cover",
         "skill_share",

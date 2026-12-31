@@ -19,6 +19,19 @@ static func keepsake(page: Control, age: float) -> void:
 
 static func paint(page: Control, symbol: String, age: float) -> void:
 	var press: float = smoothstep(0.06, 0.32, age)
+	match symbol:
+		"seven":
+			_order(page, press)
+			return
+		"lunchbox":
+			lunchbox(page, Vector2(779, 154), 1.09, Color(RUST, press))
+			return
+		"tickets":
+			_tickets(page, press)
+			return
+		"prints":
+			_prints(page, press)
+			return
 	if symbol == "buns":
 		breakfast(page, Vector2(772, 150), 1.05, press)
 		return
@@ -41,6 +54,67 @@ static func paint(page: Control, symbol: String, age: float) -> void:
 		_ram(page, ink)
 	else:
 		_ship(page, ink)
+	page.draw_set_transform(Vector2.ZERO)
+
+
+static func lunchbox(page: Control, center: Vector2, size: float, ink: Color) -> void:
+	page.draw_set_transform(center, -0.08, Vector2.ONE * size)
+	var width: float = 3.4 if size >= 1.0 else 5.2
+	page.draw_arc(Vector2(0, -20), 18, PI, TAU, 28, ink, width, true)
+	page.draw_polyline(PackedVector2Array([
+		Vector2(-54, -19), Vector2(52, -21), Vector2(55, -3), Vector2(-56, -1), Vector2(-54, -19)
+	]), ink, width, true)
+	page.draw_polyline(PackedVector2Array([
+		Vector2(-50, -1), Vector2(-48, 34), Vector2(23, 33), Vector2(31, 21),
+		Vector2(42, 23), Vector2(48, 14), Vector2(49, -3)
+	]), ink, width, true)
+	page.draw_rect(Rect2(-12, -7, 23, 14), ink, false, width, true)
+	for i: int in 3:
+		var start := Vector2(39 + i * 9, 36 - i * 6)
+		page.draw_line(start, start + Vector2(4 + i * 3, 13 - i * 4), ink, width, true)
+	page.draw_set_transform(Vector2.ZERO)
+
+
+static func _order(page: Control, press: float) -> void:
+	page.draw_set_transform(Vector2(779, 149), -0.13)
+	page.draw_circle(Vector2.ZERO, 58, Color(RUST, 0.22), false, 1.8, true)
+	page.draw_arc(Vector2(1, 2), 61, -1.5, 3.3, 48, Color(RUST, 0.36), 2.4, true)
+	page.draw_line(Vector2(-44, -7), Vector2(44, -15), INDIGO, 6.0, true)
+	page.draw_polyline(PackedVector2Array([Vector2(-9, -44), Vector2(-12, 17), Vector2(-9, 28), Vector2(0, 31)]), INDIGO, 6.0, true)
+	var hook := Color("1a3452", press)
+	page.draw_polyline(PackedVector2Array([Vector2(-4, 30), Vector2(23, 33), Vector2(35, 29), Vector2(41, 10)]), hook, 8.0, true)
+	page.draw_line(Vector2(29, 28), Vector2(42, 4), hook, 2.6, true)
+	page.draw_circle(Vector2(32, 30), 5, hook)
+	page.draw_circle(Vector2(45, 29), 1.8, hook)
+	page.draw_set_transform(Vector2.ZERO)
+
+
+static func _tickets(page: Control, press: float) -> void:
+	var edge := PackedVector2Array([Vector2(-60, -2), Vector2(-43, -19), Vector2(60, -19),
+		Vector2(60, 19), Vector2(-60, 19), Vector2(-60, -2)])
+	for i: int in 3:
+		var center := Vector2(770 + 7 * i, 102 + 46 * i)
+		page.draw_set_transform(center, -0.12 + 0.08 * i)
+		var ink := Color(RUST, press)
+		page.draw_colored_polygon(edge, Color("edbd78", press))
+		page.draw_polyline(edge, ink, 2.0, true)
+		page.draw_dashed_line(Vector2(37, -18), Vector2(37, 18), ink, 1.5, 4)
+		page.draw_line(Vector2(-43, 2), Vector2(24, -3), ink, 2.0, true)
+		for j: int in 3:
+			page.draw_rect(Rect2(-27 + j * 15, -6 - j, 11, 13), ink)
+		page.draw_circle(Vector2(48, 0), 5.5, ink, false, 1.8, true)
+	page.draw_set_transform(Vector2.ZERO)
+
+
+static func _prints(page: Control, press: float) -> void:
+	for i: int in 7:
+		var alpha: float = clampf(press * 8 - i, 0.0, 1.0)
+		var top: bool = i < 4
+		var center := Vector2(714 + (i % 4) * 40 + (0 if top else 19), 123 if top else 173)
+		page.draw_set_transform(center, sin(i * 2.2 + 1) * 0.46, Vector2(0.76, 1.0))
+		page.draw_circle(Vector2.ZERO, 21, Color("332b2a", alpha * 0.36))
+		for ring: int in 6:
+			page.draw_arc(Vector2(-1, 2), 3.0 + ring * 3.3, 0.6, TAU + 0.32, 30, Color("30282a", alpha * 0.83), 2.2, true)
 	page.draw_set_transform(Vector2.ZERO)
 
 

@@ -58,6 +58,20 @@ class SchemaTests(unittest.TestCase):
         line.update(speaker="莱恩", text="按 B 键翻书。")
         self.assert_rejected("skits.skit_watch.lines[0].text", "interactables.pickle_jar_01.default[0].lines[0].text")
 
+    def test_profiles_need_a_flag_and_must_fit_the_card(self):
+        notes = self.data["characters"]["characters"]["hilda"]["bio_updates"]
+        notes[1]["flag"] = None
+        notes[2].update(flag="", label="换班房" * 3, text="灯" * 69, mood="frown")
+        self.assert_rejected("hilda.bio_updates[1].flag", "hilda.bio_updates[2].flag",
+                             "hilda.bio_updates[2].label", "hilda.bio_updates[2].text", "hilda.bio_updates[2].mood")
+
+    def test_codex_people_require_a_real_portrait(self):
+        entries = self.data["codex"]["entries"]
+        del entries["codex_mia"]["portrait"]
+        entries["codex_roland_cape"]["portrait"] = "missing"
+        entries["codex_blaze_seal"]["portrait"] = "hilda"
+        self.assert_rejected("codex_mia.portrait", "codex_roland_cape.portrait", "codex_blaze_seal.portrait")
+
     def test_explicit_dialogue_breaks_must_fit_the_postcard(self):
         line = self.jar["default"][0]["lines"][0]
         line.pop("emphasis", None)
@@ -66,6 +80,28 @@ class SchemaTests(unittest.TestCase):
         for caption in ("天\n地\n风\n火", "天\n \n地", "天\n", "\n地"):
             line.update(text=caption)
             self.assert_rejected("interactables.pickle_jar_01.default[0].lines[0].text")
+
+    def test_story_sketches_leave_space_for_the_illustration(self):
+        scene = self.data["dialogues"]["dialogues"]["dlg_shift_start"]
+        line = scene["lines"][0]
+        line.update(sketch="lunchbox", paper=["过路簿", "莱恩", "希尔达"])
+        self.assertEqual(schema.check(self.data, ROOT), [])
+        for symbol in ("roll", "ram", "unknown", ["seven"]):
+            line["sketch"] = symbol
+            self.assert_rejected("dlg_shift_start.lines[0].sketch")
+        line.update(sketch="seven", paper=["七" * 17, "莱恩", "希尔达"])
+        self.assert_rejected("dlg_shift_start.lines[0].sketch")
+        del line["paper"]
+        self.assert_rejected("dlg_shift_start.lines[0].sketch")
+        self.jar["default"][0]["lines"][0].update(sketch="home", paper=["烤串", "存根", "取肉"])
+        self.assert_rejected("pickle_jar_01.default[0].lines[0].sketch")
+
+    def test_masked_speakers_still_need_an_actor_and_a_short_name(self):
+        line = self.data["dialogues"]["dialogues"]["dlg_track"]["lines"][0]
+        line["alias"] = "白瓷面具"
+        self.assert_rejected("dlg_track.lines[0].alias")
+        line.update(speaker="塞恩", portrait="saen", alias="一二三四五六七")
+        self.assert_rejected("dlg_track.lines[0].alias")
 
     def test_reward_illustrations_have_one_known_key_per_caption(self):
         quests = self.data["journey"]["journey"]["quests"]

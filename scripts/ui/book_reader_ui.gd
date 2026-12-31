@@ -342,7 +342,7 @@ func _render_current_tab(lesson_id: String = "") -> void:
 	_clear_list()
 	var paper: bool = _paper_page()
 	_bag_filters.visible = _active_tab == 2
-	_illustration.custom_minimum_size = Vector2(96, 96) if _active_tab == 2 else Vector2(66, 66)
+	_illustration.custom_minimum_size = Vector2(96, 96) if _active_tab in [1, 2] else Vector2(66, 66)
 	detail_body.add_theme_constant_override("line_separation", 1 if _active_tab == GameConstants.QUEST_TAB else 4)
 	_illustration.hide()
 	$CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel.theme_type_variation = &"Folio" if paper else &"SubPanel"
@@ -677,11 +677,15 @@ func _codex_clues() -> String:
 func _show_codex_detail(codex_id: String) -> void:
 	_highlight(codex_id)
 	var entry: Dictionary = DataManager.get_codex_entry(codex_id)
+	var face: String = entry.get("portrait", "")
+	_illustration.texture = DataManager.get_portrait_texture(face) if not face.is_empty() else null
+	_illustration.visible = _illustration.texture != null
 	detail_title.text = String(entry.get("title", codex_id))
-	detail_meta.text = "%s　·　%s" % [
-		String(entry.get("category", "见闻")),
-		String(entry.get("subtitle", "")),
-	]
+	var person: Dictionary = DataManager.characters.get(face, {})
+	if person.is_empty():
+		detail_meta.text = "%s　·　%s" % [entry.category, entry.subtitle]
+	else:
+		detail_meta.text = "%s　·　%d 岁　·　%s\n%s" % [person.name, person.age, person.region_name, entry.subtitle]
 	detail_body.clear()
 	detail_body.add_text(entry.description)
 	_add_section("页边的字", entry.roast_note)

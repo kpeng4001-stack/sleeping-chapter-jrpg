@@ -48,6 +48,7 @@ var _fade: float = 1.0
 var _bridge: Dictionary = {}
 var _convoy: Node2D
 var _stage: Node2D
+var _stage_moves: Array[Tween] = []
 var _camera_home: Vector2
 var _rotating_props: Array[Dictionary] = []
 
@@ -97,13 +98,15 @@ func _stage_dialogue(payload: Dictionary) -> void:
 		return
 	if is_instance_valid(_convoy):
 		_convoy.hide()
-	_stage = Node2D.new()
+	_stage = RailDescent.new() if config.has("railcar") else Node2D.new()
 	_stage.position = offset
 	_stage.y_sort_enabled = true
-	_stage.z_index = 1
+	_stage.z_index = 23 if _stage is RailDescent else 1
 	_stage.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	map_root.add_child(_stage)
 	_populate_stage(_stage, config)
+	if _stage is RailDescent:
+		_stage.board(config.railcar)
 	player.anim_sprite.hide()
 	follower.anim_sprite.hide()
 	_camera_home = player.camera.position
@@ -138,6 +141,10 @@ func _populate_stage(group: Node2D, config: Dictionary, roadside: bool = false) 
 func _move_stage(targets: Dictionary) -> void:
 	if _stage == null:
 		return
+	for previous: Tween in _stage_moves:
+		if previous.is_valid():
+			previous.custom_step(1.0)
+	_stage_moves.clear()
 	for key: String in targets:
 		var point: Vector2 = MapGeometry.vector(targets[key])
 		if key == "camera":
@@ -148,6 +155,7 @@ func _move_stage(targets: Dictionary) -> void:
 		if actor == null:
 			continue
 		var move: Tween = actor.create_tween()
+		_stage_moves.append(move)
 		if actor is AnimatedSprite2D:
 			move.tween_method(_step_actor.bind(actor, actor.position, point), 0.0, 1.0, 0.65).set_trans(Tween.TRANS_SINE)
 		else:
@@ -171,6 +179,7 @@ func _clear_stage(_meta: Dictionary) -> void:
 	if is_instance_valid(_convoy):
 		_convoy.show()
 	_stage.hide()
+	_stage_moves.clear()
 	_stage.queue_free()
 	_stage = null
 	player.anim_sprite.show()

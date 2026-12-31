@@ -26,6 +26,8 @@ var _combat: Dictionary
 var _stats: Dictionary
 var _vitals: Dictionary
 var _portrait: Texture2D
+var _bio_title: String
+var _bio: String
 var _gear: Array[String] = []
 
 
@@ -143,8 +145,7 @@ func refresh() -> void:
 	_stats = GameState.equipped_stats(actor)
 	_combat = GameState.combat_stats(actor)
 	_vitals = GameState.vitals.get(actor, {})
-	_portrait = DataManager.get_portrait_texture(_hero.portrait)
-	$Portrait.texture = _portrait
+	_refresh_profile()
 	_gear.clear()
 	for i: int in PartyPanel.SLOTS.size():
 		_gear.append(GameState.equipped_item(actor, PartyPanel.SLOTS[i], PartyPanel.slot_index(i)))
@@ -196,9 +197,22 @@ func _meter(y: int, key: String, current: int, total: int, color: Color, bar_typ
 		draw_style_box(get_theme_stylebox(&"fill", bar_type), Rect2(50, y + 12, maxf(6.0, 236.0 * ratio), 10))
 
 
+func _refresh_profile() -> void:
+	_bio_title = "人物档案"
+	_bio = _hero.bio
+	var mood: String = GameConstants.MOOD_NEUTRAL
+	for update: Dictionary in _hero.get("bio_updates", []):
+		if GameState.has_flag(update.flag):
+			_bio_title = "人物档案 · " + update.label
+			_bio = update.text
+			mood = update.mood
+	var face: String = _hero.portrait if mood == GameConstants.MOOD_NEUTRAL else _hero.id
+	_portrait = DataManager.get_portrait_texture(face, mood)
+	$Portrait.texture = _portrait
+
+
 func _bio_card() -> void:
-	var bio: String = String(_hero.get("bio", ""))
-	if bio.is_empty():
+	if _bio.is_empty():
 		return
 	var card := Rect2(36, 691, 264, 149)
 	draw_rect(Rect2(card.position + Vector2(2, 3), card.size), Color("5830141e"))
@@ -207,9 +221,9 @@ func _bio_card() -> void:
 	draw_rect(card.grow(-3), Color("d4a8625e"), false, 1.0)
 	_diamond(Vector2(50, 706), 3.0, GOLD)
 	_diamond(Vector2(50, 706), 1.6, RED)
-	_text("人物档案", 60, 712, 160, 15, RED, true)
+	_text(_bio_title, 60, 712, 222, 15, RED, true)
 	draw_line(Vector2(46, 719), Vector2(290, 719), LINE, 1.0)
-	draw_multiline_string(get_theme_font(&"font", &"InkNote"), Vector2(46, 738), bio, HORIZONTAL_ALIGNMENT_LEFT, 244, 14, 5, INK)
+	draw_multiline_string(get_theme_font(&"font", &"InkNote"), Vector2(46, 738), _bio, HORIZONTAL_ALIGNMENT_LEFT, 244, 14, 5, INK)
 
 
 func _draw() -> void:

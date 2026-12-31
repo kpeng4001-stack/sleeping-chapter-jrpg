@@ -12,8 +12,8 @@ RECORDS = {
     "books": ("id title author publisher category pages", ""),
     "characters": ("id name english_name age title region region_name role weapon_type element path_action_id "
                    "sprite_frames portrait initial_in_party stats skills bio keepsakes attack_attribute per_level",
-                   "study_paths study_skill talents trait trait_text quest_title ex_quest advanced ex_skills"),
-    "codex": ("id title category description roast_note subtitle", ""),
+                   "study_paths study_skill talents trait trait_text quest_title ex_quest advanced ex_skills bio_updates"),
+    "codex": ("id title category description roast_note subtitle", "portrait"),
     "dialogues": ("id lines actions", "staging title"),
     "encounters": ("id can_escape enemies", "clear_flag story respawn_minutes gear_drop lure rotation"),
     "enemies": ("id name level max_hp atk def spd max_shield weaknesses exp_reward gold_reward drops skills "
@@ -52,6 +52,7 @@ PLACEMENTS = {
     "encounters": ("id pos size scale", "requires_flag patrol"),
 }
 PREFIX = {"books": "book_", "codex": "codex_", "dialogues": "dlg_", "rooms": "room_", "npcs": "npc_", "skits": "skit_"}
+VALID_MOODS = {"neutral", "happy", "sweat", "surprise", "angry", "embarrassed", "sad", "serious"}
 
 
 def vector(value: object, size: int = 2) -> bool:
@@ -104,7 +105,11 @@ class Schema:
     def lines(self, obj, path, key="lines", choice=False):
         guaranteed = False
         alternatives = defaultdict(set)
-        extra = " motion paper" if path.startswith("dialogues.") else ""
+        scene = path.startswith("dialogues.")
+        keepsake = scene or (path.startswith("interactables.") and ".default[" in path and not choice)
+        extra = " motion alias" if scene else ""
+        if keepsake:
+            extra += " paper sketch"
         if path.startswith(("journey.quests.", "journey.morning.")) and not choice:
             extra = " paper"
         if path.startswith("journey.morning.steps.") and not choice:
@@ -115,6 +120,11 @@ class Schema:
                 if field in line and not isinstance(line[field], str):
                     self.fail(where + "." + field, "expected string")
             text = line["text"]
+            if "alias" in line:
+                alias = line["alias"]
+                if (not isinstance(alias, str) or not 1 <= len(alias.strip()) <= 6 or "\n" in alias
+                        or not line.get("speaker") or line.get("portrait") in (None, "", "narrator")):
+                    self.fail(where + ".alias", "expected a short name for a speaking character")
             if isinstance(text, str):
                 if "emphasis" in line:
                     term = line["emphasis"]
@@ -138,11 +148,14 @@ class Schema:
             if "sketch" in line:
                 motif = line["sketch"]
                 paper = line.get("paper")
-                if (motif not in ("harbor", "ram", "buns", "home", "roll") or (motif in ("home", "roll")) == ("paper" in line)
+                motifs = ("seven", "lunchbox", "prints", "tickets") if keepsake else ("harbor", "ram", "buns", "home", "roll")
+                if (motif not in motifs or (motif in ("home", "roll")) == ("paper" in line)
                         or (isinstance(paper, list) and any(isinstance(s, str) and len(s) > 16 for s in paper))):
-                    self.fail(where + ".sketch", "use a short letter for a stamp and no paper for the roll or memory of home")
+                    self.fail(where + ".sketch", "expected a matching illustration with short paper lines or a standalone memory")
             if "paper" in line:
                 paper = line["paper"]
+                if "bridge_survey" in line or "register" in line:
+                    self.fail(where + ".paper", "paper cannot cover an interactive map or passbook")
                 if (not isinstance(paper, list) or len(paper) != 3
                         or not all(isinstance(s, str) and s.strip() and len(s) <= 24 for s in paper)):
                     self.fail(where + ".paper", "expected three short lines")
@@ -583,7 +596,35 @@ class Schema:
                     or any(not isinstance(gate[f], str) or not gate[f].startswith("flag_") for f in ("flag", "requires_flag") if f in gate)):
                 self.fail(path, "invalid camp story trigger")
 
+    def profiles(self, tables: dict) -> None:
+        for key, hero in tables["characters"].items():
+            path = f"characters.{key}"
+            for note, where in self.children(hero, path, "bio_updates", ("flag label mood text", "")):
+                if not isinstance(note["flag"], str) or not note["flag"].strip():
+                    self.fail(where + ".flag", "expected a milestone flag")
+                for field, limit in (("label", 6), ("text", 68)):
+                    value = note[field]
+                    if (not isinstance(value, str) or not 1 <= len(value) <= limit
+                            or value.strip() != value or not value.isprintable()):
+                        self.fail(where + "." + field, f"expected one line of 1..{limit} characters")
+                mood = note["mood"]
+                if not isinstance(mood, str) or mood not in VALID_MOODS:
+                    self.fail(where + ".mood", "unknown portrait expression")
+                elif mood != "neutral":
+                    self.asset(f"res://assets/sprites/windbell/faces/{key}_{mood}.png", where + ".mood")
+        for key, entry in tables["codex"].items():
+            path = f"codex.{key}.portrait"
+            face = entry.get("portrait")
+            if entry["category"] != "人物":
+                if "portrait" in entry:
+                    self.fail(path, "portraits are only for people")
+            elif not isinstance(face, str) or not re.fullmatch("[a-z][a-z0-9_]*", face):
+                self.fail(path, "expected a portrait key")
+            else:
+                self.asset(f"res://assets/sprites/portraits/{face}.png", path)
+
     def records(self, tables: dict) -> None:
+        self.profiles(tables)
         for key, item in tables["items"].items():
             for field in ("initial_qty", "price"):
                 if type(item[field]) is not int or item[field] < 0:

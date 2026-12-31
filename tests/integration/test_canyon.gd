@@ -3,6 +3,7 @@ extends "res://tests/integration/main_scene_suite.gd"
 var _tree: SceneTree
 var _check: Callable
 var _world: WorldMap
+var _sketches: Array[String] = []
 
 
 func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
@@ -23,6 +24,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_world = _main.world_map
 	await _tree.process_frame
 	_check.call(GameState.quest_log().main.done and "工坊" in GameState.journey_progress().goal, "Old signed saves point to the workshop")
+	_expect_profiles("过路簿", "砸瘪", "embarrassed")
 	var sound: SfxPlayer = _main.sound
 	_check.call(sound.music.current_id == "canyon" and sound.ambience.current_id == "furnace", "Signed save starts in the foundry soundscape")
 	var voice: int = sound.music._active
@@ -31,8 +33,10 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	_check.call(GameState.current_room_id == "room_red_shift" and _main.dialogue_box.is_dialogue_active(), "Workshop leads to Mia")
 	_expect_stage(false)
 	_read()
+	_check.call(_sketches == ["lunchbox"], "Mia recognizes the drawing on the gate copy")
 	_expect_field()
 	_check.call(GameState.journey_progress().current == "lunchboxes" and not GameState.quest_log().main.done, "Start chapter at the shift room")
+	_expect_profiles("过路簿", "门轴", "embarrassed")
 	await _move(Vector2(70, 258))
 	_check.call(GameState.current_room_id == "room_red_shift" and _main.dialogue_box.is_dialogue_active(), "Count the boxes first")
 	_read()
@@ -63,12 +67,72 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	await _talk("Obj_canyon_valve")
 	_check.call(GameState.get_item_count("roast_skewer") == before + 5, "Issue the rescue supplies only once")
 	await _move(Vector2(70, 258))
-	_read()
+	await _ride()
+	_expect_field()
 	_check.call(GameState.has_flag("flag_ch1_track") and GameState.get_region_progress("red_canyon") == 60, "Track scene and three milestones")
+	_check.call(saves.read_slot(GameConstants.AUTO_SLOT).data.flags.get("flag_ch1_track", false), "Autosave after crossing")
+	_main._resume_room_story()
+	_check.call(not _main.dialogue_box.is_dialogue_active(), "Restoring the hall after crossing skips the switch")
 	await _rescue(saves)
 	_main.queue_free()
 	await _tree.process_frame
 	GameState.reset_new_game()
+
+
+func _expect_profiles(raine: String, hilda: String, mood: String) -> void:
+	var book: BookReaderUI = _main.book_reader_ui
+	book.open_journal(GameConstants.STATUS_PAGE)
+	var status: HeroStatus = book._status
+	_check.call(status.is_visible_in_tree() and raine in status._bio and "塞恩" not in status._bio, "Raine records only known clues " + raine)
+	status._turn(1)
+	_check.call(hilda in status._bio and status._portrait == DataManager.get_portrait_texture("hilda", mood), "Hilda recalls " + hilda)
+	_check.call(GameState.has_flag("flag_ch1_arrived") or "米娅" not in status._bio, "The signature shows the dent before Mia explains it")
+	_check.call(("后门" in status._bio) == GameState.has_flag("flag_ch1_completed"), "Mia's overnight wait stays private until supper")
+	_check.call("后门" not in DataManager.characters.hilda.bio, "Showing a profile preserves the initial biography")
+	book.close_journal()
+
+
+func _expect_codex() -> void:
+	var book: BookReaderUI = _main.book_reader_ui
+	book.open_journal(1)
+	book._show_codex_detail("codex_mia")
+	_check.call(book._illustration.is_visible_in_tree() and book._illustration.texture == DataManager.get_portrait_texture("mia"), "Mia has her own portrait")
+	_check.call("23 岁" in book.detail_meta.text and "红烟堡" in book.detail_meta.text and "七口锅" in book.detail_meta.text, "Her profile accompanies the original subtitle")
+	book._show_codex_detail("codex_blaze_seal")
+	_check.call(not book._illustration.visible and book._illustration.texture == null and "23 岁" not in book.detail_meta.text, "Non-person entries clear portrait and biography")
+	book.close_journal()
+
+
+func _ride() -> void:
+	var scene: Node2D = _world._stage
+	_check.call(scene != null and scene.has_node("railcar/raine") and scene.has_node("railcar/hilda") and scene.has_node("saen"), "Two riders meet the masked operator")
+	if scene == null or not scene.has_node("railcar"):
+		_read()
+		return
+	var car: Node2D = scene.get_node("railcar")
+	var rider: AnimatedSprite2D = car.get_node("hilda")
+	var seat: Vector2 = rider.position
+	var box: DialogueBox = _main.dialogue_box
+	var speeches: int = 0
+	for i: int in 36:
+		if not box.is_dialogue_active() or box._sketch == "tickets":
+			break
+		if not box._is_typing and box.speaker_label.text == "白瓷面具":
+			speeches += 1
+			var face: Texture2D = DataManager.get_portrait_texture("saen", "serious" if speeches == 1 else "sweat")
+			_check.call(box.portrait_rect.texture == face and box.portrait_rect.flip_h, "Mask changes expression on the far side")
+			if speeches == 2:
+				var lever: Node2D = scene.get_node("points")
+				_check.call(lever.position.x < 192 and car.position.y < lever.position.y, "Even on fast-forward the turnout clears before the cart")
+		_check.call("塞恩" not in box.speaker_label.text, "Keep the operator anonymous until Frost")
+		box.click_text()
+	_check.call(speeches == 2 and box._sketch == "tickets", "See the operator twice before the tickets fall")
+	await _tree.create_timer(0.75).timeout
+	var points: Node2D = scene.get_node("points")
+	_check.call(points.position.x < 192 and car.position.y > points.position.y and rider.position == seat, "Open turnout and carry both riders through rapid page turns")
+	_check.call(not GameState.has_flag("flag_ch1_track"), "Wait for the last line before completing the descent")
+	_read()
+	_check.call(_sketches == ["tickets"], "Find three stubs on the rescue cart")
 
 
 func _expect_stage(mia_enters: bool) -> void:
@@ -93,11 +157,16 @@ func _move(point: Vector2) -> void:
 func _read(expect_loan: bool = false) -> void:
 	var initial: Node2D = _world._stage
 	var loan_pending: bool = expect_loan
+	_sketches.clear()
+	var box: DialogueBox = _main.dialogue_box
 	for i: int in 50:
-		if not _main.dialogue_box.is_dialogue_active():
+		if not box.is_dialogue_active():
 			if expect_loan:
 				_check.call(not loan_pending, "The loan follows the seven rescues")
+				_check.call(_sketches == ["prints"], "Seven prints appear when the shift record is corrected")
 			return
+		if not box._sketch.is_empty() and not box._is_typing:
+			_sketches.append(box._sketch)
 		if loan_pending and _world._stage != initial:
 			_expect_stage(true)
 			loan_pending = false
@@ -171,13 +240,18 @@ func _rescue(saves: SaveSystem) -> void:
 	_read(true)
 	_expect_field()
 	_check.call(GameState.has_flag("flag_ch1_seal_obtained") and GameState.get_item_count("blaze_wind_seal") == 1 and GameState.gold == checkpoint.gold and GameState.get_region_progress("red_canyon") == 80, "Reload completes the loan without second payout")
+	_expect_profiles("道岔", "三十六班", "serious")
 	await _move(Vector2(506, 258))
+	await _talk("Obj_canyon_rolls")
+	_check.call(_sketches == ["tickets"], "Compare the unclaimed stubs at the bread rack")
 	await _move(Vector2(506, 258))
 	_check.call(GameState.current_room_id == "room_red_shift" and "upstairs" not in GameState.quest_log(), "Return to Mia")
 	await _talk("Npc_npc_mia", "flag_ch1_completed")
 	await _talk("Npc_npc_mia")
 	_check.call(GameState.vitals.is_empty(), "Shared supper restores both heroes")
 	_check.call("codex_mia" in GameState.unlocked_codex and "skit_rail_grill" in GameState.unlocked_skits, "Chapter 1 completion unlocks Mia codex and rail grill skit")
+	_expect_profiles("辣油", "头一站", "happy")
+	_expect_codex()
 	var tasks: Dictionary = GameState.quest_log()
 	_check.call(tasks.main.done and "upstairs" in tasks and "late_supper" in tasks and "letter_canyon" in tasks and GameState.get_region_progress("red_canyon") == 100, "Supper opens both tales and Joe's second letter without Greenfield prerequisites")
 	await _test_canyon_collections()

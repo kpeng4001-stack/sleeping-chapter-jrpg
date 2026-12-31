@@ -163,7 +163,7 @@ func _show_current_line() -> void:
 	var mood: String = String(line.get("mood", GameConstants.MOOD_NEUTRAL))
 	var portrait_key: String = String(line.get("portrait", ""))
 
-	speaker_label.text = speaker
+	speaker_label.text = line.get("alias", speaker)
 	_show_portrait(portrait_key, mood)
 
 	var sentence: String = line.get("text", "")

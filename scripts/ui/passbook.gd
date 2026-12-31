@@ -145,7 +145,7 @@ func _draw() -> void:
 			_label(_ink.names[0], 115, 509, 133, 31, INK)
 		if page >= Page.SIGNED:
 			_label(_ink.names[1], 243, 509, 161, 31, INK)
-			_lunchbox()
+			Postmark.lunchbox(self, Vector2(441, 490), 0.52, RED)
 		if page in [Page.TOWN, Page.KITCHEN]:
 			_options()
 		elif page < Page.SIGNED:
@@ -160,12 +160,6 @@ func _options() -> void:
 		if choice == i:
 			draw_rect(rect, RED)
 		_label(options[i], int(rect.position.x), int(rect.position.y) + 38, 180, 26, GOLD if i == choice else INK)
-
-
-func _lunchbox() -> void:
-	draw_rect(Rect2(417, 479, 52, 32), RED, false, 3)
-	draw_line(Vector2(415, 490), Vector2(471, 490), RED, 3)
-	draw_arc(Vector2(443, 479), 11, PI, TAU, 20, RED, 3)
 
 
 func _title() -> void:

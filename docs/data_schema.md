@@ -87,6 +87,8 @@
 
 **纸面演出**　`paper` 为随对白展示的三行短笺，每行至多 24 字。`bridge_survey.tracing` 两条说明对应选址后连续两句无条件对白，确认松手才落墨。
 
+剧情对白和普通调查的 `default[].lines[]` 可在 `paper` 右侧配 `sketch`。急单补钩用 `seven`，关口饭盒用 `lunchbox`，三张缺角小票用 `tickets`，七枚煤灰印用 `prints`。配图时每行限 16 字，不能与过路簿或桥址选点同页。独行晨间的图案另见下文。
+
 **分场演出**　独立对白的 `motion` 把演员 ID、按顺序编号的 `prop0` 等道具或 `camera` 映射到演出坐标，两轴都必须是有限数。编队 `story.roadside` 为真时在场上预摆战前道具和非队员，`first_break` 为首次破盾日志。
 
 **营火剧场**　`skits` 的可选 `unlock` 只指定一种触发条件，剧情 `flag`、普通调查 `inspect` 或成交 `trade`（`rest` 休整、`food_pair` 购入后同种料理至少两份）。仅调查可加 `requires_flag`，要求该次调查前已经点亮。原先由动作发放的剧场继续使用 `unlock_skit`。读档时先从已完成的开关和无前置的普通调查补录，再按原顺序保留已解锁的观看记录。未知或尚未开放的剧场不能提前标为已看。
@@ -113,6 +115,8 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 
 ### 2.1 `data/characters.json`（根键：`characters`）
 角色表含 17 份伙伴配置。当前主线队伍为莱恩和希尔达，配置齐全不代表已有招募剧情。
+
+状态页默认使用 `bio` 和 `portrait`。可选的 `bio_updates` 按主线步骤先后排列，每条含 `flag`、`label`（1～6 字）、`text`（1～68 字）与 `mood`。标题和正文都写成单段。开关须来自 `journey.milestones.*.steps`，不能重复或倒序。中性表情沿用原头像，其他表情须有对应的 `faces/<id>_<mood>.png`。打开状态页或换人时显示已达成的最后一条，读档按原有开关还原，存档不增加字段。
 
 每名角色的 `keepsakes` 按全局唯一 ID 索引，不能与行囊物品同名。风、火、冰、雷、叶、光、暗各一件。每件仅含 `name`（1～6 字）、`element`（技能元素，排除 none）、`trait`（战斗特性，同一角色不可重复）。`battle_rules.keepsake_traits` 为每种特性登记 `name`（1～5 字）与 `description`（1～26 字）。指路限莱恩，加餐和添柴限希尔达。`battle_rules.keepsake_resistance` 为同系伤害减免比例，大于 0 且小于 1。
 
@@ -205,6 +209,8 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 由剧情事件/进房触发的独立演出对话。
 - 可选 `lines[].condition` 按对话开始时的状态筛选，支持 `{"flag": "flag_talked_uncle_ba", "equals": false}`。遭遇剧情每段至少保留一行无条件台词。
 - 演出可配置 `staging`，使用时需同时填写 `title`。镜头中心 `focus` 与脚底 `pos` 均为房间像素坐标 `[x,y]`。`actors[]` 指定角色或 NPC 的 `id`、`pos`、`facing`（四向）。可选 `props[]` 指定 `sprite_path`、`pos` 与正数 `scale`（默认 1）。
+- 角色未自报姓名时，`lines[].alias` 只替换名牌，保留 `speaker` 和 `portrait` 的角色对应。限单行一至六字。
+- `dlg_track` 的 `staging.railcar` 以 `pos` 指定车头起点，`riders` 列出车上演员的 ID，不可重复。乘员站位仍用房间坐标，上车后随车移动。`motion` 可移动 `railcar`、左轨道岔 `points` 与车外演员，不能单独移动乘员。过轨演出不生成交互、碰撞或战斗单位。
 - **核心字段**：`id`, `lines` (`DialogueLine[]`), `actions` (`ActionEffect[]`)。
 
 ### 2.7 `data/books.json`（根键：`books`）
@@ -218,6 +224,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 ### 2.9 `data/codex.json`（根键：`entries` —— 注意根键名不是 `codex`）
 《万物见闻录》词条。
 - **核心字段**：`id`, `category`, `title`, `subtitle`, `description`, `roast_note`。
+- 「人物」词条另需 `portrait`，填写 `assets/sprites/portraits/` 下不带扩展名的头像名。能对应角色 ID 时，见闻录同时显示角色表中的姓名、年龄与出身。其他类别不填此字段。
 
 ### 2.10 `data/items.json`（根键：`items`）
 道具、料理、关键物与战利品。
