@@ -225,6 +225,7 @@ func interact() -> void:
 		"lines": entry.get("lines", []),
 		"choices": entry.get("choices", []),
 		"actions": entry.get("actions", []),
+		"staging": entry.get("staging", {}),
 		"meta": {
 			"type": GameConstants.META_TYPE_INTERACTABLE,
 			"interactable_id": interactable_id,

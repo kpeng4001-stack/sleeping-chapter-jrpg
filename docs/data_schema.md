@@ -87,7 +87,7 @@
 
 **纸面演出**　`paper` 为随对白展示的三行短笺，每行至多 24 字。`bridge_survey.tracing` 两条说明对应选址后连续两句无条件对白，确认松手才落墨。
 
-剧情对白和普通调查的 `default[].lines[]` 可在 `paper` 右侧配 `sketch`。急单补钩用 `seven`，关口饭盒用 `lunchbox`，三张缺角小票用 `tickets`，七枚煤灰印用 `prints`。配图时每行限 16 字，不能与过路簿或桥址选点同页。独行晨间的图案另见下文。
+剧情对白和普通调查的 `default[].lines[]` 可在 `paper` 右侧配 `sketch`。急单补钩用 `seven`，关口饭盒用 `lunchbox`，三张缺角小票用 `tickets`，七枚煤灰印用 `prints`，温泉蛋用 `eggs`，湖岸草路用 `grass`。配图时每行限 16 字，不能与过路簿或桥址选点同页。独行晨间的图案另见下文。
 
 **分场演出**　独立对白的 `motion` 把演员 ID、按顺序编号的 `prop0` 等道具或 `camera` 映射到演出坐标，两轴都必须是有限数。编队 `story.roadside` 为真时在场上预摆战前道具和非队员，`first_break` 为首次破盾日志。
 
@@ -107,9 +107,9 @@
 
 `prelude` 按 `GameConstants.Memory` 的小写键提供标题与一至两行短句。带立绘时标题最多 10 字、每行最多 26 字，其余分别为 24 和 31 字。操作纸条仅一行正文，所有单项禁止换行和控制字符。`inscription` 和 `address` 是敕令与寄件签。键和长度由 Schema 校验。
 
-**主线进度**　`journey.route` 按总纲顺序列八个稳定 ID，`milestones` 仅配置依序开放的部分。每项含 `title`、起始目标 `start` 和必经的 `steps`。每步以唯一已登记的 `flag` 生效，提供新目标 `goal` 和 `papers` 列表。每件纸页含唯一 `id`、`title`、笔记 `note`、页边回音 `waiting`。每项末步至少一件。可选布尔值 `on_arrival` 延迟显示本章，直到首次抵达的对白点亮首个开关。普通交互主段写入未完成的主线步骤时以章节标题显示，结束后自动保存。只有要按普通调查次数切换回访台词的首访步骤填写 `first_inspection`，指向写入该开关且首段条件为 `inspect_count_eq: 0` 的物件。触发时至少记一次调查。旧档若已有本步、后续主线或该物件的普通调查记录，首访至少记一次，缺失的通行条件只用于查询，原始开关保持不变，不重放奖励。地图指令记录不参与推导。可选条件不能写入必经步骤。纸页不占行囊，不可卖，不可消耗，无独立存档副本。旧档以已亮的最远步骤推导缺失的前序记录，回访不重复登记。每步必须登记为 `main_gate`。进房前提早于抵达，剧情遭遇按战前、胜利、交接排序。同一房间的主线提示按进度从后往前排列，避免旧指引挡住当前目标。
+**主线进度**　`journey.route` 按总纲顺序列八个稳定 ID，`milestones` 仅配置依序开放的部分。每项含 `title`、起始目标 `start` 和必经的 `steps`。每步以唯一已登记的 `flag` 生效，提供新目标 `goal` 和 `papers` 列表。每件纸页含唯一 `id`、`title`、笔记 `note`、页边回音 `waiting`。每项末步至少一件。可选布尔值 `on_arrival` 延迟显示本章，直到首次抵达的对白点亮首个开关。若普通交互主段或任一选项可写入未完成的主线步骤，则显示章节标题，整场都不累计调查次数。仅当主段或实际所选分支写入该步骤时，才在结束后自动保存。只有要按普通调查次数切换回访台词的首访步骤填写 `first_inspection`，指向写入该开关且首段条件为 `inspect_count_eq: 0` 的物件。触发时至少记一次调查。旧档若已有本步、后续主线或该物件的普通调查记录，首访至少记一次，缺失的通行条件只用于查询，原始开关保持不变，不重放奖励。地图指令记录不参与推导。可选条件不能写入必经步骤。纸页不占行囊，不可卖，不可消耗，无独立存档副本。旧档以已亮的最远步骤推导缺失的前序记录，回访不重复登记。每步必须登记为 `main_gate`。进房前提早于抵达，剧情遭遇按战前、胜利、交接排序。同一房间的主线提示按进度从后往前排列，避免旧指引挡住当前目标。
 
-**地域分片**　15 张全局表由 `DATA_PATHS` 登记。`REGION_DIRS` 中的绿野对应 [greenfield 目录](../data/regions/greenfield/)，赤铜峡谷对应 [red_canyon 目录](../data/regions/red_canyon/)。新增地域在 `data/regions/<地域 ID>/` 放齐 `rooms.json`、`interactables.json` 和 `dialogues.json`，再按地域 ID 升序在 `DataManager.REGION_DIRS` 登记目录。地域 ID 以小写字母开头，只用小写字母、数字和下划线。每片必须含唯一同名根对象，暂无记录时写空对象。房间的 `region` 必须匹配地域 ID。每张表内的 ID 跨地域唯一，禁止覆盖。表内保留原记录顺序。
+**地域分片**　15 张全局表由 `DATA_PATHS` 登记。`REGION_DIRS` 中的绿野对应 [greenfield 目录](../data/regions/greenfield/)，赤铜峡谷对应 [red_canyon 目录](../data/regions/red_canyon/)，霜镜高地对应 [frost_mirror 目录](../data/regions/frost_mirror/)。新增地域在 `data/regions/<地域 ID>/` 放齐 `rooms.json`、`interactables.json` 和 `dialogues.json`，再按地域 ID 升序在 `DataManager.REGION_DIRS` 登记目录。地域 ID 以小写字母开头，只用小写字母、数字和下划线。每片必须含唯一同名根对象，暂无记录时写空对象。房间的 `region` 必须匹配地域 ID。每张表内的 ID 跨地域唯一，禁止覆盖。表内保留原记录顺序。
 
 Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复键和跨片重名。所有分片合并后再校验传送门、落点、人物、对白与剧情开关，允许引用后加载的地域。存档继续使用房间和交互 ID、开关键及地域 ID，不保存文件路径。
 
@@ -143,7 +143,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
   - 瓦片层：`legend` (`{ "<char>": [atlas_x, atlas_y] | null }`), `ground_grid`, `wall_grid`, `overhead_grid`（每个非空 grid 必须严格满足 `height_tiles` 行 × `width_tiles` 字符）。
   - `decorations[]`（可选，可带碰撞）：`sprite_path`（`res://`）、`pos` (`[x, y]`)、`layer`（`back` 底层 / `ysort` 随角色纵深排序 / `front` 顶层光束彩旗）、`flip_h`、`z_index`。`anchor_bottom` 以底边对齐，默认在 `ysort` 层开启，`anchor_pad` 默认 16 像素。`solid_rect` 为相对 `pos` 的 [左上角偏移 x, 偏移 y, 宽, 高]。`sway` 启用风摆，可调 `sway_speed`、`sway_strength`。`rotate_speed` 单位为弧度/秒。摊位的 `keeper` 与灯光引用同一摊主。
   - 光照与云影用 `ambient_color`（RGB 三个 0～1 分量）、`cloud_shadows`（布尔值）、`lights[]`（`pos`、`color`、`energy`、`scale`，可选 `pulse`、`keeper`）。营业、日照与导览见第 2.15、2.16 节。
-  - `ambience`（可选环境氛围）：`{ "particles": "dust_motes" | "wind_petals" }`。
+  - `ambience`（可选环境氛围）：`{ "particles": "dust_motes" | "wind_petals" | "snow" }`。
   - `interactables[]`：`id`（FK→`interactables`）, `pos` (`[x, y]`), `hotspot_only`（可选 `bool`，为 `true` 时隐藏物件贴图、直接附着于底图手绘地标并显示金色呼吸闪光提示）, `sprite_path`（可选，覆盖默认贴图）, `solid`, `collider_size`, `collider_offset`, `trigger_size`, `trigger_offset`, `indicator_offset`, `gentle_breathe`, `anchor_bottom`（默认开启）, `z_index`。
   - `npcs[]`：`npc_id`（FK→`npcs`）, `pos`, `collider_size`, `collider_offset`, `trigger_size`, `trigger_offset`, `indicator_offset`。
   - 物件和 NPC 的 `trigger_size` 为正宽高，`trigger_offset` 为相对脚点的中心偏移。两者均为一对有限数值，偏移也影响多个目标重叠时的选择。
@@ -195,6 +195,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 | --- | --- |
 | `default[]` | 调查前按数组顺序取首个匹配项。未匹配会用末项，末项应能安全重复。先写已完成分支，再写可领奖分支。可参考 `npc_mayor_barton`。 |
 | `default[].lines[]` | 开始时一次筛选。调查次数在对话结束后才加一。普通调查与【勘察】独立。排班里的 `remark` 会替换整个默认条目，不能借它触发任务奖励。 |
+| `default[].staging` | 沿用剧情对白的站位格式，交互名称代替独立标题。主段台词可用 `motion` 移动演员。演出期间隐藏同 ID 的场内 NPC，结束时还原。 |
 | `default[].choice_detail` | 可选布尔。为真时要求物件有 `sprite_path`、至少两个选项。使用场景中的静态物件贴图作为选项旁的放大图，避免场景与题面不一致。无主段待执行动作且末选项无对白、无动作时，X 等效于选择该退出项。参考 `ruin_survey_plate`。 |
 | `default[].choices[]` | 每项含 `label`、分支 `lines` 和可选 `actions`。主段末行后选择，分支没有第二轮条件筛选或嵌套选项。参考 `npc_uncle_ba` 和 `npc_tov`。 |
 | `actions[]` | 结束时先登记普通调查或已看剧场，再按主段、所选分支的顺序执行动作。一次性奖励要能在重访时跳过。 |
@@ -208,6 +209,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
 ### 2.6 `data/regions/greenfield/dialogues.json`（根键：`dialogues`）
 由剧情事件/进房触发的独立演出对话。
 - 可选 `lines[].condition` 按对话开始时的状态筛选，支持 `{"flag": "flag_talked_uncle_ba", "equals": false}`。遭遇剧情每段至少保留一行无条件台词。
+- `lines[].requires_skit`、`lines[].requires_book` 分别引用已解锁的小剧场和藏书 ID。与其他条件须同时成立。可选行不能充当保底对白。例见 [dlg_frost_arrival](../data/regions/frost_mirror/dialogues.json)。
 - 演出可配置 `staging`，使用时需同时填写 `title`。镜头中心 `focus` 与脚底 `pos` 均为房间像素坐标 `[x,y]`。`actors[]` 指定角色或 NPC 的 `id`、`pos`、`facing`（四向）。可选 `props[]` 指定 `sprite_path`、`pos` 与正数 `scale`（默认 1）。
 - 角色未自报姓名时，`lines[].alias` 只替换名牌，保留 `speaker` 和 `portrait` 的角色对应。限单行一至六字。
 - `dlg_track` 的 `staging.railcar` 以 `pos` 指定车头起点，`riders` 列出车上演员的 ID，不可重复。乘员站位仍用房间坐标，上车后随车移动。`motion` 可移动 `railcar`、左轨道岔 `points` 与车外演员，不能单独移动乘员。过轨演出不生成交互、碰撞或战斗单位。

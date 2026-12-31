@@ -57,6 +57,17 @@
       "tier": "final",
       "protected": true
     },
+    "background_mist_springs": {
+      "path": "assets/sprites/frost_mirror/mist_springs.png",
+      "category": "background",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        1374,
+        1145
+      ]
+    },
     "bgm_battle": {
       "path": "assets/audio/bgm/battle.ogg",
       "category": "bgm",
@@ -3761,6 +3772,17 @@
       "expected_size": [
         12,
         10
+      ]
+    },
+    "prop_shepherd": {
+      "path": "assets/sprites/frost_mirror/shepherd.png",
+      "category": "prop",
+      "region": "frost_mirror",
+      "tier": "ai_processed",
+      "protected": true,
+      "expected_size": [
+        1330,
+        1182
       ]
     },
     "prop_survey_plate": {

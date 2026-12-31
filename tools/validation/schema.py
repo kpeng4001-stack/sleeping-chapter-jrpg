@@ -102,12 +102,14 @@ class Schema:
                 return
         self.fail(path, f"expected existing res://assets/ file {suffixes}, got {value!r}")
 
-    def lines(self, obj, path, key="lines", choice=False):
+    def lines(self, obj, path, key="lines", choice=False, collections=None):
         guaranteed = False
         alternatives = defaultdict(set)
         scene = path.startswith("dialogues.")
         keepsake = scene or (path.startswith("interactables.") and ".default[" in path and not choice)
-        extra = " motion alias" if scene else ""
+        extra = " motion alias requires_book requires_skit" if scene else ""
+        if not scene and keepsake and "staging" in obj:
+            extra += " motion"
         if keepsake:
             extra += " paper sketch"
         if path.startswith(("journey.quests.", "journey.morning.")) and not choice:
@@ -148,7 +150,7 @@ class Schema:
             if "sketch" in line:
                 motif = line["sketch"]
                 paper = line.get("paper")
-                motifs = ("seven", "lunchbox", "prints", "tickets") if keepsake else ("harbor", "ram", "buns", "home", "roll")
+                motifs = ("seven", "lunchbox", "prints", "tickets", "eggs", "grass") if keepsake else ("harbor", "ram", "buns", "home", "roll")
                 if (motif not in motifs or (motif in ("home", "roll")) == ("paper" in line)
                         or (isinstance(paper, list) and any(isinstance(s, str) and len(s) > 16 for s in paper))):
                     self.fail(where + ".sketch", "expected a matching illustration with short paper lines or a standalone memory")
@@ -164,6 +166,11 @@ class Schema:
                 if isinstance(portrait, str) and re.fullmatch(r"[a-z][a-z0-9_]*", portrait):
                     portrait = f"res://assets/sprites/portraits/{portrait}.png"
                 self.asset(portrait, where + ".portrait")
+            if "requires_skit" in line or "requires_book" in line:
+                for field, table in (("requires_skit", "skits"), ("requires_book", "books")):
+                    if field in line and (not isinstance(line[field], str) or not collections or line[field] not in collections[table]):
+                        self.fail(where + "." + field, "expected a known collection entry")
+                continue
             cond = line.get("condition", {})
             if cond == {}:
                 guaranteed = True
@@ -665,7 +672,7 @@ class Schema:
             self.fail("dlg_west_farewell.register", "expected address, signatures and final title")
         for name in ("dialogues", "skits"):
             for key, obj in tables[name].items():
-                self.lines(obj, f"{name}.{key}")
+                self.lines(obj, f"{name}.{key}", collections=tables)
         for key, obj in tables["characters"].items():
             action = obj["path_action_id"]
             if not isinstance(action, str) or tables["path_actions"].get(action, {}).get("actor_id") != key:
@@ -729,7 +736,7 @@ class Schema:
                 self.asset(obj["sprite_path"], path + ".sprite_path")
             if not obj["default"] and "wind_dial" not in obj:
                 self.fail(path + ".default", "expected a default interaction")
-            entries = list(self.children(obj, path, "default", ("lines", "actions choices choice_detail condition")))
+            entries = list(self.children(obj, path, "default", ("lines", "actions choices choice_detail condition staging")))
             if "quest" in obj and self.fields(obj["quest"], path + ".quest", "lines choices"):
                 entries.append((obj["quest"], path + ".quest"))
             for entry, where in entries:
@@ -861,6 +868,9 @@ class Schema:
             bounds = self._dimensions(room, path)
             if not bounds:
                 continue
+            ambience = room.get("ambience", {})
+            if not isinstance(ambience, dict) or ambience.get("particles", "") not in ("", "dust_motes", "wind_petals", "snow"):
+                self.fail(path + ".ambience", "unknown particle mode")
             if room["tile_size"] != 32:
                 self.fail(path + ".tile_size", "expected 32")
             if room.get("backdrop_path"):

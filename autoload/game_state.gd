@@ -1138,6 +1138,10 @@ func _milestone_title(entry: Dictionary) -> String:
 			continue
 		if DataManager.story_steps.has(effect.key):
 			return DataManager.story_steps[effect.key].title
+	for branch: Dictionary in entry.get("choices", []):
+		var title: String = _milestone_title(branch)
+		if not title.is_empty():
+			return title
 	return ""
 
 

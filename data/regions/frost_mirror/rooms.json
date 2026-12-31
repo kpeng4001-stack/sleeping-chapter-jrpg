@@ -1,0 +1,216 @@
+{
+  "rooms": {
+    "room_frost_springs": {
+      "id": "room_frost_springs",
+      "name": "霜镜高地 · 白雾温泉乡",
+      "region": "frost_mirror",
+      "subtitle": "蓝帘客栈在西北　东临牧人冰湖　南归山口工坊",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [0, 0],
+      "ambient_color": [0.99, 0.98, 1],
+      "cloud_shadows": false,
+      "player_spawn": [285, 354],
+      "spawn_points": {
+        "default": [285, 354],
+        "from_forge": [285, 354]
+      },
+      "ambience": {
+        "particles": "snow"
+      },
+      "legend": {
+        ".": null
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [],
+      "collision_rects": [
+        [0, 0, 576, 175],
+        [0, 175, 95, 42],
+        [0, 217, 133, 80],
+        [0, 297, 102, 67],
+        [0, 364, 137, 31],
+        [0, 395, 175, 18],
+        [0, 413, 232, 67],
+        [463, 175, 113, 40],
+        [447, 215, 129, 104],
+        [470, 319, 106, 58],
+        [425, 377, 151, 35],
+        [338, 412, 238, 68],
+        [232, 467, 106, 13]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/frost_mirror/mist_springs.png",
+          "pos": [288, 240],
+          "layer": "back"
+        }
+      ],
+      "lights": [
+        {
+          "pos": [127, 120],
+          "color": [1, 0.67, 0.3],
+          "energy": 0.43,
+          "scale": 0.85,
+          "pulse": 0.12
+        },
+        {
+          "pos": [225, 120],
+          "color": [1, 0.67, 0.3],
+          "energy": 0.43,
+          "scale": 0.85,
+          "pulse": 0.12
+        },
+        {
+          "pos": [509, 127],
+          "color": [1, 0.67, 0.3],
+          "energy": 0.43,
+          "scale": 0.85,
+          "pulse": 0.12
+        },
+        {
+          "pos": [106, 345],
+          "color": [1, 0.67, 0.3],
+          "energy": 0.43,
+          "scale": 0.85,
+          "pulse": 0.12
+        },
+        {
+          "pos": [463, 345],
+          "color": [1, 0.67, 0.3],
+          "energy": 0.43,
+          "scale": 0.85,
+          "pulse": 0.12
+        }
+      ],
+      "interactables": [
+        {
+          "id": "frost_shepherd",
+          "pos": [402, 287],
+          "solid": true,
+          "collider_size": [44, 14],
+          "collider_offset": [
+            0,
+            -7
+          ],
+          "trigger_size": [82, 70],
+          "trigger_offset": [0, 3],
+          "indicator_offset": [
+            -11,
+            -63
+          ],
+          "gentle_breathe": true
+        },
+        {
+          "id": "frost_pool",
+          "pos": [132, 265],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [66, 73],
+          "trigger_offset": [0, 1],
+          "indicator_offset": [
+            -43,
+            -24
+          ]
+        },
+        {
+          "id": "frost_eggs",
+          "pos": [441, 177],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [86, 66],
+          "trigger_offset": [-7, 5],
+          "indicator_offset": [
+            18,
+            -55
+          ]
+        }
+      ],
+      "npcs": [
+        {
+          "npc_id": "npc_noah",
+          "pos": [186, 216],
+          "collider_size": [18, 12],
+          "collider_offset": [
+            0,
+            -4
+          ],
+          "trigger_size": [70, 72],
+          "trigger_offset": [0, 10],
+          "indicator_offset": [
+            0,
+            -56
+          ]
+        }
+      ],
+      "portals": [
+        {
+          "id": "springs_to_forge",
+          "pos": [284, 446],
+          "size": [98, 39],
+          "target_room": "room_copper_forge",
+          "target_spawn": "from_frost",
+          "label": "山口工坊",
+          "show_label": true
+        }
+      ],
+      "arrival": {
+        "requires_flag": "flag_ch1_completed",
+        "complete_flag": "flag_ch2_arrived",
+        "dialogue": "dlg_frost_arrival"
+      },
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_ch2_grass"
+          },
+          "text": "沿南边的雪橇印回山口工坊"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch2_shore"
+          },
+          "text": "蓝门帘前，把红铅笔借给诺亚"
+        },
+        {
+          "condition": {},
+          "text": "去东边冰湖找牵羊的牧童"
+        }
+      ]
+    }
+  }
+}

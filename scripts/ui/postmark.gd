@@ -20,6 +20,12 @@ static func keepsake(page: Control, age: float) -> void:
 static func paint(page: Control, symbol: String, age: float) -> void:
 	var press: float = smoothstep(0.06, 0.32, age)
 	match symbol:
+		"eggs":
+			_eggs(page, press)
+			return
+		"grass":
+			_grass_route(page, press)
+			return
 		"seven":
 			_order(page, press)
 			return
@@ -72,6 +78,40 @@ static func lunchbox(page: Control, center: Vector2, size: float, ink: Color) ->
 	for i: int in 3:
 		var start := Vector2(39 + i * 9, 36 - i * 6)
 		page.draw_line(start, start + Vector2(4 + i * 3, 13 - i * 4), ink, width, true)
+	page.draw_set_transform(Vector2.ZERO)
+
+
+static func _eggs(page: Control, press: float) -> void:
+	for side: int in [-1, 1]:
+		page.draw_set_transform(Vector2(775 + 34 * side, 161 - 6 * side), 0.21 * side, Vector2(0.77, 1.0))
+		page.draw_circle(Vector2.ZERO, 39, Color(FLOUR, press))
+		page.draw_circle(Vector2.ZERO, 40, Color(RUST, press), false, 3.5, true)
+		page.draw_arc(Vector2.ZERO, 32, 0.44, 1.62, 16, Color(CRUST, press), 4.0, true)
+		for x: int in [-9, 8]:
+			page.draw_polyline(PackedVector2Array([
+				Vector2(x, -47), Vector2(x + 4, -55), Vector2(x - 2, -62), Vector2(x, -70)
+			]), Color(BLUE, press), 2.5, true)
+	page.draw_set_transform(Vector2.ZERO)
+
+
+static func _grass_route(page: Control, press: float) -> void:
+	page.draw_set_transform(Vector2(771, 144), -0.08)
+	var lake := PackedVector2Array([Vector2(-61, -41), Vector2(-27, -62), Vector2(34, -60),
+		Vector2(74, -37), Vector2(72, -1), Vector2(38, 16), Vector2(-7, 4), Vector2(-35, 8), Vector2(-61, -41)])
+	page.draw_colored_polygon(lake, Color(BLUE, 0.16))
+	page.draw_polyline(lake, INDIGO, 2.8, true)
+	for x: int in [-20, 0, 20]:
+		page.draw_line(Vector2(x, -40), Vector2(x, -9), RUST, 3.0, true)
+	page.draw_line(Vector2(-28, -23), Vector2(28, -28), RUST, 3.0, true)
+	for x: int in [54, 70, 86]:
+		for lean: int in [-8, 0, 6]:
+			page.draw_line(Vector2(x, 55), Vector2(x + lean, 40 + absi(lean)), Color("627141"), 3.2, true)
+	var path := PackedVector2Array([Vector2(-92, -23), Vector2(-75, 9), Vector2(-57, 30),
+		Vector2(-20, 26), Vector2(16, 46), Vector2(42, 49)])
+	var tip: float = press * (path.size() - 1)
+	for i: int in ceili(tip):
+		page.draw_line(path[i], path[i].lerp(path[i + 1], minf(1.0, tip - i)), Color("af3329"), 4.0, true)
+	page.draw_circle(path[0], 5.0, RUST)
 	page.draw_set_transform(Vector2.ZERO)
 
 

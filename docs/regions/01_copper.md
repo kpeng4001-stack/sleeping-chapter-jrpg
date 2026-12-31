@@ -2,7 +2,7 @@
 
 [上一章](00_greenfield_story.md) · [故事总纲](../story_bible.md) · [下一章](02_frost.md)
 
-**已实装至换班房晚饭、炽风之印共鸣与乔的第二封信。** [可玩路线与两条手记](01_red_canyon_story.md) · [主线对白](../../data/regions/red_canyon/dialogues.json) · [物件与回访](../../data/regions/red_canyon/interactables.json)。北上霜镜高地的路线留待后续接入。
+**已实装至换班房晚饭、炽风之印共鸣与乔的第二封信。** [可玩路线与两条手记](01_red_canyon_story.md) · [主线对白](../../data/regions/red_canyon/dialogues.json) · [物件与回访](../../data/regions/red_canyon/interactables.json)。散席后，山口工坊东门的货车可送旅团到白雾温泉乡。
 
 **地域风貌**　红烟堡挂在峡谷峭壁上，蒸汽管道像铁肋骨箍着整座矿城，空气里混着铁锈、煤灰和辣油味。七层暖阁里的元老院只在纸面上办公，笔尖一划便能把井下七个大活人记成「借调修缮」，敲响封井钟封死矿道。
 

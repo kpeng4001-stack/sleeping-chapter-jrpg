@@ -227,6 +227,15 @@
       "roast_note": "「她喊了一路副队长。等希尔达说要把锅洗完再走，米娅才叫了她的名字。」",
       "portrait": "mia"
     },
+    "codex_noah": {
+      "id": "codex_noah",
+      "category": "人物",
+      "title": "占星学徒·诺亚",
+      "subtitle": "算得清半年柴钱，走不出半里直路",
+      "description": "寒钟修道院的占星学徒。肉汤一年比一年稀，他一路查到化冻水管的柴耗，换来恩师安排的半年南行。回到山脚，档案库的钥匙还没拿到，倒给羊群画出了今年头一条草路。",
+      "roast_note": "「我问他这张图要不要署名。他说先让羊走一趟，羊肯吃草再签。」",
+      "portrait": "noah"
+    },
     "codex_blaze_seal": {
       "id": "codex_blaze_seal",
       "category": "器物",

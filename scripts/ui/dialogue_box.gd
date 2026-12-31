@@ -64,6 +64,10 @@ func start_dialogue(payload: Dictionary) -> void:
 	var incoming_lines: Array = payload.get("lines", [])
 	var selected: Array = []
 	for line: Dictionary in incoming_lines:
+		if "requires_skit" in line and line.requires_skit not in GameState.unlocked_skits:
+			continue
+		if "requires_book" in line and line.requires_book not in GameState.unlocked_books:
+			continue
 		if GameState.evaluate_condition(line.get("condition", {}), payload.get("meta", {}).get("interactable_id", "")):
 			selected.append(line)
 	if selected.is_empty():
@@ -346,7 +350,8 @@ func _present_choices() -> void:
 		choices_panel.size = _choices_origin.size
 		choices_panel.size.y = maxf(choices_panel.size.y, choices_vbox.get_combined_minimum_size().y + choices_panel.get_theme_stylebox("panel").get_minimum_size().y)
 		var bottom: float = portrait_rect.position.y if portrait_rect.flip_h else $BoxPanel.position.y
-		choices_panel.position.y = bottom - choices_panel.size.y - 16.0
+		var leave_stage_clear: bool = _meta.has("milestone") and not _lines[_line_index].has("paper")
+		choices_panel.position.y = 46.0 if leave_stage_clear else bottom - choices_panel.size.y - 16.0
 	_selected_choice_idx = 0
 	_choice_buttons[0].theme_type_variation = &"IconChosen"
 
@@ -380,6 +385,10 @@ func _select_choice(idx: int) -> void:
 
 	for eff: Dictionary in chosen.get("actions", []):
 		_pending_actions.append(eff)
+	if _meta.has("milestone") and not _pending_actions.any(func(effect: Dictionary) -> bool:
+		return effect.type == GameConstants.EFFECT_SET_FLAG and DataManager.story_steps.has(effect.key)
+	):
+		_meta.erase("milestone")
 
 	var branch_lines: Array = chosen.get("lines", [])
 	if branch_lines.is_empty():

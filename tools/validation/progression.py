@@ -70,7 +70,7 @@ def _stages(key, entries, capacity, milestones, errors):
                 after.update({a["key"]: a.get("value", True) for a in effects if a["type"] == "set_flag"})
                 gained = {a["id"] for a in effects if a["type"] == "add_item"}
                 scene = any(a["type"] == "set_flag" and a["key"] in milestones and not flags.get(a["key"])
-                            for a in entry.get("actions", []))
+                            for branch in _branches(entry) for a in branch)
                 visits = count if scene else count + 1
                 later = _requirements(conditions, index, visits, seen + int(count == 0 and visits > 0), period, held | gained)
                 if later is not None and all(after.get(k, on) == on for k, on in later.items()):

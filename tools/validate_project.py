@@ -714,6 +714,10 @@ def check_story(data: dict) -> None:
 
     dialogues = data["dialogues"]["dialogues"]
     cast = {**data["characters"]["characters"], **data["npcs"]["npcs"]}
+    for key, prop in data["interactables"]["interactables"].items():
+        for i, entry in enumerate(prop.get("default", [])):
+            if "staging" in entry:
+                check_staging(f"{key}.default[{i}]", dict(entry, title=prop["display_name"]), cast)
     for key, dialogue in dialogues.items():
         check_bridge_survey(key, dialogue.get("lines", []))
         if "staging" in dialogue:

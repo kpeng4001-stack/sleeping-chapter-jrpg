@@ -47,6 +47,12 @@ class ProgressionTests(unittest.TestCase):
             validator.check_staging("dlg_track", scene, cast)
             self.assertIn("Invalid motion", str(errors))
 
+    def test_interaction_rejects_a_duplicate_actor(self):
+        entry = self.objects["frost_shepherd"]["default"][-1]
+        actor = {"id": "raine", "pos": [290, 245], "facing": "up"}
+        entry["staging"] = {"focus": [288, 240], "actors": [actor, actor]}
+        self.assertIn("Invalid or repeated actor in frost_shepherd.default", str(self.errors()))
+
     def test_hint_for_a_later_stage_cannot_be_shadowed(self):
         rows = self.rooms["room_ember_hall"]["hints"]
         rows[0], rows[1] = rows[1], rows[0]

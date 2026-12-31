@@ -1,5 +1,14 @@
 {
   "npcs": {
+    "npc_noah": {
+      "id": "npc_noah",
+      "name": "诺亚",
+      "title": "寒钟修道院占星学徒",
+      "sprite_frames": "res://assets/sprites/windbell/field/noah.tres",
+      "portrait": "res://assets/sprites/portraits/noah.png",
+      "default_facing": "down",
+      "interactable_id": "npc_noah"
+    },
     "npc_uncle_ba": {
       "id": "npc_uncle_ba",
       "name": "老巴叔",
