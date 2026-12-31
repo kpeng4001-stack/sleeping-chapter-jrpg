@@ -105,20 +105,20 @@ script = ExtResource("trail")
 
 [node name="Body" type="Label" parent="TrailGuide"]
 layout_mode = 0
-offset_left = 602.0
-offset_top = 160.0
+offset_left = 584.0
+offset_top = 172.0
 offset_right = 1048.0
-offset_bottom = 196.0
+offset_bottom = 208.0
 theme_override_font_sizes/font_size = 16
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="Read" type="Button" parent="TrailGuide"]
 layout_mode = 0
-offset_left = 884.0
-offset_top = 123.0
-offset_right = 966.0
-offset_bottom = 155.0
+offset_left = 856.0
+offset_top = 135.0
+offset_right = 960.0
+offset_bottom = 167.0
 tooltip_text = "查看这一步的图文教学。F1 回到上次阅读处。"
 focus_mode = 0
 mouse_default_cursor_shape = 2
@@ -128,10 +128,10 @@ text = "看图解"
 
 [node name="Fold" type="Button" parent="TrailGuide"]
 layout_mode = 0
-offset_left = 970.0
-offset_top = 123.0
+offset_left = 966.0
+offset_top = 135.0
 offset_right = 1048.0
-offset_bottom = 155.0
+offset_bottom = 167.0
 tooltip_text = "收起这一步的指引，仍可在手账中回看"
 focus_mode = 0
 mouse_default_cursor_shape = 2

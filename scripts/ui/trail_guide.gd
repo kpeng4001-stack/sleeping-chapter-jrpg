@@ -4,7 +4,7 @@ extends Control
 signal read_requested(id: String)
 
 const PIN := preload("res://assets/sprites/ui/atlas_pin.svg")
-const PAPER := Rect2(584, 114, 478, 92)
+const PAPER := Rect2(566, 126, 496, 92)
 const INK := Color("402619")
 const RUST := Color("942f18")
 
@@ -106,8 +106,8 @@ func _draw() -> void:
 	if not body.visible:
 		return
 	draw_style_box(get_theme_stylebox("panel", "Postcard"), PAPER)
-	draw_texture_rect(PIN, Rect2(600, 125, 24, 28), false)
-	draw_string(get_theme_font("font", "InkTitle"), Vector2(630, 147), _tip.heading, HORIZONTAL_ALIGNMENT_LEFT, 248, 18, RUST)
+	draw_texture_rect(PIN, Rect2(582, 137, 24, 28), false)
+	draw_string(get_theme_font("font", "InkTitle"), Vector2(612, 159), _tip.heading, HORIZONTAL_ALIGNMENT_LEFT, 238, 18, RUST)
 
 
 func _point(at: Vector2) -> void:

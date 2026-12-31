@@ -5,10 +5,10 @@ signal completed
 
 const FOLIO := Rect2(44, 26, 992, 614)
 const SKY_RECT := Rect2(84, 108, 912, 424)
-const MAP_RECT := Rect2(82, 104, 594, 476)
+const MAP_RECT := Rect2(82, 102, 594, 450)
 const PLATE_RECT := Rect2(76, 108, 456, 434)
 const BTN_PREV := Rect2(84, 570, 178, 46)
-const BTN_MAIN := Rect2(416, 570, 260, 46)
+const BTN_MAIN := Rect2(388, 570, 316, 46)
 const BTN_NEXT := Rect2(818, 570, 178, 46)
 const COMPASS_ART := preload("res://assets/sprites/market/houses/compass.png")
 const BRUSH := preload("res://assets/sprites/ui/atlas_brush.svg")
@@ -260,7 +260,7 @@ func _click(point: Vector2) -> void:
 			if center.distance_to(point) <= 56.0:
 				_select_spot(i)
 				return
-			var row := Rect2(702, 162 + i * 74, 286, 62)
+			var row := Rect2(704, 152 + i * 58, 284, 48)
 			if row.has_point(point):
 				_select_spot(i)
 				return
@@ -351,20 +351,20 @@ func _draw_world_map() -> void:
 		draw_circle(at, 17.0 if active else 13.0, RED if active else (TEAL if seen else Color("5c4738")))
 		draw_arc(at, 17.0 if active else 13.0, 0.0, TAU, 28, GOLD, 2.0, true)
 		_caption("✓" if seen and not active else str(i + 1), Rect2(at.x - 16, at.y - 16, 32, 32), 17, CREAM, true)
-	var side := Rect2(694, 104, 304, 476)
+	var side := Rect2(694, 102, 304, 450)
 	draw_rect(side, Color("f6e4bf"))
 	draw_rect(side, Color("b07a3c"), false, 1.8)
-	_caption("图钉批注（%d / %d）" % [visited.count(true), MAP_PINS.size()], Rect2(side.position.x + 12, side.position.y + 12, side.size.x - 24, 34), 20, RED, true)
+	_caption("图钉批注（%d / %d）" % [visited.count(true), MAP_PINS.size()], Rect2(side.position.x + 12, side.position.y + 10, side.size.x - 24, 34), 20, RED, true)
 	for i: int in MAP_PINS.size():
-		var row := Rect2(704, 158 + i * 64, 284, 54)
+		var row := Rect2(704, 152 + i * 58, 284, 48)
 		var active: bool = i == selected
 		if active:
 			draw_texture_rect(BRUSH, row.grow(2), false)
 		else:
 			draw_rect(row, Color("e6cea2" if i % 2 == 0 else "efe0be"))
 		var prefix: String = "✓ " if (i < visited.size() and visited[i]) else "· "
-		_caption(prefix + MAP_PINS[i].name, Rect2(row.position.x + 14, row.position.y, row.size.x - 24, row.size.y), 19, CREAM if active else INK, active, HORIZONTAL_ALIGNMENT_LEFT)
-	var note_box := Rect2(708, 424, 276, 144)
+		_caption(prefix + MAP_PINS[i].name, Rect2(row.position.x + 36, row.position.y, row.size.x - 50, row.size.y), 19, CREAM if active else INK, active, HORIZONTAL_ALIGNMENT_LEFT)
+	var note_box := Rect2(708, 392, 276, 146)
 	draw_rect(note_box, Color("fdf3d9"))
 	draw_rect(note_box, Color("b07a3c"), false, 1.2)
 	var font: Font = get_theme_font("font", "Label")
@@ -408,15 +408,15 @@ func _draw_compass() -> void:
 			draw_circle(p, 7.0, Starfall.SEALS[i])
 		draw_arc(center, 118.0, 0.0, TAU, 48, GOLD, 2.2, true)
 		draw_circle(center, 22.0, Color("84ffd6", 0.35))
-		_caption("索尔王朝星纹", Rect2(center.x - 90, center.y - 68, 180, 32), 20, GOLD, true)
-		_caption("六风归位 · 星镜自明", Rect2(center.x - 110, center.y + 42, 220, 34), 21, Color("b8ffee"), true)
+		_caption("索尔王朝星纹", Rect2(center.x - 90, center.y - 68, 180, 32), 19, GOLD, true)
+		_caption("六风归位 · 星镜自明", Rect2(center.x - 98, center.y + 34, 196, 32), 18, Color("b8ffee"), true)
 	var card := Rect2(560, 140, 434, 392)
 	draw_rect(card, Color("f6e4bf"))
 	draw_rect(card, Color("b07a3c"), false, 2.0)
 	var font: Font = get_theme_font("font", "Label")
 	if not rotated:
 		_caption("铜针异常偏移", Rect2(card.position.x + 20, card.position.y + 24, card.size.x - 40, 38), 24, RED, true, HORIZONTAL_ALIGNMENT_LEFT)
-		draw_multiline_string(font, card.position + Vector2(22, 92), "旧铜罗盘嗒嗒乱颤，针尖死死偏在东北方。\n\n试着按 ← / → 或点击表盘转动盒身，看看铜针会不会松动。", HORIZONTAL_ALIGNMENT_LEFT, card.size.x - 44, 21, -1, INK, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_GRAPHEME_BOUND)
+		draw_multiline_string(font, card.position + Vector2(22, 92), "旧铜罗盘嗒嗒乱颤，针尖死死偏在东北。\n\n试着按 ← / → 或点击表盘转动盒身，看看铜针会不会松动。", HORIZONTAL_ALIGNMENT_LEFT, card.size.x - 44, 21, -1, INK, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_GRAPHEME_BOUND)
 		_draw_btn(BTN_MAIN, "[Z / ← →]  转动罗盘盒身", true)
 	elif not flipped:
 		_caption("铜针纹丝不动", Rect2(card.position.x + 20, card.position.y + 24, card.size.x - 40, 38), 24, TEAL, true, HORIZONTAL_ALIGNMENT_LEFT)
