@@ -157,6 +157,14 @@ func _meet_friend() -> void:
 	_check.call(_auto().get("morning") == "letter" and not GameState.waiting_friend().is_empty(), "A detour to the well keeps the letter objective")
 	GameState.record_default_inspection("cat_dough")
 	_check.call("skit_cat" in GameState.unlocked_skits and GameState.get_unwatched_skits().is_empty(), "Collect a skit without making the absent cook speak")
+	var before_errand: Dictionary = GameState.to_save_dict()
+	_check.call(GameState.open_commissions("notice_board_01") and GameState.accept_commission("daily_well"), "Accept a town errand before recruiting Hilda")
+	_key(KEY_X)
+	await _settle()
+	var errand: Array = GameState.resolve_default_interaction("town_well").entry.lines
+	_check.call("眨眼" in str(errand) and not errand.any(func(line: Dictionary) -> bool: return line.portrait == "hilda"), "The commission gives its clue without a missing companion")
+	GameState.from_save_dict(before_errand)
+	await _settle()
 	var alone: Array = GameState.lesson_index().entries
 	_check.call("treat" not in alone and "camp" not in alone and "forge" not in alone and "pay" not in alone, "Arrival and a solo skit do not teach actions that cannot yet be taken")
 	EventBus.skit_play_requested.emit("skit_cat")

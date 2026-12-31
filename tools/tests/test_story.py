@@ -41,6 +41,21 @@ class StoryTests(unittest.TestCase):
         self.assertIn("南坡", str(jar["lines"]))
         self.assertIn("东门", jar["lines"][-1]["text"])
 
+    def test_menu_clue_survives_skipping_the_window_without_early_spoilers(self):
+        story = self.data["journey"]["journey"]
+        first = self.props["raine_compass"]["default"][0]["lines"]
+        self.assertNotIn("六风归位", first[0]["text"])
+        self.assertNotIn("半圈", str(first))
+        for lines in (story["morning"]["asides"]["raine_desk"], self.props["raine_bookshelf"]["default"][0]["lines"]):
+            self.assertNotRegex(str(lines), "天上那八字|缺角|「登」")
+        intro = self.data["dialogues"]["dialogues"]["dlg_wheat_town_intro"]
+        for clue in (story["inscription"], "菜单", "「登」"):
+            self.assertIn(clue, str(intro["lines"]))
+        menu = next(paper for paper in story["milestones"]["home"]["steps"][0]["papers"] if paper["id"] == "menu")
+        self.assertIn(story["inscription"], menu["note"])
+        self.assertNotIn("慢半拍", menu["note"])
+        self.assertIn("慢半拍", str(story["morning"]["steps"]["breakfast"]["lines"]))
+
     def test_window_remembers_the_playable_walk_home(self):
         prelude = self.data["journey"]["journey"]["prelude"]
         self.assertIn("家门口", str(prelude["chart"]))

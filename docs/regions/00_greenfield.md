@@ -121,7 +121,7 @@ flowchart LR
 | `raine_window` | 朝向广场的阁楼木窗 | 第 1 次推窗观象、放大拓描缺角「登」字；第 2 次解锁 `codex_wheat_slime` | 探索度 `+4%` | — |
 | `raine_bookshelf` | 塞满游记的松木书架 | 第 1 次翻阅四幅插画版 `book_sol_chronicle`；第 2 次解锁 `book_greenfield_guide` | 解锁 `book_battle_memo`、探索度 `+5%` | — |
 | `raine_wardrobe` | 旅行斗篷衣柜 | 三件长短不同的旧披风 | — | — |
-| `raine_desk` | 沾满墨水的制图桌 | 提示带烤肉串与烤小鱼出门 | 探索度 `+5%` | — |
+| `raine_desk` | 沾满墨水的制图桌 | 独行时看童年油纸；结伴后一起对照菜单上的缺口 | 探索度 `+5%` | — |
 
 ### 4.2 `room_wheat_town`（9 物件 + 10 户门前调查点 + 10 名室外登记居民，地图探索度 `+57%`）
 

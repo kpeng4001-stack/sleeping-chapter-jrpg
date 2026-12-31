@@ -82,10 +82,18 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "neutral",
-          "text": "风铃又响了。整条街都在抬头议论破晓那八个字。",
+          "text": "风铃又响了。整条街都在念「重登星岛，改写风向」。",
           "face": {
             "raine": "right"
           }
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "serious",
+          "text": "云散得真快。还好赶得及把缺角的「登」字描在菜单背面。",
+          "emphasis": "「登」",
+          "sfx": "quill"
         },
         {
           "speaker": "莱恩",

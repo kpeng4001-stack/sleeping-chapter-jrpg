@@ -469,15 +469,15 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "surprise",
-              "text": "翻开铜盖，背面星纹发亮：「六风归位，星镜自明」。",
-              "emphasis": "六风归位，星镜自明",
+              "text": "桌沿磕出一排小坑。铜针还指着东北。",
+              "emphasis": "东北",
               "exhibit": "compass"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "serious",
-              "text": "盒身转半圈，针照样死绷东北。冲着老巴叔的柴房去的？",
+              "text": "从这儿往东北，正对老巴叔的柴房。",
               "emphasis": "老巴叔的柴房",
               "emote": {
                 "raine": "?"
@@ -502,7 +502,7 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "neutral",
-              "text": "十年了，再没寄回半页新图。……算了，先办正事。",
+              "text": "「小莱恩收」……十年了，爹。下半本呢？",
               "pause": 0.18
             }
           ],
@@ -719,8 +719,8 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "serious",
-              "text": "不对。「登」字右角齐口崩了，先拓在半张菜单背面。",
-              "emphasis": "右角齐口崩了",
+              "text": "「登」字缺的这角，边儿真齐。连缺口一起描下来。",
+              "emphasis": "连缺口一起",
               "emote": {
                 "raine": "!"
               }
@@ -791,7 +791,7 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "serious",
-              "text": "诺亚批着北境多烧六车柴……今早天上那八字，真巧？",
+              "text": "诺亚的红笔。近三年，北边每年都得多烧六车木柴？",
               "emote": {
                 "raine": "?"
               }
@@ -924,19 +924,19 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "桌上摊着半本《苍环手绘图》和童年接长的油纸，旁边压着破晓时刚拓下来的缺角「登」字。"
+              "text": "半本《苍环手绘图》摊在桌上，童年的油纸正好垫在缺页底下。"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "neutral",
-              "text": "越看越不对劲。柴房瓦片先落，天上慢一拍才亮字，这个「登」字右下角齐口崩了一块。"
+              "text": "菜单上这个「登」，缺口刚好落在油点旁边。"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "happy",
-              "text": "我还以为你刚醒手抖描歪了呢。真有人在天上装神弄鬼，空着肚子也查不清，烤串和小鱼我都装包了。"
+              "text": "别拿烤串当笔指了！手一抖，又多一个油点。"
             }
           ]
         },
@@ -949,7 +949,7 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "sweat",
-              "text": "坏了，竹签上有我的指印。哪串沾了墨？留给我吧。"
+              "text": "墨瓶离烤串远点。再蘸一次，哪串是胡椒我真分不清了。"
             }
           ]
         }
@@ -1410,20 +1410,20 @@
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "寻猪。左耳缺角，念两句情诗，它会停下听。\n另告两位蓝甲副官，风车叶上不许坐人。"
+              "text": "寻猪。左耳缺角，念两句情诗，它会停下听。"
             },
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "surprise",
-              "text": "诺亚先生，您在驿站借的《绿野野菇图鉴》已逾期四个月。沿路各驿站均可代还。",
+              "text": "诺亚先生，驿站的《绿野野菇图鉴》逾期四个月了。沿途驿站都能还。",
               "emphasis": "绿野野菇图鉴"
             },
             {
-              "speaker": "乔",
-              "portrait": "postman_joe",
+              "speaker": "乔的留言",
+              "portrait": "",
               "mood": "neutral",
-              "text": "贴出来的活儿天天换。你接了的那张，慢慢办。找不着我，就去驿站翻账簿，钱给你留着。",
+              "text": "每天换新活。接下的慢慢办。找不着我，去驿站翻账簿领钱。",
               "emphasis": "驿站"
             }
           ],
@@ -5197,7 +5197,7 @@
               "speaker": "塔里克",
               "portrait": "tarek",
               "mood": "neutral",
-              "text": "往左站！风往东吹，别把二位跟肉一块熏熟了。"
+              "text": "往左站！风往东吹，别跟肉一块儿熏熟了。"
             }
           ]
         },

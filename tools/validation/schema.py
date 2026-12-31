@@ -376,6 +376,11 @@ class Schema:
                 else:
                     seen.add(test)
 
+    @staticmethod
+    def _solo_rooms(tables):
+        return {key for key, room in tables["rooms"].items()
+                if room["region"] == "greenfield" and not room.get("encounters")}
+
     def commissions(self, journey, tables):
         path = "journey.commissions"
         board = journey["commissions"]
@@ -386,6 +391,7 @@ class Schema:
                 or not all(isinstance(i, str) and i in tables["interactables"] for i in [board["board"], *contacts])
                 or len(set(contacts + [board["board"]])) != len(contacts) + 1):
             self.fail(path, "invalid commission contacts")
+        solo_rooms = self._solo_rooms(tables)
         pools, jobs = board["rotations"], board["jobs"]
         if (not isinstance(jobs, dict) or not isinstance(pools, list) or not 3 <= len(pools) <= 5
                 or not all(isinstance(g, list) and g and all(isinstance(i, str) for i in g)
@@ -428,6 +434,9 @@ class Schema:
                     self.fail(where, "expected inspection scene")
                 else:
                     self.lines(job, where, "scene")
+                    target = job["target"]
+                    if isinstance(target, str) and tables["interactables"].get(target, {}).get("room") in solo_rooms:
+                        self._companion_lines(scene, where + ".scene")
                     for line, loc in self.children(job, where, "scene", ("speaker portrait mood text", "emphasis")):
                         if not isinstance(line["text"], str) or not 18 <= len(line["text"].strip()) <= 55:
                             self.fail(loc, "invalid investigation text")
@@ -537,7 +546,7 @@ class Schema:
         if not isinstance(route["asides"], dict):
             self.fail(path + ".asides", "expected solo alternatives")
             return
-        rooms = {k for k, r in tables["rooms"].items() if r["region"] == "greenfield" and not r.get("encounters")}
+        rooms = self._solo_rooms(tables)
         for key, obj in tables["interactables"].items():
             if key == "pickle_jar_01" or obj.get("room") not in rooms or not isinstance(obj.get("default"), list):
                 continue
