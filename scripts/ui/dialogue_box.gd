@@ -5,9 +5,13 @@ extends Control
 var text_speed: int = GameConstants.NORMAL_TEXT_SPEED
 
 @onready var survey: BridgeSurvey = $BridgeSurvey
+@onready var box_panel: PanelContainer = $BoxPanel
+@onready var speaker_panel: PanelContainer = $SpeakerPanel
 @onready var speaker_label: Label = $SpeakerPanel/SpeakerLabel
 @onready var portrait_rect: TextureRect = $Bust
-@onready var _speaker_origin: Vector2 = $SpeakerPanel.position
+@onready var _left_margin: Control = $BoxPanel/ContentHBox/LeftMargin
+@onready var _right_margin: Control = $BoxPanel/ContentHBox/RightMargin
+@onready var _header_row: HBoxContainer = $BoxPanel/ContentHBox/TextVBox/HeaderRow
 @onready var stage_badge: Label = $BoxPanel/ContentHBox/TextVBox/HeaderRow/StageBadge
 @onready var _body: Control = $BoxPanel/ContentHBox/TextVBox/Body
 @onready var text_label: RichTextLabel = $BoxPanel/ContentHBox/TextVBox/Body/DialogueText
@@ -136,22 +140,62 @@ func _update_stage_badge() -> void:
 		stage_badge.text = "✦ 营火小剧场 · 《%s》" % String(_meta.get("title", ""))
 	else:
 		stage_badge.text = String(_meta.get("title", ""))
-	$BoxPanel/ContentHBox/TextVBox/HeaderRow.visible = not stage_badge.text.is_empty()
+	_header_row.visible = not stage_badge.text.is_empty()
 
 
-func _show_portrait(key: String, mood: String) -> void:
+func _show_portrait(key: String, mood: String, speaker: String, alias_name: String, raw_text: String) -> void:
 	var face: Texture2D = DataManager.get_portrait_texture(key, mood)
 	var person: bool = face != null and face.resource_path != GameConstants.DEFAULT_PORTRAIT_PATH
-	var ally: bool = key.get_file().get_basename() in GameState.party_ids
-	$BoxPanel/ContentHBox/PortraitPanel.visible = not person
-	$BoxPanel/ContentHBox/LeftMargin.visible = person
-	$BoxPanel/ContentHBox/LeftMargin.custom_minimum_size.x = 262.0 if ally else 4.0
-	$BoxPanel/ContentHBox/RightMargin.visible = person and not ally
+	var display_name: String = alias_name if not alias_name.is_empty() else speaker
+	var narration: bool = not person and (display_name.is_empty() or display_name == "旁白")
+	var ally: bool = person and key.get_file().get_basename() in GameState.party_ids
+	var multiline: bool = raw_text.count("\n") >= 2
 	portrait_rect.visible = person
 	portrait_rect.texture = face if person else null
 	portrait_rect.flip_h = person and not ally
-	portrait_rect.position.x = 36.0 if ally else size.x - portrait_rect.size.x - 36.0
-	$SpeakerPanel.position = Vector2(portrait_rect.get_rect().get_center().x - $SpeakerPanel.size.x * 0.5, portrait_rect.get_rect().end.y - 22.0) if person else _speaker_origin
+	text_label.theme_type_variation = &"NarrationBodyText" if narration else &"DialogueBodyText"
+	text_label.offset_top = 0.0
+	if person:
+		box_panel.offset_left = 40.0
+		box_panel.offset_right = -40.0
+		box_panel.offset_top = -258.0
+		_left_margin.visible = true
+		_left_margin.custom_minimum_size.x = 262.0 if ally else 4.0
+		_right_margin.visible = not ally
+		_right_margin.custom_minimum_size.x = 244.0
+		portrait_rect.position.x = 36.0 if ally else size.x - portrait_rect.size.x - 36.0
+		speaker_label.text = display_name
+		speaker_panel.visible = true
+		speaker_panel.reset_size()
+		speaker_panel.size.x = maxf(260.0, speaker_panel.get_combined_minimum_size().x)
+		speaker_panel.position = Vector2(portrait_rect.get_rect().get_center().x - speaker_panel.size.x * 0.5, portrait_rect.get_rect().end.y - 22.0)
+	elif narration:
+		box_panel.offset_left = 116.0
+		box_panel.offset_right = -116.0
+		if multiline:
+			box_panel.offset_top = -244.0 if _header_row.visible else -220.0
+		else:
+			box_panel.offset_top = -222.0 if _header_row.visible else -200.0
+			text_label.offset_top = 4.0 if _header_row.visible else 8.0
+		_left_margin.visible = true
+		_left_margin.custom_minimum_size.x = 24.0
+		_right_margin.visible = true
+		_right_margin.custom_minimum_size.x = 16.0
+		speaker_label.text = ""
+		speaker_panel.visible = false
+	else:
+		box_panel.offset_left = 76.0
+		box_panel.offset_right = -76.0
+		box_panel.offset_top = -230.0 if not multiline else -240.0
+		_left_margin.visible = true
+		_left_margin.custom_minimum_size.x = 20.0
+		_right_margin.visible = true
+		_right_margin.custom_minimum_size.x = 12.0
+		speaker_label.text = display_name
+		speaker_panel.visible = true
+		speaker_panel.reset_size()
+		speaker_panel.size.x = maxf(236.0, speaker_panel.get_combined_minimum_size().x)
+		speaker_panel.position = Vector2(box_panel.offset_left + 24.0, size.y + box_panel.offset_top - 42.0)
 
 
 func _show_current_line() -> void:
@@ -164,13 +208,13 @@ func _show_current_line() -> void:
 	if line.has("motion"):
 		EventBus.stage_motion.emit(line.motion)
 	var speaker: String = String(line.get("speaker", "旁白"))
+	var alias_name: String = String(line.get("alias", ""))
 	var mood: String = String(line.get("mood", GameConstants.MOOD_NEUTRAL))
 	var portrait_key: String = String(line.get("portrait", ""))
-
-	speaker_label.text = line.get("alias", speaker)
-	_show_portrait(portrait_key, mood)
-
 	var sentence: String = line.get("text", "")
+
+	_show_portrait(portrait_key, mood, speaker, alias_name, sentence)
+
 	var emphasis: String = line.get("emphasis", "")
 	if not emphasis.is_empty():
 		var marked: String = "[color=#922e14][b]%s[/b][/color]" % emphasis
@@ -349,7 +393,8 @@ func _present_choices() -> void:
 		choices_panel.position = _choices_origin.position
 		choices_panel.size = _choices_origin.size
 		choices_panel.size.y = maxf(choices_panel.size.y, choices_vbox.get_combined_minimum_size().y + choices_panel.get_theme_stylebox("panel").get_minimum_size().y)
-		var bottom: float = portrait_rect.position.y if portrait_rect.flip_h else $BoxPanel.position.y
+		var box_top: float = size.y + box_panel.offset_top
+		var bottom: float = portrait_rect.position.y if portrait_rect.flip_h else box_top
 		var leave_stage_clear: bool = _meta.has("milestone") and not _lines[_line_index].has("paper")
 		choices_panel.position.y = 46.0 if leave_stage_clear else bottom - choices_panel.size.y - 16.0
 	_selected_choice_idx = 0
