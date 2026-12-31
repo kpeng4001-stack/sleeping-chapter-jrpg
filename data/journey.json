@@ -101,8 +101,8 @@
         "letter": {
           "target": "town_mailbox",
           "lesson": "inspect",
-          "title": "原址无人",
-          "goal": "下楼出门，到莱恩家右边的蓝信箱看看有没有父亲的信。",
+          "title": "门口的退信与老邮差",
+          "goal": "下楼出门，到莱恩家右边的蓝信箱查信并遇见老邮差乔。",
           "hint": "出门往右，查收蓝信箱的信",
           "heading": "乔大叔的蓝信箱",
           "text": "往右走几步，留意下方绶带上写着谁的名字。",
@@ -132,46 +132,59 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "neutral",
-              "text": "……白高兴一场。是我上回寄出去的那张图被退回来了。"
+              "text": "……白高兴一场。上回寄给霜镜高地小姑娘的图退回来了。她还特意托我把羊圈画宽些，说开春添小羊。"
             },
             {
-              "speaker": "莱恩",
-              "portrait": "raine",
+              "speaker": "乔",
+              "portrait": "postman_joe",
               "mood": "neutral",
-              "text": "来信的小姑娘当时特意托我把羊圈画宽些，说开春家里会添小羊。"
+              "text": "早啊莱恩！刚抖完邮包里的雪沫。北边这几年冷得反常，好几个牧村都往南搬了。"
             },
             {
-              "speaker": "莱恩",
-              "portrait": "raine",
-              "mood": "neutral",
-              "text": "村子早就空了。谁要照我这张旧图找过去，只能在雪地里白转一整天。"
-            },
-            {
-              "speaker": "旁白",
-              "portrait": "narrator",
-              "mood": "neutral",
-              "text": "退信塞回图册时，夹在页里的半张菜单滑了出来。",
-              "paper": [
-                "风铃驿站　·　早饭",
-                "石井边　给莱恩留两个",
-                "再迟到就归面团。"
-              ],
-              "sketch": "buns"
-            },
-            {
-              "speaker": "莱恩",
-              "portrait": "raine",
+              "speaker": "乔",
+              "portrait": "postman_joe",
               "mood": "surprise",
-              "text": "光顾着发愣，希尔达还在广场井边等早饭。",
-              "emphasis": "井边"
+              "text": "对了，破晓天上那八个字全镇都瞧见了。连广场风铃都哑了好一会儿，你听见瓦片响没？"
+            },
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "happy",
+              "text": "看你盯着邮戳发愣，又在等大包裹？十年前签收你爹那半本图时，你还得踮脚呢。"
+            }
+          ],
+          "choices": [
+            {
+              "label": "「谁等包裹了，退信先放着。」",
+              "lines": [
+                {
+                  "speaker": "乔",
+                  "portrait": "postman_joe",
+                  "mood": "happy",
+                  "text": "嘴硬。巴顿在广场改书，罗兰一早冲去老巴叔院子看流星了。希尔达还在石井边等你早饭呢。",
+                  "emphasis": "石井边"
+                }
+              ]
+            },
+            {
+              "label": "「哪天真有新图，敲门重些。」",
+              "lines": [
+                {
+                  "speaker": "乔",
+                  "portrait": "postman_joe",
+                  "mood": "happy",
+                  "text": "保准敲响半条街！先去石井找希尔达吃早饭吧，罗兰正围着老巴叔院子掉的流星转呢。",
+                  "emphasis": "石井"
+                }
+              ]
             }
           ]
         },
         "breakfast": {
           "target": "morning_hilda",
           "lesson": "dialogue",
-          "title": "两个，照旧",
-          "goal": "沿石阶下到广场，找在石井右边分早饭的老朋友希尔达。",
+          "title": "石井早饭 · 结伴同行",
+          "goal": "沿石阶下到广场，找在石井边等早饭的希尔达汇合。",
           "hint": "去广场石井右边找希尔达",
           "heading": "老地方，石井旁",
           "text": "绕过街角，下石阶。按 M 可看图钉指向哪里。",
@@ -187,16 +200,23 @@
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "happy",
-              "text": "那只挑嘴猫从哪天起改吃焦边麦包了？"
+              "text": "拎着秘银大盾住进驿站三个月，你拿盾煎蛋就算了，还拿它替焦边麦包保温？"
             },
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "neutral",
-              "text": "希尔达从围裙底下摸出两只麦包，焦边贴在一起，隔油纸还烫手。",
+              "text": "希尔达从盾后摸出两只烫手麦包，顺手接过莱恩刚从阁楼木窗拓下来的缺角「登」字。",
               "sfx": "lunchbox",
               "sfx_at": "麦包",
               "sfx_db": -10
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "serious",
+              "text": "果然缺了角！破晓我在驿站生灶，瓦片先砸到我盾上，天上那八个字慢半拍才亮——准有猫腻。",
+              "emphasis": "慢半拍"
             },
             {
               "speaker": "莱恩",
@@ -209,250 +229,52 @@
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "neutral",
-              "text": "搬来南坡那小丫头，买两只放回一只，托我留给她爹。",
+              "text": "刚搬来南坡那小丫头，买两只放回一只，先啃一口当记号，托我留给赶车的爹。",
               "sketch": "roll"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "happy",
-              "text": "先啃一口当记号。说她爹一看牙印，就认得是闺女留的。",
+              "text": "说她爹一看牙印就认得。对了，她老家白桦渡口，还问你图上小羊圈画宽没有。",
+              "emphasis": "白桦渡口",
               "sketch": "roll"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
-              "mood": "neutral",
-              "text": "刚搬南坡的……老家哪儿？"
-            },
-            {
-              "speaker": "希尔达",
-              "portrait": "hilda",
-              "mood": "neutral",
-              "text": "白桦渡口。临走还托我问你，图上小羊圈画宽了没有。",
-              "emphasis": "白桦渡口"
-            },
-            {
-              "speaker": "莱恩",
-              "portrait": "raine",
               "mood": "happy",
-              "text": "……难怪退信回来了。我把新图寄进了她早就搬空的老屋。"
+              "text": "难怪退信了！我把新图寄进了她早搬空的老屋。"
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "happy",
-              "text": "先替我跑趟腿。老巴叔牙补好了，挑哪个送他？"
+              "text": "听乔大叔说流星砸穿了老巴叔柴房，罗兰正跟他扯皮呢。替老巴叔挑个麦包，咱一块去瞧瞧！"
             }
           ],
           "choices": [
             {
-              "label": "最软的那个。别告诉他。",
+              "label": "最软的那个。走，一块去瞧瞧。",
               "lines": [
                 {
                   "speaker": "希尔达",
                   "portrait": "hilda",
                   "mood": "happy",
-                  "text": "明白，就说是你一路攥软的。去吧，他在东北角腌菜缸旁。",
+                  "text": "明白！大盾归我拎，路归你认。顺路逛逛街坊，再去东北角腌菜缸看罗兰吃瘪。",
                   "emphasis": "腌菜缸"
                 }
               ]
             },
             {
-              "label": "挑个焦边的，让他试新牙。",
+              "label": "焦边的试新牙，你拿盾挡着点。",
               "lines": [
                 {
                   "speaker": "希尔达",
                   "portrait": "hilda",
-                  "mood": "neutral",
-                  "text": "给你留的两只，自己舍得？"
-                },
-                {
-                  "speaker": "莱恩",
-                  "portrait": "raine",
                   "mood": "happy",
-                  "text": "舍得。回头顺手从他腌菜缸里捞两片萝卜夹着吃。",
+                  "text": "行，我拿大盾替你挡萝卜卤！想先逛镇子还是直奔东北角腌菜缸，全听你安排。",
                   "emphasis": "腌菜缸"
-                }
-              ]
-            }
-          ]
-        },
-        "delivery": {
-          "target": "pickle_jar_01",
-          "lesson": "talk",
-          "title": "十二斤半的星星",
-          "goal": "替希尔达送早饭，去镇子东北角找腌菜缸旁的老巴叔。",
-          "hint": "给东北角的老巴叔送麦包",
-          "heading": "趁着麦包还热",
-          "text": "往东北走，找老巴叔或他身边发青光的腌菜缸。",
-          "near": "按 Z 送早饭，看看缸上压着什么。",
-          "lines": [
-            {
-              "speaker": "莱恩",
-              "portrait": "raine",
-              "mood": "happy",
-              "text": "老巴叔，送早饭。您顺手给柴房开了扇天窗？"
-            },
-            {
-              "speaker": "老巴叔",
-              "portrait": "uncle_ba",
-              "mood": "happy",
-              "text": "天上白掉的。还附赠十二斤半压缸石，一宿下来一根萝卜没浮头。"
-            },
-            {
-              "speaker": "莱恩",
-              "portrait": "raine",
-              "mood": "sweat",
-              "text": "……您真拿昨晚掉的星星压腌菜缸了？"
-            },
-            {
-              "speaker": "老巴叔",
-              "portrait": "uncle_ba",
-              "mood": "neutral",
-              "text": "罗兰管它叫青风之印非要收。借也行，先扛块一样重的石头来。",
-              "emphasis": "青风之印"
-            },
-            {
-              "speaker": "旁白",
-              "portrait": "narrator",
-              "mood": "surprise",
-              "text": "当——东门外忽然急促敲响路钟！缸盖青光一闪，兜里罗盘甩了半圈。",
-              "sfx": "wind_dial",
-              "sfx_at": "当",
-              "sfx_db": -4
-            },
-            {
-              "speaker": "莱恩",
-              "portrait": "raine",
-              "mood": "serious",
-              "text": "上游的路钟？老桥早被春汛冲断了，谁在那边招呼过河？",
-              "emphasis": "上游的路钟"
-            },
-            {
-              "speaker": "老巴叔",
-              "portrait": "uncle_ba",
-              "mood": "surprise",
-              "text": "坏了！去南坡送面粉那两辆车走的就是那条道！快回井边问希尔达！",
-              "emphasis": "两辆车"
-            }
-          ]
-        },
-        "answer": {
-          "target": "morning_hilda",
-          "lesson": "choose",
-          "title": "替我留着",
-          "goal": "回广场井边，问希尔达赶车人拿的是哪张图。",
-          "hint": "回到井边，告诉希尔达钟响了",
-          "heading": "旧桥那边响了钟",
-          "text": "回到石井右边，找希尔达问清面粉车的去向。",
-          "near": "按 Z 交谈。遇到选项，用上下键挑一句再确认。",
-          "lines": [
-            {
-              "speaker": "莱恩",
-              "portrait": "raine",
-              "mood": "serious",
-              "text": "希尔达！送面粉去南坡那两辆车，拿的新图还是旧图？"
-            },
-            {
-              "speaker": "希尔达",
-              "portrait": "hilda",
-              "mood": "neutral",
-              "text": "旧的。罗兰说驿道上有铜向导领路。怎么了？"
-            },
-            {
-              "speaker": "莱恩",
-              "portrait": "raine",
-              "mood": "serious",
-              "text": "上游路钟响了。照旧图过磨坊直走——"
-            },
-            {
-              "speaker": "希尔达",
-              "portrait": "hilda",
-              "mood": "surprise",
-              "text": "老桥早冲没了，直走掉河里！"
-            },
-            {
-              "speaker": "旁白",
-              "portrait": "narrator",
-              "mood": "neutral",
-              "text": "希尔达一把扯下围裙，伸进早饭篮的手顿在半空。"
-            },
-            {
-              "speaker": "希尔达",
-              "portrait": "hilda",
-              "mood": "serious",
-              "text": "刚才那小丫头的爹，赶的就是头一辆车。"
-            },
-            {
-              "speaker": "莱恩",
-              "portrait": "raine",
-              "mood": "neutral",
-              "text": "他俩约在哪碰头？"
-            },
-            {
-              "speaker": "希尔达",
-              "portrait": "hilda",
-              "mood": "neutral",
-              "text": "就这口井边。她说她爹一定找得着。"
-            },
-            {
-              "speaker": "旁白",
-              "portrait": "narrator",
-              "mood": "neutral",
-              "text": "莱恩指尖摸到图册里童年那张油纸。两道旧折痕，仍小心绕开那扇黄窗。",
-              "sfx": "page_turn",
-              "sfx_at": "油纸",
-              "sfx_db": -12,
-              "sketch": "home"
-            },
-            {
-              "speaker": "莱恩",
-              "portrait": "raine",
-              "mood": "serious",
-              "text": "把那只咬过一口的麦包给我。"
-            }
-          ],
-          "choices": [
-            {
-              "label": "「我带路。你拦得住两辆车吗？」",
-              "lines": [
-                {
-                  "speaker": "希尔达",
-                  "portrait": "hilda",
-                  "mood": "happy",
-                  "text": "两辆？你把路认准，四辆我也拦得住。走，出东门。",
-                  "emphasis": "东门"
-                },
-                {
-                  "speaker": "莱恩",
-                  "portrait": "raine",
-                  "mood": "neutral",
-                  "text": "这回画到家门口。"
-                }
-              ]
-            },
-            {
-              "label": "「你拦车，我画条回来的路。」",
-              "lines": [
-                {
-                  "speaker": "希尔达",
-                  "portrait": "hilda",
-                  "mood": "neutral",
-                  "text": "成。你画，我挡着。手伸出来。"
-                },
-                {
-                  "speaker": "莱恩",
-                  "portrait": "raine",
-                  "mood": "surprise",
-                  "text": "……盐罐塞子？"
-                },
-                {
-                  "speaker": "希尔达",
-                  "portrait": "hilda",
-                  "mood": "happy",
-                  "text": "免得你一手捂墨水瓶一手画图。走，东门。",
-                  "emphasis": "东门"
                 }
               ]
             }
@@ -467,14 +289,6 @@
           "text": "还没去翻信箱？刚看见乔大叔打你门前经过。去瞧瞧吧，麦包我替你捂着。"
         }
       ],
-      "waiting": [
-        {
-          "speaker": "希尔达",
-          "portrait": "hilda",
-          "mood": "happy",
-          "text": "东北角老巴叔的腌菜缸，别走岔。磨蹭久了，麦包凉了就硬。"
-        }
-      ],
       "jar": [
         {
           "speaker": "旁白",
@@ -486,15 +300,7 @@
           "speaker": "柴房老巴叔",
           "portrait": "",
           "mood": "neutral",
-          "text": "别急，等我搭稳梯子下来！"
-        }
-      ],
-      "echo": [
-        {
-          "speaker": "莱恩",
-          "portrait": "raine",
-          "mood": "serious",
-          "text": "上游的老路钟不该这时候响……回井边问希尔达，赶面粉车的到底是谁。"
+          "text": "别急，先去广场吃口早饭，等我搭稳梯子下来！"
         }
       ],
       "asides": {
@@ -2211,15 +2017,21 @@
             "papers": []
           },
           {
-            "flag": "flag_prologue_seal_obtained",
-            "goal": "往南回驿道，沿北侧石阶上西境关口。",
+            "flag": "flag_bridge_redrawn",
+            "goal": "回麦穗镇歇口气，找老巴叔核对青风之印。",
             "papers": [
               {
                 "id": "crossing",
                 "title": "补上新桥的原图",
                 "note": "十年来第一次在爹的原图上添了风车湾新桥。老铜卫放过两车面粉，仍举着「行人先过」的铜牌等我先过。",
                 "waiting": "我朝它欠了欠身。新旧两条线我都留着。"
-              },
+              }
+            ]
+          },
+          {
+            "flag": "flag_prologue_seal_obtained",
+            "goal": "整备好行装，出东门沿驿道北侧石阶上西境关口。",
+            "papers": [
               {
                 "id": "permit",
                 "title": "白风骑士团通行证",

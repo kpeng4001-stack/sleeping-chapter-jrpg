@@ -1287,13 +1287,14 @@ def check_loaded_data(data: dict) -> None:
         if "arrival" in room:
             arrival = room["arrival"]
             dialogue = dialogues.get(arrival.get("dialogue"), {}) if isinstance(arrival, dict) else {}
+            incoming = [p for source in rooms.values() for p in source.get("portals", []) if p.get("target_room") == rid]
+            reachable_gate = any(p.get("requires_flag") == arrival.get("requires_flag") or not p.get("requires_flag") for p in incoming)
             if (not dialogue.get("lines") or not any(not line.get("condition") for line in dialogue["lines"])
                     or not arrival.get("requires_flag") or not arrival.get("complete_flag")
                     or arrival["requires_flag"] == arrival["complete_flag"]
                     or not any(a.get("type") == "set_flag" and a.get("key") == arrival["complete_flag"]
                                and a.get("value", True) is True for a in dialogue.get("actions", []))
-                    or not any(p.get("target_room") == rid and p.get("requires_flag") == arrival["requires_flag"]
-                               for source in rooms.values() for p in source.get("portals", []))):
+                    or not reachable_gate):
                 ERRORS.append(f"[Story] Missing arrival gate, dialogue or completion in {rid}")
         offset = room.get("encounter_stage_offset", [0, 0])
         if not isinstance(offset, list) or len(offset) != 2 or not all(type(v) is int for v in offset):

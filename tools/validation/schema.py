@@ -155,7 +155,7 @@ class Schema:
             if "sketch" in line:
                 motif = line["sketch"]
                 paper = line.get("paper")
-                motifs = ("seven", "lunchbox", "prints", "tickets", "eggs", "grass", "harbor", "buns") if keepsake else ("harbor", "ram", "buns", "home", "roll")
+                motifs = ("seven", "lunchbox", "prints", "tickets", "eggs", "grass", "harbor", "buns", "home") if keepsake else ("harbor", "ram", "buns", "home", "roll")
                 if (motif not in motifs or (motif in ("home", "roll")) == ("paper" in line)
                         or (isinstance(paper, list) and any(isinstance(s, str) and len(s) > 16 for s in paper))):
                     self.fail(where + ".sketch", "expected a matching illustration with short paper lines or a standalone memory")
@@ -463,7 +463,8 @@ class Schema:
     def _morning_step(self, name, step, target, tables):
         path = "journey.morning.steps." + name
         meeting = target == "morning_hilda"
-        if not self.fields(step, path, "target lesson title goal hint heading text near lines" + (" choices" if meeting else "")):
+        has_choices = target in ("town_mailbox", "morning_hilda")
+        if not self.fields(step, path, "target lesson title goal hint heading text near lines" + (" choices" if has_choices else "")):
             return
         if step["target"] != target:
             self.fail(path + ".target", f"expected {target}")
@@ -482,7 +483,7 @@ class Schema:
                 self.fail(path + "." + field, "expected short, single-line guidance")
         self.lines(step, path)
         self._companion_lines(step["lines"], path + ".lines", not meeting)
-        if meeting:
+        if has_choices:
             if not isinstance(step["choices"], list) or len(step["choices"]) != 2:
                 self.fail(path + ".choices", "expected two replies")
             for branch, where in self.children(step, path, "choices", ("label lines", "")):
@@ -490,23 +491,22 @@ class Schema:
                 if not isinstance(label, str) or not 0 < len(label.strip()) <= 19 or not label.isprintable():
                     self.fail(where + ".label", "expected a short reply")
                 self.lines(branch, where, choice=True)
-                self._companion_lines(branch["lines"], where + ".lines", False)
+                self._companion_lines(branch["lines"], where + ".lines", not meeting)
                 if not branch["lines"]:
                     self.fail(where + ".lines", "empty reply")
 
     def morning(self, route, tables):
         path = "journey.morning"
-        if not self.fields(route, path, "friend steps early waiting jar echo asides"):
+        if not self.fields(route, path, "friend steps early jar asides"):
             return
         self._morning_cast(route["friend"], tables)
-        targets = {"attic": "raine_window", "letter": "town_mailbox", "breakfast": "morning_hilda",
-                   "delivery": "pickle_jar_01", "answer": "morning_hilda"}
+        targets = {"attic": "raine_window", "letter": "town_mailbox", "breakfast": "morning_hilda"}
         if self.fields(route["steps"], path + ".steps", " ".join(targets)):
             for name, target in targets.items():
                 self._morning_step(name, route["steps"][name], target, tables)
-        for key in ("early", "waiting", "jar", "echo"):
+        for key in ("early", "jar"):
             self.lines(route, path, key)
-            self._companion_lines(route[key], path + "." + key, key in ("jar", "echo"))
+            self._companion_lines(route[key], path + "." + key, key == "jar")
         for key in ("dlg_prologue_wakeup", "dlg_wheat_town_intro"):
             scene = tables["dialogues"].get(key, {})
             self._companion_lines(scene.get("lines"), "dialogues." + key + ".lines")

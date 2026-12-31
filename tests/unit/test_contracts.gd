@@ -160,13 +160,15 @@ func _test_story_checkpoints() -> void:
 	var route: Array[String] = [
 		GameConstants.INTRO_DONE_FLAG, GameConstants.TOWN_INTRO_DONE_FLAG, "flag_seen_pickle_seal",
 		"flag_ruin_wind_puzzle_solved", "flag_roland_headed_to_ruin", "flag_boss_windmill_defeated",
-		"flag_prologue_seal_obtained", GameConstants.SIGNED_PASS, "flag_ch1_arrived", "flag_ch1_boxes",
-		"flag_ch1_signal", "flag_ch1_valve", "flag_ch1_track", "flag_ch1_brace", "flag_ch1_giant",
-		"flag_ch1_seal_obtained", "flag_ch1_completed", "flag_ch2_arrived", "flag_ch2_shore", "flag_ch2_grass"
+		"flag_bridge_redrawn", "flag_prologue_seal_obtained", GameConstants.SIGNED_PASS, "flag_ch1_arrived",
+		"flag_ch1_boxes", "flag_ch1_signal", "flag_ch1_valve", "flag_ch1_track", "flag_ch1_brace",
+		"flag_ch1_giant", "flag_ch1_seal_obtained", "flag_ch1_completed", "flag_ch2_arrived",
+		"flag_ch2_shore", "flag_ch2_grass"
 	]
 	GameState.reset_new_game()
 	var save: Dictionary = GameState.to_save_dict()
 	var guard: int = route.find("flag_boss_windmill_defeated")
+	var seal_step: int = route.find("flag_prologue_seal_obtained")
 	var giant: int = route.find("flag_ch1_giant")
 	for i: int in route.size():
 		var key: String = route[i]
@@ -178,7 +180,7 @@ func _test_story_checkpoints() -> void:
 		_assert_true.call(GameState.encounter_ready("windmill_guardian") == (i < guard), "Guardian at " + key)
 		_assert_true.call(GameState.encounter_ready("ember_colossus") == (i < giant), "Colossus at " + key)
 		var growth: Dictionary = GameState.progression("raine")
-		_assert_true.call(growth.unlocked == (i > guard) and growth.quest_exp == (122 if i == guard + 1 else 0), "Restore access without replaying experience at " + key)
+		_assert_true.call(growth.unlocked == (i >= seal_step) and growth.quest_exp == (122 if i == seal_step else 0), "Restore access without replaying experience at " + key)
 		_assert_true.call(not GameState.has_flag("flag_joe_letter_01_done") and not GameState.has_flag("flag_meadow_home"), "No implied side quest")
 		GameState.set_current_room("room_old_windmill_ruin")
 		if i == guard:

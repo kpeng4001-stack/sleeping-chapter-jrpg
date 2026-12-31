@@ -977,53 +977,122 @@
             "flag": "flag_prologue_seal_obtained",
             "equals": false
           },
+          "staging": {
+            "focus": [
+              1138,
+              316
+            ],
+            "actors": [
+              {
+                "id": "npc_uncle_ba",
+                "pos": [
+                  1124,
+                  312
+                ],
+                "facing": "right"
+              },
+              {
+                "id": "npc_roland",
+                "pos": [
+                  1088,
+                  342
+                ],
+                "facing": "right"
+              },
+              {
+                "id": "raine",
+                "pos": [
+                  1178,
+                  332
+                ],
+                "facing": "left"
+              },
+              {
+                "id": "hilda",
+                "pos": [
+                  1216,
+                  344
+                ],
+                "facing": "left"
+              }
+            ]
+          },
           "lines": [
             {
               "speaker": "旁白",
               "portrait": "narrator",
               "mood": "surprise",
-              "text": "大陶缸口压着一块泛冷青光的古代圆盘，缸身拿红漆刷着大字：「偷吃者斩，猫也不行」。",
+              "text": "大陶缸口压着泛冷青光的古代圆盘，缸身刷着红字「偷吃者斩，猫也不行」。莱恩兜里的旧罗盘顿时嗡鸣共振。",
               "emphasis": "古代圆盘"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "sweat",
-              "text": "老巴叔，您真把天上掉下来的东西搬来压酸萝卜了？"
+              "text": "老巴叔，您真把破晓掉的星星搬来压酸萝卜了？这星纹跟我爹的罗盘一模一样！"
+            },
+            {
+              "speaker": "罗兰",
+              "portrait": "roland",
+              "mood": "serious",
+              "text": "咳！那是五百年前镇护绿野风脉的「青风之印」！老巴叔，按规矩该交骑士团收管——",
+              "emphasis": "青风之印"
             },
             {
               "speaker": "老巴叔",
               "portrait": "uncle_ba",
               "mood": "neutral",
-              "text": "捅过了。不烫，不炸，十二斤半。"
-            },
-            {
-              "speaker": "老巴叔",
-              "portrait": "uncle_ba",
-              "mood": "sweat",
-              "text": "罗兰管它叫青风之印非要收走。想借？先扛块一样重的石头顶班。",
-              "emphasis": "青风之印"
+              "text": "捅过了。不烫不炸，整十二斤半，一宿一根萝卜没浮头。想借？先扛块一样重的石头顶班！"
             },
             {
               "speaker": "旁白",
               "portrait": "narrator",
-              "mood": "neutral",
-              "text": "话没落音，东门外忽然急促敲响路钟！圆盘青光一跳，莱恩兜里的罗盘直指上游。",
+              "mood": "surprise",
+              "text": "当——当——！东门外骤然急促敲响路钟！圆盘青光猛跳，莱恩的罗盘针死甩正东。",
               "sfx": "wind_dial",
               "sfx_at": "路钟"
+            },
+            {
+              "speaker": "报信伙计",
+              "portrait": "",
+              "mood": "surprise",
+              "text": "不好了团长！去南坡送面粉的两辆车拿的是老图，昨晚怪风把风车岭铜向导吹醒了，正把车往断桥赶！"
+            },
+            {
+              "speaker": "罗兰",
+              "portrait": "roland",
+              "mood": "serious",
+              "text": "坏了！本团长先去死卡住车轮！莱恩、希尔达，石桥被怪风顶起来了，拜托你们速来风车岭搭把手！",
+              "motion": {
+                "npc_roland": [
+                  1136,
+                  376
+                ]
+              }
             },
             {
               "speaker": "希尔达",
               "portrait": "hilda",
               "mood": "surprise",
-              "text": "这时候敲哪门子路钟？今早那两车面粉按点早该过桥了。"
+              "text": "去南坡送面粉？刚才在井边留缺口麦包的小丫头，她爹赶的就是头一辆车！",
+              "emphasis": "南坡"
+            },
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "莱恩摸过图册里童年那张画到家门口的油纸，又把带牙印的麦包揣进怀里。",
+              "sfx": "page_turn",
+              "sfx_at": "油纸",
+              "sfx_db": -12,
+              "sketch": "home"
             },
             {
               "speaker": "莱恩",
               "portrait": "raine",
               "mood": "serious",
-              "text": "坏了，是上游那口钟！老桥早冲断了，快出东门拦车！",
-              "emphasis": "上游那口钟"
+              "text": "别耽搁了，从这儿直接出东门去救车！",
+              "emphasis": "东门"
             }
           ],
           "actions": [
@@ -1440,7 +1509,7 @@
               "speaker": "老巴叔",
               "portrait": "uncle_ba",
               "mood": "happy",
-              "text": "哟，把大厨也拉来了？十二斤半纹丝没动。问缸，还是打听早上的笑话？"
+              "text": "来得正好！十二斤半压在缸上纹丝没动。问缸，还是打听早上的笑话？"
             }
           ],
           "choices": [
@@ -1745,6 +1814,22 @@
             {
               "type": "unlock_codex",
               "id": "codex_roland_cape"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_seen_pickle_seal",
+            "equals": false,
+            "inspect_count_gte": 1
+          },
+          "lines": [
+            {
+              "speaker": "罗兰",
+              "portrait": "roland",
+              "mood": "serious",
+              "text": "破晓那颗星落在东北角老巴叔院子，本团长正要过去查那块古代圆盘。你也顺道瞧瞧！",
+              "emphasis": "老巴叔院子"
             }
           ]
         },
@@ -2584,6 +2669,12 @@
               "portrait": "raine",
               "mood": "neutral",
               "text": "箭头下这枚红三角，是我爹画的。三步半，从这儿量起。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "serious",
+              "text": "罗兰先一步冲去北岸卡车轮了，咱别耽搁。留神脚下，破晓怪风把田里的史莱姆都搅躁了。"
             },
             {
               "speaker": "旁白",

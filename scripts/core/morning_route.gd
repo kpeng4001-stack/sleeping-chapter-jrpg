@@ -1,10 +1,10 @@
 class_name MorningRoute
 extends RefCounted
 
-const STAGES := ["attic", "letter", "breakfast", "delivery", "answer"]
-const LEGACY_STAGES := ["compass"]
+const STAGES := ["attic", "letter", "breakfast"]
+const LEGACY_STAGES := ["compass", "delivery", "answer"]
 const ATTIC_CLUES := ["raine_window", "raine_map_poster", "raine_compass"]
-const TARGETS := ["raine_window", "town_mailbox", "morning_hilda", "pickle_jar_01", "morning_hilda"]
+const TARGETS := ["raine_window", "town_mailbox", "morning_hilda"]
 const FRIEND := "morning_hilda"
 const SEAL := "pickle_jar_01"
 
@@ -37,7 +37,7 @@ static func valid(raw: Variant, rooms: Dictionary, objects: Dictionary, actors: 
 		var pair: Variant = person.get(key)
 		if not pair is Array or pair.size() != 2 or not _pair_valid(pair, key, town):
 			return false
-	for key: String in ["early", "waiting", "jar", "echo"]:
+	for key: String in ["early", "jar"]:
 		if not _lines_valid(raw.get(key)):
 			return false
 	for key: String in raw.asides:
@@ -89,7 +89,8 @@ static func _step_valid(entry: Variant, target: String) -> bool:
 		if not entry.get(name) is String or entry[name].strip_edges().is_empty():
 			return false
 	var choices: Variant = entry.get("choices", [])
-	if not choices is Array or choices.size() != (2 if target == FRIEND else 0):
+	var wants_choices: bool = target in ["town_mailbox", FRIEND]
+	if not choices is Array or choices.size() != (2 if wants_choices else 0):
 		return false
 	for option: Variant in choices:
 		if not option is Dictionary or not option.get("label") is String or not _lines_valid(option.get("lines")) or option.has("actions"):
@@ -135,7 +136,7 @@ func here(room: String) -> bool:
 func accepts(target: String, room: String) -> bool:
 	if _id == "attic":
 		return here(room) and target in ATTIC_CLUES
-	return here(room) and (target == step().target or (_id == "delivery" and target == "npc_uncle_ba"))
+	return here(room) and target == step().target
 
 
 func next_stage() -> String:
@@ -154,9 +155,9 @@ func prompt(target: String, room: String) -> Dictionary:
 		return {}
 	var aside: Array = []
 	if target == FRIEND:
-		aside = _rules.waiting if _id == "delivery" else _rules.early
+		aside = _rules.early
 	elif target == SEAL:
-		aside = _rules.echo if _id == "answer" else _rules.jar
+		aside = _rules.jar
 	if aside.is_empty():
 		return {}
 	return {"id": target, "morning": "", "stage_index": 0, "total_stages": 1, "entry": {"lines": aside.duplicate(true)}}

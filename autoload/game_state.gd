@@ -481,15 +481,17 @@ func finish_morning_step(id: String, target: String) -> bool:
 		_emit_state_changed()
 		return true
 	var next: String = _morning.next_stage()
-	var record: String = MorningRoute.SEAL if next.is_empty() else _morning.step().target
+	var record: String = _morning.step().target
 	if next.is_empty():
 		party_ids.append(DataManager.journey.morning.friend.actor)
 		_morning = null
+		if "skit_shield_egg" not in unlocked_skits:
+			unlocked_skits.append("skit_shield_egg")
 		var hero: Dictionary = DataManager.characters[get_follower_id()]
 		EventBus.toast_requested.emit("%s　·　%s 同行" % [hero.title, hero.name], GameConstants.TOAST_INFO)
 	else:
 		_morning = MorningRoute.new(DataManager.journey.morning, next)
-	if record != MorningRoute.FRIEND and (record != MorningRoute.SEAL or next.is_empty()):
+	if record != MorningRoute.FRIEND and record != MorningRoute.SEAL:
 		_record_inspection(record)
 		var effects: Array = DataManager.interactables[record].default[0].get("actions", [])
 		if not effects.is_empty():
@@ -1528,7 +1530,7 @@ func _discover_lessons() -> void:
 
 
 func _past_guardian() -> bool:
-	return has_flag(GameConstants.SIGNED_PASS) or has_flag("flag_prologue_seal_obtained")
+	return has_flag(GameConstants.SIGNED_PASS) or has_flag("flag_prologue_seal_obtained") or has_flag("flag_bridge_redrawn")
 
 
 func take_battle_lessons(engine: BattleEngine) -> Dictionary:

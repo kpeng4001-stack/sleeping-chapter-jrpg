@@ -282,41 +282,41 @@ class SchemaTests(unittest.TestCase):
 
     def test_morning_illustration_and_letter_width(self):
         steps = self.data["journey"]["journey"]["morning"]["steps"]
-        roll = steps["breakfast"]["lines"][3]
+        roll = steps["breakfast"]["lines"][4]
         roll["sketch"] = "roll"
         self.assertEqual(schema.check(self.data, ROOT), [])
         roll["paper"] = ["井边", "咬了一口", "留给爹"]
-        self.assert_rejected("breakfast.lines[3].sketch")
+        self.assert_rejected("breakfast.lines[4].sketch")
         compass = self.data["interactables"]["interactables"]["raine_compass"]["default"][0]["lines"]
         compass[0]["exhibit"] = "bad"
         compass[2]["sketch"] = "bad"
         steps["letter"]["lines"][1]["paper"][0] = "信" * 17
-        steps["answer"]["lines"][8]["sketch"] = "buns"
+        jar = self.data["interactables"]["interactables"]["pickle_jar_01"]["default"][0]["lines"]
+        jar[8]["sketch"] = "buns"
         self.assert_rejected("raine_compass.default[0].lines[0].exhibit", "raine_compass.default[0].lines[2].sketch",
-                             "letter.lines[1].sketch", "answer.lines[8].sketch")
+                             "letter.lines[1].sketch", "pickle_jar_01.default[0].lines[8].sketch")
 
     def test_morning_targets_choices_and_solo_visits(self):
         route = self.data["journey"]["journey"]["morning"]
         route["steps"]["letter"]["target"] = "pickle_jar_01"
-        route["steps"]["delivery"]["lines"].pop()
         route["steps"]["breakfast"]["choices"][1]["actions"] = [{"type": "add_gold", "amount": 50}]
-        route["steps"]["answer"]["lesson"] = "encounter"
+        route["steps"]["letter"]["lesson"] = "encounter"
         route["steps"]["attic"]["text"] = "长" * 29
         route["friend"]["pos"] = [9999, 300]
         route["asides"].pop("raine_wardrobe")
-        self.assert_rejected("morning.steps.letter.target", "breakfast.choices[1]", "morning.steps.answer.lesson",
+        self.assert_rejected("morning.steps.letter.target", "breakfast.choices[1]", "morning.steps.letter.lesson",
                              "morning.steps.attic.text", "morning.friend.pos", "morning.asides.raine_wardrobe")
 
     def test_morning_cannot_show_the_companion_in_the_bedroom(self):
         route = self.data["journey"]["journey"]["morning"]
         route["steps"]["attic"]["lines"][0]["portrait"] = "hilda"
         route["asides"]["raine_desk"][0]["speaker"] = "希尔达"
-        route["steps"]["delivery"]["lines"] = []
-        route["steps"]["answer"]["choices"].clear()
+        route["steps"]["letter"]["choices"][0]["lines"][0]["portrait"] = "hilda"
+        route["steps"]["breakfast"]["choices"].clear()
         route["friend"]["collider_size"] = [0, 23]
         self.data["dialogues"]["dialogues"]["dlg_prologue_wakeup"]["lines"][0]["portrait"] = "hilda"
-        self.assert_rejected("morning.steps.attic.lines", "morning.asides.raine_desk", "morning.steps.delivery.lines",
-                             "morning.steps.answer.choices", "morning.friend.collider_size", "dlg_prologue_wakeup.lines")
+        self.assert_rejected("morning.steps.attic.lines", "morning.asides.raine_desk", "letter.choices[0].lines",
+                             "morning.steps.breakfast.choices", "morning.friend.collider_size", "dlg_prologue_wakeup.lines")
 
     def test_milestone_first_inspection(self):
         stage = self.data["journey"]["journey"]["milestones"]["signature"]["steps"][1]
@@ -336,8 +336,8 @@ class SchemaTests(unittest.TestCase):
         self.assert_rejected("journey.register.names", "dlg_west_farewell.register")
 
     def test_receipt(self):
-        self.data["dialogues"]["dialogues"]["dlg_borrow_seal"]["lines"][0]["paper"] = ["x", "", "x"]
-        self.assert_rejected("dlg_borrow_seal.lines[0].paper")
+        self.data["dialogues"]["dialogues"]["dlg_borrow_seal"]["lines"][1]["paper"] = ["x", "", "x"]
+        self.assert_rejected("dlg_borrow_seal.lines[1].paper")
 
     def test_book_page_illustrations_require_existing_assets(self):
         pages = self.data["books"]["books"]["book_sol_chronicle"]["pages"]

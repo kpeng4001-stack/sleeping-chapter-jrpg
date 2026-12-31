@@ -340,8 +340,10 @@ class StaticContracts(unittest.TestCase):
         ruin["wind_puzzle"]["rules"][0]["directions"] = {"unknown_dial": "up"}
         ruin["encounters"][0].pop("requires_flag")
         data["rooms"]["room_west_border_gate"]["arrival"]["dialogue"] = "missing"
+        data["rooms"]["room_wheat_town"]["arrival"]["complete_flag"] = "flag_bridge_redrawn"
 
         with patch.object(tables, "load_tables", return_value=fixture):
             validator.check_json_data()
         for issue in ("Invalid trigger", "Disconnected bridge", "Missing arrival"):
             self.assertTrue(any(issue in msg for msg in self.errors), issue)
+        self.assertTrue(any("room_wheat_town" in msg and "Missing arrival" in msg for msg in self.errors))

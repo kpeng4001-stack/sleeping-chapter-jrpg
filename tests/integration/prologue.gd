@@ -117,7 +117,7 @@ func read_pages(tag: String) -> void:
 		elif box.exhibit.visible:
 			await photo("exhibit_" + box.exhibit.mode + str(n))
 			press()
-		elif tag in ["breakfast", "answer"] and box.choices_panel.visible:
+		elif tag in ["letter", "breakfast"] and box.choices_panel.visible:
 			await photo(tag + "_choice")
 			if survey_ruin:
 				press(GameConstants.ACTION_MOVE_DOWN)
@@ -374,22 +374,20 @@ func play_morning() -> void:
 	press("cancel")
 	await photo("find_friend")
 	await inspect_at("morning_hilda", 668, 542, 1, "breakfast")
-	await photo("errand")
-	await inspect_at("pickle_jar_01", 1174, 326, 1, "delivery")
-	await photo("bell")
-	if GameState.party_ids != ["raine"] or GameState.has_flag("flag_seen_pickle_seal"):
-		fail("Leaving town before the invitation")
-		return
-	await inspect_at("morning_hilda", 668, 542, 1, "answer")
 	if not fast:
 		await pause(0.68)
 		await photo("joining")
 	await pause(0.4 if fast else 3.2)
 	await photo("together")
-	if GameState.party_ids != ["raine", "hilda"] or not main.world_map.follower.visible or not GameState.has_flag("flag_seen_pickle_seal"):
-		fail("The two friends did not set out together")
+	if GameState.party_ids != ["raine", "hilda"] or not main.world_map.follower.visible or GameState.has_flag("flag_seen_pickle_seal"):
+		fail("Hilda did not join cleanly at the stone well")
 		return
-	log_event("friends joined")
+	await inspect_at("pickle_jar_01", 1174, 326, 1, "yard_seal")
+	await photo("bell")
+	if not GameState.has_flag("flag_seen_pickle_seal"):
+		fail("Inspecting the yard jar did not open the east gate")
+		return
+	log_event("friends joined and east gate opened")
 
 
 func _ready() -> void:
@@ -452,11 +450,15 @@ func _ready() -> void:
 	if retry:
 		await lose_and_return()
 	await fight("guardian")
+	await read_pages("redraw")
+	await pause(0.3)
+	await walk(416, 390)
+	await walk(416, 653)
+	await walk(46, 304)
 	await read_pages("seal")
 	await pause(0.3)
 	await photo("upgrade")
-	await walk(416, 390)
-	await walk(416, 653)
+	await walk(1378, 624)
 	await walk(495, 270)
 	await walk(423, 193)
 	await read_pages("farewell")

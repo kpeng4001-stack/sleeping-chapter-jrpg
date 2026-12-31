@@ -29,16 +29,16 @@ class StoryTests(unittest.TestCase):
         self.assertIn("序章", intro["title"])
         town = self.data["dialogues"]["dialogues"]["dlg_wheat_town_intro"]
         self.assertIn("信箱", str(town["lines"]))
-        for scene in (intro, town, beats["attic"], beats["letter"], beats["delivery"]):
+        for scene in (intro, town, beats["attic"], beats["letter"]):
             self.assertNotIn("hilda", str(scene.get("staging", {})))
             self.assertNotIn("hilda", str(scene["lines"]))
         self.assertIn("霜镜高地", str(beats["letter"]["lines"]))
         self.assertIn("南坡", str(beats["breakfast"]["lines"]))
-        self.assertIn("面粉", str(beats["delivery"]["lines"]))
-        self.assertIn("南坡", str(beats["answer"]["lines"]))
-        for branch in beats["answer"]["choices"]:
-            self.assertIn("东门", str(branch["lines"]))
+        for branch in beats["breakfast"]["choices"]:
+            self.assertIn("腌菜缸", str(branch["lines"]))
         jar = self.props["pickle_jar_01"]["default"][0]
+        self.assertIn("面粉", str(jar["lines"]))
+        self.assertIn("南坡", str(jar["lines"]))
         self.assertIn("东门", jar["lines"][-1]["text"])
 
     def test_window_remembers_the_playable_walk_home(self):

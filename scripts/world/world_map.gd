@@ -88,13 +88,29 @@ func _well_stage() -> Dictionary:
 	}
 
 
+func _mailbox_stage() -> Dictionary:
+	return {
+		"focus": [12, 18],
+		"actors": [
+			{"id": GameState.party_ids[0], "pos": [-16, 30], "facing": "right"},
+			{"id": "npc_postman_joe", "pos": [38, 30], "facing": "left"},
+		],
+	}
+
+
 func _stage_dialogue(payload: Dictionary) -> void:
 	var config: Dictionary = payload.get("staging", {})
 	var offset: Vector2 = MapGeometry.vector(payload.get("stage_offset"))
-	if _friend != null and payload.get("meta", {}).get("interactable_id") == _friend.interactable_id:
+	var meta: Dictionary = payload.get("meta", {})
+	if _friend != null and meta.get("interactable_id") == _friend.interactable_id:
 		offset = _friend.position
 		config = _well_stage()
 		_friend.hide()
+	elif meta.get("morning") == "letter" and meta.get("interactable_id") == "town_mailbox":
+		var box: Node2D = entities_layer.get_node_or_null("Obj_town_mailbox") as Node2D
+		if box != null:
+			offset = box.position
+			config = _mailbox_stage()
 	if config.is_empty():
 		return
 	if is_instance_valid(_convoy):
@@ -260,6 +276,14 @@ func _sync_company() -> void:
 		_set_follower()
 	if _room_id != GameConstants.TOWN_ROOM_ID:
 		return
+	var restored: bool = false
+	for cfg: Dictionary in DataManager.rooms.get(_room_id, {}).get("npcs", []):
+		if cfg.has("absent_after") and not (GameState.has_flag(cfg.absent_after) and not GameState.has_flag(cfg.return_after)):
+			if DataManager.town.speed(cfg.npc_id) > 0.0 and not _town_cast.any(func(entry: Dictionary) -> bool: return entry.npc_id == cfg.npc_id):
+				_town_cast.append(cfg)
+				restored = true
+	if restored:
+		_update_town(GameState.day_minute())
 	var person: Dictionary = GameState.waiting_friend()
 	if _friend != null and person.is_empty():
 		if _friend.is_targeted():

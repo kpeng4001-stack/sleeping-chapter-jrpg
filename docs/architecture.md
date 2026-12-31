@@ -300,7 +300,7 @@ Main (scripts/main.gd)
 ### 4.1 统一输入仲裁（`scripts/main.gd::_unhandled_input`）
 [TitleScreen](../scripts/ui/title_screen.gd) 在 `TITLE` 模式独占输入。标题、存档列表和重温序幕（`REPLAY`）暂停游戏计时，音量设置沿用进入时的计时状态。新旅程的序幕（`PRELUDE`）计入游玩时长。初始房间没有操作权。标题通过本地信号请求新旅程、重温或继续。Main 处理设置和槽位菜单的返回顺序，读档落地后才撤掉标题。重温只复用演出，不进入阁楼、触发苏醒或写盘。开始新旅程时由 GameState.begin_journey 重置临时状态，仅莱恩在队。
 
-[MorningRoute](../scripts/core/morning_route.gd) 读取旅程表中的晨间流程，解析阁楼三处任意顺序线索、镇内交互目标、独行旁白与提示，只有 GameState 可以更换当前段。阁楼调查期不锁楼梯，[AtticExhibit](../scripts/ui/attic_exhibit.gd) 挂载在 `DialogueBox` 中，承担推窗描字、苍环草图点读、旋转翻盖旧罗盘与四幅插画版《永春之祸》残卷翻阅；右上角轻量化的 [TrailGuide](../scripts/ui/trail_guide.gd) 在阁楼期隐藏跳动箭头以免遮挡探索。WorldMap 在麦穗镇临时放置井边的希尔达，离镇移除。两人决定出发时才结算缸的首次调查、切换跟随者和开放小剧场。旧双人存档继续走房间原有交互。
+[MorningRoute](../scripts/core/morning_route.gd) 读取旅程表中的三段晨间流程（`attic / letter / breakfast`），解析阁楼三处任意顺序线索、蓝信箱遇乔、石井边早饭、独行旁白与提示，只有 GameState 可以更换当前段。阁楼调查期不锁楼梯，[AtticExhibit](../scripts/ui/attic_exhibit.gd) 挂载在 `DialogueBox` 中，承担推窗描字、苍环草图点读、旋转翻盖旧罗盘与四幅插画版《永春之祸》残卷翻阅；右上角轻量化的 [TrailGuide](../scripts/ui/trail_guide.gd) 在阁楼期隐藏跳动箭头以免遮挡探索。WorldMap 在麦穗镇临时放置井边的希尔达并负责信箱/石井分场，井边早饭结束后希尔达立即入队并开放自由逛镇，随后两人赴东北角老巴叔院子勘察腌菜缸并现场听钟直出东门。旧风车岭战后补绘新桥写入 `flag_bridge_redrawn`，回麦穗镇由 `room_wheat_town.arrival` 触发老巴叔院子借印与红烟堡急单。旧双人存档继续走房间原有交互。
 
 [MenuCommands](../scripts/ui/menu_commands.gd) 在按下按钮时记录当前选项和界面的修订号。首页和存档页变更选择、取消或重开确认框时作废旧点击。GameState 切换操作模式时推进 `ui_revision`，因此按住按钮打开设置、返回再松开，也不能写入另一格或开始新旅程。修订号仅在运行期有效。
 

@@ -502,13 +502,20 @@ func _test_legacy_handoff() -> void:
 			continue
 		compass_line = compass_line or "星纹" in _main.dialogue_box.text_label.text
 		_press(GameConstants.ACTION_INTERACT)
-	_check.call(drew_bridge and compass_line and GameState.can_player_move(), "Click to redraw, optional compass line and restored control")
+	_check.call(drew_bridge and compass_line and GameState.can_player_move() and GameState.has_flag("flag_bridge_redrawn"), "Click to redraw, optional compass line and restored control")
 	_check.call(GameState.gold == legacy.gold and GameState.get_item_count("old_gear") == 1, "No battle loot on migration")
-	var gear: Dictionary = {"cartographer_goggles": "raine", "green_wind_seal": "raine"}
-	_check.call(GameState.equipped == gear and _store.read_slot(0).data.equipped == gear, "Default gear and automatic save")
 	var saved_point: Array = _store.read_slot(0).data.player_position
 	_check.call(_main.world_map.player.position == Vector2(132, 304), "Staging preserves distant player position")
 	_check.call(Vector2(saved_point[0], saved_point[1]) == Vector2(132, 304), "Staging preserves distant save position")
+	_main.world_map.load_room(GameConstants.TOWN_ROOM_ID, "from_road")
+	await _frames()
+	_check.call(_main.dialogue_box.is_dialogue_active(), "Returning to Wheat Town triggers seal handoff on migrated v4 save")
+	for i: int in range(45):
+		if not _main.dialogue_box.is_dialogue_active():
+			break
+		_press(GameConstants.ACTION_INTERACT)
+	var gear: Dictionary = {"cartographer_goggles": "raine", "green_wind_seal": "raine"}
+	_check.call(GameState.equipped == gear and _store.read_slot(0).data.equipped == gear, "Default gear and automatic save")
 	_check.call(_store.read_slot(3).data.schema_version == 4, "Manual v4 file unchanged")
 	var journal: BookReaderUI = _main.book_reader_ui
 	journal.open_journal(2)
