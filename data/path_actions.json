@@ -10,7 +10,7 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "neutral",
-          "text": "换两个角度量了一遍。嗯，图上这儿不用改。"
+          "text": "换个角度再量一回。……嗯，跟图上分毫不差。"
         }
       ]
     },
@@ -24,7 +24,7 @@
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "sweat",
-          "text": "这会儿还不饿。包好收着，留给下个饿肚子的。"
+          "text": "没人接筷子。收好，留给下个饿肚子的。"
         }
       ]
     },
@@ -38,7 +38,7 @@
           "speaker": "诺亚",
           "portrait": "noah",
           "mood": "neutral",
-          "text": "无落款，无纪年。先抄进算草本，回头再核原档。"
+          "text": "没落款。年份那一栏，先空着吧。"
         }
       ]
     },
@@ -94,7 +94,7 @@
           "speaker": "米娅",
           "portrait": "mia",
           "mood": "neutral",
-          "text": "敲了两下听着瓷实，螺帽一颗没松。收工。"
+          "text": "两下。没松。收工。"
         }
       ]
     },
@@ -164,7 +164,7 @@
           "speaker": "托夫",
           "portrait": "tov",
           "mood": "neutral",
-          "text": "手心底下平平静静的，连只跑过地砖的耗子都没有。"
+          "text": "手贴这儿。……嗯，没动静。"
         }
       ]
     },
@@ -220,7 +220,7 @@
           "speaker": "乔",
           "portrait": "postman_joe",
           "mood": "neutral",
-          "text": "地址没错，邮戳也清，就是收信人眼下出门溜达去了。"
+          "text": "戳没糊。人嘛，得等下趟邮车再问喽。"
         }
       ]
     },
