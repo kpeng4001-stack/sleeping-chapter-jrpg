@@ -492,6 +492,7 @@
       "room_iron_pot": "shift",
       "room_ember_hall": "foundry",
       "room_copper_forge": "foundry",
+      "room_frost_springs": "road",
       "room_red_anvil": "indoors",
       "room_field_goods": "indoors",
       "room_mint_leaf": "indoors",

@@ -162,7 +162,7 @@ func _test_story_checkpoints() -> void:
 		"flag_ruin_wind_puzzle_solved", "flag_roland_headed_to_ruin", "flag_boss_windmill_defeated",
 		"flag_prologue_seal_obtained", GameConstants.SIGNED_PASS, "flag_ch1_arrived", "flag_ch1_boxes",
 		"flag_ch1_signal", "flag_ch1_valve", "flag_ch1_track", "flag_ch1_brace", "flag_ch1_giant",
-		"flag_ch1_seal_obtained", "flag_ch1_completed"
+		"flag_ch1_seal_obtained", "flag_ch1_completed", "flag_ch2_arrived", "flag_ch2_shore", "flag_ch2_grass"
 	]
 	GameState.reset_new_game()
 	var save: Dictionary = GameState.to_save_dict()
@@ -190,7 +190,9 @@ func _test_story_checkpoints() -> void:
 		_assert_true.call(migrated.flags == save.flags and migrated.inventory == save.inventory and migrated.bestiary == save.bestiary, "Unchanged records at " + key)
 		GameState.from_save_dict(migrated)
 		_assert_true.call(GameState.to_save_dict() == migrated, "Stable checkpoint " + key)
-	_assert_true.call(GameState.journey_progress().completed == ["home", "signature", "lunchboxes"], "Completed chapter cannot point back to town")
+		if key == "flag_ch1_completed":
+			_assert_true.call(GameState.journey_progress().completed == ["home", "signature", "lunchboxes"], "Supper cannot point back to town or reveal the snow road")
+	_assert_true.call(GameState.journey_progress().completed == ["home", "signature", "lunchboxes", "decree"], "Recover the latest travel notes")
 	var final: Dictionary = GameState.to_save_dict()
 	var copy: Dictionary = GameState.story_flags()
 	_assert_true.call(copy.get("flag_ch1_valve", false) and copy.get("flag_ch1_completed", false), "Return both explicit and inferred gates")

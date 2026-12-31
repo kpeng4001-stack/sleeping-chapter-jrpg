@@ -48,6 +48,7 @@ var _fade: float = 1.0
 var _bridge: Dictionary = {}
 var _convoy: Node2D
 var _stage: Node2D
+var _staged_locals: Array[Interactable] = []
 var _stage_moves: Array[Tween] = []
 var _camera_home: Vector2
 var _rotating_props: Array[Dictionary] = []
@@ -129,6 +130,10 @@ func _populate_stage(group: Node2D, config: Dictionary, roadside: bool = false) 
 		var source: Dictionary = DataManager.get_character(actor.id)
 		if source.is_empty():
 			source = DataManager.get_npc(actor.id)
+			var local: Interactable = entities_layer.get_node_or_null("Npc_" + actor.id) as Interactable
+			if not roadside and local != null and local.visible:
+				_staged_locals.append(local)
+				local.hide()
 		var figure := AnimatedSprite2D.new()
 		figure.name = actor.id
 		figure.sprite_frames = DataManager.load_sprite_frames(source.sprite_frames)
@@ -178,6 +183,10 @@ func _clear_stage(_meta: Dictionary) -> void:
 		_friend.show()
 	if is_instance_valid(_convoy):
 		_convoy.show()
+	for local: Interactable in _staged_locals:
+		if is_instance_valid(local):
+			local.show()
+	_staged_locals.clear()
 	_stage.hide()
 	_stage_moves.clear()
 	_stage.queue_free()
@@ -541,7 +550,13 @@ func _apply_ambience(cfg: Dictionary) -> void:
 	var h_px: float = float(int(cfg.get("height_tiles", 14)) * int(cfg.get("tile_size", 32)))
 	ambience_particles.position = Vector2(w_px * 0.5, h_px * 0.5)
 	ambience_particles.emission_rect_extents = Vector2(w_px * 0.48, h_px * 0.48)
-	if mode == "wind_petals":
+	ambience_particles.direction = Vector2(0.32, 1.0) if mode == "snow" else Vector2(1.0, 0.35)
+	if mode == "snow":
+		ambience_particles.amount = 108
+		ambience_particles.initial_velocity_min = 16.0
+		ambience_particles.initial_velocity_max = 32.0
+		ambience_particles.color = Color(0.97, 0.99, 1.0, 0.87)
+	elif mode == "wind_petals":
 		ambience_particles.amount = 52
 		ambience_particles.initial_velocity_min = 10.0
 		ambience_particles.initial_velocity_max = 22.0

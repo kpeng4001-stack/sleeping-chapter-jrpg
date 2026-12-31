@@ -72,6 +72,16 @@ class SchemaTests(unittest.TestCase):
         entries["codex_blaze_seal"]["portrait"] = "hilda"
         self.assert_rejected("codex_mia.portrait", "codex_roland_cape.portrait", "codex_blaze_seal.portrait")
 
+    def test_snowy_arrival_checks_collection_ids_and_always_has_dialogue(self):
+        arrival = self.data["dialogues"]["dialogues"]["dlg_frost_arrival"]
+        arrival["lines"] = [{"text": "那本书。", "requires_book": "missing"},
+                            {"text": "那张单子。", "requires_skit": "missing"}]
+        self.assert_rejected("lines[0].requires_book", "lines[1].requires_skit", "dialogue may have no visible lines")
+
+    def test_unknown_particle_mode_is_rejected(self):
+        self.data["rooms"]["rooms"]["room_frost_springs"]["ambience"]["particles"] = "sno"
+        self.assert_rejected("room_frost_springs.ambience")
+
     def test_explicit_dialogue_breaks_must_fit_the_postcard(self):
         line = self.jar["default"][0]["lines"][0]
         line.pop("emphasis", None)

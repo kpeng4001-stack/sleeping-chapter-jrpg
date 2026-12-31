@@ -85,6 +85,9 @@
 | `flag_ch1_giant` | `main_gate` | ember_colossus | 战后补演 | 击败蒸汽巨像 |
 | `flag_ch1_seal_obtained` | `main_gate` | dlg_loan | 回访与借出单 | 借得炽风之印 |
 | `flag_ch1_completed` | `main_gate` | npc_mia | 人物支线 | 井口散席 |
+| `flag_ch2_arrived` | `main_gate` | dlg_frost_arrival | 白雾温泉乡抵达 | 给米娅寄信，遇见诺亚 |
+| `flag_ch2_shore` | `main_gate` | frost_shepherd | 蓝门帘下的诺亚 | 牧童与莱恩辨认露草的湖岸 |
+| `flag_ch2_grass` | `main_gate` | npc_noah | 温泉乡回访 | 把算草纸翻过来画出新草路 |
 | `flag_tale_raine_lift` | `side_quest` | canyon_lift | 手记与后续对白 | 朝上看的街 · 去换班房擦一擦升降台的刻度盘 |
 | `flag_tale_raine_toast` | `side_quest` | canyon_rolls | 手记与后续对白 | 朝上看的街 · 去铁砧酒馆翻翻焦面包架 |
 | `flag_tale_raine_load` | `side_quest` | canyon_rolls | 手记与后续对白 | 朝上看的街 · 抱着早饭上车 |

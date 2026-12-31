@@ -36,7 +36,8 @@ const SITES := {
 	"room_copper_forge": ["山口工坊", Vector2(0.865, 0.266)],
 	"room_red_shift": ["换班房", Vector2(0.689, 0.108)],
 	"room_iron_pot": ["铁砧酒馆", Vector2(0.486, 0.108)],
-	"room_ember_hall": ["锻炉大厅", Vector2(0.283, 0.108)]
+	"room_ember_hall": ["锻炉大厅", Vector2(0.283, 0.108)],
+	"room_frost_springs": ["白雾温泉乡", Vector2(0.892, 0.108)]
 }
 
 enum Zoom { WORLD, REGION, TOWN }
@@ -168,7 +169,7 @@ func _draw() -> void:
 	draw_rect(get_rect(), Color("20170dcc"))
 	draw_style_box(get_theme_stylebox("panel", "Folio"), Rect2(25, 18, 1030, 924))
 	var titles: PackedStringArray = ["镇内导览", "居民行踪", "街坊人家"]
-	var title: String = ["苍环大陆", "绿野与赤铜", "麦穗镇 · " + titles[_page]][_zoom]
+	var title: String = ["苍环大陆", "绿野 · 赤铜 · 霜镜", "麦穗镇 · " + titles[_page]][_zoom]
 	_write(Vector2(88, 92), title, 440, 34, INK, true)
 	for i: int in Zoom.size():
 		var tab: Rect2 = _map_tab(i)
@@ -214,7 +215,7 @@ func _draw_world() -> void:
 	_frame(area, WORLD)
 	for id: String in LANDS:
 		var land: Array = LANDS[id]
-		_stamp(area.position + area.size * Vector2(land[1]), land[0], id == _current.region, id not in ["greenfield", "red_canyon"])
+		_stamp(area.position + area.size * Vector2(land[1]), land[0], id == _current.region, not DataManager.REGION_DIRS.has(id))
 	_write(Vector2(422, 343), "星　镜　海", 236, 26, CREAM, true, HORIZONTAL_ALIGNMENT_CENTER)
 	var legend := Rect2(122, 760, 428, 44)
 	_card(legend, Color("d8ab68b8"))
@@ -244,25 +245,28 @@ func _draw_region() -> void:
 				var end: Vector2 = area.position + area.size * Vector2(SITES[next][1])
 				draw_line(start, end, INK, 5, true)
 				draw_dashed_line(start, end, GOLD, 3, 7)
-	var index: int = 0
+	var last_land: String = ""
+	var y: int = 154
 	for id: String in SITES:
 		var site: Array = SITES[id]
 		var current: bool = id == _site
 		var point: Vector2 = area.position + area.size * Vector2(site[1])
 		_stamp(point, site[0], current)
-		if index == 0 or index == 6:
-			var land: String = "greenfield" if index == 0 else "red_canyon"
-			var line: int = 156 if index == 0 else 537
-			_write(Vector2(806, line), LANDS[land][0], 126, 25, INK, true)
-			_write(Vector2(918, line), "%d%%" % GameState.get_region_progress(land), 77, 20, TEAL, true, HORIZONTAL_ALIGNMENT_RIGHT)
-			draw_line(Vector2(806, line + 12), Vector2(996, line + 12), Color("ac7648"), 2)
-		var y: int = 207 + 49 * index + (87 if index >= 6 else 0)
+		var land: String = DataManager.rooms[id].region
+		if land != last_land:
+			if not last_land.is_empty():
+				y += 12
+			last_land = land
+			_write(Vector2(806, y), LANDS[land][0], 126, 25, INK, true)
+			_write(Vector2(918, y), "%d%%" % GameState.get_region_progress(land), 77, 20, TEAL, true, HORIZONTAL_ALIGNMENT_RIGHT)
+			draw_line(Vector2(806, y + 12), Vector2(996, y + 12), Color("ac7648"), 2)
+			y += 47
 		if current:
 			draw_texture_rect(BRUSH, Rect2(792, y - 32, 209, 45), false)
 			_write(Vector2(822, y), String(site[0]), 149, 21, CREAM, true, HORIZONTAL_ALIGNMENT_CENTER)
 		else:
 			_write(Vector2(811, y), "·   " + String(site[0]), 182, 21, INK, false)
-		index += 1
+		y += 42
 	_write(Vector2(798, 788), "◆  当前所在地", 205, 20, RUST, true, HORIZONTAL_ALIGNMENT_CENTER)
 
 

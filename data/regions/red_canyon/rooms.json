@@ -4,7 +4,7 @@
       "id": "room_copper_forge",
       "name": "赤铜峡谷 · 山口工坊",
       "region": "red_canyon",
-      "subtitle": "拉风箱点火重铸　往西进红烟堡　往南回关口",
+      "subtitle": "往西进红烟堡　往东乘北行货车　往南回关口",
       "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
       "tile_size": 32,
       "width_tiles": 18,
@@ -115,6 +115,10 @@
         "from_west": [
           130,
           319
+        ],
+        "from_frost": [
+          422,
+          306
         ]
       },
       "ambience": {
@@ -443,6 +447,17 @@
           "show_label": true,
           "requires_flag": "flag_prologue_completed",
           "blocked_dialogue": "dlg_canyon_closed"
+        },
+        {
+          "id": "forge_to_springs",
+          "pos": [515, 305],
+          "size": [48, 44],
+          "target_room": "room_frost_springs",
+          "target_spawn": "from_forge",
+          "label": "温泉乡",
+          "show_label": true,
+          "requires_flag": "flag_ch1_completed",
+          "blocked_dialogue": "dlg_snow_cart"
         }
       ]
     },
@@ -923,7 +938,7 @@
           "condition": {
             "flag": "flag_ch1_completed"
           },
-          "text": "回访井口　翻手账查同伴的心愿"
+          "text": "往东回工坊　搭北行货车去温泉乡"
         },
         {
           "condition": {

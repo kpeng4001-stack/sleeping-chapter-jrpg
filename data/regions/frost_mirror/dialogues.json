@@ -1,0 +1,166 @@
+{
+  "dialogues": {
+    "dlg_snow_cart": {
+      "id": "dlg_snow_cart",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "一车炉管等着发往白雾温泉乡。车夫指指井口，封井钟一响，谁也出不了山。",
+          "condition": {
+            "flag": "flag_ch1_seal_obtained",
+            "equals": false
+          }
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "车夫说给咱留两个位子。先回换班房，米娅还等着吃晚饭呢。",
+          "condition": {
+            "flag": "flag_ch1_seal_obtained"
+          }
+        }
+      ],
+      "actions": []
+    },
+    "dlg_frost_arrival": {
+      "id": "dlg_frost_arrival",
+      "title": "第二章 · 白雾温泉乡",
+      "staging": {
+        "focus": [288, 240],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [294, 333],
+            "facing": "up"
+          },
+          {
+            "id": "hilda",
+            "pos": [252, 322],
+            "facing": "left"
+          }
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "炉管刚卸完，车夫一抖缰绳。希尔达追出两步，往他羊皮袄里塞了一封信。",
+          "motion": {
+            "raine": [278, 283],
+            "hilda": [160, 323]
+          }
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "劳驾，带给红烟堡的米娅。你看清楚，信上画的是蛋，别当成两枚铜币！",
+          "paper": [
+            "寄　红烟堡井口食堂",
+            "米娅亲启　头一站到了",
+            "锅洗了，摸摸锅底。　希尔达"
+          ],
+          "sketch": "eggs"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "蓝门帘下，一个袖口盖过指尖的少年正抱着本厚法典，把两颗温泉蛋往袖子里藏。",
+          "motion": {
+            "raine": [271, 247],
+            "hilda": [222, 267]
+          }
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "喂，小哥，你这温泉蛋哪家买的？隔着半条街都闻见香。"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "happy",
+          "text": "顺大路往前走半里，蓝门帘左边。两颗算一颗半，比修道院食堂早饭便宜整整两成半。",
+          "alias": "抱书的少年"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "sweat",
+          "text": "……蓝门帘就在你背后三步。你那半里路是怎么绕出来的？"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "唰，门帘掀开一角。「诺亚！又忘了找零！」三枚铜币叮叮当当落进他兜里。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "happy",
+          "text": "诺亚？麦穗镇告示牌上那位？《绿野野菇图鉴》，逾期四个月。",
+          "requires_skit": "skit_noah_lost"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "embarrassed",
+          "text": "我写了续借条的！夹在……啊，还夹在这儿。",
+          "requires_skit": "skit_noah_lost"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "neutral",
+          "text": "小心，别把蛋挤破了。我们从红烟堡来，想问问寒钟修道院的路。"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "serious",
+          "text": "我就在那儿学占星。老师派我南下游学半年，我才回来。你们手里这片白瓷……是院里的器材号。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "neutral",
+          "text": "风铃驿站那本《永春之祸》残卷，页边也有你的名字。",
+          "requires_book": "book_sol_chronicle"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "serious",
+          "text": "红笔那行还在吧？近三年，化冻水管多烧了六车木柴。我想查原账，档案库还不让进。",
+          "requires_book": "book_sol_chronicle"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "东边一声羊叫。一个牧童正用树枝敲冰，冰底下露出一截黑木栏。"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "serious",
+          "text": "等等，那孩子又来找夏牧场了。劳驾，你们去东边冰湖看看，还有哪段岸没冻住？",
+          "emphasis": "东边冰湖"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch2_arrived"
+        }
+      ]
+    }
+  }
+}

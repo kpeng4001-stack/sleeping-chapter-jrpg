@@ -90,10 +90,8 @@ class StoryTests(unittest.TestCase):
             ROOT / "data/skits.json",
             ROOT / "data/journey.json",
             ROOT / "data/town_life.json",
-            ROOT / "data/regions/greenfield/dialogues.json",
-            ROOT / "data/regions/greenfield/interactables.json",
-            ROOT / "data/regions/red_canyon/dialogues.json",
-            ROOT / "data/regions/red_canyon/interactables.json",
+            *sorted((ROOT / "data/regions").glob("*/dialogues.json")),
+            *sorted((ROOT / "data/regions").glob("*/interactables.json")),
         ]
         for path in targets:
             content = path.read_text(encoding="utf8")
