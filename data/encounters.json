@@ -1236,6 +1236,99 @@
         "outro_flag": "flag_ch4_completed",
         "first_break": "铁木护肩裂开了！趁现在帮老树撑开风口！"
       }
+    },
+    "sand_patrol_dunes": {
+      "id": "sand_patrol_dunes",
+      "can_escape": true,
+      "respawn_minutes": 360,
+      "enemies": [
+        "dune_scorpion",
+        "mirage_fox"
+      ],
+      "rotation": {
+        "day": [
+          [
+            "dune_scorpion",
+            "dune_scorpion"
+          ],
+          [
+            "dune_scorpion",
+            "dune_scorpion",
+            "sand_golem"
+          ]
+        ],
+        "night": [
+          [
+            "sand_golem",
+            "mirage_fox"
+          ],
+          [
+            "dune_scorpion",
+            "sand_golem"
+          ],
+          [
+            "mirage_fox",
+            "sand_golem",
+            "dune_scorpion"
+          ]
+        ]
+      }
+    },
+    "sand_patrol_ruins": {
+      "id": "sand_patrol_ruins",
+      "can_escape": true,
+      "respawn_minutes": 360,
+      "enemies": [
+        "sand_golem",
+        "dune_scorpion"
+      ],
+      "rotation": {
+        "day": [
+          [
+            "mirage_fox",
+            "mirage_fox"
+          ],
+          [
+            "sand_golem",
+            "sand_golem",
+            "mirage_fox"
+          ]
+        ],
+        "night": [
+          [
+            "sand_golem",
+            "sand_golem"
+          ],
+          [
+            "dune_scorpion",
+            "dune_scorpion",
+            "mirage_fox"
+          ],
+          [
+            "sand_golem",
+            "dune_scorpion",
+            "mirage_fox"
+          ]
+        ]
+      }
+    },
+    "sand_riverbed_boss": {
+      "id": "sand_riverbed_boss",
+      "can_escape": false,
+      "enemies": [
+        "sand_construct"
+      ],
+      "clear_flag": "flag_ch5_boss_defeated",
+      "story": {
+        "intro": "dlg_sand_boss_intro",
+        "intro_flag": "flag_ch5_boss_intro",
+        "outro": [
+          "dlg_sand_seal",
+          "dlg_sand_departure"
+        ],
+        "outro_flag": "flag_ch5_completed",
+        "first_break": "胸口砂漏卡住了！快把旧泉闸拉停！"
+      }
     }
   }
 }

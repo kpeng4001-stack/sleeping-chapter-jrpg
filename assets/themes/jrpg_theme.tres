@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=390 format=3]
+[gd_resource type="Theme" load_steps=404 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_keepsakes.svg" id="keepsakes"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/quest_seals.svg" id="sealing_wax"]
@@ -46,6 +46,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/coral_medals.png" id="coral_medals"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/forest_field.png" id="forest_field"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/forest_medals.png" id="forest_medals"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/sand_field.png" id="sand_field"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/sand_star_medals.png" id="sand_star_medals"]
 
 [sub_resource type="AtlasTexture" id="wax_active"]
 atlas = ExtResource("sealing_wax")
@@ -1173,6 +1175,16 @@ atlas = ExtResource("atlas_marks")
 region = Rect2(240, 48, 48, 48)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="combat_sword"]
+atlas = ExtResource("atlas_marks")
+region = Rect2(288, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="combat_staff"]
+atlas = ExtResource("atlas_marks")
+region = Rect2(288, 48, 48, 48)
+filter_clip = true
+
 [sub_resource type="AtlasTexture" id="combat_unknown"]
 atlas = ExtResource("atlas_marks")
 region = Rect2(0, 48, 48, 48)
@@ -2176,6 +2188,66 @@ atlas = ExtResource("chapter_gear")
 region = Rect2(384, 192, 96, 96)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="ws_sand_burst"]
+atlas = ExtResource("sand_star_medals")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="ws_mirage_sting"]
+atlas = ExtResource("sand_star_medals")
+region = Rect2(96, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="ws_dune_grind"]
+atlas = ExtResource("sand_star_medals")
+region = Rect2(192, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="ws_river_dredge"]
+atlas = ExtResource("sand_star_medals")
+region = Rect2(288, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="ws_sand_vortex"]
+atlas = ExtResource("sand_star_medals")
+region = Rect2(96, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="ws_iced_mint_tea"]
+atlas = ExtResource("sand_star_medals")
+region = Rect2(96, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="ws_dune_flatbread"]
+atlas = ExtResource("sand_star_medals")
+region = Rect2(192, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cg_sand_wind_seal"]
+atlas = ExtResource("chapter_gear")
+region = Rect2(0, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cg_caelring_compass"]
+atlas = ExtResource("chapter_gear")
+region = Rect2(96, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cg_oasis_shard"]
+atlas = ExtResource("chapter_gear")
+region = Rect2(192, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cg_sun_bow"]
+atlas = ExtResource("chapter_gear")
+region = Rect2(288, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cg_sun_shield"]
+atlas = ExtResource("chapter_gear")
+region = Rect2(384, 288, 96, 96)
+filter_clip = true
+
 [resource]
 VScrollBar/styles/scroll = SubResource("scroll_track")
 VScrollBar/styles/grabber = SubResource("scroll_key")
@@ -2210,6 +2282,13 @@ Item/icons/forest_bow = SubResource("cg_forest_bow")
 Item/icons/forest_shield = SubResource("cg_forest_shield")
 Item/icons/pine_honey_cake = SubResource("ef_pine_honey_cake")
 Item/icons/calming_herb_soup = SubResource("ef_calming_herb_soup")
+Item/icons/sand_wind_seal = SubResource("cg_sand_wind_seal")
+Item/icons/caelring_compass = SubResource("cg_caelring_compass")
+Item/icons/oasis_shard = SubResource("cg_oasis_shard")
+Item/icons/sun_bow = SubResource("cg_sun_bow")
+Item/icons/sun_shield = SubResource("cg_sun_shield")
+Item/icons/iced_mint_tea = SubResource("ws_iced_mint_tea")
+Item/icons/dune_flatbread = SubResource("ws_dune_flatbread")
 Item/icons/ember_stew = SubResource("ember_stew")
 Item/icons/iron_wrist = SubResource("gear_iron_wrist")
 Item/icons/quilt_band = SubResource("gear_quilt_band")
@@ -2260,6 +2339,7 @@ Battlefield/icons/room_frost_sanctum = ExtResource("frost_field")
 Battlefield/icons/room_coral_lighthouse = ExtResource("coral_field")
 Battlefield/icons/room_marsh_boardwalk = ExtResource("forest_field")
 Battlefield/icons/room_root_sanctum = ExtResource("forest_field")
+Battlefield/icons/room_dry_riverbed = ExtResource("sand_field")
 Element/icons/empty = SubResource("pendant_empty")
 Element/icons/light = SubResource("pendant_light")
 Element/icons/dark = SubResource("pendant_dark")
@@ -2285,6 +2365,8 @@ Combat/icons/wind = SubResource("combat_wind")
 Combat/icons/fire = SubResource("combat_fire")
 Combat/icons/ice = SubResource("combat_ice")
 Combat/icons/dagger = SubResource("combat_dagger")
+Combat/icons/sword = SubResource("combat_sword")
+Combat/icons/staff = SubResource("combat_staff")
 Combat/icons/light = SubResource("pendant_light")
 Combat/icons/dark = SubResource("pendant_dark")
 Combat/icons/lightning = SubResource("pendant_lightning")
@@ -2413,6 +2495,11 @@ Technique/icons/vine_slash = SubResource("ef_vine_slash")
 Technique/icons/glow_flutter = SubResource("ef_glow_flutter")
 Technique/icons/root_slam = SubResource("ef_root_slam")
 Technique/icons/pollen_gale = SubResource("ef_pollen_gale")
+Technique/icons/sand_burst = SubResource("ws_sand_burst")
+Technique/icons/mirage_sting = SubResource("ws_mirage_sting")
+Technique/icons/dune_grind = SubResource("ws_dune_grind")
+Technique/icons/river_dredge = SubResource("ws_river_dredge")
+Technique/icons/sand_vortex = SubResource("ws_sand_vortex")
 Item/icons/reed_whistle = SubResource("reed_whistle")
 Item/icons/antler_bell = SubResource("antler_bell")
 Item/icons/kiln_scale = SubResource("kiln_scale")

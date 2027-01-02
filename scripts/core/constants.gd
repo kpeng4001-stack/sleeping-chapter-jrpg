@@ -94,6 +94,15 @@ const PASSIVE_BOOST_BLAZE := "boost_blaze"
 const PASSIVE_FROST_WARD := "frost_ward"
 const PASSIVE_TIDE_FLOW := "tide_flow"
 const PASSIVE_FOREST_BLOOM := "forest_bloom"
+const PASSIVE_SAND_GALE := "sand_gale"
+const JOE_LETTER_FLAGS: Array[String] = [
+	"flag_joe_letter_01_done",
+	"flag_joe_letter_02_done",
+	"flag_joe_letter_03_done",
+	"flag_joe_letter_04_done",
+	"flag_joe_letter_05_done",
+	"flag_joe_letter_06_done",
+]
 enum ShopAction { BUY, SELL, REST, SERVICE, ALCHEMY, TRANSFER, REFORGE }
 const PASSIVE_SWIFT_START := "swift_start"
 const PASSIVE_OPENING_SURVEY := "opening_survey"

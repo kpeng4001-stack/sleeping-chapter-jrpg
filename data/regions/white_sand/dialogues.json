@@ -1,0 +1,278 @@
+{
+  "dialogues": {
+    "dlg_sand_arrival": {
+      "id": "dlg_sand_arrival",
+      "title": "第五章 · 十年前那圈薄荷茶印",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "日晷绿洲热浪扑面，诺亚摘下眼镜猛扇，莱恩摊开父亲的旧图册。"
+        },
+        {
+          "speaker": "卡西姆",
+          "portrait": "kasim",
+          "mood": "happy",
+          "text": "纸角这圈淡褐茶印我认得。十年前，是我请他喝的冰薄荷茶。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "surprise",
+          "text": "您认识我爹？您就是卡西姆船长？"
+        },
+        {
+          "speaker": "卡西姆",
+          "portrait": "kasim",
+          "mood": "neutral",
+          "text": "曾经是。先喝口冰茶。"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "老瞭望手把双人长凳搬回舵边：船长，这回我坐你旁边。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "serious",
+          "text": "先随卡西姆去西边沉沙图书馆，查明五百年前永春之祸的真相！"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch5_arrived",
+          "value": true
+        },
+        {
+          "type": "unlock_codex",
+          "id": "codex_sundial_oasis"
+        },
+        {
+          "type": "add_map_progress",
+          "region": "white_sand",
+          "amount": 15
+        }
+      ]
+    },
+    "dlg_sand_riverbed_locked": {
+      "id": "dlg_sand_riverbed_locked",
+      "title": "先查旧卷",
+      "lines": [
+        {
+          "speaker": "卡西姆",
+          "portrait": "kasim",
+          "mood": "neutral",
+          "text": "盲目下河床准吃大亏。先去西边沉沙图书馆摸清古河道图纸。"
+        }
+      ],
+      "actions": []
+    },
+    "dlg_sand_library": {
+      "id": "dlg_sand_library",
+      "title": "第五章 · 悔过书与收成账",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "地底书厅翻出《索尔末代帝王悔过书》，末页竟写着令北方还暖。"
+        },
+        {
+          "speaker": "阿木",
+          "portrait": "amu",
+          "mood": "angry",
+          "text": "翻过纸背看。白沙第三年只剩四个字：驮水骆驼。"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "serious",
+          "text": "这才是永春之祸的真相。六印本该归位六域，是末代皇帝贪心锁死。"
+        },
+        {
+          "speaker": "菲娜",
+          "portrait": "fina",
+          "mood": "angry",
+          "text": "好笔黑心账。拿五片土地的命，去换一座宫苑三季桃花。"
+        },
+        {
+          "speaker": "卡西姆",
+          "portrait": "kasim",
+          "mood": "surprise",
+          "text": "外面起沙暴了。有人正去干河床强开旧泉闸。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "serious",
+          "text": "过沙舟港，去干河床拦住他们！"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch5_library_truth",
+          "value": true
+        },
+        {
+          "type": "unlock_book",
+          "id": "book_emperor_penitence"
+        },
+        {
+          "type": "add_map_progress",
+          "region": "white_sand",
+          "amount": 15
+        }
+      ]
+    },
+    "dlg_sand_boss_intro": {
+      "id": "dlg_sand_boss_intro",
+      "title": "第五章 · 沙海巨构体",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "干河床震裂，沙海巨构体亮起青光砂漏核心，挥起铜犁掘向绿洲！"
+        },
+        {
+          "speaker": "卡西姆",
+          "portrait": "kasim",
+          "mood": "serious",
+          "text": "它只认五百年前的死河道！寒冰、疾风配利剑，打碎它的砂漏护甲！"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "别动泉水，全员上！"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch5_boss_intro",
+          "value": true
+        }
+      ]
+    },
+    "dlg_sand_seal": {
+      "id": "dlg_sand_seal",
+      "title": "第五章 · 收帆，掉头",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "巨构体轰然停转。沙暴里后方少了一艘运水船，卡西姆往凳旁让出半个身位。"
+        },
+        {
+          "speaker": "卡西姆",
+          "portrait": "kasim",
+          "mood": "serious",
+          "text": "这回我听见了。收帆，掉头。"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "黄沙深处挑起红头巾，两艘沙舟并舵合力拉停旧泉闸。"
+        },
+        {
+          "speaker": "科拉",
+          "portrait": "cora",
+          "mood": "sad",
+          "text": "沙风之印交给你，去校准风路。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "happy",
+          "text": "六枚风信印，全齐了。"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch5_seal_obtained",
+          "value": true
+        },
+        {
+          "type": "add_item",
+          "id": "sand_wind_seal",
+          "qty": 1
+        },
+        {
+          "type": "unlock_codex",
+          "id": "codex_sand_construct"
+        },
+        {
+          "type": "add_map_progress",
+          "region": "white_sand",
+          "amount": 15
+        }
+      ]
+    },
+    "dlg_sand_departure": {
+      "id": "dlg_sand_departure",
+      "title": "第五章 · 等到潮水退下第二格",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "六域代表签下停闸公约，奥古斯特沉默良久，终于亲口念出七座新村名。"
+        },
+        {
+          "speaker": "卡西姆",
+          "portrait": "kasim",
+          "mood": "sad",
+          "text": "十年前他借我黄蜡笔又描了一遍二楼黄窗，等到潮退第三格才走。"
+        },
+        {
+          "speaker": "卡西姆",
+          "portrait": "kasim",
+          "mood": "happy",
+          "text": "莱恩，这回你肯等到第二格，我就掌舵陪你闯进星镜海！"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "次日破晓潮退第二格，卡西姆掀开小碟，两杯薄荷茶还热着。"
+        },
+        {
+          "speaker": "卡西姆",
+          "portrait": "kasim",
+          "mood": "happy",
+          "text": "第六人归位。满帆，向星岛！"
+        }
+      ],
+      "actions": [
+        {
+          "type": "join_party",
+          "id": "kasim"
+        },
+        {
+          "type": "set_flag",
+          "key": "flag_party_kasim_joined",
+          "value": true
+        },
+        {
+          "type": "set_flag",
+          "key": "flag_ch5_completed",
+          "value": true
+        },
+        {
+          "type": "add_map_progress",
+          "region": "white_sand",
+          "amount": 10
+        }
+      ]
+    }
+  }
+}

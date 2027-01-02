@@ -50,7 +50,11 @@ const SITES := {
 	"room_canopy_village": ["树冠村", Vector2(0.163, 0.340)],
 	"room_glow_herbs": ["荧光草坡", Vector2(0.163, 0.425)],
 	"room_marsh_boardwalk": ["湿气栈道", Vector2(0.163, 0.510)],
-	"room_root_sanctum": ["巨树主根殿", Vector2(0.844, 0.425)]
+	"room_root_sanctum": ["巨树主根殿", Vector2(0.844, 0.425)],
+	"room_sundial_oasis": ["日晷绿洲", Vector2(0.494, 0.460)],
+	"room_sandship_port": ["沙舟港", Vector2(0.494, 0.545)],
+	"room_sunken_library": ["沉沙图书馆", Vector2(0.494, 0.740)],
+	"room_dry_riverbed": ["干河床", Vector2(0.494, 0.822)]
 }
 
 enum Zoom { WORLD, REGION, TOWN }
@@ -365,7 +369,7 @@ func _draw_region() -> void:
 		var chosen: bool = not current and id == _selected_site and GameState.can_fast_travel(id)
 		var point: Vector2 = area.position + area.size * Vector2(site[1])
 		var land: String = DataManager.rooms[id].region
-		var fill: Color = Color("28485e") if land == "frost_mirror" else (Color("4e2e24") if land == "red_canyon" else (Color("1e545c") if land == "coral_port" else (Color("235234") if land == "emerald_forest" else Color("273c37"))))
+		var fill: Color = Color("28485e") if land == "frost_mirror" else (Color("4e2e24") if land == "red_canyon" else (Color("1e545c") if land == "coral_port" else (Color("235234") if land == "emerald_forest" else (Color("6b4b22") if land == "white_sand" else Color("273c37")))))
 		if current or unlocked or _travel_sites.is_empty():
 			_stamp(point, site[0], current, not current and not unlocked and not _travel_sites.is_empty(), fill, chosen)
 		if id not in visible_sites:

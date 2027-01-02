@@ -302,6 +302,50 @@
         "path": "res://assets/audio/bgm/forest_gale.ogg",
         "gain_db": -10,
         "bpm": 144
+      },
+      "sand_oasis": {
+        "path": "res://assets/audio/bgm/sand_oasis.ogg",
+        "gain_db": -5
+      },
+      "sand_dunes": {
+        "path": "res://assets/audio/bgm/sand_dunes.ogg",
+        "gain_db": -5
+      },
+      "sand_chimes": {
+        "path": "res://assets/audio/bgm/sand_chimes.ogg",
+        "gain_db": -10,
+        "bpm": 102
+      },
+      "sand_library": {
+        "path": "res://assets/audio/bgm/sand_library.ogg",
+        "gain_db": -5
+      },
+      "sand_scrolls": {
+        "path": "res://assets/audio/bgm/sand_scrolls.ogg",
+        "gain_db": -5
+      },
+      "sand_sundial": {
+        "path": "res://assets/audio/bgm/sand_sundial.ogg",
+        "gain_db": -10,
+        "bpm": 90
+      },
+      "sand_skirmish": {
+        "path": "res://assets/audio/bgm/sand_skirmish.ogg",
+        "gain_db": -5
+      },
+      "sand_boss": {
+        "path": "res://assets/audio/bgm/sand_boss.ogg",
+        "gain_db": -4
+      },
+      "sand_colossus": {
+        "path": "res://assets/audio/bgm/sand_colossus.ogg",
+        "gain_db": -10,
+        "bpm": 156
+      },
+      "sand_gale": {
+        "path": "res://assets/audio/bgm/sand_gale.ogg",
+        "gain_db": -10,
+        "bpm": 156
       }
     },
     "score": {
@@ -542,6 +586,44 @@
           "forest_drums",
           "forest_gale"
         ]
+      },
+      "sand_oasis": {
+        "bpm": 102,
+        "bar": 4,
+        "alternates": [
+          "sand_dunes"
+        ],
+        "flag": "flag_ch5_seal_obtained",
+        "parts": [
+          "sand_chimes"
+        ]
+      },
+      "sand_library": {
+        "bpm": 90,
+        "bar": 4,
+        "alternates": [
+          "sand_scrolls"
+        ],
+        "flag": "flag_ch5_library_truth",
+        "parts": [
+          "sand_sundial"
+        ]
+      },
+      "sand_skirmish": {
+        "bpm": 150,
+        "bar": 4,
+        "parts": [
+          "drums",
+          "charge"
+        ]
+      },
+      "sand_boss": {
+        "bpm": 156,
+        "bar": 4,
+        "parts": [
+          "sand_colossus",
+          "sand_gale"
+        ]
       }
     },
     "ambience": {
@@ -591,6 +673,10 @@
       },
       "forest_breeze": {
         "path": "res://assets/audio/ambience/forest_breeze.ogg",
+        "gain_db": -9
+      },
+      "desert_wind": {
+        "path": "res://assets/audio/ambience/desert_wind.ogg",
         "gain_db": -9
       }
     },
@@ -817,6 +903,33 @@
           "step_stone_b"
         ],
         "indoor": false
+      },
+      "sand_oasis": {
+        "music": "sand_oasis",
+        "ambience": "desert_wind",
+        "steps": [
+          "step_stone",
+          "step_stone_b"
+        ],
+        "indoor": false
+      },
+      "sand_library": {
+        "music": "sand_library",
+        "ambience": "desert_wind",
+        "steps": [
+          "step_stone",
+          "step_stone_b"
+        ],
+        "indoor": true
+      },
+      "sand_riverbed": {
+        "music": "sand_library",
+        "ambience": "desert_wind",
+        "steps": [
+          "step_stone",
+          "step_stone_b"
+        ],
+        "indoor": false
       }
     },
     "rooms": {
@@ -855,7 +968,11 @@
       "room_canopy_village": "forest_canopy",
       "room_glow_herbs": "forest_canopy",
       "room_marsh_boardwalk": "forest_marsh",
-      "room_root_sanctum": "forest_sanctum"
+      "room_root_sanctum": "forest_sanctum",
+      "room_sundial_oasis": "sand_oasis",
+      "room_sandship_port": "sand_oasis",
+      "room_sunken_library": "sand_library",
+      "room_dry_riverbed": "sand_riverbed"
     },
     "battle_default": "battle",
     "battle_rooms": {
@@ -868,7 +985,8 @@
       "room_frost_sanctum": "frost_skirmish",
       "room_coral_lighthouse": "coral_skirmish",
       "room_marsh_boardwalk": "forest_skirmish",
-      "room_root_sanctum": "forest_skirmish"
+      "room_root_sanctum": "forest_skirmish",
+      "room_dry_riverbed": "sand_skirmish"
     },
     "encounters": {
       "ember_colossus": "colossus",
@@ -876,14 +994,16 @@
       "cellar_star": "star_chase",
       "frost_sanctum_boss": "frost_boss",
       "coral_lighthouse_boss": "coral_boss",
-      "forest_root_boss": "forest_boss"
+      "forest_root_boss": "forest_boss",
+      "sand_riverbed_boss": "sand_boss"
     },
     "story": {
       "dlg_borrow_seal": "seal",
       "dlg_loan": "seal",
       "dlg_frost_august": "seal",
       "dlg_coral_seal": "seal",
-      "dlg_forest_seal": "seal"
+      "dlg_forest_seal": "seal",
+      "dlg_sand_seal": "seal"
     },
     "weapons": {
       "bow": "bow",
@@ -1006,7 +1126,12 @@
       "vine_slash": "impact",
       "glow_flutter": "gust",
       "root_slam": "impact",
-      "pollen_gale": "seal_resonance"
+      "pollen_gale": "seal_resonance",
+      "sand_burst": "impact",
+      "mirage_sting": "gust",
+      "dune_grind": "impact",
+      "river_dredge": "bell_peck",
+      "sand_vortex": "seal_resonance"
     },
     "opening_track": "overture",
     "prelude_zone": "bridge_memory",

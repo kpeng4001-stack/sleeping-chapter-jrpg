@@ -15,7 +15,10 @@
       "room_coral_lighthouse",
       "room_canopy_village",
       "room_glow_herbs",
-      "room_marsh_boardwalk"
+      "room_marsh_boardwalk",
+      "room_sundial_oasis",
+      "room_sandship_port",
+      "room_dry_riverbed"
     ],
     "wake_times": [
       600,

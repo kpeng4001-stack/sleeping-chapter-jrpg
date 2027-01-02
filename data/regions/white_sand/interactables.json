@@ -1,0 +1,518 @@
+{
+  "interactables": {
+    "oasis_sundial": {
+      "id": "oasis_sundial",
+      "display_name": "古铜日晷泉池",
+      "room": "room_sundial_oasis",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "清亮泉水绕着铜日晷稳稳打转，晷针投下的阴影正好切在绿洲午线。"
+            },
+            {
+              "speaker": "卡西姆",
+              "portrait": "kasim",
+              "mood": "happy",
+              "text": "只要这泉水还在冒泡，沙舟港的水壶就永远不会空。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "日晷底座刻着五百年前古河口方位，跟今日绿洲足足错开三里。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_map_progress",
+              "region": "white_sand",
+              "amount": 10
+            }
+          ]
+        }
+      }
+    },
+    "oasis_tea_table": {
+      "id": "oasis_tea_table",
+      "display_name": "薄荷茶棚歇脚处",
+      "room": "room_sundial_oasis",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "塞恩",
+              "portrait": "saen",
+              "mood": "neutral",
+              "text": "日头正毒，喝壶冰薄荷茶在棚阴下歇歇再下河床吧。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "oasis_desert_fox": {
+      "id": "oasis_desert_fox",
+      "display_name": "单脚跳的绿洲小沙狐",
+      "room": "room_sundial_oasis",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_fed_sand_fox"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "小沙狐舒舒服服缩在湿毯子上啃麦饼，总算四只爪子同时落了地。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "大耳朵小沙狐嫌地面太烫，左右换着单脚跳来跳去，直勾勾盯着囊袋。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "哈哈，怕烫脚的小机灵！给块沙海烤麦饼准跟人亲。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "treat": {
+          "actor": "hilda",
+          "cost_item": "dune_flatbread",
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "小沙狐叼起热麦饼钻进阴凉砖缝，反手扒出一小袋亮闪闪的古铜钱。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "嘿！四十五枚铜币！大伙儿的冰薄荷茶钱着落啦！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_fed_sand_fox",
+              "value": true
+            },
+            {
+              "type": "add_gold",
+              "amount": 45
+            },
+            {
+              "type": "unlock_codex",
+              "id": "codex_sand_fox"
+            }
+          ]
+        }
+      }
+    },
+    "npc_saen": {
+      "id": "npc_saen",
+      "display_name": "塞恩",
+      "room": "room_sundial_oasis",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_ch5_completed"
+          },
+          "lines": [
+            {
+              "speaker": "塞恩",
+              "portrait": "saen",
+              "mood": "happy",
+              "text": "白瓷面具彻底摘了。科拉总算肯坐下来好好喝茶，不再拿弓指人了。"
+            },
+            {
+              "speaker": "阿木",
+              "portrait": "amu",
+              "mood": "happy",
+              "text": "脚踝消肿没？记着按时换药，别再踩进藤套里。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "塞恩",
+              "portrait": "saen",
+              "mood": "serious",
+              "text": "我一瘸一拐抄近路赶来了。千万拦住我妹妹科拉，别让旧闸毁了绿洲！"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "library_penitence_desk": {
+      "id": "library_penitence_desk",
+      "display_name": "沉沙星图阅览台",
+      "room": "room_sunken_library",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "《索尔末代帝王悔过书》摊在台面，纸背密密麻麻写着六域真实收成账。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "research": {
+          "actor": "noah",
+          "lines": [
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "serious",
+              "text": "我把初代首席观星师的星盘批注逐行抄清了。六印本就该归位六域！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_map_progress",
+              "region": "white_sand",
+              "amount": 10
+            }
+          ]
+        }
+      }
+    },
+    "library_ancient_scrolls": {
+      "id": "library_ancient_scrolls",
+      "display_name": "古河道残卷架",
+      "room": "room_sunken_library",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "五百年前的古河床图卷直穿图书馆脚底，莱恩已叠纸补画了今日石阶。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "bargain": {
+          "actor": "fina",
+          "lines": [
+            {
+              "speaker": "菲娜",
+              "portrait": "fina",
+              "mood": "happy",
+              "text": "老守书人这几张复写残卷算孤品，半月堂出公道价收下留存，附赠两份薄荷茶！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_item",
+              "id": "iced_mint_tea",
+              "qty": 2
+            },
+            {
+              "type": "add_gold",
+              "amount": 50
+            }
+          ]
+        }
+      }
+    },
+    "sandship_anvil": {
+      "id": "sandship_anvil",
+      "display_name": "沙舟锻台与茶食铺",
+      "room": "room_sandship_port",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "塞恩",
+              "portrait": "saen",
+              "mood": "neutral",
+              "text": "沙舟港铁炉最擅锻耐热沙铜。先看风沙淬火槽，就能重铸终阶白沙武器。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "sandship_bellows": {
+      "id": "sandship_bellows",
+      "display_name": "风沙淬火槽",
+      "room": "room_sandship_port",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "滚烫细石英沙槽旁写着白沙锻法：赤砂回火，沙风磨刃，百日不钝。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "好家伙，这手艺配得上闯星镜海！回沙舟锻台试试白沙重铸！"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "sandship_double_bench": {
+      "id": "sandship_double_bench",
+      "display_name": "双人船长长凳",
+      "room": "room_sandship_port",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_joe_letter_06_done"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "长凳上搁着两只盖着瓷碟的热薄荷茶杯，茶香还温着。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_joe_letter_06_started"
+          },
+          "lines": [
+            {
+              "speaker": "卡西姆",
+              "portrait": "kasim",
+              "mood": "neutral",
+              "text": "从旧帆夹层拆出的未寄家书……这圈茶印，正是十年前他上船前留的。"
+            },
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "信末写着：外海风墙太厚，若我画不完这片海，就把空白留给小莱恩。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "sad",
+              "text": "……爹把空白留给我了。这回咱们真带着整本新图去找你。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_joe_letter_06_done",
+              "value": true
+            },
+            {
+              "type": "add_gold",
+              "amount": 90
+            },
+            {
+              "type": "unlock_codex",
+              "id": "codex_father_last_letter"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "舵边双人长凳底面留着一排歪歪扭扭的旧钉子，老瞭望手珍藏了十五年。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "sandship_manual_crate": {
+      "id": "sandship_manual_crate",
+      "display_name": "沙舟保养木箱",
+      "room": "room_sandship_port",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "箱底压着一本翻得卷边的绝版书，封面上签着卡西姆年轻时的花体名。"
+            },
+            {
+              "speaker": "卡西姆",
+              "portrait": "kasim",
+              "mood": "embarrassed",
+              "text": "咳，拿去看吧，防中暑那一百条可全是真本事！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "unlock_book",
+              "id": "book_sand_boat"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "riverbed_sluice_lever": {
+      "id": "riverbed_sluice_lever",
+      "display_name": "古泉闸铜绞盘",
+      "room": "room_dry_riverbed",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_ch5_sluice_braced"
+          },
+          "lines": [
+            {
+              "speaker": "科拉",
+              "portrait": "cora",
+              "mood": "serious",
+              "text": "我跟罗兰团长守住两侧缆绳，你们快去打停那尊沙海巨构体！"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "科拉",
+              "portrait": "cora",
+              "mood": "angry",
+              "text": "别动古泉闸！退后……等等，你手里那根联络绳结是我哥的？"
+            },
+            {
+              "speaker": "阿木",
+              "portrait": "amu",
+              "mood": "happy",
+              "text": "塞恩脚好得很，我亲手敷的药。放心，我绝不提他倒挂在树上的事。"
+            },
+            {
+              "speaker": "罗兰",
+              "portrait": "roland",
+              "mood": "serious",
+              "text": "诸位，家书稍后再叙！沙海巨构体正往绿洲水井里铲沙子！"
+            },
+            {
+              "speaker": "卡西姆",
+              "portrait": "kasim",
+              "mood": "serious",
+              "text": "收帆，并舵！大伙儿一起拦住那台只认五百年前旧河道的大家伙！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_ch5_sluice_braced",
+              "value": true
+            },
+            {
+              "type": "unlock_codex",
+              "id": "codex_cora"
+            },
+            {
+              "type": "add_map_progress",
+              "region": "white_sand",
+              "amount": 15
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "riverbed_sparring_post": {
+      "id": "riverbed_sparring_post",
+      "display_name": "沙舟演武木桩",
+      "room": "room_dry_riverbed",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "干河床边立着沙舟水手切磋弯刀用的包铜木桩，刀痕深浅交错。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "duel": {
+          "actor": "kasim",
+          "lines": [
+            {
+              "speaker": "卡西姆",
+              "portrait": "kasim",
+              "mood": "happy",
+              "text": "老伙计，接我三招沙帆快刀！输了把那两枚好齿轮交出来！"
+            },
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "木刀交锋三合，卡西姆挑飞对手木盾，爽快赢得彩头与古代齿轮！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_item",
+              "id": "old_gear",
+              "qty": 2
+            },
+            {
+              "type": "add_gold",
+              "amount": 55
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -367,6 +367,11 @@ def check_battle_data(data: dict) -> None:
                 if (set(passive) != {"slot", "type", "heal_percent", "sp_gain", "limit"}
                         or (type(passive.get("heal_percent")) is int and passive["heal_percent"] > 30)):
                     fail(key, "forest_bloom")
+            elif passive.get("type") == "sand_gale" and passive.get("slot") == "resonance":
+                integer_fields(passive, key, ("sp_gain", "barrier_percent", "limit"), 1)
+                if (set(passive) != {"slot", "type", "sp_gain", "barrier_percent", "limit"}
+                        or (type(passive.get("barrier_percent")) is int and passive["barrier_percent"] > 35)):
+                    fail(key, "sand_gale")
             elif passive.get("type") == "swift_start" and passive.get("slot") == "accessory":
                 integer_fields(passive, key, ("spd",), 1)
             elif passive.get("type") == "weapon" and passive.get("slot") == "weapon":
@@ -426,6 +431,10 @@ def check_field_encounters(data: dict) -> None:
     find_writers(data["interactables"])
     find_writers(data["dialogues"])
     find_writers(data["rooms"])
+    for folder in ("scripts", "autoload"):
+        for script in (ROOT / folder).rglob("*.gd"):
+            for literal in re.findall(r"""\bset_flag\(\s*["'](flag_\w+)["']""", script.read_text(encoding="utf-8")):
+                writers.add(literal)
     defeat = data["battle_rules"]["battle_rules"].get("defeat")
     if (not isinstance(defeat, dict) or not valid_spawn(defeat.get("room"), defeat.get("spawn"))
             or type(defeat.get("min_fee")) is not int or type(defeat.get("max_fee")) is not int

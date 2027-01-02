@@ -224,6 +224,10 @@ class _Campaign:
                 self.allow("skits." + key, "trade." + gate["trade"])
             if "inspect" in gate:
                 self.allow("skits." + key, "interactables." + gate["inspect"], gate.get("requires_flag"))
+        if "caelring_compass" in tables["items"]:
+            six = tuple(f"flag_joe_letter_0{i}_done" for i in range(1, 7))
+            self.allow("flag_joe_all_letters_done", *six)
+            self.allow("items.caelring_compass", "flag_joe_all_letters_done")
 
 
 def check(data: dict, root: Path) -> list[str]:

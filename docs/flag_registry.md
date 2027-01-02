@@ -141,6 +141,18 @@
 | `flag_fed_forest_squirrel` | `world_state` | `emerald_forest/interactables.json::forest_squirrel` (请客) | 执法松鼠回访对白 | 投喂松果蜜饼获免罚松果章与赏钱 |
 | `flag_joe_letter_05_started` | `side_quest` | `greenfield/interactables.json::npc_postman_joe` | `forest_south_branch` 交信分支 | 接取老邮差乔第 5 封信（《向眠风巨树借一片落叶的致歉信》） |
 | `flag_joe_letter_05_done` | `side_quest` | `emerald_forest/interactables.json::forest_south_branch` | `forest_south_branch` 回访与技艺点 +1 | 完成古林旧信（安神香囊、70 G、借叶致歉信见闻） |
+| `flag_ch5_arrived` | `main_gate` | `white_sand/dialogues.json::dlg_sand_arrival` | 日晷绿洲抵达与手记 | 踏入日晷绿洲初遇退隐船长卡西姆与十年前薄荷茶印 |
+| `flag_ch5_library_truth` | `main_gate` | `white_sand/dialogues.json::dlg_sand_library` | 干河床入口与沉沙真相手记 | 翻出《索尔末代帝王悔过书》背面六域收成账并得知星盘锁印真相 |
+| `flag_ch5_sluice_braced` | `main_gate` | `white_sand/interactables.json::riverbed_sluice_lever` | 沙海巨构体遭遇与干河床提示 | 稳住古泉闸并化解罗兰与科拉误会 |
+| `flag_ch5_boss_intro` | `main_gate` | `white_sand/dialogues.json::dlg_sand_boss_intro` | `sand_riverbed_boss` 开战前置 | 干河床迎战失控沙海巨构体战前演出 |
+| `flag_ch5_boss_defeated` | `main_gate` | `sand_riverbed_boss` 胜利结算 | 明雷生成与战后续演 | 停下失控的沙海巨构体 |
+| `flag_ch5_seal_obtained` | `main_gate` | `white_sand/dialogues.json::dlg_sand_seal` | 白沙音乐变奏、手记与小剧场 | 科拉亲手交出沙风之印，六枚风信印尽数齐聚 |
+| `flag_party_kasim_joined` | `main_gate` | `white_sand/dialogues.json::dlg_sand_departure` | 营火剧场与六人满员编队 | 卡西姆等到退潮第二格重掌舵轮，作为第六位主线伙伴入队 |
+| `flag_ch5_completed` | `main_gate` | `white_sand/dialogues.json::dlg_sand_departure` | 第五章完结、任务经验、第六封信与登岛准备 | 六域联签停闸条例，整备驶入星镜海中央星岛 |
+| `flag_fed_sand_fox` | `world_state` | `white_sand/interactables.json::oasis_desert_fox` (请客) | 绿洲小沙狐回访对白 | 投喂沙海烤麦饼获小沙狐刨出的赏钱 |
+| `flag_joe_letter_06_started` | `side_quest` | `greenfield/interactables.json::npc_postman_joe` | `sandship_double_bench` 交信分支 | 接取老邮差乔第 6 封信（《十年前出海前的最后家书》） |
+| `flag_joe_letter_06_done` | `side_quest` | `white_sand/interactables.json::sandship_double_bench` | `sandship_double_bench` 回访与技艺点 +1 | 读完父亲未寄家书（80 G、未寄家书见闻） |
+| `flag_joe_all_letters_done` | `side_quest` | `autoload/game_state.gd::_write_flag` (六封集齐自动结算) | `autoload/game_state.gd` 一次性防重发 | 六封迟到旧信以任意顺序全数送达后自动结算，获赠传说饰品「苍环罗盘」 |
 
 主线手记按[旅程表](../data/journey.json)记录序章八步和第一章九步。苏醒视为已走完或跳过序幕。独行时以 `morning` 暂代当前目标，收信与早餐不额外占用纸页或剧情开关。矿轨抵达、战前独白与巨像胜利既供演出和续接使用，也更新当前目标。纸页从步骤推导，没有单独的领取开关。旧档恢复时只推断必经步骤，支线和可选的世界状态不参与。
 
