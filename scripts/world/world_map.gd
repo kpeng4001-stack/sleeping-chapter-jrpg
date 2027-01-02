@@ -52,11 +52,16 @@ var _staged_locals: Array[Interactable] = []
 var _staged_props: Array[Interactable] = []
 var _stage_moves: Array[Tween] = []
 var _arrival_facing: Dictionary[AnimatedSprite2D, String] = {}
+var shake_enabled: bool = true
 var _bubbles: Array[Node2D] = []
 var _shake_time: float = 0.0
 var _shake_power: float = 0.0
 var _camera_home: Vector2
 var _rotating_props: Array[Dictionary] = []
+var _ambience_mode: String = ""
+var _ambience_region: String = ""
+var _ambience_night: bool = false
+var _glow_material: CanvasItemMaterial
 
 
 func _ready() -> void:
@@ -250,7 +255,7 @@ func _apply_stage_cue(cue: Dictionary) -> void:
 		for actor_id: Variant in emotes:
 			_spawn_bubble(String(actor_id), String(emotes[actor_id]))
 	var shake: Variant = cue.get("shake")
-	if shake is int or shake is float:
+	if shake_enabled and (shake is int or shake is float):
 		_shake_power = clampf(float(shake), 0.5, 6.0)
 		_shake_time = 0.28
 
@@ -730,34 +735,88 @@ func _spawn_decorations(list: Array) -> void:
 func _apply_ambience(cfg: Dictionary) -> void:
 	var amb: Variant = cfg.get("ambience", {})
 	if typeof(amb) != TYPE_DICTIONARY or (amb as Dictionary).is_empty():
+		_ambience_mode = ""
+		_ambience_region = ""
 		ambience_particles.emitting = false
 		return
 	var amb_dict: Dictionary = amb
 	var mode: String = String(amb_dict.get("particles", ""))
 	if mode == "":
+		_ambience_mode = ""
+		_ambience_region = ""
 		ambience_particles.emitting = false
 		return
+	_ambience_mode = mode
+	_ambience_region = String(cfg.get("region", ""))
 	var w_px: float = float(int(cfg.get("width_tiles", 18)) * int(cfg.get("tile_size", 32)))
 	var h_px: float = float(int(cfg.get("height_tiles", 14)) * int(cfg.get("tile_size", 32)))
 	ambience_particles.position = Vector2(w_px * 0.5, h_px * 0.5)
 	ambience_particles.emission_rect_extents = Vector2(w_px * 0.48, h_px * 0.48)
-	ambience_particles.direction = Vector2(0.32, 1.0) if mode == "snow" else Vector2(1.0, 0.35)
-	if mode == "snow":
+	_sync_ambience_palette(DataManager.town.time_of_day(GameState.day_minute()) == "night")
+	ambience_particles.emitting = true
+
+
+func _unshaded_material() -> CanvasItemMaterial:
+	if _glow_material == null:
+		_glow_material = CanvasItemMaterial.new()
+		_glow_material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	return _glow_material
+
+
+func _sync_ambience_palette(night: bool) -> void:
+	_ambience_night = night
+	if _ambience_mode.is_empty():
+		return
+	if _ambience_mode == "snow":
+		ambience_particles.material = null
+		ambience_particles.direction = Vector2(0.32, 1.0)
+		ambience_particles.spread = 28.0
 		ambience_particles.amount = 108
 		ambience_particles.initial_velocity_min = 16.0
 		ambience_particles.initial_velocity_max = 32.0
+		ambience_particles.scale_amount_min = 1.5
+		ambience_particles.scale_amount_max = 3.0
 		ambience_particles.color = Color(0.97, 0.99, 1.0, 0.87)
-	elif mode == "wind_petals":
+	elif _ambience_mode == "wind_petals" and _outdoor and night:
+		ambience_particles.material = _unshaded_material()
+		ambience_particles.direction = Vector2(0.15, -1.0)
+		ambience_particles.spread = 95.0
+		ambience_particles.amount = 42
+		ambience_particles.initial_velocity_min = 4.0
+		ambience_particles.initial_velocity_max = 12.0
+		ambience_particles.scale_amount_min = 2.0
+		ambience_particles.scale_amount_max = 3.5
+		ambience_particles.color = Color(0.95, 1.0, 0.56, 0.92)
+	elif _ambience_mode == "wind_petals":
+		ambience_particles.material = null
+		ambience_particles.direction = Vector2(1.0, 0.35)
+		ambience_particles.spread = 28.0
 		ambience_particles.amount = 52
 		ambience_particles.initial_velocity_min = 10.0
 		ambience_particles.initial_velocity_max = 22.0
+		ambience_particles.scale_amount_min = 1.5
+		ambience_particles.scale_amount_max = 3.0
 		ambience_particles.color = Color(1.0, 0.96, 0.80, 0.72)
+	elif _ambience_region == "red_canyon" and _room_id in ["room_copper_forge", "room_ember_hall"]:
+		ambience_particles.material = _unshaded_material()
+		ambience_particles.direction = Vector2(0.18, -1.0)
+		ambience_particles.spread = 48.0
+		ambience_particles.amount = 44 if _room_id == "room_ember_hall" else 24
+		ambience_particles.initial_velocity_min = 8.0
+		ambience_particles.initial_velocity_max = 22.0
+		ambience_particles.scale_amount_min = 1.5
+		ambience_particles.scale_amount_max = 3.0
+		ambience_particles.color = Color(1.0, 0.64, 0.24, 0.86)
 	else:
+		ambience_particles.material = null
+		ambience_particles.direction = Vector2(1.0, 0.35)
+		ambience_particles.spread = 28.0
 		ambience_particles.amount = 24
 		ambience_particles.initial_velocity_min = 3.0
 		ambience_particles.initial_velocity_max = 8.0
+		ambience_particles.scale_amount_min = 1.5
+		ambience_particles.scale_amount_max = 3.0
 		ambience_particles.color = Color(1.0, 0.94, 0.72, 0.55)
-	ambience_particles.emitting = true
 
 
 func _spawn_interactables(list: Array) -> void:
@@ -835,6 +894,9 @@ func _update_town(minute: int, arriving: bool = false) -> void:
 		_fade = 0.0
 	for entry: Dictionary in _street_lamps:
 		entry.lit = entry.keeper.is_empty() or GameState.shop_open(entry.keeper)
+	var is_night: bool = DataManager.town.time_of_day(minute) == "night"
+	if arriving or is_night != _ambience_night:
+		_sync_ambience_palette(is_night)
 	_advance_sky(0.0)
 	if not DataManager.town.applies(_room_id):
 		return

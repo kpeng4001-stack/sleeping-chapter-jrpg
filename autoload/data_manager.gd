@@ -466,6 +466,8 @@ func _ensure_input_actions() -> void:
 		GameConstants.ACTION_TOWN_GUIDE: [KEY_M],
 		GameConstants.ACTION_OPEN_JOURNAL: [KEY_C, KEY_B, KEY_I],
 		GameConstants.ACTION_OPEN_SKIT: [KEY_H],
+		GameConstants.ACTION_DIALOGUE_LOG: [KEY_L],
+		GameConstants.ACTION_FULLSCREEN: [KEY_F11],
 	}
 	for action_name: String in bindings.keys():
 		var action_str: String = String(action_name)
@@ -477,3 +479,43 @@ func _ensure_input_actions() -> void:
 			var key_ev := InputEventKey.new()
 			key_ev.physical_keycode = int(kc) as Key
 			InputMap.action_add_event(action_str, key_ev)
+	_bind_gamepad()
+
+
+func _bind_gamepad() -> void:
+	var buttons: Dictionary = {
+		GameConstants.ACTION_MOVE_UP: [JOY_BUTTON_DPAD_UP],
+		GameConstants.ACTION_MOVE_DOWN: [JOY_BUTTON_DPAD_DOWN],
+		GameConstants.ACTION_MOVE_LEFT: [JOY_BUTTON_DPAD_LEFT],
+		GameConstants.ACTION_MOVE_RIGHT: [JOY_BUTTON_DPAD_RIGHT],
+		GameConstants.ACTION_INTERACT: [JOY_BUTTON_A],
+		GameConstants.ACTION_CANCEL: [JOY_BUTTON_B],
+		GameConstants.ACTION_PATH_ACTION: [JOY_BUTTON_Y],
+		GameConstants.ACTION_OPEN_JOURNAL: [JOY_BUTTON_X],
+		GameConstants.ACTION_BOOST_DEC: [JOY_BUTTON_LEFT_SHOULDER],
+		GameConstants.ACTION_BOOST_INC: [JOY_BUTTON_RIGHT_SHOULDER],
+		GameConstants.ACTION_TOWN_GUIDE: [JOY_BUTTON_BACK],
+		GameConstants.ACTION_AUDIO_MENU: [JOY_BUTTON_START],
+		GameConstants.ACTION_SPRINT: [JOY_BUTTON_LEFT_STICK],
+		GameConstants.ACTION_DIALOGUE_LOG: [JOY_BUTTON_RIGHT_STICK],
+	}
+	for action_name: String in buttons.keys():
+		for code: int in buttons[action_name]:
+			var btn := InputEventJoypadButton.new()
+			btn.button_index = code as JoyButton
+			InputMap.action_add_event(action_name, btn)
+	var axes: Dictionary = {
+		GameConstants.ACTION_MOVE_UP: [JOY_AXIS_LEFT_Y, -1.0],
+		GameConstants.ACTION_MOVE_DOWN: [JOY_AXIS_LEFT_Y, 1.0],
+		GameConstants.ACTION_MOVE_LEFT: [JOY_AXIS_LEFT_X, -1.0],
+		GameConstants.ACTION_MOVE_RIGHT: [JOY_AXIS_LEFT_X, 1.0],
+		GameConstants.ACTION_SPRINT: [JOY_AXIS_TRIGGER_RIGHT, 1.0],
+		GameConstants.ACTION_OPEN_SKIT: [JOY_AXIS_TRIGGER_LEFT, 1.0],
+	}
+	for action_name: String in axes.keys():
+		var spec: Array = axes[action_name]
+		var axis := InputEventJoypadMotion.new()
+		axis.axis = int(spec[0]) as JoyAxis
+		axis.axis_value = float(spec[1])
+		InputMap.action_add_event(action_name, axis)
+		InputMap.action_set_deadzone(action_name, 0.35)

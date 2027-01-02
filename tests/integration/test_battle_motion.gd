@@ -23,6 +23,7 @@ func run(parent: Node, check: Callable) -> void:
 	_test_course_moves()
 	_test_enemy_moves()
 	_test_support()
+	_test_impact_polish()
 	_test_ex_commands()
 	EventBus.sfx_requested.disconnect(_listen)
 	_ui.queue_free()
@@ -319,6 +320,39 @@ func _test_enemy_moves() -> void:
 			_check.call(actor.hframes == 1 and actor.position == motion._home[2] and is_zero_approx(actor.rotation), skill + " completes follow-through")
 			_ui._process(0.031)
 			_check.call(motion.get_child_count() == 0 and _ui.menu == GameConstants.BattleMenu.COMMAND, skill + " releases input without a delay")
+
+
+func _test_impact_polish() -> void:
+	var fight: BattleEngine = _start("windbell_slimes")
+	var cast: BattleCast = _ui.cast
+	var foe_bar: ProgressBar = cast._cards[2].get_node("HP")
+	var trail_before: float = float(cast._hp_trails[2].value)
+	_check.call(is_equal_approx(trail_before, foe_bar.max_value), "Enemy HP trail starts synced with initial HP")
+	var event: Dictionary = fight.act(GameConstants.BattleAction.SKILL, 2, "skill_gale_shot")
+	_ui._resolve(event)
+	_ui._process(0.18)
+	_check.call(float(cast._hp_trails[2].value) > foe_bar.value and float(cast._hp_trails[2].hold) > 0.0, "Enemy HP trail holds briefly after damage")
+	_check.call(_ui._shake_time > 0.0 and cast._card_hits.has(2), "Weak impact triggers battlefield shake and plaque recoil")
+	var callout: Label = cast.motion._numbers["2/damage"].label
+	_check.call("弱点" in callout.text and callout.get_theme_color("font_color") == Color("ffe678"), "Weak hit callout shows distinct gold emphasis")
+	_ui._process(0.11)
+	_check.call(_ui._shake_power >= 9.0 and cast._card_hits[2].broken, "Shield break escalates battlefield shake and plaque flash")
+	_ui._process(0.55)
+	_check.call(_ui.get_node("Field").position == Vector2.ZERO and cast.position == Vector2.ZERO, "Battlefield shake settles cleanly at zero offset")
+	_check.call(cast._cards[2].position == cast._card_home[2] and cast._cards[2].modulate == Color.WHITE, "Enemy plaque returns cleanly to home position")
+	_ui._process(0.6)
+	_check.call(is_equal_approx(float(cast._hp_trails[2].value), foe_bar.value), "Enemy HP trail drains smoothly to actual HP")
+	var guarded_fight: BattleEngine = _start("windmill_guardian")
+	_ui.shake_enabled = false
+	_ui._resolve(guarded_fight.act(GameConstants.BattleAction.DEFEND))
+	_ui._process(0.83)
+	_ui._process(0.42)
+	_check.call(is_zero_approx(_ui._shake_time) and _ui.get_node("Field").position == Vector2.ZERO, "Disabled screen shake suppresses battlefield shake")
+	var party_row: BattleUI.PartyRow = _ui._party_rows[0]
+	_check.call(party_row.trail > party_row.health.value, "Party HP trail tracks incoming enemy damage")
+	_ui._process(0.85)
+	_check.call(is_equal_approx(party_row.trail, party_row.health.value), "Party HP trail eases down to remaining HP")
+	_ui.shake_enabled = true
 
 
 func _test_ex_commands() -> void:

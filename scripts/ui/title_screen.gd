@@ -167,6 +167,36 @@ func _sky() -> void:
 		var fraction: float = fposmod(_age * (0.055 + i % 7 * 0.01) + i * 0.618, 1.0)
 		var at := Vector2(fposmod(i * 181.0 + 69 * fraction, 1080.0), fposmod(i * 523.0, 900.0) - 102 * fraction)
 		_diamond(at, 0.8 + i % 4 * 0.44, Color(IVORY, sin(fraction * PI) * 0.64))
+	for i: int in 14:
+		var phase: float = _age * (1.2 + (i % 5) * 0.25) + i * 1.37
+		var shimmer: float = maxf(0.0, sin(phase))
+		var rx: float = 470.0 + fposmod(i * 113.0, 560.0) + sin(phase * 0.5) * 10.0
+		var ry: float = 742.0 + float(i % 7) * 28.0
+		var span: float = (14.0 + float(i % 4) * 7.0) * (0.65 + 0.35 * shimmer)
+		draw_line(Vector2(rx - span, ry), Vector2(rx + span, ry), Color(GOLD, 0.16 + 0.32 * shimmer), 1.5, true)
+	var hint_text: String = $Hint.text
+	if not hint_text.is_empty():
+		var hint_font: Font = $Hint.get_theme_font("font")
+		var hint_size: int = $Hint.get_theme_font_size("font_size")
+		var text_w: float = hint_font.get_string_size(hint_text, HORIZONTAL_ALIGNMENT_LEFT, -1, hint_size).x
+		var mid_x: float = $Hint.position.x + $Hint.size.x * 0.5
+		var mid_y: float = $Hint.position.y + $Hint.size.y * 0.5
+		var half_w: float = maxf(96.0, text_w * 0.5 + 34.0)
+		var wing: float = 36.0
+		var half_h: float = 17.0
+		var core_col := Color("0a112a96")
+		var edge_col := Color("0a112a00")
+		draw_polygon(
+			PackedVector2Array([Vector2(mid_x - half_w - wing, mid_y - half_h), Vector2(mid_x - half_w, mid_y - half_h), Vector2(mid_x - half_w, mid_y + half_h), Vector2(mid_x - half_w - wing, mid_y + half_h)]),
+			PackedColorArray([edge_col, core_col, core_col, edge_col])
+		)
+		draw_rect(Rect2(mid_x - half_w, mid_y - half_h, half_w * 2.0, half_h * 2.0), core_col)
+		draw_polygon(
+			PackedVector2Array([Vector2(mid_x + half_w, mid_y - half_h), Vector2(mid_x + half_w + wing, mid_y - half_h), Vector2(mid_x + half_w + wing, mid_y + half_h), Vector2(mid_x + half_w, mid_y + half_h)]),
+			PackedColorArray([core_col, edge_col, edge_col, core_col])
+		)
+		_diamond(Vector2(mid_x - half_w + 10.0, mid_y), 3.0, Color(GOLD, 0.58))
+		_diamond(Vector2(mid_x + half_w - 10.0, mid_y), 3.0, Color(GOLD, 0.58))
 
 
 func _masthead() -> void:

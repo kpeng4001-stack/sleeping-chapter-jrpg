@@ -137,7 +137,8 @@ Main (scripts/main.gd)
         ├── TitleScreen（标题、序幕重温与退出）
         ├── SaveMenu（继续旅程、槽位卡片、二次确认）
         ├── AudioMenu（系统设置与音量）
-        └── Prelude（开场时由 Main 挂入）
+        ├── Prelude（开场时由 Main 挂入）
+        └── ScreenCurtain（切图、读档与进出战斗的非阻塞过渡幕布，由 Main 挂入）
 ```
 
 ---
@@ -150,7 +151,7 @@ Main (scripts/main.gd)
 
 [BookLeaf](../scripts/ui/book_leaf.gd) 只服务双页书架。换书时按需在禁用输入的 `SubViewport` 中绘制旧跨页及新纸背面，单次更新后直接使用视口纹理。沿中缝分条投影，不回读屏幕，不单独维护书目、页码或输入状态。标签、档案与导览使用各自的书签或高光。
 
-战斗单独使用 [CommandFeedback](../scripts/battle/command_feedback.gd) 画指令和蓄力。`BattleEngine` 仍负责即时结算。[BattleMotion](../scripts/battle/battle_motion.gd) 按目标的命中序号将 `effects` 分组，同段并行。`BattleUI` 每帧只推进一个动作时钟。[BattleFootwork](../scripts/battle/battle_footwork.gd) 根据武器、施法风格或敌招安排步法、出手帧与命中时间。弓的离弦帧与弹道共用飞行时间。双方按槽位错开呼吸，接入动作、受击时在 60 毫秒内淡出待机偏移，收招后用 180 毫秒恢复。守势和施法保留原脚点，飞行和腾跃时影子随离地高度收缩。[BattleWarning](../scripts/battle/battle_warning.gd) 从首段伤害记录取得实际目标，首击时收起。掉帧时依次补齐跨过的命中，`BattleCast.displayed_unit` 用本段 HP、盾数覆盖展示快照，动作完毕后恢复权威读数。[BattleInk](../scripts/battle/battle_ink.gd) 绘制弹道和命中特效。`BattleCast.impact(hits)` 只通知 `BattleUI` 更新显示，不能再扣资源、发奖或推进回合。时间与中断规则见[界面规范](ui_ux_spec.md#41-操作与动画时序)。
+战斗单独使用 [CommandFeedback](../scripts/battle/command_feedback.gd) 画指令和蓄力。`BattleEngine` 仍负责即时结算。[BattleMotion](../scripts/battle/battle_motion.gd) 按目标的命中序号将 `effects` 分组，同段并行。`BattleUI` 每帧只推进一个动作时钟。[BattleFootwork](../scripts/battle/battle_footwork.gd) 根据武器、施法风格或敌招安排步法、出手帧与命中时间。弓的离弦帧与弹道共用飞行时间。双方按槽位错开呼吸，接入动作、受击时在 60 毫秒内淡出待机偏移，收招后用 180 毫秒恢复。守势和施法保留原脚点，飞行和腾跃时影子随离地高度收缩。[BattleWarning](../scripts/battle/battle_warning.gd) 从首段伤害记录取得实际目标，首击时收起。掉帧时依次补齐跨过的命中，`BattleCast.displayed_unit` 用本段 HP、盾数覆盖展示快照，动作完毕后恢复权威读数。[BattleInk](../scripts/battle/battle_ink.gd) 绘制弹道、主题字体破防字样与命中特效。[BattleCast](../scripts/battle/battle_cast.gd) 与 `BattleUI` 同步维护受击血条金色残影、名牌受击微震与可开关的战场冲击震动，不延长行动窗口。`BattleCast.impact(hits)` 只通知 `BattleUI` 更新显示，不能再扣资源、发奖或推进回合。时间与中断规则见[界面规范](ui_ux_spec.md#41-操作与动画时序)。
 
 ## 3. Autoload 与核心模块契约
 
@@ -180,7 +181,7 @@ Main (scripts/main.gd)
 | `audio_menu_requested` | `()` | `AtlasIndex`, `BookReaderUI`, `HudOverlay`, `SaveMenu`, `TitleScreen` | `Main` |
 | `footstep` | `()` | `Player` | `SfxPlayer` |
 | `battle_music_changed` | `(encounter_id: String)` | `Main` | `SfxPlayer`，空串表示结算成功 |
-| `sfx_requested` | `(sfx_key: String, volume_db: float)` | `Main`, `GameState`, `DialogueBox`, `Prelude`, `Passbook`, `BridgeSurvey`, `AtticExhibit`, `AtlasIndex`, `BookReaderUI`, `PathActionMenu`, `AudioMenu`, `SaveMenu`, `BattleUI`, `BattleCast`, `BattleMotion`, `TitleScreen`, `TrailGuide`, `BattlePrimer` | `SfxPlayer` |
+| `sfx_requested` | `(sfx_key: String, volume_db: float)` | `Main`, `GameState`, `DialogueBox`, `DialogueLog`, `Prelude`, `Passbook`, `BridgeSurvey`, `AtticExhibit`, `AtlasIndex`, `BookReaderUI`, `PathActionMenu`, `AudioMenu`, `SaveMenu`, `BattleUI`, `BattleCast`, `BattleMotion`, `TitleScreen`, `TrailGuide`, `BattlePrimer` | `SfxPlayer` |
 | `town_minute_changed` | `(minute: int)` | `GameState` | `WorldMap`, `HudOverlay`, `SfxPlayer` |
 | `commission_changed` | `()` | `GameState` | `Main` 自动保存 |
 | `shop_transaction_completed` | `()` | `GameState` | `Main` 自动保存 |
@@ -267,7 +268,7 @@ Main (scripts/main.gd)
 
 `equipment_preview` 允许试穿未购买的商品，返回目标角色换装前后的属性、被替换的物品以及搭配变化，不兼容时返回空字典。返回值的 `actor` 标识目标角色。跨角色转交时，`source` 为原佩戴者的 `actor / before / after / replaced / pair / lost_pair`，按卸下转出物计算。同角色移栏或无人佩戴时 `source` 为空字典。预览只读，不写入存档。商店、手账与开战共用同一套装备计算。`equipped_stats` 和试穿结果含铜徽速度，开战时速度和先手由 BattleUnit 一起应用一次。`training`、`secondary`、`tertiary` 与 `keepsakes` 随 v6 保存。交印经验、送别和交信点数从剧情事实推导。
 
-`AtlasIndex` 管目录，`PartyPanel` 管角色、装备部位与候选物，`StudyTree` 绘制 `study_paths` 并处理焦点。`Main` 用 `TravelPreferences` 加载 `user://travel.cfg` 中的默认移动和文字速度。声音通道另存，均独立于旅程槽位。计时和截图见[回放说明](prologue_playtest.md)。
+`AtlasIndex` 管目录，`PartyPanel` 管角色、装备部位与候选物，`StudyTree` 绘制 `study_paths` 并处理焦点。`Main` 用 `TravelPreferences` 加载 `user://travel.cfg` 中的默认移动、文字速度、全屏显示与画面震动偏好，并在 `DialogueBox` 中挂载 [DialogueLog](../scripts/ui/dialogue_log.gd) 维护最多 64 句的对白回看记录。声音通道另存，均独立于旅程槽位。计时和截图见[回放说明](prologue_playtest.md)。
 
 两类设置各自持有 [PreferenceFile](../scripts/systems/preference_file.gd)。先 `read(path, section)` 绑定文件并读取指定段的布尔和有限数字，读取失败返回空字典。每次开新配置都从默认值开始。关闭设置时调用 `write(values, changed)`，值未变且无待重试的写入时跳过。向同目录临时文件写入并核对内容后替换。界面通过设置服务操作，`ConfigFile` 与文件读写遵循相同分层。
 

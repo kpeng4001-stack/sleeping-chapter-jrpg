@@ -353,15 +353,27 @@ func _test_input_actions() -> void:
 		_assert_true.call(not actions.has(action), "Duplicate input action " + action)
 		actions.append(action)
 		_assert_true.call(InputMap.has_action(action) and not InputMap.action_get_events(action).is_empty(), "Missing binding " + action)
-	_assert_true.call(actions.size() == 20, "Expected 20 registered player actions")
+	_assert_true.call(actions.size() == 22, "Expected 22 registered player actions")
 	_assert_true.call(InputMap.action_get_events(GameConstants.ACTION_RETURN_TITLE).any(func(key: InputEvent) -> bool: return key is InputEventKey and key.physical_keycode == KEY_T), "Title shortcut matches the in-game menu")
 	var has_key: Callable = func(action: String, code: Key) -> bool:
 		return InputMap.action_get_events(action).any(func(key: InputEvent) -> bool: return key is InputEventKey and key.physical_keycode == code)
+	var has_joy: Callable = func(action: String, button: JoyButton) -> bool:
+		return InputMap.action_get_events(action).any(func(ev: InputEvent) -> bool: return ev is InputEventJoypadButton and ev.button_index == button)
+	var has_axis: Callable = func(action: String, axis: JoyAxis, sign_val: float) -> bool:
+		return InputMap.action_get_events(action).any(func(ev: InputEvent) -> bool: return ev is InputEventJoypadMotion and ev.axis == axis and is_equal_approx(ev.axis_value, sign_val))
 	_assert_true.call(has_key.call(GameConstants.ACTION_INTERACT, KEY_Z) and not has_key.call(GameConstants.ACTION_INTERACT, KEY_E), "Z confirms and E is reserved for boost and filters")
 	_assert_true.call(has_key.call(GameConstants.ACTION_CANCEL, KEY_X) and has_key.call(GameConstants.ACTION_CANCEL, KEY_ESCAPE), "X and Esc cancel")
 	_assert_true.call(has_key.call(GameConstants.ACTION_OPEN_JOURNAL, KEY_C) and has_key.call(GameConstants.ACTION_OPEN_JOURNAL, KEY_B), "C and B toggle the journal")
 	_assert_true.call(has_key.call(GameConstants.ACTION_PATH_ACTION, KEY_TAB) and has_key.call(GameConstants.ACTION_PATH_ACTION, KEY_V) and not has_key.call(GameConstants.ACTION_PATH_ACTION, KEY_C), "Tab and V open path actions while C belongs to the menu")
 	_assert_true.call(has_key.call(GameConstants.ACTION_BOOST_DEC, KEY_Q) and has_key.call(GameConstants.ACTION_BOOST_INC, KEY_E), "Q and E control boost and filter tabs")
+	_assert_true.call(has_key.call(GameConstants.ACTION_DIALOGUE_LOG, KEY_L) and has_key.call(GameConstants.ACTION_FULLSCREEN, KEY_F11), "L opens dialogue history and F11 toggles fullscreen")
+	_assert_true.call(has_joy.call(GameConstants.ACTION_INTERACT, JOY_BUTTON_A) and has_joy.call(GameConstants.ACTION_CANCEL, JOY_BUTTON_B), "Gamepad A confirms and B cancels")
+	_assert_true.call(has_joy.call(GameConstants.ACTION_PATH_ACTION, JOY_BUTTON_Y) and has_joy.call(GameConstants.ACTION_OPEN_JOURNAL, JOY_BUTTON_X), "Gamepad Y opens path actions and X toggles journal")
+	_assert_true.call(has_joy.call(GameConstants.ACTION_BOOST_DEC, JOY_BUTTON_LEFT_SHOULDER) and has_joy.call(GameConstants.ACTION_BOOST_INC, JOY_BUTTON_RIGHT_SHOULDER), "Gamepad LB and RB control boost and filter tabs")
+	_assert_true.call(has_joy.call(GameConstants.ACTION_TOWN_GUIDE, JOY_BUTTON_BACK) and has_joy.call(GameConstants.ACTION_AUDIO_MENU, JOY_BUTTON_START), "Gamepad Back opens map and Start opens settings")
+	_assert_true.call(has_joy.call(GameConstants.ACTION_MOVE_UP, JOY_BUTTON_DPAD_UP) and has_axis.call(GameConstants.ACTION_MOVE_UP, JOY_AXIS_LEFT_Y, -1.0), "Gamepad D-pad and left stick drive movement")
+	_assert_true.call(has_axis.call(GameConstants.ACTION_SPRINT, JOY_AXIS_TRIGGER_RIGHT, 1.0) and has_axis.call(GameConstants.ACTION_OPEN_SKIT, JOY_AXIS_TRIGGER_LEFT, 1.0), "Gamepad triggers map to sprint and skits")
+	_assert_true.call(has_joy.call(GameConstants.ACTION_DIALOGUE_LOG, JOY_BUTTON_RIGHT_STICK), "Gamepad right stick opens dialogue log")
 
 
 func _check_read_only(value: Variant, path: String, frozen: bool) -> void:

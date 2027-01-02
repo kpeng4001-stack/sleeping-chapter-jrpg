@@ -2,6 +2,7 @@ class_name BattleInk
 extends Node2D
 
 const LIGHT: Texture2D = preload("res://assets/sprites/effects/light_radial_soft.png")
+const THEME: Theme = preload("res://assets/themes/jrpg_theme.tres")
 const GOLD: Color = Color("ffd45b")
 const CORE: Color = Color("fffada")
 const BRASS: Color = Color("9d4017")
@@ -284,10 +285,13 @@ func _break() -> void:
 		draw_colored_polygon(PackedVector2Array([p + tip, p - wing, p - tip * 0.7, p + wing]), Color(BRASS, fade))
 		draw_colored_polygon(PackedVector2Array([p + tip, p - wing, p - tip * 0.7]), Color(GOLD, fade))
 		draw_line(p + tip, p - wing, Color(CORE, fade), 1.7, true)
+	var ring: float = 34.0 + 78.0 * (1.0 - pow(1.0 - t, 2.0))
+	draw_arc(_point, ring, 0.0, TAU, 48, Color(GOLD, fade * 0.78), 4.0 * fade, true)
+	draw_arc(_point, ring * 0.76, 0.0, TAU, 40, Color(CORE, fade * 0.56), 2.0 * fade, true)
 	var scale_by: float = 1 + 0.48 * (1 - smoothstep(0, 0.24, t))
 	draw_set_transform(_point + Vector2(0, 12 - t * 15), -0.105, Vector2.ONE * scale_by)
 	_ray(Vector2(-87, 0), Vector2(96, 0), 23, Color("862413", fade))
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = THEME.get_font("font", &"InkTitle")
 	draw_string_outline(font, Vector2(-90, 10), "BREAK!", HORIZONTAL_ALIGNMENT_CENTER, 180, 31, 7, Color("471808", fade))
 	draw_string(font, Vector2(-90, 10), "BREAK!", HORIZONTAL_ALIGNMENT_CENTER, 180, 31, Color(GOLD, fade))
 	draw_set_transform(Vector2.ZERO)

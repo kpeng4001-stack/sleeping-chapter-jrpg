@@ -187,7 +187,9 @@ func _strike(hits: Array, at: float) -> void:
 			_reactions[slot] = {"at": at, "heavy": hit["break"] or hit.critical, "guard": guard, "defeated": hit.hp == 0}
 			if sprite is AnimatedSprite2D:
 				BattlePoses.hurt(sprite, guard)
-		_number(hit, at)
+			_number(hit, at, guard)
+		else:
+			_number(hit, at, false)
 	if broken:
 		EventBus.sfx_requested.emit("shield_break", -5.0)
 	elif weak:
@@ -221,7 +223,25 @@ func _recoil(slot: int, reaction: Dictionary) -> void:
 		_shadows[slot].modulate.a = _opacity[slot] * fade
 
 
-func _number(hit: Dictionary, at: float) -> void:
+func _callout_color(kind: String, hit: Dictionary, guarded: bool) -> Color:
+	if kind == GameConstants.HEAL_HP:
+		return Color("c8ff9c")
+	if kind == GameConstants.HEAL_SP:
+		return Color("9de8ff")
+	if kind == "revealed":
+		return Color("ffdf88")
+	if kind != "damage":
+		return Color("fff4d6")
+	if hit.get("critical", false):
+		return Color("ffb85c")
+	if hit.get("break", false) or hit.get("weak", false):
+		return Color("ffe678")
+	if guarded:
+		return Color("b8d0e4")
+	return Color("fff7e3")
+
+
+func _number(hit: Dictionary, at: float, guarded: bool = false) -> void:
 	var kind: String = GameConstants.HEAL_SP if hit.has(GameConstants.HEAL_SP) else GameConstants.HEAL_HP
 	if hit.has("damage"):
 		kind = "damage"
@@ -242,16 +262,17 @@ func _number(hit: Dictionary, at: float) -> void:
 		label.size = Vector2(286, 60)
 		label.pivot_offset = label.size / 2
 		add_child(label)
-		if heal:
-			label.add_theme_color_override("font_color", Color("c8ff9c"))
 		if kind == GameConstants.HEAL_SP:
 			point.y += 40
 		point.y = maxf(149, point.y - 85)
-		_numbers[key] = {"label": label, "point": point, "total": 0, "count": 0}
+		_numbers[key] = {"label": label, "point": point, "total": 0, "count": 0, "punch": 0.33}
 	var info: Dictionary = _numbers[key]
 	info.at = at
 	info.count += 1
 	info.total += int(hit.get(kind, 0)) if kind not in ["revealed", "status"] else 0
+	var emphasis: float = 0.48 if hit.get("critical", false) or hit.get("break", false) else (0.40 if hit.get("weak", false) else (0.18 if guarded else 0.33))
+	info.punch = maxf(float(info.punch), emphasis)
+	info.label.add_theme_color_override("font_color", _callout_color(kind, hit, guarded))
 	var text: String = "-%d" % info.total
 	if heal:
 		text = "+%d %s" % [info.total, "SP" if kind == GameConstants.HEAL_SP else "HP"]
@@ -261,6 +282,8 @@ func _number(hit: Dictionary, at: float) -> void:
 		text = hit.status
 	if hit.get("critical", false):
 		text = "暴击 " + text
+	elif hit.get("weak", false):
+		text = "弱点 " + text
 	if info.count > 1 and not heal:
 		text += "  · %d击" % info.count
 	info.label.text = text
@@ -269,7 +292,7 @@ func _number(hit: Dictionary, at: float) -> void:
 func _float_number(info: Dictionary) -> void:
 	var age: float = _time - info.at
 	var label: Label = info.label
-	label.scale = Vector2.ONE * (1.0 + 0.33 * (1 - smoothstep(0.012, 0.15, age)))
+	label.scale = Vector2.ONE * (1.0 + float(info.punch) * (1 - smoothstep(0.012, 0.15, age)))
 	label.position = info.point - label.pivot_offset - Vector2(0, 35 * (1 - pow(1 - minf(1, age / 0.48), 2)))
 	label.modulate.a = 1 - smoothstep(0.31, 0.53, age)
 

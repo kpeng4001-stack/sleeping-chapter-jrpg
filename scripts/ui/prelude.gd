@@ -10,6 +10,7 @@ const FLASH_DELAY := Starfall.READY
 
 var beat: int = Beat.MIST
 var skipping: bool = false
+var shake_enabled: bool = true
 var elapsed: float = 0.0
 var time: float = 0.0
 var _tiles_fell: bool = false
@@ -139,7 +140,7 @@ func _draw() -> void:
 	if not visible:
 		return
 	var jitter := Vector2.ZERO
-	if beat == Beat.FLASH and _tiles_fell:
+	if shake_enabled and beat == Beat.FLASH and _tiles_fell:
 		var since: float = elapsed - Starfall.IMPACT
 		if since >= 0.0 and since < 0.36:
 			var power: float = (1.0 - since / 0.36) * 7.0

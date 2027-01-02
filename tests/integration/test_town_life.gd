@@ -125,6 +125,10 @@ func _check_movement() -> void:
 
 func _check_plaza() -> void:
 	await _visit(GameConstants.TOWN_ROOM_ID, 600)
+	_check.call(_world.ambience_particles.material == null, "Daytime town uses shaded wind petals")
+	await _visit(GameConstants.TOWN_ROOM_ID, 1250)
+	_check.call(_world.ambience_particles.material is CanvasItemMaterial and _world.ambience_particles.color.g > 0.95, "Nighttime greenfield shifts to glowing fireflies")
+	await _visit(GameConstants.TOWN_ROOM_ID, 600)
 	var well: Interactable = _world.entities_layer.get_node("Obj_town_well") as Interactable
 	_check.call(well.prop_sprite.texture.resource_path.ends_with("wishing_well.png"), "Town well loads the plaza artwork")
 	_check.call(_world.restore_player([592, 575], "up"), "Stand in front of the well")

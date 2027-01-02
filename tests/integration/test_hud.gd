@@ -51,6 +51,7 @@ func _dialogue_lines() -> void:
 		{"speaker": "莱恩", "portrait": "raine", "text": "路".repeat(54) + "。"},
 		{"text": "我记得。"},
 	]
+	box.clear_history()
 	box.start_dialogue({"lines": words})
 	var label: RichTextLabel = box.text_label
 	for index: int in words.size():
@@ -68,8 +69,17 @@ func _dialogue_lines() -> void:
 			_check.call(before >= 2 and label.get_character_line(length - 1) == label.get_character_line(length - 5), "Avoid a stranded word at the end of dialogue " + str(index))
 		else:
 			_check.call(before == 1 and is_zero_approx(label.offset_right), "The next short reply recovers the full width")
+		if index == 2:
+			_press(GameConstants.ACTION_DIALOGUE_LOG)
+			_check.call(box.is_log_open() and box.log_overlay.count() == 3, "L opens dialogue backlog with spoken entries")
+			_press(GameConstants.ACTION_INTERACT)
+			_check.call(box.is_log_open() and box._line_index == 2, "Confirm inside backlog never advances the underlying dialogue")
+			_press(GameConstants.ACTION_CANCEL)
+			_check.call(not box.is_log_open() and box._line_index == 2, "Cancel closes backlog back to the exact paused line")
 		_press(GameConstants.ACTION_INTERACT)
 	_check.call(GameState.can_player_move(), "No extra input after dialogue reflow")
+	box.clear_history()
+	_check.call(box.log_overlay.count() == 0, "Clearing history empties the backlog")
 
 
 func _repeat_path_action() -> void:
@@ -198,10 +208,22 @@ func _vitals() -> void:
 	_check.call(sp.value == 0 and sp.max_value == stats.max_sp and "0 / " in strip.get_node("Spirit/Value").text, "Empty spirit meter keeps the numeric value")
 	_check.call(_hud.skit_btn.visible and _hud.skit_btn.text == "[H] 剧场" and strip.get_combined_minimum_size().x <= strip.size.x and strip.get_global_rect().end.x <= _hud.size.x - 20, "Theatre shortcut stays unnumbered with many unread skits")
 	_check.call(hp.theme_type_variation == &"HealthBar" and strip.get_node("Spirit/Value").theme_type_variation == &"WarningLabel", "Low SP is independent of HP")
+	var companion_face: TextureRect = strip.get_node_or_null("CompanionFace")
+	var companion_hp: ProgressBar = strip.get_node_or_null("CompanionBars/Health")
+	_check.call(companion_face != null and companion_face.visible and companion_hp != null and companion_hp.visible, "Companion locket and vitals show when travelling together")
 	state.vitals.raine.hp = floori(stats.max_hp * 0.25)
+	state.vitals.hilda = {"hp": 12, "sp": 10}
 	GameState.from_save_dict(state)
 	await _frames()
 	_check.call(hp.theme_type_variation == &"CriticalBar" and strip.get_node("Health/Value").theme_type_variation == &"WarningLabel", "Last quarter warns on the road")
+	_check.call(companion_hp != null and companion_hp.theme_type_variation == &"CriticalBar" and "12/" in companion_face.tooltip_text, "Companion low HP warns on the exploration strip")
+	state.party_ids = ["raine"]
+	GameState.from_save_dict(state)
+	await _frames()
+	_check.call(companion_face != null and not companion_face.visible, "Solo exploration hides companion vitals")
+	state.party_ids = ["raine", "hilda"]
+	GameState.from_save_dict(state)
+	await _frames()
 	_click(_hud.skit_btn)
 	_check.call(_main.dialogue_box.is_dialogue_active() and not strip.is_visible_in_tree(), "Theatre opens a dialogue and hides the strip")
 	for i: int in 40:
@@ -242,6 +264,16 @@ func _shortcuts() -> void:
 	var chart: TownGuide = _main.town_guide
 	_click(guide)
 	_check.call(chart.visible and chart._zoom == TownGuide.Zoom.REGION and chart._site == "room_windbell_road", "Regional chart marks the road")
+	var rects: Array[Rect2] = []
+	var clear_stamps: bool = true
+	for site: Array in TownGuide.SITES.values():
+		var center: Vector2 = Vector2(79, 122) + Vector2(700, 700) * Vector2(site[1])
+		var stamp := Rect2(center - Vector2(65, 19), Vector2(130, 38))
+		for prior: Rect2 in rects:
+			if stamp.intersects(prior):
+				clear_stamps = false
+		rects.append(stamp)
+	_check.call(clear_stamps, "Regional map landmarks never overlap")
 	_press(GameConstants.ACTION_MOVE_UP)
 	_check.call(chart._zoom == TownGuide.Zoom.WORLD and chart.LANDS.size() == 7, "Six countries and the central island")
 	chart.click_at(chart._map_tab(2).get_center())

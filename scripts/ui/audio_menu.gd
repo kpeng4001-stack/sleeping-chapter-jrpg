@@ -10,9 +10,13 @@ const SPEEDS: Array[String] = ["缓慢", "标准", "快速", "即时"]
 
 @onready var _speed: Button = $Center/Panel/Column/Options/Speed
 @onready var _run: Button = $Center/Panel/Column/Options/Run
+@onready var _display: Button = $Center/Panel/Column/DisplayOptions/Display
+@onready var _shake: Button = $Center/Panel/Column/DisplayOptions/Shake
 
 var text_speed: int = GameConstants.NORMAL_TEXT_SPEED
 var running: bool = false
+var fullscreen: bool = false
+var screen_shake: bool = true
 var _selected: int = 0
 var _next_preview: int = 0
 var _defaults: Dictionary = {}
@@ -21,14 +25,18 @@ var _previous: Dictionary = {}
 var _sliders: Array[HSlider] = []
 var _labels: Array[Button] = []
 var _values: Array[Label] = []
+var _options: Array[Button] = []
 
 
 func _ready() -> void:
+	_options = [_speed, _run, _display, _shake]
 	_run.tooltip_text = "按住 Shift 可临时改为走路或奔跑"
-	_speed.gui_input.connect(_hover.bind(GameConstants.AUDIO_CHANNELS.size()))
-	_run.gui_input.connect(_hover.bind(GameConstants.AUDIO_CHANNELS.size() + 1))
-	_speed.pressed.connect(_change_option.bind(GameConstants.AUDIO_CHANNELS.size(), 1))
-	_run.pressed.connect(_change_option.bind(GameConstants.AUDIO_CHANNELS.size() + 1, 1))
+	_display.tooltip_text = "F11 或 Alt+Enter 可随时切换全屏"
+	_shake.tooltip_text = "控制战斗破防、暴击与剧情震动"
+	for idx: int in range(_options.size()):
+		var slot: int = GameConstants.AUDIO_CHANNELS.size() + idx
+		_options[idx].gui_input.connect(_hover.bind(slot))
+		_options[idx].pressed.connect(_change_option.bind(slot, 1))
 	$Center/Panel/Column/Buttons/Close.pressed.connect(close)
 	$Center/Panel/Column/Buttons/Reset.pressed.connect(_reset)
 	for channel: String in GameConstants.AUDIO_CHANNELS:
@@ -44,7 +52,7 @@ func _ready() -> void:
 		_labels.append(label)
 		var slider: HSlider = HSlider.new()
 		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		slider.custom_minimum_size.y = 52
+		slider.custom_minimum_size.y = 48
 		slider.focus_mode = Control.FOCUS_NONE
 		slider.step = 1
 		slider.gui_input.connect(_hover.bind(_sliders.size()))
@@ -58,9 +66,11 @@ func _ready() -> void:
 		_values.append(value)
 
 
-func open(levels: Dictionary, defaults: Dictionary, speed: int, run_mode: bool) -> void:
+func open(levels: Dictionary, defaults: Dictionary, speed: int, run_mode: bool, full_mode: bool = false, shake_mode: bool = true) -> void:
 	text_speed = speed
 	running = run_mode
+	fullscreen = full_mode
+	screen_shake = shake_mode
 	_initial = levels
 	_defaults = defaults
 	_previous = defaults.duplicate()
@@ -71,10 +81,16 @@ func open(levels: Dictionary, defaults: Dictionary, speed: int, run_mode: bool) 
 	show()
 
 
+func sync_fullscreen(enabled: bool) -> void:
+	fullscreen = enabled
+	if visible:
+		_refresh_options()
+
+
 func _entry(index: int) -> Button:
 	if index < _labels.size():
 		return _labels[index]
-	return _speed if index == _labels.size() else _run
+	return _options[index - _labels.size()]
 
 
 func _hover(event: InputEvent, index: int) -> void:
@@ -84,17 +100,23 @@ func _hover(event: InputEvent, index: int) -> void:
 
 func _select(index: int) -> void:
 	var previous: int = _selected
-	_selected = wrapi(index, 0, _sliders.size() + 2)
+	_selected = wrapi(index, 0, _sliders.size() + _options.size())
 	AtlasMotion.focus(_entry(previous), _entry(_selected))
 	for i: int in range(_labels.size()):
 		_labels[i].text = LABELS[GameConstants.AUDIO_CHANNELS[i]]
 		_labels[i].tooltip_text = "静音  [Z]" if _sliders[i].value else "恢复音量  [Z]"
 		_labels[i].theme_type_variation = &"OrderChosen" if i == _selected else &"LedgerEntry"
 		_values[i].text = "%d%%" % int(_sliders[i].value) if _sliders[i].value else "静音"
+	_refresh_options()
+
+
+func _refresh_options() -> void:
 	_speed.text = "对白速度    ◀ %s ▶" % SPEEDS[text_speed]
 	_run.text = "平时移动    ◀ %s ▶" % ("奔跑" if running else "步行")
-	_speed.theme_type_variation = &"OrderChosen" if _selected == _sliders.size() else &""
-	_run.theme_type_variation = &"OrderChosen" if _selected == _sliders.size() + 1 else &""
+	_display.text = "画面显示    ◀ %s ▶" % ("全屏" if fullscreen else "窗口")
+	_shake.text = "画面震动    ◀ %s ▶" % ("开启" if screen_shake else "关闭")
+	for idx: int in range(_options.size()):
+		_options[idx].theme_type_variation = &"OrderChosen" if _selected == _sliders.size() + idx else &""
 	_speed.tooltip_text = "切换到%s  [Z]" % SPEEDS[(text_speed + 1) % SPEEDS.size()]
 
 
@@ -109,10 +131,15 @@ func _mute(index: int) -> void:
 
 
 func _change_option(index: int, delta: int) -> void:
-	if index == _sliders.size():
-		text_speed = wrapi(text_speed + delta, 0, SPEEDS.size())
-	else:
-		running = not running
+	match index - _sliders.size():
+		0:
+			text_speed = wrapi(text_speed + delta, 0, SPEEDS.size())
+		1:
+			running = not running
+		2:
+			fullscreen = not fullscreen
+		3:
+			screen_shake = not screen_shake
 	_select(index)
 
 
@@ -132,6 +159,8 @@ func _adjust(value: float, index: int) -> void:
 func _reset() -> void:
 	text_speed = GameConstants.NORMAL_TEXT_SPEED
 	running = false
+	fullscreen = false
+	screen_shake = true
 	_previous = _defaults.duplicate()
 	for i: int in range(_sliders.size()):
 		_sliders[i].value = _defaults[GameConstants.AUDIO_CHANNELS[i]]
