@@ -1364,6 +1364,141 @@
           "text": "这回不用隔着海望窗户了。船长，掌稳舵，咱们直闯星镜海！"
         }
       ]
+    },
+    "skit_heaviest_pack": {
+      "id": "skit_heaviest_pack",
+      "title": "六个人谁的背包最重",
+      "participants": [
+        "raine",
+        "hilda",
+        "noah",
+        "fina",
+        "amu",
+        "kasim"
+      ],
+      "unlock": {
+        "flag": "flag_ch6_arrived"
+      },
+      "lines": [
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "登塔前称个重！我背着铁锅加全套调料，第一名非我莫属！"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "sweat",
+          "text": "我包里装着《三百年气象汇编》原册和七份实测图，也不轻……"
+        },
+        {
+          "speaker": "菲娜",
+          "portrait": "fina",
+          "mood": "neutral",
+          "text": "半月堂全套鉴定砝码加账本，可比你的破书沉多了。"
+        },
+        {
+          "speaker": "阿木",
+          "portrait": "amu",
+          "mood": "neutral",
+          "text": "都让让，我背篓里光干草药罐就十二只，外加一只吃胖了的小酸。"
+        },
+        {
+          "speaker": "卡西姆",
+          "portrait": "kasim",
+          "mood": "happy",
+          "text": "最沉的明明是莱恩那半本旧图册，里头装着六域所有人的嘱托呢。"
+        }
+      ]
+    },
+    "skit_first_meal_after": {
+      "id": "skit_first_meal_after",
+      "title": "等校准完风向，第一顿吃什么",
+      "participants": [
+        "raine",
+        "hilda",
+        "noah",
+        "fina",
+        "amu",
+        "kasim"
+      ],
+      "unlock": {
+        "flag": "flag_ch6_vigil_done"
+      },
+      "lines": [
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "happy",
+          "text": "校准完风向，我最想回修道院喝一碗热腾腾的雪松炖羊肉。"
+        },
+        {
+          "speaker": "菲娜",
+          "portrait": "fina",
+          "mood": "happy",
+          "text": "我要回佩尔拉港连吃三只现炸青蟹，再配两块杏仁酥！"
+        },
+        {
+          "speaker": "阿木",
+          "portrait": "amu",
+          "mood": "neutral",
+          "text": "哼，先说好，吃坏肚子我可双倍收诊费。我要清淡松果蜜饼。"
+        },
+        {
+          "speaker": "卡西姆",
+          "portrait": "kasim",
+          "mood": "happy",
+          "text": "老夫只要一锅炖得烂软的土豆肉，再加两壶冰薄荷茶！"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "全记下了！等下塔回麦穗镇，我借风铃驿站大铁灶一锅全给你们做齐！"
+        }
+      ]
+    },
+    "skit_outer_sea_first_line": {
+      "id": "skit_outer_sea_first_line",
+      "title": "外海地图的第一笔该从哪画起",
+      "participants": [
+        "raine",
+        "hilda",
+        "noah",
+        "fina",
+        "amu",
+        "kasim"
+      ],
+      "unlock": {
+        "flag": "flag_game_cleared"
+      },
+      "lines": [
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "happy",
+          "text": "两半外海草图拼好了！第一笔该从风车湾新桥起笔，还是天枢孤屿？"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "当然先画风车湾桥头！开春咱们还得站那儿接老制图师下船呢！"
+        },
+        {
+          "speaker": "菲娜",
+          "portrait": "fina",
+          "mood": "happy",
+          "text": "边角别忘留块地方给半月堂盖印，这可是苍环首张外海实测图。"
+        },
+        {
+          "speaker": "卡西姆",
+          "portrait": "kasim",
+          "mood": "happy",
+          "text": "船都修妥了，风也顺了。小莱恩，这回咱们六个人一块儿把空白画满！"
+        }
+      ]
     }
   }
 }

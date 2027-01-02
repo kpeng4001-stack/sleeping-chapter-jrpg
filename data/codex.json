@@ -519,6 +519,54 @@
       "subtitle": "第五章 Boss · 护盾 9 · 弱点：冰 / 风 / 剑",
       "description": "沉睡干河床五百年的清淤巨兵，胸口嵌着碧晶砂漏核心，只遵旧河图挖掘，险些吞没今日绿洲。",
       "roast_note": "被双舟并舵拉停后，阿木趁机从它肩甲缝里掏出了两把陈年好沙铜。"
+    },
+    "codex_star_island": {
+      "id": "codex_star_island",
+      "category": "地标",
+      "title": "中央星岛 · 天枢孤屿",
+      "subtitle": "矗立于星镜海雾带中央的五百年古观星塔",
+      "description": "空寂五百年的苍环风脉中枢。逆转风眼塔内四季乱风交错，塔顶大司南仪掌控六域季风走向，今已换上六域年修铜版。",
+      "roast_note": "「冷清了五百年的白石古塔，让六个一路拌嘴的伙伴踩出了最热闹的回声。」"
+    },
+    "codex_star_sentinel": {
+      "id": "codex_star_sentinel",
+      "category": "魔物",
+      "title": "星仪卫兵",
+      "subtitle": "Lv.17 · 护盾 4 · 弱点：雷 / 盾 / 剑",
+      "description": "拱卫逆转风眼塔的白石黄铜骑士，持星光长戟巡廊，战时会护住同伴挡下致命斩击。",
+      "roast_note": "铠甲擦得比白风骑士团还亮，罗兰看了一眼立刻决定回去给披风上浆。"
+    },
+    "codex_season_wisp": {
+      "id": "codex_season_wisp",
+      "category": "魔物",
+      "title": "四季乱风灵",
+      "subtitle": "Lv.17 · 护盾 3 · 弱点：弓 / 火 / 冰",
+      "description": "被失衡星盘撕裂的春夏秋冬四色风灵聚合体，行动极快并会以季风余流替同伴回血。",
+      "roast_note": "凑近它左边冷得结霜、右边热得冒汗，卡西姆宣布坚决离它三步远。"
+    },
+    "codex_august_guard": {
+      "id": "codex_august_guard",
+      "category": "魔物",
+      "title": "大司祭·奥古斯特",
+      "subtitle": "终章一阶段 Boss · 护盾 9 · 弱点：弓 / 火 / 匕",
+      "description": "为救冰缝中三十七艘北境粮船而强推暖流铜闸的寒钟大司祭，以星盘权杖与黄铜星环迎战旅团。",
+      "roast_note": "哪怕拼尽全力阻拦众人，气浪扑来那一刻仍毫不犹豫用袖袍替诺亚挡在身前。"
+    },
+    "codex_final_astrolabe": {
+      "id": "codex_final_astrolabe",
+      "category": "魔物",
+      "title": "失衡星仪·终末四季",
+      "subtitle": "最终 Boss · 护盾 10 · 弱点：弓 / 雷 / 风",
+      "description": "末代皇帝《永恒丰收诏》死锁反噬后显化的失控大司南仪，四色季风光翼足以吞没六域，终为六人联手击碎核心。",
+      "roast_note": "旧指令核心碎裂那一瞬，整座星镜海的浓雾竟散得一干二净。"
+    },
+    "codex_outer_sea_reply": {
+      "id": "codex_outer_sea_reply",
+      "category": "奇闻",
+      "title": "冲破风墙的外海来信",
+      "subtitle": "照铁锅锅底裁出的圆信纸与两半拼接草图",
+      "description": "新风撕开十年外海风墙后，困守外海群岛的父亲寄回亲笔信与外海草图。六人在麦穗镇阁楼裁圆信纸联名回信，约好开春风车湾桥头接船。",
+      "roast_note": "「信纸两半一拼，外海码头尽头居然也画着一扇涂成亮黄色的二楼木窗。」"
     }
   }
 }

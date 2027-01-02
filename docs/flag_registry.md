@@ -153,6 +153,17 @@
 | `flag_joe_letter_06_started` | `side_quest` | `greenfield/interactables.json::npc_postman_joe` | `sandship_double_bench` 交信分支 | 接取老邮差乔第 6 封信（《十年前出海前的最后家书》） |
 | `flag_joe_letter_06_done` | `side_quest` | `white_sand/interactables.json::sandship_double_bench` | `sandship_double_bench` 回访与技艺点 +1 | 读完父亲未寄家书（80 G、未寄家书见闻） |
 | `flag_joe_all_letters_done` | `side_quest` | `autoload/game_state.gd::_write_flag` (六封集齐自动结算) | `autoload/game_state.gd` 一次性防重发 | 六封迟到旧信以任意顺序全数送达后自动结算，获赠传说饰品「苍环罗盘」 |
+| `flag_ch6_arrived` | `main_gate` | `star_island/dialogues.json::dlg_star_arrival` | 星岛靠泊台抵达与手记 | 六域联合船队驶入天枢孤屿靠泊台 |
+| `flag_ch6_clock_synced` | `main_gate` | `star_island/interactables.json::tower_star_clock` | `tower_gilded_plaque` 与风眼塔提示 | 莱恩、希尔达与诺亚合力校对星钟并引热泄压 |
+| `flag_ch6_relay_solved` | `main_gate` | `star_island/interactables.json::tower_gilded_plaque` | 观星师值夜室入口与手记 | 菲娜撬除假金铭牌、阿木稳住风道，全员打通逆转风眼塔 |
+| `flag_ch6_vigil_done` | `main_gate` | `star_island/dialogues.json::dlg_star_vigil` | 塔顶星盘入口与奥古斯特遭遇 | 观星师值夜室六只旧碗夜话并接获北境船队急讯 |
+| `flag_ch6_august_intro` | `main_gate` | `star_island/dialogues.json::dlg_star_august_intro` | `star_august_boss` 开战前置 | 塔顶星盘迎战大司祭·奥古斯特第一阶段战前演出 |
+| `flag_ch6_august_defeated` | `main_gate` | `star_august_boss` 胜利结算 | 明雷生成与第二阶段桥段 | 击破星象护卫并迫使奥古斯特松开暖流铜闸 |
+| `flag_ch6_phase2_ready` | `main_gate` | `star_island/dialogues.json::dlg_star_phase2_bridge` | 终战指引与手记 | 五百年前死闸失控，大司南仪转入终末四季形态 |
+| `flag_ch6_final_intro` | `main_gate` | `star_island/dialogues.json::dlg_star_final_intro` | `star_final_boss` 开战前置 | 终战失衡星仪·终末四季战前演出 |
+| `flag_ch6_final_defeated` | `main_gate` | `star_final_boss` 胜利结算 | 明雷生成与校准续演 | 砸碎五百年前的旧指令核心 |
+| `flag_compass_recalibrated` | `main_gate` | `star_island/dialogues.json::dlg_star_recalibrate` | 星岛音乐变奏、手记、剧场与邮差乔尾声回信 | 以今人新图校准星盘、留白苍环外海，六印归返六域 |
+| `flag_game_cleared` | `main_gate` | `greenfield/interactables.json::npc_postman_joe` (尾声回信) | 邮差乔通关后对白、手记完结与通关提示 | 收到父亲冲破风墙的新信并裁出圆信纸寄回外海，开放全大陆自由回访 |
 
 主线手记按[旅程表](../data/journey.json)记录序章八步和第一章九步。苏醒视为已走完或跳过序幕。独行时以 `morning` 暂代当前目标，收信与早餐不额外占用纸页或剧情开关。矿轨抵达、战前独白与巨像胜利既供演出和续接使用，也更新当前目标。纸页从步骤推导，没有单独的领取开关。旧档恢复时只推断必经步骤，支线和可选的世界状态不参与。
 

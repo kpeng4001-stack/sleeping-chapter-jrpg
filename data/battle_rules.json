@@ -426,7 +426,8 @@
         "flag_ch2_completed": 140,
         "flag_ch3_completed": 180,
         "flag_ch4_completed": 220,
-        "flag_ch5_completed": 260
+        "flag_ch5_completed": 260,
+        "flag_compass_recalibrated": 350
       },
       "point_flags": [
         "flag_joe_letter_01_done",

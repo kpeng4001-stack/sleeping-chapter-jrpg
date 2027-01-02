@@ -463,6 +463,14 @@
             "mood": "happy",
             "text": "爹写「借」字总爱把单人旁拖得很长，十年前也没改掉。"
           }
+        ],
+        "npc_postman_joe": [
+          {
+            "speaker": "乔",
+            "portrait": "postman_joe",
+            "mood": "happy",
+            "text": "早啊莱恩，一早出门买早饭？有新信我留到石井边给你。"
+          }
         ]
       }
     },
@@ -2640,6 +2648,96 @@
                 "title": "六域联名停闸公约",
                 "note": "奥古斯特亲口念出了七座新村名。岸上只要一处报险，星岛塔上必须立刻停闸。",
                 "waiting": "潮水退下第二格，卡西姆掀开瓷碟，两杯薄荷茶还热着。"
+              }
+            ]
+          }
+        ]
+      },
+      "reply": {
+        "title": "终章与尾声 · 轮到我回信",
+        "start": "六印齐聚、全员登舟！从白沙沙舟港东航闯入星镜海中央星岛。",
+        "on_arrival": true,
+        "steps": [
+          {
+            "flag": "flag_ch6_arrived",
+            "goal": "登北侧白石台阶入逆转风眼塔，六人接力突破四季乱风。",
+            "papers": [
+              {
+                "id": "star_mast_wedge",
+                "title": "外海断桅的新木楔",
+                "note": "礁石旁断桅顶上刻着父亲独有的红三角，却嵌着一片六域全境都不生长的外海新木。",
+                "waiting": "三十七艘北境粮船被冰层挤在河口外，顶不过今夜。"
+              }
+            ]
+          },
+          {
+            "flag": "flag_ch6_clock_synced",
+            "goal": "校好星钟与热井后，往东撬开镀金「永驻」铭牌。",
+            "papers": []
+          },
+          {
+            "flag": "flag_ch6_relay_solved",
+            "goal": "六人破局成功！北登观星师值夜室。",
+            "papers": []
+          },
+          {
+            "flag": "flag_ch6_vigil_done",
+            "goal": "在火盆旁休整完毕，登顶迎战失控推闸的奥古斯特。",
+            "papers": [
+              {
+                "id": "star_six_bowls",
+                "title": "值夜室的六只旧碗",
+                "note": "六人盘算着校准完风向第一顿吃什么。奥古斯特怀里竟珍藏着诺亚小时候贴窗画的旧雪花纸。",
+                "waiting": "传声铜管炸响急钟：十七号粮船的灯灭了。"
+              }
+            ]
+          },
+          {
+            "flag": "flag_ch6_august_intro",
+            "goal": "突破大司祭·奥古斯特的星环防线，阻止暖流铜闸。",
+            "papers": []
+          },
+          {
+            "flag": "flag_ch6_august_defeated",
+            "goal": "五百年前的死闸失控反噬！稳住阵脚。",
+            "papers": []
+          },
+          {
+            "flag": "flag_ch6_phase2_ready",
+            "goal": "上前迎战终末形态：失衡星仪·终末四季！",
+            "papers": []
+          },
+          {
+            "flag": "flag_ch6_final_intro",
+            "goal": "击碎五百年前的旧指令核心！",
+            "papers": []
+          },
+          {
+            "flag": "flag_ch6_final_defeated",
+            "goal": "铺开六域实测新图，为未知外海留白，校准大司南仪。",
+            "papers": []
+          },
+          {
+            "flag": "flag_compass_recalibrated",
+            "goal": "新风吹遍六域！回麦穗镇找老邮差乔，收取冲破风墙的外海来信。",
+            "papers": [
+              {
+                "id": "star_blank_sea",
+                "title": "「苍环外海，尚未踏勘」",
+                "note": "莱恩擦去猜测的虚线，只为实测之地重定新风。北境封冰裂开航道，六印化光归位六域。",
+                "waiting": "跨海头班商船返航了，老邮差乔正喘着气赶往麦穗镇。"
+              }
+            ]
+          },
+          {
+            "flag": "flag_game_cleared",
+            "goal": "全篇完结！已开放全大陆七域自由游历与全伙伴收集。",
+            "papers": [
+              {
+                "id": "star_round_reply",
+                "title": "照锅底裁出的圆信纸",
+                "note": "父亲在外海平安活了下来，两半草图尽头也画着亮黄的二楼木窗。六人签满正面，背面落笔：「爹，开春我去桥头接你。」",
+                "waiting": "新风纪五百年，苍环之外的大海正等你们启航。"
               }
             ]
           }

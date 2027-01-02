@@ -1429,6 +1429,72 @@
       "sp_cost": 0,
       "power": 0.96,
       "hits": 1
+    },
+    "halberd_star": {
+      "id": "halberd_star",
+      "name": "星戟裂空",
+      "description": "挥舞星辉长戟劈向单名旅人。",
+      "element": "lightning",
+      "weapon_type": "none",
+      "target": "single_ally",
+      "sp_cost": 0,
+      "power": 1.2,
+      "hits": 1
+    },
+    "season_swirl": {
+      "id": "season_swirl",
+      "name": "四季乱流",
+      "description": "卷起交错寒暑疾风袭向单名旅人。",
+      "element": "wind",
+      "weapon_type": "none",
+      "target": "single_ally",
+      "sp_cost": 0,
+      "power": 1.16,
+      "hits": 1
+    },
+    "decree_judgment": {
+      "id": "decree_judgment",
+      "name": "星杖裁决",
+      "description": "奥古斯特催动黄铜星环，对单名旅人降下凛冽星雷。",
+      "element": "lightning",
+      "weapon_type": "none",
+      "target": "single_ally",
+      "sp_cost": 0,
+      "power": 1.32,
+      "hits": 1
+    },
+    "solstice_gale": {
+      "id": "solstice_gale",
+      "name": "寒冬回潮",
+      "description": "强引北境霜风扫过我方全员。",
+      "element": "ice",
+      "weapon_type": "none",
+      "target": "all_allies",
+      "sp_cost": 0,
+      "power": 0.96,
+      "hits": 1
+    },
+    "four_seasons_shift": {
+      "id": "four_seasons_shift",
+      "name": "终末四季",
+      "description": "大司南仪四色光翼齐震，以失衡狂风席卷我方全体。",
+      "element": "wind",
+      "weapon_type": "none",
+      "target": "all_allies",
+      "sp_cost": 0,
+      "power": 1.02,
+      "hits": 1
+    },
+    "eternal_spring_lock": {
+      "id": "eternal_spring_lock",
+      "name": "永春死锁",
+      "description": "五百年前旧诏化作灼烈光束贯穿单名旅人。",
+      "element": "fire",
+      "weapon_type": "none",
+      "target": "single_ally",
+      "sp_cost": 0,
+      "power": 1.36,
+      "hits": 1
     }
   }
 }

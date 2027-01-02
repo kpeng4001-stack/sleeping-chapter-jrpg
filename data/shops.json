@@ -653,6 +653,14 @@
       "caption": "查验风沙淬火槽即可学会白沙古国重铸法，顺便备齐烤麦饼与冰薄荷茶。",
       "resale": 0.5,
       "rest": false
+    },
+    "vigil_six_bowls": {
+      "name": "值夜室火盆歇脚处",
+      "host": "npc_noah",
+      "caption": "六只旧碗冒着热气。登上塔顶星盘前，先围着火盆养足体力与精力。",
+      "goods": [],
+      "resale": 0.5,
+      "rest": true
     }
   }
 }

@@ -225,6 +225,13 @@ func fast_travel_sites() -> Array[String]:
 		sites.append("room_sandship_port")
 	if has_flag("flag_ch5_library_truth"):
 		sites.append("room_dry_riverbed")
+	if has_flag("flag_ch6_arrived"):
+		sites.append("room_star_pier")
+		sites.append("room_wind_eye_tower")
+	if has_flag("flag_ch6_relay_solved"):
+		sites.append("room_nightwatch_hall")
+	if has_flag("flag_ch6_vigil_done"):
+		sites.append("room_astrolabe_summit")
 	return sites
 
 
@@ -397,6 +404,8 @@ func _write_flag(key: String, value: bool) -> void:
 				_receive_item("caelring_compass", 1)
 				EventBus.item_received.emit("caelring_compass", 1)
 			EventBus.toast_requested.emit("六封迟到旧信全部送达！获赠传说饰品「苍环罗盘」", GameConstants.TOAST_INFO)
+	if granted and key == "flag_game_cleared":
+		EventBus.toast_requested.emit("全篇通关 · 新风纪五百年，苍环外海启航！已开放全大陆自由回访", GameConstants.TOAST_INFO)
 
 
 func _announce_ex(key: String) -> void:

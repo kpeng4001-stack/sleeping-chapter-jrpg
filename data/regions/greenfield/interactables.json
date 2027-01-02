@@ -2302,6 +2302,79 @@
         },
         {
           "condition": {
+            "flag": "flag_game_cleared"
+          },
+          "lines": [
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "happy",
+              "text": "圆信纸贴了双倍邮票发往外海，开春准接回你爹。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_compass_recalibrated"
+          },
+          "lines": [
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "happy",
+              "text": "呼……跨海商船捎回一封带海盐味的信。签这儿吧，莱恩，不用踮脚了。"
+            },
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "信封划去「小莱恩」，写着「制图师莱恩 收」：风墙破了，开春返航。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "外海船灶窄得很是多窄？怎么连尺寸都不标！"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "happy",
+              "text": "把锅借我。照锅底裁张圆信纸，六人签满寄过去。"
+            },
+            {
+              "speaker": "阿木",
+              "portrait": "amu",
+              "mood": "neutral",
+              "text": "纸背添一句，叫老头子先备晕船药。"
+            },
+            {
+              "speaker": "卡西姆",
+              "portrait": "kasim",
+              "mood": "happy",
+              "text": "六人船票，一锅炖肉配两壶薄荷茶，成交？"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "happy",
+              "text": "爹，开春顺风船放心坐，我去桥头接你。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_game_cleared",
+              "value": true
+            },
+            {
+              "type": "unlock_codex",
+              "id": "codex_outer_sea_reply"
+            }
+          ]
+        },
+        {
+          "condition": {
             "flag": "flag_joe_all_letters_done"
           },
           "lines": [

@@ -28,6 +28,15 @@ const LANDS := {
 	"white_sand": ["白沙古国", Vector2(0.476, 0.878)],
 	"star_island": ["中央星岛", Vector2(0.50, 0.578)]
 }
+const REGION_HUBS := {
+	"greenfield": "room_wheat_town",
+	"red_canyon": "room_copper_forge",
+	"frost_mirror": "room_frost_springs",
+	"coral_port": "room_coral_harbor",
+	"emerald_forest": "room_canopy_village",
+	"white_sand": "room_sundial_oasis",
+	"star_island": "room_star_pier",
+}
 const SITES := {
 	"room_wheat_town": ["麦穗镇", Vector2(0.163, 0.638)],
 	"room_windbell_road": ["风铃驿道", Vector2(0.527, 0.634)],
@@ -54,7 +63,11 @@ const SITES := {
 	"room_sundial_oasis": ["日晷绿洲", Vector2(0.494, 0.460)],
 	"room_sandship_port": ["沙舟港", Vector2(0.494, 0.545)],
 	"room_sunken_library": ["沉沙图书馆", Vector2(0.494, 0.740)],
-	"room_dry_riverbed": ["干河床", Vector2(0.494, 0.822)]
+	"room_dry_riverbed": ["干河床", Vector2(0.494, 0.822)],
+	"room_star_pier": ["天枢靠泊台", Vector2(0.165, 0.088)],
+	"room_wind_eye_tower": ["逆转风眼塔", Vector2(0.362, 0.166)],
+	"room_nightwatch_hall": ["观星值夜室", Vector2(0.844, 0.505)],
+	"room_astrolabe_summit": ["塔顶星盘", Vector2(0.586, 0.252)]
 }
 
 enum Zoom { WORLD, REGION, TOWN }
@@ -165,7 +178,7 @@ func select_site(direction: int) -> void:
 
 
 func confirm_travel() -> bool:
-	if not visible or _zoom != Zoom.REGION or not GameState.can_fast_travel(_selected_site):
+	if not visible or _zoom not in [Zoom.REGION, Zoom.WORLD] or not GameState.can_fast_travel(_selected_site):
 		return false
 	var target: String = _selected_site
 	hide()
@@ -180,6 +193,16 @@ func click_at(point: Vector2) -> void:
 		if _map_tab(i).has_point(point):
 			change_zoom(i - _zoom)
 			return
+	if _zoom == Zoom.WORLD:
+		var world_area := Rect2(102, 122, 876, 701)
+		for land_id: String in LANDS:
+			var center: Vector2 = world_area.position + world_area.size * Vector2(LANDS[land_id][1])
+			if Rect2(center - Vector2(67, 21), Vector2(134, 42)).has_point(point):
+				var hub: String = String(REGION_HUBS.get(land_id, ""))
+				if not hub.is_empty() and GameState.can_fast_travel(hub):
+					_selected_site = hub
+					confirm_travel()
+					return
 	if _zoom == Zoom.REGION:
 		if FOOTER_TRAVEL.has_point(point) and GameState.can_fast_travel(_selected_site):
 			confirm_travel()
@@ -369,7 +392,7 @@ func _draw_region() -> void:
 		var chosen: bool = not current and id == _selected_site and GameState.can_fast_travel(id)
 		var point: Vector2 = area.position + area.size * Vector2(site[1])
 		var land: String = DataManager.rooms[id].region
-		var fill: Color = Color("28485e") if land == "frost_mirror" else (Color("4e2e24") if land == "red_canyon" else (Color("1e545c") if land == "coral_port" else (Color("235234") if land == "emerald_forest" else (Color("6b4b22") if land == "white_sand" else Color("273c37")))))
+		var fill: Color = Color("28485e") if land == "frost_mirror" else (Color("4e2e24") if land == "red_canyon" else (Color("1e545c") if land == "coral_port" else (Color("235234") if land == "emerald_forest" else (Color("6b4b22") if land == "white_sand" else (Color("282f5c") if land == "star_island" else Color("273c37"))))))
 		if current or unlocked or _travel_sites.is_empty():
 			_stamp(point, site[0], current, not current and not unlocked and not _travel_sites.is_empty(), fill, chosen)
 		if id not in visible_sites:
