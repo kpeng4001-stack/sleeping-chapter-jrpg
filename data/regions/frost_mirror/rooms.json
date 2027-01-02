@@ -365,6 +365,33 @@
             0,
             -56
           ]
+        },
+        {
+          "npc_id": "npc_eve",
+          "pos": [
+            362,
+            232
+          ],
+          "collider_size": [
+            18,
+            12
+          ],
+          "collider_offset": [
+            0,
+            -4
+          ],
+          "trigger_size": [
+            70,
+            72
+          ],
+          "trigger_offset": [
+            0,
+            10
+          ],
+          "indicator_offset": [
+            0,
+            -56
+          ]
         }
       ],
       "portals": [

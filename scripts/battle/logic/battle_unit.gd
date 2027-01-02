@@ -16,6 +16,7 @@ var defending: bool = false
 var actions_taken: int = 0
 var priority_round: int = 0
 var resonance_uses: int = 0
+var _resonance_counts: Dictionary = {}
 var marked_by: int = -1
 var triggers: Dictionary = {}
 var feats: Array[String] = []
@@ -146,11 +147,20 @@ func begin_round(turn: int, rules: Dictionary) -> void:
 		spent_bp = false
 
 
-func on_break(turn: int, rules: Dictionary) -> bool:
-	var passive: Dictionary = data.get("passives", {}).get(GameConstants.PASSIVE_BREAK_PRIORITY, {})
-	if passive.is_empty() or resonance_uses >= int(passive.limit):
-		return false
+func _consume_resonance(passive_type: String) -> Dictionary:
+	var passive: Dictionary = data.get("passives", {}).get(passive_type, {})
+	var used: int = int(_resonance_counts.get(passive_type, 0))
+	if passive.is_empty() or used >= int(passive.limit):
+		return {}
+	_resonance_counts[passive_type] = used + 1
 	resonance_uses += 1
+	return passive
+
+
+func on_break(turn: int, rules: Dictionary) -> bool:
+	var passive: Dictionary = _consume_resonance(GameConstants.PASSIVE_BREAK_PRIORITY)
+	if passive.is_empty():
+		return false
 	priority_round = turn + 1
 	bp = mini(int(rules.bp_cap), bp + int(passive.bp))
 	return true
@@ -164,35 +174,19 @@ func blaze_boost(bp_spent: int) -> Dictionary:
 
 
 func frost_ward() -> Dictionary:
-	var passive: Dictionary = data.get("passives", {}).get(GameConstants.PASSIVE_FROST_WARD, {})
-	if passive.is_empty() or resonance_uses >= int(passive.limit):
-		return {}
-	resonance_uses += 1
-	return passive
+	return _consume_resonance(GameConstants.PASSIVE_FROST_WARD)
 
 
 func tide_flow() -> Dictionary:
-	var passive: Dictionary = data.get("passives", {}).get(GameConstants.PASSIVE_TIDE_FLOW, {})
-	if passive.is_empty() or resonance_uses >= int(passive.limit):
-		return {}
-	resonance_uses += 1
-	return passive
+	return _consume_resonance(GameConstants.PASSIVE_TIDE_FLOW)
 
 
 func forest_bloom() -> Dictionary:
-	var passive: Dictionary = data.get("passives", {}).get(GameConstants.PASSIVE_FOREST_BLOOM, {})
-	if passive.is_empty() or resonance_uses >= int(passive.limit):
-		return {}
-	resonance_uses += 1
-	return passive
+	return _consume_resonance(GameConstants.PASSIVE_FOREST_BLOOM)
 
 
 func sand_gale() -> Dictionary:
-	var passive: Dictionary = data.get("passives", {}).get(GameConstants.PASSIVE_SAND_GALE, {})
-	if passive.is_empty() or resonance_uses >= int(passive.limit):
-		return {}
-	resonance_uses += 1
-	return passive
+	return _consume_resonance(GameConstants.PASSIVE_SAND_GALE)
 
 
 func restore(resource: String, amount: int) -> int:

@@ -164,6 +164,17 @@
 | `flag_ch6_final_defeated` | `main_gate` | `star_final_boss` 胜利结算 | 明雷生成与校准续演 | 砸碎五百年前的旧指令核心 |
 | `flag_compass_recalibrated` | `main_gate` | `star_island/dialogues.json::dlg_star_recalibrate` | 星岛音乐变奏、手记、剧场与邮差乔尾声回信 | 以今人新图校准星盘、留白苍环外海，六印归返六域 |
 | `flag_game_cleared` | `main_gate` | `greenfield/interactables.json::npc_postman_joe` (尾声回信) | 邮差乔通关后对白、手记完结与通关提示 | 收到父亲冲破风墙的新信并裁出圆信纸寄回外海，开放全大陆自由回访 |
+| `flag_recruit_mia` | `side_quest` | `red_canyon/interactables.json::npc_mia` (请客招募) | 伙伴入队统计 | 希尔达请客邀米娅加入风信旅团 |
+| `flag_recruit_eve` | `side_quest` | `frost_mirror/interactables.json::npc_eve` (第二章后招募) | `npc_eve` 入队后对白 | 邀驯犬师伊芙与雪团加入风信旅团 |
+| `flag_recruit_roland` | `side_quest` | `greenfield/interactables.json::npc_roland` (第二章后招募) | `npc_roland` 入队后对白 | 邀白风骑士团罗兰加入风信旅团 |
+| `flag_recruit_viola` | `side_quest` | `coral_port/interactables.json::npc_viola` (第三章后招募) | `npc_viola` 入队后对白 | 邀拍卖师维奥拉加入风信旅团 |
+| `flag_recruit_finn` | `side_quest` | `greenfield/interactables.json::npc_finn` (第二章后招募) | `npc_finn` 入队后对白 | 邀牧场哨兵芬恩加入风信旅团 |
+| `flag_recruit_tov` | `side_quest` | `greenfield/interactables.json::npc_tov` (第二章后招募) | `npc_tov` 入队后对白 | 邀铸铃匠托夫加入风信旅团 |
+| `flag_recruit_mira` | `side_quest` | `greenfield/interactables.json::npc_mira` (第二章后招募) | `npc_mira` 入队后对白 | 邀养蜂人米拉加入风信旅团 |
+| `flag_recruit_saen` | `side_quest` | `white_sand/interactables.json::npc_saen` (第五章后招募) | `npc_saen` 入队后对白 | 邀摘下面具的塞恩加入风信旅团 |
+| `flag_recruit_moss` | `side_quest` | `emerald_forest/interactables.json::npc_moss` (第四章后招募) | `npc_moss` 入队后对白 | 邀古林老药师苔婆婆加入风信旅团 |
+| `flag_recruit_postman_joe` | `side_quest` | `greenfield/interactables.json::npc_postman_joe` (通关后招募) | `npc_postman_joe` 入队后对白 | 通关后邀老邮差乔加入风信旅团 |
+| `flag_recruit_miye` | `side_quest` | `coral_port/interactables.json::npc_miye` (第三章后招募) | `npc_miye` 入队后对白 | 邀佩尔拉灯塔守夜人弥夜加入风信旅团 |
 
 主线手记按[旅程表](../data/journey.json)记录序章八步和第一章九步。苏醒视为已走完或跳过序幕。独行时以 `morning` 暂代当前目标，收信与早餐不额外占用纸页或剧情开关。矿轨抵达、战前独白与巨像胜利既供演出和续接使用，也更新当前目标。纸页从步骤推导，没有单独的领取开关。旧档恢复时只推断必经步骤，支线和可选的世界状态不参与。
 

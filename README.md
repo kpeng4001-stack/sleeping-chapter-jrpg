@@ -59,7 +59,7 @@
 
 **如何判断是否已经可玩**　先看[路线图](docs/roadmap.md)，再核对实际场景、数据和测试。剧情设定、技能分册和美术试演描述的能力可能还在规划中。
 
-序章可操作莱恩和希尔达。[17 位伙伴](data/characters.json)均有招式、研习、被动与配套图集。用[伙伴试演](docs/skill_growth.md#伙伴试演)任选两人查看手账并实战，独立于剧情招募。分册文件名使用角色英文标识，例如 [raine.md](docs/skills/raine.md) 和 [postman_joe.md](docs/skills/postman_joe.md)。
+序章可操作莱恩和希尔达，随主线推进至终章可集结全部 6 位主角，并在各地域招募全部 11 位可选伙伴（共 [17 位伙伴](data/characters.json) 与 17 项地图指令，全部可于手账整编入四人出战阵容，取齐四枚风信印后开放双共鸣印槽）。用[伙伴试演](docs/skill_growth.md#伙伴试演)亦可独立体验任意组合。分册文件名使用角色英文标识，例如 [raine.md](docs/skills/raine.md) 和 [postman_joe.md](docs/skills/postman_joe.md)。
 
 ## 开发与验证
 

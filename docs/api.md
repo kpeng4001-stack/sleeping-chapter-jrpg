@@ -83,6 +83,7 @@ func day_minute() -> int
 func defeat_fee() -> int
 func departure_reminder(target_room: String) -> String
 func dismiss_field_lesson(id: String) -> bool
+func dual_resonance_unlocked() -> bool
 func eat_meal(id: String, actor: String) -> bool
 func encounter_ready(encounter_id: String) -> bool
 func equip(item_id: String, wearer_id: String, index: Variant = 0) -> bool

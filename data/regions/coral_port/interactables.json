@@ -296,7 +296,25 @@
           ]
         }
       ],
-      "path_actions": {}
+      "path_actions": {
+        "appraise": {
+          "actor": "viola",
+          "lines": [
+            {
+              "speaker": "维奥拉",
+              "portrait": "viola",
+              "mood": "happy",
+              "text": "顺手替旧柜估了一笔压箱玉石，掌柜爽快分了佣金。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_gold",
+              "amount": 65
+            }
+          ]
+        }
+      }
     },
     "halfmoon_tide_mark": {
       "id": "halfmoon_tide_mark",
@@ -457,6 +475,19 @@
       "default": [
         {
           "condition": {
+            "flag": "flag_recruit_viola"
+          },
+          "lines": [
+            {
+              "speaker": "维奥拉",
+              "portrait": "viola",
+              "mood": "happy",
+              "text": "小算盘揣好了，手账里点我就能换进前排。"
+            }
+          ]
+        },
+        {
+          "condition": {
             "flag": "flag_ch3_completed"
           },
           "lines": [
@@ -464,13 +495,48 @@
               "speaker": "维奥拉",
               "portrait": "viola",
               "mood": "happy",
-              "text": "利息划去一半，旧账两把钥匙合封。菲娜的招牌总算保住了。"
+              "text": "三艘粮船都准时出港啦。商都的账平了，带我见识下别域行情？"
+            }
+          ],
+          "choices": [
+            {
+              "label": "邀维奥拉加入风信旅团",
+              "lines": [
+                {
+                  "speaker": "维奥拉",
+                  "portrait": "viola",
+                  "mood": "happy",
+                  "text": "成交！一路上的估价和叫拍都交给我掌锤。"
+                },
+                {
+                  "speaker": "莱恩",
+                  "portrait": "raine",
+                  "mood": "happy",
+                  "text": "欢迎加入风信旅团，维奥拉。"
+                }
+              ],
+              "actions": [
+                {
+                  "type": "set_flag",
+                  "key": "flag_recruit_viola",
+                  "value": true
+                },
+                {
+                  "type": "join_party",
+                  "id": "viola"
+                }
+              ]
             },
             {
-              "speaker": "菲娜",
-              "portrait": "fina",
-              "mood": "happy",
-              "text": "维奥拉掌柜放心，古林的退单跑完我就回来对账。"
+              "label": "先守着半月堂",
+              "lines": [
+                {
+                  "speaker": "维奥拉",
+                  "portrait": "viola",
+                  "mood": "neutral",
+                  "text": "铺子照开，哪天要出门做大买卖随时喊我。"
+                }
+              ]
             }
           ]
         },
@@ -646,7 +712,26 @@
           ]
         }
       ],
-      "path_actions": {}
+      "path_actions": {
+        "night_watch": {
+          "actor": "miye",
+          "lines": [
+            {
+              "speaker": "弥夜",
+              "portrait": "miye",
+              "mood": "happy",
+              "text": "借棱镜反光探清夜礁死角，捡回一包海盗藏匿的补给药汤。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_item",
+              "id": "herb_broth",
+              "qty": 2
+            }
+          ]
+        }
+      }
     },
     "lighthouse_anchor_post": {
       "id": "lighthouse_anchor_post",
@@ -695,6 +780,92 @@
           ]
         }
       }
+    },
+    "npc_miye": {
+      "id": "npc_miye",
+      "display_name": "守夜人·弥夜",
+      "room": "room_coral_lighthouse",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_recruit_miye"
+          },
+          "lines": [
+            {
+              "speaker": "弥夜",
+              "portrait": "miye",
+              "mood": "happy",
+              "text": "夜铃收在袖口，随时可在手账编入前排。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_ch3_completed"
+          },
+          "lines": [
+            {
+              "speaker": "弥夜",
+              "portrait": "miye",
+              "mood": "happy",
+              "text": "灯塔光柱重回内港，夜巡清闲多了。路上需要藏铃探夜的人吗？"
+            }
+          ],
+          "choices": [
+            {
+              "label": "邀弥夜加入风信旅团",
+              "lines": [
+                {
+                  "speaker": "弥夜",
+                  "portrait": "miye",
+                  "mood": "happy",
+                  "text": "脚步声放轻了。暗处的风吹草动归我盯着。"
+                },
+                {
+                  "speaker": "莱恩",
+                  "portrait": "raine",
+                  "mood": "happy",
+                  "text": "欢迎加入风信旅团，弥夜。"
+                }
+              ],
+              "actions": [
+                {
+                  "type": "set_flag",
+                  "key": "flag_recruit_miye",
+                  "value": true
+                },
+                {
+                  "type": "join_party",
+                  "id": "miye"
+                }
+              ]
+            },
+            {
+              "label": "继续守着灯塔",
+              "lines": [
+                {
+                  "speaker": "弥夜",
+                  "portrait": "miye",
+                  "mood": "neutral",
+                  "text": "行，海雾起时我就在灯塔台阶边等你。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "弥夜",
+              "portrait": "miye",
+              "mood": "neutral",
+              "text": "塔顶那伙海盗没清走前，我得先守着灯塔台阶。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
     }
   }
 }

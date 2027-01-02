@@ -41,6 +41,24 @@
               "amount": 10
             }
           ]
+        },
+        "prayer": {
+          "actor": "saen",
+          "lines": [
+            {
+              "speaker": "塞恩",
+              "portrait": "saen",
+              "mood": "happy",
+              "text": "绕着古铜日晷默诵六域风祷，泉眼竟冲出两壶甘凉冰薄荷茶。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_item",
+              "id": "iced_mint_tea",
+              "qty": 2
+            }
+          ]
         }
       }
     },
@@ -142,6 +160,19 @@
       "default": [
         {
           "condition": {
+            "flag": "flag_recruit_saen"
+          },
+          "lines": [
+            {
+              "speaker": "塞恩",
+              "portrait": "saen",
+              "mood": "happy",
+              "text": "再也不踩树藤陷阱了，随时可在手账编入出战。"
+            }
+          ]
+        },
+        {
+          "condition": {
             "flag": "flag_ch5_completed"
           },
           "lines": [
@@ -149,13 +180,48 @@
               "speaker": "塞恩",
               "portrait": "saen",
               "mood": "happy",
-              "text": "白瓷面具彻底摘了。科拉总算肯坐下来好好喝茶，不再拿弓指人了。"
+              "text": "白瓷面具彻底摘了，科拉也在绿洲安顿好。请让我随旅团补齐风标。"
+            }
+          ],
+          "choices": [
+            {
+              "label": "邀塞恩加入风信旅团",
+              "lines": [
+                {
+                  "speaker": "塞恩",
+                  "portrait": "saen",
+                  "mood": "happy",
+                  "text": "多谢收留。往后风路有恙，我自当冲在前头。"
+                },
+                {
+                  "speaker": "莱恩",
+                  "portrait": "raine",
+                  "mood": "happy",
+                  "text": "欢迎加入风信旅团，塞恩。"
+                }
+              ],
+              "actions": [
+                {
+                  "type": "set_flag",
+                  "key": "flag_recruit_saen",
+                  "value": true
+                },
+                {
+                  "type": "join_party",
+                  "id": "saen"
+                }
+              ]
             },
             {
-              "speaker": "阿木",
-              "portrait": "amu",
-              "mood": "happy",
-              "text": "脚踝消肿没？记着按时换药，别再踩进藤套里。"
+              "label": "先多陪陪科拉",
+              "lines": [
+                {
+                  "speaker": "塞恩",
+                  "portrait": "saen",
+                  "mood": "neutral",
+                  "text": "好，我在绿洲修好风旗，随时听候你们差遣。"
+                }
+              ]
             }
           ]
         },

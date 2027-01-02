@@ -260,6 +260,24 @@
       "portrait": "res://assets/sprites/portraits/saen.png",
       "default_facing": "down",
       "interactable_id": "npc_saen"
+    },
+    "npc_eve": {
+      "id": "npc_eve",
+      "name": "驯犬师·伊芙",
+      "title": "白雾信犬驯养师",
+      "portrait": "res://assets/sprites/portraits/eve.png",
+      "sprite_frames": "res://assets/sprites/windbell/field/eve.tres",
+      "default_facing": "down",
+      "interactable_id": "npc_eve"
+    },
+    "npc_miye": {
+      "id": "npc_miye",
+      "name": "守夜人·弥夜",
+      "title": "佩尔拉灯塔夜巡员",
+      "portrait": "res://assets/sprites/portraits/miye.png",
+      "sprite_frames": "res://assets/sprites/windbell/field/miye.tres",
+      "default_facing": "down",
+      "interactable_id": "npc_miye"
     }
   }
 }

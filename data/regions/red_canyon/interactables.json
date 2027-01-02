@@ -480,7 +480,26 @@
       "room": "room_iron_pot",
       "display_name": "支管阀轮",
       "sprite_path": "res://assets/sprites/market/ridge/dial.png",
-      "path_actions": {},
+      "path_actions": {
+        "service": {
+          "actor": "mia",
+          "lines": [
+            {
+              "speaker": "米娅",
+              "portrait": "mia",
+              "mood": "happy",
+              "text": "拧紧泄压阀螺帽，从底座缝里震出两袋精炼铁砂。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_item",
+              "id": "iron_sand",
+              "qty": 2
+            }
+          ]
+        }
+      },
       "default": [
         {
           "condition": {
@@ -868,7 +887,37 @@
       "id": "npc_mia",
       "room": "room_red_shift",
       "display_name": "米娅",
-      "path_actions": {},
+      "path_actions": {
+        "treat": {
+          "actor": "hilda",
+          "cost_item": "roast_skewer",
+          "lines": [
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "刚烤好的肉串趁热吃！矿上换班稳了，跟我们风信旅团出去见识见识？"
+            },
+            {
+              "speaker": "米娅",
+              "portrait": "mia",
+              "mood": "happy",
+              "text": "管饭的话我没意见。扳手带齐了，算我一个！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_recruit_mia",
+              "value": true
+            },
+            {
+              "type": "join_party",
+              "id": "mia"
+            }
+          ]
+        }
+      },
       "default": [
         {
           "condition": {
@@ -912,11 +961,35 @@
             "flag": "flag_ch1_seal_obtained"
           },
           "staging": {
-            "focus": [288, 240],
+            "focus": [
+              288,
+              240
+            ],
             "actors": [
-              {"id": "raine", "pos": [210, 293], "facing": "right"},
-              {"id": "hilda", "pos": [272, 262], "facing": "right"},
-              {"id": "npc_mia", "pos": [356, 264], "facing": "left"}
+              {
+                "id": "raine",
+                "pos": [
+                  210,
+                  293
+                ],
+                "facing": "right"
+              },
+              {
+                "id": "hilda",
+                "pos": [
+                  272,
+                  262
+                ],
+                "facing": "right"
+              },
+              {
+                "id": "npc_mia",
+                "pos": [
+                  356,
+                  264
+                ],
+                "facing": "left"
+              }
             ]
           },
           "lines": [
@@ -961,7 +1034,9 @@
               "portrait": "hilda",
               "mood": "sad",
               "text": "……这三年我老想，那天把锅留下就好了。",
-              "face": {"hilda": "down"}
+              "face": {
+                "hilda": "down"
+              }
             },
             {
               "speaker": "米娅",
@@ -988,7 +1063,9 @@
               "portrait": "hilda",
               "mood": "sad",
               "text": "对不起，米娅。当年是我混账。",
-              "face": {"hilda": "right"}
+              "face": {
+                "hilda": "right"
+              }
             },
             {
               "speaker": "希尔达",
@@ -1011,7 +1088,12 @@
               "portrait": "hilda",
               "mood": "happy",
               "text": "嗯。这盒归你，楼上值夜的早另盛了。",
-              "motion": {"hilda": [300, 262]}
+              "motion": {
+                "hilda": [
+                  300,
+                  262
+                ]
+              }
             },
             {
               "speaker": "旁白",
@@ -1041,7 +1123,12 @@
               "portrait": "raine",
               "mood": "serious",
               "text": "背面有器材编号……霜镜高地的寒钟修道院。借纸描支管。",
-              "motion": {"raine": [247, 281]},
+              "motion": {
+                "raine": [
+                  247,
+                  281
+                ]
+              },
               "emphasis": "寒钟修道院",
               "sfx": "scan",
               "sfx_at": "编号",

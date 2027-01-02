@@ -153,8 +153,9 @@ func refresh() -> void:
 	_vitals = GameState.vitals.get(actor, {})
 	_refresh_profile()
 	_gear.clear()
-	for i: int in PartyPanel.SLOTS.size():
-		_gear.append(GameState.equipped_item(actor, PartyPanel.SLOTS[i], PartyPanel.slot_index(i)))
+	var slots: Array[String] = PartyPanel.active_slots()
+	for i: int in slots.size():
+		_gear.append(GameState.equipped_item(actor, slots[i], PartyPanel.slot_index(i)))
 	_preview()
 
 
@@ -318,19 +319,27 @@ func _gain(value: int) -> String:
 
 
 func _loadout() -> void:
+	var slots: Array[String] = PartyPanel.active_slots()
+	var labels: Array[String] = PartyPanel.active_labels()
+	var compact: bool = slots.size() > 6
+	var start_y: int = 486 if compact else 495
+	var step_y: int = 26 if compact else 36
+	var icon_sz: int = 26 if compact else 36
+	var icon_dy: int = 22 if compact else 29
+	var font_sz: int = 17 if compact else 20
 	for i: int in _gear.size():
 		var x: int = 383 + 318 * (i % 2)
-		var y: int = 495 + 36 * (i >> 1)
-		_text(PartyPanel.LABELS[i], x, y, 90, 19, MUTED)
+		var y: int = start_y + step_y * (i >> 1)
+		_text(labels[i], x, y, 90, 17 if compact else 19, MUTED)
 		var id: String = _gear[i]
-		if PartyPanel.SLOTS[i] == GameConstants.SLOT_KEEPSAKE:
+		if slots[i] == GameConstants.SLOT_KEEPSAKE:
 			var element: String = _hero.keepsakes.get(id, {}).get("element", "empty")
-			draw_texture_rect(get_theme_icon(element, &"Element"), Rect2(x + 74, y - 29, 36, 36), false)
-			_text(PartyPanel.keepsake_label(_hero.id, id) if id else "空", x + 115, y, 193, 20, TEAL if id else MUTED)
+			draw_texture_rect(get_theme_icon(element, &"Element"), Rect2(x + 74, y - icon_dy, icon_sz, icon_sz), false)
+			_text(PartyPanel.keepsake_label(_hero.id, id) if id else "空", x + 115, y, 193, font_sz, TEAL if id else MUTED)
 			continue
 		if id and has_theme_icon(id, &"Item"):
-			draw_texture_rect(get_theme_icon(id, &"Item"), Rect2(x + 74, y - 29, 36, 36), false)
-		_text(PartyPanel.gear_label(id) if id else "空", x + 115, y, 193, 20, INK if id else MUTED)
+			draw_texture_rect(get_theme_icon(id, &"Item"), Rect2(x + 74, y - icon_dy, icon_sz, icon_sz), false)
+		_text(PartyPanel.gear_label(id) if id else "空", x + 115, y, 193, font_sz, INK if id else MUTED)
 	_rule(584)
 	_text("特性与被动", 380, 611, 300, 25, INK, true)
 	var text: String = PartyPanel.trait_summary(_hero, _stats.level)

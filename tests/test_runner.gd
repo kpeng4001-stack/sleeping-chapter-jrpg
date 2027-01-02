@@ -116,6 +116,7 @@ func _run_all_tests() -> void:
 	await _run_suite(preload("res://tests/integration/test_forest.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("forest"))])
 	await _run_suite(preload("res://tests/integration/test_sand.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("sand"))])
 	await _run_suite(preload("res://tests/integration/test_starisland.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("starisland"))])
+	await _run_suite(preload("res://tests/integration/test_endgame.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("endgame"))])
 	await _run_suite(preload("res://tests/integration/test_battle_flow.gd"), [self, _assert_true, SaveSystem.new(_save_root.path_join("battles"))])
 	await _run_suite(preload("res://tests/integration/test_saves.gd"), [self, _assert_true, _save_root.path_join("saves")])
 	_assert_true(_files.clean(), "Clean isolated test saves and preferences")
@@ -134,7 +135,7 @@ func _test_data_manager_registries() -> void:
 	_assert_true(DataManager.characters.size() == 17, "Expected 17 characters")
 	_assert_true(DataManager.path_actions.size() == 17, "Expected 17 path actions")
 	_assert_true(DataManager.rooms.size() == 44, "Expected 44 rooms across all seven regions")
-	_assert_true(DataManager.interactables.size() == 167, "Expected 167 interactables across all seven regions")
+	_assert_true(DataManager.interactables.size() == 169, "Expected 169 interactables across all seven regions")
 	_assert_true(DataManager.shops.size() == 36, "Expected 36 shops including nightwatch rest brazier")
 	_assert_true(DataManager.books.size() == 18, "Expected all 18 canonical books")
 	_assert_true(DataManager.skits.size() == 31, "Expected all 31 canonical skits")
@@ -143,7 +144,7 @@ func _test_data_manager_registries() -> void:
 	_assert_true(DataManager.dialogues.size() == 55, "Expected 55 dialogues")
 	_assert_true(DataManager.items.size() == 81, "Expected 81 items including star crest")
 	_assert_true(DataManager.enemies.size() == 50, "Expected 50 enemies")
-	_assert_true(DataManager.npcs.size() == 29 and DataManager.encounters.size() == 46, "Expected 29 NPCs, 13 fixed encounters and 33 patrols")
+	_assert_true(DataManager.npcs.size() == 31 and DataManager.encounters.size() == 46, "Expected 31 NPCs, 13 fixed encounters and 33 patrols")
 
 	var jar_copy: Dictionary = DataManager.get_interactable("pickle_jar_01")
 	jar_copy["display_name"] = "MUTATED"
