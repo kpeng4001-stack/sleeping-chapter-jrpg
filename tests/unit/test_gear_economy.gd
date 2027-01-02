@@ -11,6 +11,7 @@ func run(check: Callable) -> void:
 	_test_patrol_budget()
 	_test_full_sweep()
 	_test_short_route()
+	_test_m5_entry_builds()
 	GameState.reset_new_game()
 
 
@@ -256,3 +257,134 @@ func _test_short_route() -> void:
 	_check.call(GameState.gold == 313 and GameState.get_item_count("iron_sand") == 3, "Colossus and two ore patrols")
 	_pay("copper_anvil", "reed_bow", GameConstants.ShopAction.SERVICE, 2)
 	_check.call(GameState.gold == 273 and not GameState.inventory.has("iron_sand"), "Ore loop funds two ranks without buying iron")
+
+
+func _fight_build(battle: BattleEngine, build_name: String) -> void:
+	for step: int in 64:
+		if battle.outcome != GameConstants.BattleOutcome.ACTIVE:
+			break
+		var slot: int = battle.current_actor()
+		if slot >= 2:
+			battle.enemy_step()
+			continue
+		var alive_foes: int = 0
+		var target: int = -1
+		for foe_slot: int in range(2, battle.result().units.size()):
+			if battle.unit(foe_slot).hp > 0:
+				alive_foes += 1
+				if target < 0:
+					target = foe_slot
+		var unit: Dictionary = battle.unit(slot)
+		var broken: bool = battle.unit(target).shield == 0
+		var boost: int = mini(3, unit.bp) if broken else 0
+		var skill: String = "skill_gale_shot" if slot == 0 else "skill_iron_bash"
+		var use_target: int = target
+		if build_name == "break_burst":
+			if slot == 0 and alive_foes > 1 and not broken:
+				skill = "skill_fork_arrow"
+				use_target = -1
+			elif slot == 1 and not broken and unit.hp * 10 < unit.max_hp * 7:
+				skill = "skill_pan_flip"
+		elif build_name == "synergy_sustain":
+			if slot == 1 and not broken and (battle.unit(0).hp * 2 < battle.unit(0).max_hp or unit.hp * 2 < unit.max_hp):
+				skill = "skill_skillet_feast"
+				use_target = -1
+				boost = mini(1, unit.bp)
+		elif build_name == "advanced_tactics":
+			if slot == 1 and battle.round_number == 1 and battle.unit(0).hp > 0:
+				skill = "skill_cover"
+				use_target = 0
+				boost = 0
+			elif slot == 0 and battle.round_number == 1 and alive_foes > 1:
+				skill = "skill_redirect"
+		if battle.act(GameConstants.BattleAction.SKILL, use_target, skill, boost).is_empty():
+			battle.act(GameConstants.BattleAction.ATTACK, target, "", boost)
+	_check.call(battle.outcome == GameConstants.BattleOutcome.VICTORY, "Win M5 encounter with build " + build_name)
+
+
+func _verify_m5_build(save: Dictionary, route: Dictionary, build: Dictionary) -> void:
+	GameState.from_save_dict(save)
+	var r_ranks: Dictionary = build.raine_ranks.duplicate()
+	var r_worn: Array = build.raine_worn.duplicate()
+	var h_ranks: Dictionary = build.hilda_ranks.duplicate()
+	var h_worn: Array = build.hilda_worn.duplicate()
+	if route.points == 6 and build.name == "break_burst":
+		r_ranks["skill_fork_arrow"] = 2
+		r_ranks["rangefinder"] = 1
+		r_worn = ["rangefinder", "familiar"]
+		h_ranks["skill_pan_flip"] = 2
+		h_ranks["warmth"] = 1
+		h_worn = ["warmth", "banked"]
+	_check.call(GameState.set_study("raine", r_ranks, r_worn), "Apply M5 Raine build %s on %s" % [build.name, route.name])
+	_check.call(GameState.set_study("hilda", h_ranks, h_worn), "Apply M5 Hilda build %s on %s" % [build.name, route.name])
+	if route.points == 4 or build.name == "break_burst":
+		_check.call(GameState.study_plan("raine").left == 0 and GameState.study_plan("hilda").left == 0, "Exact point spend for %s/%s" % [route.name, build.name])
+	var setup: Dictionary = GameState.get_battle_setup("ember_colossus")
+	var rounds: float = 0.0
+	var lost: float = 0.0
+	for battle_seed: int in 64:
+		var battle: BattleEngine = BattleEngine.new(setup, battle_seed)
+		_fight_build(battle, build.name)
+		_check.call(battle.round_number <= 7, "M5 colossus pace %s/%s seed %d" % [route.name, build.name, battle_seed])
+		rounds += battle.round_number
+		for slot: int in 2:
+			lost += setup.heroes[slot].stats.max_hp - battle.unit(slot).hp
+	print("M5 %s / %s -> colossus 64 seeds: %.2f rounds, %.1f HP lost" % [route.name, build.name, rounds / 64.0, lost / 64.0])
+	for patrol: String in ["canyon_kiln", "canyon_rail"]:
+		var psetup: Dictionary = GameState.get_battle_setup(patrol)
+		for pseed: int in 16:
+			var pbattle: BattleEngine = BattleEngine.new(psetup, pseed)
+			_fight_build(pbattle, build.name)
+			_check.call(pbattle.round_number <= 7, "M5 patrol %s %s/%s" % [patrol, route.name, build.name])
+
+
+func _test_m5_entry_builds() -> void:
+	var routes: Array[Dictionary] = [
+		{"name": "main_only", "exp": 45, "bell": false, "level": 4, "current": 0, "points": 4},
+		{"name": "with_slimes", "exp": 73, "bell": false, "level": 4, "current": 28, "points": 4},
+		{"name": "full_six", "exp": 207, "bell": false, "level": 4, "current": 162, "points": 4},
+		{"name": "full_six_bell", "exp": 207, "bell": true, "level": 5, "current": 28, "points": 6},
+	]
+	var builds: Array[Dictionary] = [
+		{
+			"name": "break_burst",
+			"raine_ranks": {"skill_fork_arrow": 1, "familiar": 1},
+			"raine_worn": ["familiar"],
+			"hilda_ranks": {"skill_pan_flip": 1, "banked": 1},
+			"hilda_worn": ["banked"],
+		},
+		{
+			"name": "synergy_sustain",
+			"raine_ranks": {"skill_gale_shot": 2, "skill_survey_eye": 2, "co_draw": 1, "ink": 1},
+			"raine_worn": ["co_draw", "ink"],
+			"hilda_ranks": {"skill_iron_bash": 2, "skill_skillet_feast": 2, "apron": 1, "extra": 1},
+			"hilda_worn": ["apron", "extra"],
+		},
+		{
+			"name": "advanced_tactics",
+			"raine_ranks": {"skill_redirect": 1, "familiar": 1, "relay": 1},
+			"raine_worn": ["familiar", "relay"],
+			"hilda_ranks": {"skill_cover": 1, "banked": 1, "apron": 1},
+			"hilda_worn": ["banked", "apron"],
+		},
+	]
+	for route: Dictionary in routes:
+		GameState.reset_new_game()
+		var save: Dictionary = GameState.to_save_dict()
+		save.party_exp = int(route.exp)
+		save.flags.flag_prologue_seal_obtained = true
+		save.flags.flag_prologue_completed = true
+		save.flags.flag_ch1_valve = true
+		save.flags.flag_ch1_brace = true
+		save.flags.flag_ch1_completed = true
+		if route.bell:
+			save.flags.flag_meadow_home = true
+		save.inventory = {"reed_bow": 1, "riveted_shield": 1}
+		save.equipped = {"reed_bow": "raine", "riveted_shield": "hilda"}
+		save.current_room_id = "room_ember_hall"
+		GameState.from_save_dict(save)
+		for actor: String in ["raine", "hilda"]:
+			var g: Dictionary = GameState.progression(actor)
+			_check.call(g.stats.level == route.level and g.current == route.current and g.points == route.points, "M5 entry %s %s level/EXP/points" % [route.name, actor])
+		for build: Dictionary in builds:
+			_verify_m5_build(save, route, build)
