@@ -1373,6 +1373,138 @@
           "spd": 3
         }
       }
+    },
+    "sand_wind_seal": {
+      "id": "sand_wind_seal",
+      "name": "沙风之印",
+      "category": "关键",
+      "description": "自干河床古泉闸取回的第六枚风信印。开战额外获 1 点 BP，破防时回 4 SP 并加 15% 护盾（每战 2 次）。",
+      "roast": "滚烫却不灼手，六枚风信印在包里凑齐时发出了清脆合鸣。",
+      "price": 0,
+      "initial_qty": 0,
+      "passive": {
+        "slot": "resonance",
+        "type": "sand_gale",
+        "sp_gain": 4,
+        "barrier_percent": 15,
+        "limit": 2
+      }
+    },
+    "caelring_compass": {
+      "id": "caelring_compass",
+      "name": "苍环罗盘",
+      "category": "饰品",
+      "description": "集齐老邮差乔六封迟到旧信所获的传说罗盘，大幅提升先手身手（速度 +6）。",
+      "roast": "表盖内侧刻着六个地域的邮戳，指针稳稳指向你想去的远方。",
+      "price": 0,
+      "initial_qty": 0,
+      "passive": {
+        "slot": "accessory",
+        "type": "town_craft",
+        "stat": "spd",
+        "value": 6
+      }
+    },
+    "oasis_shard": {
+      "id": "oasis_shard",
+      "name": "日晷晶饰",
+      "category": "饰品",
+      "description": "嵌着白沙碧晶的迷你日晷坠饰，配烈日沙弓令箭势如风。",
+      "roast": "卡西姆说中午太阳直晒时能拿它反光给远船打信号。",
+      "price": 265,
+      "initial_qty": 0,
+      "passive": {
+        "slot": "accessory",
+        "type": "town_craft",
+        "stat": "spd",
+        "value": 5
+      }
+    },
+    "sun_bow": {
+      "id": "sun_bow",
+      "name": "烈日沙舟弓",
+      "native": "white_sand",
+      "category": "主武器",
+      "description": "按白沙古国赤砂回火秘法铸成的复合长弓，穿透沙暴分毫不偏。",
+      "roast": "弓梢镶着两小片青铜风铃，满弓时像沙舟扬帆的脆响。",
+      "price": 340,
+      "initial_qty": 0,
+      "affix": {
+        "type": "opening",
+        "values": [
+          14,
+          24
+        ],
+        "text": "第一轮攻击伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "bow",
+        "stat": "atk",
+        "value": 34
+      }
+    },
+    "sun_shield": {
+      "id": "sun_shield",
+      "name": "赤砂闸门盾",
+      "native": "white_sand",
+      "category": "主武器",
+      "description": "以古泉闸同源沙铜铸造的重型圆盾，隔热抗震无往不利。",
+      "roast": "盾面宽得能当两人份野餐桌，卡西姆每次开饭都要借去摆冰茶壶。",
+      "price": 350,
+      "initial_qty": 0,
+      "affix": {
+        "type": "vent",
+        "values": [
+          22,
+          38
+        ],
+        "text": "连挨数下时，从第二击起减伤 %d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "shield",
+        "stat": "def",
+        "value": 35
+      }
+    },
+    "iced_mint_tea": {
+      "id": "iced_mint_tea",
+      "name": "冰薄荷茶",
+      "category": "料理",
+      "description": "绿洲酒馆招牌冰镇薄荷甘草茶，行旅饮用回复 54 点 SP 并大幅提振身手。",
+      "roast": "阿木偷偷加了两片防暑甘草，卡西姆一口喝完竟竖起了大拇指。",
+      "price": 36,
+      "initial_qty": 0,
+      "meal_effect": {
+        "type": "heal_sp",
+        "value": 54,
+        "duration_minutes": 720,
+        "bonuses": {
+          "spd": 4,
+          "def": 3
+        }
+      }
+    },
+    "dune_flatbread": {
+      "id": "dune_flatbread",
+      "name": "沙海烤麦饼",
+      "category": "料理",
+      "description": "滚烫沙石炉贴烤出的喷香脆麦饼，行旅食用回复 165 点 HP 并增强攻防。",
+      "roast": "外焦里软，连嫌地烫脚的绿洲小沙狐闻到香味都肯落地。",
+      "price": 38,
+      "initial_qty": 0,
+      "meal_effect": {
+        "type": "heal_hp",
+        "value": 165,
+        "duration_minutes": 720,
+        "bonuses": {
+          "atk": 5,
+          "def": 4
+        }
+      }
     }
   }
 }

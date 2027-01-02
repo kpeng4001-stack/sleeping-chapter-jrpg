@@ -15,6 +15,13 @@
       "tier": "ai_processed",
       "protected": true
     },
+    "ambience_desert_wind": {
+      "path": "assets/audio/ambience/desert_wind.ogg",
+      "category": "ambience",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
     "ambience_forest_breeze": {
       "path": "assets/audio/ambience/forest_breeze.ogg",
       "category": "ambience",
@@ -122,6 +129,17 @@
         480
       ]
     },
+    "background_dry_riverbed": {
+      "path": "assets/sprites/white_sand/dry_riverbed.png",
+      "category": "background",
+      "region": "white_sand",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
     "background_frost_sanctum": {
       "path": "assets/sprites/frost_mirror/frost_sanctum.png",
       "category": "background",
@@ -192,6 +210,39 @@
       "path": "assets/sprites/emerald_forest/root_sanctum.png",
       "category": "background",
       "region": "emerald_forest",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "background_sandship_port": {
+      "path": "assets/sprites/white_sand/sandship_port.png",
+      "category": "background",
+      "region": "white_sand",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "background_sundial_oasis": {
+      "path": "assets/sprites/white_sand/sundial_oasis.png",
+      "category": "background",
+      "region": "white_sand",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "background_sunken_library": {
+      "path": "assets/sprites/white_sand/sunken_library.png",
+      "category": "background",
+      "region": "white_sand",
       "tier": "procedural",
       "protected": false,
       "expected_size": [
@@ -622,6 +673,76 @@
       "region": "greenfield",
       "tier": "final",
       "protected": true
+    },
+    "bgm_sand_boss": {
+      "path": "assets/audio/bgm/sand_boss.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_sand_chimes": {
+      "path": "assets/audio/bgm/sand_chimes.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_sand_colossus": {
+      "path": "assets/audio/bgm/sand_colossus.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_sand_dunes": {
+      "path": "assets/audio/bgm/sand_dunes.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_sand_gale": {
+      "path": "assets/audio/bgm/sand_gale.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_sand_library": {
+      "path": "assets/audio/bgm/sand_library.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_sand_oasis": {
+      "path": "assets/audio/bgm/sand_oasis.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_sand_scrolls": {
+      "path": "assets/audio/bgm/sand_scrolls.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_sand_skirmish": {
+      "path": "assets/audio/bgm/sand_skirmish.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_sand_sundial": {
+      "path": "assets/audio/bgm/sand_sundial.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
     },
     "bgm_seal": {
       "path": "assets/audio/bgm/seal.ogg",
@@ -1277,6 +1398,17 @@
         320
       ]
     },
+    "enemy_boss_sand_construct": {
+      "path": "assets/sprites/enemies/boss_sand_construct.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        320,
+        320
+      ]
+    },
     "enemy_boss_steam_colossus": {
       "path": "assets/sprites/enemies/boss_steam_colossus.png",
       "category": "enemy",
@@ -1334,6 +1466,17 @@
     },
     "enemy_coral_crab": {
       "path": "assets/sprites/enemies/coral_crab.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
+    "enemy_dune_scorpion": {
+      "path": "assets/sprites/enemies/dune_scorpion.png",
       "category": "enemy",
       "region": "greenfield",
       "tier": "procedural",
@@ -1453,6 +1596,17 @@
       ],
       "protected": true
     },
+    "enemy_mirage_fox": {
+      "path": "assets/sprites/enemies/mirage_fox.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
     "enemy_moon_moth": {
       "path": "assets/sprites/enemies/moon_moth.png",
       "category": "enemy",
@@ -1507,6 +1661,17 @@
         240
       ],
       "protected": true
+    },
+    "enemy_sand_golem": {
+      "path": "assets/sprites/enemies/sand_golem.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        240,
+        240
+      ]
     },
     "enemy_slag_slime": {
       "path": "assets/sprites/enemies/slag_slime.png",
@@ -1904,6 +2069,17 @@
       ],
       "protected": true
     },
+    "gait_dune_scorpion": {
+      "path": "assets/sprites/gaits/dune_scorpion.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        2048,
+        512
+      ]
+    },
     "gait_frost_mirror_spirit": {
       "path": "assets/sprites/gaits/frost_mirror_spirit.png",
       "category": "enemy",
@@ -2058,6 +2234,17 @@
       ],
       "protected": true
     },
+    "gait_mirage_fox": {
+      "path": "assets/sprites/gaits/mirage_fox.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        2048,
+        512
+      ]
+    },
     "gait_moon_moth": {
       "path": "assets/sprites/gaits/moon_moth.png",
       "category": "enemy",
@@ -2112,6 +2299,28 @@
         512
       ],
       "protected": true
+    },
+    "gait_sand_construct": {
+      "path": "assets/sprites/gaits/sand_construct.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        3072,
+        768
+      ]
+    },
+    "gait_sand_golem": {
+      "path": "assets/sprites/gaits/sand_golem.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        2048,
+        256
+      ]
     },
     "gait_slag_slime": {
       "path": "assets/sprites/gaits/slag_slime.png",
@@ -4033,6 +4242,17 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "protected": true,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "portrait_cora": {
+      "path": "assets/sprites/portraits/cora.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
       "expected_size": [
         360,
         360
@@ -6221,7 +6441,7 @@
       "tier": "final",
       "protected": false,
       "expected_size": [
-        288,
+        336,
         96
       ]
     },
@@ -6764,6 +6984,28 @@
         96
       ]
     },
+    "ui_sand_field": {
+      "path": "assets/sprites/ui/sand_field.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1672,
+        941
+      ]
+    },
+    "ui_sand_star_medals": {
+      "path": "assets/sprites/ui/sand_star_medals.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        384,
+        480
+      ]
+    },
     "ui_sol_palace": {
       "path": "assets/sprites/ui/sol_palace.png",
       "category": "ui",
@@ -6961,6 +7203,17 @@
         240
       ],
       "protected": true
+    },
+    "windbell_battle_dune_scorpion": {
+      "path": "assets/sprites/windbell/battle/dune_scorpion.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        720,
+        240
+      ]
     },
     "windbell_battle_eve": {
       "path": "assets/sprites/windbell/battle/eve.png",
@@ -7204,6 +7457,17 @@
       ],
       "protected": true
     },
+    "windbell_battle_mirage_fox": {
+      "path": "assets/sprites/windbell/battle/mirage_fox.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        720,
+        240
+      ]
+    },
     "windbell_battle_miye": {
       "path": "assets/sprites/windbell/battle/miye.png",
       "category": "battle",
@@ -7357,6 +7621,28 @@
         384
       ],
       "protected": true
+    },
+    "windbell_battle_sand_construct": {
+      "path": "assets/sprites/windbell/battle/sand_construct.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        960,
+        320
+      ]
+    },
+    "windbell_battle_sand_golem": {
+      "path": "assets/sprites/windbell/battle/sand_golem.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        720,
+        240
+      ]
     },
     "windbell_battle_slag_slime": {
       "path": "assets/sprites/windbell/battle/slag_slime.png",

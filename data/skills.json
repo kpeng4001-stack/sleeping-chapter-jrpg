@@ -1374,6 +1374,61 @@
       "sp_cost": 0,
       "power": 0.94,
       "hits": 1
+    },
+    "sand_burst": {
+      "id": "sand_burst",
+      "name": "沙晶尾刺",
+      "description": "高举碧晶毒尾狠刺单名旅人。",
+      "element": "none",
+      "weapon_type": "none",
+      "target": "single_ally",
+      "sp_cost": 0,
+      "power": 1.15,
+      "hits": 1
+    },
+    "mirage_sting": {
+      "id": "mirage_sting",
+      "name": "蜃火双掠",
+      "description": "甩出青金双尾幻炎连击两次。",
+      "element": "fire",
+      "weapon_type": "none",
+      "target": "single_ally",
+      "sp_cost": 0,
+      "power": 0.68,
+      "hits": 2
+    },
+    "dune_grind": {
+      "id": "dune_grind",
+      "name": "铭石重压",
+      "description": "以沙涡驱动沉重铭文巨拳猛砸单人。",
+      "element": "none",
+      "weapon_type": "none",
+      "target": "single_ally",
+      "sp_cost": 0,
+      "power": 1.2,
+      "hits": 1
+    },
+    "river_dredge": {
+      "id": "river_dredge",
+      "name": "铜犁掘沙",
+      "description": "挥动古代掘河铜犁猛击单名旅人。",
+      "element": "none",
+      "weapon_type": "none",
+      "target": "single_ally",
+      "sp_cost": 0,
+      "power": 1.3,
+      "hits": 1
+    },
+    "sand_vortex": {
+      "id": "sand_vortex",
+      "name": "古河沙暴",
+      "description": "胸口砂漏逆转卷起漫天流沙，席卷我方全体。",
+      "element": "wind",
+      "weapon_type": "none",
+      "target": "all_allies",
+      "sp_cost": 0,
+      "power": 0.96,
+      "hits": 1
     }
   }
 }

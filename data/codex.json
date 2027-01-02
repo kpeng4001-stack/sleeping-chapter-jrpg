@@ -454,6 +454,71 @@
       "subtitle": "第四章 Boss · 护盾 8 · 弱点：火 / 风 / 匕",
       "description": "由千年铁木与主根凝成的树心守卫，因担忧森风之印滑伤树心而硬扛三个月不眠不休。",
       "roast_note": "卸下森风之印后，它靠着苔藓石壁秒睡，打出的呼噜震落了一地松果。"
+    },
+    "codex_sundial_oasis": {
+      "id": "codex_sundial_oasis",
+      "category": "地标",
+      "title": "白沙古国 · 日晷绿洲",
+      "subtitle": "沙舟水手歇脚品冰薄荷茶的金色绿洲",
+      "description": "环绕古铜日晷泉池而建的沙漠商镇。白日灼热，棕榈篷阴与沉沙图书馆门廊下却终年飘着清凉的薄荷茶香。",
+      "roast_note": "「卡西姆一坐进茶棚便宣布午休三刻钟，连诺亚都跟着学会了给眼镜降温。」"
+    },
+    "codex_cora": {
+      "id": "codex_cora",
+      "category": "人物",
+      "title": "沙风弓手 · 科拉",
+      "subtitle": "认出哥哥塞恩绳结后放下长弓的倔强少女",
+      "portrait": "cora",
+      "description": "塞恩的妹妹。本随极风教团先遣队抢开古泉闸，得知哥哥平安并目睹旧闸险些摧毁绿洲后毅然倒戈，亲手将沙风之印交予莱恩。",
+      "roast_note": "「听说阿木替哥哥治好了脚，二话不说塞给药篓两壶最冰的薄荷茶。」"
+    },
+    "codex_sand_fox": {
+      "id": "codex_sand_fox",
+      "category": "生物",
+      "title": "嫌沙烫脚的小沙狐",
+      "subtitle": "一路左右换着单脚跳行的机灵小兽",
+      "description": "常在日晷绿洲砖缝间出没的大耳沙狐。白日沙地炙热时总轮流抬爪单脚蹦跳，唯独闻到烤麦饼香便顾不上烫脚。",
+      "roast_note": "「希尔达分了它半块热麦饼，它回报的那袋古铜钱居然足够买六壶冰茶。」"
+    },
+    "codex_father_last_letter": {
+      "id": "codex_father_last_letter",
+      "category": "奇闻",
+      "title": "十年前出海前的未寄家书",
+      "subtitle": "藏在退役旧帆夹层、沾着薄荷茶印的嘱托",
+      "description": "莱恩父亲启航星镜海前写下的家书，因沙暴卷入旧帆迟到了整整十年。末尾写明若自己画不完外海，便把空白留给长大的小莱恩。",
+      "roast_note": "「老邮差乔送完六封旧信那刻长舒一口气，郑重交出了珍藏多年的苍环罗盘。」"
+    },
+    "codex_dune_scorpion": {
+      "id": "codex_dune_scorpion",
+      "category": "魔物",
+      "title": "金沙巨蝎",
+      "subtitle": "Lv.14 · 护盾 4 · 弱点：冰 / 盾 / 风",
+      "description": "蛰伏在干河床砂砾中的巨型沙岩甲蝎，碧晶尾针毒辣，战时会举钳替同伴抵挡正面攻击。",
+      "roast_note": "诺亚查了图鉴确认这玩意儿不能烤来吃，希尔达遗憾地收起了铁锅。"
+    },
+    "codex_mirage_fox": {
+      "id": "codex_mirage_fox",
+      "category": "魔物",
+      "title": "海市沙狐",
+      "subtitle": "Lv.14 · 护盾 3 · 弱点：冰 / 弓 / 匕",
+      "description": "在灼热河床间制造青金幻焰的沙漠灵狐，脖间挂着古铜铃，摇响时能鼓舞同行魔物。",
+      "roast_note": "速度比沙舟顺风跑得还快，菲娜追着它那枚铜铃跑了半圈也没摸着边。"
+    },
+    "codex_sand_golem": {
+      "id": "codex_sand_golem",
+      "category": "魔物",
+      "title": "遗迹沙偶",
+      "subtitle": "Lv.15 · 护盾 4 · 弱点：风 / 冰 / 剑",
+      "description": "由古老铭文砖块与碧色沙涡凝成的遗迹守卫，能借残存泉脉替同伴回复体力。",
+      "roast_note": "卡西姆评价它身上的古铭文比图书馆门牌还工整，劈碎了怪可惜的。"
+    },
+    "codex_sand_construct": {
+      "id": "codex_sand_construct",
+      "category": "魔物",
+      "title": "沙海巨构体",
+      "subtitle": "第五章 Boss · 护盾 9 · 弱点：冰 / 风 / 剑",
+      "description": "沉睡干河床五百年的清淤巨兵，胸口嵌着碧晶砂漏核心，只遵旧河图挖掘，险些吞没今日绿洲。",
+      "roast_note": "被双舟并舵拉停后，阿木趁机从它肩甲缝里掏出了两把陈年好沙铜。"
     }
   }
 }

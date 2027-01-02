@@ -2302,6 +2302,71 @@
         },
         {
           "condition": {
+            "flag": "flag_joe_all_letters_done"
+          },
+          "lines": [
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "happy",
+              "text": "六封迟到的旧信一封没落！苍环罗盘传到你手里，你爹保准笑得合不拢嘴。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_joe_letter_06_done"
+          },
+          "lines": [
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "happy",
+              "text": "第六封家书也送到沙舟港啦。要是前几封还差哪封，随时补送，罗盘替你留着！"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_joe_letter_06_started"
+          },
+          "lines": [
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "neutral",
+              "text": "那封未寄出的家书沾着薄荷茶印，拿去沙舟港双人长凳前同卡西姆一起拆吧。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_ch5_completed"
+          },
+          "lines": [
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "serious",
+              "text": "第六封也是最后一封旧信，从退役旧帆夹层拆出的，你爹十年前的未寄家书。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "surprise",
+              "text": "我这就带回沙舟港双人长凳前，跟卡西姆大叔一起打开看！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_joe_letter_06_started",
+              "value": true
+            }
+          ]
+        },
+        {
+          "condition": {
             "flag": "flag_joe_letter_05_done"
           },
           "lines": [

@@ -35,6 +35,10 @@
         "from_herbs": [
           416,
           294
+        ],
+        "from_sand": [
+          146,
+          294
         ]
       },
       "ambience": {
@@ -336,6 +340,23 @@
           "target_spawn": "from_canopy",
           "label": "萤火药田",
           "show_label": true
+        },
+        {
+          "id": "canopy_to_sand",
+          "pos": [
+            108,
+            294
+          ],
+          "size": [
+            34,
+            62
+          ],
+          "target_room": "room_sundial_oasis",
+          "target_spawn": "from_forest",
+          "label": "日晷绿洲",
+          "show_label": true,
+          "requires_flag": "flag_ch4_completed",
+          "blocked_dialogue": "dlg_forest_marsh_locked"
         }
       ],
       "arrival": {
@@ -348,7 +369,7 @@
           "condition": {
             "flag": "flag_ch4_completed"
           },
-          "text": "巨树安睡了，阿木入列，可随时整编队伍"
+          "text": "阿木已入列，从西侧长根步道南下白沙日晷绿洲"
         },
         {
           "condition": {

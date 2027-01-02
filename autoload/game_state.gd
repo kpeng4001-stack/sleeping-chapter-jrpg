@@ -219,6 +219,12 @@ func fast_travel_sites() -> Array[String]:
 		sites.append("room_marsh_boardwalk")
 	if has_flag("flag_ch4_plugs_pulled"):
 		sites.append("room_root_sanctum")
+	if has_flag("flag_ch5_arrived"):
+		sites.append("room_sundial_oasis")
+		sites.append("room_sunken_library")
+		sites.append("room_sandship_port")
+	if has_flag("flag_ch5_library_truth"):
+		sites.append("room_dry_riverbed")
 	return sites
 
 
@@ -353,7 +359,8 @@ func story_flags() -> Dictionary:
 
 func set_flag(flag_name: String, value: bool = true) -> void:
 	_write_flag(flag_name, value)
-	_emit_state_changed()
+	if not _applying_actions:
+		_emit_state_changed()
 
 
 func _write_flag(key: String, value: bool) -> void:
@@ -378,6 +385,18 @@ func _write_flag(key: String, value: bool) -> void:
 			EventBus.toast_requested.emit(message % reward, GameConstants.TOAST_EXP)
 	if granted and key in rules.point_flags:
 		EventBus.toast_requested.emit("全员技艺点 +1  ·  %s" % ("按 B 研习" if has_flag(rules.unlock_flag) else "交印后可研习"), GameConstants.TOAST_POINT)
+	if granted and key in GameConstants.JOE_LETTER_FLAGS and not has_flag("flag_joe_all_letters_done"):
+		var all_done: bool = true
+		for letter_flag: String in GameConstants.JOE_LETTER_FLAGS:
+			if not has_flag(letter_flag):
+				all_done = false
+				break
+		if all_done:
+			set_flag("flag_joe_all_letters_done")
+			if DataManager.items.has("caelring_compass") and get_item_count("caelring_compass") == 0:
+				_receive_item("caelring_compass", 1)
+				EventBus.item_received.emit("caelring_compass", 1)
+			EventBus.toast_requested.emit("六封迟到旧信全部送达！获赠传说饰品「苍环罗盘」", GameConstants.TOAST_INFO)
 
 
 func _announce_ex(key: String) -> void:

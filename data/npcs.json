@@ -251,6 +251,15 @@
       "portrait": "res://assets/sprites/portraits/moss.png",
       "default_facing": "down",
       "interactable_id": "npc_moss"
+    },
+    "npc_saen": {
+      "id": "npc_saen",
+      "name": "塞恩",
+      "title": "前极风先遣员",
+      "sprite_frames": "res://assets/sprites/windbell/field/saen.tres",
+      "portrait": "res://assets/sprites/portraits/saen.png",
+      "default_facing": "down",
+      "interactable_id": "npc_saen"
     }
   }
 }

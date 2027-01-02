@@ -53,7 +53,8 @@ class RegionalTables(unittest.TestCase):
             (self.away / f"{name}.json").write_text(json.dumps({name: target[name]}))
         data.update(tables.load_tables(self.root, tables.REGIONAL))
         rooms = data["rooms"]["rooms"]
-        self.assertEqual(list(rooms)[-1], gate)
+        self.assertIn(gate, rooms)
+        self.assertGreater(list(rooms).index(gate), list(rooms).index("room_wheat_town"))
         self.assertIn(dialogue, data["dialogues"]["dialogues"])
         with patch.object(validator, "ERRORS", []) as errors:
             validator.check_field_encounters(data)

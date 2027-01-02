@@ -460,6 +460,13 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 						actor.bp = mini(int(_rules.bp_cap), actor.bp + int(tide.bp_gain))
 						event["resonance"] = true
 						event["resonance_name"] = "潮风共鸣"
+					else:
+						var gale: Dictionary = actor.sand_gale()
+						if not gale.is_empty():
+							_recover(actor, GameConstants.HEAL_SP, int(gale.sp_gain), effects)
+							actor.barrier = maxi(actor.barrier, roundi(float(actor.stats.max_hp) * float(gale.barrier_percent) / 100.0))
+							event["resonance"] = true
+							event["resonance_name"] = "沙风共鸣"
 	for foe: BattleUnit in _living(true):
 		if foe.marked_by == actor.slot:
 			foe.marked_by = -1

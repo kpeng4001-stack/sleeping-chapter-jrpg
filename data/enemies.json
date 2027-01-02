@@ -1731,6 +1731,178 @@
       "trail_name": "震颤根印",
       "trace": "巨树根巢石台每隔几息就传来沉重脚步与落叶沙沙声。",
       "codex_note": "忠心守着主根风口的千年铁木守卫，连熬三个月未曾合眼，击停后才肯放手歇息。"
+    },
+    "dune_scorpion": {
+      "id": "dune_scorpion",
+      "name": "金沙巨蝎",
+      "family": "甲壳",
+      "level": 14,
+      "max_hp": 320,
+      "atk": 38,
+      "def": 20,
+      "spd": 16,
+      "max_shield": 4,
+      "weaknesses": [
+        "ice",
+        "shield",
+        "wind"
+      ],
+      "exp_reward": 142,
+      "gold_reward": 68,
+      "drops": [
+        {
+          "id": "iron_sand",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "sand_burst"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/dune_scorpion.png",
+      "faces_left": true,
+      "assist": {
+        "type": "guard"
+      },
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/dune_scorpion.png",
+        "gait": "step",
+        "period_ms": 1020,
+        "stride": 56
+      },
+      "codex_id": "codex_dune_scorpion",
+      "trail_name": "沙脊锯痕",
+      "trace": "干河床砂砾间常留着两排深深的步足拖印。",
+      "codex_note": "披着雕纹砂岩厚甲的大蝎子，尾端碧晶寒光凛冽，会替同伴架住攻势。"
+    },
+    "mirage_fox": {
+      "id": "mirage_fox",
+      "name": "海市沙狐",
+      "family": "灵兽",
+      "level": 14,
+      "max_hp": 290,
+      "atk": 39,
+      "def": 16,
+      "spd": 23,
+      "max_shield": 3,
+      "weaknesses": [
+        "ice",
+        "bow",
+        "dagger"
+      ],
+      "exp_reward": 148,
+      "gold_reward": 72,
+      "drops": [
+        {
+          "id": "wind_dust",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "mirage_sting"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/mirage_fox.png",
+      "faces_left": true,
+      "assist": {
+        "type": "rally",
+        "value": 15
+      },
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/mirage_fox.png",
+        "gait": "hop",
+        "period_ms": 940,
+        "stride": 70
+      },
+      "codex_id": "codex_mirage_fox",
+      "trail_name": "碧焰蹄印",
+      "trace": "烈日下的干河石板边缘闪过一丝青金色热浪。",
+      "codex_note": "挂着古铜铃铛的沙漠灵狐，甩起蜃火双尾能振奋周边魔物的气势。"
+    },
+    "sand_golem": {
+      "id": "sand_golem",
+      "name": "遗迹沙偶",
+      "family": "守卫",
+      "level": 15,
+      "max_hp": 350,
+      "atk": 40,
+      "def": 22,
+      "spd": 13,
+      "max_shield": 4,
+      "weaknesses": [
+        "wind",
+        "ice",
+        "sword"
+      ],
+      "exp_reward": 160,
+      "gold_reward": 76,
+      "drops": [
+        {
+          "id": "old_gear",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "dune_grind"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/sand_golem.png",
+      "faces_left": true,
+      "assist": {
+        "type": "mend",
+        "value": 36
+      },
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/sand_golem.png",
+        "gait": "fly",
+        "period_ms": 1100,
+        "stride": 0
+      },
+      "codex_id": "codex_sand_golem",
+      "trail_name": "悬浮铭砂",
+      "trace": "断柱旁一撮细沙违背重力打着旋儿浮在半空。",
+      "codex_note": "以青色沙涡托起刻字古砖的遗迹魔偶，会用泉脉水汽替同伴回血。"
+    },
+    "sand_construct": {
+      "id": "sand_construct",
+      "name": "沙海巨构体",
+      "family": "守卫",
+      "level": 16,
+      "max_hp": 1220,
+      "atk": 40,
+      "def": 19,
+      "spd": 15,
+      "max_shield": 9,
+      "weaknesses": [
+        "ice",
+        "wind",
+        "sword"
+      ],
+      "exp_reward": 420,
+      "gold_reward": 500,
+      "drops": [
+        {
+          "id": "oasis_shard",
+          "chance": 1.0
+        },
+        {
+          "id": "old_gear",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "river_dredge",
+        "sand_vortex"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/boss_sand_construct.png",
+      "faces_left": true,
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/sand_construct.png",
+        "gait": "step",
+        "period_ms": 1340,
+        "stride": 64
+      },
+      "codex_id": "codex_sand_construct",
+      "trail_name": "古河铜沟",
+      "trace": "干河床石阶正中留着被巨型青铜犁臂铲出的双道深沟。",
+      "codex_note": "沉睡在白沙古泉闸下的古代清淤巨兵，只认五百年前的旧河图，险些将今日绿洲掘回荒漠。"
     }
   }
 }

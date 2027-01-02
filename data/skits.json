@@ -1288,6 +1288,82 @@
           "text": "别听她瞎出主意，一整块蜜饼才够消气。"
         }
       ]
+    },
+    "skit_desert_heat": {
+      "id": "skit_desert_heat",
+      "title": "沙漠汉子为什么比雪国人还怕热",
+      "participants": [
+        "noah",
+        "amu",
+        "kasim"
+      ],
+      "unlock": {
+        "flag": "flag_party_kasim_joined"
+      },
+      "lines": [
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "surprise",
+          "text": "卡西姆大叔，您土生土长在白沙，怎么比我这个雪国人还怕晒？"
+        },
+        {
+          "speaker": "卡西姆",
+          "portrait": "kasim",
+          "mood": "happy",
+          "text": "正因为生在沙漠，才最懂哪片荫凉风大、哪壶冰茶最消暑！"
+        },
+        {
+          "speaker": "阿木",
+          "portrait": "amu",
+          "mood": "neutral",
+          "text": "哼，说得冠冕堂皇，不还是偷懒不想晒太阳？张嘴，嚼两片防暑甘草。"
+        },
+        {
+          "speaker": "卡西姆",
+          "portrait": "kasim",
+          "mood": "happy",
+          "text": "哟，小药师手艺真不错！这甘草泡薄荷茶里，再添一壶！"
+        }
+      ]
+    },
+    "skit_father_mint_tea": {
+      "id": "skit_father_mint_tea",
+      "title": "那年他出海前喝的那杯薄荷茶",
+      "participants": [
+        "raine",
+        "hilda",
+        "kasim"
+      ],
+      "unlock": {
+        "flag": "flag_ch5_completed"
+      },
+      "lines": [
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "neutral",
+          "text": "卡西姆大叔，十年前我爹出海那天，真问您借过黄蜡笔？"
+        },
+        {
+          "speaker": "卡西姆",
+          "portrait": "kasim",
+          "mood": "happy",
+          "text": "可不。把那张麦包油纸上的二楼黄窗涂得亮堂堂的，生怕海上看不清。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "合着莱恩整天擦二楼玻璃，是父子俩一块儿攒出来的执念！"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "happy",
+          "text": "这回不用隔着海望窗户了。船长，掌稳舵，咱们直闯星镜海！"
+        }
+      ]
     }
   }
 }

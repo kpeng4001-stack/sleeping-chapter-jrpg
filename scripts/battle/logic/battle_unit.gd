@@ -115,6 +115,8 @@ func _init(index: int, config: Dictionary, is_enemy: bool, initial_bp: int) -> v
 		hp = clampi(int(data.vitals.hp), 1, hp)
 		sp = clampi(int(data.vitals.sp), 0, sp)
 	bp = 0 if enemy else initial_bp
+	if not enemy and data.get("passives", {}).has(GameConstants.PASSIVE_SAND_GALE):
+		bp += 1
 	shield = int(stats.get("max_shield", 0))
 	add_heat(talent(GameConstants.TALENT_EMBER))
 	if affix("masterwork"):
@@ -179,6 +181,14 @@ func tide_flow() -> Dictionary:
 
 func forest_bloom() -> Dictionary:
 	var passive: Dictionary = data.get("passives", {}).get(GameConstants.PASSIVE_FOREST_BLOOM, {})
+	if passive.is_empty() or resonance_uses >= int(passive.limit):
+		return {}
+	resonance_uses += 1
+	return passive
+
+
+func sand_gale() -> Dictionary:
+	var passive: Dictionary = data.get("passives", {}).get(GameConstants.PASSIVE_SAND_GALE, {})
 	if passive.is_empty() or resonance_uses >= int(passive.limit):
 		return {}
 	resonance_uses += 1

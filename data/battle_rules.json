@@ -286,6 +286,16 @@
         "accessory": "root_charm",
         "stat": "def",
         "value": 2
+      },
+      "sun_bow": {
+        "accessory": "oasis_shard",
+        "stat": "spd",
+        "value": 2
+      },
+      "sun_shield": {
+        "accessory": "caelring_compass",
+        "stat": "def",
+        "value": 2
       }
     },
     "growth": {
@@ -415,14 +425,16 @@
         "flag_returned_roland_kerchief": 30,
         "flag_ch2_completed": 140,
         "flag_ch3_completed": 180,
-        "flag_ch4_completed": 220
+        "flag_ch4_completed": 220,
+        "flag_ch5_completed": 260
       },
       "point_flags": [
         "flag_joe_letter_01_done",
         "flag_prologue_completed",
         "flag_joe_letter_03_done",
         "flag_joe_letter_04_done",
-        "flag_joe_letter_05_done"
+        "flag_joe_letter_05_done",
+        "flag_joe_letter_06_done"
       ],
       "rank_levels": [
         1,

@@ -1,0 +1,1196 @@
+{
+  "rooms": {
+    "room_sundial_oasis": {
+      "id": "room_sundial_oasis",
+      "name": "白沙古国 · 日晷绿洲",
+      "region": "white_sand",
+      "subtitle": "西探沉沙图书馆　东赴沙舟港　北返翠影古林",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        1.0,
+        0.96,
+        0.88
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        288,
+        356
+      ],
+      "spawn_points": {
+        "default": [
+          288,
+          356
+        ],
+        "from_forest": [
+          288,
+          356
+        ],
+        "from_library": [
+          146,
+          294
+        ],
+        "from_port": [
+          416,
+          294
+        ]
+      },
+      "ambience": {
+        "particles": "dust_motes"
+      },
+      "legend": {
+        ".": null
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          178
+        ],
+        [
+          0,
+          178,
+          92,
+          224
+        ],
+        [
+          474,
+          178,
+          102,
+          224
+        ],
+        [
+          0,
+          400,
+          244,
+          80
+        ],
+        [
+          332,
+          400,
+          244,
+          80
+        ],
+        [
+          244,
+          462,
+          88,
+          18
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/white_sand/sundial_oasis.png",
+          "pos": [
+            288,
+            240
+          ],
+          "layer": "back"
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            152,
+            250
+          ],
+          "color": [
+            1.0,
+            0.78,
+            0.36
+          ],
+          "energy": 0.52,
+          "scale": 1.0,
+          "pulse": 0.1
+        },
+        {
+          "pos": [
+            288,
+            152
+          ],
+          "color": [
+            0.46,
+            0.94,
+            0.92
+          ],
+          "energy": 0.48,
+          "scale": 1.1,
+          "pulse": 0.08
+        },
+        {
+          "pos": [
+            424,
+            344
+          ],
+          "color": [
+            1.0,
+            0.76,
+            0.38
+          ],
+          "energy": 0.48,
+          "scale": 0.95,
+          "pulse": 0.1
+        }
+      ],
+      "interactables": [
+        {
+          "id": "oasis_sundial",
+          "pos": [
+            288,
+            204
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            86,
+            54
+          ],
+          "trigger_offset": [
+            0,
+            8
+          ],
+          "indicator_offset": [
+            0,
+            -36
+          ]
+        },
+        {
+          "id": "oasis_tea_table",
+          "pos": [
+            146,
+            224
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            68,
+            54
+          ],
+          "trigger_offset": [
+            8,
+            4
+          ],
+          "indicator_offset": [
+            0,
+            -36
+          ]
+        },
+        {
+          "id": "oasis_desert_fox",
+          "pos": [
+            416,
+            356
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            66,
+            52
+          ],
+          "trigger_offset": [
+            -6,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ]
+        }
+      ],
+      "npcs": [
+        {
+          "npc_id": "npc_saen",
+          "pos": [
+            370,
+            226
+          ],
+          "collider_size": [
+            18,
+            12
+          ],
+          "collider_offset": [
+            0,
+            -4
+          ],
+          "trigger_size": [
+            68,
+            66
+          ],
+          "trigger_offset": [
+            0,
+            8
+          ],
+          "indicator_offset": [
+            0,
+            -54
+          ]
+        }
+      ],
+      "portals": [
+        {
+          "id": "oasis_to_forest",
+          "pos": [
+            288,
+            432
+          ],
+          "size": [
+            78,
+            34
+          ],
+          "target_room": "room_canopy_village",
+          "target_spawn": "from_sand",
+          "label": "树冠村",
+          "show_label": true
+        },
+        {
+          "id": "oasis_to_library",
+          "pos": [
+            108,
+            294
+          ],
+          "size": [
+            34,
+            62
+          ],
+          "target_room": "room_sunken_library",
+          "target_spawn": "from_oasis",
+          "label": "沉沙图书馆",
+          "show_label": true
+        },
+        {
+          "id": "oasis_to_port",
+          "pos": [
+            456,
+            294
+          ],
+          "size": [
+            34,
+            62
+          ],
+          "target_room": "room_sandship_port",
+          "target_spawn": "from_oasis",
+          "label": "沙舟港",
+          "show_label": true
+        }
+      ],
+      "arrival": {
+        "requires_flag": "flag_ch4_completed",
+        "complete_flag": "flag_ch5_arrived",
+        "dialogue": "dlg_sand_arrival"
+      },
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_ch5_completed"
+          },
+          "text": "六印齐聚！卡西姆入列，沙舟港随时启航星岛"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch5_library_truth"
+          },
+          "text": "极风先遣队奔向古泉闸了！东过沙舟港下干河床"
+        },
+        {
+          "condition": {},
+          "text": "先去西侧沉沙大图书馆，查明永春之祸与古河道真相"
+        }
+      ]
+    },
+    "room_sunken_library": {
+      "id": "room_sunken_library",
+      "name": "白沙古国 · 沉沙大图书馆",
+      "region": "white_sand",
+      "subtitle": "尘封五百年的悔过书与六域真实收成表",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        0.94,
+        0.92,
+        0.88
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        416,
+        294
+      ],
+      "spawn_points": {
+        "default": [
+          416,
+          294
+        ],
+        "from_oasis": [
+          416,
+          294
+        ]
+      },
+      "ambience": {
+        "particles": "dust_motes"
+      },
+      "legend": {
+        ".": null
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          178
+        ],
+        [
+          0,
+          178,
+          92,
+          224
+        ],
+        [
+          474,
+          178,
+          102,
+          224
+        ],
+        [
+          0,
+          402,
+          576,
+          78
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/white_sand/sunken_library.png",
+          "pos": [
+            288,
+            240
+          ],
+          "layer": "back"
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            288,
+            128
+          ],
+          "color": [
+            1.0,
+            0.9,
+            0.62
+          ],
+          "energy": 0.72,
+          "scale": 1.35,
+          "pulse": 0.08
+        },
+        {
+          "pos": [
+            168,
+            244
+          ],
+          "color": [
+            0.46,
+            0.92,
+            0.9
+          ],
+          "energy": 0.48,
+          "scale": 0.95,
+          "pulse": 0.1
+        },
+        {
+          "pos": [
+            408,
+            244
+          ],
+          "color": [
+            0.46,
+            0.92,
+            0.9
+          ],
+          "energy": 0.48,
+          "scale": 0.95,
+          "pulse": 0.1
+        }
+      ],
+      "interactables": [
+        {
+          "id": "library_penitence_desk",
+          "pos": [
+            288,
+            206
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            90,
+            56
+          ],
+          "trigger_offset": [
+            0,
+            8
+          ],
+          "indicator_offset": [
+            0,
+            -38
+          ]
+        },
+        {
+          "id": "library_ancient_scrolls",
+          "pos": [
+            156,
+            338
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            72,
+            54
+          ],
+          "trigger_offset": [
+            8,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ]
+        }
+      ],
+      "npcs": [],
+      "portals": [
+        {
+          "id": "library_to_oasis",
+          "pos": [
+            456,
+            294
+          ],
+          "size": [
+            34,
+            62
+          ],
+          "target_room": "room_sundial_oasis",
+          "target_spawn": "from_library",
+          "label": "日晷绿洲",
+          "show_label": true
+        }
+      ],
+      "arrival": {
+        "requires_flag": "flag_ch5_arrived",
+        "complete_flag": "flag_ch5_library_truth",
+        "dialogue": "dlg_sand_library"
+      },
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_ch5_completed"
+          },
+          "text": "五百年前的古河道真相已全部载入手账"
+        },
+        {
+          "condition": {},
+          "text": "回绿洲东赴沙舟港，再往南追往干河床古泉闸"
+        }
+      ]
+    },
+    "room_sandship_port": {
+      "id": "room_sandship_port",
+      "name": "白沙古国 · 沙舟港",
+      "region": "white_sand",
+      "subtitle": "沙帆停泊栈桥　西连日晷绿洲　南下干河床古泉闸",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        146,
+        294
+      ],
+      "spawn_points": {
+        "default": [
+          146,
+          294
+        ],
+        "from_oasis": [
+          146,
+          294
+        ],
+        "from_riverbed": [
+          288,
+          356
+        ]
+      },
+      "ambience": {
+        "particles": "dust_motes"
+      },
+      "legend": {
+        ".": null
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          174
+        ],
+        [
+          0,
+          174,
+          88,
+          226
+        ],
+        [
+          474,
+          174,
+          102,
+          226
+        ],
+        [
+          0,
+          400,
+          244,
+          80
+        ],
+        [
+          332,
+          400,
+          244,
+          80
+        ],
+        [
+          244,
+          462,
+          88,
+          18
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/white_sand/sandship_port.png",
+          "pos": [
+            288,
+            240
+          ],
+          "layer": "back"
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            126,
+            228
+          ],
+          "color": [
+            1.0,
+            0.56,
+            0.22
+          ],
+          "energy": 0.85,
+          "scale": 1.25,
+          "pulse": 0.14
+        },
+        {
+          "pos": [
+            388,
+            212
+          ],
+          "color": [
+            1.0,
+            0.82,
+            0.44
+          ],
+          "energy": 0.52,
+          "scale": 1.0,
+          "pulse": 0.1
+        }
+      ],
+      "interactables": [
+        {
+          "id": "sandship_anvil",
+          "pos": [
+            132,
+            214
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            74,
+            56
+          ],
+          "trigger_offset": [
+            10,
+            6
+          ],
+          "indicator_offset": [
+            0,
+            -36
+          ]
+        },
+        {
+          "id": "sandship_bellows",
+          "pos": [
+            210,
+            206
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            64,
+            52
+          ],
+          "trigger_offset": [
+            0,
+            8
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ]
+        },
+        {
+          "id": "sandship_double_bench",
+          "pos": [
+            410,
+            250
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            72,
+            58
+          ],
+          "trigger_offset": [
+            -8,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -36
+          ]
+        },
+        {
+          "id": "sandship_manual_crate",
+          "pos": [
+            406,
+            350
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            68,
+            52
+          ],
+          "trigger_offset": [
+            -8,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ]
+        }
+      ],
+      "npcs": [],
+      "portals": [
+        {
+          "id": "port_to_oasis",
+          "pos": [
+            108,
+            294
+          ],
+          "size": [
+            34,
+            62
+          ],
+          "target_room": "room_sundial_oasis",
+          "target_spawn": "from_port",
+          "label": "日晷绿洲",
+          "show_label": true
+        },
+        {
+          "id": "port_to_riverbed",
+          "pos": [
+            288,
+            432
+          ],
+          "size": [
+            78,
+            34
+          ],
+          "target_room": "room_dry_riverbed",
+          "target_spawn": "from_port",
+          "label": "干河床古泉闸",
+          "show_label": true,
+          "requires_flag": "flag_ch5_library_truth",
+          "blocked_dialogue": "dlg_sand_riverbed_locked"
+        }
+      ],
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_ch5_completed"
+          },
+          "text": "六域联合沙舟编队整装待发，准备闯入星镜海"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch5_library_truth"
+          },
+          "text": "往南下干河床古泉闸，拦住强开闸的先遣队"
+        },
+        {
+          "condition": {},
+          "text": "先回西边沉沙图书馆查清五百年前的古河道真相"
+        }
+      ]
+    },
+    "room_dry_riverbed": {
+      "id": "room_dry_riverbed",
+      "name": "白沙古国 · 干河床古泉闸",
+      "region": "white_sand",
+      "subtitle": "北归沙舟港　古泉铜闸矗立　直面沙海巨构体",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        1.0,
+        0.92,
+        0.8
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        288,
+        368
+      ],
+      "spawn_points": {
+        "default": [
+          288,
+          368
+        ],
+        "from_port": [
+          288,
+          368
+        ]
+      },
+      "ambience": {
+        "particles": "dust_motes"
+      },
+      "legend": {
+        ".": null
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          174
+        ],
+        [
+          0,
+          174,
+          88,
+          224
+        ],
+        [
+          466,
+          174,
+          110,
+          224
+        ],
+        [
+          0,
+          396,
+          246,
+          84
+        ],
+        [
+          330,
+          396,
+          246,
+          84
+        ],
+        [
+          246,
+          462,
+          84,
+          18
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/white_sand/dry_riverbed.png",
+          "pos": [
+            288,
+            240
+          ],
+          "layer": "back"
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            288,
+            136
+          ],
+          "color": [
+            0.36,
+            0.92,
+            0.88
+          ],
+          "energy": 0.78,
+          "scale": 1.4,
+          "pulse": 0.12
+        },
+        {
+          "pos": [
+            156,
+            300
+          ],
+          "color": [
+            1.0,
+            0.78,
+            0.36
+          ],
+          "energy": 0.45,
+          "scale": 0.95,
+          "pulse": 0.1
+        },
+        {
+          "pos": [
+            420,
+            300
+          ],
+          "color": [
+            1.0,
+            0.78,
+            0.36
+          ],
+          "energy": 0.45,
+          "scale": 0.95,
+          "pulse": 0.1
+        }
+      ],
+      "interactables": [
+        {
+          "id": "riverbed_sluice_lever",
+          "pos": [
+            152,
+            244
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            68,
+            56
+          ],
+          "trigger_offset": [
+            8,
+            4
+          ],
+          "indicator_offset": [
+            0,
+            -36
+          ]
+        },
+        {
+          "id": "riverbed_sparring_post",
+          "pos": [
+            418,
+            326
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            66,
+            54
+          ],
+          "trigger_offset": [
+            -8,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ]
+        }
+      ],
+      "npcs": [],
+      "portals": [
+        {
+          "id": "riverbed_to_port",
+          "pos": [
+            288,
+            432
+          ],
+          "size": [
+            78,
+            34
+          ],
+          "target_room": "room_sandship_port",
+          "target_spawn": "from_riverbed",
+          "label": "沙舟港",
+          "show_label": true
+        }
+      ],
+      "encounters": [
+        {
+          "id": "sand_patrol_dunes",
+          "pos": [
+            174,
+            322
+          ],
+          "size": [
+            46,
+            36
+          ],
+          "scale": 0.52,
+          "patrol": {
+            "speed": 42,
+            "points": [
+              [
+                136,
+                322
+              ],
+              [
+                226,
+                322
+              ],
+              [
+                180,
+                278
+              ]
+            ]
+          }
+        },
+        {
+          "id": "sand_patrol_ruins",
+          "pos": [
+            384,
+            248
+          ],
+          "size": [
+            46,
+            36
+          ],
+          "scale": 0.52,
+          "patrol": {
+            "speed": 44,
+            "points": [
+              [
+                348,
+                248
+              ],
+              [
+                428,
+                248
+              ],
+              [
+                388,
+                294
+              ]
+            ]
+          }
+        },
+        {
+          "id": "sand_riverbed_boss",
+          "pos": [
+            288,
+            218
+          ],
+          "size": [
+            78,
+            62
+          ],
+          "scale": 0.62,
+          "requires_flag": "flag_ch5_sluice_braced"
+        }
+      ],
+      "resume_encounters": [
+        "sand_riverbed_boss"
+      ],
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_ch5_completed"
+          },
+          "text": "六印齐聚！整装待发，启航星镜海"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch5_sluice_braced"
+          },
+          "text": "科拉与罗兰稳住了侧缆！迎击沙海巨构体"
+        },
+        {
+          "condition": {},
+          "text": "先去西侧古泉闸绞盘，给科拉亮出塞恩的联络绳结"
+        }
+      ]
+    }
+  }
+}
