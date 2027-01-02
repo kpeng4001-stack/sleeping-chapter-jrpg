@@ -43,6 +43,13 @@
       "tier": "ai_processed",
       "protected": true
     },
+    "ambience_snow_wind": {
+      "path": "assets/audio/ambience/snow_wind.ogg",
+      "category": "ambience",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
     "ambience_water": {
       "path": "assets/audio/ambience/water.ogg",
       "category": "ambience",
@@ -56,6 +63,39 @@
       "region": "greenfield",
       "tier": "final",
       "protected": true
+    },
+    "background_cold_bell_abbey": {
+      "path": "assets/sprites/frost_mirror/cold_bell_abbey.png",
+      "category": "background",
+      "region": "frost_mirror",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "background_frost_sanctum": {
+      "path": "assets/sprites/frost_mirror/frost_sanctum.png",
+      "category": "background",
+      "region": "frost_mirror",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "background_ice_corridor": {
+      "path": "assets/sprites/frost_mirror/ice_corridor.png",
+      "category": "background",
+      "region": "frost_mirror",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
     },
     "background_mist_springs": {
       "path": "assets/sprites/frost_mirror/mist_springs.png",
@@ -144,6 +184,76 @@
       "region": "red_canyon",
       "tier": "ai_processed",
       "protected": true
+    },
+    "bgm_frost_abbey": {
+      "path": "assets/audio/bgm/frost_abbey.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_frost_archive": {
+      "path": "assets/audio/bgm/frost_archive.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_frost_bells": {
+      "path": "assets/audio/bgm/frost_bells.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_frost_boss": {
+      "path": "assets/audio/bgm/frost_boss.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_frost_chime": {
+      "path": "assets/audio/bgm/frost_chime.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_frost_organ": {
+      "path": "assets/audio/bgm/frost_organ.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_frost_pulse": {
+      "path": "assets/audio/bgm/frost_pulse.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_frost_skirmish": {
+      "path": "assets/audio/bgm/frost_skirmish.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_frost_snowfall": {
+      "path": "assets/audio/bgm/frost_snowfall.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_frost_springs": {
+      "path": "assets/audio/bgm/frost_springs.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
     },
     "bgm_guardian": {
       "path": "assets/audio/bgm/guardian.ogg",
@@ -859,6 +969,17 @@
       ],
       "protected": true
     },
+    "enemy_bell_construct": {
+      "path": "assets/sprites/enemies/bell_construct.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
     "enemy_boiler_crab": {
       "path": "assets/sprites/enemies/boiler_crab.png",
       "category": "enemy",
@@ -869,6 +990,17 @@
         240
       ],
       "protected": true
+    },
+    "enemy_boss_frost_mirror_spirit": {
+      "path": "assets/sprites/enemies/boss_frost_mirror_spirit.png",
+      "category": "enemy",
+      "region": "frost_mirror",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        320,
+        320
+      ]
     },
     "enemy_boss_steam_colossus": {
       "path": "assets/sprites/enemies/boss_steam_colossus.png",
@@ -936,6 +1068,17 @@
         240
       ]
     },
+    "enemy_frost_moth": {
+      "path": "assets/sprites/enemies/frost_moth.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
     "enemy_gauge_jelly": {
       "path": "assets/sprites/enemies/gauge_jelly.png",
       "category": "enemy",
@@ -957,6 +1100,17 @@
         240
       ],
       "protected": true
+    },
+    "enemy_ice_hare": {
+      "path": "assets/sprites/enemies/ice_hare.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        240,
+        240
+      ]
     },
     "enemy_key_owl": {
       "path": "assets/sprites/enemies/key_owl.png",
@@ -1299,6 +1453,17 @@
       ],
       "protected": true
     },
+    "gait_bell_construct": {
+      "path": "assets/sprites/gaits/bell_construct.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        2048,
+        512
+      ]
+    },
     "gait_bell_magpie": {
       "path": "assets/sprites/gaits/bell_magpie.png",
       "category": "enemy",
@@ -1365,6 +1530,28 @@
       ],
       "protected": true
     },
+    "gait_frost_mirror_spirit": {
+      "path": "assets/sprites/gaits/frost_mirror_spirit.png",
+      "category": "enemy",
+      "region": "frost_mirror",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        3072,
+        384
+      ]
+    },
+    "gait_frost_moth": {
+      "path": "assets/sprites/gaits/frost_moth.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        2048,
+        256
+      ]
+    },
     "gait_gauge_jelly": {
       "path": "assets/sprites/gaits/gauge_jelly.png",
       "category": "enemy",
@@ -1408,6 +1595,17 @@
         256
       ],
       "protected": true
+    },
+    "gait_ice_hare": {
+      "path": "assets/sprites/gaits/ice_hare.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        2048,
+        512
+      ]
     },
     "gait_key_owl": {
       "path": "assets/sprites/gaits/key_owl.png",
@@ -3366,6 +3564,17 @@
         360
       ],
       "protected": true
+    },
+    "portrait_august": {
+      "path": "assets/sprites/portraits/august.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        360,
+        360
+      ]
     },
     "portrait_bert": {
       "path": "assets/sprites/portraits/bert.png",
@@ -5840,6 +6049,17 @@
         352
       ]
     },
+    "ui_chapter_gear": {
+      "path": "assets/sprites/ui/chapter_gear.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        384
+      ]
+    },
     "ui_chart_town": {
       "path": "assets/sprites/ui/chart_town.png",
       "category": "ui",
@@ -5905,6 +6125,28 @@
         1182
       ],
       "protected": true
+    },
+    "ui_frost_field": {
+      "path": "assets/sprites/ui/frost_field.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1672,
+        941
+      ]
+    },
+    "ui_frost_medals": {
+      "path": "assets/sprites/ui/frost_medals.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        384,
+        384
+      ]
     },
     "ui_greenfield_atlas": {
       "path": "assets/sprites/ui/greenfield_atlas.png",
@@ -6126,6 +6368,17 @@
       ],
       "protected": true
     },
+    "windbell_battle_bell_construct": {
+      "path": "assets/sprites/windbell/battle/bell_construct.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        720,
+        240
+      ]
+    },
     "windbell_battle_bell_magpie": {
       "path": "assets/sprites/windbell/battle/bell_magpie.png",
       "category": "battle",
@@ -6225,6 +6478,28 @@
       ],
       "protected": true
     },
+    "windbell_battle_frost_mirror_spirit": {
+      "path": "assets/sprites/windbell/battle/frost_mirror_spirit.png",
+      "category": "battle",
+      "region": "frost_mirror",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        960,
+        320
+      ]
+    },
+    "windbell_battle_frost_moth": {
+      "path": "assets/sprites/windbell/battle/frost_moth.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        720,
+        240
+      ]
+    },
     "windbell_battle_gauge_jelly": {
       "path": "assets/sprites/windbell/battle/gauge_jelly.png",
       "category": "battle",
@@ -6290,6 +6565,17 @@
         240
       ],
       "protected": true
+    },
+    "windbell_battle_ice_hare": {
+      "path": "assets/sprites/windbell/battle/ice_hare.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        720,
+        240
+      ]
     },
     "windbell_battle_kasim": {
       "path": "assets/sprites/windbell/battle/kasim.png",

@@ -581,7 +581,15 @@
           ],
           "description": "每战首次攻击命中弱点，回复 %d SP。"
         }
-      }
+      },
+      "bio_updates": [
+        {
+          "flag": "flag_ch2_completed",
+          "label": "霜镜",
+          "mood": "serious",
+          "text": "亲手把错账与七张新门牌贴上修道院大门后，划掉敕令随旅团南下佩尔拉港护粮。"
+        }
+      ]
     },
     "fina": {
       "id": "fina",

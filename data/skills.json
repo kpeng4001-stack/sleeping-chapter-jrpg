@@ -1209,6 +1209,61 @@
       "description": "小白绕后。藏铃时令目标降攻一轮，保留铃。",
       "learn_level": 6,
       "learn_cost": 2
+    },
+    "frost_scale": {
+      "id": "frost_scale",
+      "name": "霜鳞拂面",
+      "description": "振翼撒出带冰渣的细鳞，对单名旅人造成冰属性伤害。",
+      "element": "ice",
+      "weapon_type": "none",
+      "target": "single_ally",
+      "sp_cost": 0,
+      "power": 1.05,
+      "hits": 1
+    },
+    "snow_kick": {
+      "id": "snow_kick",
+      "name": "踏雪连蹬",
+      "description": "借雪坡起跳连踹两脚，节奏又快又脆。",
+      "element": "ice",
+      "weapon_type": "none",
+      "target": "single_ally",
+      "sp_cost": 0,
+      "power": 0.65,
+      "hits": 2
+    },
+    "bell_toll": {
+      "id": "bell_toll",
+      "name": "寒钟重锤",
+      "description": "抡起铁钟锤猛砸地面，震出带雷鸣的寒波。",
+      "element": "lightning",
+      "weapon_type": "none",
+      "target": "single_ally",
+      "sp_cost": 0,
+      "power": 1.15,
+      "hits": 1
+    },
+    "mirror_chill": {
+      "id": "mirror_chill",
+      "name": "镜光凝霜",
+      "description": "折射星光化作寒刃，刺向单名旅人。",
+      "element": "ice",
+      "weapon_type": "none",
+      "target": "single_ally",
+      "sp_cost": 0,
+      "power": 1.15,
+      "hits": 1
+    },
+    "winter_bell": {
+      "id": "winter_bell",
+      "name": "星钟回响",
+      "description": "头顶冰钟敲响三记清音，寒雷扫过全队。",
+      "element": "lightning",
+      "weapon_type": "none",
+      "target": "all_allies",
+      "sp_cost": 0,
+      "power": 1.0,
+      "hits": 1
     }
   }
 }

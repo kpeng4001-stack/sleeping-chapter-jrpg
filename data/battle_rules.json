@@ -1,20 +1,54 @@
 {
   "battle_rules": {
     "attack_factor": 2.0,
-    "roaming": {"day": 0.9, "night": 1.1, "night_exp": 1.2},
+    "roaming": {
+      "day": 0.9,
+      "night": 1.1,
+      "night_exp": 1.2
+    },
     "defense_factor": 1.0,
     "keepsake_resistance": 0.15,
     "keepsake_traits": {
-      "relay": {"name": "破盾接力", "description": "每战首次破盾，BP 最少的同伴获得 1 BP。"},
-      "siphon": {"name": "汲夜", "description": "攻击已破防的敌人，每次行动回复 3 SP。"},
-      "tailwind": {"name": "顺风", "description": "每战首次命中弱点，下回合优先行动。"},
-      "kindle": {"name": "点燃", "description": "蓄力普攻后，使存活目标灼烧 2 次。"},
-      "frost": {"name": "凝霜", "description": "防御时，为血量比例最低者加 12% 生命护盾。"},
-      "charge": {"name": "蓄雷", "description": "消耗 BP 后，下次攻击额外削盾 1 点。"},
-      "herb": {"name": "返青", "description": "使用道具，目标额外回复 10% 最大 HP。"},
-      "guide": {"name": "指路", "description": "每战首次侦查，同伴下次攻击追加一次追击。"},
-      "serving": {"name": "加餐", "description": "每战首次施放热餐，全队回复 2 SP。"},
-      "stoke": {"name": "添柴", "description": "解锁留火后，防御额外获得 1 层留火。"}
+      "relay": {
+        "name": "破盾接力",
+        "description": "每战首次破盾，BP 最少的同伴获得 1 BP。"
+      },
+      "siphon": {
+        "name": "汲夜",
+        "description": "攻击已破防的敌人，每次行动回复 3 SP。"
+      },
+      "tailwind": {
+        "name": "顺风",
+        "description": "每战首次命中弱点，下回合优先行动。"
+      },
+      "kindle": {
+        "name": "点燃",
+        "description": "蓄力普攻后，使存活目标灼烧 2 次。"
+      },
+      "frost": {
+        "name": "凝霜",
+        "description": "防御时，为血量比例最低者加 12% 生命护盾。"
+      },
+      "charge": {
+        "name": "蓄雷",
+        "description": "消耗 BP 后，下次攻击额外削盾 1 点。"
+      },
+      "herb": {
+        "name": "返青",
+        "description": "使用道具，目标额外回复 10% 最大 HP。"
+      },
+      "guide": {
+        "name": "指路",
+        "description": "每战首次侦查，同伴下次攻击追加一次追击。"
+      },
+      "serving": {
+        "name": "加餐",
+        "description": "每战首次施放热餐，全队回复 2 SP。"
+      },
+      "stoke": {
+        "name": "添柴",
+        "description": "解锁留火后，防御额外获得 1 层留火。"
+      }
     },
     "weakness_multiplier": 1.2,
     "break_multiplier": 1.5,
@@ -43,16 +77,75 @@
     "escape_min": 0.35,
     "escape_max": 0.95,
     "forge": [
-      {"material": 1, "price": 10},
-      {"material": 2, "price": 30},
-      {"material": 4, "price": 60}
+      {
+        "material": 1,
+        "price": 10
+      },
+      {
+        "material": 2,
+        "price": 30
+      },
+      {
+        "material": 4,
+        "price": 60
+      }
     ],
     "reforge": [
-      {"region": "red_canyon", "name": "赤铜", "bow": 7, "shield": 8, "price": 40, "costs": {"iron_sand": 2, "charcoal": 1}},
-      {"region": "frost_mirror", "name": "霜银", "bow": 12, "shield": 13, "price": 75, "costs": {"iron_sand": 3, "charcoal": 1}},
-      {"region": "coral_port", "name": "潮晶", "bow": 18, "shield": 19, "price": 125, "costs": {"iron_sand": 4, "charcoal": 2}},
-      {"region": "emerald_forest", "name": "灵木", "bow": 25, "shield": 26, "price": 200, "costs": {"iron_sand": 5, "charcoal": 2}},
-      {"region": "white_sand", "name": "日辉", "bow": 33, "shield": 34, "price": 320, "costs": {"iron_sand": 6, "charcoal": 3}}
+      {
+        "region": "red_canyon",
+        "name": "赤铜",
+        "bow": 7,
+        "shield": 8,
+        "price": 40,
+        "costs": {
+          "iron_sand": 2,
+          "charcoal": 1
+        }
+      },
+      {
+        "region": "frost_mirror",
+        "name": "霜银",
+        "bow": 12,
+        "shield": 13,
+        "price": 75,
+        "costs": {
+          "iron_sand": 3,
+          "charcoal": 1
+        }
+      },
+      {
+        "region": "coral_port",
+        "name": "潮晶",
+        "bow": 18,
+        "shield": 19,
+        "price": 125,
+        "costs": {
+          "iron_sand": 4,
+          "charcoal": 2
+        }
+      },
+      {
+        "region": "emerald_forest",
+        "name": "灵木",
+        "bow": 25,
+        "shield": 26,
+        "price": 200,
+        "costs": {
+          "iron_sand": 5,
+          "charcoal": 2
+        }
+      },
+      {
+        "region": "white_sand",
+        "name": "日辉",
+        "bow": 33,
+        "shield": 34,
+        "price": 320,
+        "costs": {
+          "iron_sand": 6,
+          "charcoal": 3
+        }
+      }
     ],
     "field_loot": {
       "material": "iron_sand",
@@ -60,53 +153,237 @@
       "chance": 0.3,
       "guarantee": 5,
       "grades": [
-        {"name": "普通", "weight": 60, "bonus": 0},
-        {"name": "精良", "weight": 30, "bonus": 1},
-        {"name": "稀有", "weight": 10, "bonus": 2}
+        {
+          "name": "普通",
+          "weight": 60,
+          "bonus": 0
+        },
+        {
+          "name": "精良",
+          "weight": 30,
+          "bonus": 1
+        },
+        {
+          "name": "稀有",
+          "weight": 10,
+          "bonus": 2
+        }
       ]
     },
     "gear_specialties": {
-      "iron_wrist": {"stat": "penetration", "value": 2},
-      "quilt_band": {"stat": "block", "value": 3},
-      "route_pin": {"stat": "crit", "value": 4},
-      "fluff_knot": {"stat": "focus", "value": 2},
-      "flower_crown": {"stat": "healing", "value": 6},
-      "linen_cape": {"stat": "ward", "value": 3},
-      "wheat_pendant": {"stat": "spell", "value": 3},
-      "hawk_dividers": {"stat": "break_bonus", "value": 6},
-      "cartographer_goggles": {"stat": "crit_power", "value": 10}
+      "iron_wrist": {
+        "stat": "penetration",
+        "value": 2
+      },
+      "quilt_band": {
+        "stat": "block",
+        "value": 3
+      },
+      "route_pin": {
+        "stat": "crit",
+        "value": 4
+      },
+      "fluff_knot": {
+        "stat": "focus",
+        "value": 2
+      },
+      "flower_crown": {
+        "stat": "healing",
+        "value": 6
+      },
+      "linen_cape": {
+        "stat": "ward",
+        "value": 3
+      },
+      "wheat_pendant": {
+        "stat": "spell",
+        "value": 3
+      },
+      "hawk_dividers": {
+        "stat": "break_bonus",
+        "value": 6
+      },
+      "cartographer_goggles": {
+        "stat": "crit_power",
+        "value": 10
+      },
+      "frost_lens": {
+        "stat": "break_bonus",
+        "value": 8
+      },
+      "frost_star_charm": {
+        "stat": "spell",
+        "value": 5
+      }
     },
     "gear_pairs": {
-      "reed_bow": {"accessory": "quilt_band", "stat": "def", "value": 1},
-      "riveted_shield": {"accessory": "iron_wrist", "stat": "atk", "value": 2},
-      "thorn_bow": {"accessory": "wheat_pendant", "stat": "spd", "value": 1},
-      "honey_shield": {"accessory": "fluff_knot", "stat": "spd", "value": 2},
-      "gale_bow": {"accessory": "route_pin", "stat": "def", "value": 2},
-      "amber_shield": {"accessory": "flower_crown", "stat": "atk", "value": 1},
-      "cable_bow": {"accessory": "cartographer_goggles", "stat": "spd", "value": 2},
-      "vent_shield": {"accessory": "linen_cape", "stat": "def", "value": 1}
+      "reed_bow": {
+        "accessory": "quilt_band",
+        "stat": "def",
+        "value": 1
+      },
+      "riveted_shield": {
+        "accessory": "iron_wrist",
+        "stat": "atk",
+        "value": 2
+      },
+      "thorn_bow": {
+        "accessory": "wheat_pendant",
+        "stat": "spd",
+        "value": 1
+      },
+      "honey_shield": {
+        "accessory": "fluff_knot",
+        "stat": "spd",
+        "value": 2
+      },
+      "gale_bow": {
+        "accessory": "route_pin",
+        "stat": "def",
+        "value": 2
+      },
+      "amber_shield": {
+        "accessory": "flower_crown",
+        "stat": "atk",
+        "value": 1
+      },
+      "cable_bow": {
+        "accessory": "cartographer_goggles",
+        "stat": "spd",
+        "value": 2
+      },
+      "vent_shield": {
+        "accessory": "linen_cape",
+        "stat": "def",
+        "value": 1
+      },
+      "snow_bow": {
+        "accessory": "frost_lens",
+        "stat": "atk",
+        "value": 2
+      },
+      "frost_shield": {
+        "accessory": "frost_star_charm",
+        "stat": "def",
+        "value": 2
+      }
     },
     "growth": {
       "cap": 80,
       "milestones": [
-        {"level": 5, "name": "初露锋芒", "stat": "atk", "value": 1, "study_points": 1},
-        {"level": 8, "name": "长途呼吸", "stat": "max_sp", "value": 4, "study_points": 1},
-        {"level": 10, "name": "临阵不乱", "stat": "def", "value": 2, "study_points": 2},
-        {"level": 12, "name": "追风赶路", "stat": "spd", "value": 2, "study_points": 1},
-        {"level": 15, "name": "跋山涉水", "stat": "max_hp", "value": 24, "study_points": 2},
-        {"level": 20, "name": "百战磨砺", "stat": "atk", "value": 2},
-        {"level": 25, "name": "气定神闲", "stat": "max_sp", "value": 8},
-        {"level": 30, "name": "铜墙铁壁", "stat": "def", "value": 3},
-        {"level": 35, "name": "疾行如风", "stat": "spd", "value": 3},
-        {"level": 40, "name": "身经百战", "stat": "atk", "value": 3},
-        {"level": 45, "name": "翻山越岭", "stat": "max_hp", "value": 60},
-        {"level": 50, "name": "传说旅人", "stat": "atk", "value": 5},
-        {"level": 55, "name": "星夜行军", "stat": "max_sp", "value": 12},
-        {"level": 60, "name": "坚守阵地", "stat": "def", "value": 5},
-        {"level": 65, "name": "风驰电掣", "stat": "spd", "value": 5},
-        {"level": 70, "name": "乘胜追击", "stat": "atk", "value": 6},
-        {"level": 75, "name": "生生不息", "stat": "max_hp", "value": 100},
-        {"level": 80, "name": "风信传奇", "stat": "atk", "value": 8}
+        {
+          "level": 5,
+          "name": "初露锋芒",
+          "stat": "atk",
+          "value": 1,
+          "study_points": 1
+        },
+        {
+          "level": 8,
+          "name": "长途呼吸",
+          "stat": "max_sp",
+          "value": 4,
+          "study_points": 1
+        },
+        {
+          "level": 10,
+          "name": "临阵不乱",
+          "stat": "def",
+          "value": 2,
+          "study_points": 2
+        },
+        {
+          "level": 12,
+          "name": "追风赶路",
+          "stat": "spd",
+          "value": 2,
+          "study_points": 1
+        },
+        {
+          "level": 15,
+          "name": "跋山涉水",
+          "stat": "max_hp",
+          "value": 24,
+          "study_points": 2
+        },
+        {
+          "level": 20,
+          "name": "百战磨砺",
+          "stat": "atk",
+          "value": 2
+        },
+        {
+          "level": 25,
+          "name": "气定神闲",
+          "stat": "max_sp",
+          "value": 8
+        },
+        {
+          "level": 30,
+          "name": "铜墙铁壁",
+          "stat": "def",
+          "value": 3
+        },
+        {
+          "level": 35,
+          "name": "疾行如风",
+          "stat": "spd",
+          "value": 3
+        },
+        {
+          "level": 40,
+          "name": "身经百战",
+          "stat": "atk",
+          "value": 3
+        },
+        {
+          "level": 45,
+          "name": "翻山越岭",
+          "stat": "max_hp",
+          "value": 60
+        },
+        {
+          "level": 50,
+          "name": "传说旅人",
+          "stat": "atk",
+          "value": 5
+        },
+        {
+          "level": 55,
+          "name": "星夜行军",
+          "stat": "max_sp",
+          "value": 12
+        },
+        {
+          "level": 60,
+          "name": "坚守阵地",
+          "stat": "def",
+          "value": 5
+        },
+        {
+          "level": 65,
+          "name": "风驰电掣",
+          "stat": "spd",
+          "value": 5
+        },
+        {
+          "level": 70,
+          "name": "乘胜追击",
+          "stat": "atk",
+          "value": 6
+        },
+        {
+          "level": 75,
+          "name": "生生不息",
+          "stat": "max_hp",
+          "value": 100
+        },
+        {
+          "level": 80,
+          "name": "风信传奇",
+          "stat": "atk",
+          "value": 8
+        }
       ],
       "exp_factor": 10,
       "exp_power": 1.5,
@@ -115,11 +392,13 @@
       "quest_exp": {
         "flag_prologue_seal_obtained": 122,
         "flag_meadow_home": 100,
-        "flag_returned_roland_kerchief": 30
+        "flag_returned_roland_kerchief": 30,
+        "flag_ch2_completed": 140
       },
       "point_flags": [
         "flag_joe_letter_01_done",
-        "flag_prologue_completed"
+        "flag_prologue_completed",
+        "flag_joe_letter_03_done"
       ],
       "rank_levels": [
         1,

@@ -4,18 +4,38 @@
       "id": "room_frost_springs",
       "name": "霜镜高地 · 白雾温泉乡",
       "region": "frost_mirror",
-      "subtitle": "蓝帘客栈在西北　东临牧人冰湖　南归山口工坊",
+      "subtitle": "北登寒钟修道院　东临牧人冰湖　南归山口工坊",
       "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
       "tile_size": 32,
       "width_tiles": 18,
       "height_tiles": 15,
-      "origin": [0, 0],
-      "ambient_color": [0.99, 0.98, 1],
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        0.99,
+        0.98,
+        1
+      ],
       "cloud_shadows": false,
-      "player_spawn": [285, 354],
+      "player_spawn": [
+        285,
+        354
+      ],
       "spawn_points": {
-        "default": [285, 354],
-        "from_forge": [285, 354]
+        "default": [
+          285,
+          354
+        ],
+        "from_forge": [
+          285,
+          354
+        ],
+        "from_abbey": [
+          288,
+          224
+        ]
       },
       "ambience": {
         "particles": "snow"
@@ -59,59 +79,162 @@
       ],
       "overhead_grid": [],
       "collision_rects": [
-        [0, 0, 576, 175],
-        [0, 175, 95, 42],
-        [0, 217, 133, 80],
-        [0, 297, 102, 67],
-        [0, 364, 137, 31],
-        [0, 395, 175, 18],
-        [0, 413, 232, 67],
-        [463, 175, 113, 40],
-        [447, 215, 129, 104],
-        [470, 319, 106, 58],
-        [425, 377, 151, 35],
-        [338, 412, 238, 68],
-        [232, 467, 106, 13]
+        [
+          0,
+          0,
+          576,
+          175
+        ],
+        [
+          0,
+          175,
+          95,
+          42
+        ],
+        [
+          0,
+          217,
+          133,
+          80
+        ],
+        [
+          0,
+          297,
+          102,
+          67
+        ],
+        [
+          0,
+          364,
+          137,
+          31
+        ],
+        [
+          0,
+          395,
+          175,
+          18
+        ],
+        [
+          0,
+          413,
+          232,
+          67
+        ],
+        [
+          463,
+          175,
+          113,
+          40
+        ],
+        [
+          447,
+          215,
+          129,
+          104
+        ],
+        [
+          470,
+          319,
+          106,
+          58
+        ],
+        [
+          425,
+          377,
+          151,
+          35
+        ],
+        [
+          338,
+          412,
+          238,
+          68
+        ],
+        [
+          232,
+          467,
+          106,
+          13
+        ]
       ],
       "decorations": [
         {
           "sprite_path": "res://assets/sprites/frost_mirror/mist_springs.png",
-          "pos": [288, 240],
+          "pos": [
+            288,
+            240
+          ],
           "layer": "back"
         }
       ],
       "lights": [
         {
-          "pos": [127, 120],
-          "color": [1, 0.67, 0.3],
+          "pos": [
+            127,
+            120
+          ],
+          "color": [
+            1,
+            0.67,
+            0.3
+          ],
           "energy": 0.43,
           "scale": 0.85,
           "pulse": 0.12
         },
         {
-          "pos": [225, 120],
-          "color": [1, 0.67, 0.3],
+          "pos": [
+            225,
+            120
+          ],
+          "color": [
+            1,
+            0.67,
+            0.3
+          ],
           "energy": 0.43,
           "scale": 0.85,
           "pulse": 0.12
         },
         {
-          "pos": [509, 127],
-          "color": [1, 0.67, 0.3],
+          "pos": [
+            509,
+            127
+          ],
+          "color": [
+            1,
+            0.67,
+            0.3
+          ],
           "energy": 0.43,
           "scale": 0.85,
           "pulse": 0.12
         },
         {
-          "pos": [106, 345],
-          "color": [1, 0.67, 0.3],
+          "pos": [
+            106,
+            345
+          ],
+          "color": [
+            1,
+            0.67,
+            0.3
+          ],
           "energy": 0.43,
           "scale": 0.85,
           "pulse": 0.12
         },
         {
-          "pos": [463, 345],
-          "color": [1, 0.67, 0.3],
+          "pos": [
+            463,
+            345
+          ],
+          "color": [
+            1,
+            0.67,
+            0.3
+          ],
           "energy": 0.43,
           "scale": 0.85,
           "pulse": 0.12
@@ -120,15 +243,27 @@
       "interactables": [
         {
           "id": "frost_shepherd",
-          "pos": [402, 287],
+          "pos": [
+            402,
+            287
+          ],
           "solid": true,
-          "collider_size": [44, 14],
+          "collider_size": [
+            44,
+            14
+          ],
           "collider_offset": [
             0,
             -7
           ],
-          "trigger_size": [82, 70],
-          "trigger_offset": [0, 3],
+          "trigger_size": [
+            82,
+            70
+          ],
+          "trigger_offset": [
+            0,
+            3
+          ],
           "indicator_offset": [
             -11,
             -63
@@ -137,11 +272,20 @@
         },
         {
           "id": "frost_pool",
-          "pos": [132, 265],
+          "pos": [
+            132,
+            265
+          ],
           "solid": false,
           "hotspot_only": true,
-          "trigger_size": [66, 73],
-          "trigger_offset": [0, 1],
+          "trigger_size": [
+            66,
+            73
+          ],
+          "trigger_offset": [
+            0,
+            1
+          ],
           "indicator_offset": [
             -43,
             -24
@@ -149,28 +293,70 @@
         },
         {
           "id": "frost_eggs",
-          "pos": [441, 177],
+          "pos": [
+            441,
+            177
+          ],
           "solid": false,
           "hotspot_only": true,
-          "trigger_size": [86, 66],
-          "trigger_offset": [-7, 5],
+          "trigger_size": [
+            86,
+            66
+          ],
+          "trigger_offset": [
+            -7,
+            5
+          ],
           "indicator_offset": [
             18,
             -55
+          ]
+        },
+        {
+          "id": "frost_white_fox",
+          "pos": [
+            158,
+            326
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            60,
+            56
+          ],
+          "trigger_offset": [
+            0,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -34
           ]
         }
       ],
       "npcs": [
         {
           "npc_id": "npc_noah",
-          "pos": [186, 216],
-          "collider_size": [18, 12],
+          "pos": [
+            186,
+            216
+          ],
+          "collider_size": [
+            18,
+            12
+          ],
           "collider_offset": [
             0,
             -4
           ],
-          "trigger_size": [70, 72],
-          "trigger_offset": [0, 10],
+          "trigger_size": [
+            70,
+            72
+          ],
+          "trigger_offset": [
+            0,
+            10
+          ],
           "indicator_offset": [
             0,
             -56
@@ -180,12 +366,35 @@
       "portals": [
         {
           "id": "springs_to_forge",
-          "pos": [284, 446],
-          "size": [98, 39],
+          "pos": [
+            284,
+            446
+          ],
+          "size": [
+            98,
+            39
+          ],
           "target_room": "room_copper_forge",
           "target_spawn": "from_frost",
           "label": "山口工坊",
           "show_label": true
+        },
+        {
+          "id": "springs_to_abbey",
+          "pos": [
+            288,
+            186
+          ],
+          "size": [
+            74,
+            28
+          ],
+          "target_room": "room_cold_bell_abbey",
+          "target_spawn": "from_springs",
+          "label": "寒钟修道院",
+          "show_label": true,
+          "requires_flag": "flag_ch2_grass",
+          "blocked_dialogue": "dlg_frost_snow_blocked"
         }
       ],
       "arrival": {
@@ -196,9 +405,15 @@
       "hints": [
         {
           "condition": {
+            "flag": "flag_ch2_completed"
+          },
+          "text": "已备好南下雪橇，随时可回访六域"
+        },
+        {
+          "condition": {
             "flag": "flag_ch2_grass"
           },
-          "text": "沿南边的雪橇印回山口工坊"
+          "text": "山路清通了，往北门去寒钟修道院"
         },
         {
           "condition": {
@@ -209,6 +424,1054 @@
         {
           "condition": {},
           "text": "去东边冰湖找牵羊的牧童"
+        }
+      ]
+    },
+    "room_cold_bell_abbey": {
+      "id": "room_cold_bell_abbey",
+      "name": "霜镜高地 · 寒钟修道院",
+      "region": "frost_mirror",
+      "subtitle": "北墙立十二根测雪尺　东北封十三号暗窗　北通冰晶回廊",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        0.9,
+        0.93,
+        0.99
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        288,
+        366
+      ],
+      "spawn_points": {
+        "default": [
+          288,
+          366
+        ],
+        "from_springs": [
+          288,
+          366
+        ],
+        "from_corridor": [
+          288,
+          212
+        ]
+      },
+      "ambience": {
+        "particles": "dust_motes"
+      },
+      "legend": {
+        ".": null
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          166
+        ],
+        [
+          0,
+          166,
+          62,
+          240
+        ],
+        [
+          514,
+          166,
+          62,
+          240
+        ],
+        [
+          0,
+          406,
+          248,
+          74
+        ],
+        [
+          328,
+          406,
+          248,
+          74
+        ],
+        [
+          248,
+          462,
+          80,
+          18
+        ],
+        [
+          62,
+          166,
+          68,
+          92
+        ],
+        [
+          442,
+          224,
+          72,
+          120
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/frost_mirror/cold_bell_abbey.png",
+          "pos": [
+            288,
+            240
+          ],
+          "layer": "back"
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            230,
+            122
+          ],
+          "color": [
+            1.0,
+            0.72,
+            0.36
+          ],
+          "energy": 0.55,
+          "scale": 1.1,
+          "pulse": 0.1
+        },
+        {
+          "pos": [
+            346,
+            122
+          ],
+          "color": [
+            1.0,
+            0.72,
+            0.36
+          ],
+          "energy": 0.55,
+          "scale": 1.1,
+          "pulse": 0.1
+        },
+        {
+          "pos": [
+            84,
+            272
+          ],
+          "color": [
+            1.0,
+            0.54,
+            0.22
+          ],
+          "energy": 0.95,
+          "scale": 1.35,
+          "pulse": 0.15
+        },
+        {
+          "pos": [
+            468,
+            124
+          ],
+          "color": [
+            0.46,
+            0.84,
+            1.0
+          ],
+          "energy": 0.48,
+          "scale": 0.95,
+          "pulse": 0.08
+        }
+      ],
+      "interactables": [
+        {
+          "id": "abbey_snow_rulers",
+          "pos": [
+            182,
+            178
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            96,
+            48
+          ],
+          "trigger_offset": [
+            0,
+            8
+          ],
+          "indicator_offset": [
+            0,
+            -44
+          ]
+        },
+        {
+          "id": "abbey_sealed_window",
+          "pos": [
+            462,
+            182
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            78,
+            52
+          ],
+          "trigger_offset": [
+            -4,
+            10
+          ],
+          "indicator_offset": [
+            0,
+            -52
+          ]
+        },
+        {
+          "id": "abbey_ledger_desk",
+          "pos": [
+            168,
+            294
+          ],
+          "solid": true,
+          "collider_size": [
+            48,
+            58
+          ],
+          "collider_offset": [
+            0,
+            -6
+          ],
+          "trigger_size": [
+            86,
+            86
+          ],
+          "trigger_offset": [
+            4,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -54
+          ]
+        },
+        {
+          "id": "abbey_refectory_desk",
+          "pos": [
+            432,
+            292
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            72,
+            74
+          ],
+          "trigger_offset": [
+            -8,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -46
+          ]
+        },
+        {
+          "id": "abbey_steward",
+          "pos": [
+            408,
+            368
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            68,
+            52
+          ],
+          "trigger_offset": [
+            0,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ]
+        },
+        {
+          "id": "abbey_hearth_bellows",
+          "pos": [
+            98,
+            294
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            64,
+            58
+          ],
+          "trigger_offset": [
+            10,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -40
+          ]
+        },
+        {
+          "id": "abbey_hearth_anvil",
+          "pos": [
+            116,
+            224
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            68,
+            52
+          ],
+          "trigger_offset": [
+            8,
+            8
+          ],
+          "indicator_offset": [
+            0,
+            -38
+          ]
+        }
+      ],
+      "npcs": [],
+      "portals": [
+        {
+          "id": "abbey_to_springs",
+          "pos": [
+            288,
+            434
+          ],
+          "size": [
+            76,
+            36
+          ],
+          "target_room": "room_frost_springs",
+          "target_spawn": "from_abbey",
+          "label": "白雾温泉乡",
+          "show_label": true
+        },
+        {
+          "id": "abbey_to_corridor",
+          "pos": [
+            288,
+            174
+          ],
+          "size": [
+            66,
+            30
+          ],
+          "target_room": "room_ice_corridor",
+          "target_spawn": "from_abbey",
+          "label": "冰晶回廊",
+          "show_label": true,
+          "requires_flag": "flag_ch2_glass_revealed",
+          "blocked_dialogue": "dlg_corridor_locked"
+        }
+      ],
+      "arrival": {
+        "requires_flag": "flag_ch2_grass",
+        "complete_flag": "flag_ch2_abbey",
+        "dialogue": "dlg_abbey_arrival"
+      },
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_ch2_completed"
+          },
+          "text": "修道院大门已贴满七村新门牌"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch2_glass_revealed"
+          },
+          "text": "带上原册，从北拱门进入冰晶回廊"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch2_window"
+          },
+          "text": "到西边书桌对照原册与气象汇编"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch2_rulers"
+          },
+          "text": "查看东北墙角那扇新砌砖的第十三扇窗"
+        },
+        {
+          "condition": {},
+          "text": "先核对北墙窗台上的十二根测雪木尺"
+        }
+      ]
+    },
+    "room_ice_corridor": {
+      "id": "room_ice_corridor",
+      "name": "霜镜高地 · 冰晶回廊",
+      "region": "frost_mirror",
+      "subtitle": "引温泉热汽照亮中央星棱镜，融开北面冰门",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        0.86,
+        0.94,
+        1.0
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        288,
+        396
+      ],
+      "spawn_points": {
+        "default": [
+          288,
+          396
+        ],
+        "from_abbey": [
+          288,
+          396
+        ],
+        "from_sanctum": [
+          288,
+          198
+        ]
+      },
+      "ambience": {
+        "particles": "snow"
+      },
+      "legend": {
+        ".": null
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          152
+        ],
+        [
+          0,
+          152,
+          74,
+          278
+        ],
+        [
+          502,
+          152,
+          74,
+          278
+        ],
+        [
+          0,
+          430,
+          232,
+          50
+        ],
+        [
+          344,
+          430,
+          232,
+          50
+        ],
+        [
+          232,
+          466,
+          112,
+          14
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/frost_mirror/ice_corridor.png",
+          "pos": [
+            288,
+            240
+          ],
+          "layer": "back"
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            288,
+            252
+          ],
+          "color": [
+            0.55,
+            0.92,
+            1.0
+          ],
+          "energy": 0.72,
+          "scale": 1.6,
+          "pulse": 0.14
+        },
+        {
+          "pos": [
+            224,
+            408
+          ],
+          "color": [
+            1.0,
+            0.72,
+            0.34
+          ],
+          "energy": 0.55,
+          "scale": 0.95,
+          "pulse": 0.1
+        },
+        {
+          "pos": [
+            352,
+            408
+          ],
+          "color": [
+            1.0,
+            0.72,
+            0.34
+          ],
+          "energy": 0.55,
+          "scale": 0.95,
+          "pulse": 0.1
+        },
+        {
+          "pos": [
+            288,
+            112
+          ],
+          "color": [
+            0.52,
+            0.88,
+            1.0
+          ],
+          "energy": 0.6,
+          "scale": 1.4,
+          "pulse": 0.12
+        }
+      ],
+      "interactables": [
+        {
+          "id": "ice_vent_west",
+          "pos": [
+            108,
+            230
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            68,
+            68
+          ],
+          "trigger_offset": [
+            10,
+            6
+          ],
+          "indicator_offset": [
+            0,
+            -48
+          ]
+        },
+        {
+          "id": "ice_mirror_center",
+          "pos": [
+            288,
+            266
+          ],
+          "solid": true,
+          "collider_size": [
+            44,
+            34
+          ],
+          "collider_offset": [
+            0,
+            -8
+          ],
+          "trigger_size": [
+            86,
+            78
+          ],
+          "trigger_offset": [
+            0,
+            4
+          ],
+          "indicator_offset": [
+            0,
+            -64
+          ]
+        },
+        {
+          "id": "ice_vent_east",
+          "pos": [
+            468,
+            230
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            68,
+            68
+          ],
+          "trigger_offset": [
+            -10,
+            6
+          ],
+          "indicator_offset": [
+            0,
+            -48
+          ]
+        }
+      ],
+      "npcs": [],
+      "encounters": [
+        {
+          "id": "frost_patrol_west",
+          "pos": [
+            168,
+            326
+          ],
+          "size": [
+            46,
+            36
+          ],
+          "scale": 0.52,
+          "patrol": {
+            "speed": 34,
+            "points": [
+              [
+                196,
+                290
+              ],
+              [
+                168,
+                240
+              ],
+              [
+                140,
+                290
+              ]
+            ]
+          }
+        },
+        {
+          "id": "frost_patrol_east",
+          "pos": [
+            410,
+            322
+          ],
+          "size": [
+            46,
+            36
+          ],
+          "scale": 0.52,
+          "patrol": {
+            "speed": 34,
+            "points": [
+              [
+                380,
+                286
+              ],
+              [
+                410,
+                240
+              ],
+              [
+                438,
+                286
+              ]
+            ]
+          }
+        }
+      ],
+      "portals": [
+        {
+          "id": "corridor_to_abbey",
+          "pos": [
+            288,
+            444
+          ],
+          "size": [
+            96,
+            32
+          ],
+          "target_room": "room_cold_bell_abbey",
+          "target_spawn": "from_corridor",
+          "label": "寒钟修道院",
+          "show_label": true
+        },
+        {
+          "id": "corridor_to_sanctum",
+          "pos": [
+            288,
+            166
+          ],
+          "size": [
+            84,
+            30
+          ],
+          "target_room": "room_frost_sanctum",
+          "target_spawn": "from_corridor",
+          "label": "霜镜祭坛",
+          "show_label": true,
+          "requires_flag": "flag_ch2_ice_thawed",
+          "blocked_dialogue": "dlg_ice_door_frozen"
+        }
+      ],
+      "arrival": {
+        "requires_flag": "flag_ch2_glass_revealed",
+        "complete_flag": "flag_ch2_zealots",
+        "dialogue": "dlg_corridor_intercept"
+      },
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_ch2_completed"
+          },
+          "text": "冰晶回廊热汽畅通，随时可来历练"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch2_ice_thawed"
+          },
+          "text": "冰门融开了！穿过北门登上霜镜祭坛"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch2_steam_west"
+          },
+          "text": "热汽已通，去转动中央的星棱镜"
+        },
+        {
+          "condition": {},
+          "text": "先去西侧壁管拧开温泉热汽阀"
+        }
+      ]
+    },
+    "room_frost_sanctum": {
+      "id": "room_frost_sanctum",
+      "name": "霜镜高地 · 霜镜祭坛",
+      "region": "frost_mirror",
+      "subtitle": "星光冰台居中　霜风之印封于北坛",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        0.92,
+        0.96,
+        1.0
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        288,
+        376
+      ],
+      "spawn_points": {
+        "default": [
+          288,
+          376
+        ],
+        "from_corridor": [
+          288,
+          376
+        ]
+      },
+      "ambience": {
+        "particles": "snow"
+      },
+      "legend": {
+        ".": null
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          154
+        ],
+        [
+          0,
+          154,
+          72,
+          240
+        ],
+        [
+          504,
+          154,
+          72,
+          240
+        ],
+        [
+          0,
+          394,
+          224,
+          86
+        ],
+        [
+          352,
+          394,
+          224,
+          86
+        ],
+        [
+          224,
+          466,
+          128,
+          14
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/frost_mirror/frost_sanctum.png",
+          "pos": [
+            288,
+            240
+          ],
+          "layer": "back"
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            288,
+            134
+          ],
+          "color": [
+            0.58,
+            0.92,
+            1.0
+          ],
+          "energy": 0.78,
+          "scale": 1.85,
+          "pulse": 0.14
+        },
+        {
+          "pos": [
+            182,
+            412
+          ],
+          "color": [
+            1.0,
+            0.68,
+            0.3
+          ],
+          "energy": 0.65,
+          "scale": 1.0,
+          "pulse": 0.12
+        },
+        {
+          "pos": [
+            394,
+            412
+          ],
+          "color": [
+            1.0,
+            0.68,
+            0.3
+          ],
+          "energy": 0.65,
+          "scale": 1.0,
+          "pulse": 0.12
+        }
+      ],
+      "interactables": [
+        {
+          "id": "frost_altar_stone",
+          "pos": [
+            288,
+            174
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            86,
+            54
+          ],
+          "trigger_offset": [
+            0,
+            8
+          ],
+          "indicator_offset": [
+            0,
+            -46
+          ]
+        }
+      ],
+      "npcs": [],
+      "encounters": [
+        {
+          "id": "frost_sanctum_boss",
+          "pos": [
+            288,
+            232
+          ],
+          "size": [
+            78,
+            62
+          ],
+          "scale": 0.62,
+          "requires_flag": "flag_ch2_ice_thawed"
+        }
+      ],
+      "resume_encounters": [
+        "frost_sanctum_boss"
+      ],
+      "portals": [
+        {
+          "id": "sanctum_to_corridor",
+          "pos": [
+            288,
+            444
+          ],
+          "size": [
+            108,
+            32
+          ],
+          "target_room": "room_ice_corridor",
+          "target_spawn": "from_sanctum",
+          "label": "冰晶回廊",
+          "show_label": true
+        }
+      ],
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_ch2_completed"
+          },
+          "text": "诺亚已正式入队！下一步南下珊瑚商都"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch2_boss_defeated"
+          },
+          "text": "星灵停鸣了，上前查看北坛的霜风之印"
+        },
+        {
+          "condition": {},
+          "text": "击败守在祭坛中央的寒镜星灵"
         }
       ]
     }

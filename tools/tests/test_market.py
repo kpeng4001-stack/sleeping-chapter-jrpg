@@ -83,7 +83,11 @@ class MarketContracts(unittest.TestCase):
                 self.assertNotIn("bed_", decoration["sprite_path"])
         self.assertEqual(beds, {"raine_bed": "room_raine_house", "inn_west_bed": "room_inn_upstairs",
                                 "inn_east_bed": "room_inn_upstairs"})
-        self.assertEqual({k for k, s in self.shops.items() if s["rest"] and not s.get("wait_only")}, set(beds) - {"raine_bed"})
+        self.assertEqual(
+            {k for k, s in self.shops.items() if s["rest"] and not s.get("wait_only")
+             and self.rooms[props[k]["room"]]["region"] == "greenfield"},
+            set(beds) - {"raine_bed"},
+        )
 
     def test_waiting_points(self):
         seats = {k for k, s in self.shops.items() if s.get("wait_only")}

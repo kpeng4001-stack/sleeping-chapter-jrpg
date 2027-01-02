@@ -91,6 +91,7 @@ const TALENT_APRON := "apron"
 const TALENT_EXTRA := "extra"
 const PASSIVE_BREAK_PRIORITY := "break_priority"
 const PASSIVE_BOOST_BLAZE := "boost_blaze"
+const PASSIVE_FROST_WARD := "frost_ward"
 enum ShopAction { BUY, SELL, REST, SERVICE, ALCHEMY, TRANSFER, REFORGE }
 const PASSIVE_SWIFT_START := "swift_start"
 const PASSIVE_OPENING_SURVEY := "opening_survey"
@@ -141,6 +142,7 @@ const PLAYER_ACCEL := 980.0
 const PLAYER_FRICTION := 1800.0
 const PLAYER_SENSOR_DISTANCE := 20.0
 const PLAYER_SENSOR_OFFSET_Y := -4.0
+const MAX_ACTIVE_PARTY := 4
 const FOLLOWER_TRAIL_SPACING := 14
 const FOLLOWER_STEP_DIST := 2.0
 const FOLLOWER_FOLLOW_DIST := 42.0
@@ -169,6 +171,7 @@ const EFFECT_UNLOCK_CODEX := "unlock_codex"
 const EFFECT_UNLOCK_SKIT := "unlock_skit"
 const EFFECT_ADD_MAP_PROGRESS := "add_map_progress"
 const EFFECT_RECOVER_PARTY := "recover_party"
+const EFFECT_JOIN_PARTY := "join_party"
 const EFFECT_SET_FLAG := "set_flag"
 const EFFECT_TOAST := "toast"
 
@@ -218,6 +221,7 @@ const VALID_EFFECT_TYPES: Array[String] = [
 	EFFECT_UNLOCK_SKIT,
 	EFFECT_ADD_MAP_PROGRESS,
 	EFFECT_RECOVER_PARTY,
+	EFFECT_JOIN_PARTY,
 	EFFECT_SET_FLAG,
 	EFFECT_TOAST,
 ]

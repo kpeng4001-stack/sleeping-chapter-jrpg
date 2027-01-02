@@ -181,7 +181,9 @@ func _test_story_checkpoints() -> void:
 		"flag_bridge_redrawn", "flag_prologue_seal_obtained", GameConstants.SIGNED_PASS, "flag_ch1_arrived",
 		"flag_ch1_boxes", "flag_ch1_signal", "flag_ch1_valve", "flag_ch1_track", "flag_ch1_brace",
 		"flag_ch1_giant", "flag_ch1_seal_obtained", "flag_ch1_completed", "flag_ch2_arrived",
-		"flag_ch2_shore", "flag_ch2_grass"
+		"flag_ch2_shore", "flag_ch2_grass", "flag_ch2_abbey", "flag_ch2_rulers",
+		"flag_ch2_window", "flag_ch2_glass_revealed", "flag_ch2_zealots", "flag_ch2_ice_thawed",
+		"flag_ch2_boss_intro", "flag_ch2_boss_defeated", "flag_ch2_seal_obtained", "flag_ch2_completed"
 	]
 	GameState.reset_new_game()
 	var save: Dictionary = GameState.to_save_dict()
@@ -198,7 +200,8 @@ func _test_story_checkpoints() -> void:
 		_assert_true.call(GameState.encounter_ready("windmill_guardian") == (i < guard), "Guardian at " + key)
 		_assert_true.call(GameState.encounter_ready("ember_colossus") == (i < giant), "Colossus at " + key)
 		var growth: Dictionary = GameState.progression("raine")
-		_assert_true.call(growth.unlocked == (i >= seal_step) and growth.quest_exp == (122 if i == seal_step else 0), "Restore access without replaying experience at " + key)
+		var expected_exp: int = int(DataManager.battle_rules.growth.quest_exp.get(key, 0)) if i >= seal_step else 0
+		_assert_true.call(growth.unlocked == (i >= seal_step) and growth.quest_exp == expected_exp, "Restore access without replaying experience at " + key)
 		_assert_true.call(not GameState.has_flag("flag_joe_letter_01_done") and not GameState.has_flag("flag_meadow_home"), "No implied side quest")
 		GameState.set_current_room("room_old_windmill_ruin")
 		if i == guard:
@@ -218,8 +221,9 @@ func _test_story_checkpoints() -> void:
 	_assert_true.call(copy.get("flag_ch1_valve", false) and copy.get("flag_ch1_completed", false), "Return both explicit and inferred gates")
 	copy.clear()
 	_assert_true.call(GameState.story_flags().size() == route.size(), "Story flag snapshot is isolated")
+	var exp_before: int = GameState.progression("raine").quest_exp
 	GameState.set_flag("flag_prologue_seal_obtained")
-	_assert_true.call(GameState.to_save_dict() == final and GameState.progression("raine").quest_exp == 0, "Rewriting an implied completion must not grant retroactive EXP")
+	_assert_true.call(GameState.to_save_dict() == final and GameState.progression("raine").quest_exp == exp_before, "Rewriting an implied completion must not grant retroactive EXP")
 	save.erase("bestiary")
 	GameState.from_save_dict(save)
 	_assert_true.call(GameState.to_save_dict().bestiary.is_empty(), "No invented defeat count for a missing clear marker")
@@ -454,6 +458,12 @@ func _test_path_catalog() -> void:
 		for id: String in specs:
 			GameState.reset_new_game()
 			var spec: Dictionary = specs[id]
+			var actor: String = String(spec.get("actor", ""))
+			if not actor.is_empty() and actor not in GameState.party_ids:
+				_assert_true.call(not GameState.resolve_path_action(target, id).success, "Unrecruited actor blocked for " + target + " / " + id)
+				GameState.join_party(actor)
+				if actor not in GameState.party_ids:
+					GameState.set_active_party(["raine", "hilda", actor])
 			var cost: String = spec.get("cost_item", "")
 			var stock: int = GameState.get_item_count(cost)
 			if cost.is_empty():

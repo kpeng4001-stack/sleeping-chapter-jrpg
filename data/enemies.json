@@ -26,7 +26,12 @@
         "tusk_rush"
       ],
       "sprite_path": "res://assets/sprites/enemies/wheat_boar.png",
-      "field_walk": {"sheet": "res://assets/sprites/gaits/wheat_boar.png", "gait": "step", "period_ms": 960, "stride": 60},
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/wheat_boar.png",
+        "gait": "step",
+        "period_ms": 960,
+        "stride": 60
+      },
       "codex_id": "codex_wheat_boar",
       "family": "走兽",
       "trail_name": "麦田犁痕",
@@ -59,7 +64,12 @@
         "gear_roar"
       ],
       "sprite_path": "res://assets/sprites/enemies/clock_lion.png",
-      "field_walk": {"sheet": "res://assets/sprites/gaits/clock_lion.png", "gait": "step", "period_ms": 1480, "stride": 52},
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/clock_lion.png",
+        "gait": "step",
+        "period_ms": 1480,
+        "stride": 52
+      },
       "codex_id": "codex_clock_lion",
       "family": "机巧",
       "trail_name": "风车下的低吼",
@@ -91,7 +101,12 @@
         "star_skip"
       ],
       "sprite_path": "res://assets/sprites/enemies/star_hare.png",
-      "field_walk": {"sheet": "res://assets/sprites/gaits/star_hare.png", "gait": "hop", "period_ms": 760, "stride": 108},
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/star_hare.png",
+        "gait": "hop",
+        "period_ms": 760,
+        "stride": 108
+      },
       "codex_id": "codex_star_hare",
       "family": "走兽",
       "trail_name": "第三声铃响",
@@ -100,7 +115,12 @@
     },
     "key_owl": {
       "id": "key_owl",
-      "field_walk": {"sheet": "res://assets/sprites/gaits/key_owl.png", "gait": "hop", "period_ms": 960, "stride": 80},
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/key_owl.png",
+        "gait": "hop",
+        "period_ms": 960,
+        "stride": 80
+      },
       "name": "发条鸮",
       "level": 3,
       "max_hp": 122,
@@ -133,7 +153,12 @@
     },
     "wheat_squirrel": {
       "id": "wheat_squirrel",
-      "field_walk": {"sheet": "res://assets/sprites/gaits/wheat_squirrel.png", "gait": "hop", "period_ms": 680, "stride": 96},
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/wheat_squirrel.png",
+        "gait": "hop",
+        "period_ms": 680,
+        "stride": 96
+      },
       "name": "麦穗松鼠",
       "level": 2,
       "max_hp": 90,
@@ -166,7 +191,12 @@
     },
     "wheat_slime": {
       "id": "wheat_slime",
-      "field_walk": {"sheet": "res://assets/sprites/gaits/wheat_slime.png", "gait": "hop", "period_ms": 1020, "stride": 100},
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/wheat_slime.png",
+        "gait": "hop",
+        "period_ms": 1020,
+        "stride": 100
+      },
       "name": "麦田史莱姆",
       "level": 1,
       "max_hp": 68,
@@ -174,11 +204,25 @@
       "def": 4,
       "spd": 8,
       "max_shield": 2,
-      "weaknesses": ["fire", "wind"],
+      "weaknesses": [
+        "fire",
+        "wind"
+      ],
       "exp_reward": 14,
       "gold_reward": 16,
-      "drops": [{ "id": "slime_gel", "chance": 1.0 }, { "id": "roast_skewer", "chance": 0.25 }],
-      "skills": ["slime_bump"],
+      "drops": [
+        {
+          "id": "slime_gel",
+          "chance": 1.0
+        },
+        {
+          "id": "roast_skewer",
+          "chance": 0.25
+        }
+      ],
+      "skills": [
+        "slime_bump"
+      ],
       "sprite_path": "res://assets/sprites/enemies/enemy_wheat_slime.png",
       "codex_id": "codex_wheat_slime",
       "family": "软泥",
@@ -188,7 +232,12 @@
     },
     "grumpy_scarecrow": {
       "id": "grumpy_scarecrow",
-      "field_walk": {"sheet": "res://assets/sprites/gaits/grumpy_scarecrow.png", "gait": "step", "period_ms": 1320, "stride": 104},
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/grumpy_scarecrow.png",
+        "gait": "step",
+        "period_ms": 1320,
+        "stride": 104
+      },
       "name": "暴躁稻草人",
       "level": 2,
       "max_hp": 95,
@@ -196,11 +245,25 @@
       "def": 6,
       "spd": 10,
       "max_shield": 3,
-      "weaknesses": ["bow", "fire"],
+      "weaknesses": [
+        "bow",
+        "fire"
+      ],
       "exp_reward": 20,
       "gold_reward": 22,
-      "drops": [{ "id": "tough_fiber", "chance": 1.0 }, { "id": "roast_skewer", "chance": 0.2 }],
-      "skills": ["straw_fork"],
+      "drops": [
+        {
+          "id": "tough_fiber",
+          "chance": 1.0
+        },
+        {
+          "id": "roast_skewer",
+          "chance": 0.2
+        }
+      ],
+      "skills": [
+        "straw_fork"
+      ],
       "sprite_path": "res://assets/sprites/chimes/grumpy_scarecrow.png",
       "codex_id": "codex_grumpy_scarecrow",
       "family": "草木",
@@ -210,7 +273,12 @@
     },
     "lost_ram": {
       "id": "lost_ram",
-      "field_walk": {"sheet": "res://assets/sprites/gaits/lost_ram.png", "gait": "step", "period_ms": 960, "stride": 56},
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/lost_ram.png",
+        "gait": "step",
+        "period_ms": 960,
+        "stride": 56
+      },
       "name": "迷路角羊",
       "level": 2,
       "max_hp": 112,
@@ -218,11 +286,25 @@
       "def": 8,
       "spd": 11,
       "max_shield": 3,
-      "weaknesses": ["bow", "wind"],
+      "weaknesses": [
+        "bow",
+        "wind"
+      ],
       "exp_reward": 22,
       "gold_reward": 24,
-      "drops": [{ "id": "tough_fiber", "chance": 1.0 }, { "id": "baked_small_fish", "chance": 0.2 }],
-      "skills": ["ram_dash"],
+      "drops": [
+        {
+          "id": "tough_fiber",
+          "chance": 1.0
+        },
+        {
+          "id": "baked_small_fish",
+          "chance": 0.2
+        }
+      ],
+      "skills": [
+        "ram_dash"
+      ],
       "sprite_path": "res://assets/sprites/chimes/lost_ram.png",
       "codex_id": "codex_lost_ram",
       "family": "走兽",
@@ -232,7 +314,12 @@
     },
     "dandelion_sprite": {
       "id": "dandelion_sprite",
-      "field_walk": {"sheet": "res://assets/sprites/gaits/dandelion_sprite.png", "gait": "fly", "period_ms": 1580, "stride": 0},
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/dandelion_sprite.png",
+        "gait": "fly",
+        "period_ms": 1580,
+        "stride": 0
+      },
       "name": "蒲公英风灵",
       "level": 3,
       "max_hp": 84,
@@ -240,11 +327,25 @@
       "def": 5,
       "spd": 15,
       "max_shield": 2,
-      "weaknesses": ["fire", "bow"],
+      "weaknesses": [
+        "fire",
+        "bow"
+      ],
       "exp_reward": 24,
       "gold_reward": 26,
-      "drops": [{ "id": "wind_dust", "chance": 1.0 }, { "id": "wind_pickle", "chance": 0.15 }],
-      "skills": ["pollen_shower"],
+      "drops": [
+        {
+          "id": "wind_dust",
+          "chance": 1.0
+        },
+        {
+          "id": "wind_pickle",
+          "chance": 0.15
+        }
+      ],
+      "skills": [
+        "pollen_shower"
+      ],
       "sprite_path": "res://assets/sprites/chimes/dandelion_sprite.png",
       "codex_id": "codex_dandelion_sprite",
       "family": "花灵",
@@ -254,7 +355,12 @@
     },
     "windmill_golem": {
       "id": "windmill_golem",
-      "field_walk": {"sheet": "res://assets/sprites/gaits/windmill_golem.png", "gait": "step", "period_ms": 2300, "stride": 40},
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/windmill_golem.png",
+        "gait": "step",
+        "period_ms": 2300,
+        "stride": 40
+      },
       "name": "锈蚀风车傀儡",
       "level": 4,
       "max_hp": 320,
@@ -262,11 +368,23 @@
       "def": 10,
       "spd": 12,
       "max_shield": 4,
-      "weaknesses": ["bow", "fire", "axe"],
+      "weaknesses": [
+        "bow",
+        "fire",
+        "axe"
+      ],
       "exp_reward": 45,
       "gold_reward": 80,
-      "drops": [{ "id": "old_gear", "chance": 1.0 }],
-      "skills": ["heavy_sweep", "wind_gust"],
+      "drops": [
+        {
+          "id": "old_gear",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "heavy_sweep",
+        "wind_gust"
+      ],
       "sprite_path": "res://assets/sprites/enemies/boss_windmill_golem.png",
       "codex_id": "codex_windmill_golem",
       "family": "守卫",
@@ -283,13 +401,29 @@
       "def": 13,
       "spd": 10,
       "max_shield": 6,
-      "weaknesses": ["ice", "bow", "dagger"],
+      "weaknesses": [
+        "ice",
+        "bow",
+        "dagger"
+      ],
       "exp_reward": 110,
       "gold_reward": 180,
-      "drops": [{ "id": "old_gear", "chance": 1.0 }],
-      "skills": ["heavy_sweep"],
+      "drops": [
+        {
+          "id": "old_gear",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "heavy_sweep"
+      ],
       "sprite_path": "res://assets/sprites/enemies/boss_steam_colossus.png",
-      "field_walk": {"sheet": "res://assets/sprites/gaits/steam_colossus.png", "gait": "step", "period_ms": 2600, "stride": 68},
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/steam_colossus.png",
+        "gait": "step",
+        "period_ms": 2600,
+        "stride": 68
+      },
       "codex_id": "codex_steam_colossus",
       "family": "守卫",
       "trail_name": "深井铲煤声",
@@ -298,7 +432,12 @@
     },
     "honey_guard": {
       "id": "honey_guard",
-      "field_walk": {"sheet": "res://assets/sprites/gaits/honey_guard.png", "gait": "fly", "period_ms": 180, "stride": 0},
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/honey_guard.png",
+        "gait": "fly",
+        "period_ms": 180,
+        "stride": 0
+      },
       "name": "六角护蜜蜂",
       "level": 2,
       "max_hp": 78,
@@ -314,7 +453,10 @@
       "exp_reward": 17,
       "gold_reward": 15,
       "drops": [
-        { "id": "honey_wax", "chance": 1.0 },
+        {
+          "id": "honey_wax",
+          "chance": 1.0
+        },
         {
           "id": "roast_skewer",
           "chance": 0.25
@@ -332,7 +474,12 @@
     },
     "bell_magpie": {
       "id": "bell_magpie",
-      "field_walk": {"sheet": "res://assets/sprites/gaits/bell_magpie.png", "gait": "step", "period_ms": 1050, "stride": 72},
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/bell_magpie.png",
+        "gait": "step",
+        "period_ms": 1050,
+        "stride": 72
+      },
       "name": "衔铃喜鹊",
       "level": 3,
       "max_hp": 152,
@@ -348,7 +495,10 @@
       "exp_reward": 32,
       "gold_reward": 30,
       "drops": [
-        { "id": "wind_dust", "chance": 1.0 },
+        {
+          "id": "wind_dust",
+          "chance": 1.0
+        },
         {
           "id": "wind_pickle",
           "chance": 0.25
@@ -367,7 +517,12 @@
     },
     "mail_mole": {
       "id": "mail_mole",
-      "field_walk": {"sheet": "res://assets/sprites/gaits/mail_mole.png", "gait": "step", "period_ms": 690, "stride": 60},
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/mail_mole.png",
+        "gait": "step",
+        "period_ms": 690,
+        "stride": 60
+      },
       "name": "邮袋鼹",
       "level": 2,
       "max_hp": 86,
@@ -383,7 +538,10 @@
       "exp_reward": 19,
       "gold_reward": 18,
       "drops": [
-        { "id": "tough_fiber", "chance": 1.0 },
+        {
+          "id": "tough_fiber",
+          "chance": 1.0
+        },
         {
           "id": "baked_small_fish",
           "chance": 0.25
@@ -430,7 +588,12 @@
         "valve_snap"
       ],
       "sprite_path": "res://assets/sprites/enemies/boiler_crab.png",
-      "field_walk": {"sheet": "res://assets/sprites/gaits/boiler_crab.png", "gait": "step", "period_ms": 1560, "stride": 54},
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/boiler_crab.png",
+        "gait": "step",
+        "period_ms": 1560,
+        "stride": 54
+      },
       "codex_id": "",
       "family": "甲壳",
       "trail_name": "漏气的铜阀",
@@ -468,7 +631,12 @@
         "crystal_roll"
       ],
       "sprite_path": "res://assets/sprites/enemies/geode.png",
-      "field_walk": {"sheet": "res://assets/sprites/gaits/geode.png", "gait": "step", "period_ms": 1920, "stride": 62},
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/geode.png",
+        "gait": "step",
+        "period_ms": 1920,
+        "stride": 62
+      },
       "codex_id": "",
       "family": "岩灵",
       "trail_name": "会跑的蓝晶",
@@ -506,7 +674,12 @@
         "slag_splash"
       ],
       "sprite_path": "res://assets/sprites/enemies/slag_slime.png",
-      "field_walk": {"sheet": "res://assets/sprites/gaits/slag_slime.png", "gait": "hop", "period_ms": 1420, "stride": 91},
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/slag_slime.png",
+        "gait": "hop",
+        "period_ms": 1420,
+        "stride": 91
+      },
       "codex_id": "",
       "family": "软泥",
       "trail_name": "跳动的余火",
@@ -544,7 +717,12 @@
         "rail_rush"
       ],
       "sprite_path": "res://assets/sprites/enemies/ore_cart.png",
-      "field_walk": {"sheet": "res://assets/sprites/gaits/ore_cart.png", "gait": "step", "period_ms": 1360, "stride": 137},
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/ore_cart.png",
+        "gait": "step",
+        "period_ms": 1360,
+        "stride": 137
+      },
       "codex_id": "",
       "family": "机巧",
       "trail_name": "矿轨黄灯",
@@ -1041,6 +1219,174 @@
       "trace": "夜饭后，在锻炉大厅东侧两群幼龙中累计获胜两次。回到炉心听风。",
       "codex_note": "炉火快灭时，它会带着小龙回来换班。先连喷两口火，再用翼甲横扫。幼龙尾火会助长火势。",
       "def": 14
+    },
+    "frost_moth": {
+      "id": "frost_moth",
+      "name": "霜镜蛾",
+      "family": "鳞翅",
+      "level": 5,
+      "max_hp": 140,
+      "atk": 20,
+      "def": 8,
+      "spd": 18,
+      "max_shield": 2,
+      "weaknesses": [
+        "bow",
+        "fire",
+        "wind"
+      ],
+      "exp_reward": 54,
+      "gold_reward": 24,
+      "drops": [
+        {
+          "id": "iron_sand",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "frost_scale"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/frost_moth.png",
+      "faces_left": true,
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/frost_moth.png",
+        "gait": "fly",
+        "period_ms": 680,
+        "stride": 0
+      },
+      "codex_id": "codex_frost_moth",
+      "trail_name": "冰棱星影",
+      "trace": "冰晶回廊的冰柱上，常贴着几只透出淡蓝星斑的毛茸茸雪蛾。",
+      "codex_note": "爱贴在热气管口打盹，一受惊就撒出带冰渣的星鳞。"
+    },
+    "ice_hare": {
+      "id": "ice_hare",
+      "name": "雪铃兔",
+      "family": "雪兽",
+      "level": 5,
+      "max_hp": 152,
+      "atk": 21,
+      "def": 9,
+      "spd": 21,
+      "max_shield": 3,
+      "weaknesses": [
+        "shield",
+        "fire",
+        "lightning"
+      ],
+      "exp_reward": 58,
+      "gold_reward": 26,
+      "drops": [
+        {
+          "id": "charcoal",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "snow_kick"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/ice_hare.png",
+      "faces_left": true,
+      "assist": {
+        "type": "rally",
+        "value": 15
+      },
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/ice_hare.png",
+        "gait": "hop",
+        "period_ms": 620,
+        "stride": 46
+      },
+      "codex_id": "codex_ice_hare",
+      "trail_name": "雪地小铃印",
+      "trace": "回廊雪径留着三瓣梅花印，一走近便听见叮当一声。",
+      "codex_note": "脖子上挂着修道院掉下来的小铜铃，跑起来替同伴鼓劲提速。"
+    },
+    "bell_construct": {
+      "id": "bell_construct",
+      "name": "寒钟铜偶",
+      "family": "守卫",
+      "level": 6,
+      "max_hp": 185,
+      "atk": 23,
+      "def": 13,
+      "spd": 11,
+      "max_shield": 3,
+      "weaknesses": [
+        "shield",
+        "fire",
+        "lightning"
+      ],
+      "exp_reward": 66,
+      "gold_reward": 32,
+      "drops": [
+        {
+          "id": "iron_sand",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "bell_toll"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/bell_construct.png",
+      "faces_left": true,
+      "assist": {
+        "type": "guard"
+      },
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/bell_construct.png",
+        "gait": "step",
+        "period_ms": 1120,
+        "stride": 44
+      },
+      "codex_id": "codex_bell_construct",
+      "trail_name": "冰壁钟声",
+      "trace": "回廊深处每过半刻就响起沉闷铜步，冰柱跟着簌簌掉霜。",
+      "codex_note": "修道院早年用来巡更报时的钟形机偶，遇袭会先替同伴架住一击。"
+    },
+    "frost_mirror_spirit": {
+      "id": "frost_mirror_spirit",
+      "name": "寒镜星灵",
+      "family": "守卫",
+      "level": 7,
+      "max_hp": 540,
+      "atk": 25,
+      "def": 12,
+      "spd": 12,
+      "max_shield": 6,
+      "weaknesses": [
+        "bow",
+        "fire",
+        "lightning"
+      ],
+      "exp_reward": 165,
+      "gold_reward": 240,
+      "drops": [
+        {
+          "id": "frost_lens",
+          "chance": 1.0
+        },
+        {
+          "id": "old_gear",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "mirror_chill",
+        "winter_bell"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/boss_frost_mirror_spirit.png",
+      "faces_left": true,
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/frost_mirror_spirit.png",
+        "gait": "fly",
+        "period_ms": 1400,
+        "stride": 0
+      },
+      "codex_id": "codex_frost_mirror_spirit",
+      "trail_name": "冰台星环",
+      "trace": "霜镜祭坛雪坪上方，几道青白星光在空无一物的夜空里缓缓旋转。",
+      "codex_note": "守着霜风之印的古代星仪构体，破掉冰镜双翼才能让星钟停鸣。"
     }
   }
 }

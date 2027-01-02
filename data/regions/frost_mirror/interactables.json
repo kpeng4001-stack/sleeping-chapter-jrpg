@@ -67,10 +67,27 @@
             }
           ],
           "staging": {
-            "focus": [288, 240],
+            "focus": [
+              288,
+              240
+            ],
             "actors": [
-              {"id": "raine", "pos": [342, 273], "facing": "right"},
-              {"id": "hilda", "pos": [298, 300], "facing": "right"}
+              {
+                "id": "raine",
+                "pos": [
+                  342,
+                  273
+                ],
+                "facing": "right"
+              },
+              {
+                "id": "hilda",
+                "pos": [
+                  298,
+                  300
+                ],
+                "facing": "right"
+              }
             ]
           },
           "choices": [
@@ -164,7 +181,7 @@
               "speaker": "诺亚",
               "portrait": "noah",
               "mood": "neutral",
-              "text": "上山那段还在清雪。等路通了，带你们去饭堂看那十二根测雪尺。"
+              "text": "山路清通了！往北走，带你们看饭堂那十二根测雪尺。"
             },
             {
               "speaker": "希尔达",
@@ -179,11 +196,35 @@
             "flag": "flag_ch2_shore"
           },
           "staging": {
-            "focus": [288, 240],
+            "focus": [
+              288,
+              240
+            ],
             "actors": [
-              {"id": "raine", "pos": [241, 228], "facing": "right"},
-              {"id": "hilda", "pos": [270, 284], "facing": "right"},
-              {"id": "npc_noah", "pos": [186, 216], "facing": "right"}
+              {
+                "id": "raine",
+                "pos": [
+                  241,
+                  228
+                ],
+                "facing": "right"
+              },
+              {
+                "id": "hilda",
+                "pos": [
+                  270,
+                  284
+                ],
+                "facing": "right"
+              },
+              {
+                "id": "npc_noah",
+                "pos": [
+                  186,
+                  216
+                ],
+                "facing": "right"
+              }
             ]
           },
           "lines": [
@@ -192,9 +233,18 @@
               "portrait": "raine",
               "mood": "neutral",
               "motion": {
-                "raine": [319, 235],
-                "hilda": [284, 285],
-                "npc_noah": [340, 296]
+                "raine": [
+                  319,
+                  235
+                ],
+                "hilda": [
+                  284,
+                  285
+                ],
+                "npc_noah": [
+                  340,
+                  296
+                ]
               },
               "text": "湖心木栏冻死了，南岸还有草。孩子想留张图给妹妹，借张纸？"
             },
@@ -216,7 +266,9 @@
               "mood": "neutral",
               "text": "这面呢？",
               "pause": 0.18,
-              "emote": {"npc_noah": "!"}
+              "emote": {
+                "npc_noah": "!"
+              }
             },
             {
               "speaker": "诺亚",
@@ -302,7 +354,9 @@
       "path_actions": {},
       "default": [
         {
-          "condition": {"flag": "flag_ch2_shore"},
+          "condition": {
+            "flag": "flag_ch2_shore"
+          },
           "lines": [
             {
               "speaker": "旁白",
@@ -353,6 +407,733 @@
           ]
         }
       ]
+    },
+    "frost_white_fox": {
+      "id": "frost_white_fox",
+      "room": "room_frost_springs",
+      "display_name": "捂毛巾的白狐",
+      "default": [
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "一只雪白小狐狸把鼻尖埋进热毛巾里，只露出一双琥珀眼珠打量来客。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "真会享福。兜里有温泉玉子的话，保准能让它抬起脑袋。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "treat": {
+          "actor": "hilda",
+          "cost_item": "hot_spring_egg",
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "白狐掀开毛巾叼走温泉玉子，转身从石缝刨出几袋细铁砂和铜币。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "讲究！拿颗蛋换回铁砂，这买卖比麦穗镇橘猫划算多了。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_item",
+              "id": "iron_sand",
+              "qty": 3
+            },
+            {
+              "type": "add_gold",
+              "amount": 45
+            },
+            {
+              "type": "add_map_progress",
+              "region": "frost_mirror",
+              "amount": 5
+            }
+          ]
+        }
+      }
+    },
+    "abbey_snow_rulers": {
+      "id": "abbey_snow_rulers",
+      "room": "room_cold_bell_abbey",
+      "display_name": "十二根测雪木尺",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_ch2_rulers"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "十二根木尺刻痕清清楚楚，近三年雪线年年多出两寸。"
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "北窗台一字排开十二根测雪木尺，最下端结着厚厚的陈年冻印。"
+            },
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "serious",
+              "text": "看刻度！三年前积雪还在一尺二，今年已经涨到一尺八了。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "serious",
+              "text": "实测年年在涨，新版汇编却写着纹丝不动。东北角那面墙砌得很新。",
+              "emphasis": "东北角"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_ch2_rulers",
+              "value": true
+            },
+            {
+              "type": "add_map_progress",
+              "region": "frost_mirror",
+              "amount": 5
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "research": {
+          "actor": "noah",
+          "lines": [
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "happy",
+              "text": "尺架缝里夹着我去年抄的《清规戒律》，里头还夹了张温泉草图。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "哟，原来偷藏温泉私房图的就是你小子！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "unlock_book",
+              "id": "book_abbey_rules"
+            },
+            {
+              "type": "add_map_progress",
+              "region": "frost_mirror",
+              "amount": 5
+            }
+          ]
+        }
+      }
+    },
+    "abbey_sealed_window": {
+      "id": "abbey_sealed_window",
+      "room": "room_cold_bell_abbey",
+      "display_name": "第十三扇暗窗",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_ch2_window"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "撬开的砖缝后透出旧观测室的淡蓝星光，原册已经抱到西边书桌了。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_ch2_rulers"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "希尔达拿盾沿一撬，新砌的青砖松脱两块，露出封死的旧观测室。"
+            },
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "surprise",
+              "text": "原册都在里头！还有灯盘下压着的外勤记录和一块刻字玻璃片！"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "serious",
+              "text": "全抱到西边书桌摊开，借着炉光一本本对清楚。",
+              "emphasis": "西边书桌"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_ch2_window",
+              "value": true
+            },
+            {
+              "type": "add_map_progress",
+              "region": "frost_mirror",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "东北墙角用新砖封死了一扇拱窗，砖缝透出幽微冷风。"
+            },
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "neutral",
+              "text": "先核完北窗台那十二根测雪尺，好知道到底少了哪几年的数据。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "surprise",
+              "text": "窗台内侧有道炭笔风向刻痕……跟我爹草图上的画法分毫不差。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "十年前，他真的来过这扇窗边画云。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_map_progress",
+              "region": "frost_mirror",
+              "amount": 5
+            }
+          ]
+        }
+      }
+    },
+    "abbey_ledger_desk": {
+      "id": "abbey_ledger_desk",
+      "room": "room_cold_bell_abbey",
+      "display_name": "观测原册与汇编桌",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_ch2_glass_revealed"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "沾油烟的半张菜单盖在玻璃片上，缺口丝毫不差。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "serious",
+              "text": "原册已经收好，往北拱门进冰晶回廊。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_ch2_window"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "原册记着七座牧村南迁热泉棚；新版汇编却把七村按旧址抄死。"
+            },
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "surprise",
+              "text": "复核人……诺亚。是我离院前只算末尾总数签的名。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "surprise",
+              "text": "快看灯盘底下！西炉停试单背面的三个票号，跟我捡的烤串票全对上了！"
+            },
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "莱恩抽出沾油烟的修灶菜单，按上那块刻着八字的投影玻璃片。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "serious",
+              "text": "「登」字右下角的崩口分毫不差。云上那八个字，是从这儿照上去的。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "angry",
+              "text": "别发呆了！今年冬粮车队拿的是哪张单子？"
+            },
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "sad",
+              "text": "送粮联撕走了……底下压着七个空村旧名，和我的签名。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "serious",
+              "text": "带上原册。进北面冰晶回廊，找到大司祭和霜风之印！",
+              "emphasis": "冰晶回廊"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_ch2_glass_revealed",
+              "value": true
+            },
+            {
+              "type": "unlock_book",
+              "id": "book_star_errata"
+            },
+            {
+              "type": "add_map_progress",
+              "region": "frost_mirror",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "橡木桌上摊着崭新的《三百年气象汇编》末册，封蜡还亮着。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "abbey_refectory_desk": {
+      "id": "abbey_refectory_desk",
+      "room": "room_cold_bell_abbey",
+      "display_name": "饭堂代收木桌",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_joe_letter_03_done"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "《晴空素描》平平整整压在木匣里，画角映着窗外晴雪。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_joe_letter_03_started"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "桌角贴着「离院修士代收处」。莱恩放下乔托付的《晴空素描》。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "surprise",
+              "text": "收件人是「守第十三扇窗的年轻修士」……十年前，那是奥古斯特。"
+            },
+            {
+              "speaker": "值班修士",
+              "portrait": "",
+              "mood": "neutral",
+              "text": "大司祭交代过，若有绿野旧友来信，请收下这枚霜纹星饰作谢礼。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_joe_letter_03_done",
+              "value": true
+            },
+            {
+              "type": "add_item",
+              "id": "frost_star_charm",
+              "qty": 1
+            },
+            {
+              "type": "add_gold",
+              "amount": 60
+            },
+            {
+              "type": "unlock_codex",
+              "id": "codex_sunny_sketch"
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "修道院饭堂东侧的代收木桌，常替外出巡查的修士收信件。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "abbey_steward": {
+      "id": "abbey_steward",
+      "room": "room_cold_bell_abbey",
+      "display_name": "修道院庶务与灶房",
+      "default": [
+        {
+          "lines": [
+            {
+              "speaker": "庶务修士",
+              "portrait": "",
+              "mood": "happy",
+              "text": "外头雪大。热羊汤和温泉蛋都备着，累了也可以在暖炉边歇歇。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "abbey_hearth_bellows": {
+      "id": "abbey_hearth_bellows",
+      "room": "room_cold_bell_abbey",
+      "display_name": "松炭冷风箱",
+      "default": [
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "拉响风箱，松木炭火腾地泛出清蓝火苗，炉边霜银坯渐渐透亮。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "happy",
+              "text": "火候起来了。上旁边铁砧，就能照霜银工艺重铸武器。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "abbey_hearth_anvil": {
+      "id": "abbey_hearth_anvil",
+      "room": "room_cold_bell_abbey",
+      "display_name": "霜银铁砧",
+      "default": [
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "一块冷锻用的霜银小铁砧，墙上挂着新打好的霜银长弓与冰纹厚盾。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "ice_vent_west": {
+      "id": "ice_vent_west",
+      "room": "room_ice_corridor",
+      "display_name": "西侧热汽阀",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_ch2_steam_west"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "滚烫的温泉白汽正呼呼涌出，斜吹向中央的星棱镜。"
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "希尔达双手卡住冻死的铜阀轮用力一转，白蒙蒙的温泉热汽喷涌而出。",
+              "sfx": "vent"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "通了！快去转中央那块大棱镜，把热气和星光一并打到北门上。",
+              "emphasis": "中央"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_ch2_steam_west",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "ice_vent_east": {
+      "id": "ice_vent_east",
+      "room": "room_ice_corridor",
+      "display_name": "东侧排压管",
+      "default": [
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "细管连着山下白雾温泉乡的水脉，摸上去温热潮湿。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "happy",
+              "text": "管壁卡着一只风干的铁砂袋，大概是早年修管工匠落下的。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_item",
+              "id": "iron_sand",
+              "qty": 2
+            },
+            {
+              "type": "add_gold",
+              "amount": 30
+            }
+          ]
+        }
+      }
+    },
+    "ice_mirror_center": {
+      "id": "ice_mirror_center",
+      "room": "room_ice_corridor",
+      "display_name": "中央星棱镜",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_ch2_ice_thawed"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "星棱镜稳稳把暖光与热汽折向北门，门上的冰壳已经化净。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_ch2_steam_west"
+          },
+          "lines": [
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "serious",
+              "text": "热汽来了。北偏西十五度，往左转一格就行。"
+            }
+          ],
+          "choices": [
+            {
+              "label": "向左转对准北面冰门",
+              "lines": [
+                {
+                  "speaker": "旁白",
+                  "portrait": "narrator",
+                  "mood": "neutral",
+                  "text": "棱镜喀哒落位，星光携着暖汽直射北门，厚冰咔嚓裂成碎水。",
+                  "sfx": "bridge",
+                  "shake": 2.0
+                },
+                {
+                  "speaker": "诺亚",
+                  "portrait": "noah",
+                  "mood": "happy",
+                  "text": "开了！穿过北门，就是供奉霜风之印的霜镜祭坛。",
+                  "emphasis": "霜镜祭坛"
+                }
+              ],
+              "actions": [
+                {
+                  "type": "set_flag",
+                  "key": "flag_ch2_ice_thawed",
+                  "value": true
+                },
+                {
+                  "type": "add_map_progress",
+                  "region": "frost_mirror",
+                  "amount": 10
+                }
+              ]
+            },
+            {
+              "label": "向右转对准东侧冰壁",
+              "lines": [
+                {
+                  "speaker": "旁白",
+                  "portrait": "narrator",
+                  "mood": "neutral",
+                  "text": "光束斜打在东墙上，只融下一小撮冰凌。再往北门那边偏一点。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "棱镜底座结着硬霜，单靠手掰转不动。得先引温泉热汽来化冻。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "frost_altar_stone": {
+      "id": "frost_altar_stone",
+      "room": "room_frost_sanctum",
+      "display_name": "霜镜星盘石座",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_ch2_completed"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "霜风之印已收入行囊，石座上留着奥古斯特按过的浅淡拓印。"
+            },
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "serious",
+              "text": "河口封冰前，我们一定先把那三艘冬粮船送出佩尔拉港。"
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "古石座刻着北境星轨，寒光正从裂纹里丝丝溢出。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "research": {
+          "actor": "noah",
+          "lines": [
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "surprise",
+              "text": "石座底座刻着五百年前的北境冬至刻度，比新版汇编偏了整整三度！"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "happy",
+              "text": "记下来，回头画进全境新图里。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_map_progress",
+              "region": "frost_mirror",
+              "amount": 5
+            }
+          ]
+        }
+      }
     }
   }
 }

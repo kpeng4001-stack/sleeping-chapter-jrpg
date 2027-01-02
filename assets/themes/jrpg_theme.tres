@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=347 format=3]
+[gd_resource type="Theme" load_steps=362 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_keepsakes.svg" id="keepsakes"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/quest_seals.svg" id="sealing_wax"]
@@ -39,6 +39,9 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_ribbon.svg" id="ribbon"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_action.svg" id="action_plate"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_card.svg" id="modal_card"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/frost_field.png" id="frost_field"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/frost_medals.png" id="frost_medals"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/chapter_gear.png" id="chapter_gear"]
 
 [sub_resource type="AtlasTexture" id="wax_active"]
 atlas = ExtResource("sealing_wax")
@@ -1989,6 +1992,66 @@ filter_clip = true
 
 [sub_resource type="StyleBoxEmpty" id="OpeningClear"]
 
+[sub_resource type="AtlasTexture" id="fm_frost_scale"]
+atlas = ExtResource("frost_medals")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="fm_snow_kick"]
+atlas = ExtResource("frost_medals")
+region = Rect2(96, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="fm_bell_toll"]
+atlas = ExtResource("frost_medals")
+region = Rect2(192, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="fm_mirror_chill"]
+atlas = ExtResource("frost_medals")
+region = Rect2(288, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="fm_winter_bell"]
+atlas = ExtResource("frost_medals")
+region = Rect2(96, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="fm_frost_wind_seal"]
+atlas = ExtResource("chapter_gear")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="fm_frost_star_charm"]
+atlas = ExtResource("chapter_gear")
+region = Rect2(96, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="fm_frost_lens"]
+atlas = ExtResource("chapter_gear")
+region = Rect2(192, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="fm_hot_spring_egg"]
+atlas = ExtResource("frost_medals")
+region = Rect2(192, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="fm_abbey_lamb_stew"]
+atlas = ExtResource("frost_medals")
+region = Rect2(288, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="fm_snow_bow"]
+atlas = ExtResource("chapter_gear")
+region = Rect2(288, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="fm_frost_shield"]
+atlas = ExtResource("chapter_gear")
+region = Rect2(384, 0, 96, 96)
+filter_clip = true
+
 [resource]
 VScrollBar/styles/scroll = SubResource("scroll_track")
 VScrollBar/styles/grabber = SubResource("scroll_key")
@@ -2002,6 +2065,13 @@ Item/icons/cartographer_goggles = SubResource("gear_cartographer_goggles")
 Item/icons/windmill_badge = SubResource("gear_windmill_badge")
 Item/icons/green_wind_seal = SubResource("gear_green_wind_seal")
 Item/icons/blaze_wind_seal = SubResource("blaze_wind_seal")
+Item/icons/frost_wind_seal = SubResource("fm_frost_wind_seal")
+Item/icons/frost_star_charm = SubResource("fm_frost_star_charm")
+Item/icons/frost_lens = SubResource("fm_frost_lens")
+Item/icons/hot_spring_egg = SubResource("fm_hot_spring_egg")
+Item/icons/abbey_lamb_stew = SubResource("fm_abbey_lamb_stew")
+Item/icons/snow_bow = SubResource("fm_snow_bow")
+Item/icons/frost_shield = SubResource("fm_frost_shield")
 Item/icons/ember_stew = SubResource("ember_stew")
 Item/icons/iron_wrist = SubResource("gear_iron_wrist")
 Item/icons/quilt_band = SubResource("gear_quilt_band")
@@ -2047,6 +2117,8 @@ Battlefield/icons/room_bell_meadow = ExtResource("meadow")
 Battlefield/icons/room_ember_hall = ExtResource("ember_hall")
 Battlefield/icons/room_old_windmill_ruin = ExtResource("ruin")
 Battlefield/icons/room_wind_cellar = ExtResource("cellar")
+Battlefield/icons/room_ice_corridor = ExtResource("frost_field")
+Battlefield/icons/room_frost_sanctum = ExtResource("frost_field")
 Element/icons/empty = SubResource("pendant_empty")
 Element/icons/light = SubResource("pendant_light")
 Element/icons/dark = SubResource("pendant_dark")
@@ -2185,6 +2257,11 @@ Technique/icons/coal_puff = SubResource("coal_puff")
 Technique/icons/gauge_ray = SubResource("gauge_ray")
 Technique/icons/crust_quake = SubResource("crust_quake")
 Technique/icons/kiln_breath = SubResource("kiln_breath")
+Technique/icons/frost_scale = SubResource("fm_frost_scale")
+Technique/icons/snow_kick = SubResource("fm_snow_kick")
+Technique/icons/bell_toll = SubResource("fm_bell_toll")
+Technique/icons/mirror_chill = SubResource("fm_mirror_chill")
+Technique/icons/winter_bell = SubResource("fm_winter_bell")
 Item/icons/reed_whistle = SubResource("reed_whistle")
 Item/icons/antler_bell = SubResource("antler_bell")
 Item/icons/kiln_scale = SubResource("kiln_scale")

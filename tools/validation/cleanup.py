@@ -55,8 +55,12 @@ def runtime(root, files, data, moods):
     heroes = data.get("characters", {}).get("characters", {})
     enemies = data.get("enemies", {}).get("enemies", {})
     npcs = data.get("npcs", {}).get("npcs", {})
-    portraits = {Path(row["portrait"]).stem for row in (*heroes.values(), *npcs.values())
-                 if isinstance(row.get("portrait"), str)} | RECRUITS.keys()
+    codex = data.get("codex", {}).get("entries", {})
+    portraits = ({Path(row["portrait"]).stem for row in (*heroes.values(), *npcs.values())
+                  if isinstance(row.get("portrait"), str)}
+                 | {row["portrait"] for row in codex.values()
+                    if isinstance(row.get("portrait"), str) and row["portrait"]}
+                 | RECRUITS.keys())
     # Match the same finite sets as DataManager and BattlePoses, never a directory wildcard.
     templates = {
         "assets/sprites/portraits/%s.png": portraits,

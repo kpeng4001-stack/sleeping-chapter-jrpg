@@ -99,6 +99,7 @@ func from_save_dict(data: Dictionary, keep_menu: bool = false) -> void
 func get_battle_setup(encounter_id: String) -> Dictionary
 func get_explored_count_in_room(room_id: String) -> int
 func get_follower_id() -> String
+func get_follower_ids() -> Array[String]
 func get_inspect_count(interactable_id: String) -> int
 func get_interactable_summary(interactable_id: String) -> Dictionary
 func get_item_count(item_id: String) -> int
@@ -110,6 +111,7 @@ func has_explored(interactable_id: String) -> bool
 func has_flag(flag_name: String) -> bool
 func is_commission_contact(id: String) -> bool
 func item_info(id: String) -> Dictionary
+func join_party(actor_id: String) -> bool
 func journey_progress() -> Dictionary
 func lesson_index() -> Dictionary
 func mark_skit_watched(skit_id: String) -> void
@@ -129,6 +131,7 @@ func resolve_default_interaction(interactable_id: String) -> Dictionary
 func resolve_path_action(interactable_id: String, action_id: String) -> Dictionary
 func room_guidance() -> Dictionary
 func room_hint() -> String
+func set_active_party(ids: Array[String]) -> bool
 func set_current_room(room_id: String) -> void
 func set_flag(flag_name: String, value: bool = true) -> void
 func set_gamepad_mode(active: bool) -> void
@@ -167,6 +170,7 @@ var path_action_used: Dictionary
 var played_seconds: float
 var player_facing: String
 var player_position: Array
+var recruited_ids: Array[String]
 var region_progress: Dictionary
 var secondary: Array[String]
 var training: Dictionary

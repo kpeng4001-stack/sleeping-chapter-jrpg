@@ -37,6 +37,7 @@ func run(check: Callable) -> void:
 	_test_course_talents()
 	_test_signatures()
 	_test_companion_effects()
+	_test_frost_ward_and_spirit()
 	var equipped: Dictionary = _slimes.duplicate(true)
 	equipped.heroes[1].passives = {GameConstants.PASSIVE_SWIFT_START: DataManager.get_item("windmill_badge").passive}
 	var badge: BattleEngine = BattleEngine.new(equipped, 9, true)
@@ -918,6 +919,51 @@ func _test_signatures() -> void:
 	fight._order.assign([0, 1, 2, 3])
 	_check.call(fight.act(GameConstants.BattleAction.SKILL, 2, "skill_spikes").is_empty() and fight.result() == before, "No strike or cost against watched target")
 	_play(fight, "skill_spikes", 3)
+
+
+func _test_frost_ward_and_spirit() -> void:
+	var setup: Dictionary = GameState.get_battle_setup("frost_sanctum_boss")
+	setup.heroes[0].passives = {GameConstants.PASSIVE_FROST_WARD: DataManager.get_item("frost_wind_seal").passive}
+	setup.heroes[0].vitals = {"hp": int(setup.heroes[0].stats.max_hp), "sp": 1}
+	var fight: BattleEngine = BattleEngine.new(setup, 42, true)
+	fight._order.assign([0, 1, 2])
+	var def_ev: Dictionary = fight.act(GameConstants.BattleAction.DEFEND)
+	_check.call(def_ev.get("resonance", false) and def_ev.get("resonance_name") == "霜风共鸣", "Frost Wind Seal triggers on defend")
+	_check.call(fight.unit(0).barrier > 0 and fight.unit(0).sp >= 4, "Frost Wind Seal grants barrier and SP")
+	var wins: int = 0
+	var party_setup: Dictionary = DataManager.get_battle_setup("frost_sanctum_boss", ["raine", "hilda"])
+	var g_state: Dictionary = GameState.to_save_dict()
+	var sim_save: Dictionary = g_state.duplicate(true)
+	sim_save.party_exp = 1600
+	sim_save.flags["flag_prologue_seal_obtained"] = true
+	sim_save.inventory = {"cable_bow": 1, "vent_shield": 1, "herb_broth": 4, "sage_tea": 2}
+	GameState.from_save_dict(sim_save)
+	GameState.equip("cable_bow", "raine")
+	GameState.equip("vent_shield", "hilda")
+	var tuned: Dictionary = GameState.get_battle_setup("frost_sanctum_boss")
+	GameState.from_save_dict(g_state)
+	for seed_idx: int in 64:
+		var sim: BattleEngine = BattleEngine.new(tuned, 300 + seed_idx)
+		var guard_rounds: int = 0
+		while sim.outcome == GameConstants.BattleOutcome.ACTIVE and guard_rounds < 80:
+			guard_rounds += 1
+			var slot: int = sim.current_actor()
+			var u: Dictionary = sim.unit(slot)
+			if u.enemy:
+				sim.enemy_step()
+			elif u.hp * 2 <= u.max_hp and sim.result().inventory.get("herb_broth", 0) > 0:
+				sim.act(GameConstants.BattleAction.ITEM, slot, "herb_broth")
+			elif u.id == "hilda" and sim.unit(0).hp * 2 <= sim.unit(0).max_hp and u.sp >= 7:
+				sim.act(GameConstants.BattleAction.SKILL, -1, "skill_skillet_feast", mini(1, u.bp))
+			elif u.id == "raine":
+				var spend: int = u.bp if sim.unit(2).shield == 0 else mini(2, u.bp)
+				sim.act(GameConstants.BattleAction.ATTACK, 2, "", spend)
+			else:
+				var h_spend: int = u.bp if sim.unit(2).shield == 0 else mini(1, u.bp)
+				sim.act(GameConstants.BattleAction.ATTACK, 2, "", h_spend)
+		if sim.outcome == GameConstants.BattleOutcome.VICTORY:
+			wins += 1
+	_check.call(party_setup.foes[0].id == "frost_mirror_spirit" and wins >= 56, "Frost Mirror Spirit 64-seed balance (%d/64 wins)" % wins)
 	fight = _course_fight("eve", {"den": 3})
 	var mark: Dictionary = _play(fight, "skill_snowtrail")
 	var recall: Dictionary = _play(fight, "skill_homing")

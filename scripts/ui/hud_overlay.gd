@@ -23,6 +23,22 @@ signal guide_requested()
 @onready var _companion_name: Label = $BottomBar/PartyPanel/CompanionBars/Name
 @onready var _companion_health: ProgressBar = $BottomBar/PartyPanel/CompanionBars/Health
 @onready var _companion_spirit: ProgressBar = $BottomBar/PartyPanel/CompanionBars/Spirit
+@onready var _extra_companions: Array[Dictionary] = [
+	{
+		"face": $BottomBar/PartyPanel/Companion2Face,
+		"bars": $BottomBar/PartyPanel/Companion2Bars,
+		"name": $BottomBar/PartyPanel/Companion2Bars/Name,
+		"health": $BottomBar/PartyPanel/Companion2Bars/Health,
+		"spirit": $BottomBar/PartyPanel/Companion2Bars/Spirit,
+	},
+	{
+		"face": $BottomBar/PartyPanel/Companion3Face,
+		"bars": $BottomBar/PartyPanel/Companion3Bars,
+		"name": $BottomBar/PartyPanel/Companion3Bars/Name,
+		"health": $BottomBar/PartyPanel/Companion3Bars/Health,
+		"spirit": $BottomBar/PartyPanel/Companion3Bars/Spirit,
+	},
+]
 @onready var toast_vbox: VBoxContainer = $ToastVBox
 @onready var party_label: Label = $BottomBar/PartyPanel/PartyLabel
 
@@ -172,8 +188,18 @@ func _refresh_companion() -> void:
 	var partner_id: String = GameState.get_follower_id()
 	var present: bool = not partner_id.is_empty() and DataManager.characters.has(partner_id)
 	_companion_divider.visible = present
-	_companion_face.visible = present
-	_companion_bars.visible = present
+	_fill_companion_badge(partner_id, _companion_face, _companion_bars, _companion_name, _companion_health, _companion_spirit)
+	var extras: Array[String] = GameState.get_follower_ids()
+	for i: int in _extra_companions.size():
+		var slot: Dictionary = _extra_companions[i]
+		var extra_id: String = extras[i + 1] if i + 1 < extras.size() else ""
+		_fill_companion_badge(extra_id, slot.face as TextureRect, slot.bars as VBoxContainer, slot.name as Label, slot.health as ProgressBar, slot.spirit as ProgressBar)
+
+
+func _fill_companion_badge(partner_id: String, face: TextureRect, bars: VBoxContainer, name_label: Label, health_bar: ProgressBar, spirit_bar: ProgressBar) -> void:
+	var present: bool = not partner_id.is_empty() and DataManager.characters.has(partner_id)
+	face.visible = present
+	bars.visible = present
 	if not present:
 		return
 	var partner: Dictionary = DataManager.characters[partner_id]
@@ -184,18 +210,18 @@ func _refresh_companion() -> void:
 	var vitals: Dictionary = GameState.vitals.get(partner_id, {})
 	var cur_hp: int = int(vitals.get("hp", max_hp))
 	var cur_sp: int = int(vitals.get("sp", max_sp))
-	_companion_face.texture = DataManager.get_portrait_texture(String(partner.get("portrait", "")))
-	_companion_name.text = "%s  Lv.%d" % [String(partner.get("name", "")), plv]
-	_companion_health.max_value = max_hp
-	_companion_health.value = cur_hp
-	_companion_spirit.max_value = maxi(1, max_sp)
-	_companion_spirit.value = cur_sp
+	face.texture = DataManager.get_portrait_texture(String(partner.get("portrait", "")))
+	name_label.text = "%s  Lv.%d" % [String(partner.get("name", "")), plv]
+	health_bar.max_value = max_hp
+	health_bar.value = cur_hp
+	spirit_bar.max_value = maxi(1, max_sp)
+	spirit_bar.value = cur_sp
 	var low_hp: bool = cur_hp * 4 <= max_hp
-	_companion_health.theme_type_variation = &"CriticalBar" if low_hp else &"HealthBar"
-	_companion_name.theme_type_variation = &"WarningLabel" if low_hp else &"AccentLabel"
+	health_bar.theme_type_variation = &"CriticalBar" if low_hp else &"HealthBar"
+	name_label.theme_type_variation = &"WarningLabel" if low_hp else &"AccentLabel"
 	var tip: String = "%s Lv.%d  ·  HP %d/%d  ·  SP %d/%d" % [String(partner.get("name", "")), plv, cur_hp, max_hp, cur_sp, max_sp]
-	_companion_face.tooltip_text = tip
-	_companion_bars.tooltip_text = tip
+	face.tooltip_text = tip
+	bars.tooltip_text = tip
 
 
 func _on_skit_button_pressed() -> void:

@@ -962,6 +962,153 @@
           "def": 3
         }
       }
+    },
+    "frost_wind_seal": {
+      "id": "frost_wind_seal",
+      "name": "霜风之印",
+      "category": "风信印",
+      "description": "破盾或防御时回复 3 SP 并获得 15% 生命护盾（每场战斗最多两次）。",
+      "roast": "奥古斯特只取走了星纹拓片。冰凉的印身贴着掌心，倒叫诺亚不再紧张。",
+      "initial_qty": 0,
+      "price": 0,
+      "battle_effect": null,
+      "passive": {
+        "slot": "resonance",
+        "type": "frost_ward",
+        "sp_gain": 3,
+        "barrier_percent": 15,
+        "limit": 2
+      }
+    },
+    "frost_star_charm": {
+      "id": "frost_star_charm",
+      "name": "霜纹星饰",
+      "category": "饰品",
+      "description": "修道院老窗框上摘下的冰蓝星坠，轻得像一片不化的霜花。",
+      "roast": "诺亚戴上之后，仍旧能在直路上走反，不过步子轻快了不少。",
+      "price": 120,
+      "initial_qty": 0,
+      "affix": {
+        "type": "echo",
+        "values": [
+          2
+        ],
+        "text": "使用 EX 招式时回复 %d BP"
+      },
+      "passive": {
+        "slot": "accessory",
+        "type": "town_craft",
+        "stat": "spd",
+        "value": 3
+      }
+    },
+    "frost_lens": {
+      "id": "frost_lens",
+      "name": "寒镜棱片",
+      "category": "饰品",
+      "description": "寒镜星灵翼端剥落的透明冰镜，对着雪光能映出细微裂纹。",
+      "roast": "莱恩拿它瞄远处的山脊，希尔达拿它照烤肉上有没有沾灰。",
+      "price": 135,
+      "initial_qty": 0,
+      "affix": {
+        "type": "rivet",
+        "values": [
+          15
+        ],
+        "text": "破防追击伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "accessory",
+        "type": "town_craft",
+        "stat": "atk",
+        "value": 3
+      }
+    },
+    "hot_spring_egg": {
+      "id": "hot_spring_egg",
+      "name": "温泉玉子",
+      "category": "料理",
+      "description": "白雾温泉硫磺水里慢浸出来的半熟蛋，壳温心软，两颗算一颗半。",
+      "roast": "切忌横向夹进星象法典，否则半里路后只能喝蛋花汤。",
+      "price": 22,
+      "initial_qty": 0,
+      "meal_effect": {
+        "type": "heal_hp",
+        "value": 65,
+        "duration_minutes": 720,
+        "bonuses": {
+          "def": 2,
+          "spd": 1
+        }
+      }
+    },
+    "abbey_lamb_stew": {
+      "id": "abbey_lamb_stew",
+      "name": "雪松炖羊肉",
+      "category": "料理",
+      "description": "修道院大铁锅慢火炖透的羊肉汤，喝下一碗，指尖立刻回暖。",
+      "roast": "诺亚离院前总嫌肉汤越熬越稀，这回终于尝到了锅底那块厚肋条。",
+      "price": 34,
+      "initial_qty": 0,
+      "meal_effect": {
+        "type": "heal_hp",
+        "value": 95,
+        "duration_minutes": 720,
+        "bonuses": {
+          "atk": 3,
+          "def": 2
+        }
+      }
+    },
+    "snow_bow": {
+      "id": "snow_bow",
+      "name": "霜银长弓",
+      "native": "frost_mirror",
+      "category": "主武器",
+      "description": "寒钟修道院铁匠按霜银工艺冷锻的猎弓，雪夜里弦音极轻。",
+      "roast": "拉弓不沾手汗，莱恩头回不用担心冻僵的指头滑弦。",
+      "price": 185,
+      "initial_qty": 0,
+      "affix": {
+        "type": "opening",
+        "values": [
+          14,
+          24
+        ],
+        "text": "第一轮攻击伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "bow",
+        "stat": "atk",
+        "value": 13
+      }
+    },
+    "frost_shield": {
+      "id": "frost_shield",
+      "name": "冰纹厚盾",
+      "native": "frost_mirror",
+      "category": "主武器",
+      "description": "包着霜银冷铁边的宽大圆盾，顶风雪挡连击都不带颤的。",
+      "roast": "希尔达试了试导热，宣布这面盾还是只用来挡招，煎蛋归老锅。",
+      "price": 180,
+      "initial_qty": 0,
+      "affix": {
+        "type": "vent",
+        "values": [
+          22,
+          38
+        ],
+        "text": "连挨数下时，从第二击起减伤 %d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "shield",
+        "stat": "def",
+        "value": 14
+      }
     }
   }
 }

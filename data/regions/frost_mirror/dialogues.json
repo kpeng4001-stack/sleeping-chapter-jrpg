@@ -29,19 +29,35 @@
       "id": "dlg_frost_arrival",
       "title": "第二章 · 白雾温泉乡",
       "staging": {
-        "focus": [288, 240],
+        "focus": [
+          288,
+          240
+        ],
         "actors": [
           {
             "id": "raine",
-            "pos": [294, 333],
+            "pos": [
+              294,
+              333
+            ],
             "facing": "up"
           },
           {
             "id": "hilda",
-            "pos": [252, 322],
+            "pos": [
+              252,
+              322
+            ],
             "facing": "left"
           },
-          {"id": "npc_noah", "pos": [186, 216], "facing": "down"}
+          {
+            "id": "npc_noah",
+            "pos": [
+              186,
+              216
+            ],
+            "facing": "down"
+          }
         ]
       },
       "lines": [
@@ -51,8 +67,14 @@
           "mood": "neutral",
           "text": "炉管刚卸完，希尔达追出两步，把信塞进回程车夫的羊皮袄。",
           "motion": {
-            "raine": [278, 283],
-            "hilda": [160, 323]
+            "raine": [
+              278,
+              283
+            ],
+            "hilda": [
+              160,
+              323
+            ]
           }
         },
         {
@@ -73,8 +95,14 @@
           "mood": "neutral",
           "text": "蓝门帘前，一个学徒抱着法典，往长出一截的袖口里揣温泉蛋。",
           "motion": {
-            "raine": [271, 247],
-            "hilda": [222, 267]
+            "raine": [
+              271,
+              247
+            ],
+            "hilda": [
+              222,
+              267
+            ]
           }
         },
         {
@@ -82,7 +110,10 @@
           "portrait": "hilda",
           "mood": "happy",
           "text": "小哥，你这蛋在哪儿买的？我在车上就闻见香了。",
-          "face": {"hilda": "up", "raine": "left"}
+          "face": {
+            "hilda": "up",
+            "raine": "left"
+          }
         },
         {
           "speaker": "诺亚",
@@ -96,14 +127,18 @@
           "portrait": "raine",
           "mood": "sweat",
           "text": "半里？那只红灯笼，站这儿能看清篮里剩几个蛋。",
-          "face": {"raine": "right"}
+          "face": {
+            "raine": "right"
+          }
         },
         {
           "speaker": "门内老板娘",
           "portrait": "",
           "mood": "neutral",
           "text": "诺亚！找你的三枚铜币！",
-          "emote": {"npc_noah": "!"}
+          "emote": {
+            "npc_noah": "!"
+          }
         },
         {
           "speaker": "旁白",
@@ -116,7 +151,9 @@
           "portrait": "raine",
           "mood": "happy",
           "text": "诺亚？半年前，麦穗镇南磨坊。你头发里那把草屑挑干净了？",
-          "face": {"raine": "left"}
+          "face": {
+            "raine": "left"
+          }
         },
         {
           "speaker": "诺亚",
@@ -150,7 +187,9 @@
           "mood": "serious",
           "text": "这号我认得。后院旧观测室的管件，怎么跑到山那边去了？",
           "pause": 0.2,
-          "emote": {"npc_noah": "?"}
+          "emote": {
+            "npc_noah": "?"
+          }
         },
         {
           "speaker": "诺亚",
@@ -177,7 +216,11 @@
           "portrait": "narrator",
           "mood": "neutral",
           "text": "羊叫了一声。东边冰湖旁，牧童拿树枝敲着冻在冰里的木栏。",
-          "face": {"raine": "right", "hilda": "right", "npc_noah": "right"}
+          "face": {
+            "raine": "right",
+            "hilda": "right",
+            "npc_noah": "right"
+          }
         },
         {
           "speaker": "诺亚",
@@ -191,6 +234,428 @@
         {
           "type": "set_flag",
           "key": "flag_ch2_arrived"
+        }
+      ]
+    },
+    "dlg_frost_snow_blocked": {
+      "id": "dlg_frost_snow_blocked",
+      "lines": [
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "neutral",
+          "text": "山道积雪还没清完。先帮东边冰湖的牧童找草地吧。",
+          "emphasis": "冰湖"
+        }
+      ],
+      "actions": []
+    },
+    "dlg_corridor_locked": {
+      "id": "dlg_corridor_locked",
+      "lines": [
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "serious",
+          "text": "回廊锁着。先核完北墙测雪尺和原册，拿到凭证再进。"
+        }
+      ],
+      "actions": []
+    },
+    "dlg_ice_door_frozen": {
+      "id": "dlg_ice_door_frozen",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "北面石门覆着厚冰，推上去纹丝不动。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "serious",
+          "text": "西墙有温泉蒸汽管。把热汽引向中央星棱镜试试。",
+          "emphasis": "星棱镜"
+        }
+      ],
+      "actions": []
+    },
+    "dlg_abbey_arrival": {
+      "id": "dlg_abbey_arrival",
+      "title": "第二章 · 寒钟修道院",
+      "staging": {
+        "focus": [
+          288,
+          260
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              288,
+              366
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              244,
+              370
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "noah",
+            "pos": [
+              332,
+              344
+            ],
+            "facing": "left"
+          }
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "推开厚重木门，寒气扑面而来，石砖冷得像口倒扣的铁钟。",
+          "motion": {
+            "raine": [
+              288,
+              316
+            ],
+            "hilda": [
+              246,
+              322
+            ],
+            "noah": [
+              334,
+              308
+            ]
+          }
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "sweat",
+          "text": "好家伙，这屋里比外头雪地还冷三分。你们平时在这儿吃饭？"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "serious",
+          "text": "饭堂北窗立着十二根测雪尺。近三年化冻多烧六车柴，账却没变。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "serious",
+          "text": "先核一遍北墙的十二根木尺。再看东北角那块新砖墙。",
+          "emphasis": "十二根木尺"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch2_abbey",
+          "value": true
+        },
+        {
+          "type": "unlock_codex",
+          "id": "codex_cold_bell_abbey"
+        },
+        {
+          "type": "add_map_progress",
+          "region": "frost_mirror",
+          "amount": 15
+        }
+      ]
+    },
+    "dlg_corridor_intercept": {
+      "id": "dlg_corridor_intercept",
+      "title": "第二章 · 冰晶回廊",
+      "staging": {
+        "focus": [
+          288,
+          280
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              288,
+              384
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              244,
+              390
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "noah",
+            "pos": [
+              332,
+              388
+            ],
+            "facing": "up"
+          }
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "极风修士",
+          "portrait": "",
+          "mood": "angry",
+          "text": "站住！把《三百年气象汇编》原册留下！"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "领头的白瓷面具哈出一团白气，眼孔立刻结霜，一头撞进石龛。",
+          "shake": 2.5
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "angry",
+          "text": "连村子搬哪儿了都没打听，就去拧红烟堡的阀？"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "serious",
+          "text": "要不是底下有人撬开道岔，七个矿工早埋在炉底了。"
+        },
+        {
+          "speaker": "极风修士",
+          "portrait": "",
+          "mood": "sad",
+          "text": "……那是塞恩哥。我们只想赶在封雪前引暖风回山谷。"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "serious",
+          "text": "七座牧村早就搬到热泉棚了。你们引错风口，反倒会淹了新村。"
+        },
+        {
+          "speaker": "极风修士",
+          "portrait": "",
+          "mood": "surprise",
+          "text": "搬走了？可修道院册子上……行，路让给你们，快去问大司祭。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "neutral",
+          "text": "北门冻死了。先开西侧热汽阀，再借中央星棱镜融冰。",
+          "emphasis": "热汽阀"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch2_zealots",
+          "value": true
+        },
+        {
+          "type": "unlock_book",
+          "id": "book_mask_antifog"
+        },
+        {
+          "type": "add_map_progress",
+          "region": "frost_mirror",
+          "amount": 15
+        }
+      ]
+    },
+    "dlg_frost_boss_intro": {
+      "id": "dlg_frost_boss_intro",
+      "title": "第二章 · 寒镜星灵",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "北坛寒光一闪，铜环与冰翼舒展，一尊星仪构体挡在印前。"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "surprise",
+          "text": "是寒镜星灵！它认不得原册，只把外乡人当成盗印的！"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "正好，拿盾和热火给它醒醒脑！莱恩，盯紧它的冰镜翼！"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch2_boss_intro",
+          "value": true
+        }
+      ]
+    },
+    "dlg_frost_august": {
+      "id": "dlg_frost_august",
+      "title": "第二章 · 一截羊毛袖筒",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "星钟停鸣。诺亚快步上前，从冰座中捧出凉透指尖的霜风之印。"
+        },
+        {
+          "speaker": "奥古斯特",
+          "portrait": "august",
+          "mood": "neutral",
+          "text": "诺亚。把冬粮契约最后一行念给我听。"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "sad",
+          "text": "凡离开册定牧地者，次年停拨冬粮……老师，您是为了救他们？"
+        },
+        {
+          "speaker": "奥古斯特",
+          "portrait": "august",
+          "mood": "sad",
+          "text": "三年前我如实报了新址，粮车空着折返。七月里，孩子轮流戴一只袖筒。"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "serious",
+          "text": "可假账瞒不过寒冬。村名改回旧址，粮车只会送去空屋门口。"
+        },
+        {
+          "speaker": "奥古斯特",
+          "portrait": "august",
+          "mood": "serious",
+          "text": "十年前你父亲也站过十三号窗劝我等。他一走十年，孩子等不起。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "serious",
+          "text": "我爹是去查风为什么堵了。拿旧址开闸，融水灌进热泉棚算谁的？"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "serious",
+          "text": "原册我带走了，老师。下趟粮船我亲自去码头守，谁退单我挡着。"
+        },
+        {
+          "speaker": "奥古斯特",
+          "portrait": "august",
+          "mood": "neutral",
+          "text": "……我只取星纹拓片。给你们一趟粮船的时间。河口封冰，我便登岛。"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch2_seal_obtained",
+          "value": true
+        },
+        {
+          "type": "add_item",
+          "id": "frost_wind_seal",
+          "qty": 1
+        },
+        {
+          "type": "unlock_codex",
+          "id": "codex_august"
+        },
+        {
+          "type": "add_map_progress",
+          "region": "frost_mirror",
+          "amount": 25
+        }
+      ]
+    },
+    "dlg_frost_departure": {
+      "id": "dlg_frost_departure",
+      "title": "第二章 · 划掉「奉敕登岛」",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "莱恩掏出通行证，借诺亚的红笔划掉了「奉敕登岛」四个字。"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "修道院大门贴上七张新门牌，牧童正把第七只空粮筐抱上邮橇。"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "neutral",
+          "text": "我买了三张去佩尔拉港的票。天书是假的，你们要回麦穗镇……"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "happy",
+          "text": "退什么退。车尾位子留给我，免得你半道又绕回卖蛋摊。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "第七只空筐归我。袍子给我，咱一块儿去盯着粮船出港！"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "embarrassed",
+          "text": "我晕船，不会砍价，还老忘眼镜放哪儿了。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "happy",
+          "text": "巧了，这位老忘留饭，我老忘画厕所。风信旅团，第三人入列！"
+        }
+      ],
+      "actions": [
+        {
+          "type": "join_party",
+          "id": "noah"
+        },
+        {
+          "type": "set_flag",
+          "key": "flag_party_noah_joined",
+          "value": true
+        },
+        {
+          "type": "set_flag",
+          "key": "flag_ch2_completed",
+          "value": true
+        },
+        {
+          "type": "add_map_progress",
+          "region": "frost_mirror",
+          "amount": 15
         }
       ]
     }

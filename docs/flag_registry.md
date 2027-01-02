@@ -102,6 +102,20 @@
 | `flag_fed_cat_soot` | `world_state` | `red_canyon/interactables.json::cat_soot` (请客) | `cat_soot` 投喂后切换默认对白 | 已用香烤小鱼投喂红烟堡换班房铁灰矿猫并获赠两袋铁砂 |
 | `flag_joe_letter_02_started` | `side_quest` | `greenfield/interactables.json::npc_postman_joe` (第一章完结后) | `npc_postman_joe` 与 `tavern_counter` 交信分支 | 接取老邮差乔第 2 封信（《写给铁砧酒馆老板娘的炖菜改良方》） |
 | `flag_joe_letter_02_done` | `side_quest` | `red_canyon/interactables.json::tavern_counter` (交信分支) | `npc_postman_joe`、`tavern_counter` 回访及任务页结算 | 完成铁砧酒馆旧信（铁砧辣炖肉 ×2、45 G、旧炖菜方与老制图师见闻） |
+| `flag_ch2_abbey` | `main_gate` | `frost_mirror/dialogues.json::dlg_abbey_arrival` | 寒钟修道院抵达与手记 | 踏入寒钟修道院饭堂 |
+| `flag_ch2_rulers` | `main_gate` | `frost_mirror/interactables.json::abbey_snow_rulers` | `abbey_sealed_window` 与修道院提示 | 核对北墙十二根测雪木尺 |
+| `flag_ch2_window` | `main_gate` | `frost_mirror/interactables.json::abbey_sealed_window` | `abbey_ledger_desk` 与修道院提示 | 撬开第十三扇暗窗取出原册 |
+| `flag_ch2_glass_revealed` | `main_gate` | `frost_mirror/interactables.json::abbey_ledger_desk` | 冰晶回廊入口与抵达演出 | 修灶菜单覆上投影玻璃片拆穿假天书 |
+| `flag_ch2_zealots` | `main_gate` | `frost_mirror/dialogues.json::dlg_corridor_intercept` | 冰晶回廊抵达与小剧场 | 冰晶回廊截停极风教团并得知塞恩善举 |
+| `flag_ch2_steam_west` | `world_state` | `frost_mirror/interactables.json::ice_vent_west` | `ice_mirror_center` 与冰晶回廊提示 | 拧开西侧温泉热汽阀 |
+| `flag_ch2_ice_thawed` | `main_gate` | `frost_mirror/interactables.json::ice_mirror_center` | 霜镜祭坛入口与星灵遭遇 | 借星棱镜折热汽融开北面冰门 |
+| `flag_ch2_boss_intro` | `main_gate` | `frost_mirror/dialogues.json::dlg_frost_boss_intro` | `frost_sanctum_boss` 开战前置 | 霜镜祭坛寒镜星灵战前演出 |
+| `flag_ch2_boss_defeated` | `main_gate` | `frost_sanctum_boss` 胜利结算 | 明雷生成与战后对质续演 | 击停寒镜星灵 |
+| `flag_ch2_seal_obtained` | `main_gate` | `frost_mirror/dialogues.json::dlg_frost_august` | 霜镜音乐变奏与手记 | 取出霜风之印并直面奥古斯特 |
+| `flag_party_noah_joined` | `main_gate` | `frost_mirror/dialogues.json::dlg_frost_departure` | 诺亚离摊、人物小传与营火剧场 | 诺亚正式加入风信旅团 |
+| `flag_ch2_completed` | `main_gate` | `frost_mirror/dialogues.json::dlg_frost_departure` | 第二章完结、任务经验与后续启程 | 划掉奉敕登岛，整备南下佩尔拉港 |
+| `flag_joe_letter_03_started` | `side_quest` | `greenfield/interactables.json::npc_postman_joe` | `abbey_refectory_desk` 交信分支 | 接取老邮差乔第 3 封信（《晴空素描》） |
+| `flag_joe_letter_03_done` | `side_quest` | `frost_mirror/interactables.json::abbey_refectory_desk` | `npc_postman_joe`、修道院代收桌回访与技艺点 +1 | 完成寒钟修道院旧信（霜纹星饰、60 G、晴空素描见闻） |
 
 主线手记按[旅程表](../data/journey.json)记录序章八步和第一章九步。苏醒视为已走完或跳过序幕。独行时以 `morning` 暂代当前目标，收信与早餐不额外占用纸页或剧情开关。矿轨抵达、战前独白与巨像胜利既供演出和续接使用，也更新当前目标。纸页从步骤推导，没有单独的领取开关。旧档恢复时只推断必经步骤，支线和可选的世界状态不参与。
 

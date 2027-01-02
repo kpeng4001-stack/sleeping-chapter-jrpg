@@ -267,6 +267,63 @@
       "subtitle": "第一章 Boss · 护盾 6 · 弱点：冰 / 弓 / 匕",
       "description": "守在红烟堡锻炉大厅深处的古代控火机兵。因背后测温管错接在报废冷管上，炉膛早已烧得发白，它却仍以为炉火将熄而拼命铲煤。",
       "roast_note": "「炉门烫得我握不住笔。往旁边挪半步，那截冷管上居然还挂着水珠。」"
+    },
+    "codex_frost_moth": {
+      "id": "codex_frost_moth",
+      "title": "霜镜蛾",
+      "subtitle": "Lv.5 · 护盾 2 · 弱点：弓 / 火 / 风",
+      "category": "魔物",
+      "description": "栖息在冰晶回廊冷壁上的透明星蛾，翅脉结着细霜，畏惧箭矢、火焰与疾风。",
+      "roast_note": "诺亚试图拿尺量它的翅展，结果眼镜片先结了一层白霜。"
+    },
+    "codex_ice_hare": {
+      "id": "codex_ice_hare",
+      "title": "雪铃兔",
+      "subtitle": "Lv.5 · 护盾 3 · 弱点：盾 / 火 / 雷",
+      "category": "魔物",
+      "description": "颈间系着修道院失落小铜铃的高原雪兔，敏捷好动，擅长用铃声鼓舞同伴。",
+      "roast_note": "希尔达追了三步没摸到耳朵，倒先被铃声震醒了瞌睡。"
+    },
+    "codex_bell_construct": {
+      "id": "codex_bell_construct",
+      "title": "寒钟铜偶",
+      "subtitle": "Lv.6 · 护盾 3 · 弱点：盾 / 火 / 雷",
+      "category": "魔物",
+      "description": "寒钟修道院早年铸造的报时铜偶，表面挂满冰凌，遇袭时会替同伴格挡重击。",
+      "roast_note": "敲起来声音比麦穗镇的路钟闷半拍，看来里头灌了不少冰碴。"
+    },
+    "codex_frost_mirror_spirit": {
+      "id": "codex_frost_mirror_spirit",
+      "title": "寒镜星灵",
+      "subtitle": "第二章 Boss · 护盾 6 · 弱点：弓 / 火 / 雷",
+      "category": "魔物",
+      "description": "镇守霜风之印的古代星仪构体，双翼折射极北星光，敲响冰钟便能掀起凛冬寒雷。",
+      "roast_note": "打停之后掉下一片剔透冰镜，诺亚盯着上面的刻度算了半个时辰。"
+    },
+    "codex_august": {
+      "id": "codex_august",
+      "title": "大司祭 · 奥古斯特",
+      "subtitle": "寒钟修道院大司祭",
+      "category": "人物",
+      "portrait": "august",
+      "description": "诺亚的恩师。三年前亲眼见热泉棚孩童分戴一只羊毛袖筒取暖后，篡改汇编并投下假天书，想借旧星盘强引暖风救北境。",
+      "roast_note": "臂弯里还挂着替诺亚缝好的旧冬袍袖口，骂名却打算一个人扛。"
+    },
+    "codex_sunny_sketch": {
+      "id": "codex_sunny_sketch",
+      "title": "十年前的晴空素描",
+      "subtitle": "乔的第三封旧信",
+      "category": "风物",
+      "description": "莱恩父亲十年前寄给第十三扇窗年轻修士的湖岸晴空素描。那位修士正是当年的奥古斯特。",
+      "roast_note": "画角留着一行小字：等冰线退回去，再请你看一回七月无雪的湖。"
+    },
+    "codex_cold_bell_abbey": {
+      "id": "codex_cold_bell_abbey",
+      "title": "寒钟修道院与第十三扇窗",
+      "subtitle": "霜镜高地 · 崖顶古院",
+      "category": "地标",
+      "description": "立在雪崖之上的石砌修道院，饭堂窗台立着十二根测雪木尺，第十三扇暗窗后藏着三百年真实账册与假天书投影玻璃片。",
+      "roast_note": "修灶菜单往玻璃片上一按，全大陆沸沸扬扬的八字神谕瞬间露了底。"
     }
   }
 }

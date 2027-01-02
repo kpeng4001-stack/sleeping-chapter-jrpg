@@ -9,7 +9,7 @@ from .tables import REGIONAL, region_dirs
 ACTION_FIELDS = {
     "handover": {"id", "requires_flag", "key", "rewards"},
     "add_item": {"id", "qty"}, "add_gold": {"amount"}, "add_map_progress": {"region", "amount"},
-    "recover_party": set(), "set_flag": {"key", "value"}, "toast": {"text"},
+    "recover_party": set(), "join_party": {"id"}, "set_flag": {"key", "value"}, "toast": {"text"},
     "unlock_book": {"id"}, "unlock_skit": {"id"}, "unlock_codex": {"id"},
 }
 COUNTS = {"inspect_count_eq", "inspect_count_gte", "min_explored_objects"}
@@ -107,6 +107,8 @@ def check_interactions(data: dict) -> list[str]:
             fail(path, "set_flag value must be a boolean")
         if kind in ("handover", "add_item") and (not isinstance(obj.get("id"), str) or obj["id"] not in items):
             fail(path, "unknown item")
+        if kind == "join_party" and (not isinstance(obj.get("id"), str) or obj["id"] not in data.get("characters", {}).get("characters", {})):
+            fail(path, "unknown character")
         if kind == "add_item" and (type(obj.get("qty", 1)) is not int or obj.get("qty", 1) < 1):
             fail(path, "qty must be a positive integer")
         if kind in {"add_gold", "add_map_progress"}:

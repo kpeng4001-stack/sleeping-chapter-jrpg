@@ -9,7 +9,8 @@
       "room_bell_meadow",
       "room_old_windmill_ruin",
       "room_west_border_gate",
-      "room_frost_springs"
+      "room_frost_springs",
+      "room_frost_sanctum"
     ],
     "wake_times": [
       600,

@@ -369,6 +369,12 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 		actor.add_heat(1, round_number)
 		_recover(actor, GameConstants.HEAL_SP, int(actor.combat.focus) + actor.bonus(GameConstants.TALENT_BANKED), effects)
 		_restore_percent(actor, actor.talent(GameConstants.TALENT_BALLAST), effects)
+		var ward: Dictionary = actor.frost_ward()
+		if not ward.is_empty():
+			_recover(actor, GameConstants.HEAL_SP, int(ward.sp_gain), effects)
+			actor.barrier = maxi(actor.barrier, roundi(float(actor.stats.max_hp) * float(ward.barrier_percent) / 100.0))
+			event["resonance"] = true
+			event["resonance_name"] = "霜风共鸣"
 	var blaze: Dictionary = actor.blaze_boost(boost) if not actor.enemy and (action == GameConstants.BattleAction.ATTACK or skill.get("hits", 0) > 0) else {}
 	var blaze_bonus: float = float(blaze.damage_percent) / 100.0 if not blaze.is_empty() else 0.0
 	if skill.has("line"):
@@ -425,6 +431,13 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 			if actor.on_break(round_number, _rules):
 				event["resonance"] = true
 				event["resonance_name"] = "青风共鸣"
+			else:
+				var ward: Dictionary = actor.frost_ward()
+				if not ward.is_empty():
+					_recover(actor, GameConstants.HEAL_SP, int(ward.sp_gain), effects)
+					actor.barrier = maxi(actor.barrier, roundi(float(actor.stats.max_hp) * float(ward.barrier_percent) / 100.0))
+					event["resonance"] = true
+					event["resonance_name"] = "霜风共鸣"
 	for foe: BattleUnit in _living(true):
 		if foe.marked_by == actor.slot:
 			foe.marked_by = -1
