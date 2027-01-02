@@ -964,7 +964,8 @@ class Schema:
             if not bounds:
                 continue
             ambience = room.get("ambience", {})
-            if not isinstance(ambience, dict) or ambience.get("particles", "") not in ("", "dust_motes", "wind_petals", "snow"):
+            if not isinstance(ambience, dict) or ambience.get("particles", "") not in (
+                    "", "dust_motes", "wind_petals", "snow", "sea_breeze", "fireflies", "sand_drift", "star_motes"):
                 self.fail(path + ".ambience", "unknown particle mode")
             if room["tile_size"] != 32:
                 self.fail(path + ".tile_size", "expected 32")

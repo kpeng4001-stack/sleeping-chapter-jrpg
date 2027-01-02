@@ -79,6 +79,10 @@ class SchemaTests(unittest.TestCase):
         self.assert_rejected("lines[0].requires_book", "lines[1].requires_skit", "dialogue may have no visible lines")
 
     def test_unknown_particle_mode_is_rejected(self):
+        for mode in ("", "dust_motes", "wind_petals", "snow", "sea_breeze", "fireflies", "sand_drift", "star_motes"):
+            with self.subTest(mode=mode):
+                self.data["rooms"]["rooms"]["room_frost_springs"]["ambience"]["particles"] = mode
+                self.assertEqual(schema.check(self.data, ROOT), [])
         self.data["rooms"]["rooms"]["room_frost_springs"]["ambience"]["particles"] = "sno"
         self.assert_rejected("room_frost_springs.ambience")
 

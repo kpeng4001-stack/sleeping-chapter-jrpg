@@ -6,7 +6,21 @@ const BRUSH: Texture2D = preload("res://assets/sprites/ui/atlas_brush.svg")
 
 const WORLD: Texture2D = preload("res://assets/sprites/ui/chart_world.png")
 const REGION: Texture2D = preload("res://assets/sprites/ui/chart_valley.png")
+const CHART_FROST: Texture2D = preload("res://assets/sprites/ui/chart_frost.png")
+const CHART_CORAL: Texture2D = preload("res://assets/sprites/ui/chart_coral.png")
+const CHART_FOREST: Texture2D = preload("res://assets/sprites/ui/chart_forest.png")
+const CHART_SAND: Texture2D = preload("res://assets/sprites/ui/chart_sand.png")
+const CHART_STAR: Texture2D = preload("res://assets/sprites/ui/chart_star.png")
 const TOWN: Texture2D = preload("res://assets/sprites/ui/chart_town.png")
+const SHEET_ORDER := ["valley", "frost_mirror", "coral_port", "emerald_forest", "white_sand", "star_island"]
+const REGION_CHARTS := {
+	"valley": {"title": "绿野 · 赤铜峡谷", "short": "绿野峡谷", "texture": REGION, "regions": ["greenfield", "red_canyon"]},
+	"frost_mirror": {"title": "霜镜高地", "short": "霜镜高地", "texture": CHART_FROST, "regions": ["frost_mirror"]},
+	"coral_port": {"title": "珊瑚商都", "short": "珊瑚商都", "texture": CHART_CORAL, "regions": ["coral_port"]},
+	"emerald_forest": {"title": "翠影古林", "short": "翠影古林", "texture": CHART_FOREST, "regions": ["emerald_forest"]},
+	"white_sand": {"title": "白沙古国", "short": "白沙古国", "texture": CHART_SAND, "regions": ["white_sand"]},
+	"star_island": {"title": "中央星岛", "short": "中央星岛", "texture": CHART_STAR, "regions": ["star_island"]},
+}
 const INK := Color("402619")
 const RUST := Color("972d1b")
 const GOLD := Color("ffdf93")
@@ -48,26 +62,26 @@ const SITES := {
 	"room_red_shift": ["换班房", Vector2(0.586, 0.166)],
 	"room_iron_pot": ["铁砧酒馆", Vector2(0.362, 0.088)],
 	"room_ember_hall": ["锻炉大厅", Vector2(0.165, 0.188)],
-	"room_frost_springs": ["白雾温泉乡", Vector2(0.858, 0.078)],
-	"room_cold_bell_abbey": ["寒钟修道院", Vector2(0.858, 0.168)],
-	"room_ice_corridor": ["冰晶回廊", Vector2(0.620, 0.078)],
-	"room_frost_sanctum": ["霜镜祭坛", Vector2(0.362, 0.246)],
-	"room_coral_harbor": ["佩尔拉港", Vector2(0.163, 0.782)],
-	"room_halfmoon_shop": ["半月堂", Vector2(0.163, 0.878)],
-	"room_tide_auction": ["潮汐拍卖阁", Vector2(0.844, 0.818)],
-	"room_coral_lighthouse": ["佩尔拉灯塔", Vector2(0.844, 0.912)],
-	"room_canopy_village": ["树冠村", Vector2(0.163, 0.340)],
-	"room_glow_herbs": ["荧光草坡", Vector2(0.163, 0.425)],
-	"room_marsh_boardwalk": ["湿气栈道", Vector2(0.163, 0.510)],
-	"room_root_sanctum": ["巨树主根殿", Vector2(0.844, 0.425)],
-	"room_sundial_oasis": ["日晷绿洲", Vector2(0.494, 0.460)],
-	"room_sandship_port": ["沙舟港", Vector2(0.494, 0.545)],
-	"room_sunken_library": ["沉沙图书馆", Vector2(0.494, 0.740)],
-	"room_dry_riverbed": ["干河床", Vector2(0.494, 0.822)],
-	"room_star_pier": ["天枢靠泊台", Vector2(0.165, 0.088)],
-	"room_wind_eye_tower": ["逆转风眼塔", Vector2(0.362, 0.166)],
-	"room_nightwatch_hall": ["观星值夜室", Vector2(0.844, 0.505)],
-	"room_astrolabe_summit": ["塔顶星盘", Vector2(0.586, 0.252)]
+	"room_frost_springs": ["白雾温泉乡", Vector2(0.560, 0.770)],
+	"room_cold_bell_abbey": ["寒钟修道院", Vector2(0.240, 0.560)],
+	"room_ice_corridor": ["冰晶回廊", Vector2(0.760, 0.440)],
+	"room_frost_sanctum": ["霜镜祭坛", Vector2(0.390, 0.280)],
+	"room_coral_harbor": ["佩尔拉港", Vector2(0.360, 0.730)],
+	"room_halfmoon_shop": ["半月堂", Vector2(0.760, 0.760)],
+	"room_tide_auction": ["潮汐拍卖阁", Vector2(0.360, 0.360)],
+	"room_coral_lighthouse": ["佩尔拉灯塔", Vector2(0.720, 0.270)],
+	"room_canopy_village": ["树冠村", Vector2(0.230, 0.560)],
+	"room_glow_herbs": ["荧光草坡", Vector2(0.520, 0.810)],
+	"room_marsh_boardwalk": ["湿气栈道", Vector2(0.770, 0.600)],
+	"room_root_sanctum": ["巨树主根殿", Vector2(0.630, 0.340)],
+	"room_sundial_oasis": ["日晷绿洲", Vector2(0.350, 0.580)],
+	"room_sandship_port": ["沙舟港", Vector2(0.390, 0.840)],
+	"room_sunken_library": ["沉沙图书馆", Vector2(0.360, 0.300)],
+	"room_dry_riverbed": ["干河床", Vector2(0.760, 0.560)],
+	"room_star_pier": ["天枢靠泊台", Vector2(0.510, 0.830)],
+	"room_wind_eye_tower": ["逆转风眼塔", Vector2(0.730, 0.560)],
+	"room_nightwatch_hall": ["观星值夜室", Vector2(0.260, 0.520)],
+	"room_astrolabe_summit": ["塔顶星盘", Vector2(0.500, 0.330)]
 }
 
 enum Zoom { WORLD, REGION, TOWN }
@@ -75,9 +89,11 @@ enum Zoom { WORLD, REGION, TOWN }
 var _zoom: Zoom
 var _current: Dictionary
 var _site: String
+var _sheet: String = "valley"
 var _travel_sites: Array[String] = []
 var _selected_site: String = ""
 var _site_rows: Dictionary = {}
+var _sheet_pills: Dictionary = {}
 
 
 var destination: String = ""
@@ -107,6 +123,7 @@ func toggle(player: Vector2) -> void:
 	_room = DataManager.get_room(GameConstants.TOWN_ROOM_ID)
 	_zoom = Zoom.TOWN if _current.has("guide") else Zoom.REGION
 	_site = _current.id if SITES.has(_current.id) else GameConstants.TOWN_ROOM_ID
+	_sheet = _sheet_for_region(String(_current.get("region", "greenfield")))
 	_page = Page.MAP
 	_refresh_travel_sites()
 	destination = GameState.room_guidance().get("pin", "") if _current.has("guide") else ""
@@ -146,16 +163,64 @@ func toggle(player: Vector2) -> void:
 	queue_redraw()
 
 
+func _sheet_for_region(region: String) -> String:
+	if region in ["greenfield", "red_canyon"]:
+		return "valley"
+	return region if REGION_CHARTS.has(region) else "valley"
+
+
+func _sheet_sites(sheet: String) -> Array[String]:
+	var regions: Array = REGION_CHARTS.get(sheet, {}).get("regions", [])
+	var ids: Array[String] = []
+	for id: String in SITES:
+		if String(DataManager.rooms[id].region) in regions:
+			ids.append(id)
+	return ids
+
+
+func _available_sheets() -> Array[String]:
+	var current_sheet: String = _sheet_for_region(String(_current.get("region", "greenfield")))
+	var sheets: Array[String] = []
+	for sheet: String in SHEET_ORDER:
+		if sheet == current_sheet:
+			sheets.append(sheet)
+			continue
+		for id: String in _sheet_sites(sheet):
+			if id == _site or id in _travel_sites:
+				sheets.append(sheet)
+				break
+	return sheets
+
+
 func _refresh_travel_sites() -> void:
 	_travel_sites = GameState.fast_travel_sites()
+	var sheets: Array[String] = _available_sheets()
+	if _sheet not in sheets and not sheets.is_empty():
+		_sheet = sheets[0]
+	_pick_sheet_selection()
+
+
+func _pick_sheet_selection() -> void:
+	if not _selected_site.is_empty() and GameState.can_fast_travel(_selected_site) and _selected_site in _sheet_sites(_sheet):
+		return
 	_selected_site = ""
+	for id: String in _sheet_sites(_sheet):
+		if id != _site and id in _travel_sites and GameState.can_fast_travel(id):
+			_selected_site = id
+			return
 	for id: String in _travel_sites:
 		if id != _site and GameState.can_fast_travel(id):
 			_selected_site = id
-			break
+			return
 
 
 func _travel_targets() -> Array[String]:
+	var local: Array[String] = []
+	for id: String in _sheet_sites(_sheet):
+		if id in _travel_sites and GameState.can_fast_travel(id):
+			local.append(id)
+	if not local.is_empty():
+		return local
 	var targets: Array[String] = []
 	for id: String in _travel_sites:
 		if GameState.can_fast_travel(id):
@@ -163,16 +228,27 @@ func _travel_targets() -> Array[String]:
 	return targets
 
 
+func _world_targets() -> Array[String]:
+	var hubs: Array[String] = []
+	for land_id: String in LANDS:
+		var hub: String = String(REGION_HUBS.get(land_id, ""))
+		if not hub.is_empty() and GameState.can_fast_travel(hub):
+			hubs.append(hub)
+	return hubs
+
+
 func select_site(direction: int) -> void:
-	if not visible or _zoom != Zoom.REGION:
+	if not visible or _zoom not in [Zoom.REGION, Zoom.WORLD]:
 		return
-	var targets: Array[String] = _travel_targets()
+	var targets: Array[String] = _world_targets() if _zoom == Zoom.WORLD else _travel_targets()
 	if targets.is_empty():
 		return
 	var idx: int = targets.find(_selected_site)
 	var next: String = targets[0] if idx < 0 else targets[posmod(idx + direction, targets.size())]
 	if next != _selected_site:
 		_selected_site = next
+		if _zoom == Zoom.REGION:
+			_sheet = _sheet_for_region(String(DataManager.rooms[_selected_site].region))
 		EventBus.sfx_requested.emit("cursor", -10.0)
 		queue_redraw()
 
@@ -204,6 +280,15 @@ func click_at(point: Vector2) -> void:
 					confirm_travel()
 					return
 	if _zoom == Zoom.REGION:
+		for sheet_key: String in _sheet_pills:
+			if (_sheet_pills[sheet_key] as Rect2).has_point(point):
+				if sheet_key != _sheet:
+					_sheet = sheet_key
+					_pick_sheet_selection()
+					AtlasMotion.on(self).play(AtlasMotion.Cue.FOCUS, false, Vector2(120, 71))
+					EventBus.sfx_requested.emit("cursor", -10.0)
+					queue_redraw()
+				return
 		if FOOTER_TRAVEL.has_point(point) and GameState.can_fast_travel(_selected_site):
 			confirm_travel()
 			return
@@ -225,7 +310,9 @@ func click_at(point: Vector2) -> void:
 
 
 func _hit_region_site(point: Vector2) -> String:
-	for id: String in _travel_targets():
+	for id: String in _sheet_sites(_sheet):
+		if not GameState.can_fast_travel(id):
+			continue
 		var center: Vector2 = REGION_FRAME.position + REGION_FRAME.size * Vector2(SITES[id][1])
 		if Rect2(center - Vector2(67, 21), Vector2(134, 42)).has_point(point):
 			return id
@@ -235,9 +322,22 @@ func _hit_region_site(point: Vector2) -> String:
 
 
 func switch_page(direction: int = 1) -> void:
-	if visible and _zoom != Zoom.TOWN:
+	if not visible:
+		return
+	if _zoom == Zoom.REGION:
+		var sheets: Array[String] = _available_sheets()
+		if sheets.size() > 1:
+			var idx: int = sheets.find(_sheet)
+			_sheet = sheets[posmod(idx + direction, sheets.size())]
+			_pick_sheet_selection()
+			AtlasMotion.on(self).play(AtlasMotion.Cue.FOCUS, direction < 0, Vector2(120, 71))
+			EventBus.sfx_requested.emit("cursor", -10.0)
+			queue_redraw()
+			return
 		change_zoom(direction)
-	elif visible:
+	elif _zoom != Zoom.TOWN:
+		change_zoom(direction)
+	else:
 		_page = posmod(_page + direction, Page.size()) as Page
 		AtlasMotion.on(self).play(AtlasMotion.Cue.FOCUS, direction < 0, Vector2(120, 71))
 		queue_redraw()
@@ -252,6 +352,10 @@ func change_zoom(direction: int) -> void:
 	_page = Page.MAP
 	if _zoom == Zoom.REGION:
 		_refresh_travel_sites()
+	elif _zoom == Zoom.WORLD:
+		var hubs: Array[String] = _world_targets()
+		if _selected_site not in hubs:
+			_selected_site = hubs[0] if not hubs.is_empty() else ""
 	queue_redraw()
 
 
@@ -284,8 +388,9 @@ func _draw() -> void:
 	draw_rect(get_rect(), Color("20170dcc"))
 	draw_style_box(get_theme_stylebox("panel", "Folio"), Rect2(25, 18, 1030, 924))
 	var titles: PackedStringArray = ["镇内导览", "居民行踪", "街坊人家"]
-	var title: String = ["苍环大陆", "苍环各地", "麦穗镇 · " + titles[_page]][_zoom]
-	_write(Vector2(88, 92), title, 440, 34, INK, true)
+	var region_title: String = String(REGION_CHARTS.get(_sheet, {}).get("title", "苍环各地"))
+	var title: String = ["苍环大陆", region_title, "麦穗镇 · " + titles[_page]][_zoom]
+	_write(Vector2(88, 92), title, 450, 34, INK, true)
 	for i: int in Zoom.size():
 		var tab: Rect2 = _map_tab(i)
 		if i == _zoom:
@@ -309,10 +414,18 @@ func _draw() -> void:
 		if _point.is_finite():
 			_compass(TOWN_FRAME.position + _point * factor)
 	var local: bool = _zoom == Zoom.TOWN
-	_footer_button(FOOTER_PREV, "←  " + (titles[_page - 1] if local else ZOOM_NAMES[_zoom - 1]), INK)
-	_footer_button(FOOTER_NEXT, (titles[(_page + 1) % Page.size()] if local else ZOOM_NAMES[(_zoom + 1) % Zoom.size()]) + "  →", INK)
+	var sheets: Array[String] = _available_sheets()
+	if _zoom == Zoom.REGION and sheets.size() > 1:
+		var idx: int = maxi(0, sheets.find(_sheet))
+		var prev_sheet: String = sheets[posmod(idx - 1, sheets.size())]
+		var next_sheet: String = sheets[posmod(idx + 1, sheets.size())]
+		_footer_button(FOOTER_PREV, "←  " + String(REGION_CHARTS[prev_sheet].short), INK)
+		_footer_button(FOOTER_NEXT, String(REGION_CHARTS[next_sheet].short) + "  →", INK)
+	else:
+		_footer_button(FOOTER_PREV, "←  " + (titles[_page - 1] if local else ZOOM_NAMES[_zoom - 1]), INK)
+		_footer_button(FOOTER_NEXT, (titles[(_page + 1) % Page.size()] if local else ZOOM_NAMES[(_zoom + 1) % Zoom.size()]) + "  →", INK)
 	var gp: bool = GameState.gamepad_mode
-	if _zoom == Zoom.REGION and GameState.can_fast_travel(_selected_site):
+	if _zoom in [Zoom.REGION, Zoom.WORLD] and GameState.can_fast_travel(_selected_site):
 		draw_style_box(get_theme_stylebox(&"normal", &"PrimaryAction"), FOOTER_TRAVEL)
 		var label: String = "快速前往 · %s  %s" % [String(SITES[_selected_site][0]), InputPrompts.bracket(GameConstants.ACTION_INTERACT, gp)]
 		_write(FOOTER_TRAVEL.position + Vector2(0, 29), label, int(FOOTER_TRAVEL.size.x), 19, Color("2e170a"), true, HORIZONTAL_ALIGNMENT_CENTER)
@@ -338,7 +451,9 @@ func _draw_world() -> void:
 	_frame(area, WORLD)
 	for id: String in LANDS:
 		var land: Array = LANDS[id]
-		_stamp(area.position + area.size * Vector2(land[1]), land[0], id == _current.region, not DataManager.REGION_DIRS.has(id))
+		var hub: String = String(REGION_HUBS.get(id, ""))
+		var chosen: bool = not hub.is_empty() and hub == _selected_site and GameState.can_fast_travel(hub)
+		_stamp(area.position + area.size * Vector2(land[1]), land[0], id == _current.region, not DataManager.REGION_DIRS.has(id), Color("273c37"), chosen)
 	_write(Vector2(422, 343), "星　镜　海", 236, 26, CREAM, true, HORIZONTAL_ALIGNMENT_CENTER)
 	var legend := Rect2(122, 760, 428, 44)
 	_card(legend, Color("d8ab68b8"))
@@ -356,55 +471,75 @@ func _draw_world() -> void:
 
 func _draw_region() -> void:
 	var area := REGION_FRAME
-	_frame(area, REGION)
-	for id: String in SITES:
+	var chart_info: Dictionary = REGION_CHARTS.get(_sheet, REGION_CHARTS["valley"])
+	_frame(area, chart_info.texture)
+	var sheet_ids: Array[String] = _sheet_sites(_sheet)
+	for id: String in sheet_ids:
 		var start: Vector2 = area.position + area.size * Vector2(SITES[id][1])
 		var site_room: Dictionary = DataManager.get_room(id)
 		for door: Dictionary in site_room.portals:
 			var next: String = door.target_room
-			if not SITES.has(next) or id >= next:
+			if next not in sheet_ids or id >= next:
 				continue
-			if site_room.region == "red_canyon" or next == "room_wind_cellar":
+			if _sheet != "valley" or site_room.region == "red_canyon" or next == "room_wind_cellar":
 				var end: Vector2 = area.position + area.size * Vector2(SITES[next][1])
 				draw_line(start, end, INK, 5, true)
 				draw_dashed_line(start, end, GOLD, 3, 7)
 	_site_rows.clear()
+	_sheet_pills.clear()
+	var y: int = 144
+	var sheets: Array[String] = _available_sheets()
+	if sheets.size() > 1:
+		var pill_w: int = 98
+		var pill_h: int = 28
+		for i: int in sheets.size():
+			var key: String = sheets[i]
+			var px: int = 798 + (i % 2) * (pill_w + 6)
+			var py: int = 124 + (i / 2) * (pill_h + 5)
+			var pill := Rect2(px, py, pill_w, pill_h)
+			_sheet_pills[key] = pill
+			var active: bool = key == _sheet
+			draw_rect(pill, Color("7f2b18") if active else Color("3a2417e0"))
+			draw_rect(pill, GOLD if active else Color("b07a3ca8"), false, 1.4 if active else 1.0)
+			_write(Vector2(px, py + 20), String(REGION_CHARTS[key].short), pill_w, 15, GOLD if active else CREAM, true, HORIZONTAL_ALIGNMENT_CENTER)
+		y = 144 + ceili(float(sheets.size()) / 2.0) * (pill_h + 5) + 14
 	var last_land: String = ""
 	var visible_sites: Array[String] = []
-	for id: String in SITES:
+	for id: String in sheet_ids:
 		if id == _site or id in _travel_sites or _travel_sites.is_empty():
 			visible_sites.append(id)
+	if visible_sites.is_empty():
+		visible_sites = sheet_ids.duplicate()
 	var groups: int = 0
 	var prev_group: String = ""
 	for id: String in visible_sites:
-		var g: String = DataManager.rooms[id].region
+		var g: String = String(DataManager.rooms[id].region)
 		if g != prev_group:
 			groups += 1
 			prev_group = g
-	var avail_h: int = 620 - groups * 32 - maxi(0, groups - 1) * 5
-	var row_step: int = clampi(floori(float(avail_h) / float(maxi(1, visible_sites.size()))), 18, 38)
-	var row_font: int = 14 if row_step < 24 else (16 if row_step < 30 else 20)
-	var y: int = 148
-	for id: String in SITES:
+	var avail_h: int = maxi(160, 748 - y - groups * 36 - maxi(0, groups - 1) * 8)
+	var row_step: int = clampi(floori(float(avail_h) / float(maxi(1, visible_sites.size()))), 26, 42)
+	var row_font: int = 18 if row_step < 32 else 20
+	for id: String in sheet_ids:
 		var site: Array = SITES[id]
 		var current: bool = id == _site
 		var unlocked: bool = id in _travel_sites
 		var chosen: bool = not current and id == _selected_site and GameState.can_fast_travel(id)
 		var point: Vector2 = area.position + area.size * Vector2(site[1])
-		var land: String = DataManager.rooms[id].region
+		var land: String = String(DataManager.rooms[id].region)
 		var fill: Color = Color("28485e") if land == "frost_mirror" else (Color("4e2e24") if land == "red_canyon" else (Color("1e545c") if land == "coral_port" else (Color("235234") if land == "emerald_forest" else (Color("6b4b22") if land == "white_sand" else (Color("282f5c") if land == "star_island" else Color("273c37"))))))
-		if current or unlocked or _travel_sites.is_empty():
+		if current or unlocked or _travel_sites.is_empty() or id in visible_sites:
 			_stamp(point, site[0], current, not current and not unlocked and not _travel_sites.is_empty(), fill, chosen)
 		if id not in visible_sites:
 			continue
 		if land != last_land:
 			if not last_land.is_empty():
-				y += 6
+				y += 8
 			last_land = land
-			_write(Vector2(806, y), LANDS[land][0], 126, 22 if row_step < 30 else 24, INK, true)
+			_write(Vector2(806, y), LANDS[land][0], 126, 22, INK, true)
 			_write(Vector2(918, y), "%d%%" % GameState.get_region_progress(land), 77, 19, TEAL, true, HORIZONTAL_ALIGNMENT_RIGHT)
 			draw_line(Vector2(806, y + 8), Vector2(996, y + 8), Color("ac7648"), 2)
-			y += 34 if row_step < 30 else 41
+			y += 38
 		_site_rows[id] = Rect2(796, y - row_step + 10, 204, row_step - 2)
 		if current:
 			draw_texture_rect(BRUSH, Rect2(792, y - row_step + 8, 209, row_step + 2), false)

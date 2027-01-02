@@ -6950,6 +6950,61 @@
         384
       ]
     },
+    "ui_chart_coral": {
+      "path": "assets/sprites/ui/chart_coral.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1024,
+        1024
+      ]
+    },
+    "ui_chart_forest": {
+      "path": "assets/sprites/ui/chart_forest.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1024,
+        1024
+      ]
+    },
+    "ui_chart_frost": {
+      "path": "assets/sprites/ui/chart_frost.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1024,
+        1024
+      ]
+    },
+    "ui_chart_sand": {
+      "path": "assets/sprites/ui/chart_sand.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1024,
+        1024
+      ]
+    },
+    "ui_chart_star": {
+      "path": "assets/sprites/ui/chart_star.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1024,
+        1024
+      ]
+    },
     "ui_chart_town": {
       "path": "assets/sprites/ui/chart_town.png",
       "category": "ui",
