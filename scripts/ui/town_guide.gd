@@ -32,12 +32,12 @@ const SITES := {
 	"room_bell_meadow": ["响铃牧场", Vector2(0.552, 0.902)],
 	"room_old_windmill_ruin": ["旧风车岭", Vector2(0.844, 0.582)],
 	"room_wind_cellar": ["回风地窖", Vector2(0.807, 0.704)],
-	"room_west_border_gate": ["西境关口", Vector2(0.494, 0.348)],
-	"room_copper_forge": ["山口工坊", Vector2(0.865, 0.266)],
-	"room_red_shift": ["换班房", Vector2(0.689, 0.108)],
-	"room_iron_pot": ["铁砧酒馆", Vector2(0.486, 0.108)],
-	"room_ember_hall": ["锻炉大厅", Vector2(0.283, 0.108)],
-	"room_frost_springs": ["白雾温泉乡", Vector2(0.892, 0.108)]
+	"room_west_border_gate": ["西境关口", Vector2(0.494, 0.354)],
+	"room_copper_forge": ["山口工坊", Vector2(0.828, 0.294)],
+	"room_red_shift": ["换班房", Vector2(0.586, 0.166)],
+	"room_iron_pot": ["铁砧酒馆", Vector2(0.362, 0.088)],
+	"room_ember_hall": ["锻炉大厅", Vector2(0.165, 0.188)],
+	"room_frost_springs": ["白雾温泉乡", Vector2(0.858, 0.078)]
 }
 
 enum Zoom { WORLD, REGION, TOWN }
@@ -200,10 +200,10 @@ func _draw() -> void:
 	_footer_button(FOOTER_CLOSE, "收图  [X]", RUST)
 
 
-func _stamp(at: Vector2, label: String, current: bool, faded: bool = false) -> void:
+func _stamp(at: Vector2, label: String, current: bool, faded: bool = false, fill: Color = Color("273c37")) -> void:
 	var area := Rect2(at - Vector2(65, 19), Vector2(130, 38))
 	draw_rect(area.grow(2), Color("321e19"))
-	draw_rect(area, RUST if current else (Color("594635") if faded else Color("273c37")))
+	draw_rect(area, RUST if current else (Color("594635") if faded else fill))
 	draw_rect(area.grow(-3), Color("d8ab68"), false, 1)
 	_write(at + Vector2(-65, 8), label, 130, 22, CREAM, true, HORIZONTAL_ALIGNMENT_CENTER)
 	if current:
@@ -251,8 +251,9 @@ func _draw_region() -> void:
 		var site: Array = SITES[id]
 		var current: bool = id == _site
 		var point: Vector2 = area.position + area.size * Vector2(site[1])
-		_stamp(point, site[0], current)
 		var land: String = DataManager.rooms[id].region
+		var fill: Color = Color("28485e") if land == "frost_mirror" else (Color("4e2e24") if land == "red_canyon" else Color("273c37"))
+		_stamp(point, site[0], current, false, fill)
 		if land != last_land:
 			if not last_land.is_empty():
 				y += 12
