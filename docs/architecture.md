@@ -170,7 +170,7 @@ Main (scripts/main.gd)
 | `path_action_menu_requested` | `(target_info: Dictionary)` | `Main` | `PathActionMenu` |
 | `path_action_menu_closed` | `()` | `PathActionMenu` | `HudOverlay` |
 | `interaction_target_changed` | `(target_info: Dictionary)` | `Player` | `HudOverlay`, `SfxPlayer` |
-| `room_transition_requested` | `(target_room: String, target_spawn: String)` | `MapPortal` | `Main` |
+| `room_transition_requested` | `(target_room: String, target_spawn: String)` | `MapPortal`, `TownGuide` | `Main` |
 | `room_loaded` | `(room_id: String)` | `WorldMap` | `Main` |
 | `item_received` | `(id: String, quantity: int)` | `GameState` | `HudOverlay`, `SfxPlayer` |
 | `party_leveled` | `(changes: Array[Dictionary])` | `GameState` | `HudOverlay` |
@@ -181,7 +181,7 @@ Main (scripts/main.gd)
 | `audio_menu_requested` | `()` | `AtlasIndex`, `BookReaderUI`, `HudOverlay`, `SaveMenu`, `TitleScreen` | `Main` |
 | `footstep` | `()` | `Player` | `SfxPlayer` |
 | `battle_music_changed` | `(encounter_id: String)` | `Main` | `SfxPlayer`，空串表示结算成功 |
-| `sfx_requested` | `(sfx_key: String, volume_db: float)` | `Main`, `GameState`, `DialogueBox`, `DialogueLog`, `Prelude`, `Passbook`, `BridgeSurvey`, `AtticExhibit`, `AtlasIndex`, `BookReaderUI`, `PathActionMenu`, `AudioMenu`, `SaveMenu`, `BattleUI`, `BattleCast`, `BattleMotion`, `TitleScreen`, `TrailGuide`, `BattlePrimer` | `SfxPlayer` |
+| `sfx_requested` | `(sfx_key: String, volume_db: float)` | `Main`, `GameState`, `DialogueBox`, `DialogueLog`, `Prelude`, `Passbook`, `BridgeSurvey`, `AtticExhibit`, `AtlasIndex`, `BookReaderUI`, `PathActionMenu`, `AudioMenu`, `SaveMenu`, `BattleUI`, `BattleCast`, `BattleMotion`, `TitleScreen`, `TownGuide`, `TrailGuide`, `BattlePrimer` | `SfxPlayer` |
 | `town_minute_changed` | `(minute: int)` | `GameState` | `WorldMap`, `HudOverlay`, `SfxPlayer` |
 | `commission_changed` | `()` | `GameState` | `Main` 自动保存 |
 | `shop_transaction_completed` | `()` | `GameState` | `Main` 自动保存 |

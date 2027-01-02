@@ -79,6 +79,8 @@ func _ready() -> void:
 	for tab: Button in _tabs.get_children():
 		tab.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		tab.pressed.connect(_open_tab.bind(tab.get_index()))
+		if tab.get_index() in [3, 5]:
+			tab.draw.connect(_draw_tab_badge.bind(tab))
 	_commands.bind_button(prev_page_btn, _on_prev_spread)
 	_commands.bind_button(next_page_btn, _on_next_spread)
 	_commands.bind_button(action_btn, _on_detail_action)
@@ -362,8 +364,8 @@ func _render_current_tab(lesson_id: String = "") -> void:
 	_clear_list()
 	var paper: bool = _paper_page()
 	_bag_filters.visible = _active_tab == 2
-	_illustration.custom_minimum_size = Vector2(96, 96) if _active_tab in [1, 2] else Vector2(66, 66)
-	detail_body.add_theme_constant_override("line_separation", 1 if _active_tab == GameConstants.QUEST_TAB else 4)
+	_illustration.custom_minimum_size = Vector2(96, 96) if _active_tab == 1 else (Vector2(82, 82) if _active_tab == 2 else Vector2(66, 66))
+	detail_body.add_theme_constant_override("line_separation", 1 if _active_tab in [2, GameConstants.QUEST_TAB] else 4)
 	_illustration.hide()
 	$CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel.theme_type_variation = &"Folio" if paper else &"SubPanel"
 	detail_title.theme_type_variation = &"ItemTitle" if paper else &"AccentLabel"
@@ -393,6 +395,7 @@ func _render_current_tab(lesson_id: String = "") -> void:
 
 	for tab: Button in _tabs.get_children():
 		tab.theme_type_variation = &"SelectedButton" if tab.get_index() == _active_tab else &""
+	_refresh_tab_badges()
 	$CenterContainer/ModalPanel/MainVBox/BodyHBox.visible = _active_tab not in [4, 5]
 	party_panel.visible = _active_tab in [4, 5]
 	if party_panel.visible:
@@ -418,6 +421,35 @@ func _render_current_tab(lesson_id: String = "") -> void:
 		GameConstants.QUEST_TAB:
 			_render_tasks()
 	_refresh_guide_bar()
+
+
+func _refresh_tab_badges() -> void:
+	var skits_tab: Button = _tabs.get_child(3) as Button
+	var study_tab: Button = _tabs.get_child(5) as Button
+	var unwatched: int = GameState.get_unwatched_skits().size()
+	var unspent: int = GameState.unspent_study_points()
+	skits_tab.tooltip_text = "有 %d 段未看营火剧场" % unwatched if unwatched > 0 else ""
+	study_tab.tooltip_text = "有 %d 点未分配技艺点" % unspent if unspent > 0 else ""
+	skits_tab.queue_redraw()
+	study_tab.queue_redraw()
+
+
+func _draw_tab_badge(tab: Button) -> void:
+	var idx: int = tab.get_index()
+	var active: bool = (idx == 3 and not GameState.get_unwatched_skits().is_empty()) or (idx == 5 and GameState.unspent_study_points() > 0)
+	if not active:
+		return
+	var center := Vector2(tab.size.x - 10.0, 9.0)
+	var outer: float = 5.5
+	var inner: float = 3.6
+	tab.draw_colored_polygon(PackedVector2Array([
+		center + Vector2(0.0, -outer), center + Vector2(outer, 0.0),
+		center + Vector2(0.0, outer), center + Vector2(-outer, 0.0),
+	]), Color("451b0e"))
+	tab.draw_colored_polygon(PackedVector2Array([
+		center + Vector2(0.0, -inner), center + Vector2(inner, 0.0),
+		center + Vector2(0.0, inner), center + Vector2(-inner, 0.0),
+	]), Color("ffe38a"))
 
 
 func _render_tasks() -> void:

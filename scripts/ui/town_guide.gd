@@ -13,8 +13,10 @@ const GOLD := Color("ffdf93")
 const CREAM := Color("fff2cd")
 const TEAL := Color("125749")
 const TOWN_FRAME := Rect2(83, 121, 436, 702)
+const REGION_FRAME := Rect2(79, 122, 700, 700)
 const FOOTER_PREV := Rect2(96, 846, 178, 44)
 const FOOTER_NEXT := Rect2(288, 846, 178, 44)
+const FOOTER_TRAVEL := Rect2(486, 846, 306, 44)
 const FOOTER_CLOSE := Rect2(812, 846, 166, 44)
 const ZOOM_NAMES := ["世界", "区域", "镇内"]
 const LANDS := {
@@ -45,6 +47,9 @@ enum Zoom { WORLD, REGION, TOWN }
 var _zoom: Zoom
 var _current: Dictionary
 var _site: String
+var _travel_sites: Array[String] = []
+var _selected_site: String = ""
+var _site_rows: Dictionary = {}
 
 
 var destination: String = ""
@@ -75,6 +80,7 @@ func toggle(player: Vector2) -> void:
 	_zoom = Zoom.TOWN if _current.has("guide") else Zoom.REGION
 	_site = _current.id if SITES.has(_current.id) else GameConstants.TOWN_ROOM_ID
 	_page = Page.MAP
+	_refresh_travel_sites()
 	destination = GameState.room_guidance().get("pin", "") if _current.has("guide") else ""
 	_pins.clear()
 	var stores: Dictionary = {}
@@ -112,10 +118,65 @@ func toggle(player: Vector2) -> void:
 	queue_redraw()
 
 
+func _refresh_travel_sites() -> void:
+	_travel_sites = GameState.fast_travel_sites()
+	_selected_site = ""
+	for id: String in _travel_sites:
+		if id != _site and GameState.can_fast_travel(id):
+			_selected_site = id
+			break
+
+
+func _travel_targets() -> Array[String]:
+	var targets: Array[String] = []
+	for id: String in _travel_sites:
+		if GameState.can_fast_travel(id):
+			targets.append(id)
+	return targets
+
+
+func select_site(direction: int) -> void:
+	if not visible or _zoom != Zoom.REGION:
+		return
+	var targets: Array[String] = _travel_targets()
+	if targets.is_empty():
+		return
+	var idx: int = targets.find(_selected_site)
+	var next: String = targets[0] if idx < 0 else targets[posmod(idx + direction, targets.size())]
+	if next != _selected_site:
+		_selected_site = next
+		EventBus.sfx_requested.emit("cursor", -10.0)
+		queue_redraw()
+
+
+func confirm_travel() -> bool:
+	if not visible or _zoom != Zoom.REGION or not GameState.can_fast_travel(_selected_site):
+		return false
+	var target: String = _selected_site
+	hide()
+	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
+	EventBus.sfx_requested.emit("page_turn", -7.0)
+	EventBus.room_transition_requested.emit(target, GameConstants.DEFAULT_SPAWN_KEY)
+	return true
+
+
 func click_at(point: Vector2) -> void:
 	for i: int in Zoom.size():
 		if _map_tab(i).has_point(point):
 			change_zoom(i - _zoom)
+			return
+	if _zoom == Zoom.REGION:
+		if FOOTER_TRAVEL.has_point(point) and GameState.can_fast_travel(_selected_site):
+			confirm_travel()
+			return
+		var clicked: String = _hit_region_site(point)
+		if not clicked.is_empty():
+			if clicked == _selected_site:
+				confirm_travel()
+			else:
+				_selected_site = clicked
+				EventBus.sfx_requested.emit("cursor", -10.0)
+				queue_redraw()
 			return
 	if FOOTER_PREV.has_point(point):
 		switch_page(-1)
@@ -123,6 +184,16 @@ func click_at(point: Vector2) -> void:
 		switch_page()
 	elif FOOTER_CLOSE.has_point(point):
 		toggle(_point)
+
+
+func _hit_region_site(point: Vector2) -> String:
+	for id: String in _travel_targets():
+		var center: Vector2 = REGION_FRAME.position + REGION_FRAME.size * Vector2(SITES[id][1])
+		if Rect2(center - Vector2(67, 21), Vector2(134, 42)).has_point(point):
+			return id
+		if _site_rows.has(id) and (_site_rows[id] as Rect2).has_point(point):
+			return id
+	return ""
 
 
 func switch_page(direction: int = 1) -> void:
@@ -141,6 +212,8 @@ func _map_tab(index: int) -> Rect2:
 func change_zoom(direction: int) -> void:
 	_zoom = posmod(_zoom + direction, Zoom.size()) as Zoom
 	_page = Page.MAP
+	if _zoom == Zoom.REGION:
+		_refresh_travel_sites()
 	queue_redraw()
 
 
@@ -200,16 +273,24 @@ func _draw() -> void:
 	var local: bool = _zoom == Zoom.TOWN
 	_footer_button(FOOTER_PREV, "←  " + (titles[_page - 1] if local else ZOOM_NAMES[_zoom - 1]), INK)
 	_footer_button(FOOTER_NEXT, (titles[(_page + 1) % Page.size()] if local else ZOOM_NAMES[(_zoom + 1) % Zoom.size()]) + "  →", INK)
-	_write(Vector2(474, 875), "↑↓ 切层级   ·   ←→ 翻页", 330, 17, INK, false, HORIZONTAL_ALIGNMENT_CENTER)
-	_footer_button(FOOTER_CLOSE, "收图  " + InputPrompts.bracket(GameConstants.ACTION_CANCEL, GameState.gamepad_mode), RUST)
+	var gp: bool = GameState.gamepad_mode
+	if _zoom == Zoom.REGION and GameState.can_fast_travel(_selected_site):
+		draw_style_box(get_theme_stylebox(&"normal", &"PrimaryAction"), FOOTER_TRAVEL)
+		var label: String = "快速前往 · %s  %s" % [String(SITES[_selected_site][0]), InputPrompts.bracket(GameConstants.ACTION_INTERACT, gp)]
+		_write(FOOTER_TRAVEL.position + Vector2(0, 29), label, int(FOOTER_TRAVEL.size.x), 19, Color("2e170a"), true, HORIZONTAL_ALIGNMENT_CENTER)
+	else:
+		_write(Vector2(474, 875), "↑↓ 切层级   ·   ←→ 翻页", 330, 17, INK, false, HORIZONTAL_ALIGNMENT_CENTER)
+	_footer_button(FOOTER_CLOSE, "收图  " + InputPrompts.bracket(GameConstants.ACTION_CANCEL, gp), RUST)
 
 
-func _stamp(at: Vector2, label: String, current: bool, faded: bool = false, fill: Color = Color("273c37")) -> void:
+func _stamp(at: Vector2, label: String, current: bool, faded: bool = false, fill: Color = Color("273c37"), selected: bool = false) -> void:
 	var area := Rect2(at - Vector2(65, 19), Vector2(130, 38))
+	if selected:
+		draw_rect(area.grow(5), Color("ffd87a", 0.92), false, 2.5)
 	draw_rect(area.grow(2), Color("321e19"))
 	draw_rect(area, RUST if current else (Color("594635") if faded else fill))
-	draw_rect(area.grow(-3), Color("d8ab68"), false, 1)
-	_write(at + Vector2(-65, 8), label, 130, 22, CREAM, true, HORIZONTAL_ALIGNMENT_CENTER)
+	draw_rect(area.grow(-3), GOLD if selected else Color("d8ab68"), false, 1.5 if selected else 1.0)
+	_write(at + Vector2(-65, 8), label, 130, 22, GOLD if selected else (Color("d2bea2") if faded else CREAM), true, HORIZONTAL_ALIGNMENT_CENTER)
 	if current:
 		draw_texture_rect(PIN, Rect2(at - Vector2(17, 58), Vector2(34, 41)), false)
 
@@ -236,7 +317,7 @@ func _draw_world() -> void:
 
 
 func _draw_region() -> void:
-	var area := Rect2(79, 122, 700, 700)
+	var area := REGION_FRAME
 	_frame(area, REGION)
 	for id: String in SITES:
 		var start: Vector2 = area.position + area.size * Vector2(SITES[id][1])
@@ -249,30 +330,44 @@ func _draw_region() -> void:
 				var end: Vector2 = area.position + area.size * Vector2(SITES[next][1])
 				draw_line(start, end, INK, 5, true)
 				draw_dashed_line(start, end, GOLD, 3, 7)
+	_site_rows.clear()
 	var last_land: String = ""
-	var y: int = 154
+	var y: int = 152
 	for id: String in SITES:
 		var site: Array = SITES[id]
 		var current: bool = id == _site
+		var unlocked: bool = id in _travel_sites
+		var chosen: bool = not current and id == _selected_site and GameState.can_fast_travel(id)
 		var point: Vector2 = area.position + area.size * Vector2(site[1])
 		var land: String = DataManager.rooms[id].region
 		var fill: Color = Color("28485e") if land == "frost_mirror" else (Color("4e2e24") if land == "red_canyon" else Color("273c37"))
-		_stamp(point, site[0], current, false, fill)
+		_stamp(point, site[0], current, not current and not unlocked and not _travel_sites.is_empty(), fill, chosen)
 		if land != last_land:
 			if not last_land.is_empty():
-				y += 12
+				y += 10
 			last_land = land
-			_write(Vector2(806, y), LANDS[land][0], 126, 25, INK, true)
+			_write(Vector2(806, y), LANDS[land][0], 126, 24, INK, true)
 			_write(Vector2(918, y), "%d%%" % GameState.get_region_progress(land), 77, 20, TEAL, true, HORIZONTAL_ALIGNMENT_RIGHT)
-			draw_line(Vector2(806, y + 12), Vector2(996, y + 12), Color("ac7648"), 2)
-			y += 47
+			draw_line(Vector2(806, y + 10), Vector2(996, y + 10), Color("ac7648"), 2)
+			y += 43
+		_site_rows[id] = Rect2(796, y - 27, 204, 36)
 		if current:
-			draw_texture_rect(BRUSH, Rect2(792, y - 32, 209, 45), false)
-			_write(Vector2(822, y), String(site[0]), 149, 21, CREAM, true, HORIZONTAL_ALIGNMENT_CENTER)
+			draw_texture_rect(BRUSH, Rect2(792, y - 30, 209, 41), false)
+			_write(Vector2(822, y), String(site[0]), 149, 20, CREAM, true, HORIZONTAL_ALIGNMENT_CENTER)
+		elif chosen:
+			draw_rect(Rect2(798, y - 26, 200, 34), Color("7f2b18"))
+			draw_rect(Rect2(798, y - 26, 200, 34), GOLD, false, 1.5)
+			_write(Vector2(811, y), "✦  " + String(site[0]), 182, 20, GOLD, true)
+		elif unlocked:
+			_write(Vector2(811, y), "✦  " + String(site[0]), 182, 20, TEAL, false)
 		else:
-			_write(Vector2(811, y), "·   " + String(site[0]), 182, 21, INK, false)
-		y += 42
-	_write(Vector2(798, 788), "◆  当前所在地", 205, 20, RUST, true, HORIZONTAL_ALIGNMENT_CENTER)
+			_write(Vector2(811, y), "·   " + String(site[0]), 182, 20, Color("7d6552") if not _travel_sites.is_empty() else INK, false)
+		y += 38
+	_write(Vector2(798, 780), "◆  当前所在地", 205, 19, RUST, true, HORIZONTAL_ALIGNMENT_CENTER)
+	if not _travel_targets().is_empty():
+		var gp: bool = GameState.gamepad_mode
+		var hint: String = "LB/RB 选驿站 · A 快传" if gp else "Q/E 选驿站 · Z 快传"
+		_write(Vector2(796, 808), hint, 204, 16, TEAL, true, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _compass(at: Vector2) -> void:

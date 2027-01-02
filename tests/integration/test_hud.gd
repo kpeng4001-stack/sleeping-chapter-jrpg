@@ -31,6 +31,7 @@ func run(parent: Node, check: Callable, directory: String) -> void:
 	await _steer()
 	await _vitals()
 	await _shortcuts()
+	await _fast_travel_and_badges()
 	await _input_prompts()
 	await _repeat_path_action()
 	_main.queue_free()
@@ -81,6 +82,45 @@ func _dialogue_lines() -> void:
 	_check.call(GameState.can_player_move(), "No extra input after dialogue reflow")
 	box.clear_history()
 	_check.call(box.log_overlay.count() == 0, "Clearing history empties the backlog")
+
+
+func _fast_travel_and_badges() -> void:
+	var saved: Dictionary = GameState.to_save_dict()
+	var state: Dictionary = saved.duplicate(true)
+	state.flags.erase("flag_seen_pickle_seal")
+	state.flags.erase("flag_prologue_seal_obtained")
+	state.flags.erase("flag_boss_windmill_defeated")
+	state.flags.erase("flag_bridge_redrawn")
+	state.current_room_id = "room_wheat_town"
+	GameState.from_save_dict(state)
+	_check.call(GameState.fast_travel_sites().is_empty() and GameState.unspent_study_points() == 0, "Fast travel and study badges stay locked before story unlocks")
+	state.flags["flag_seen_pickle_seal"] = true
+	state.flags["flag_boss_windmill_defeated"] = true
+	GameState.from_save_dict(state)
+	_check.call(GameState.fast_travel_sites().is_empty(), "Fast travel is blocked while bridge redraw is pending")
+	state.flags["flag_bridge_redrawn"] = true
+	state.flags["flag_prologue_seal_obtained"] = true
+	state.current_room_id = "room_windbell_road"
+	GameState.from_save_dict(state)
+	_main.world_map.load_room("room_windbell_road")
+	await _frames()
+	var sites: Array[String] = GameState.fast_travel_sites()
+	_check.call("room_wheat_town" in sites and "room_west_border_gate" in sites and "room_copper_forge" not in sites, "Fast travel unlocks only opened regional hubs")
+	_check.call(GameState.unspent_study_points() > 0, "Unspent study points reported once study unlocks")
+	var chart: TownGuide = _main.town_guide
+	_press(GameConstants.ACTION_TOWN_GUIDE)
+	_check.call(chart.visible and chart._zoom == TownGuide.Zoom.REGION and GameState.can_fast_travel(chart._selected_site), "Regional map selects an unlocked fast-travel destination")
+	var first_dest: String = chart._selected_site
+	_press(GameConstants.ACTION_BOOST_INC)
+	_check.call(chart._selected_site != first_dest and GameState.can_fast_travel(chart._selected_site), "E cycles to the next unlocked fast-travel hub")
+	var chosen_dest: String = chart._selected_site
+	_press(GameConstants.ACTION_INTERACT)
+	await _frames()
+	await _frames()
+	_check.call(not chart.visible and GameState.current_room_id == chosen_dest and GameState.can_player_move(), "Confirming fast travel transitions cleanly to the selected hub")
+	GameState.from_save_dict(saved)
+	_main.world_map.load_room(saved.current_room_id)
+	await _frames()
 
 
 func _input_prompts() -> void:

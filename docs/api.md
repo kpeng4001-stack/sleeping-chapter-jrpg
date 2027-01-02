@@ -70,6 +70,7 @@ func at_commission_board() -> bool
 func begin_battle(encounter_id: String, battle_seed: int) -> BattleEngine
 func begin_journey() -> void
 func bestiary_entry(id: String) -> Dictionary
+func can_fast_travel(room_id: String) -> bool
 func can_play_skit(id: String) -> bool
 func can_player_move() -> bool
 func capture_save(position: Vector2, facing: String) -> Dictionary
@@ -89,6 +90,7 @@ func equipment_preview(actor: String, item_id: String, index: Variant = 0) -> Di
 func equipped_item(actor: String, slot: String, index: Variant = 0) -> String
 func equipped_stats(actor: String) -> Dictionary
 func evaluate_condition(condition: Dictionary, interactable_id: String) -> bool
+func fast_travel_sites() -> Array[String]
 func field_lesson() -> Dictionary
 func finish_battle(battle: BattleEngine) -> bool
 func finish_morning_step(id: String, target: String) -> bool
@@ -146,6 +148,7 @@ func tracked_goal() -> String
 func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wake_index: int = 0, forge_target: int = 0, wake_offset: int = 0) -> bool
 func transfer_forge(keeper: String, quote: Dictionary) -> bool
 func turn_wind_dial(dial_id: String) -> bool
+func unspent_study_points() -> int
 func visit_shop_page(keeper: String, action: GameConstants.ShopAction) -> void
 func waiting_friend() -> Dictionary
 func wake_label(index: int, offset: int = 0) -> String

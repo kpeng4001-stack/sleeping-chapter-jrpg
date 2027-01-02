@@ -626,6 +626,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if town_guide.visible:
 		if event.is_action_pressed(GameConstants.ACTION_TOWN_GUIDE) or event.is_action_pressed(GameConstants.ACTION_CANCEL):
 			town_guide.toggle(world_map.player.position)
+		elif event.is_action_pressed(GameConstants.ACTION_BOOST_DEC) or event.is_action_pressed(GameConstants.ACTION_BOOST_INC):
+			town_guide.select_site(-1 if event.is_action_pressed(GameConstants.ACTION_BOOST_DEC) else 1)
+		elif event.is_action_pressed(GameConstants.ACTION_INTERACT):
+			town_guide.confirm_travel()
 		elif event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT) or event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT):
 			town_guide.switch_page(-1 if event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT) else 1)
 		elif event.is_action_pressed(GameConstants.ACTION_MOVE_UP) or event.is_action_pressed(GameConstants.ACTION_MOVE_DOWN):
