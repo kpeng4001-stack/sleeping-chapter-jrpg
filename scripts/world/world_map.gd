@@ -803,6 +803,46 @@ func _sync_ambience_palette(night: bool) -> void:
 		ambience_particles.scale_amount_min = 1.5
 		ambience_particles.scale_amount_max = 3.0
 		ambience_particles.color = Color(0.97, 0.99, 1.0, 0.87)
+	elif _ambience_mode == "sea_breeze":
+		ambience_particles.material = null
+		ambience_particles.direction = Vector2(0.88, -0.18)
+		ambience_particles.spread = 24.0
+		ambience_particles.amount = 48
+		ambience_particles.initial_velocity_min = 14.0
+		ambience_particles.initial_velocity_max = 28.0
+		ambience_particles.scale_amount_min = 1.5
+		ambience_particles.scale_amount_max = 3.1
+		ambience_particles.color = Color(0.72, 0.90, 1.0, 0.58) if night else Color(0.86, 0.97, 1.0, 0.66)
+	elif _ambience_mode == "fireflies":
+		ambience_particles.material = _unshaded_material()
+		ambience_particles.direction = Vector2(0.08, -1.0)
+		ambience_particles.spread = 110.0
+		ambience_particles.amount = 64 if night else 46
+		ambience_particles.initial_velocity_min = 4.0
+		ambience_particles.initial_velocity_max = 13.0
+		ambience_particles.scale_amount_min = 2.0
+		ambience_particles.scale_amount_max = 3.8
+		ambience_particles.color = Color(0.70, 1.0, 0.54, 0.94) if night else Color(0.86, 1.0, 0.64, 0.78)
+	elif _ambience_mode == "sand_drift":
+		ambience_particles.material = null
+		ambience_particles.direction = Vector2(1.0, 0.14)
+		ambience_particles.spread = 16.0
+		ambience_particles.amount = 74
+		ambience_particles.initial_velocity_min = 24.0
+		ambience_particles.initial_velocity_max = 46.0
+		ambience_particles.scale_amount_min = 1.4
+		ambience_particles.scale_amount_max = 2.8
+		ambience_particles.color = Color(0.82, 0.78, 0.68, 0.48) if night else Color(0.98, 0.86, 0.58, 0.64)
+	elif _ambience_mode == "star_motes":
+		ambience_particles.material = _unshaded_material()
+		ambience_particles.direction = Vector2(0.0, -1.0)
+		ambience_particles.spread = 68.0
+		ambience_particles.amount = 68
+		ambience_particles.initial_velocity_min = 6.0
+		ambience_particles.initial_velocity_max = 18.0
+		ambience_particles.scale_amount_min = 1.8
+		ambience_particles.scale_amount_max = 3.6
+		ambience_particles.color = Color(0.96, 0.88, 0.68, 0.84) if _room_id in ["room_wind_eye_tower", "room_nightwatch_hall"] else Color(0.76, 0.90, 1.0, 0.92)
 	elif _ambience_mode == "wind_petals" and _outdoor and night:
 		ambience_particles.material = _unshaded_material()
 		ambience_particles.direction = Vector2(0.15, -1.0)

@@ -137,6 +137,17 @@ func _input_prompts() -> void:
 	var had_skit: bool = _hud.skit_btn.visible
 	_hud.skit_btn.visible = true
 	_check.call(_hud.get_node("BottomBar").get_combined_minimum_size().x <= 1040.0, "BottomBar fits inside 1080px viewport on gamepad with companion and skit button")
+	var saved_four: Dictionary = GameState.to_save_dict()
+	var four_state: Dictionary = saved_four.duplicate(true)
+	four_state.party_ids = ["raine", "hilda", "noah", "fina"]
+	four_state.recruited_ids = ["raine", "hilda", "noah", "fina"]
+	GameState.from_save_dict(four_state)
+	GameState.set_gamepad_mode(false)
+	_hud.skit_btn.visible = true
+	await _frames()
+	_check.call(_hud.get_node("BottomBar").get_combined_minimum_size().x <= 1040.0, "BottomBar fits inside 1080px viewport with four active heroes and skit button")
+	GameState.from_save_dict(saved_four)
+	GameState.set_gamepad_mode(true)
 	_hud.skit_btn.visible = had_skit
 	_check.call(_main.dialogue_box._history_btn.text == "记录 [R3]", "Dialogue history button switches to R3 on gamepad")
 	_check.call(_main.battle_ui.minus.text == "LB  −" and _main.battle_ui.plus.text == "RB  +" and _main.battle_ui.back.text == "返回 [B]", "Battle prompts switch to LB/RB/B on gamepad")
@@ -334,16 +345,40 @@ func _shortcuts() -> void:
 	var chart: TownGuide = _main.town_guide
 	_click(guide)
 	_check.call(chart.visible and chart._zoom == TownGuide.Zoom.REGION and chart._site == "room_windbell_road", "Regional chart marks the road")
-	var rects: Array[Rect2] = []
+	_check.call(TownGuide.REGION_CHARTS.size() == 6, "Dedicated parchment charts exist for all six regional sheets")
+	for sheet_key: String in TownGuide.SHEET_ORDER:
+		var tex: Texture2D = TownGuide.REGION_CHARTS[sheet_key].texture
+		_check.call(tex != null and tex.get_size().x >= 1024 and is_equal_approx(tex.get_size().x, tex.get_size().y), "Regional parchment chart loaded: " + sheet_key)
+	var rects_by_sheet: Dictionary = {}
 	var clear_stamps: bool = true
-	for site: Array in TownGuide.SITES.values():
-		var center: Vector2 = Vector2(79, 122) + Vector2(700, 700) * Vector2(site[1])
+	for site_id: String in TownGuide.SITES:
+		var sheet: String = chart._sheet_for_region(String(DataManager.rooms[site_id].region))
+		var group: Array = rects_by_sheet.get_or_add(sheet, [])
+		var center: Vector2 = Vector2(79, 122) + Vector2(700, 700) * Vector2(TownGuide.SITES[site_id][1])
 		var stamp := Rect2(center - Vector2(65, 19), Vector2(130, 38))
-		for prior: Rect2 in rects:
+		for prior: Rect2 in group:
 			if stamp.intersects(prior):
 				clear_stamps = false
-		rects.append(stamp)
-	_check.call(clear_stamps, "Regional map landmarks never overlap")
+		group.append(stamp)
+	_check.call(clear_stamps, "Regional map landmarks never overlap on any regional chart")
+	var saved_map: Dictionary = GameState.to_save_dict()
+	var multi_map: Dictionary = saved_map.duplicate(true)
+	multi_map.flags["flag_seen_pickle_seal"] = true
+	multi_map.flags["flag_prologue_seal_obtained"] = true
+	multi_map.flags["flag_ch2_arrived"] = true
+	multi_map.flags["flag_ch3_arrived"] = true
+	multi_map.flags["flag_ch4_arrived"] = true
+	multi_map.flags["flag_ch5_arrived"] = true
+	multi_map.flags["flag_ch6_arrived"] = true
+	GameState.from_save_dict(multi_map)
+	chart._refresh_travel_sites()
+	_check.call(chart._available_sheets().size() == 6, "All six regional sheets become browsable once unlocked")
+	var before_sheet: String = chart._sheet
+	chart.switch_page(1)
+	_check.call(chart._sheet != before_sheet and chart._zoom == TownGuide.Zoom.REGION, "Right switches to next unlocked regional chart")
+	GameState.from_save_dict(saved_map)
+	chart._sheet = "valley"
+	chart._refresh_travel_sites()
 	_press(GameConstants.ACTION_MOVE_UP)
 	_check.call(chart._zoom == TownGuide.Zoom.WORLD and chart.LANDS.size() == 7, "Six countries and the central island")
 	chart.click_at(chart._map_tab(2).get_center())

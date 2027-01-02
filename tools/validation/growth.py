@@ -153,9 +153,10 @@ def check(data: dict) -> list[str]:
         "raine": ["redirect", "ambush", "delay", "promise", "path", "tailwind", "skyline", "route"],
         "hilda": ["cover", "share", "flare", "soup", "counter", "stoke", "banquet", "bulwark"],
     }
-    targets = {"single_enemy": {"redirect", "ambush", "delay", "bash", "tailwind", "stoke"},
-               "all_enemies": {"flare", "skyline"}, "single_ally": {"promise", "path", "share", "soup", "cover"},
-               "all_allies": {"counter", "route", "bulwark", "banquet", "meal"}}
+    targets = {"single_enemy": {"redirect", "ambush", "delay", "bash", "tailwind", "stoke", "halfmoon_gavel"},
+               "all_enemies": {"flare", "skyline", "polar_stars", "sandship_gale"},
+               "single_ally": {"promise", "path", "share", "soup", "cover"},
+               "all_allies": {"counter", "route", "bulwark", "banquet", "meal", "canopy_bloom"}}
     for move, group in (("pocket_check", "single_enemy"), ("lullaby_spore", "all_enemies"), ("captain_shanty", "all_allies")):
         targets[group].add(move)
         if skills.get("skill_" + move, {}).get("technique") != move:
@@ -166,11 +167,12 @@ def check(data: dict) -> list[str]:
     for _, moves, _ in signatures.values():
         targets["single_enemy"].update(set(moves.split()) - targets["single_ally"] - targets["all_allies"])
     cooking = ("meal", "share", "soup", "banquet")
+    healing_techniques = (*cooking, "canopy_bloom")
     for sid, skill in skills.items():
         kind = skill.get("technique")
         if kind is not None and (not isinstance(kind, str) or kind not in targets.get(skill.get("target"), set())
                                  or bool(skill["hits"]) != (kind not in supports and skill["target"] in {"single_enemy", "all_enemies"})
-                                 or ("heal_hp" in skill) != (kind in cooking)):
+                                 or ("heal_hp" in skill) != (kind in healing_techniques)):
             errors.append(f"[Growth] Invalid technique {sid}")
         if ("line" in skill) != sid.startswith("ex_") or ("line" in skill and not str(skill["line"] or "").strip()):
             errors.append(f"[Growth] Invalid EX line {sid}")
@@ -220,9 +222,23 @@ def check(data: dict) -> list[str]:
                 ids = entries if isinstance(entries, list) else [entries]
                 if any(skills.get(s, {}).get("technique") in cooking for s in ids if isinstance(s, str)):
                     errors.append(f"[Growth] Only Hilda can learn cooking skills: {key}.{field}")
-        if key in companion_courses and (hero.get("study_skill") != companion_courses[key]
-                                          or "advanced" in hero or "ex_skills" in hero):
-            errors.append(f"[Growth] Invalid {key}.study_skill or unsupported additional pages")
+        companion_ex = {
+            "noah": (["ex_polar_stars"], "polar_stars", "flag_ch2_completed"),
+            "fina": (["ex_halfmoon_gavel"], "halfmoon_gavel", "flag_ch3_completed"),
+            "amu": (["ex_canopy_bloom"], "canopy_bloom", "flag_ch4_completed"),
+            "kasim": (["ex_sandship_gale"], "sandship_gale", "flag_ch5_completed"),
+        }
+        if key in companion_courses:
+            expected_ex = companion_ex.get(key)
+            if (hero.get("study_skill") != companion_courses[key] or "advanced" in hero
+                    or (expected_ex is None and "ex_skills" in hero)):
+                errors.append(f"[Growth] Invalid {key}.study_skill or unsupported additional pages")
+            elif expected_ex is not None:
+                ex_ids, ex_tech, ex_flag = expected_ex
+                if (hero.get("ex_skills") != ex_ids or any(s not in skills for s in ex_ids)
+                        or skills[ex_ids[0]].get("technique") != ex_tech
+                        or skills[ex_ids[0]].get("unlock_flag") != ex_flag):
+                    errors.append(f"[Growth] Invalid {key}.ex_skills")
         if "study_skill" in hero or hero.get("initial_in_party"):
             sid = hero.get("study_skill")
             skill = skills.get(sid, {}) if isinstance(sid, str) else {}
@@ -368,6 +384,7 @@ def _weapon_trials(data: dict) -> list[str]:
 def _reforge(data: dict) -> list[str]:
     stages = data["battle_rules"]["battle_rules"].get("reforge")
     order = ["red_canyon", "frost_mirror", "coral_port", "emerald_forest", "white_sand"]
+    weapon_types = ("bow", "shield", "staff", "dagger", "sword", "axe")
     if not isinstance(stages, list) or len(stages) != len(order):
         return ["[Growth] Invalid reforge stages"]
     errors = []
@@ -375,11 +392,11 @@ def _reforge(data: dict) -> list[str]:
     rooms = data["rooms"]["rooms"]
     props = data["interactables"]["interactables"]
     shops = data["shops"]["shops"]
-    previous = {"bow": 4, "shield": 5, "price": 0}
+    previous = {"bow": 4, "shield": 5, "staff": 4, "dagger": 4, "sword": 5, "axe": 5, "price": 0}
     for region, row in zip(order, stages):
-        if (not isinstance(row, dict) or set(row) != {"region", "name", "bow", "shield", "price", "costs"}
+        if (not isinstance(row, dict) or set(row) != {"region", "name", "price", "costs", *weapon_types}
                 or row["region"] != region or not isinstance(row["name"], str) or not row["name"].strip()
-                or any(type(row[k]) is not int or row[k] <= previous[k] for k in ("bow", "shield", "price"))
+                or any(type(row[k]) is not int or row[k] <= previous[k] for k in (*weapon_types, "price"))
                 or row["shield"] != row["bow"] + 1
                 or not isinstance(row["costs"], dict) or not 1 <= len(row["costs"]) <= 2
                 or any(not items.get(k, {}).get("material") or type(qty) is not int or qty <= 0
@@ -389,17 +406,26 @@ def _reforge(data: dict) -> list[str]:
         previous = row
     if errors:
         return errors
+    expected_affix = {
+        "bow": ("opening",),
+        "shield": ("vent",),
+        "staff": ("opening", "pierce"),
+        "dagger": ("volley",),
+        "sword": ("opening",),
+        "axe": ("pierce",),
+    }
     for key, item in items.items():
         if "native" not in item:
             continue
         region = item["native"]
         passive = item.get("passive", {})
         kind = passive.get("weapon_type") if isinstance(passive, dict) else None
-        if (region not in order or kind not in ("bow", "shield") or passive.get("slot") != "weapon"
+        if (region not in order or kind not in weapon_types or passive.get("slot") != "weapon"
                 or passive.get("value") != stages[order.index(region)][kind] + 1
                 or not isinstance(item.get("affix"), dict)
-                or item["affix"].get("type") != ("opening" if kind == "bow" else "vent")
-                or not any(key in shop.get("goods", []) and rooms.get(props.get(owner, {}).get("room"), {}).get("region") == region
+                or item["affix"].get("type") not in expected_affix[kind]
+                or not any((key in shop.get("goods", []) or any(key in shelf for shelf in shop.get("shelves", [])))
+                           and rooms.get(props.get(owner, {}).get("room"), {}).get("region") == region
                            for owner, shop in shops.items() if isinstance(shop, dict) and "lesson" in shop)):
             errors.append(f"[Growth] Invalid native reforge weapon {key}")
     for key, shop in shops.items():

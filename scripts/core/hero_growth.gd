@@ -101,14 +101,19 @@ static func progress(hero: Dictionary, rules: Dictionary, exp_total: int, flags:
 	var completed: Array[String] = []
 	var objective: Dictionary = {}
 	if unlocked:
-		for step: Dictionary in hero.get("ex_quest", []):
-			if step.has("requires_flag") and not flags.get(step.requires_flag, false) and not implied.has(step.requires_flag):
-				objective = {"goal": step.gate_hint}
-				break
-			if not flags.get(step.complete_flag, false):
-				objective = step.duplicate()
-				break
-			completed.append(step.complete_flag)
+		if hero.has("ex_quest"):
+			for step: Dictionary in hero.get("ex_quest", []):
+				if step.has("requires_flag") and not flags.get(step.requires_flag, false) and not implied.has(step.requires_flag):
+					objective = {"goal": step.gate_hint}
+					break
+				if not flags.get(step.complete_flag, false):
+					objective = step.duplicate()
+					break
+				completed.append(step.complete_flag)
+		elif hero.has("ex_skills"):
+			for milestone_flag: String in ["flag_ch2_completed", "flag_ch3_completed", "flag_ch4_completed", "flag_ch5_completed"]:
+				if flags.get(milestone_flag, false) or implied.has(milestone_flag):
+					completed.append(milestone_flag)
 	for key: String in rules.point_flags:
 		if flags.get(key, false):
 			points += 1

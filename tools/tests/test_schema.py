@@ -79,6 +79,10 @@ class SchemaTests(unittest.TestCase):
         self.assert_rejected("lines[0].requires_book", "lines[1].requires_skit", "dialogue may have no visible lines")
 
     def test_unknown_particle_mode_is_rejected(self):
+        for mode in ("", "dust_motes", "wind_petals", "snow", "sea_breeze", "fireflies", "sand_drift", "star_motes"):
+            with self.subTest(mode=mode):
+                self.data["rooms"]["rooms"]["room_frost_springs"]["ambience"]["particles"] = mode
+                self.assertEqual(schema.check(self.data, ROOT), [])
         self.data["rooms"]["rooms"]["room_frost_springs"]["ambience"]["particles"] = "sno"
         self.assert_rejected("room_frost_springs.ambience")
 
@@ -508,3 +512,14 @@ class SchemaTests(unittest.TestCase):
         state = (ROOT / "autoload/game_state.gd").read_text(encoding="utf8")
         self.assertCountEqual(re.findall(r"^\s*GameConstants\.(EFFECT_\w+):", state, re.M),
                               re.findall(r"^const (EFFECT_\w+) :=", constants, re.M))
+
+    def test_boss_mechanics_contract(self):
+        boss = self.data["enemies"]["enemies"]["final_astrolabe"]
+        mech = boss["boss_mechanics"]
+        self.assertEqual(schema.check(self.data, ROOT), [])
+        for bad in ({"phase2_hp_ratio": 1.0}, {"charge_interval": 1}, {"charge_skill": "missing"},
+                    {"charge_multiplier": 1.0}, {"phase2_line": ""}, {"extra_flag": True},
+                    {"stances": [mech["stances"][0]]},
+                    {"stances": [{"name": "错位", "weaknesses": ["fire"]}, mech["stances"][1]]}):
+            with self.subTest(bad=bad), patch.dict(mech, bad):
+                self.assert_rejected("final_astrolabe.boss_mechanics")

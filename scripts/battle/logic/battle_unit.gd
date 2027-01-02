@@ -54,6 +54,11 @@ var mask_damage: int = 0
 var herbs: Array[String] = []
 var bids: Array[String] = []
 var parcel: String = ""
+var boss_phase: int = 1
+var charging_skill: String = ""
+var stance_index: int = 0
+var stance_name: String = ""
+var active_weaknesses: Array = []
 
 
 func affix(id: String) -> int:
@@ -119,12 +124,28 @@ func _init(index: int, config: Dictionary, is_enemy: bool, initial_bp: int) -> v
 	if not enemy and data.get("passives", {}).has(GameConstants.PASSIVE_SAND_GALE):
 		bp += 1
 	shield = int(stats.get("max_shield", 0))
+	if enemy:
+		active_weaknesses = data.get("weaknesses", []).duplicate()
+		var stances: Array = data.get("boss_mechanics", {}).get("stances", [])
+		if not stances.is_empty():
+			stance_name = String(stances[0].name)
+			active_weaknesses = stances[0].weaknesses.duplicate()
 	add_heat(talent(GameConstants.TALENT_EMBER))
 	if affix("masterwork"):
 		if affix("furnace") or affix("refuge"):
 			add_heat(1)
 		else:
 			path = true
+
+
+func shift_stance() -> String:
+	var stances: Array = data.get("boss_mechanics", {}).get("stances", [])
+	if stances.size() < 2:
+		return ""
+	stance_index = (stance_index + 1) % stances.size()
+	stance_name = String(stances[stance_index].name)
+	active_weaknesses = stances[stance_index].weaknesses.duplicate()
+	return stance_name
 
 
 func available(turn: int) -> bool:
@@ -236,7 +257,7 @@ func snapshot() -> Dictionary:
 		"defend_sp": 0 if enemy else mini(int(stats.max_sp) - sp, int(combat.focus) + refund),
 		"basic_element": data.get("basic_element", ""), "combat": combat.duplicate(),
 		"slot": slot, "id": data.id, "enemy": enemy, "hp": hp, "max_hp": int(stats.max_hp),
-		"skills": data.skills.duplicate(), "sp": sp, "max_sp": int(stats.get("max_sp", 0)), "marked": marked_by >= 0, "marked_by": marked_by, "bp": bp, "shield": shield, "broken_until": broken_until,
+		"skills": data.skills.duplicate(), "sp": sp, "max_sp": int(stats.get("max_sp", 0)), "marked": marked_by >= 0, "marked_by": marked_by, "bp": bp, "shield": shield, "max_shield": int(stats.get("max_shield", 0)), "broken_until": broken_until,
 		"heat": heat, "guards": guards, "discoveries": discoveries.size(), "awakened": awakened(),
 		"trial_weapon": data.get("trial_weapon", ""), "feats": feats.duplicate(), "follow_up": follow_up,
 		"ex_used": ex_used, "barrier": barrier, "cover": cover, "route": route, "charged": charged, "path": path,
@@ -244,4 +265,6 @@ func snapshot() -> Dictionary:
 		"burn_ticks": burn_ticks, "banquet_until": banquet_until, "priority_round": priority_round, "resonance_uses": resonance_uses,
 		"defending": defending, "actions_taken": actions_taken,
 		"guard_round": triggers.get(GameConstants.FOE_GUARD, 0),
+		"boss_phase": boss_phase, "charging": not charging_skill.is_empty(), "charging_skill": charging_skill,
+		"stance_name": stance_name, "weaknesses": active_weaknesses.duplicate(),
 	}

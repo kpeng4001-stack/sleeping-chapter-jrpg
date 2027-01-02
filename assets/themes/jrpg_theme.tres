@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=412 format=3]
+[gd_resource type="Theme" load_steps=440 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_keepsakes.svg" id="keepsakes"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/quest_seals.svg" id="sealing_wax"]
@@ -42,6 +42,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/frost_field.png" id="frost_field"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/frost_medals.png" id="frost_medals"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/chapter_gear.png" id="chapter_gear"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/arsenal_weapons.png" id="arsenal_weapons"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/coral_field.png" id="coral_field"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/coral_medals.png" id="coral_medals"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/forest_field.png" id="forest_field"]
@@ -49,6 +50,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/sand_field.png" id="sand_field"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/sand_star_medals.png" id="sand_star_medals"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/star_field.png" id="star_field"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/hero_ex_medals.png" id="hero_ex_medals"]
 
 [sub_resource type="AtlasTexture" id="wax_active"]
 atlas = ExtResource("sealing_wax")
@@ -2279,9 +2281,129 @@ atlas = ExtResource("sand_star_medals")
 region = Rect2(96, 192, 96, 96)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="ex_polar_stars_medal"]
+atlas = ExtResource("hero_ex_medals")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="ex_halfmoon_gavel_medal"]
+atlas = ExtResource("hero_ex_medals")
+region = Rect2(96, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="ex_canopy_bloom_medal"]
+atlas = ExtResource("hero_ex_medals")
+region = Rect2(192, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="ex_sandship_gale_medal"]
+atlas = ExtResource("hero_ex_medals")
+region = Rect2(288, 0, 96, 96)
+filter_clip = true
+
 [sub_resource type="AtlasTexture" id="cg_star_crest"]
 atlas = ExtResource("chapter_gear")
 region = Rect2(480, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="aw_copper_staff"]
+atlas = ExtResource("arsenal_weapons")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="aw_frost_staff"]
+atlas = ExtResource("arsenal_weapons")
+region = Rect2(96, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="aw_coral_staff"]
+atlas = ExtResource("arsenal_weapons")
+region = Rect2(192, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="aw_forest_staff"]
+atlas = ExtResource("arsenal_weapons")
+region = Rect2(288, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="aw_sand_staff"]
+atlas = ExtResource("arsenal_weapons")
+region = Rect2(384, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="aw_copper_dagger"]
+atlas = ExtResource("arsenal_weapons")
+region = Rect2(0, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="aw_frost_dagger"]
+atlas = ExtResource("arsenal_weapons")
+region = Rect2(96, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="aw_coral_dagger"]
+atlas = ExtResource("arsenal_weapons")
+region = Rect2(192, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="aw_forest_dagger"]
+atlas = ExtResource("arsenal_weapons")
+region = Rect2(288, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="aw_sand_dagger"]
+atlas = ExtResource("arsenal_weapons")
+region = Rect2(384, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="aw_copper_sword"]
+atlas = ExtResource("arsenal_weapons")
+region = Rect2(0, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="aw_frost_sword"]
+atlas = ExtResource("arsenal_weapons")
+region = Rect2(96, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="aw_coral_sword"]
+atlas = ExtResource("arsenal_weapons")
+region = Rect2(192, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="aw_forest_sword"]
+atlas = ExtResource("arsenal_weapons")
+region = Rect2(288, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="aw_sand_sword"]
+atlas = ExtResource("arsenal_weapons")
+region = Rect2(384, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="aw_copper_axe"]
+atlas = ExtResource("arsenal_weapons")
+region = Rect2(0, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="aw_frost_axe"]
+atlas = ExtResource("arsenal_weapons")
+region = Rect2(96, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="aw_coral_axe"]
+atlas = ExtResource("arsenal_weapons")
+region = Rect2(192, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="aw_forest_axe"]
+atlas = ExtResource("arsenal_weapons")
+region = Rect2(288, 288, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="aw_sand_axe"]
+atlas = ExtResource("arsenal_weapons")
+region = Rect2(384, 288, 96, 96)
 filter_clip = true
 
 [resource]
@@ -2326,6 +2448,26 @@ Item/icons/sun_shield = SubResource("cg_sun_shield")
 Item/icons/iced_mint_tea = SubResource("ws_iced_mint_tea")
 Item/icons/dune_flatbread = SubResource("ws_dune_flatbread")
 Item/icons/star_crest = SubResource("cg_star_crest")
+Item/icons/copper_staff = SubResource("aw_copper_staff")
+Item/icons/frost_staff = SubResource("aw_frost_staff")
+Item/icons/coral_staff = SubResource("aw_coral_staff")
+Item/icons/forest_staff = SubResource("aw_forest_staff")
+Item/icons/sand_staff = SubResource("aw_sand_staff")
+Item/icons/copper_dagger = SubResource("aw_copper_dagger")
+Item/icons/frost_dagger = SubResource("aw_frost_dagger")
+Item/icons/coral_dagger = SubResource("aw_coral_dagger")
+Item/icons/forest_dagger = SubResource("aw_forest_dagger")
+Item/icons/sand_dagger = SubResource("aw_sand_dagger")
+Item/icons/copper_sword = SubResource("aw_copper_sword")
+Item/icons/frost_sword = SubResource("aw_frost_sword")
+Item/icons/coral_sword = SubResource("aw_coral_sword")
+Item/icons/forest_sword = SubResource("aw_forest_sword")
+Item/icons/sand_sword = SubResource("aw_sand_sword")
+Item/icons/copper_axe = SubResource("aw_copper_axe")
+Item/icons/frost_axe = SubResource("aw_frost_axe")
+Item/icons/coral_axe = SubResource("aw_coral_axe")
+Item/icons/forest_axe = SubResource("aw_forest_axe")
+Item/icons/sand_axe = SubResource("aw_sand_axe")
 Item/icons/ember_stew = SubResource("ember_stew")
 Item/icons/iron_wrist = SubResource("gear_iron_wrist")
 Item/icons/quilt_band = SubResource("gear_quilt_band")
@@ -2577,6 +2719,10 @@ Technique/icons/wall = SubResource("technique_wall")
 Technique/icons/rescue = SubResource("technique_rescue")
 Technique/icons/ex_banquet = SubResource("technique_ex_banquet")
 Technique/icons/ex_bulwark = SubResource("technique_ex_bulwark")
+Technique/icons/ex_polar_stars = SubResource("ex_polar_stars_medal")
+Technique/icons/ex_halfmoon_gavel = SubResource("ex_halfmoon_gavel_medal")
+Technique/icons/ex_canopy_bloom = SubResource("ex_canopy_bloom_medal")
+Technique/icons/ex_sandship_gale = SubResource("ex_sandship_gale_medal")
 Quality/icons/tier_0 = SubResource("quality_tier_0")
 Quality/icons/tier_1 = SubResource("quality_tier_1")
 Quality/icons/tier_2 = SubResource("quality_tier_2")

@@ -50,7 +50,7 @@
         ]
       },
       "ambience": {
-        "particles": "dust_motes"
+        "particles": "sea_breeze"
       },
       "legend": {
         ".": null
@@ -987,7 +987,7 @@
         ]
       },
       "ambience": {
-        "particles": "dust_motes"
+        "particles": "sea_breeze"
       },
       "legend": {
         ".": null

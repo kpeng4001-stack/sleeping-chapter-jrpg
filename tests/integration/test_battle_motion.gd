@@ -25,6 +25,7 @@ func run(parent: Node, check: Callable) -> void:
 	_test_support()
 	_test_impact_polish()
 	_test_ex_commands()
+	_test_boss_presentation_and_ex_ink()
 	EventBus.sfx_requested.disconnect(_listen)
 	_ui.queue_free()
 	await parent.get_tree().process_frame
@@ -391,6 +392,56 @@ func _test_ex_commands() -> void:
 	_ui._process(1.1)
 	_ui._process(0.9)
 	_check.call(_ui._ex_event.is_empty() and _ui.menu != GameConstants.BattleMenu.RESOLVING, "EX rejoins the normal battle clock")
+
+
+func _test_boss_presentation_and_ex_ink() -> void:
+	var ink := BattleInk.new()
+	_ui.add_child(ink)
+	for element: String in ["ice", "lightning", "fire", "dark", "wind", "leaf"]:
+		ink.prepare(Vector2(180, 260), Vector2(820, 320), {"damage": 42, "weak": true, "critical": false, "break": false}, "staff", element, 0, false, 0, 0.08)
+		ink.sample(0.14)
+		_check.call(ink.visible and ink._element == element, "Elemental ink burst renders " + element)
+		ink.sample(0.60)
+		_check.call(not ink.visible, "Elemental ink burst clears " + element)
+	ink.queue_free()
+	var old: Dictionary = GameState.to_save_dict()
+	var state: Dictionary = old.duplicate(true)
+	state.party_exp = 16000
+	state.party_ids = ["noah", "hilda"]
+	state.recruited_ids = ["raine", "hilda", "noah"]
+	state.flags["flag_ch2_completed"] = true
+	GameState.from_save_dict(state)
+	var fight: BattleEngine = _start("star_final_boss", 3)
+	var stance: Label = _ui.cast._cards[2].get_node("Stance")
+	_check.call("春·生风" in stance.text, "Astrolabe plaque displays active seasonal stance")
+	_ui._select(1)
+	_ui._confirm()
+	var ex_idx: int = -1
+	for i: int in _ui._options.size():
+		if _ui._options[i].id == "ex_polar_stars":
+			ex_idx = i
+			break
+	_check.call(ex_idx >= 0, "Noah EX Polar Stars appears in skill menu after Chapter 2")
+	if ex_idx >= 0:
+		_ui._select(ex_idx)
+		_check.call("EX 绝技" in _ui.hint.text, "Companion EX displays EX hint")
+		_ui._confirm()
+		_ui._confirm()
+		_ui._process(0.3)
+		_check.call(_ui._cut_in.visible and fight.unit(0).ex_used, "Noah EX launches cut-in banner")
+		_ui._process(1.1)
+		_ui._process(1.2)
+		_check.call(_ui._ex_event.is_empty(), "Noah EX finishes resolving cleanly")
+	fight._units[2].actions_taken = 2
+	fight._units[2].charging_skill = ""
+	fight._order.assign([2, 0, 1])
+	_cues.clear()
+	_ui._resolve(fight.enemy_step())
+	_check.call(_ui._boss_banner != null and _ui._boss_banner.visible and "boost_up" in _cues, "Boss charge prep displays warning banner and plays boost cue")
+	_ui._process(0.95)
+	var intent_move: Label = _ui.cast._cards[2].get_node("Intent/Move")
+	_check.call("蓄力" in intent_move.text, "Charging boss displays urgent charge intent ribbon")
+	GameState.from_save_dict(old)
 
 
 func _test_course_moves() -> void:

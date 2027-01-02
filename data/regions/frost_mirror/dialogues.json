@@ -486,19 +486,46 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "北坛寒光一闪，铜环与冰翼舒展，一尊星仪构体挡在印前。"
+          "text": "北坛寒光一闪，铜环与冰翼舒展，一尊星仪构体挡在印前。",
+          "sfx": "seal_resonance",
+          "sfx_db": -6,
+          "shake": 2.8,
+          "emphasis": "星仪构体"
         },
         {
           "speaker": "诺亚",
           "portrait": "noah",
           "mood": "surprise",
-          "text": "是寒镜星灵！它认不得原册，只把外乡人当成盗印的！"
+          "text": "是寒镜星灵！它认不得原册，只把外乡人当成盗印的！",
+          "emote": {
+            "noah": "!"
+          },
+          "motion": {
+            "noah": [
+              332,
+              318
+            ]
+          }
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "happy",
-          "text": "正好，拿盾和热火给它醒醒脑！莱恩，盯紧它的冰镜翼！"
+          "text": "正好，拿盾和热火给它醒醒脑！莱恩，盯紧它的冰镜翼！",
+          "emote": {
+            "hilda": "!"
+          },
+          "sfx": "guard",
+          "motion": {
+            "hilda": [
+              244,
+              312
+            ],
+            "raine": [
+              288,
+              314
+            ]
+          }
         }
       ],
       "actions": [
@@ -507,7 +534,39 @@
           "key": "flag_ch2_boss_intro",
           "value": true
         }
-      ]
+      ],
+      "staging": {
+        "focus": [
+          288,
+          255
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              288,
+              338
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              238,
+              344
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "noah",
+            "pos": [
+              338,
+              344
+            ],
+            "facing": "up"
+          }
+        ]
+      }
     },
     "dlg_frost_august": {
       "id": "dlg_frost_august",
@@ -517,7 +576,16 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "星钟停鸣。诺亚快步上前，从冰座中捧出凉透指尖的霜风之印。"
+          "text": "星钟停鸣。诺亚快步上前，从冰座中捧出凉透指尖的霜风之印。",
+          "sfx": "seal_resonance",
+          "sfx_db": -7,
+          "motion": {
+            "noah": [
+              306,
+              286
+            ]
+          },
+          "emphasis": "霜风之印"
         },
         {
           "speaker": "奥古斯特",
@@ -529,7 +597,11 @@
           "speaker": "诺亚",
           "portrait": "noah",
           "mood": "sad",
-          "text": "凡离开册定牧地者，次年停拨冬粮……老师，您是为了救他们？"
+          "text": "凡离开册定牧地者，次年停拨冬粮……老师，您是为了救他们？",
+          "pause": 0.22,
+          "emote": {
+            "noah": "?"
+          }
         },
         {
           "speaker": "奥古斯特",
@@ -541,7 +613,17 @@
           "speaker": "诺亚",
           "portrait": "noah",
           "mood": "serious",
-          "text": "可假账瞒不过寒冬。村名改回旧址，粮车只会送去空屋门口。"
+          "text": "可假账瞒不过寒冬。村名改回旧址，粮车只会送去空屋门口。",
+          "motion": {
+            "noah": [
+              306,
+              272
+            ]
+          },
+          "face": {
+            "raine": "up",
+            "hilda": "up"
+          }
         },
         {
           "speaker": "奥古斯特",
@@ -553,19 +635,33 @@
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "serious",
-          "text": "我爹是去查风为什么堵了。拿旧址开闸，融水灌进热泉棚算谁的？"
+          "text": "我爹是去查风为什么堵了。拿旧址开闸，融水灌进热泉棚算谁的？",
+          "motion": {
+            "raine": [
+              276,
+              294
+            ]
+          },
+          "emote": {
+            "raine": "!"
+          }
         },
         {
           "speaker": "诺亚",
           "portrait": "noah",
           "mood": "serious",
-          "text": "原册我带走了，老师。下趟粮船我亲自去码头守，谁退单我挡着。"
+          "text": "原册我带走了，老师。下趟粮船我亲自去码头守，谁退单我挡着。",
+          "pause": 0.18,
+          "emphasis": "原册"
         },
         {
           "speaker": "奥古斯特",
           "portrait": "august",
           "mood": "neutral",
-          "text": "……我只取星纹拓片。给你们一趟粮船的时间。河口封冰，我便登岛。"
+          "text": "……我只取星纹拓片。给你们一趟粮船的时间。河口封冰，我便登岛。",
+          "sfx": "bell_peck",
+          "sfx_db": -8,
+          "pause": 0.28
         }
       ],
       "actions": [
@@ -588,7 +684,39 @@
           "region": "frost_mirror",
           "amount": 25
         }
-      ]
+      ],
+      "staging": {
+        "focus": [
+          288,
+          250
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              288,
+              326
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              234,
+              332
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "noah",
+            "pos": [
+              336,
+              318
+            ],
+            "facing": "up"
+          }
+        ]
+      }
     },
     "dlg_frost_departure": {
       "id": "dlg_frost_departure",
@@ -598,43 +726,85 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "莱恩掏出通行证，借诺亚的红笔划掉了「奉敕登岛」四个字。"
+          "text": "莱恩掏出通行证，借诺亚的红笔划掉了「奉敕登岛」四个字。",
+          "sfx": "quill",
+          "sfx_db": -6,
+          "emphasis": "奉敕登岛"
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "修道院大门贴上七张新门牌，牧童正把第七只空粮筐抱上邮橇。"
+          "text": "修道院大门贴上七张新门牌，牧童正把第七只空粮筐抱上邮橇。",
+          "face": {
+            "raine": "up",
+            "hilda": "up",
+            "noah": "up"
+          }
         },
         {
           "speaker": "诺亚",
           "portrait": "noah",
           "mood": "neutral",
-          "text": "我买了三张去佩尔拉港的票。天书是假的，你们要回麦穗镇……"
+          "text": "我买了三张去佩尔拉港的票。天书是假的，你们要回麦穗镇……",
+          "face": {
+            "noah": "left",
+            "raine": "right",
+            "hilda": "right"
+          }
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "happy",
-          "text": "退什么退。车尾位子留给我，免得你半道又绕回卖蛋摊。"
+          "text": "退什么退。车尾位子留给我，免得你半道又绕回卖蛋摊。",
+          "motion": {
+            "raine": [
+              286,
+              304
+            ]
+          },
+          "emote": {
+            "noah": "!"
+          }
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "happy",
-          "text": "第七只空筐归我。袍子给我，咱一块儿去盯着粮船出港！"
+          "text": "第七只空筐归我。袍子给我，咱一块儿去盯着粮船出港！",
+          "motion": {
+            "hilda": [
+              248,
+              312
+            ]
+          },
+          "sfx": "lunchbox",
+          "sfx_db": -8
         },
         {
           "speaker": "诺亚",
           "portrait": "noah",
           "mood": "embarrassed",
-          "text": "我晕船，不会砍价，还老忘眼镜放哪儿了。"
+          "text": "我晕船，不会砍价，还老忘眼镜放哪儿了。",
+          "emote": {
+            "noah": "sweat"
+          }
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "happy",
-          "text": "巧了，这位老忘留饭，我老忘画厕所。风信旅团，第三人入列！"
+          "text": "巧了，这位老忘留饭，我老忘画厕所。风信旅团，第三人入列！",
+          "sfx": "toast",
+          "sfx_db": -6,
+          "motion": {
+            "noah": [
+              316,
+              306
+            ]
+          },
+          "emphasis": "第三人入列"
         }
       ],
       "actions": [
@@ -657,7 +827,39 @@
           "region": "frost_mirror",
           "amount": 15
         }
-      ]
+      ],
+      "staging": {
+        "focus": [
+          288,
+          275
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              264,
+              304
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              224,
+              316
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "noah",
+            "pos": [
+              336,
+              306
+            ],
+            "facing": "left"
+          }
+        ]
+      }
     }
   }
 }

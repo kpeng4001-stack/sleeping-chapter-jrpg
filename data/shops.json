@@ -119,6 +119,14 @@
           "charcoal",
           "reed_bow",
           "riveted_shield"
+        ],
+        [
+          "copper_staff",
+          "copper_dagger"
+        ],
+        [
+          "copper_sword",
+          "copper_axe"
         ]
       ],
       "caption": "先拉左手边的引火风箱烧旺炉火，再上中央铁砧试锤。",
@@ -561,6 +569,14 @@
           "hot_spring_egg",
           "abbey_lamb_stew",
           "charcoal"
+        ],
+        [
+          "frost_staff",
+          "frost_dagger"
+        ],
+        [
+          "frost_sword",
+          "frost_axe"
         ]
       ],
       "caption": "先拉炉旁冷风箱引旺松炭，就能用霜银工艺重铸旧武器，也备有温泉蛋与羊汤。",
@@ -590,6 +606,14 @@
           "fried_blue_crab",
           "salted_almond_cake",
           "sage_tea"
+        ],
+        [
+          "coral_staff",
+          "coral_dagger"
+        ],
+        [
+          "coral_sword",
+          "coral_axe"
         ]
       ],
       "caption": "翻看淬火匣里的盐雾工艺，便可用珊瑚商都手法重铸武器，顺带备齐青蟹与杏仁酥。",
@@ -619,6 +643,14 @@
           "pine_honey_cake",
           "calming_herb_soup",
           "sage_tea"
+        ],
+        [
+          "forest_staff",
+          "forest_dagger"
+        ],
+        [
+          "forest_sword",
+          "forest_axe"
         ]
       ],
       "caption": "翻看药臼旁的古林浸木法，即可用铁木重铸武器，顺带备好蜜饼与安神草露。",
@@ -648,6 +680,14 @@
           "dune_flatbread",
           "iced_mint_tea",
           "sage_tea"
+        ],
+        [
+          "sand_staff",
+          "sand_dagger"
+        ],
+        [
+          "sand_sword",
+          "sand_axe"
         ]
       ],
       "caption": "查验风沙淬火槽即可学会白沙古国重铸法，顺便备齐烤麦饼与冰薄荷茶。",

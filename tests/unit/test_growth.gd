@@ -32,6 +32,7 @@ func run(check: Callable) -> void:
 	_test_forge_targets()
 	_test_reforge_limits()
 	_test_reforge_curve()
+	_test_full_arsenal()
 	GameState.reset_new_game()
 
 
@@ -400,6 +401,8 @@ func _test_weapon_sets() -> void:
 	for weapon: String in DataManager.items:
 		var passive: Dictionary = DataManager.items[weapon].get("passive", {})
 		if passive.get("slot") != GameConstants.SLOT_WEAPON:
+			continue
+		if passive.weapon_type not in ["bow", "shield"]:
 			continue
 		var pair: Dictionary = DataManager.battle_rules.gear_pairs.get(weapon, {})
 		_check.call(not pair.is_empty(), "Weapon has a matching accessory " + weapon)
@@ -1036,3 +1039,48 @@ func _test_new_courses() -> void:
 		_check.call(GameState.set_study(key, ranks, hero.talents.keys()), "Learn companion courses " + key)
 		var fighter: Dictionary = GameState.get_battle_setup("windmill_guardian").heroes[0]
 		_check.call(fighter.bonuses.size() == 2 and hero.study_skill in fighter.skills, "Companion loadout enters battle " + key)
+
+
+func _test_full_arsenal() -> void:
+	GameState.reset_new_game()
+	var save: Dictionary = GameState.to_save_dict()
+	save.party_ids = ["noah", "fina", "kasim", "mia"]
+	save.recruited_ids = ["raine", "hilda", "noah", "fina", "amu", "kasim", "mia"]
+	save.flags = {"flag_prologue_completed": true, "flag_ch5_seal_obtained": true}
+	save.current_room_id = "room_sandship_port"
+	save.inspect_counts = {"sandship_bellows": 1}
+	save.gold = 2000
+	save.inventory = {
+		"copper_staff": 1, "frost_staff": 1, "sand_staff": 1,
+		"copper_dagger": 1, "sand_dagger": 1,
+		"copper_sword": 1, "sand_sword": 1,
+		"copper_axe": 1, "sand_axe": 1,
+		"iron_sand": 40, "charcoal": 20,
+	}
+	GameState.from_save_dict(save)
+	var loadout: Dictionary = {"noah": "copper_staff", "fina": "copper_dagger", "kasim": "copper_sword", "mia": "copper_axe"}
+	for actor: String in loadout:
+		var wid: String = loadout[actor]
+		_check.call(GameState.equip(wid, actor), "Equip new weapon class " + wid)
+		_check.call(not GameState.equip(wid, "raine"), "Reject incompatible weapon class " + wid)
+	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+	_check.call(GameState.trade("sandship_anvil", "copper_staff", GameConstants.ShopAction.SERVICE, 0, 3), "Enhance staff to +3")
+	_check.call(GameState.item_info("copper_staff").temper == "pursuit", "Staff +3 gets primary forge path")
+	GameState.set_ui_mode(GameConstants.UIMode.JOURNAL)
+	_check.call(GameState.switch_temper("copper_staff") and GameState.item_info("copper_staff").temper == "patience", "Toggle staff +3 temper branch")
+	GameState.set_ui_mode(GameConstants.UIMode.SHOP)
+	_check.call(GameState.trade("sandship_anvil", "copper_staff", GameConstants.ShopAction.REFORGE), "Reforge copper staff with white sand craft")
+	_check.call(GameState.item_info("copper_staff").passive.value == 36, "Reforged +3 staff reaches sun tier")
+	var pairs: Array[Dictionary] = GameState.forge_pairs("sandship_anvil")
+	var staff_pair: Dictionary = {}
+	for pair: Dictionary in pairs:
+		if "copper_staff" in [pair.left, pair.right] and "sand_staff" in [pair.left, pair.right]:
+			staff_pair = pair
+			break
+	_check.call(not staff_pair.is_empty() and GameState.transfer_forge("sandship_anvil", staff_pair), "Transfer +3 enhancement between staves")
+	_check.call(GameState.item_info("sand_staff").enhancement == 3 and GameState.item_info("sand_staff").temper == "patience", "Transferred +3 and temper branch arrive on sand_staff")
+	_check.call(GameState.trade("sandship_anvil", "copper_dagger", GameConstants.ShopAction.REFORGE), "Reforge dagger to sun tier")
+	_check.call(GameState.trade("sandship_anvil", "copper_sword", GameConstants.ShopAction.REFORGE), "Reforge sword to sun tier")
+	_check.call(GameState.trade("sandship_anvil", "copper_axe", GameConstants.ShopAction.REFORGE), "Reforge axe to sun tier")
+	_check.call(GameState.item_info("copper_sword").passive.value == 34 and GameState.item_info("copper_axe").passive.value == 34, "Reforged sword and axe match sun tier")
+	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)

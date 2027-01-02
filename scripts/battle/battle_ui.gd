@@ -64,6 +64,8 @@ var _last_action: String = ""
 var _break_note: String
 var _damage: Dictionary = {}
 var _cut_in: Control
+var _boss_banner: Control
+var _boss_banner_time: float = 0.0
 var _ex_event: Dictionary = {}
 var _ex_time: float = 0.0
 var _shine: float = 1.0
@@ -186,6 +188,9 @@ func _battlefield(encounter_id: String) -> Texture2D:
 func open(engine: BattleEngine) -> void:
 	if is_instance_valid(_cut_in):
 		_cut_in.queue_free()
+	if is_instance_valid(_boss_banner):
+		_boss_banner.queue_free()
+	_boss_banner_time = 0.0
 	if _finish_tween != null and _finish_tween.is_valid():
 		_finish_tween.kill()
 	_reset_shake()
@@ -228,6 +233,12 @@ func _process(delta: float) -> void:
 	_tick_shake(delta)
 	_tick_party_trails(delta)
 	cast.tick_feedback(delta)
+	if is_instance_valid(_boss_banner):
+		_boss_banner_time += delta
+		_boss_banner.modulate.a = clampf(minf(_boss_banner_time * 6.5, (1.65 - _boss_banner_time) * 4.5), 0.0, 1.0)
+		if _boss_banner_time >= 1.65:
+			_boss_banner.queue_free()
+			_boss_banner = null
 	if _rare.visible and _shine < 1.0:
 		_shine = minf(1.0, _shine + delta / 0.65)
 		_rare.queue_redraw()
@@ -655,7 +666,11 @@ func _preview(pulse: bool = false) -> void:
 	if shown.get("technique") == "cover" and not _has_companion(actor):
 		hint.text = "眼下没有同伴需要代挡。"
 	if shown.has("line") and (menu != GameConstants.BattleMenu.TARGET or not shown.has("heal_hp")):
-		var count: String = "弱点 %d/3" % mini(3, unit.discoveries) if unit.id == "raine" else "代挡 %d/2" % mini(2, unit.guards)
+		var count: String = "EX 绝技"
+		if unit.id == "raine":
+			count = "弱点 %d/3" % mini(3, unit.discoveries)
+		elif unit.id == "hilda":
+			count = "代挡 %d/2" % mini(2, unit.guards)
 		hint.text = "本场已用过 EX" if unit.ex_used else "%s · %s" % [count, shown.description]
 		if not unit.ex_used and (unit.bp < GameConstants.EX_BP or unit.sp < shown.sp_cost):
 			hint.text = "需要 3 BP 和 %d SP    ·    %s" % [shown.sp_cost, count]
@@ -879,6 +894,8 @@ func _resolve(event: Dictionary) -> void:
 		move = DataManager.get_item(event.id).name
 	elif event.action == GameConstants.BattleAction.ESCAPE and event.outcome == GameConstants.BattleOutcome.ACTIVE:
 		move = "撤退失败"
+	if event.get("charging_prep", false):
+		move = "蓄力 · " + move
 	$Commands/Action.text = move
 	$Commands/Action.show()
 	log_text.text = "%s    ·    %s" % [cast.display_name(event.actor), move]
@@ -890,6 +907,14 @@ func _resolve(event: Dictionary) -> void:
 		log_text.text += "    ·    " + String(event.get("resonance_name", "青风共鸣"))
 	if event.has("keepsake"):
 		log_text.text += "    ·    " + DataManager.battle_rules.keepsake_traits[event.keepsake].name
+	if event.has("charge_line") and not String(event.charge_line).is_empty():
+		_show_boss_banner(cast.display_name(event.actor), String(event.charge_line), true)
+		log_text.text = String(event.charge_line)
+	elif event.has("phase_line") and not String(event.phase_line).is_empty():
+		_show_boss_banner(cast.display_name(int(event.get("phase_actor", event.actor))), String(event.phase_line), false)
+		log_text.text = String(event.phase_line)
+		_trigger_shake(7.5, 0.28)
+		EventBus.sfx_requested.emit("seal_resonance", -4.0)
 	_last_action = log_text.text
 	if event.has("line"):
 		_present_ex(event, move)
@@ -897,7 +922,46 @@ func _resolve(event: Dictionary) -> void:
 		cast.animate_action(event)
 
 
+func _show_boss_banner(speaker: String, callout: String, warning: bool) -> void:
+	if is_instance_valid(_boss_banner):
+		_boss_banner.queue_free()
+	_boss_banner_time = 0.0
+	var panel := Panel.new()
+	panel.theme_type_variation = &"ModalCard"
+	panel.position = Vector2(180, 96)
+	panel.size = Vector2(720, 68)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(panel)
+	var accent := ColorRect.new()
+	accent.position = Vector2(10, 10)
+	accent.size = Vector2(6, 48)
+	accent.color = Color("ff7847") if warning else Color("ffd66b")
+	accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(accent)
+	var tag := Label.new()
+	tag.position = Vector2(28, 6)
+	tag.size = Vector2(674, 24)
+	tag.theme_type_variation = &"WarningLabel" if warning else &"TurnLabel"
+	tag.add_theme_font_size_override("font_size", 16)
+	tag.text = ("⚡ 蓄力警告   ·   " if warning else "◆ 阶段转换   ·   ") + speaker
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(tag)
+	var quote := Label.new()
+	quote.position = Vector2(28, 30)
+	quote.size = Vector2(674, 32)
+	quote.theme_type_variation = &"AccentLabel"
+	quote.add_theme_font_size_override("font_size", 21)
+	quote.text = "「%s」" % callout
+	quote.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(quote)
+	_boss_banner = panel
+
+
 func _present_ex(event: Dictionary, move: String) -> void:
+	if is_instance_valid(_boss_banner):
+		_boss_banner.queue_free()
+		_boss_banner = null
+		_boss_banner_time = 0.0
 	cast.clear_targets()
 	_ex_event = event
 	_ex_time = 0.0
@@ -938,7 +1002,7 @@ func _present_ex(event: Dictionary, move: String) -> void:
 	emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	banner.add_child(emblem)
 	var title := Label.new()
-	title.text = ("EX 觉醒" if event.awakened else "EX") + "   ·   " + move
+	title.text = ("EX 觉醒" if event.awakened else "EX 绝技") + "   ·   " + move
 	title.position = Vector2(226, 32)
 	title.size = Vector2(630, 52)
 	title.theme_type_variation = &"TitleLabel"

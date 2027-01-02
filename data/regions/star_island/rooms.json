@@ -38,7 +38,7 @@
         ]
       },
       "ambience": {
-        "particles": "dust_motes"
+        "particles": "star_motes"
       },
       "legend": {
         ".": null
@@ -323,7 +323,7 @@
         ]
       },
       "ambience": {
-        "particles": "dust_motes"
+        "particles": "star_motes"
       },
       "legend": {
         ".": null
@@ -651,7 +651,7 @@
         ]
       },
       "ambience": {
-        "particles": "dust_motes"
+        "particles": "star_motes"
       },
       "legend": {
         ".": null
@@ -921,7 +921,7 @@
         ]
       },
       "ambience": {
-        "particles": "dust_motes"
+        "particles": "star_motes"
       },
       "legend": {
         ".": null

@@ -42,7 +42,7 @@
         ]
       },
       "ambience": {
-        "particles": "dust_motes"
+        "particles": "sand_drift"
       },
       "legend": {
         ".": null
@@ -615,7 +615,7 @@
         ]
       },
       "ambience": {
-        "particles": "dust_motes"
+        "particles": "sand_drift"
       },
       "legend": {
         ".": null
@@ -924,7 +924,7 @@
         ]
       },
       "ambience": {
-        "particles": "dust_motes"
+        "particles": "sand_drift"
       },
       "legend": {
         ".": null

@@ -8,43 +8,95 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "咸风卷着炸鱼香拂过七桥码头，三艘冬粮船却被逆流顶死岸边。"
+          "text": "咸风卷着炸鱼香拂过七桥码头，三艘冬粮船却被逆流顶死岸边。",
+          "motion": {
+            "raine": [
+              288,
+              318
+            ],
+            "hilda": [
+              246,
+              326
+            ],
+            "noah": [
+              332,
+              324
+            ]
+          }
         },
         {
           "speaker": "诺亚",
           "portrait": "noah",
           "mood": "surprise",
-          "text": "不对。按潮汐年鉴此刻该是退潮，测流绳怎么朝港内绷紧？"
+          "text": "不对。按潮汐年鉴此刻该是退潮，测流绳怎么朝港内绷紧？",
+          "emote": {
+            "noah": "?"
+          },
+          "face": {
+            "noah": "left"
+          }
         },
         {
           "speaker": "码头鹦鹉",
           "portrait": "",
           "mood": "happy",
-          "text": "青蟹十二铜币！外行算错账！青蟹十二铜币！"
+          "text": "青蟹十二铜币！外行算错账！青蟹十二铜币！",
+          "sfx": "bell_peck",
+          "sfx_db": -9,
+          "face": {
+            "raine": "left",
+            "hilda": "left"
+          }
         },
         {
           "speaker": "菲娜",
           "portrait": "fina",
           "mood": "happy",
-          "text": "连鸟都听出来了。拿旧年鉴算今天潮水，粮船要倒进酒馆了。"
+          "text": "连鸟都听出来了。拿旧年鉴算今天潮水，粮船要倒进酒馆了。",
+          "motion": {
+            "fina": [
+              254,
+              278
+            ]
+          },
+          "face": {
+            "fina": "down"
+          }
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "紫辫姑娘指尖一弹铜币，轻叩路过工匠捧着的金圣杯：叮，咚。"
+          "text": "紫辫姑娘指尖一弹铜币，轻叩路过工匠捧着的金圣杯：叮，咚。",
+          "sfx": "coin",
+          "sfx_at": "叮",
+          "sfx_db": -6,
+          "pause": 0.16
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "surprise",
-          "text": "后面那声发闷？那金杯子成色不对？"
+          "text": "后面那声发闷？那金杯子成色不对？",
+          "emote": {
+            "hilda": "?"
+          },
+          "face": {
+            "hilda": "up"
+          }
         },
         {
           "speaker": "菲娜",
           "portrait": "fina",
           "mood": "serious",
-          "text": "外镀新金，里头闷得像铁砖。先去西边半月堂取我的工具箱！"
+          "text": "外镀新金，里头闷得像铁砖。先去西边半月堂取我的工具箱！",
+          "motion": {
+            "fina": [
+              232,
+              276
+            ]
+          },
+          "emphasis": "半月堂"
         }
       ],
       "actions": [
@@ -62,7 +114,47 @@
           "region": "coral_port",
           "amount": 15
         }
-      ]
+      ],
+      "staging": {
+        "focus": [
+          288,
+          286
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              288,
+              356
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              242,
+              362
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "noah",
+            "pos": [
+              334,
+              362
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "fina",
+            "pos": [
+              206,
+              266
+            ],
+            "facing": "right"
+          }
+        ]
+      }
     },
     "dlg_coral_auction_locked": {
       "id": "dlg_coral_auction_locked",
@@ -98,7 +190,11 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "拍卖阁灯火通明。巴尔多面色沉下，屈指在桌沿轻叩两下。"
+          "text": "拍卖阁灯火通明。巴尔多面色沉下，屈指在桌沿轻叩两下。",
+          "sfx": "knock",
+          "sfx_at": "轻叩两下",
+          "sfx_db": -6,
+          "pause": 0.18
         },
         {
           "speaker": "巴尔多",
@@ -110,37 +206,90 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "菲娜等两声叩响落尽，反手把整尊金圣杯扣了个底朝天。"
+          "text": "菲娜等两声叩响落尽，反手把整尊金圣杯扣了个底朝天。",
+          "sfx": "impact",
+          "sfx_db": -6,
+          "shake": 2.4,
+          "motion": {
+            "fina": [
+              296,
+              276
+            ]
+          }
         },
         {
           "speaker": "菲娜",
           "portrait": "fina",
           "mood": "serious",
-          "text": "师父，我真印鱼尾摔缺了一角。您手里这枚假章工整得刺眼。"
+          "text": "师父，我真印鱼尾摔缺了一角。您手里这枚假章工整得刺眼。",
+          "emote": {
+            "fina": "!"
+          },
+          "emphasis": "鱼尾"
         },
         {
           "speaker": "菲娜",
           "portrait": "fina",
           "mood": "angry",
-          "text": "壳是新金，芯是内港报潮器！唯有焊在底下的潮风之印是真的！"
+          "text": "壳是新金，芯是内港报潮器！唯有焊在底下的潮风之印是真的！",
+          "emote": {
+            "fina": "angry"
+          },
+          "sfx": "seal_resonance",
+          "sfx_db": -8,
+          "emphasis": "潮风之印"
         },
         {
           "speaker": "维奥拉",
           "portrait": "viola",
           "mood": "serious",
-          "text": "慢着，把灯挪过来。第二担保人是我签的，三船运费记我私账！"
+          "text": "慢着，把灯挪过来。第二担保人是我签的，三船运费记我私账！",
+          "motion": {
+            "npc_viola": [
+              344,
+              276
+            ]
+          },
+          "face": {
+            "raine": "right",
+            "fina": "right"
+          },
+          "emphasis": "第二担保人"
         },
         {
           "speaker": "巴尔多",
           "portrait": "bardo",
           "mood": "angry",
-          "text": "好个硬骨头！巴博萨，抢走底座冲出外港！"
+          "text": "好个硬骨头！巴博萨，抢走底座冲出外港！",
+          "sfx": "golem",
+          "sfx_db": -6,
+          "shake": 3.0,
+          "face": {
+            "raine": "up",
+            "hilda": "up",
+            "fina": "up",
+            "noah": "up"
+          }
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "serious",
-          "text": "机械海盗扛着底座往东面灯塔跑了！快追去拆船坞！"
+          "text": "机械海盗扛着底座往东面灯塔跑了！快追去拆船坞！",
+          "emote": {
+            "raine": "!"
+          },
+          "motion": {
+            "raine": [
+              270,
+              304
+            ],
+            "hilda": [
+              228,
+              310
+            ]
+          },
+          "emphasis": "东面灯塔"
         }
       ],
       "actions": [
@@ -158,7 +307,55 @@
           "region": "coral_port",
           "amount": 15
         }
-      ]
+      ],
+      "staging": {
+        "focus": [
+          288,
+          262
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              256,
+              336
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              212,
+              342
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "noah",
+            "pos": [
+              338,
+              342
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "fina",
+            "pos": [
+              296,
+              304
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "npc_viola",
+            "pos": [
+              372,
+              276
+            ],
+            "facing": "left"
+          }
+        ]
+      }
     },
     "dlg_coral_boss_intro": {
       "id": "dlg_coral_boss_intro",
@@ -168,19 +365,47 @@
           "speaker": "巴博萨",
           "portrait": "",
           "mood": "angry",
-          "text": "灯塔晃眼！雇主付了双倍赏钱，谁敢拦老子的金锚，砸碎！"
+          "text": "灯塔晃眼！雇主付了双倍赏钱，谁敢拦老子的金锚，砸碎！",
+          "sfx": "golem",
+          "sfx_db": -5,
+          "shake": 3.5
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "serious",
-          "text": "菲娜盯他左手底座，我射断缆绳，诺亚封住甲板！"
+          "text": "菲娜盯他左手底座，我射断缆绳，诺亚封住甲板！",
+          "motion": {
+            "raine": [
+              288,
+              318
+            ],
+            "fina": [
+              216,
+              304
+            ]
+          },
+          "emote": {
+            "raine": "!"
+          }
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "happy",
-          "text": "雷电、箭矢配匕首！把这大铁罐头按在灯塔底下！"
+          "text": "雷电、箭矢配匕首！把这大铁罐头按在灯塔底下！",
+          "sfx": "skillet_bash",
+          "sfx_db": -7,
+          "motion": {
+            "hilda": [
+              244,
+              318
+            ],
+            "noah": [
+              332,
+              320
+            ]
+          }
         }
       ],
       "actions": [
@@ -189,7 +414,47 @@
           "key": "flag_ch3_boss_intro",
           "value": true
         }
-      ]
+      ],
+      "staging": {
+        "focus": [
+          288,
+          268
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              288,
+              342
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              238,
+              348
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "noah",
+            "pos": [
+              338,
+              348
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "fina",
+            "pos": [
+              200,
+              326
+            ],
+            "facing": "up"
+          }
+        ]
+      }
     },
     "dlg_coral_seal": {
       "id": "dlg_coral_seal",
@@ -199,37 +464,73 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "金锚砸地熄火，码头工人截住巴尔多，菲娜拆出潮风之印。"
+          "text": "金锚砸地熄火，码头工人截住巴尔多，菲娜拆出潮风之印。",
+          "sfx": "shield_break",
+          "sfx_db": -7,
+          "shake": 2.0
         },
         {
           "speaker": "菲娜",
           "portrait": "fina",
           "mood": "happy",
-          "text": "潮风之印到手！"
+          "text": "潮风之印到手！",
+          "sfx": "seal_resonance",
+          "sfx_db": -6,
+          "emote": {
+            "fina": "!"
+          },
+          "emphasis": "潮风之印"
         },
         {
           "speaker": "诺亚",
           "portrait": "noah",
           "mood": "serious",
-          "text": "再等一下。看绳子。"
+          "text": "再等一下。看绳子。",
+          "pause": 0.25,
+          "face": {
+            "noah": "right",
+            "raine": "right",
+            "fina": "right"
+          }
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "七分钟后，绳梢掉头指向外港，三艘北境粮船齐鸣启航！"
+          "text": "七分钟后，绳梢掉头指向外港，三艘北境粮船齐鸣启航！",
+          "sfx": "gust",
+          "sfx_db": -7,
+          "pause": 0.2
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "happy",
-          "text": "顺潮了！开船！"
+          "text": "顺潮了！开船！",
+          "motion": {
+            "hilda": [
+              238,
+              320
+            ]
+          },
+          "emote": {
+            "hilda": "!"
+          }
         },
         {
           "speaker": "维奥拉",
           "portrait": "viola",
           "mood": "happy",
-          "text": "收据收好。这招牌值三万铜币。"
+          "text": "收据收好。这招牌值三万铜币。",
+          "motion": {
+            "npc_viola": [
+              356,
+              304
+            ]
+          },
+          "sfx": "coin",
+          "sfx_db": -7,
+          "emphasis": "三万铜币"
         }
       ],
       "actions": [
@@ -252,7 +553,55 @@
           "region": "coral_port",
           "amount": 15
         }
-      ]
+      ],
+      "staging": {
+        "focus": [
+          288,
+          278
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              264,
+              326
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              218,
+              332
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "noah",
+            "pos": [
+              346,
+              324
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "fina",
+            "pos": [
+              304,
+              294
+            ],
+            "facing": "down"
+          },
+          {
+            "id": "npc_viola",
+            "pos": [
+              384,
+              304
+            ],
+            "facing": "left"
+          }
+        ]
+      }
     },
     "dlg_coral_departure": {
       "id": "dlg_coral_departure",
@@ -262,37 +611,76 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "引水船返航捎来古林三张退单，舱底滚落满袋发光树籽。"
+          "text": "引水船返航捎来古林三张退单，舱底滚落满袋发光树籽。",
+          "sfx": "page_turn",
+          "sfx_db": -6,
+          "emphasis": "发光树籽"
         },
         {
           "speaker": "菲娜",
           "portrait": "fina",
           "mood": "serious",
-          "text": "半月堂的草药船连退三回？"
+          "text": "半月堂的草药船连退三回？",
+          "emote": {
+            "fina": "?"
+          }
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "happy",
-          "text": "搭船，还是入伙？"
+          "text": "搭船，还是入伙？",
+          "motion": {
+            "raine": [
+              278,
+              316
+            ]
+          }
         },
         {
           "speaker": "菲娜",
           "portrait": "fina",
           "mood": "happy",
-          "text": "没人管账，你们迟早讨饭。"
+          "text": "没人管账，你们迟早讨饭。",
+          "motion": {
+            "fina": [
+              314,
+              314
+            ]
+          },
+          "emote": {
+            "fina": "!"
+          }
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "happy",
-          "text": "成！砍价归你，烤蟹归我！"
+          "text": "成！砍价归你，烤蟹归我！",
+          "motion": {
+            "hilda": [
+              238,
+              322
+            ]
+          },
+          "emote": {
+            "hilda": "!"
+          }
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "维奥拉抛来水晶放大镜。风信旅团第四位伙伴入列！"
+          "text": "维奥拉抛来水晶放大镜。风信旅团第四位伙伴入列！",
+          "sfx": "toast",
+          "sfx_db": -6,
+          "motion": {
+            "npc_viola": [
+              356,
+              302
+            ]
+          },
+          "emphasis": "第四位伙伴"
         }
       ],
       "actions": [
@@ -315,7 +703,55 @@
           "region": "coral_port",
           "amount": 5
         }
-      ]
+      ],
+      "staging": {
+        "focus": [
+          288,
+          286
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              258,
+              316
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              214,
+              326
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "noah",
+            "pos": [
+              256,
+              278
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "fina",
+            "pos": [
+              336,
+              314
+            ],
+            "facing": "left"
+          },
+          {
+            "id": "npc_viola",
+            "pos": [
+              380,
+              296
+            ],
+            "facing": "left"
+          }
+        ]
+      }
     }
   }
 }

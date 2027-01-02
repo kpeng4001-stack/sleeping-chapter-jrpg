@@ -220,6 +220,30 @@
           "label": "牧人冰湖",
           "mood": "happy",
           "text": "旧图上的夏牧场冻进了冰里，南岸却有草。莱恩借出红铅笔，替诺亚按住纸角。图画完了，那支笔就和图一起留给了孩子。"
+        },
+        {
+          "flag": "flag_ch3_completed",
+          "label": "佩尔拉港",
+          "mood": "happy",
+          "text": "潮水掉头那七分钟，他在堤边添画了三艘冬粮船。顺手把半月堂的招牌也描进了港图角落。"
+        },
+        {
+          "flag": "flag_ch4_completed",
+          "label": "巨树根脉",
+          "mood": "serious",
+          "text": "接了三张测绘图纸才把主根画完。落笔时才明白，每一域卡住的风口，都连着另一域的生计。"
+        },
+        {
+          "flag": "flag_ch5_completed",
+          "label": "薄荷茶印",
+          "mood": "sad",
+          "text": "父亲旧图角那圈茶印终于对上了主人。破晓潮退第二格时，他把自己的罗盘和六枚风信印并排收好。"
+        },
+        {
+          "flag": "flag_compass_recalibrated",
+          "label": "留白新图",
+          "mood": "happy",
+          "text": "在大司南仪前擦掉了五百年前的旧航线，亲手写下「苍环外海，尚未踏勘」。这回，换自己去画下一页。"
         }
       ],
       "advanced": [
@@ -459,6 +483,24 @@
           "label": "白雾温泉乡",
           "mood": "happy",
           "text": "刚下车就把信塞进了回程车夫的羊皮袄。纸上给米娅画了两颗温泉蛋，瞄见旁边学徒袖口露出的蛋壳，觉得自己画小了。"
+        },
+        {
+          "flag": "flag_ch3_completed",
+          "label": "炸青蟹",
+          "mood": "happy",
+          "text": "跟菲娜说好一人管账一人掌勺，转头就在码头顺了两筐鲜青蟹。铁锅盾洗得锃亮，装得下四个人的晚饭。"
+        },
+        {
+          "flag": "flag_ch4_completed",
+          "label": "根缝撑盾",
+          "mood": "serious",
+          "text": "用锅盾替老树撑开那道气口时，手心震得发麻。听见整片古林呼出长气，觉得这口旧铁锅还能再扛十年。"
+        },
+        {
+          "flag": "flag_compass_recalibrated",
+          "label": "值夜六碗",
+          "mood": "happy",
+          "text": "把值夜室第六只旧碗让给了大司祭，自己仍用那只砸瘪一角的饭盒。风顺了，回家给全镇炖一锅热麦汤。"
         }
       ],
       "advanced": [
@@ -588,7 +630,28 @@
           "label": "霜镜",
           "mood": "serious",
           "text": "亲手把错账与七张新门牌贴上修道院大门后，划掉敕令随旅团南下佩尔拉港护粮。"
+        },
+        {
+          "flag": "flag_ch3_completed",
+          "label": "七分钟潮",
+          "mood": "happy",
+          "text": "盯着码头测流绳默数完七分钟，直到绳梢掉头指向外港才松手。旧年鉴合上了，他开始亲手记新潮表。"
+        },
+        {
+          "flag": "flag_ch5_completed",
+          "label": "沉沙悔书",
+          "mood": "serious",
+          "text": "翻过帝王悔过书背面那行「驮水骆驼」，指节攥得发白。学术不该替旧诏圆谎，该替活人量出活路。"
+        },
+        {
+          "flag": "flag_compass_recalibrated",
+          "label": "新风定轨",
+          "mood": "happy",
+          "text": "接过老师交来的全部底片与假汇编。三十七艘粮船与四十六户热泉棚都安然无恙，这次没有谁被划出册外。"
         }
+      ],
+      "ex_skills": [
+        "ex_polar_stars"
       ]
     },
     "fina": {
@@ -696,7 +759,24 @@
           ],
           "description": "每战首次直接击倒敌人，回复 %d SP。"
         }
-      }
+      },
+      "ex_skills": [
+        "ex_halfmoon_gavel"
+      ],
+      "bio_updates": [
+        {
+          "flag": "flag_ch3_completed",
+          "label": "半月落槌",
+          "mood": "happy",
+          "text": "亲手扣翻镀金假圣杯，守住了半月堂三万铜币的招牌。把歇业木牌挂上门环，背着鉴宝工具箱跟旅团出海。"
+        },
+        {
+          "flag": "flag_compass_recalibrated",
+          "label": "外海留白",
+          "mood": "happy",
+          "text": "她只肯给亲眼验过成色的海域签字担保。至于星镜海之外的空白，算盘一拨，先记一笔待踏勘的新账。"
+        }
+      ]
     },
     "amu": {
       "id": "amu",
@@ -803,7 +883,24 @@
           ],
           "description": "每战首次用清露实际治疗同伴，自己回复 %d SP。"
         }
-      }
+      },
+      "ex_skills": [
+        "ex_canopy_bloom"
+      ],
+      "bio_updates": [
+        {
+          "flag": "flag_ch4_completed",
+          "label": "留杵出林",
+          "mood": "happy",
+          "text": "在药簿「塞干，无水」旁签下大名，把旧药杵留给学徒。活了六十二年头一回出远门，嘴硬嫌吵却替全队备足了清露。"
+        },
+        {
+          "flag": "flag_compass_recalibrated",
+          "label": "风顺林眠",
+          "mood": "happy",
+          "text": "新风重新吹回南方古林时，隔着大海他好像又听见树冠村松鼠的鼾声。回头得给希尔达抄一张少油的菜谱。"
+        }
+      ]
     },
     "kasim": {
       "id": "kasim",
@@ -910,7 +1007,24 @@
           ],
           "description": "自身 HP 不高于一半时，攻击增伤 %d%%。"
         }
-      }
+      },
+      "ex_skills": [
+        "ex_sandship_gale"
+      ],
+      "bio_updates": [
+        {
+          "flag": "flag_ch5_completed",
+          "label": "满帆再出",
+          "mood": "happy",
+          "text": "在沙暴里亲手收帆掉头，把十五年前落下的遗憾补全。破晓潮退第二格，温好两杯薄荷茶，重新握紧了沙舟舵柄。"
+        },
+        {
+          "flag": "flag_compass_recalibrated",
+          "label": "百帆同归",
+          "mood": "happy",
+          "text": "六域船队齐聚星岛那夜，他把所有瞭望手的名字都念了一遍。老友留下的半本图册，终于由下一代画到了终点。"
+        }
+      ]
     },
     "mia": {
       "id": "mia",
@@ -1019,7 +1133,21 @@
           ],
           "description": "有机关时对其他敌人增伤 %d%%。"
         }
-      }
+      },
+      "bio_updates": [
+        {
+          "flag": "flag_ch1_completed",
+          "label": "工具箱",
+          "mood": "happy",
+          "text": "确认换班房的新人能独当一面后，提着扳手箱追上了希尔达的烤串香。这回不用守在井口等来信了。"
+        },
+        {
+          "flag": "flag_compass_recalibrated",
+          "label": "星岛归航",
+          "mood": "happy",
+          "text": "看懂了大司南仪的旧铜闸，顺手记下三处减压阀图纸，准备带回红烟堡给炉区换上更稳当的双向闸。"
+        }
+      ]
     },
     "eve": {
       "id": "eve",
@@ -1128,7 +1256,21 @@
           ],
           "description": "雪团在身边时直接弓击增伤 %d%%。"
         }
-      }
+      },
+      "bio_updates": [
+        {
+          "flag": "flag_ch2_completed",
+          "label": "雪团随行",
+          "mood": "happy",
+          "text": "替新牧场立完最后一根木桩，吹一声短哨唤来雪团。雪原以外的风路，同样难不倒这对最默契的猎手搭档。"
+        },
+        {
+          "flag": "flag_compass_recalibrated",
+          "label": "冰道解封",
+          "mood": "happy",
+          "text": "听闻北境航道裂冰通船，她悄悄在箭筒边添刻了一道星纹。等雪团晒暖了毛，还想陪旅团去更南边看看。"
+        }
+      ]
     },
     "roland": {
       "id": "roland",
@@ -1237,7 +1379,21 @@
           ],
           "description": "每战首次消耗还礼回复 %d%% HP。"
         }
-      }
+      },
+      "bio_updates": [
+        {
+          "flag": "flag_ch2_completed",
+          "label": "白风远行",
+          "mood": "happy",
+          "text": "把洗净熨平的披风折进马鞍，亲眼送完面粉车才正式入列。无论走到哪一域，白风骑士团长的礼数半分不减。"
+        },
+        {
+          "flag": "flag_compass_recalibrated",
+          "label": "新风护航",
+          "mood": "happy",
+          "text": "内衬暗袋里如今装的不再只是麦穗镇巡防图，而是一整张由六域伙伴共绘的苍环新图。"
+        }
+      ]
     },
     "viola": {
       "id": "viola",
@@ -1346,7 +1502,21 @@
           ],
           "description": "每战首次凑齐同伴武器跟价（最多三种）回复 %d%% HP。"
         }
-      }
+      },
+      "bio_updates": [
+        {
+          "flag": "flag_ch3_completed",
+          "label": "账本远游",
+          "mood": "happy",
+          "text": "平完三艘冬粮船的账，把印章暂交副手，自己揣着小算盘随旅团周游六域。既查行情，也防菲娜乱签欠条。"
+        },
+        {
+          "flag": "flag_compass_recalibrated",
+          "label": "商路重开",
+          "mood": "happy",
+          "text": "星镜海重归顺流，她已经在账本新页算好了六域特产的运费与回执，笔尖落下全是底气。"
+        }
+      ]
     },
     "finn": {
       "id": "finn",
@@ -1455,7 +1625,21 @@
           ],
           "description": "有预告时来自未登记敌人的单攻减伤 %d%%。"
         }
-      }
+      },
+      "bio_updates": [
+        {
+          "flag": "flag_ch2_completed",
+          "label": "远途放哨",
+          "mood": "happy",
+          "text": "把牧场夜巡排表交接妥当，怀揣哨笛加入旅团。每到新营地，他仍会认真在花名册末尾替老角羊小七留出一格。"
+        },
+        {
+          "flag": "flag_compass_recalibrated",
+          "label": "哨声报安",
+          "mood": "happy",
+          "text": "站在天枢高塔望见六域灯火安稳，他抬手敬了个端正的骑士礼。这次不用紧张，左脚站得稳稳当当。"
+        }
+      ]
     },
     "tov": {
       "id": "tov",
@@ -1564,7 +1748,21 @@
           ],
           "description": "无待响铃时所受群攻减伤 %d%%。"
         }
-      }
+      },
+      "bio_updates": [
+        {
+          "flag": "flag_ch2_completed",
+          "label": "听遍六域",
+          "mood": "happy",
+          "text": "七枚牧场铜铃音色俱准，老匠人背起木槌踏上远途。每进一座新城，都要把掌心贴在桥栏上听一听当地的风拍。"
+        },
+        {
+          "flag": "flag_compass_recalibrated",
+          "label": "余音绕海",
+          "mood": "happy",
+          "text": "校准风脉那刻，他虽听不清高音，却顺着石阶震动数出了六域齐鸣的节拍，笑着说比年轻时打的铃还准。"
+        }
+      ]
     },
     "mira": {
       "id": "mira",
@@ -1673,7 +1871,21 @@
           ],
           "description": "每战首次宿主倒下使蜂群归巢时回复自身 %d%% HP。"
         }
-      }
+      },
+      "bio_updates": [
+        {
+          "flag": "flag_ch2_completed",
+          "label": "采花远行",
+          "mood": "happy",
+          "text": "盖紧满溢的蜂蜡蜜罐，带着认路的工蜂随旅团出发。霜镜雪花、古林萤草与绿洲椰枣，全进了她的新花历。"
+        },
+        {
+          "flag": "flag_compass_recalibrated",
+          "label": "四季花信",
+          "mood": "happy",
+          "text": "四季重新按节令轮转，蜂群不再迷失花期。她把六域采集的百花蜜装进小瓶，留待回镇请大家抹麦饼。"
+        }
+      ]
     },
     "saen": {
       "id": "saen",
@@ -1782,7 +1994,21 @@
           ],
           "description": "每战首次代存异常自然到期时回复自身 %d SP。"
         }
-      }
+      },
+      "bio_updates": [
+        {
+          "flag": "flag_ch5_completed",
+          "label": "摘下面具",
+          "mood": "happy",
+          "text": "彻底收起容易起雾的白瓷面具，安顿好妹妹科拉后正式随队补测风标。路上再见垂藤，总要先绕出三步远。"
+        },
+        {
+          "flag": "flag_compass_recalibrated",
+          "label": "风标归位",
+          "mood": "happy",
+          "text": "旧教团的错账已然翻篇，如今他不再替别人暗中撬道岔，而是堂堂正正把每一根风标立在阳光底下。"
+        }
+      ]
     },
     "moss": {
       "id": "moss",
@@ -1891,7 +2117,21 @@
           ],
           "description": "每战首次用青赤合方时本人回复 %d%% HP。"
         }
-      }
+      },
+      "bio_updates": [
+        {
+          "flag": "flag_ch4_completed",
+          "label": "背篓随队",
+          "mood": "happy",
+          "text": "见老树安眠、阿木又头一回出远门，干脆背上双格竹篓跟来照应。逢人就夸徒弟稳重，顺带抖出半筐童年糗事。"
+        },
+        {
+          "flag": "flag_compass_recalibrated",
+          "label": "药香满途",
+          "mood": "happy",
+          "text": "竹篓里那格留给新草木的空位装满了各地珍药。她说等回了树冠村，要拿六域的露水合出一味安神茶。"
+        }
+      ]
     },
     "postman_joe": {
       "id": "postman_joe",
@@ -2000,7 +2240,21 @@
           ],
           "description": "每战首次因收件人倒下而退回时回复自身 %d%% HP。"
         }
-      }
+      },
+      "bio_updates": [
+        {
+          "flag": "flag_compass_recalibrated",
+          "label": "星岛来信",
+          "mood": "happy",
+          "text": "星岛风脉重归正轨，麦穗镇广场的蓝信箱头一回收到盖满六域邮戳的联名回执，他擦着汗笑出了声。"
+        },
+        {
+          "flag": "flag_game_cleared",
+          "label": "外海新邮",
+          "mood": "happy",
+          "text": "走完半世纪环陆邮路、亲手送达外海回信后，老邮差拍拍帆布包决定亲自随队出海，去看看地图留白处的新邮站。"
+        }
+      ]
     },
     "miye": {
       "id": "miye",
@@ -2109,7 +2363,21 @@
           ],
           "description": "藏铃时不响铃的直接攻击增伤 %d%%，按出手前判定。"
         }
-      }
+      },
+      "bio_updates": [
+        {
+          "flag": "flag_ch3_completed",
+          "label": "夜铃随队",
+          "mood": "happy",
+          "text": "佩尔拉灯塔重归安稳，她把藏铃收进袖口，带着黑猫小白跃上旅团甲板。夜巡簿上的双落款，从此写向六域屋脊。"
+        },
+        {
+          "flag": "flag_compass_recalibrated",
+          "label": "星塔夜巡",
+          "mood": "happy",
+          "text": "小白蹲在天枢塔栏杆上追了一夜星光，在夜巡簿末页按下一枚极亮的银灰猫爪印。"
+        }
+      ]
     }
   }
 }

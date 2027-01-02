@@ -179,9 +179,36 @@ func _refresh_party_bar() -> void:
 	_health.theme_type_variation = &"CriticalBar" if critical else &"HealthBar"
 	$BottomBar/PartyPanel/Health/Value.theme_type_variation = &"WarningLabel" if critical else &"HealthValue"
 	$BottomBar/PartyPanel/Spirit/Value.theme_type_variation = &"WarningLabel" if _spirit.value * 4 <= sp else &"SpiritValue"
-	$BottomBar/PartyPanel/Health/Value.text = "HP   %d / %d" % [_health.value, hp]
-	$BottomBar/PartyPanel/Spirit/Value.text = "SP   %d / %d" % [_spirit.value, sp]
+	var hp_text: String = "HP %d/%d" if GameState.party_ids.size() >= 3 else "HP   %d / %d"
+	var sp_text: String = "SP %d/%d" if GameState.party_ids.size() >= 3 else "SP   %d / %d"
+	$BottomBar/PartyPanel/Health/Value.text = hp_text % [_health.value, hp]
+	$BottomBar/PartyPanel/Spirit/Value.text = sp_text % [_spirit.value, sp]
+	_sync_party_bar_density(GameState.party_ids.size() >= 3)
 	_refresh_companion()
+
+
+func _sync_party_bar_density(dense: bool) -> void:
+	var strip: HBoxContainer = $BottomBar/PartyPanel as HBoxContainer
+	strip.add_theme_constant_override("separation", 2 if dense else 4)
+	_leader_face.custom_minimum_size = Vector2(36, 36) if dense else Vector2(44, 44)
+	party_label.custom_minimum_size = Vector2(66, 0) if dense else Vector2(78, 0)
+	party_label.add_theme_font_size_override("font_size", 15 if dense else 18)
+	($BottomBar/PartyPanel/Health as Control).custom_minimum_size = Vector2(82, 0) if dense else Vector2(110, 0)
+	($BottomBar/PartyPanel/Spirit as Control).custom_minimum_size = Vector2(78, 0) if dense else Vector2(106, 0)
+	($BottomBar/PartyPanel/Health/Value as Label).add_theme_font_size_override("font_size", 14 if dense else 17)
+	($BottomBar/PartyPanel/Spirit/Value as Label).add_theme_font_size_override("font_size", 14 if dense else 17)
+	_companion_face.custom_minimum_size = Vector2(28, 28) if dense else Vector2(36, 36)
+	_companion_bars.custom_minimum_size = Vector2(62, 0) if dense else Vector2(78, 0)
+	_companion_name.add_theme_font_size_override("font_size", 12 if dense else 13)
+	for slot: Dictionary in _extra_companions:
+		(slot.face as Control).custom_minimum_size = Vector2(28, 28) if dense else Vector2(34, 34)
+		(slot.bars as Control).custom_minimum_size = Vector2(56, 0) if dense else Vector2(64, 0)
+	for btn_name: String in ["Settings", "SaveButton", "LoadButton"]:
+		var btn: Button = strip.get_node(btn_name) as Button
+		btn.custom_minimum_size = Vector2(75, 42) if dense else Vector2(78, 42)
+		btn.add_theme_font_size_override("font_size", 15 if dense else 17)
+	skit_btn.add_theme_font_size_override("font_size", 15 if dense else 17)
+	(strip.get_node("Guide") as Button).add_theme_font_size_override("font_size", 15 if dense else 17)
 
 
 func _refresh_companion() -> void:
@@ -211,7 +238,8 @@ func _fill_companion_badge(partner_id: String, face: TextureRect, bars: VBoxCont
 	var cur_hp: int = int(vitals.get("hp", max_hp))
 	var cur_sp: int = int(vitals.get("sp", max_sp))
 	face.texture = DataManager.get_portrait_texture(String(partner.get("portrait", "")))
-	name_label.text = "%s  Lv.%d" % [String(partner.get("name", "")), plv]
+	var fmt: String = "%s·%d" if GameState.party_ids.size() >= 3 else "%s  Lv.%d"
+	name_label.text = fmt % [String(partner.get("name", "")), plv]
 	health_bar.max_value = max_hp
 	health_bar.value = cur_hp
 	spirit_bar.max_value = maxi(1, max_sp)

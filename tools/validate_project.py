@@ -302,7 +302,8 @@ def check_battle_data(data: dict) -> None:
         fail("battle_rules", "gear_pairs")
     else:
         for key, item in items.items():
-            if isinstance(item.get("passive"), dict) and item["passive"].get("slot") == "weapon" and key not in pairs:
+            if (isinstance(item.get("passive"), dict) and item["passive"].get("slot") == "weapon"
+                    and item["passive"].get("weapon_type") in ("bow", "shield") and key not in pairs):
                 fail(key, "gear_pairs missing weapon")
         used = set()
         for weapon, bonus in pairs.items():
@@ -324,7 +325,14 @@ def check_battle_data(data: dict) -> None:
         slot = item["passive"].get("slot") if isinstance(item.get("passive"), dict) else None
         if slot == "weapon" or "affix" in item:
             affix = item.get("affix")
-            allowed = {"bow": ("volley", "pierce", "opening", "chime"), "shield": ("hearth", "plate", "broth", "vent")}
+            allowed = {
+                "bow": ("volley", "pierce", "opening", "chime"),
+                "shield": ("hearth", "plate", "broth", "vent"),
+                "staff": ("pierce", "opening", "chime"),
+                "dagger": ("volley", "pierce", "opening"),
+                "sword": ("opening", "pierce", "volley"),
+                "axe": ("opening", "pierce", "vent"),
+            }
             types = allowed.get(str(item["passive"].get("weapon_type")), ()) if slot == "weapon" else ("rivet", "echo", "haste")
             values = affix.get("values") if isinstance(affix, dict) else None
             if (slot not in ("accessory", "weapon") or not isinstance(affix, dict) or set(affix) != {"type", "values", "text"}

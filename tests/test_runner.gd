@@ -140,9 +140,9 @@ func _test_data_manager_registries() -> void:
 	_assert_true(DataManager.books.size() == 18, "Expected all 18 canonical books")
 	_assert_true(DataManager.skits.size() == 31, "Expected all 31 canonical skits")
 	_assert_true(DataManager.codex_entries.size() == 69, "Expected 69 codex entries")
-	_assert_true(DataManager.skills.size() == 124, "Expected 67 party and 57 enemy skills")
+	_assert_true(DataManager.skills.size() == 128, "Expected 71 party and 57 enemy skills")
 	_assert_true(DataManager.dialogues.size() == 55, "Expected 55 dialogues")
-	_assert_true(DataManager.items.size() == 81, "Expected 81 items including star crest")
+	_assert_true(DataManager.items.size() == 101, "Expected 101 items including 6-weapon arsenal")
 	_assert_true(DataManager.enemies.size() == 50, "Expected 50 enemies")
 	_assert_true(DataManager.npcs.size() == 31 and DataManager.encounters.size() == 46, "Expected 31 NPCs, 13 fixed encounters and 33 patrols")
 

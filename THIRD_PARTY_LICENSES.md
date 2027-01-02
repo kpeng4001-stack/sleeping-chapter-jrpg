@@ -110,10 +110,12 @@ The ten regional alternates, six percussion stems and two ambience loops (`mill`
 
 The [regional battle themes](docs/audio.md#地区战斗与首领) for the meadow, windmill ridge, cellar and foundry, the star hare theme and four boss percussion stems were generated with Sound and edited into metered loops. The road and windmill guardian retain the HydroGene tracks listed above. The colossus retains its original project theme.
 
+The Chapters 2–6 orchestral regional tracks, battle themes, adaptive stems and five regional ambience loops (`frost_*`, `coral_*`, `forest_*`, `sand_*`, `star_*`, `august_*`, `final_*`, `snow_wind`, `harbor_waves`, `forest_breeze`, `desert_wind`, `star_aether`) are original compositions rendered offline via FluidSynth with the `TimGM6mb.sf2` General MIDI SoundFont (GPL-2.0-or-later / Tim Brechbill) into metered 44.1 kHz stereo Ogg Vorbis loops.
+
 ## Opening artwork
 
 The star island title illustration (`star_isle.png`) and the overture paintings (`sol_palace.png`, `ice_fleet.png`, `star_chamber.png`, `moving_south.png`, `windbell_night.png`) were generated for this game with OpenAI image generation. The title lettering, light particles and menu are rendered by the game.
 
 ## Greenfield interface art
 
-The journal landscape `greenfield_atlas.png`, combat fields (`greenfield_field.png`, `greenfield_meadow.png`, `greenfield_ruin.png`), journal covers and pages (`bindery_leather.png` and `bindery_paper.png`), and icon sheets (`bindery_medals.png`, `bindery_gear.png`, `bindery_kit.png`, `bindery_feast.png`, `bindery_supplies.png`, `bindery_rewards.png`, `bindery_encounters.png` and `bindery_mastery.png`) were generated for this project with OpenAI image generation. The `atlas_*.svg` decorations were authored for the project. No third-party UI artwork or code was imported from the gameplay references.
+The journal landscape `greenfield_atlas.png`, regional parchment charts (`chart_frost.png`, `chart_coral.png`, `chart_forest.png`, `chart_sand.png`, `chart_star.png`), combat fields (`greenfield_field.png`, `greenfield_meadow.png`, `greenfield_ruin.png`), journal covers and pages (`bindery_leather.png` and `bindery_paper.png`), and icon sheets (`bindery_medals.png`, `bindery_gear.png`, `bindery_kit.png`, `bindery_feast.png`, `bindery_supplies.png`, `bindery_rewards.png`, `bindery_encounters.png`, `bindery_mastery.png`, `chapter_gear.png`, `arsenal_weapons.png`, `hero_ex_medals.png`) were generated for this project with AI image generation. The `atlas_*.svg` decorations were authored for the project. No third-party UI artwork or code was imported from the gameplay references.
