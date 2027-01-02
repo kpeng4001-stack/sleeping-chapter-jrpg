@@ -409,6 +409,13 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 	_partners.finish(actor, action, skill, target, round_number, _hit, effects)
 	if not blaze.is_empty():
 		_apply_blaze(actor, blaze, event, effects)
+	if not actor.enemy and boost >= 1 and (action == GameConstants.BattleAction.ATTACK or skill.get("hits", 0) > 0):
+		var tide_boost: Dictionary = actor.tide_flow()
+		if not tide_boost.is_empty():
+			_recover(actor, GameConstants.HEAL_SP, int(tide_boost.sp_gain), effects)
+			actor.bp = mini(int(_rules.bp_cap), actor.bp + int(tide_boost.bp_gain))
+			event["resonance"] = true
+			event["resonance_name"] = "潮风共鸣"
 	if actor.enemy and actor.burn_ticks > 0 and actor.hp > 0:
 		actor.burn_ticks -= 1
 		effects.append(_hit(actor, actor.burn, false, false))
@@ -438,6 +445,13 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 					actor.barrier = maxi(actor.barrier, roundi(float(actor.stats.max_hp) * float(ward.barrier_percent) / 100.0))
 					event["resonance"] = true
 					event["resonance_name"] = "霜风共鸣"
+				else:
+					var tide: Dictionary = actor.tide_flow()
+					if not tide.is_empty():
+						_recover(actor, GameConstants.HEAL_SP, int(tide.sp_gain), effects)
+						actor.bp = mini(int(_rules.bp_cap), actor.bp + int(tide.bp_gain))
+						event["resonance"] = true
+						event["resonance_name"] = "潮风共鸣"
 	for foe: BattleUnit in _living(true):
 		if foe.marked_by == actor.slot:
 			foe.marked_by = -1

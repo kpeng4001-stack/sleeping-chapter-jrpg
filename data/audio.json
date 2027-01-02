@@ -214,6 +214,50 @@
         "path": "res://assets/audio/bgm/frost_bells.ogg",
         "gain_db": -10,
         "bpm": 148
+      },
+      "coral_harbor": {
+        "path": "res://assets/audio/bgm/coral_harbor.ogg",
+        "gain_db": -5
+      },
+      "coral_breeze": {
+        "path": "res://assets/audio/bgm/coral_breeze.ogg",
+        "gain_db": -5
+      },
+      "coral_gulls": {
+        "path": "res://assets/audio/bgm/coral_gulls.ogg",
+        "gain_db": -10,
+        "bpm": 108
+      },
+      "coral_auction": {
+        "path": "res://assets/audio/bgm/coral_auction.ogg",
+        "gain_db": -5
+      },
+      "coral_vault": {
+        "path": "res://assets/audio/bgm/coral_vault.ogg",
+        "gain_db": -5
+      },
+      "coral_gavel": {
+        "path": "res://assets/audio/bgm/coral_gavel.ogg",
+        "gain_db": -10,
+        "bpm": 104
+      },
+      "coral_skirmish": {
+        "path": "res://assets/audio/bgm/coral_skirmish.ogg",
+        "gain_db": -5
+      },
+      "coral_boss": {
+        "path": "res://assets/audio/bgm/coral_boss.ogg",
+        "gain_db": -4
+      },
+      "coral_anchor": {
+        "path": "res://assets/audio/bgm/coral_anchor.ogg",
+        "gain_db": -10,
+        "bpm": 154
+      },
+      "coral_shanty": {
+        "path": "res://assets/audio/bgm/coral_shanty.ogg",
+        "gain_db": -10,
+        "bpm": 154
       }
     },
     "score": {
@@ -378,6 +422,44 @@
           "frost_pulse",
           "frost_bells"
         ]
+      },
+      "coral_harbor": {
+        "bpm": 108,
+        "bar": 3,
+        "alternates": [
+          "coral_breeze"
+        ],
+        "flag": "flag_ch3_seal_obtained",
+        "parts": [
+          "coral_gulls"
+        ]
+      },
+      "coral_auction": {
+        "bpm": 104,
+        "bar": 4,
+        "alternates": [
+          "coral_vault"
+        ],
+        "flag": "flag_ch3_auction_exposed",
+        "parts": [
+          "coral_gavel"
+        ]
+      },
+      "coral_skirmish": {
+        "bpm": 152,
+        "bar": 4,
+        "parts": [
+          "drums",
+          "charge"
+        ]
+      },
+      "coral_boss": {
+        "bpm": 154,
+        "bar": 4,
+        "parts": [
+          "coral_anchor",
+          "coral_shanty"
+        ]
       }
     },
     "ambience": {
@@ -419,6 +501,10 @@
       },
       "snow_wind": {
         "path": "res://assets/audio/ambience/snow_wind.ogg",
+        "gain_db": -9
+      },
+      "harbor_waves": {
+        "path": "res://assets/audio/ambience/harbor_waves.ogg",
         "gain_db": -9
       }
     },
@@ -591,6 +677,33 @@
           "step_stone_b"
         ],
         "indoor": false
+      },
+      "coral_harbor": {
+        "music": "coral_harbor",
+        "ambience": "harbor_waves",
+        "steps": [
+          "step_stone",
+          "step_stone_b"
+        ],
+        "indoor": false
+      },
+      "coral_auction": {
+        "music": "coral_auction",
+        "ambience": "harbor_waves",
+        "steps": [
+          "step_wood",
+          "step_wood_b"
+        ],
+        "indoor": true
+      },
+      "coral_lighthouse": {
+        "music": "coral_auction",
+        "ambience": "harbor_waves",
+        "steps": [
+          "step_stone",
+          "step_stone_b"
+        ],
+        "indoor": false
       }
     },
     "rooms": {
@@ -621,7 +734,11 @@
       "room_home_bird": "indoors",
       "room_cold_bell_abbey": "frost_abbey",
       "room_ice_corridor": "frost_abbey",
-      "room_frost_sanctum": "frost_sanctum"
+      "room_frost_sanctum": "frost_sanctum",
+      "room_coral_harbor": "coral_harbor",
+      "room_halfmoon_shop": "coral_harbor",
+      "room_tide_auction": "coral_auction",
+      "room_coral_lighthouse": "coral_lighthouse"
     },
     "battle_default": "battle",
     "battle_rooms": {
@@ -631,18 +748,21 @@
       "room_wind_cellar": "cellar_skirmish",
       "room_ember_hall": "forge_skirmish",
       "room_ice_corridor": "frost_skirmish",
-      "room_frost_sanctum": "frost_skirmish"
+      "room_frost_sanctum": "frost_skirmish",
+      "room_coral_lighthouse": "coral_skirmish"
     },
     "encounters": {
       "ember_colossus": "colossus",
       "windmill_guardian": "guardian",
       "cellar_star": "star_chase",
-      "frost_sanctum_boss": "frost_boss"
+      "frost_sanctum_boss": "frost_boss",
+      "coral_lighthouse_boss": "coral_boss"
     },
     "story": {
       "dlg_borrow_seal": "seal",
       "dlg_loan": "seal",
-      "dlg_frost_august": "seal"
+      "dlg_frost_august": "seal",
+      "dlg_coral_seal": "seal"
     },
     "weapons": {
       "bow": "bow",
@@ -755,7 +875,12 @@
       "snow_kick": "impact",
       "bell_toll": "bell_peck",
       "mirror_chill": "seal_resonance",
-      "winter_bell": "bell_peck"
+      "winter_bell": "bell_peck",
+      "pincer_snap": "impact",
+      "tide_pulse": "bell_peck",
+      "crate_chomp": "impact",
+      "anchor_smash": "bell_peck",
+      "broadside_wave": "gust"
     },
     "opening_track": "overture",
     "prelude_zone": "bridge_memory",

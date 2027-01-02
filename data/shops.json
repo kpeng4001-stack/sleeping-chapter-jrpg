@@ -566,6 +566,35 @@
       "caption": "先拉炉旁冷风箱引旺松炭，就能用霜银工艺重铸旧武器，也备有温泉蛋与羊汤。",
       "resale": 0.5,
       "rest": false
+    },
+    "halfmoon_rest_tea": {
+      "name": "半月堂茶席歇脚处",
+      "host": "npc_viola",
+      "caption": "海风潮湿，在半月堂茶席喝杯热茶歇口气，养足精神再闯灯塔。",
+      "goods": [],
+      "resale": 0.5,
+      "rest": true
+    },
+    "halfmoon_anvil": {
+      "name": "珊瑚锻台与码头补给架",
+      "host": "npc_viola",
+      "forge": true,
+      "lesson": "halfmoon_bellows",
+      "goods": [
+        "tide_bow",
+        "tide_shield",
+        "coral_brooch"
+      ],
+      "shelves": [
+        [
+          "fried_blue_crab",
+          "salted_almond_cake",
+          "sage_tea"
+        ]
+      ],
+      "caption": "翻看淬火匣里的盐雾工艺，便可用珊瑚商都手法重铸武器，顺带备齐青蟹与杏仁酥。",
+      "resale": 0.5,
+      "rest": false
     }
   }
 }

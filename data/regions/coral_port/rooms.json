@@ -1,0 +1,1259 @@
+{
+  "rooms": {
+    "room_coral_harbor": {
+      "id": "room_coral_harbor",
+      "name": "珊瑚商都 · 佩尔拉港",
+      "region": "coral_port",
+      "subtitle": "西去半月堂　北过桥往拍卖阁　东赴佩尔拉灯塔",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        1.0,
+        0.96,
+        0.92
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        288,
+        360
+      ],
+      "spawn_points": {
+        "default": [
+          288,
+          360
+        ],
+        "from_frost": [
+          288,
+          360
+        ],
+        "from_halfmoon": [
+          146,
+          232
+        ],
+        "from_auction": [
+          288,
+          224
+        ],
+        "from_lighthouse": [
+          416,
+          294
+        ]
+      },
+      "ambience": {
+        "particles": "dust_motes"
+      },
+      "legend": {
+        ".": null
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          166
+        ],
+        [
+          0,
+          166,
+          94,
+          240
+        ],
+        [
+          474,
+          166,
+          102,
+          240
+        ],
+        [
+          0,
+          404,
+          244,
+          76
+        ],
+        [
+          332,
+          404,
+          244,
+          76
+        ],
+        [
+          244,
+          464,
+          88,
+          16
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/coral_port/coral_harbor.png",
+          "pos": [
+            288,
+            240
+          ],
+          "layer": "back"
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            156,
+            366
+          ],
+          "color": [
+            1.0,
+            0.78,
+            0.42
+          ],
+          "energy": 0.55,
+          "scale": 1.0,
+          "pulse": 0.1
+        },
+        {
+          "pos": [
+            418,
+            366
+          ],
+          "color": [
+            1.0,
+            0.78,
+            0.42
+          ],
+          "energy": 0.55,
+          "scale": 1.0,
+          "pulse": 0.1
+        },
+        {
+          "pos": [
+            202,
+            138
+          ],
+          "color": [
+            1.0,
+            0.74,
+            0.36
+          ],
+          "energy": 0.45,
+          "scale": 0.9,
+          "pulse": 0.08
+        },
+        {
+          "pos": [
+            474,
+            142
+          ],
+          "color": [
+            1.0,
+            0.74,
+            0.36
+          ],
+          "energy": 0.45,
+          "scale": 0.9,
+          "pulse": 0.08
+        }
+      ],
+      "interactables": [
+        {
+          "id": "coral_current_rope",
+          "pos": [
+            438,
+            240
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            68,
+            56
+          ],
+          "trigger_offset": [
+            -8,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ]
+        },
+        {
+          "id": "coral_parrot",
+          "pos": [
+            146,
+            316
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            64,
+            54
+          ],
+          "trigger_offset": [
+            4,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ]
+        },
+        {
+          "id": "coral_grain_ship",
+          "pos": [
+            436,
+            344
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            68,
+            58
+          ],
+          "trigger_offset": [
+            -8,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -36
+          ]
+        }
+      ],
+      "npcs": [],
+      "portals": [
+        {
+          "id": "coral_to_frost",
+          "pos": [
+            288,
+            434
+          ],
+          "size": [
+            80,
+            34
+          ],
+          "target_room": "room_frost_springs",
+          "target_spawn": "from_coral",
+          "label": "白雾温泉乡",
+          "show_label": true
+        },
+        {
+          "id": "harbor_to_halfmoon",
+          "pos": [
+            112,
+            184
+          ],
+          "size": [
+            48,
+            30
+          ],
+          "target_room": "room_halfmoon_shop",
+          "target_spawn": "from_harbor",
+          "label": "半月堂",
+          "show_label": true
+        },
+        {
+          "id": "harbor_to_auction",
+          "pos": [
+            288,
+            178
+          ],
+          "size": [
+            74,
+            28
+          ],
+          "target_room": "room_tide_auction",
+          "target_spawn": "from_harbor",
+          "label": "潮汐拍卖阁",
+          "show_label": true,
+          "requires_flag": "flag_ch3_chalice_checked",
+          "blocked_dialogue": "dlg_coral_auction_locked"
+        },
+        {
+          "id": "harbor_to_lighthouse",
+          "pos": [
+            456,
+            294
+          ],
+          "size": [
+            34,
+            62
+          ],
+          "target_room": "room_coral_lighthouse",
+          "target_spawn": "from_harbor",
+          "label": "佩尔拉灯塔",
+          "show_label": true,
+          "requires_flag": "flag_ch3_auction_exposed",
+          "blocked_dialogue": "dlg_coral_lighthouse_locked"
+        }
+      ],
+      "arrival": {
+        "requires_flag": "flag_ch2_completed",
+        "complete_flag": "flag_ch3_arrived",
+        "dialogue": "dlg_coral_arrival"
+      },
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_ch3_completed"
+          },
+          "text": "三艘粮船已顺潮出港，菲娜入列"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch3_auction_exposed"
+          },
+          "text": "巴博萨逃向东面佩尔拉灯塔，快追"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch3_chalice_checked"
+          },
+          "text": "北桥通往潮汐拍卖阁，去掀翻假圣杯"
+        },
+        {
+          "condition": {},
+          "text": "往西去旧书街半月堂，验明假圣杯底细"
+        }
+      ]
+    },
+    "room_halfmoon_shop": {
+      "id": "room_halfmoon_shop",
+      "name": "珊瑚商都 · 半月堂",
+      "region": "coral_port",
+      "subtitle": "中设鉴宝长台　左有珊瑚锻炉　右备海风茶席",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        0.98,
+        0.93,
+        0.86
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        288,
+        344
+      ],
+      "spawn_points": {
+        "default": [
+          288,
+          344
+        ],
+        "from_harbor": [
+          288,
+          344
+        ]
+      },
+      "ambience": {
+        "particles": "dust_motes"
+      },
+      "legend": {
+        ".": null
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          198
+        ],
+        [
+          0,
+          198,
+          86,
+          200
+        ],
+        [
+          488,
+          198,
+          88,
+          200
+        ],
+        [
+          0,
+          388,
+          248,
+          92
+        ],
+        [
+          328,
+          388,
+          248,
+          92
+        ],
+        [
+          248,
+          456,
+          80,
+          24
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/coral_port/halfmoon_shop.png",
+          "pos": [
+            288,
+            240
+          ],
+          "layer": "back"
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            216,
+            118
+          ],
+          "color": [
+            1.0,
+            0.74,
+            0.36
+          ],
+          "energy": 0.52,
+          "scale": 1.0,
+          "pulse": 0.08
+        },
+        {
+          "pos": [
+            360,
+            118
+          ],
+          "color": [
+            1.0,
+            0.74,
+            0.36
+          ],
+          "energy": 0.52,
+          "scale": 1.0,
+          "pulse": 0.08
+        },
+        {
+          "pos": [
+            96,
+            304
+          ],
+          "color": [
+            1.0,
+            0.55,
+            0.24
+          ],
+          "energy": 0.9,
+          "scale": 1.25,
+          "pulse": 0.14
+        }
+      ],
+      "interactables": [
+        {
+          "id": "halfmoon_counter",
+          "pos": [
+            288,
+            214
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            110,
+            56
+          ],
+          "trigger_offset": [
+            0,
+            10
+          ],
+          "indicator_offset": [
+            0,
+            -38
+          ]
+        },
+        {
+          "id": "halfmoon_tide_mark",
+          "pos": [
+            214,
+            344
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            64,
+            52
+          ],
+          "trigger_offset": [
+            0,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ]
+        },
+        {
+          "id": "halfmoon_anvil",
+          "pos": [
+            114,
+            294
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            68,
+            56
+          ],
+          "trigger_offset": [
+            8,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -36
+          ]
+        },
+        {
+          "id": "halfmoon_bellows",
+          "pos": [
+            118,
+            232
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            64,
+            50
+          ],
+          "trigger_offset": [
+            8,
+            4
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ]
+        },
+        {
+          "id": "halfmoon_rest_tea",
+          "pos": [
+            442,
+            322
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            74,
+            58
+          ],
+          "trigger_offset": [
+            -8,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -36
+          ]
+        }
+      ],
+      "npcs": [
+        {
+          "npc_id": "npc_viola",
+          "pos": [
+            406,
+            250
+          ],
+          "collider_size": [
+            18,
+            12
+          ],
+          "collider_offset": [
+            0,
+            -4
+          ],
+          "trigger_size": [
+            68,
+            66
+          ],
+          "trigger_offset": [
+            0,
+            8
+          ],
+          "indicator_offset": [
+            0,
+            -54
+          ]
+        }
+      ],
+      "portals": [
+        {
+          "id": "halfmoon_to_harbor",
+          "pos": [
+            288,
+            420
+          ],
+          "size": [
+            76,
+            36
+          ],
+          "target_room": "room_coral_harbor",
+          "target_spawn": "from_halfmoon",
+          "label": "佩尔拉港",
+          "show_label": true
+        }
+      ],
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_ch3_chalice_checked"
+          },
+          "text": "底细查清了，回港往北进潮汐拍卖阁"
+        },
+        {
+          "condition": {},
+          "text": "上前查看鉴宝长台，验清圣杯盐痕与底座铭文"
+        }
+      ]
+    },
+    "room_tide_auction": {
+      "id": "room_tide_auction",
+      "name": "珊瑚商都 · 潮汐拍卖阁",
+      "region": "coral_port",
+      "subtitle": "第十七号拍品主台　七桥商会担保席",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        1.0,
+        0.94,
+        0.85
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        288,
+        352
+      ],
+      "spawn_points": {
+        "default": [
+          288,
+          352
+        ],
+        "from_harbor": [
+          288,
+          352
+        ]
+      },
+      "ambience": {
+        "particles": "dust_motes"
+      },
+      "legend": {
+        ".": null
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          186
+        ],
+        [
+          0,
+          186,
+          198,
+          212
+        ],
+        [
+          378,
+          186,
+          198,
+          212
+        ],
+        [
+          0,
+          396,
+          248,
+          84
+        ],
+        [
+          328,
+          396,
+          248,
+          84
+        ],
+        [
+          248,
+          456,
+          80,
+          24
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/coral_port/tide_auction.png",
+          "pos": [
+            288,
+            240
+          ],
+          "layer": "back"
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            288,
+            118
+          ],
+          "color": [
+            1.0,
+            0.84,
+            0.48
+          ],
+          "energy": 0.72,
+          "scale": 1.3,
+          "pulse": 0.08
+        },
+        {
+          "pos": [
+            158,
+            124
+          ],
+          "color": [
+            1.0,
+            0.78,
+            0.42
+          ],
+          "energy": 0.55,
+          "scale": 1.0,
+          "pulse": 0.08
+        },
+        {
+          "pos": [
+            418,
+            124
+          ],
+          "color": [
+            1.0,
+            0.78,
+            0.42
+          ],
+          "energy": 0.55,
+          "scale": 1.0,
+          "pulse": 0.08
+        }
+      ],
+      "interactables": [
+        {
+          "id": "auction_podium",
+          "pos": [
+            288,
+            206
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            86,
+            54
+          ],
+          "trigger_offset": [
+            0,
+            10
+          ],
+          "indicator_offset": [
+            0,
+            -38
+          ]
+        },
+        {
+          "id": "auction_ledger",
+          "pos": [
+            348,
+            290
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            64,
+            54
+          ],
+          "trigger_offset": [
+            -8,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ]
+        }
+      ],
+      "npcs": [],
+      "portals": [
+        {
+          "id": "auction_to_harbor",
+          "pos": [
+            288,
+            422
+          ],
+          "size": [
+            76,
+            36
+          ],
+          "target_room": "room_coral_harbor",
+          "target_spawn": "from_auction",
+          "label": "佩尔拉港",
+          "show_label": true
+        }
+      ],
+      "arrival": {
+        "requires_flag": "flag_ch3_chalice_checked",
+        "complete_flag": "flag_ch3_auction_exposed",
+        "dialogue": "dlg_coral_auction"
+      },
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_ch3_completed"
+          },
+          "text": "拍卖台上的假章已入档，可随时查阅"
+        },
+        {
+          "condition": {},
+          "text": "巴博萨抢走底座逃向东侧灯塔，回港追击"
+        }
+      ]
+    },
+    "room_coral_lighthouse": {
+      "id": "room_coral_lighthouse",
+      "name": "珊瑚商都 · 佩尔拉灯塔",
+      "region": "coral_port",
+      "subtitle": "北倚百年灯塔　西连拆船坞　直面黄金锚船长",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        0.95,
+        0.96,
+        1.0
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        288,
+        366
+      ],
+      "spawn_points": {
+        "default": [
+          288,
+          366
+        ],
+        "from_harbor": [
+          288,
+          366
+        ]
+      },
+      "ambience": {
+        "particles": "dust_motes"
+      },
+      "legend": {
+        ".": null
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          174
+        ],
+        [
+          0,
+          174,
+          88,
+          224
+        ],
+        [
+          462,
+          174,
+          114,
+          224
+        ],
+        [
+          0,
+          396,
+          246,
+          84
+        ],
+        [
+          330,
+          396,
+          246,
+          84
+        ],
+        [
+          246,
+          462,
+          84,
+          18
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/coral_port/coral_lighthouse.png",
+          "pos": [
+            288,
+            240
+          ],
+          "layer": "back"
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            288,
+            66
+          ],
+          "color": [
+            1.0,
+            0.92,
+            0.62
+          ],
+          "energy": 0.95,
+          "scale": 1.8,
+          "pulse": 0.14
+        },
+        {
+          "pos": [
+            224,
+            362
+          ],
+          "color": [
+            1.0,
+            0.78,
+            0.42
+          ],
+          "energy": 0.52,
+          "scale": 0.95,
+          "pulse": 0.1
+        },
+        {
+          "pos": [
+            354,
+            362
+          ],
+          "color": [
+            1.0,
+            0.78,
+            0.42
+          ],
+          "energy": 0.52,
+          "scale": 0.95,
+          "pulse": 0.1
+        }
+      ],
+      "interactables": [
+        {
+          "id": "lighthouse_prism",
+          "pos": [
+            152,
+            224
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            68,
+            56
+          ],
+          "trigger_offset": [
+            6,
+            4
+          ],
+          "indicator_offset": [
+            0,
+            -38
+          ]
+        },
+        {
+          "id": "lighthouse_anchor_post",
+          "pos": [
+            418,
+            326
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            64,
+            54
+          ],
+          "trigger_offset": [
+            -8,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ]
+        }
+      ],
+      "npcs": [],
+      "portals": [
+        {
+          "id": "lighthouse_to_harbor",
+          "pos": [
+            288,
+            432
+          ],
+          "size": [
+            78,
+            34
+          ],
+          "target_room": "room_coral_harbor",
+          "target_spawn": "from_lighthouse",
+          "label": "佩尔拉港",
+          "show_label": true
+        }
+      ],
+      "encounters": [
+        {
+          "id": "coral_patrol_dock",
+          "pos": [
+            172,
+            320
+          ],
+          "size": [
+            46,
+            36
+          ],
+          "scale": 0.52,
+          "patrol": {
+            "speed": 40,
+            "points": [
+              [
+                136,
+                320
+              ],
+              [
+                224,
+                320
+              ],
+              [
+                180,
+                276
+              ]
+            ]
+          }
+        },
+        {
+          "id": "coral_patrol_reef",
+          "pos": [
+            384,
+            248
+          ],
+          "size": [
+            46,
+            36
+          ],
+          "scale": 0.52,
+          "patrol": {
+            "speed": 42,
+            "points": [
+              [
+                348,
+                248
+              ],
+              [
+                428,
+                248
+              ],
+              [
+                388,
+                294
+              ]
+            ]
+          }
+        },
+        {
+          "id": "coral_lighthouse_boss",
+          "pos": [
+            288,
+            212
+          ],
+          "size": [
+            78,
+            62
+          ],
+          "scale": 0.62,
+          "requires_flag": "flag_ch3_beacon_turned"
+        }
+      ],
+      "resume_encounters": [
+        "coral_lighthouse_boss"
+      ],
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_ch3_completed"
+          },
+          "text": "潮风之印已到手，随时准备溯流北上古林"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch3_beacon_turned"
+          },
+          "text": "灯塔照亮暗礁了！迎击北门的巴博萨"
+        },
+        {
+          "condition": {},
+          "text": "先转西北侧灯塔转镜，把光柱照向内港水线"
+        }
+      ]
+    }
+  }
+}

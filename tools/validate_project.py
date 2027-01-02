@@ -357,6 +357,11 @@ def check_battle_data(data: dict) -> None:
                 if (set(passive) != {"slot", "type", "sp_gain", "barrier_percent", "limit"}
                         or (type(passive.get("barrier_percent")) is int and passive["barrier_percent"] > 35)):
                     fail(key, "frost_ward")
+            elif passive.get("type") == "tide_flow" and passive.get("slot") == "resonance":
+                integer_fields(passive, key, ("sp_gain", "bp_gain", "limit"), 1)
+                if (set(passive) != {"slot", "type", "sp_gain", "bp_gain", "limit"}
+                        or (type(passive.get("bp_gain")) is int and passive["bp_gain"] > 2)):
+                    fail(key, "tide_flow")
             elif passive.get("type") == "swift_start" and passive.get("slot") == "accessory":
                 integer_fields(passive, key, ("spd",), 1)
             elif passive.get("type") == "weapon" and passive.get("slot") == "weapon":

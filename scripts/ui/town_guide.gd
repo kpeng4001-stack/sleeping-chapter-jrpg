@@ -42,7 +42,11 @@ const SITES := {
 	"room_frost_springs": ["白雾温泉乡", Vector2(0.858, 0.078)],
 	"room_cold_bell_abbey": ["寒钟修道院", Vector2(0.858, 0.168)],
 	"room_ice_corridor": ["冰晶回廊", Vector2(0.620, 0.078)],
-	"room_frost_sanctum": ["霜镜祭坛", Vector2(0.362, 0.246)]
+	"room_frost_sanctum": ["霜镜祭坛", Vector2(0.362, 0.246)],
+	"room_coral_harbor": ["佩尔拉港", Vector2(0.163, 0.782)],
+	"room_halfmoon_shop": ["半月堂", Vector2(0.163, 0.878)],
+	"room_tide_auction": ["潮汐拍卖阁", Vector2(0.844, 0.818)],
+	"room_coral_lighthouse": ["佩尔拉灯塔", Vector2(0.844, 0.912)]
 }
 
 enum Zoom { WORLD, REGION, TOWN }
@@ -346,9 +350,9 @@ func _draw_region() -> void:
 		if g != prev_group:
 			groups += 1
 			prev_group = g
-	var avail_h: int = 620 - groups * 36 - maxi(0, groups - 1) * 6
-	var row_step: int = clampi(floori(float(avail_h) / float(maxi(1, visible_sites.size()))), 24, 38)
-	var row_font: int = 16 if row_step < 30 else 20
+	var avail_h: int = 620 - groups * 32 - maxi(0, groups - 1) * 5
+	var row_step: int = clampi(floori(float(avail_h) / float(maxi(1, visible_sites.size()))), 18, 38)
+	var row_font: int = 14 if row_step < 24 else (16 if row_step < 30 else 20)
 	var y: int = 148
 	for id: String in SITES:
 		var site: Array = SITES[id]
@@ -357,7 +361,7 @@ func _draw_region() -> void:
 		var chosen: bool = not current and id == _selected_site and GameState.can_fast_travel(id)
 		var point: Vector2 = area.position + area.size * Vector2(site[1])
 		var land: String = DataManager.rooms[id].region
-		var fill: Color = Color("28485e") if land == "frost_mirror" else (Color("4e2e24") if land == "red_canyon" else Color("273c37"))
+		var fill: Color = Color("28485e") if land == "frost_mirror" else (Color("4e2e24") if land == "red_canyon" else (Color("1e545c") if land == "coral_port" else Color("273c37")))
 		if current or unlocked or _travel_sites.is_empty():
 			_stamp(point, site[0], current, not current and not unlocked and not _travel_sites.is_empty(), fill, chosen)
 		if id not in visible_sites:

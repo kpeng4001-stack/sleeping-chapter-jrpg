@@ -1387,6 +1387,178 @@
       "trail_name": "冰台星环",
       "trace": "霜镜祭坛雪坪上方，几道青白星光在空无一物的夜空里缓缓旋转。",
       "codex_note": "守着霜风之印的古代星仪构体，破掉冰镜双翼才能让星钟停鸣。"
+    },
+    "coral_crab": {
+      "id": "coral_crab",
+      "name": "珊瑚钳蟹",
+      "family": "甲壳",
+      "level": 8,
+      "max_hp": 215,
+      "atk": 26,
+      "def": 16,
+      "spd": 11,
+      "max_shield": 3,
+      "weaknesses": [
+        "lightning",
+        "shield",
+        "ice"
+      ],
+      "exp_reward": 82,
+      "gold_reward": 42,
+      "drops": [
+        {
+          "id": "iron_sand",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "pincer_snap"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/coral_crab.png",
+      "faces_left": true,
+      "assist": {
+        "type": "guard"
+      },
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/coral_crab.png",
+        "gait": "step",
+        "period_ms": 1060,
+        "stride": 50
+      },
+      "codex_id": "codex_coral_crab",
+      "trail_name": "红珊瑚碎屑",
+      "trace": "拆船坞木板缝里总留着横着划出的双排钳痕。",
+      "codex_note": "背壳上长着分叉珊瑚枝的港湾巨蟹，遇袭会先举钳护住同伴。"
+    },
+    "tide_jelly": {
+      "id": "tide_jelly",
+      "name": "铜罩潮母",
+      "family": "海灵",
+      "level": 8,
+      "max_hp": 190,
+      "atk": 27,
+      "def": 11,
+      "spd": 17,
+      "max_shield": 3,
+      "weaknesses": [
+        "bow",
+        "wind",
+        "fire"
+      ],
+      "exp_reward": 84,
+      "gold_reward": 40,
+      "drops": [
+        {
+          "id": "wind_dust",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "tide_pulse"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/tide_jelly.png",
+      "faces_left": true,
+      "assist": {
+        "type": "mend",
+        "value": 24
+      },
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/tide_jelly.png",
+        "gait": "fly",
+        "period_ms": 960,
+        "stride": 0
+      },
+      "codex_id": "codex_tide_jelly",
+      "trail_name": "微亮海雾",
+      "trace": "灯塔石阶上飘着沾有咸味和臭氧味的水珠。",
+      "codex_note": "顶着废旧浮标铜灯罩漂游的潮汐水母，会替受伤同伴润泽回血。"
+    },
+    "anchor_mimic": {
+      "id": "anchor_mimic",
+      "name": "伪装货匣",
+      "family": "异器",
+      "level": 9,
+      "max_hp": 235,
+      "atk": 29,
+      "def": 14,
+      "spd": 13,
+      "max_shield": 3,
+      "weaknesses": [
+        "fire",
+        "dagger",
+        "lightning"
+      ],
+      "exp_reward": 92,
+      "gold_reward": 56,
+      "drops": [
+        {
+          "id": "old_gear",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "crate_chomp"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/anchor_mimic.png",
+      "faces_left": true,
+      "assist": {
+        "type": "rally",
+        "value": 15
+      },
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/anchor_mimic.png",
+        "gait": "hop",
+        "period_ms": 1020,
+        "stride": 62
+      },
+      "codex_id": "codex_anchor_mimic",
+      "trail_name": "假封印铁链",
+      "trace": "拆船坞空箱堆里总有一只箱子悄悄换了位置。",
+      "codex_note": "混在走私货堆里的机械噬金箱，菲娜敲一眼铜锁就能认出来。"
+    },
+    "captain_barbosa": {
+      "id": "captain_barbosa",
+      "name": "黄金锚·巴博萨",
+      "family": "守卫",
+      "level": 10,
+      "max_hp": 760,
+      "atk": 30,
+      "def": 14,
+      "spd": 13,
+      "max_shield": 7,
+      "weaknesses": [
+        "lightning",
+        "bow",
+        "dagger"
+      ],
+      "exp_reward": 240,
+      "gold_reward": 320,
+      "drops": [
+        {
+          "id": "anchor_charm",
+          "chance": 1.0
+        },
+        {
+          "id": "old_gear",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "anchor_smash",
+        "broadside_wave"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/boss_captain_barbosa.png",
+      "faces_left": true,
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/captain_barbosa.png",
+        "gait": "step",
+        "period_ms": 1240,
+        "stride": 58
+      },
+      "codex_id": "codex_captain_barbosa",
+      "trail_name": "深凹锚印",
+      "trace": "佩尔拉灯塔石坪北口留着被重锚拖出的金色擦痕。",
+      "codex_note": "巴尔多重金雇来的蒸汽机兵海盗船长，背后双炉怕雷电与精巧点射。"
     }
   }
 }

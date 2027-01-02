@@ -116,6 +116,18 @@
 | `flag_ch2_completed` | `main_gate` | `frost_mirror/dialogues.json::dlg_frost_departure` | 第二章完结、任务经验与后续启程 | 划掉奉敕登岛，整备南下佩尔拉港 |
 | `flag_joe_letter_03_started` | `side_quest` | `greenfield/interactables.json::npc_postman_joe` | `abbey_refectory_desk` 交信分支 | 接取老邮差乔第 3 封信（《晴空素描》） |
 | `flag_joe_letter_03_done` | `side_quest` | `frost_mirror/interactables.json::abbey_refectory_desk` | `npc_postman_joe`、修道院代收桌回访与技艺点 +1 | 完成寒钟修道院旧信（霜纹星饰、60 G、晴空素描见闻） |
+| `flag_ch3_arrived` | `main_gate` | `coral_port/dialogues.json::dlg_coral_arrival` | 佩尔拉港抵达与手记 | 踏入佩尔拉港初遇菲娜与逆绷测流绳 |
+| `flag_ch3_chalice_checked` | `main_gate` | `coral_port/interactables.json::halfmoon_counter` | 潮汐拍卖阁入口与抵达演出 | 半月堂鉴宝拆穿假圣杯底座报潮器 |
+| `flag_ch3_auction_exposed` | `main_gate` | `coral_port/dialogues.json::dlg_coral_auction` | 灯塔入口、拍卖音乐变奏与手记 | 拍卖阁高台掀翻假圣杯，维奥拉私账担保三艘粮船 |
+| `flag_ch3_beacon_turned` | `main_gate` | `coral_port/interactables.json::lighthouse_prism` | 巴博萨遭遇与灯塔提示 | 将百年灯塔光柱转向内港照亮暗礁 |
+| `flag_ch3_boss_intro` | `main_gate` | `coral_port/dialogues.json::dlg_coral_boss_intro` | `coral_lighthouse_boss` 开战前置 | 灯塔迎战黄金锚·巴博萨战前演出 |
+| `flag_ch3_boss_defeated` | `main_gate` | `coral_lighthouse_boss` 胜利结算 | 明雷生成与战后续演 | 击溃黄金锚·巴博萨 |
+| `flag_ch3_seal_obtained` | `main_gate` | `coral_port/dialogues.json::dlg_coral_seal` | 佩尔拉港音乐变奏、手记与小剧场 | 拆回潮风之印，七分钟后三船顺潮启航 |
+| `flag_party_fina_joined` | `main_gate` | `coral_port/dialogues.json::dlg_coral_departure` | 营火剧场与四人队伍 | 菲娜正式加入风信旅团 |
+| `flag_ch3_completed` | `main_gate` | `coral_port/dialogues.json::dlg_coral_departure` | 第三章完结、任务经验与第四封信 | 挂上歇业木牌，整备溯流北上翠影古林 |
+| `flag_fed_coral_parrot` | `world_state` | `coral_port/interactables.json::coral_parrot` (请客) | 码头鹦鹉回访对白 | 投喂盐焗杏仁酥获赠赏钱与走私线索 |
+| `flag_joe_letter_04_started` | `side_quest` | `greenfield/interactables.json::npc_postman_joe` | `halfmoon_tide_mark` 交信分支 | 接取老邮差乔第 4 封信（《绝版海图估价单》） |
+| `flag_joe_letter_04_done` | `side_quest` | `coral_port/interactables.json::halfmoon_tide_mark` | `halfmoon_tide_mark` 回访与技艺点 +1 | 完成半月堂旧信（珊瑚鉴宝胸针、65 G、缺尾鱼印见闻） |
 
 主线手记按[旅程表](../data/journey.json)记录序章八步和第一章九步。苏醒视为已走完或跳过序幕。独行时以 `morning` 暂代当前目标，收信与早餐不额外占用纸页或剧情开关。矿轨抵达、战前独白与巨像胜利既供演出和续接使用，也更新当前目标。纸页从步骤推导，没有单独的领取开关。旧档恢复时只推断必经步骤，支线和可选的世界状态不参与。
 

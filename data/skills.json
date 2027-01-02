@@ -1264,6 +1264,61 @@
       "sp_cost": 0,
       "power": 1.0,
       "hits": 1
+    },
+    "pincer_snap": {
+      "id": "pincer_snap",
+      "name": "珊瑚钳击",
+      "description": "挥舞厚重珊瑚大钳夹击单名旅人。",
+      "element": "none",
+      "weapon_type": "none",
+      "target": "single_ally",
+      "sp_cost": 0,
+      "power": 1.12,
+      "hits": 1
+    },
+    "tide_pulse": {
+      "id": "tide_pulse",
+      "name": "逆潮电脉",
+      "description": "水母钟罩迸出蓝白电流，电击单名旅人。",
+      "element": "lightning",
+      "weapon_type": "none",
+      "target": "single_ally",
+      "sp_cost": 0,
+      "power": 1.08,
+      "hits": 1
+    },
+    "crate_chomp": {
+      "id": "crate_chomp",
+      "name": "货箱重咬",
+      "description": "猛掀箱盖连咬两口，试图抢走铜币。",
+      "element": "none",
+      "weapon_type": "none",
+      "target": "single_ally",
+      "sp_cost": 0,
+      "power": 0.68,
+      "hits": 2
+    },
+    "anchor_smash": {
+      "id": "anchor_smash",
+      "name": "金锚重砸",
+      "description": "抡起沉重黄金巨锚狠砸单名旅人。",
+      "element": "none",
+      "weapon_type": "none",
+      "target": "single_ally",
+      "sp_cost": 0,
+      "power": 1.25,
+      "hits": 1
+    },
+    "broadside_wave": {
+      "id": "broadside_wave",
+      "name": "逆潮齐射",
+      "description": "背后蒸汽烟囱喷出滚烫水浪，横扫我方全体。",
+      "element": "ice",
+      "weapon_type": "none",
+      "target": "all_allies",
+      "sp_cost": 0,
+      "power": 0.92,
+      "hits": 1
     }
   }
 }

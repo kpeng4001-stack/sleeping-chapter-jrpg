@@ -35,6 +35,10 @@
         "from_abbey": [
           288,
           224
+        ],
+        "from_coral": [
+          414,
+          348
         ]
       },
       "ambience": {
@@ -395,6 +399,23 @@
           "show_label": true,
           "requires_flag": "flag_ch2_grass",
           "blocked_dialogue": "dlg_frost_snow_blocked"
+        },
+        {
+          "id": "springs_to_coral",
+          "pos": [
+            448,
+            348
+          ],
+          "size": [
+            34,
+            48
+          ],
+          "target_room": "room_coral_harbor",
+          "target_spawn": "from_frost",
+          "label": "佩尔拉港",
+          "show_label": true,
+          "requires_flag": "flag_ch2_completed",
+          "blocked_dialogue": "dlg_frost_snow_blocked"
         }
       ],
       "arrival": {
@@ -407,7 +428,7 @@
           "condition": {
             "flag": "flag_ch2_completed"
           },
-          "text": "已备好南下雪橇，随时可回访六域"
+          "text": "邮橇备好了，从东侧雪道南下佩尔拉港"
         },
         {
           "condition": {

@@ -22,6 +22,13 @@
       "tier": "ai_processed",
       "protected": true
     },
+    "ambience_harbor_waves": {
+      "path": "assets/audio/ambience/harbor_waves.ogg",
+      "category": "ambience",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
     "ambience_hearth": {
       "path": "assets/audio/ambience/hearth.ogg",
       "category": "ambience",
@@ -75,10 +82,43 @@
         480
       ]
     },
+    "background_coral_harbor": {
+      "path": "assets/sprites/coral_port/coral_harbor.png",
+      "category": "background",
+      "region": "coral_port",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "background_coral_lighthouse": {
+      "path": "assets/sprites/coral_port/coral_lighthouse.png",
+      "category": "background",
+      "region": "coral_port",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
     "background_frost_sanctum": {
       "path": "assets/sprites/frost_mirror/frost_sanctum.png",
       "category": "background",
       "region": "frost_mirror",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "background_halfmoon_shop": {
+      "path": "assets/sprites/coral_port/halfmoon_shop.png",
+      "category": "background",
+      "region": "coral_port",
       "tier": "procedural",
       "protected": false,
       "expected_size": [
@@ -106,6 +146,17 @@
       "expected_size": [
         1374,
         1145
+      ]
+    },
+    "background_tide_auction": {
+      "path": "assets/sprites/coral_port/tide_auction.png",
+      "category": "background",
+      "region": "coral_port",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
       ]
     },
     "bgm_battle": {
@@ -149,6 +200,76 @@
       "region": "red_canyon",
       "tier": "ai_processed",
       "protected": true
+    },
+    "bgm_coral_anchor": {
+      "path": "assets/audio/bgm/coral_anchor.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_coral_auction": {
+      "path": "assets/audio/bgm/coral_auction.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_coral_boss": {
+      "path": "assets/audio/bgm/coral_boss.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_coral_breeze": {
+      "path": "assets/audio/bgm/coral_breeze.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_coral_gavel": {
+      "path": "assets/audio/bgm/coral_gavel.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_coral_gulls": {
+      "path": "assets/audio/bgm/coral_gulls.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_coral_harbor": {
+      "path": "assets/audio/bgm/coral_harbor.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_coral_shanty": {
+      "path": "assets/audio/bgm/coral_shanty.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_coral_skirmish": {
+      "path": "assets/audio/bgm/coral_skirmish.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_coral_vault": {
+      "path": "assets/audio/bgm/coral_vault.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
     },
     "bgm_drums": {
       "path": "assets/audio/bgm/drums.ogg",
@@ -958,6 +1079,17 @@
         128
       ]
     },
+    "enemy_anchor_mimic": {
+      "path": "assets/sprites/enemies/anchor_mimic.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
     "enemy_basalt_tortoise": {
       "path": "assets/sprites/enemies/basalt_tortoise.png",
       "category": "enemy",
@@ -990,6 +1122,17 @@
         240
       ],
       "protected": true
+    },
+    "enemy_boss_captain_barbosa": {
+      "path": "assets/sprites/enemies/boss_captain_barbosa.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        320,
+        320
+      ]
     },
     "enemy_boss_frost_mirror_spirit": {
       "path": "assets/sprites/enemies/boss_frost_mirror_spirit.png",
@@ -1056,6 +1199,17 @@
         240
       ],
       "protected": true
+    },
+    "enemy_coral_crab": {
+      "path": "assets/sprites/enemies/coral_crab.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        240,
+        240
+      ]
     },
     "enemy_enemy_wheat_slime": {
       "path": "assets/sprites/enemies/enemy_wheat_slime.png",
@@ -1243,6 +1397,17 @@
         240
       ],
       "protected": true
+    },
+    "enemy_tide_jelly": {
+      "path": "assets/sprites/enemies/tide_jelly.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        240,
+        240
+      ]
     },
     "enemy_wheat_boar": {
       "path": "assets/sprites/enemies/wheat_boar.png",
@@ -1442,6 +1607,17 @@
         95
       ]
     },
+    "gait_anchor_mimic": {
+      "path": "assets/sprites/gaits/anchor_mimic.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        2048,
+        512
+      ]
+    },
     "gait_basalt_tortoise": {
       "path": "assets/sprites/gaits/basalt_tortoise.png",
       "category": "enemy",
@@ -1508,6 +1684,17 @@
       ],
       "protected": true
     },
+    "gait_captain_barbosa": {
+      "path": "assets/sprites/gaits/captain_barbosa.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        3072,
+        768
+      ]
+    },
     "gait_clock_lion": {
       "path": "assets/sprites/gaits/clock_lion.png",
       "category": "enemy",
@@ -1518,6 +1705,17 @@
         512
       ],
       "protected": true
+    },
+    "gait_coral_crab": {
+      "path": "assets/sprites/gaits/coral_crab.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        2048,
+        512
+      ]
     },
     "gait_dandelion_sprite": {
       "path": "assets/sprites/gaits/dandelion_sprite.png",
@@ -1771,6 +1969,17 @@
         768
       ],
       "protected": true
+    },
+    "gait_tide_jelly": {
+      "path": "assets/sprites/gaits/tide_jelly.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        2048,
+        256
+      ]
     },
     "gait_wheat_boar": {
       "path": "assets/sprites/gaits/wheat_boar.png",
@@ -3567,6 +3776,17 @@
     },
     "portrait_august": {
       "path": "assets/sprites/portraits/august.png",
+      "category": "portrait",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        360,
+        360
+      ]
+    },
+    "portrait_bardo": {
+      "path": "assets/sprites/portraits/bardo.png",
       "category": "portrait",
       "region": "greenfield",
       "tier": "procedural",
@@ -6104,6 +6324,28 @@
         64
       ]
     },
+    "ui_coral_field": {
+      "path": "assets/sprites/ui/coral_field.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1672,
+        941
+      ]
+    },
+    "ui_coral_medals": {
+      "path": "assets/sprites/ui/coral_medals.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        384,
+        384
+      ]
+    },
     "ui_depths_moves": {
       "path": "assets/sprites/ui/depths_moves.svg",
       "category": "ui",
@@ -6357,6 +6599,17 @@
       ],
       "protected": true
     },
+    "windbell_battle_anchor_mimic": {
+      "path": "assets/sprites/windbell/battle/anchor_mimic.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        720,
+        240
+      ]
+    },
     "windbell_battle_basalt_tortoise": {
       "path": "assets/sprites/windbell/battle/basalt_tortoise.png",
       "category": "battle",
@@ -6423,6 +6676,17 @@
       ],
       "protected": true
     },
+    "windbell_battle_captain_barbosa": {
+      "path": "assets/sprites/windbell/battle/captain_barbosa.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        960,
+        320
+      ]
+    },
     "windbell_battle_clock_lion": {
       "path": "assets/sprites/windbell/battle/clock_lion.png",
       "category": "battle",
@@ -6433,6 +6697,17 @@
         240
       ],
       "protected": true
+    },
+    "windbell_battle_coral_crab": {
+      "path": "assets/sprites/windbell/battle/coral_crab.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        720,
+        240
+      ]
     },
     "windbell_battle_dandelion_sprite": {
       "path": "assets/sprites/windbell/battle/dandelion_sprite.png",
@@ -6884,6 +7159,17 @@
         2496
       ],
       "protected": true
+    },
+    "windbell_battle_tide_jelly": {
+      "path": "assets/sprites/windbell/battle/tide_jelly.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        720,
+        240
+      ]
     },
     "windbell_battle_tov": {
       "path": "assets/sprites/windbell/battle/tov.png",
