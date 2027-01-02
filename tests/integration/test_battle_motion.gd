@@ -412,8 +412,8 @@ func _test_boss_presentation_and_ex_ink() -> void:
 	state.flags["flag_ch2_completed"] = true
 	GameState.from_save_dict(state)
 	var fight: BattleEngine = _start("star_final_boss", 3)
-	var title: Label = _ui.cast._cards[2].get_node("Name")
-	_check.call("春·生风" in title.text, "Astrolabe plaque displays active seasonal stance")
+	var stance: Label = _ui.cast._cards[2].get_node("Stance")
+	_check.call("春·生风" in stance.text, "Astrolabe plaque displays active seasonal stance")
 	_ui._select(1)
 	_ui._confirm()
 	var ex_idx: int = -1

@@ -137,6 +137,17 @@ func _input_prompts() -> void:
 	var had_skit: bool = _hud.skit_btn.visible
 	_hud.skit_btn.visible = true
 	_check.call(_hud.get_node("BottomBar").get_combined_minimum_size().x <= 1040.0, "BottomBar fits inside 1080px viewport on gamepad with companion and skit button")
+	var saved_four: Dictionary = GameState.to_save_dict()
+	var four_state: Dictionary = saved_four.duplicate(true)
+	four_state.party_ids = ["raine", "hilda", "noah", "fina"]
+	four_state.recruited_ids = ["raine", "hilda", "noah", "fina"]
+	GameState.from_save_dict(four_state)
+	GameState.set_gamepad_mode(false)
+	_hud.skit_btn.visible = true
+	await _frames()
+	_check.call(_hud.get_node("BottomBar").get_combined_minimum_size().x <= 1040.0, "BottomBar fits inside 1080px viewport with four active heroes and skit button")
+	GameState.from_save_dict(saved_four)
+	GameState.set_gamepad_mode(true)
 	_hud.skit_btn.visible = had_skit
 	_check.call(_main.dialogue_box._history_btn.text == "记录 [R3]", "Dialogue history button switches to R3 on gamepad")
 	_check.call(_main.battle_ui.minus.text == "LB  −" and _main.battle_ui.plus.text == "RB  +" and _main.battle_ui.back.text == "返回 [B]", "Battle prompts switch to LB/RB/B on gamepad")

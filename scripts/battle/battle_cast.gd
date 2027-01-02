@@ -197,8 +197,8 @@ func _hero_position(slot: int, total: int) -> Vector2:
 func _spawn_foe(unit: Dictionary, point: Vector2, count: int) -> void:
 	var solo: bool = count == 1
 	var compact: bool = count == 3
-	var width: int = 216 if compact else 252
 	var data: Dictionary = DataManager.get_enemy(unit.id)
+	var width: int = 216 if compact else (296 if solo and data.has("boss_mechanics") else 252)
 	var foe: Sprite2D = Sprite2D.new()
 	foe.texture = DataManager.load_texture(data.sprite_path)
 	foe.flip_h = not data.get("faces_left", false)
@@ -265,6 +265,12 @@ func _spawn_foe(unit: Dictionary, point: Vector2, count: int) -> void:
 		assist_label.name = "Assist"
 		assist_label.theme_type_variation = &"AccentLabel"
 		assist_label.add_theme_font_size_override("font_size", 16 if compact else 18)
+	if data.has("boss_mechanics"):
+		var stance_label: Label = _label(card, "", width - 104, WEAKNESS_Y, 92, 32)
+		stance_label.name = "Stance"
+		stance_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		stance_label.theme_type_variation = &"TurnLabel"
+		stance_label.add_theme_font_size_override("font_size", 15)
 	var banner: TextureRect = TextureRect.new()
 	banner.name = "Intent"
 	banner.position = Vector2(0, 114)
@@ -322,15 +328,18 @@ func _update_card(unit: Dictionary) -> void:
 	if card.has_node("Assist"):
 		card.get_node("Assist").visible = unit.shield > 0 and unit.guard_round != _battle.round_number and _has_companion(slot)
 	var heading: String = display_name(slot)
-	var stance: String = String(unit.get("stance_name", ""))
-	if not stance.is_empty():
-		heading += "·" + stance
-	elif int(unit.get("boss_phase", 1)) >= 2:
-		heading += " Ⅱ"
 	var hp_text: String = "%d/%d" % [unit.hp, unit.max_hp]
 	if int(unit.get("barrier", 0)) > 0:
 		hp_text += " 罩%d" % int(unit.barrier)
-	title.text = "%s   %s" % [heading, hp_text]
+	title.text = "%s  %s" % [heading, hp_text]
+	var title_size: int = 14 if title.text.length() > 21 else (15 if title.text.length() > 17 else (16 if _cards.size() == 3 else 18))
+	title.add_theme_font_size_override("font_size", title_size)
+	if card.has_node("Stance"):
+		var stance_label: Label = card.get_node("Stance") as Label
+		var stance: String = String(unit.get("stance_name", ""))
+		var phase_tag: String = "Ⅱ " if int(unit.get("boss_phase", 1)) >= 2 else ""
+		stance_label.text = phase_tag + stance if not stance.is_empty() else ("◆ 二阶段" if not phase_tag.is_empty() else "")
+		stance_label.visible = not stance_label.text.is_empty()
 	var bar: ProgressBar = card.get_node("HP") as ProgressBar
 	var hp_now: float = float(unit.hp)
 	var state: Dictionary = _hp_trails.get(slot, {"value": hp_now, "hold": 0.0})

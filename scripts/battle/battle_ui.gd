@@ -958,6 +958,10 @@ func _show_boss_banner(speaker: String, callout: String, warning: bool) -> void:
 
 
 func _present_ex(event: Dictionary, move: String) -> void:
+	if is_instance_valid(_boss_banner):
+		_boss_banner.queue_free()
+		_boss_banner = null
+		_boss_banner_time = 0.0
 	cast.clear_targets()
 	_ex_event = event
 	_ex_time = 0.0

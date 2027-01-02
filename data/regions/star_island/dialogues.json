@@ -876,50 +876,50 @@
         ],
         "actors": [
           {
-            "id": "raine",
+            "id": "fina",
             "pos": [
-              288,
-              304
+              188,
+              326
             ],
             "facing": "up"
           },
           {
             "id": "hilda",
             "pos": [
-              240,
-              316
-            ],
-            "facing": "right"
-          },
-          {
-            "id": "noah",
-            "pos": [
-              336,
-              312
+              228,
+              314
             ],
             "facing": "up"
           },
           {
-            "id": "fina",
+            "id": "raine",
             "pos": [
-              202,
-              326
+              268,
+              304
             ],
-            "facing": "right"
+            "facing": "up"
+          },
+          {
+            "id": "noah",
+            "pos": [
+              312,
+              304
+            ],
+            "facing": "up"
           },
           {
             "id": "amu",
             "pos": [
-              374,
-              324
+              352,
+              314
             ],
-            "facing": "left"
+            "facing": "up"
           },
           {
             "id": "kasim",
             "pos": [
-              288,
-              346
+              392,
+              326
             ],
             "facing": "up"
           }
