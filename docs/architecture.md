@@ -189,6 +189,7 @@ Main (scripts/main.gd)
 | `save_slot_requested` / `load_slot_requested` | `(slot: int)` | `SaveMenu` | `Main` |
 | `new_journey_requested` | `()` | `SaveMenu` | `Main` |
 | `save_completed` | `(slot: int)` | `Main` | `SfxPlayer` 只为手动存档播放提示，HUD 由 Main 更新 |
+| `input_device_changed` | `(gamepad: bool)` | `GameState` | `HudOverlay`, `TitleScreen`, `DialogueBox`, `DialogueLog`, `BattleUI`, `AudioMenu`, `TownGuide`, `SaveMenu`, `ShopMenu`, `BookReaderUI`, `AtlasIndex`, `MemoryCaption`, `AtticExhibit` |
 
 **探索点击**　Main 通过 WorldViewportContainer 的 gui_input 接收经过界面过滤的点击，换算为世界视口像素。Player 用画布变换核对当前目标的触发区和标记。居民的可点击范围从脚边触发区向上延伸至头顶标记，交谈距离不变。按住地面时逐帧计算方向，沿用键盘移动、碰撞和跟随。松开、失焦、切图、打开界面或键盘接管即停止鼠标引导。HudOverlay 用本地信号 `target_action_requested` 把操作与按下时的目标 ID 交给 Main。Main 核对当前模态、切图状态和玩家实际目标后，走与 Z、Tab 相同的入口。导览按钮的 `guide_requested` 与 M 共用开启逻辑。地图指令盘可见时 Main 隐藏 HUD，关闭后恢复当前目标提示。
 

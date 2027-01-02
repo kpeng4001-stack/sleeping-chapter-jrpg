@@ -24,6 +24,19 @@ func _ready() -> void:
 	$Audio.pressed.connect(func() -> void: EventBus.audio_menu_requested.emit())
 	$Save.pressed.connect(func() -> void: EventBus.save_menu_requested.emit(false))
 	_footer = [$Lessons, $Audio, $Save, $Close]
+	EventBus.input_device_changed.connect(_refresh_prompts.unbind(1))
+	_refresh_prompts()
+
+
+func _refresh_prompts() -> void:
+	var gp: bool = GameState.gamepad_mode
+	$Audio.text = "系统设置  " + InputPrompts.key(GameConstants.ACTION_AUDIO_MENU, gp)
+	$Close.text = "合上  " + InputPrompts.key(GameConstants.ACTION_OPEN_JOURNAL, gp)
+	var ok: String = InputPrompts.key(GameConstants.ACTION_INTERACT, gp)
+	var tab_key: String = InputPrompts.key(GameConstants.ACTION_PATH_ACTION, gp)
+	var cancel: String = InputPrompts.key(GameConstants.ACTION_CANCEL, gp)
+	var close_key: String = InputPrompts.key(GameConstants.ACTION_OPEN_JOURNAL, gp)
+	$GuideHint.text = "↑↓ 选栏  %s / → 进入\n← 底栏  %s 切页  %s / %s 关闭" % [ok, tab_key, cancel, close_key]
 
 
 func _stop_marker() -> void:

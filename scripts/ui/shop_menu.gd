@@ -47,6 +47,12 @@ func _ready() -> void:
 		_column(button, "Price", 349, 435)
 		_commands.bind_button(button, _row_pressed.bind(_rows.size()))
 		_rows.append(button)
+	EventBus.input_device_changed.connect(_on_device_changed.unbind(1))
+
+
+func _on_device_changed() -> void:
+	if visible and not goods.is_empty():
+		_refresh()
 
 
 func _column(button: Button, key: String, left: float, right: float) -> void:
@@ -179,9 +185,14 @@ func _refresh(message: String = "", failed: bool = false) -> void:
 	var resting: bool = action == GameConstants.ShopAction.REST
 	$Board/Lower.visible = resting
 	$Board/Higher.visible = resting
-	$Board/Lower.text = "←  提前半小时" if resting else "目标 −1 [Q]"
-	$Board/Higher.text = "推迟半小时  →" if resting else "目标 +1 [E]"
-	$Board/Controls.text = "↑↓ 选时刻 · ←→ 调半小时\nZ 确认 · X 离开" if resting else "↑↓ 选货 · ←→ 切页签\nZ 确认 · Q/E 调强化 · X 离开"
+	var gp: bool = GameState.gamepad_mode
+	var ok_key: String = InputPrompts.key(GameConstants.ACTION_INTERACT, gp)
+	var cancel_key: String = InputPrompts.key(GameConstants.ACTION_CANCEL, gp)
+	var dec_key: String = InputPrompts.key(GameConstants.ACTION_BOOST_DEC, gp)
+	var inc_key: String = InputPrompts.key(GameConstants.ACTION_BOOST_INC, gp)
+	$Board/Lower.text = "←  提前半小时" if resting else "目标 −1 [%s]" % dec_key
+	$Board/Higher.text = "推迟半小时  →" if resting else "目标 +1 [%s]" % inc_key
+	$Board/Controls.text = "↑↓ 选时刻 · ←→ 调半小时\n%s 确认 · %s 离开" % [ok_key, cancel_key] if resting else "↑↓ 选货 · ←→ 切页签\n%s 确认 · %s/%s 调强化 · %s 离开" % [ok_key, dec_key, inc_key, cancel_key]
 	if action == GameConstants.ShopAction.TRANSFER:
 		_show_transfer(message, failed)
 		return
@@ -279,7 +290,8 @@ func _feedback(verb: String, price: int, reason: String, message: String, failed
 	trade.disabled = not reason.is_empty()
 	trade.mouse_default_cursor_shape = Control.CURSOR_ARROW if trade.disabled else Control.CURSOR_POINTING_HAND
 	trade.theme_type_variation = &"PrimaryAction" if _pending else &"OrderChosen"
-	$Board/Close.text = "取消 [X]" if _pending else "离开 [X]"
+	var gp: bool = GameState.gamepad_mode
+	$Board/Close.text = ("取消 " if _pending else "离开 ") + InputPrompts.bracket(GameConstants.ACTION_CANCEL, gp)
 	if trade.disabled:
 		trade.text = reason
 		return
@@ -292,7 +304,7 @@ func _feedback(verb: String, price: int, reason: String, message: String, failed
 		verb = "预览" + verb
 		if price == 0:
 			verb += " · 免费"
-	trade.text = verb + "  [Z]"
+	trade.text = "%s  %s" % [verb, InputPrompts.bracket(GameConstants.ACTION_INTERACT, gp)]
 
 
 func _show_time() -> void:

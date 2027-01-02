@@ -40,6 +40,7 @@ var _pages: Array = []
 func _ready() -> void:
 	hide()
 	set_process(false)
+	EventBus.input_device_changed.connect(queue_redraw.unbind(1))
 
 
 func open(kind: String) -> void:
@@ -312,9 +313,11 @@ func _draw_window() -> void:
 		_caption("已描在菜单上" if traced else "右下缺一角", Rect2(loupe.position.x + 122, loupe.position.y + 56, 118, 64), 17, Color("8effd6") if traced else CREAM, true)
 	var note_text: String = DataManager.journey.exhibits.traced if traced else DataManager.journey.exhibits.sky[selected]
 	_caption(note_text, Rect2(84, 536, 912, 32), 20, TEAL if traced else RED, true)
-	var main_label: String = "[Z]  收好菜单" if traced else ("[Z]  描下缺角" if selected == 2 else "[Z]  查看下一处")
+	var ok: String = InputPrompts.bracket(GameConstants.ACTION_INTERACT, GameState.gamepad_mode)
+	var cancel: String = InputPrompts.bracket(GameConstants.ACTION_CANCEL, GameState.gamepad_mode)
+	var main_label: String = ok + "  收好菜单" if traced else (ok + "  描下缺角" if selected == 2 else ok + "  查看下一处")
 	_draw_btn(BTN_MAIN, main_label, true)
-	_draw_btn(BTN_CLOSE, "[X]  描好合窗" if not traced else "[X]  合窗")
+	_draw_btn(BTN_CLOSE, cancel + ("  描好合窗" if not traced else "  合窗"))
 
 
 func _draw_world_map() -> void:
@@ -348,9 +351,11 @@ func _draw_world_map() -> void:
 	draw_rect(note_box, Color("b07a3c"), false, 1.2)
 	var font: Font = get_theme_font("font", "Label")
 	draw_multiline_string(font, note_box.position + Vector2(12, 30), DataManager.journey.exhibits.pins[selected], HORIZONTAL_ALIGNMENT_LEFT, note_box.size.x - 24, 19, -1, INK, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_GRAPHEME_BOUND)
+	var ok: String = InputPrompts.bracket(GameConstants.ACTION_INTERACT, GameState.gamepad_mode)
+	var cancel: String = InputPrompts.bracket(GameConstants.ACTION_CANCEL, GameState.gamepad_mode)
 	var all_seen: bool = visited.find(false) < 0
-	_draw_btn(BTN_MAIN, "[Z]  收起草图" if all_seen else "[Z]  看下一枚图钉", true)
-	_draw_btn(BTN_CLOSE, "[X]  收图")
+	_draw_btn(BTN_MAIN, ok + ("  收起草图" if all_seen else "  看下一枚图钉"), true)
+	_draw_btn(BTN_CLOSE, cancel + "  收图")
 
 
 func _draw_compass() -> void:
@@ -395,8 +400,11 @@ func _draw_compass() -> void:
 	draw_rect(card, Color("f6e4bf"))
 	draw_rect(card, Color("b07a3c"), false, 2.0)
 	var step: int = 2 if flipped else int(rotated)
+	var ok_k: String = InputPrompts.key(GameConstants.ACTION_INTERACT, GameState.gamepad_mode)
+	var ok: String = InputPrompts.bracket(GameConstants.ACTION_INTERACT, GameState.gamepad_mode)
+	var cancel: String = InputPrompts.bracket(GameConstants.ACTION_CANCEL, GameState.gamepad_mode)
 	var titles := ["针尖在响", "转过盒身", "十年前的寄件签"]
-	var commands := ["[Z / ← →]  转动盒身", "[Z]  翻开铜盖", "[Z]  扣上铜盖"]
+	var commands := ["[%s / ← →]  转动盒身" % ok_k, ok + "  翻开铜盖", ok + "  扣上铜盖"]
 	var tint: Color = TEAL if rotated and not flipped else RED
 	_caption(titles[step], Rect2(card.position + Vector2(24, 24), Vector2(380, 38)), 24, tint, true, HORIZONTAL_ALIGNMENT_LEFT)
 	var font: Font = get_theme_font("font", "Label")
@@ -412,7 +420,7 @@ func _draw_compass() -> void:
 	var origin: Vector2 = inset.position + Vector2(0, 164 if flipped else 48)
 	draw_multiline_string(font, origin, DataManager.journey.exhibits.compass[step], HORIZONTAL_ALIGNMENT_LEFT, inset.size.x, 21, -1, INK, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_GRAPHEME_BOUND)
 	_draw_btn(BTN_MAIN, commands[step], true)
-	_draw_btn(BTN_CLOSE, "[X]  收起")
+	_draw_btn(BTN_CLOSE, cancel + "  收起")
 
 
 func _draw_chronicle() -> void:
@@ -444,6 +452,8 @@ func _draw_chronicle() -> void:
 		draw_rect(note_box, Color("fcecd0"))
 		draw_rect(note_box, Color("9e3422"), false, 1.5)
 		draw_multiline_string(font, note_box.position + Vector2(12, 28), String(notes[0]), HORIZONTAL_ALIGNMENT_LEFT, note_box.size.x - 24, 17, -1, RED, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_GRAPHEME_BOUND)
+	var ok: String = InputPrompts.bracket(GameConstants.ACTION_INTERACT, GameState.gamepad_mode)
+	var cancel: String = InputPrompts.bracket(GameConstants.ACTION_CANCEL, GameState.gamepad_mode)
 	_draw_btn(BTN_PREV, "←  上一页", false, page <= 0)
-	_draw_btn(BTN_MAIN, "[Z]  下一页  →" if page + 1 < _pages.size() else "[Z]  收入书架", true)
-	_draw_btn(BTN_CLOSE, "[X]  合上残卷")
+	_draw_btn(BTN_MAIN, ok + ("  下一页  →" if page + 1 < _pages.size() else "  收入书架"), true)
+	_draw_btn(BTN_CLOSE, cancel + "  合上残卷")

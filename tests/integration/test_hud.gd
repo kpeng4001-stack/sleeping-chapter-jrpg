@@ -31,6 +31,7 @@ func run(parent: Node, check: Callable, directory: String) -> void:
 	await _steer()
 	await _vitals()
 	await _shortcuts()
+	await _input_prompts()
 	await _repeat_path_action()
 	_main.queue_free()
 	await _tree.process_frame
@@ -80,6 +81,35 @@ func _dialogue_lines() -> void:
 	_check.call(GameState.can_player_move(), "No extra input after dialogue reflow")
 	box.clear_history()
 	_check.call(box.log_overlay.count() == 0, "Clearing history empties the backlog")
+
+
+func _input_prompts() -> void:
+	_check.call(not GameState.gamepad_mode, "Input prompts start in keyboard mode")
+	_check.call(_hud.journal_btn.text == "菜单  C" and _hud.get_node("BottomBar/PartyPanel/Guide").text == "地图  M", "HUD displays keyboard captions initially")
+	_check.call(_main.battle_ui.minus.text == "Q  −" and _main.battle_ui.plus.text == "E  +", "Battle boost buttons show Q/E on keyboard")
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_A
+	pad.pressed = true
+	_main._input(pad)
+	_check.call(GameState.gamepad_mode, "Gamepad button press activates gamepad prompt mode")
+	_check.call(_hud.journal_btn.text == "菜单  X" and _hud.get_node("BottomBar/PartyPanel/Guide").text == "地图 View", "HUD switches captions to gamepad buttons")
+	_check.call(_hud.get_node("BottomBar/PartyPanel/Settings").text == "设置 Menu", "Settings button switches to Menu on gamepad")
+	var had_skit: bool = _hud.skit_btn.visible
+	_hud.skit_btn.visible = true
+	_check.call(_hud.get_node("BottomBar").get_combined_minimum_size().x <= 1040.0, "BottomBar fits inside 1080px viewport on gamepad with companion and skit button")
+	_hud.skit_btn.visible = had_skit
+	_check.call(_main.dialogue_box._history_btn.text == "记录 [R3]", "Dialogue history button switches to R3 on gamepad")
+	_check.call(_main.battle_ui.minus.text == "LB  −" and _main.battle_ui.plus.text == "RB  +" and _main.battle_ui.back.text == "返回 [B]", "Battle prompts switch to LB/RB/B on gamepad")
+	_check.call(_main.audio_menu.get_node("Center/Panel/Column/Buttons/Close").text == "保存并返回  [B]", "Audio menu switches to B on gamepad")
+	var drift := InputEventMouseMotion.new()
+	drift.relative = Vector2(2.0, 0.0)
+	_main._input(drift)
+	_check.call(GameState.gamepad_mode, "Accidental mouse motion does not cancel gamepad prompt mode")
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_Z
+	key.pressed = true
+	_main._input(key)
+	_check.call(not GameState.gamepad_mode and _hud.journal_btn.text == "菜单  C" and _main.battle_ui.minus.text == "Q  −", "Keyboard input restores keyboard prompts immediately")
 
 
 func _repeat_path_action() -> void:

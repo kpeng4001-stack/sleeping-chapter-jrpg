@@ -11,6 +11,7 @@ var _list: VBoxContainer
 var _count: Label
 var _close_btn: Button
 var _empty: Label
+var _footer: Label
 
 
 func _ready() -> void:
@@ -79,11 +80,18 @@ func _ready() -> void:
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", 10)
 	_scroll.add_child(_list)
-	var footer := Label.new()
-	footer.theme_type_variation = &"PostHint"
-	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	footer.text = "↑↓ / 滚轮翻阅   ·   L / X / 右键返回对白"
-	vbox.add_child(footer)
+	_footer = Label.new()
+	_footer.theme_type_variation = &"PostHint"
+	_footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(_footer)
+	EventBus.input_device_changed.connect(_refresh_prompts.unbind(1))
+	_refresh_prompts()
+
+
+func _refresh_prompts() -> void:
+	var gp: bool = GameState.gamepad_mode
+	_close_btn.text = "返回  " + InputPrompts.bracket(GameConstants.ACTION_CANCEL, gp)
+	_footer.text = "↑↓ 翻阅   ·   R3 / B 返回对白" if gp else "↑↓ / 滚轮翻阅   ·   L / X / 右键返回对白"
 
 
 func is_open() -> bool:

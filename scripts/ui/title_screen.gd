@@ -31,6 +31,7 @@ func _ready() -> void:
 		button.gui_input.connect(_hover.bind(button))
 	_commands.bind_button(_quit.get_node("Paper/Stay"), _ask_quit.bind(false))
 	_commands.bind_button(_quit.get_node("Paper/Leave"), quit_requested.emit)
+	EventBus.input_device_changed.connect(queue_redraw.unbind(1))
 	visibility_changed.connect(_on_visibility_changed)
 	set_process(false)
 
@@ -229,8 +230,13 @@ func _draw() -> void:
 	var inset := Vector2(32, 27)
 	draw_colored_polygon(PackedVector2Array([left, left + Vector2(32, -27), right - inset, right, right + Vector2(-32, 27), left + inset]), Color("12234ac5"))
 	var key := Vector2(center.x + 94, center.y)
-	draw_rect(Rect2(key - Vector2(11, 12), Vector2(22, 24)), Color(GOLD, 0.74), false, 1.5, true)
-	draw_string(get_theme_font("font", &"OpeningNote"), key + Vector2(-10, 6), "Z", HORIZONTAL_ALIGNMENT_CENTER, 20, 16, IVORY)
+	var gp: bool = GameState.gamepad_mode
+	if gp:
+		draw_circle(key, 12.0, Color("1a334e", 0.86))
+		draw_arc(key, 12.0, 0.0, TAU, 28, Color(GOLD, 0.86), 1.6, true)
+	else:
+		draw_rect(Rect2(key - Vector2(11, 12), Vector2(22, 24)), Color(GOLD, 0.74), false, 1.5, true)
+	draw_string(get_theme_font("font", &"OpeningNote"), key + Vector2(-10, 6), InputPrompts.key(GameConstants.ACTION_INTERACT, gp), HORIZONTAL_ALIGNMENT_CENTER, 20, 16, IVORY)
 	for side: int in [-1, 1]:
 		var rim: Vector2 = center + Vector2(0, side * 27)
 		draw_line(rim - Vector2(123, 0), rim + Vector2(123, 0), Color(GOLD, 0.85), 1.2, true)

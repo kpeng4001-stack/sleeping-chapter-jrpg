@@ -39,6 +39,7 @@ func _ready() -> void:
 		_options[idx].pressed.connect(_change_option.bind(slot, 1))
 	$Center/Panel/Column/Buttons/Close.pressed.connect(close)
 	$Center/Panel/Column/Buttons/Reset.pressed.connect(_reset)
+	EventBus.input_device_changed.connect(_refresh_prompts.unbind(1))
 	for channel: String in GameConstants.AUDIO_CHANNELS:
 		var row: HBoxContainer = HBoxContainer.new()
 		$Center/Panel/Column/Rows.add_child(row)
@@ -64,6 +65,16 @@ func _ready() -> void:
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(value)
 		_values.append(value)
+	_refresh_prompts()
+
+
+func _refresh_prompts() -> void:
+	var gp: bool = GameState.gamepad_mode
+	$Center/Panel/Column/Buttons/Reset.text = "恢复默认  " + InputPrompts.bracket(GameConstants.ACTION_BOOST_DEC, gp)
+	$Center/Panel/Column/Buttons/Close.text = "保存并返回  " + InputPrompts.bracket(GameConstants.ACTION_CANCEL, gp)
+	$Center/Panel/Column/Controls.text = "↑↓ 选项目   ·   ←→ 调数值   ·   A 静音 / 切换   ·   LB 重置   ·   B 返回" if gp else "↑↓ 选项目   ·   ←→ 调数值   ·   Z 静音 / 切换   ·   F11 全屏   ·   Q 重置   ·   X 返回"
+	if visible:
+		_select(_selected)
 
 
 func open(levels: Dictionary, defaults: Dictionary, speed: int, run_mode: bool, full_mode: bool = false, shake_mode: bool = true) -> void:
@@ -104,7 +115,8 @@ func _select(index: int) -> void:
 	AtlasMotion.focus(_entry(previous), _entry(_selected))
 	for i: int in range(_labels.size()):
 		_labels[i].text = LABELS[GameConstants.AUDIO_CHANNELS[i]]
-		_labels[i].tooltip_text = "静音  [Z]" if _sliders[i].value else "恢复音量  [Z]"
+		var ok: String = InputPrompts.bracket(GameConstants.ACTION_INTERACT, GameState.gamepad_mode)
+		_labels[i].tooltip_text = "静音  " + ok if _sliders[i].value else "恢复音量  " + ok
 		_labels[i].theme_type_variation = &"OrderChosen" if i == _selected else &"LedgerEntry"
 		_values[i].text = "%d%%" % int(_sliders[i].value) if _sliders[i].value else "静音"
 	_refresh_options()
@@ -117,7 +129,7 @@ func _refresh_options() -> void:
 	_shake.text = "画面震动    ◀ %s ▶" % ("开启" if screen_shake else "关闭")
 	for idx: int in range(_options.size()):
 		_options[idx].theme_type_variation = &"OrderChosen" if _selected == _sliders.size() + idx else &""
-	_speed.tooltip_text = "切换到%s  [Z]" % SPEEDS[(text_speed + 1) % SPEEDS.size()]
+	_speed.tooltip_text = "切换到%s  %s" % [SPEEDS[(text_speed + 1) % SPEEDS.size()], InputPrompts.bracket(GameConstants.ACTION_INTERACT, GameState.gamepad_mode)]
 
 
 func _mute(index: int) -> void:

@@ -66,6 +66,8 @@ func _ready() -> void:
 	survey.located.connect(_advance_line)
 	exhibit.completed.connect(_advance_line)
 	EventBus.dialogue_requested.connect(start_dialogue)
+	EventBus.input_device_changed.connect(_refresh_prompts.unbind(1))
+	_refresh_prompts()
 
 
 func is_dialogue_active() -> bool:
@@ -252,6 +254,28 @@ func _show_portrait(key: String, mood: String, speaker: String, alias_name: Stri
 		speaker_panel.position = Vector2(box_panel.offset_left + 24.0, size.y + box_panel.offset_top - 42.0)
 
 
+func _refresh_prompts() -> void:
+	var gp: bool = GameState.gamepad_mode
+	_history_btn.text = "记录 " + InputPrompts.bracket(GameConstants.ACTION_DIALOGUE_LOG, gp)
+	_history_btn.tooltip_text = "查看近期对白记录  R3" if gp else "查看近期对白记录  L / 滚轮向上"
+	if not _active or _lines.is_empty():
+		return
+	var line: Dictionary = _lines[_line_index]
+	var ok: String = InputPrompts.key(GameConstants.ACTION_INTERACT, gp)
+	var cancel: String = InputPrompts.key(GameConstants.ACTION_CANCEL, gp)
+	if line.has("exhibit"):
+		continue_label.text = "← → 检视　%s 确认　%s 收起" % [ok, cancel]
+	elif line.has("bridge_survey"):
+		continue_label.text = "← → 移笔　%s 选址　%s 提示" % [ok, cancel]
+	elif not _is_typing and not _waiting_for_choice:
+		if survey.drawing:
+			continue_label.text = "%s　沿着黄窗旁的折痕收好图" % (ok if gp else "Z / 点击")
+		elif survey.tracing == 2:
+			continue_label.text = "%s　松开纸角，画在原图上" % (ok if gp else "Z / 点击")
+		elif _line_index == 0 and _meta.get("dialogue_id", "") == GameConstants.INTRO_DIALOGUE_ID:
+			continue_label.text = "A 继续" if gp else "Z / Enter 或点击继续"
+
+
 func _show_current_line() -> void:
 	queue_redraw()
 	var line: Dictionary = _lines[_line_index]
@@ -309,11 +333,11 @@ func _show_current_line() -> void:
 	elif line.has("exhibit"):
 		exhibit.open(line.exhibit)
 		_finish_typing_current_line()
-		continue_label.text = "← → 检视　Z 确认　X 收起"
+		_refresh_prompts()
 	elif line.has("bridge_survey"):
 		survey.unfold(line.bridge_survey)
 		_finish_typing_current_line()
-		continue_label.text = "← → 移笔　Z 选址　X 提示"
+		_refresh_prompts()
 	elif is_zero_approx(GameConstants.TEXT_SPEED_FACTORS[text_speed]):
 		_finish_typing_current_line()
 
@@ -405,7 +429,7 @@ func _finish_typing_current_line() -> void:
 	continue_label.position.y = 0.0
 
 	if survey.tracing == 2 and not survey.drawing:
-		continue_label.text = "Z / 点击　松开纸角，画在原图上"
+		continue_label.text = "A　松开纸角，画在原图上" if GameState.gamepad_mode else "Z / 点击　松开纸角，画在原图上"
 		return
 	var is_last_line: bool = (_line_index >= _lines.size() - 1)
 	if is_last_line and not _choices.is_empty():
@@ -413,7 +437,7 @@ func _finish_typing_current_line() -> void:
 	else:
 		_page_label.text = "◆   %d / %d" % [_line_index + 1, _lines.size()] if _lines.size() > 1 else ""
 		if _line_index == 0 and _meta.get("dialogue_id", "") == GameConstants.INTRO_DIALOGUE_ID:
-			continue_label.text = "Z / Enter 或点击继续"
+			continue_label.text = "A 继续" if GameState.gamepad_mode else "Z / Enter 或点击继续"
 		elif not is_last_line:
 			continue_label.text = "▼  继续"
 		elif _meta.get("has_next_scene", false):
@@ -581,7 +605,7 @@ func _advance_line() -> void:
 		survey.fold()
 	elif survey.tracing == 2:
 		survey.ink()
-		continue_label.text = "Z / 点击　沿着黄窗旁的折痕收好图"
+		continue_label.text = "A　沿着黄窗旁的折痕收好图" if GameState.gamepad_mode else "Z / 点击　沿着黄窗旁的折痕收好图"
 		return
 	elif survey.tracing == 1 and not _lines[_line_index].has("bridge_survey"):
 		survey.lift_sheet()

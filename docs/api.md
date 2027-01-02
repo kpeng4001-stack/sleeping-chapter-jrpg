@@ -129,6 +129,7 @@ func room_guidance() -> Dictionary
 func room_hint() -> String
 func set_current_room(room_id: String) -> void
 func set_flag(flag_name: String, value: bool = true) -> void
+func set_gamepad_mode(active: bool) -> void
 func set_keepsake(actor: String, id: String) -> bool
 func set_study(actor: String, ranks: Dictionary, worn: Array, selections: Dictionary = {}) -> bool
 func set_ui_mode(mode: GameConstants.UIMode) -> void
@@ -152,6 +153,7 @@ func wind_direction(dial_id: String) -> int
 var current_room_id: String
 var equipped: Dictionary
 var flags: Dictionary
+var gamepad_mode: bool
 var gold: int
 var inspect_counts: Dictionary
 var inventory: Dictionary
@@ -188,6 +190,7 @@ signal dialogue_id_requested(dialogue_id: String)
 signal dialogue_requested(payload: Dictionary)
 signal dialogue_started(payload: Dictionary)
 signal footstep()
+signal input_device_changed(gamepad: bool)
 signal interaction_target_changed(target_info: Dictionary)
 signal item_received(id: String, quantity: int)
 signal journal_toggle_requested(default_tab: int)
@@ -245,6 +248,13 @@ static func plan(hero: Dictionary, skills: Dictionary, rules: Dictionary, growth
 static func prerequisite(hero: Dictionary, id: String) -> String
 static func progress(hero: Dictionary, rules: Dictionary, exp_total: int, flags: Dictionary, implied: Dictionary = {}) -> Dictionary
 static func upgraded(skill: Dictionary, rank: int, rules: Dictionary, alternate: bool = false) -> Dictionary
+```
+
+## [InputPrompts](../scripts/core/input_prompts.gd)
+
+```gdscript
+static func bracket(action: String, gamepad: bool) -> String
+static func key(action: String, gamepad: bool) -> String
 ```
 
 ## [InteractionRules](../scripts/core/interaction_rules.gd)

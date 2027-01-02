@@ -109,7 +109,32 @@ func _ready() -> void:
 	_bind_command($Commands/Next, _page.bind(1))
 	$Finish/Panel/Close.pressed.connect(_close)
 	_rare.draw.connect(_draw_shine)
+	EventBus.input_device_changed.connect(_refresh_prompts.unbind(1))
+	_refresh_prompts()
 	set_process(false)
+
+
+func _refresh_prompts() -> void:
+	var gp: bool = GameState.gamepad_mode
+	minus.text = "%s  −" % InputPrompts.key(GameConstants.ACTION_BOOST_DEC, gp)
+	plus.text = "%s  +" % InputPrompts.key(GameConstants.ACTION_BOOST_INC, gp)
+	back.text = "返回 " + InputPrompts.bracket(GameConstants.ACTION_CANCEL, gp)
+	$Primer/Fold.text = "收起\n" + InputPrompts.key(GameConstants.ACTION_PATH_ACTION, gp)
+	if not visible or battle == null:
+		return
+	if menu < GameConstants.BattleMenu.RESOLVING and not _options.is_empty():
+		_preview()
+	elif menu == GameConstants.BattleMenu.RESULT:
+		_update_finish_close_label()
+
+
+func _update_finish_close_label() -> void:
+	var key: String = InputPrompts.key(GameConstants.ACTION_INTERACT, GameState.gamepad_mode)
+	if battle != null and battle.outcome == GameConstants.BattleOutcome.DEFEAT:
+		var destination: String = DataManager.get_room(DataManager.battle_rules.defeat.room).name
+		$Finish/Panel/Close.text = "%s   返回%s" % [key, destination]
+	else:
+		$Finish/Panel/Close.text = "%s   继续旅程" % key if GameState.gamepad_mode else _continue_caption
 
 
 func _bind_command(button: Button, action: Callable) -> void:
@@ -667,7 +692,7 @@ func _show_controls(command: GameConstants.BattleAction, locked: bool, can_boost
 				verb = "立即防御"
 			GameConstants.BattleAction.ESCAPE:
 				verb = "尝试撤退"
-	_proceed.text = verb + "  [Z]"
+	_proceed.text = "%s  %s" % [verb, InputPrompts.bracket(GameConstants.ACTION_INTERACT, GameState.gamepad_mode)]
 
 
 func _change_boost(delta: int) -> void:
@@ -1023,7 +1048,7 @@ func _finish() -> void:
 	_finish_tween = create_tween().set_parallel(true)
 	_finish_tween.tween_property(card, "scale", Vector2.ONE, 0.18).from(Vector2.ONE * 0.94).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_finish_tween.tween_property(card, "modulate:a", 1.0, 0.14).from(0.0)
-	$Finish/Panel/Close.text = _continue_caption
+	_update_finish_close_label()
 	var report: Dictionary = battle.result()
 	_show_loot(report.rewards if battle.outcome == GameConstants.BattleOutcome.VICTORY else {})
 	var details: String
@@ -1070,7 +1095,7 @@ func _finish() -> void:
 			if DataManager.get_encounter(report.encounter_id).has("story"):
 				retry = GameState.journey_progress().goal
 			details = "救援费 %d G    ·    剩余 %d G\n回到%s后，队伍的 HP 和 SP 会回满。\n已发现的弱点会保留，用过的补给不会退回。\n\n%s" % [fee, GameState.gold - fee, destination, retry]
-			$Finish/Panel/Close.text = "Z   返回" + destination
+			_update_finish_close_label()
 		GameConstants.BattleOutcome.ESCAPED:
 			$Finish/Panel/Title.text = "成功撤退"
 			details = "先拉开距离，再靠近就能重新挑战。"

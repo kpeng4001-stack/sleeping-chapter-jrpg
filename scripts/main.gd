@@ -502,7 +502,17 @@ func _pointer_action(action: String) -> void:
 	get_viewport().set_input_as_handled()
 
 
+func _track_input_device(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.pressed:
+		GameState.set_gamepad_mode(true)
+	elif event is InputEventJoypadMotion and absf(event.axis_value) >= 0.45:
+		GameState.set_gamepad_mode(true)
+	elif (event is InputEventKey and event.pressed) or (event is InputEventMouseButton and event.pressed):
+		GameState.set_gamepad_mode(false)
+
+
 func _input(event: InputEvent) -> void:
+	_track_input_device(event)
 	if event.is_action_pressed(GameConstants.ACTION_FULLSCREEN) or _is_alt_enter(event):
 		_toggle_fullscreen()
 		get_viewport().set_input_as_handled()

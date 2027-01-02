@@ -59,6 +59,10 @@ var _point: Vector2
 var _pins: Array[Dictionary] = []
 
 
+func _ready() -> void:
+	EventBus.input_device_changed.connect(queue_redraw.unbind(1))
+
+
 func toggle(player: Vector2) -> void:
 	if visible:
 		hide()
@@ -197,7 +201,7 @@ func _draw() -> void:
 	_footer_button(FOOTER_PREV, "←  " + (titles[_page - 1] if local else ZOOM_NAMES[_zoom - 1]), INK)
 	_footer_button(FOOTER_NEXT, (titles[(_page + 1) % Page.size()] if local else ZOOM_NAMES[(_zoom + 1) % Zoom.size()]) + "  →", INK)
 	_write(Vector2(474, 875), "↑↓ 切层级   ·   ←→ 翻页", 330, 17, INK, false, HORIZONTAL_ALIGNMENT_CENTER)
-	_footer_button(FOOTER_CLOSE, "收图  [X]", RUST)
+	_footer_button(FOOTER_CLOSE, "收图  " + InputPrompts.bracket(GameConstants.ACTION_CANCEL, GameState.gamepad_mode), RUST)
 
 
 func _stamp(at: Vector2, label: String, current: bool, faded: bool = false, fill: Color = Color("273c37")) -> void:

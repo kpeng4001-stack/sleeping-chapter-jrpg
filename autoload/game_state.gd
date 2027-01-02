@@ -3,6 +3,7 @@ extends Node
 var current_room_id: String = GameConstants.DEFAULT_ROOM_ID
 var ui_mode: GameConstants.UIMode = GameConstants.UIMode.EXPLORE
 var ui_revision: int = 0
+var gamepad_mode: bool = false
 
 var party_ids: Array[String] = []
 var inspect_counts: Dictionary = {}
@@ -110,6 +111,7 @@ func _reset_state() -> void:
 	player_position = []
 	player_facing = GameConstants.DIRECTION_DOWN
 	current_room_id = GameConstants.DEFAULT_ROOM_ID
+	gamepad_mode = false
 	set_ui_mode(GameConstants.UIMode.EXPLORE)
 	party_ids = DataManager.get_initial_party_ids()
 	party_exp = 0
@@ -157,6 +159,13 @@ func _reset_state() -> void:
 
 func can_player_move() -> bool:
 	return ui_mode == GameConstants.UIMode.EXPLORE
+
+
+func set_gamepad_mode(active: bool) -> void:
+	if gamepad_mode == active:
+		return
+	gamepad_mode = active
+	EventBus.input_device_changed.emit(active)
 
 
 func set_ui_mode(mode: GameConstants.UIMode) -> void:
