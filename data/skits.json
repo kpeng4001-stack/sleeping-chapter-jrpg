@@ -1200,6 +1200,94 @@
       "unlock": {
         "flag": "flag_ch3_seal_obtained"
       }
+    },
+    "skit_herb_ink": {
+      "id": "skit_herb_ink",
+      "title": "借你的墨水给草起个名",
+      "participants": [
+        "raine",
+        "noah",
+        "amu"
+      ],
+      "unlock": {
+        "flag": "flag_party_amu_joined"
+      },
+      "lines": [
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "neutral",
+          "text": "阿木前辈，这株林间薄荷在古药典里正式学名叫什么？"
+        },
+        {
+          "speaker": "阿木",
+          "portrait": "amu",
+          "mood": "neutral",
+          "text": "叫「治晕船的」就行。张嘴，嚼两片。"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "surprise",
+          "text": "唔！好凉！可总得有个正经拉丁学名写进手账吧？"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "happy",
+          "text": "借你红墨水一用。我看就叫「让诺亚闭嘴三分钟的草」。"
+        },
+        {
+          "speaker": "阿木",
+          "portrait": "amu",
+          "mood": "happy",
+          "text": "臭画图的，这回起名倒挺准。准予收录！"
+        }
+      ]
+    },
+    "skit_xiaosuan_fina": {
+      "id": "skit_xiaosuan_fina",
+      "title": "小酸今天为什么又不理菲娜",
+      "participants": [
+        "hilda",
+        "fina",
+        "amu"
+      ],
+      "unlock": {
+        "flag": "flag_ch4_seal_obtained"
+      },
+      "lines": [
+        {
+          "speaker": "菲娜",
+          "portrait": "fina",
+          "mood": "sweat",
+          "text": "喂，尖耳朵，你肩头那只树袋貂怎么又冲我翻白眼？"
+        },
+        {
+          "speaker": "阿木",
+          "portrait": "amu",
+          "mood": "neutral",
+          "text": "你刚才掏出单片镜对着它尾巴上的绒毛估了价吧？"
+        },
+        {
+          "speaker": "菲娜",
+          "portrait": "fina",
+          "mood": "embarrassed",
+          "text": "我只是职业病犯了！顺眼看清毛色成色而已！"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "小酸精着呢，拿半块不放辣的松果蜜饼赔个礼就好啦。"
+        },
+        {
+          "speaker": "阿木",
+          "portrait": "amu",
+          "mood": "happy",
+          "text": "别听她瞎出主意，一整块蜜饼才够消气。"
+        }
+      ]
     }
   }
 }

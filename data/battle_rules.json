@@ -276,6 +276,16 @@
         "accessory": "anchor_charm",
         "stat": "def",
         "value": 2
+      },
+      "forest_bow": {
+        "accessory": "canopy_brooch",
+        "stat": "atk",
+        "value": 2
+      },
+      "forest_shield": {
+        "accessory": "root_charm",
+        "stat": "def",
+        "value": 2
       }
     },
     "growth": {
@@ -404,13 +414,15 @@
         "flag_meadow_home": 100,
         "flag_returned_roland_kerchief": 30,
         "flag_ch2_completed": 140,
-        "flag_ch3_completed": 180
+        "flag_ch3_completed": 180,
+        "flag_ch4_completed": 220
       },
       "point_flags": [
         "flag_joe_letter_01_done",
         "flag_prologue_completed",
         "flag_joe_letter_03_done",
-        "flag_joe_letter_04_done"
+        "flag_joe_letter_04_done",
+        "flag_joe_letter_05_done"
       ],
       "rank_levels": [
         1,

@@ -43,6 +43,10 @@
         "from_lighthouse": [
           416,
           294
+        ],
+        "from_forest": [
+          146,
+          356
         ]
       },
       "ambience": {
@@ -322,6 +326,23 @@
           "show_label": true,
           "requires_flag": "flag_ch3_auction_exposed",
           "blocked_dialogue": "dlg_coral_lighthouse_locked"
+        },
+        {
+          "id": "harbor_to_forest",
+          "pos": [
+            112,
+            356
+          ],
+          "size": [
+            34,
+            48
+          ],
+          "target_room": "room_canopy_village",
+          "target_spawn": "from_coral",
+          "label": "翠影古林",
+          "show_label": true,
+          "requires_flag": "flag_ch3_completed",
+          "blocked_dialogue": "dlg_coral_lighthouse_locked"
         }
       ],
       "arrival": {
@@ -334,7 +355,7 @@
           "condition": {
             "flag": "flag_ch3_completed"
           },
-          "text": "三艘粮船已顺潮出港，菲娜入列"
+          "text": "西南渡船备好了，溯流北上翠影古林"
         },
         {
           "condition": {

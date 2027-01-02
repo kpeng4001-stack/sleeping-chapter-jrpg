@@ -2302,6 +2302,58 @@
         },
         {
           "condition": {
+            "flag": "flag_joe_letter_05_done"
+          },
+          "lines": [
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "happy",
+              "text": "那封借落叶的致歉信送到啦？老树还赏了颗松子，真稀罕。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_joe_letter_05_started"
+          },
+          "lines": [
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "neutral",
+              "text": "《致歉信》要送到翠影古林树冠村东南那根朝南长枝底下。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_ch4_completed"
+          },
+          "lines": [
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "happy",
+              "text": "第五封旧信！《向眠风巨树借一片落叶的致歉信》，收件地址是朝南第三枝。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "happy",
+              "text": "那根枝早长过整条街了！我这就带去树冠村交给阿木。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_joe_letter_05_started",
+              "value": true
+            }
+          ]
+        },
+        {
+          "condition": {
             "flag": "flag_joe_letter_04_done"
           },
           "lines": [

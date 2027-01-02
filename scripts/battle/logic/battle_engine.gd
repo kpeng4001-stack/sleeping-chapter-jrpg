@@ -375,6 +375,10 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 			actor.barrier = maxi(actor.barrier, roundi(float(actor.stats.max_hp) * float(ward.barrier_percent) / 100.0))
 			event["resonance"] = true
 			event["resonance_name"] = "霜风共鸣"
+		else:
+			var bloom: Dictionary = actor.forest_bloom()
+			if not bloom.is_empty():
+				_apply_forest_bloom(actor, bloom, event, effects)
 	var blaze: Dictionary = actor.blaze_boost(boost) if not actor.enemy and (action == GameConstants.BattleAction.ATTACK or skill.get("hits", 0) > 0) else {}
 	var blaze_bonus: float = float(blaze.damage_percent) / 100.0 if not blaze.is_empty() else 0.0
 	if skill.has("line"):
@@ -416,6 +420,10 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 			actor.bp = mini(int(_rules.bp_cap), actor.bp + int(tide_boost.bp_gain))
 			event["resonance"] = true
 			event["resonance_name"] = "潮风共鸣"
+	if not actor.enemy and action == GameConstants.BattleAction.SKILL and skill.has("heal_hp"):
+		var bloom_heal: Dictionary = actor.forest_bloom()
+		if not bloom_heal.is_empty():
+			_apply_forest_bloom(actor, bloom_heal, event, effects)
 	if actor.enemy and actor.burn_ticks > 0 and actor.hp > 0:
 		actor.burn_ticks -= 1
 		effects.append(_hit(actor, actor.burn, false, false))
@@ -470,6 +478,17 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 		_partners.deliver(current_actor(), _inventory, effects, actor.enemy)
 	event["outcome"] = outcome
 	return event
+
+
+func _apply_forest_bloom(actor: BattleUnit, bloom: Dictionary, event: Dictionary, effects: Array[Dictionary]) -> void:
+	var target: BattleUnit = actor
+	for ally: BattleUnit in _living(false):
+		if ally.hp * target.stats.max_hp < target.hp * ally.stats.max_hp:
+			target = ally
+	_restore_percent(target, int(bloom.heal_percent), effects)
+	_recover(actor, GameConstants.HEAL_SP, int(bloom.sp_gain), effects)
+	event["resonance"] = true
+	event["resonance_name"] = "森风共鸣"
 
 
 func _apply_blaze(actor: BattleUnit, blaze: Dictionary, event: Dictionary, effects: Array[Dictionary]) -> void:

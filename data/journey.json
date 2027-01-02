@@ -2063,6 +2063,30 @@
             "journal": "菲娜认出儿时自己盖歪的小鱼印与父亲十年前的笔迹，回赠了珊瑚鉴宝胸针。"
           }
         ]
+      },
+      "letter_forest": {
+        "title": "迟到的第五封信",
+        "unlock_flag": "flag_ch4_completed",
+        "note": "乔送来十年前寄给眠风巨树朝南第三枝的《借落叶致歉信》，请莱恩与阿木代老树拆读。",
+        "reward": "精灵安神香囊、75 G、古树致歉见闻、全员技艺点 +1",
+        "reward_icons": [
+          "root_charm",
+          "gold",
+          "codex",
+          "point"
+        ],
+        "steps": [
+          {
+            "flag": "flag_joe_letter_05_started",
+            "goal": "回麦穗镇找老邮差乔取寄给古树的致歉信",
+            "journal": "当年那根朝南第三枝早已长过整条街，乔嘱咐送到树冠村东南长枝下。"
+          },
+          {
+            "flag": "flag_joe_letter_05_done",
+            "goal": "把致歉信送到树冠村朝南第三根长枝下",
+            "journal": "阿木替老树念完了信，松鼠从土里刨出发芽松子与精灵安神香囊。"
+          }
+        ]
       }
     },
     "route": [
@@ -2443,6 +2467,86 @@
                 "title": "半月堂歇业木牌",
                 "note": "「外出鉴货，归期视潮水另议。」菲娜带上收据与放大镜，成为旅团第四位伙伴。",
                 "waiting": "树冠村为什么连退三批安神草？"
+              }
+            ]
+          }
+        ]
+      },
+      "tide": {
+        "title": "第四章 · 翠影古林",
+        "start": "从佩尔拉港西南渡口溯流进入翠影古林，查清草药船三连退单之谜。",
+        "on_arrival": true,
+        "steps": [
+          {
+            "flag": "flag_ch4_arrived",
+            "goal": "沿东侧吊桥去萤火药田，查看嗡嗡闷响的树根洞。",
+            "papers": [
+              {
+                "id": "forest_pinecone",
+                "title": "四颗松果与三张退单",
+                "note": "树冠村陪千年巨树熬了三个月失眠。药师阿木嘴上凶，拔下的木塞里头却全是干的。",
+                "waiting": "为什么连喝三个月安神汤，老树还是睡不着？"
+              }
+            ]
+          },
+          {
+            "flag": "flag_ch4_vents_checked",
+            "goal": "从药田东口进沼泽栈道，追查主根风脉。",
+            "papers": []
+          },
+          {
+            "flag": "flag_ch4_saen_rescued",
+            "goal": "第三滴药水往上飘了！快回萤火药田撬开木塞。",
+            "papers": [
+              {
+                "id": "forest_upward_drop",
+                "title": "往上飘的第三滴药水",
+                "note": "栈道救下倒挂的塞恩时，第三滴药水竟被风吸向空中。不是树在发燥，是白沙南风断了流。",
+                "waiting": "今早亲手堵上的那些呼吸根洞，必须立刻全撬开。"
+              }
+            ]
+          },
+          {
+            "flag": "flag_ch4_plugs_pulled",
+            "goal": "过沼泽栈道北口，下探巨树根巢取出森风之印。",
+            "papers": []
+          },
+          {
+            "flag": "flag_ch4_airway_cleared",
+            "goal": "风道稳住了！上前拦停失眠古木守卫。",
+            "papers": []
+          },
+          {
+            "flag": "flag_ch4_boss_intro",
+            "goal": "击停失眠古木守卫，帮老树撑开风口。",
+            "papers": []
+          },
+          {
+            "flag": "flag_ch4_boss_defeated",
+            "goal": "取出森风之印，送巨树安然入睡。",
+            "papers": []
+          },
+          {
+            "flag": "flag_ch4_seal_obtained",
+            "goal": "收好塞恩的联络绳结，与阿木告别树冠村。",
+            "papers": [
+              {
+                "id": "forest_breath_note",
+                "title": "「塞干，无水」",
+                "note": "阿木亲手在药簿老方前签下认错名，用希尔达的盾替巨树撑开了第一缕新风。",
+                "waiting": "塞恩的妹妹科拉正在白沙日晷绿洲盯着沙风之印。"
+              }
+            ]
+          },
+          {
+            "flag": "flag_ch4_completed",
+            "goal": "阿木入列成为第五位伙伴，整编队伍准备南下白沙古国。",
+            "papers": [
+              {
+                "id": "forest_pestle",
+                "title": "留在村里的旧药杵",
+                "note": "阿木把半世纪的老药杵交给学徒，自己背起药篓走向地图尽头的白沙长根。",
+                "waiting": "五人同行，随时可在手账调整四名出战人选。"
               }
             ]
           }

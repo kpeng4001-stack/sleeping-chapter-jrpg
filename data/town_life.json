@@ -12,7 +12,10 @@
       "room_frost_springs",
       "room_frost_sanctum",
       "room_coral_harbor",
-      "room_coral_lighthouse"
+      "room_coral_lighthouse",
+      "room_canopy_village",
+      "room_glow_herbs",
+      "room_marsh_boardwalk"
     ],
     "wake_times": [
       600,

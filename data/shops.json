@@ -595,6 +595,35 @@
       "caption": "翻看淬火匣里的盐雾工艺，便可用珊瑚商都手法重铸武器，顺带备齐青蟹与杏仁酥。",
       "resale": 0.5,
       "rest": false
+    },
+    "forest_rest_hammock": {
+      "name": "树屋吊床歇脚处",
+      "host": "npc_moss",
+      "caption": "树冠微风凉爽，在吊床小憩片刻，回满精神再探深林。",
+      "goods": [],
+      "resale": 0.5,
+      "rest": true
+    },
+    "forest_apothecary": {
+      "name": "树冠药铺与林木锻台",
+      "host": "npc_moss",
+      "forge": true,
+      "lesson": "forest_mortar",
+      "goods": [
+        "forest_bow",
+        "forest_shield",
+        "canopy_brooch"
+      ],
+      "shelves": [
+        [
+          "pine_honey_cake",
+          "calming_herb_soup",
+          "sage_tea"
+        ]
+      ],
+      "caption": "翻看药臼旁的古林浸木法，即可用铁木重铸武器，顺带备好蜜饼与安神草露。",
+      "resale": 0.5,
+      "rest": false
     }
   }
 }

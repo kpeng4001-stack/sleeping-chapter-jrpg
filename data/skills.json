@@ -1319,6 +1319,61 @@
       "sp_cost": 0,
       "power": 0.92,
       "hits": 1
+    },
+    "spore_puff": {
+      "id": "spore_puff",
+      "name": "孢雾喷吐",
+      "description": "鼓起喉囊朝单名旅人喷出萤光孢子雾。",
+      "element": "wind",
+      "weapon_type": "none",
+      "target": "single_ally",
+      "sp_cost": 0,
+      "power": 1.12,
+      "hits": 1
+    },
+    "vine_slash": {
+      "id": "vine_slash",
+      "name": "藤镰双斩",
+      "description": "挥动棘藤双镰连劈两次。",
+      "element": "none",
+      "weapon_type": "none",
+      "target": "single_ally",
+      "sp_cost": 0,
+      "power": 0.68,
+      "hits": 2
+    },
+    "glow_flutter": {
+      "id": "glow_flutter",
+      "name": "萤尘旋风",
+      "description": "振翼卷出带着磷光的林间旋风攻击单人。",
+      "element": "wind",
+      "weapon_type": "none",
+      "target": "single_ally",
+      "sp_cost": 0,
+      "power": 1.14,
+      "hits": 1
+    },
+    "root_slam": {
+      "id": "root_slam",
+      "name": "铁木重锤",
+      "description": "挥起千年铁木巨拳狠砸单名旅人。",
+      "element": "none",
+      "weapon_type": "none",
+      "target": "single_ally",
+      "sp_cost": 0,
+      "power": 1.28,
+      "hits": 1
+    },
+    "pollen_gale": {
+      "id": "pollen_gale",
+      "name": "眠风震荡",
+      "description": "抖落巨根回风与萤粉，席卷我方全体。",
+      "element": "wind",
+      "weapon_type": "none",
+      "target": "all_allies",
+      "sp_cost": 0,
+      "power": 0.94,
+      "hits": 1
     }
   }
 }

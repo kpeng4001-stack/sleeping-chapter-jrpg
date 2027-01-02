@@ -39,6 +39,7 @@ func run(check: Callable) -> void:
 	_test_companion_effects()
 	_test_frost_ward_and_spirit()
 	_test_tide_flow_and_barbosa()
+	_test_forest_bloom_and_tree_guard()
 	var equipped: Dictionary = _slimes.duplicate(true)
 	equipped.heroes[1].passives = {GameConstants.PASSIVE_SWIFT_START: DataManager.get_item("windmill_badge").passive}
 	var badge: BattleEngine = BattleEngine.new(equipped, 9, true)
@@ -1083,3 +1084,50 @@ func _test_tide_flow_and_barbosa() -> void:
 		if sim.outcome == GameConstants.BattleOutcome.VICTORY:
 			wins += 1
 	_check.call(tuned.foes[0].id == "captain_barbosa" and wins >= 56, "Captain Barbosa 64-seed balance (%d/64 wins)" % wins)
+
+
+func _test_forest_bloom_and_tree_guard() -> void:
+	var setup: Dictionary = GameState.get_battle_setup("forest_root_boss")
+	setup.heroes[0].passives = {GameConstants.PASSIVE_FOREST_BLOOM: DataManager.get_item("forest_wind_seal").passive}
+	setup.heroes[0].vitals = {"hp": 20, "sp": 2}
+	var fight: BattleEngine = BattleEngine.new(setup, 61, true)
+	fight._order.assign([0, 1, 2])
+	var ev: Dictionary = fight.act(GameConstants.BattleAction.DEFEND)
+	_check.call(ev.get("resonance", false) and ev.get("resonance_name") == "森风共鸣", "Forest Wind Seal triggers on defend")
+	_check.call(fight.unit(0).hp > 20 and fight.unit(0).sp >= 5, "Forest Wind Seal heals HP and restores SP")
+	var wins: int = 0
+	var g_state: Dictionary = GameState.to_save_dict()
+	var sim_save: Dictionary = g_state.duplicate(true)
+	sim_save.party_exp = 6200
+	sim_save.party_ids = ["raine", "hilda", "noah", "fina"]
+	sim_save.recruited_ids = ["raine", "hilda", "noah", "fina"]
+	sim_save.flags["flag_prologue_seal_obtained"] = true
+	sim_save.inventory = {"tide_bow": 1, "tide_shield": 1, "herb_broth": 4, "sage_tea": 2}
+	GameState.from_save_dict(sim_save)
+	GameState.equip("tide_bow", "raine")
+	GameState.equip("tide_shield", "hilda")
+	var tuned: Dictionary = GameState.get_battle_setup("forest_root_boss")
+	GameState.from_save_dict(g_state)
+	for seed_idx: int in 64:
+		var sim: BattleEngine = BattleEngine.new(tuned, 500 + seed_idx)
+		var guard_rounds: int = 0
+		while sim.outcome == GameConstants.BattleOutcome.ACTIVE and guard_rounds < 80:
+			guard_rounds += 1
+			var slot: int = sim.current_actor()
+			var u: Dictionary = sim.unit(slot)
+			if u.enemy:
+				sim.enemy_step()
+			elif u.hp * 2 <= u.max_hp and sim.result().inventory.get("herb_broth", 0) > 0:
+				sim.act(GameConstants.BattleAction.ITEM, slot, "herb_broth")
+			elif u.id == "raine" and u.sp >= 6:
+				sim.act(GameConstants.BattleAction.SKILL, 4, "skill_gale_shot", mini(1, u.bp))
+			elif u.id == "hilda" and u.sp >= 7:
+				sim.act(GameConstants.BattleAction.SKILL, 4, "skill_iron_bash", mini(1, u.bp))
+			elif u.id == "fina" and u.sp >= 6:
+				sim.act(GameConstants.BattleAction.SKILL, 4, "skill_double_nick", mini(1, u.bp))
+			else:
+				var spend: int = u.bp if sim.unit(4).shield == 0 else mini(1, u.bp)
+				sim.act(GameConstants.BattleAction.ATTACK, 4, "", spend)
+		if sim.outcome == GameConstants.BattleOutcome.VICTORY:
+			wins += 1
+	_check.call(tuned.foes[0].id == "ancient_tree_guard" and wins >= 56, "Ancient Tree Guard 64-seed balance (%d/64 wins)" % wins)

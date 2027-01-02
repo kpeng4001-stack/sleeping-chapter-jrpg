@@ -1143,6 +1143,99 @@
         "outro_flag": "flag_ch3_completed",
         "first_break": "蒸汽炉盖震开了！快抢回圣杯底座！"
       }
+    },
+    "forest_patrol_marsh": {
+      "id": "forest_patrol_marsh",
+      "can_escape": true,
+      "respawn_minutes": 360,
+      "enemies": [
+        "spore_toad",
+        "vine_mantis"
+      ],
+      "rotation": {
+        "day": [
+          [
+            "spore_toad",
+            "spore_toad"
+          ],
+          [
+            "spore_toad",
+            "spore_toad",
+            "glow_moth"
+          ]
+        ],
+        "night": [
+          [
+            "glow_moth",
+            "spore_toad"
+          ],
+          [
+            "vine_mantis",
+            "glow_moth"
+          ],
+          [
+            "spore_toad",
+            "vine_mantis",
+            "glow_moth"
+          ]
+        ]
+      }
+    },
+    "forest_patrol_vines": {
+      "id": "forest_patrol_vines",
+      "can_escape": true,
+      "respawn_minutes": 360,
+      "enemies": [
+        "vine_mantis",
+        "glow_moth"
+      ],
+      "rotation": {
+        "day": [
+          [
+            "vine_mantis",
+            "vine_mantis"
+          ],
+          [
+            "vine_mantis",
+            "vine_mantis",
+            "glow_moth"
+          ]
+        ],
+        "night": [
+          [
+            "glow_moth",
+            "glow_moth"
+          ],
+          [
+            "spore_toad",
+            "spore_toad",
+            "vine_mantis"
+          ],
+          [
+            "glow_moth",
+            "vine_mantis",
+            "spore_toad"
+          ]
+        ]
+      }
+    },
+    "forest_root_boss": {
+      "id": "forest_root_boss",
+      "can_escape": false,
+      "enemies": [
+        "ancient_tree_guard"
+      ],
+      "clear_flag": "flag_ch4_boss_defeated",
+      "story": {
+        "intro": "dlg_forest_boss_intro",
+        "intro_flag": "flag_ch4_boss_intro",
+        "outro": [
+          "dlg_forest_seal",
+          "dlg_forest_departure"
+        ],
+        "outro_flag": "flag_ch4_completed",
+        "first_break": "铁木护肩裂开了！趁现在帮老树撑开风口！"
+      }
     }
   }
 }

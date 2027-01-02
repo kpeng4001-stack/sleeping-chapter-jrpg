@@ -258,6 +258,50 @@
         "path": "res://assets/audio/bgm/coral_shanty.ogg",
         "gain_db": -10,
         "bpm": 154
+      },
+      "forest_canopy": {
+        "path": "res://assets/audio/bgm/forest_canopy.ogg",
+        "gain_db": -5
+      },
+      "forest_moss": {
+        "path": "res://assets/audio/bgm/forest_moss.ogg",
+        "gain_db": -5
+      },
+      "forest_spores": {
+        "path": "res://assets/audio/bgm/forest_spores.ogg",
+        "gain_db": -10,
+        "bpm": 96
+      },
+      "forest_marsh": {
+        "path": "res://assets/audio/bgm/forest_marsh.ogg",
+        "gain_db": -5
+      },
+      "forest_roots": {
+        "path": "res://assets/audio/bgm/forest_roots.ogg",
+        "gain_db": -5
+      },
+      "forest_breath": {
+        "path": "res://assets/audio/bgm/forest_breath.ogg",
+        "gain_db": -10,
+        "bpm": 92
+      },
+      "forest_skirmish": {
+        "path": "res://assets/audio/bgm/forest_skirmish.ogg",
+        "gain_db": -5
+      },
+      "forest_boss": {
+        "path": "res://assets/audio/bgm/forest_boss.ogg",
+        "gain_db": -4
+      },
+      "forest_drums": {
+        "path": "res://assets/audio/bgm/forest_drums.ogg",
+        "gain_db": -10,
+        "bpm": 144
+      },
+      "forest_gale": {
+        "path": "res://assets/audio/bgm/forest_gale.ogg",
+        "gain_db": -10,
+        "bpm": 144
       }
     },
     "score": {
@@ -460,6 +504,44 @@
           "coral_anchor",
           "coral_shanty"
         ]
+      },
+      "forest_canopy": {
+        "bpm": 96,
+        "bar": 3,
+        "alternates": [
+          "forest_moss"
+        ],
+        "flag": "flag_ch4_seal_obtained",
+        "parts": [
+          "forest_spores"
+        ]
+      },
+      "forest_marsh": {
+        "bpm": 92,
+        "bar": 4,
+        "alternates": [
+          "forest_roots"
+        ],
+        "flag": "flag_ch4_plugs_pulled",
+        "parts": [
+          "forest_breath"
+        ]
+      },
+      "forest_skirmish": {
+        "bpm": 146,
+        "bar": 4,
+        "parts": [
+          "drums",
+          "charge"
+        ]
+      },
+      "forest_boss": {
+        "bpm": 144,
+        "bar": 4,
+        "parts": [
+          "forest_drums",
+          "forest_gale"
+        ]
       }
     },
     "ambience": {
@@ -505,6 +587,10 @@
       },
       "harbor_waves": {
         "path": "res://assets/audio/ambience/harbor_waves.ogg",
+        "gain_db": -9
+      },
+      "forest_breeze": {
+        "path": "res://assets/audio/ambience/forest_breeze.ogg",
         "gain_db": -9
       }
     },
@@ -704,6 +790,33 @@
           "step_stone_b"
         ],
         "indoor": false
+      },
+      "forest_canopy": {
+        "music": "forest_canopy",
+        "ambience": "forest_breeze",
+        "steps": [
+          "step_wood",
+          "step_wood_b"
+        ],
+        "indoor": false
+      },
+      "forest_marsh": {
+        "music": "forest_marsh",
+        "ambience": "forest_breeze",
+        "steps": [
+          "step_wood",
+          "step_wood_b"
+        ],
+        "indoor": false
+      },
+      "forest_sanctum": {
+        "music": "forest_marsh",
+        "ambience": "forest_breeze",
+        "steps": [
+          "step_stone",
+          "step_stone_b"
+        ],
+        "indoor": false
       }
     },
     "rooms": {
@@ -738,7 +851,11 @@
       "room_coral_harbor": "coral_harbor",
       "room_halfmoon_shop": "coral_harbor",
       "room_tide_auction": "coral_auction",
-      "room_coral_lighthouse": "coral_lighthouse"
+      "room_coral_lighthouse": "coral_lighthouse",
+      "room_canopy_village": "forest_canopy",
+      "room_glow_herbs": "forest_canopy",
+      "room_marsh_boardwalk": "forest_marsh",
+      "room_root_sanctum": "forest_sanctum"
     },
     "battle_default": "battle",
     "battle_rooms": {
@@ -749,20 +866,24 @@
       "room_ember_hall": "forge_skirmish",
       "room_ice_corridor": "frost_skirmish",
       "room_frost_sanctum": "frost_skirmish",
-      "room_coral_lighthouse": "coral_skirmish"
+      "room_coral_lighthouse": "coral_skirmish",
+      "room_marsh_boardwalk": "forest_skirmish",
+      "room_root_sanctum": "forest_skirmish"
     },
     "encounters": {
       "ember_colossus": "colossus",
       "windmill_guardian": "guardian",
       "cellar_star": "star_chase",
       "frost_sanctum_boss": "frost_boss",
-      "coral_lighthouse_boss": "coral_boss"
+      "coral_lighthouse_boss": "coral_boss",
+      "forest_root_boss": "forest_boss"
     },
     "story": {
       "dlg_borrow_seal": "seal",
       "dlg_loan": "seal",
       "dlg_frost_august": "seal",
-      "dlg_coral_seal": "seal"
+      "dlg_coral_seal": "seal",
+      "dlg_forest_seal": "seal"
     },
     "weapons": {
       "bow": "bow",
@@ -880,7 +1001,12 @@
       "tide_pulse": "bell_peck",
       "crate_chomp": "impact",
       "anchor_smash": "bell_peck",
-      "broadside_wave": "gust"
+      "broadside_wave": "gust",
+      "spore_puff": "gust",
+      "vine_slash": "impact",
+      "glow_flutter": "gust",
+      "root_slam": "impact",
+      "pollen_gale": "seal_resonance"
     },
     "opening_track": "overture",
     "prelude_zone": "bridge_memory",

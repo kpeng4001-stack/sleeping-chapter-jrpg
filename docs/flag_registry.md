@@ -128,6 +128,19 @@
 | `flag_fed_coral_parrot` | `world_state` | `coral_port/interactables.json::coral_parrot` (请客) | 码头鹦鹉回访对白 | 投喂盐焗杏仁酥获赠赏钱与走私线索 |
 | `flag_joe_letter_04_started` | `side_quest` | `greenfield/interactables.json::npc_postman_joe` | `halfmoon_tide_mark` 交信分支 | 接取老邮差乔第 4 封信（《绝版海图估价单》） |
 | `flag_joe_letter_04_done` | `side_quest` | `coral_port/interactables.json::halfmoon_tide_mark` | `halfmoon_tide_mark` 回访与技艺点 +1 | 完成半月堂旧信（珊瑚鉴宝胸针、65 G、缺尾鱼印见闻） |
+| `flag_ch4_arrived` | `main_gate` | `emerald_forest/dialogues.json::dlg_forest_arrival` | 树冠村抵达与手记 | 踏入翠影古林树冠村初遇阿木与执法松鼠 |
+| `flag_ch4_vents_checked` | `main_gate` | `emerald_forest/interactables.json::herbs_root_plug` | 湿气栈道入口与抵达演出 | 查验荧光草坡被堵呼吸根与干木塞 |
+| `flag_ch4_saen_rescued` | `main_gate` | `emerald_forest/dialogues.json::dlg_forest_saen` | 拆塞分支与回返提示 | 湿气栈道救下塞恩并发现第三滴药水往上飘 |
+| `flag_ch4_plugs_pulled` | `main_gate` | `emerald_forest/interactables.json::herbs_root_plug` | 巨树主根殿入口与手记 | 撬除亲手削下的干木塞并拼齐白沙根图 |
+| `flag_ch4_airway_cleared` | `main_gate` | `emerald_forest/interactables.json::root_air_vent` | 失眠古木守卫遭遇与主根殿提示 | 疏通主根风口并安抚树冠松鼠群 |
+| `flag_ch4_boss_intro` | `main_gate` | `emerald_forest/dialogues.json::dlg_forest_boss_intro` | `forest_root_boss` 开战前置 | 巨树主根殿迎战失眠古木守卫战前演出 |
+| `flag_ch4_boss_defeated` | `main_gate` | `forest_root_boss` 胜利结算 | 明雷生成与战后续演 | 击停失眠古木守卫 |
+| `flag_ch4_seal_obtained` | `main_gate` | `emerald_forest/dialogues.json::dlg_forest_seal` | 古林音乐变奏、手记与小剧场 | 取出森风之印，眠风巨树吐气入睡 |
+| `flag_party_amu_joined` | `main_gate` | `emerald_forest/dialogues.json::dlg_forest_departure` | 营火剧场与五人以上编队 | 阿木将药杵留给学徒并正式加入风信旅团 |
+| `flag_ch4_completed` | `main_gate` | `emerald_forest/dialogues.json::dlg_forest_departure` | 第四章完结、任务经验与第五封信 | 留字日晷绿洲联络址，整备南下白沙古国 |
+| `flag_fed_forest_squirrel` | `world_state` | `emerald_forest/interactables.json::forest_squirrel` (请客) | 执法松鼠回访对白 | 投喂松果蜜饼获免罚松果章与赏钱 |
+| `flag_joe_letter_05_started` | `side_quest` | `greenfield/interactables.json::npc_postman_joe` | `forest_south_branch` 交信分支 | 接取老邮差乔第 5 封信（《向眠风巨树借一片落叶的致歉信》） |
+| `flag_joe_letter_05_done` | `side_quest` | `emerald_forest/interactables.json::forest_south_branch` | `forest_south_branch` 回访与技艺点 +1 | 完成古林旧信（安神香囊、70 G、借叶致歉信见闻） |
 
 主线手记按[旅程表](../data/journey.json)记录序章八步和第一章九步。苏醒视为已走完或跳过序幕。独行时以 `morning` 暂代当前目标，收信与早餐不额外占用纸页或剧情开关。矿轨抵达、战前独白与巨像胜利既供演出和续接使用，也更新当前目标。纸页从步骤推导，没有单独的领取开关。旧档恢复时只推断必经步骤，支线和可选的世界状态不参与。
 

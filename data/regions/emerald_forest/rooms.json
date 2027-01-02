@@ -1,0 +1,1214 @@
+{
+  "rooms": {
+    "room_canopy_village": {
+      "id": "room_canopy_village",
+      "name": "翠影古林 · 树冠村",
+      "region": "emerald_forest",
+      "subtitle": "东过吊桥往萤火药田　南返佩尔拉港渡口",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        0.92,
+        0.99,
+        0.93
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        288,
+        356
+      ],
+      "spawn_points": {
+        "default": [
+          288,
+          356
+        ],
+        "from_coral": [
+          288,
+          356
+        ],
+        "from_herbs": [
+          416,
+          294
+        ]
+      },
+      "ambience": {
+        "particles": "dust_motes"
+      },
+      "legend": {
+        ".": null
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          178
+        ],
+        [
+          0,
+          178,
+          92,
+          224
+        ],
+        [
+          474,
+          178,
+          102,
+          224
+        ],
+        [
+          0,
+          400,
+          244,
+          80
+        ],
+        [
+          332,
+          400,
+          244,
+          80
+        ],
+        [
+          244,
+          462,
+          88,
+          18
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/emerald_forest/canopy_village.png",
+          "pos": [
+            288,
+            240
+          ],
+          "layer": "back"
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            182,
+            134
+          ],
+          "color": [
+            1.0,
+            0.78,
+            0.36
+          ],
+          "energy": 0.56,
+          "scale": 1.0,
+          "pulse": 0.1
+        },
+        {
+          "pos": [
+            406,
+            198
+          ],
+          "color": [
+            0.38,
+            0.96,
+            0.78
+          ],
+          "energy": 0.55,
+          "scale": 1.0,
+          "pulse": 0.12
+        },
+        {
+          "pos": [
+            150,
+            266
+          ],
+          "color": [
+            1.0,
+            0.76,
+            0.38
+          ],
+          "energy": 0.48,
+          "scale": 0.95,
+          "pulse": 0.1
+        }
+      ],
+      "interactables": [
+        {
+          "id": "forest_apothecary",
+          "pos": [
+            152,
+            252
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            74,
+            58
+          ],
+          "trigger_offset": [
+            10,
+            8
+          ],
+          "indicator_offset": [
+            0,
+            -38
+          ]
+        },
+        {
+          "id": "forest_mortar",
+          "pos": [
+            146,
+            336
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            64,
+            52
+          ],
+          "trigger_offset": [
+            8,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ]
+        },
+        {
+          "id": "forest_rest_hammock",
+          "pos": [
+            408,
+            212
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            68,
+            52
+          ],
+          "trigger_offset": [
+            -4,
+            10
+          ],
+          "indicator_offset": [
+            0,
+            -36
+          ]
+        },
+        {
+          "id": "forest_squirrel",
+          "pos": [
+            286,
+            206
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            66,
+            52
+          ],
+          "trigger_offset": [
+            0,
+            8
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ]
+        },
+        {
+          "id": "forest_south_branch",
+          "pos": [
+            416,
+            358
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            66,
+            52
+          ],
+          "trigger_offset": [
+            -6,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ]
+        }
+      ],
+      "npcs": [
+        {
+          "npc_id": "npc_moss",
+          "pos": [
+            232,
+            252
+          ],
+          "collider_size": [
+            18,
+            12
+          ],
+          "collider_offset": [
+            0,
+            -4
+          ],
+          "trigger_size": [
+            68,
+            66
+          ],
+          "trigger_offset": [
+            0,
+            8
+          ],
+          "indicator_offset": [
+            0,
+            -54
+          ]
+        }
+      ],
+      "portals": [
+        {
+          "id": "canopy_to_coral",
+          "pos": [
+            288,
+            432
+          ],
+          "size": [
+            78,
+            34
+          ],
+          "target_room": "room_coral_harbor",
+          "target_spawn": "from_forest",
+          "label": "佩尔拉港",
+          "show_label": true
+        },
+        {
+          "id": "canopy_to_herbs",
+          "pos": [
+            456,
+            294
+          ],
+          "size": [
+            34,
+            62
+          ],
+          "target_room": "room_glow_herbs",
+          "target_spawn": "from_canopy",
+          "label": "萤火药田",
+          "show_label": true
+        }
+      ],
+      "arrival": {
+        "requires_flag": "flag_ch3_completed",
+        "complete_flag": "flag_ch4_arrived",
+        "dialogue": "dlg_forest_arrival"
+      },
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_ch4_completed"
+          },
+          "text": "巨树安睡了，阿木入列，可随时整编队伍"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch4_saen_rescued"
+          },
+          "text": "回萤火药田拔出阿木亲手削的木塞"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch4_vents_checked"
+          },
+          "text": "东过药田入沼泽栈道，查明根系风向"
+        },
+        {
+          "condition": {},
+          "text": "沿东侧吊桥去萤火药田查看嗡嗡响的树根孔"
+        }
+      ]
+    },
+    "room_glow_herbs": {
+      "id": "room_glow_herbs",
+      "name": "翠影古林 · 萤火药田",
+      "region": "emerald_forest",
+      "subtitle": "北倚古树呼吸根　东接沼泽栈道　西归树冠村",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        0.88,
+        0.98,
+        0.94
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        146,
+        294
+      ],
+      "spawn_points": {
+        "default": [
+          146,
+          294
+        ],
+        "from_canopy": [
+          146,
+          294
+        ],
+        "from_marsh": [
+          416,
+          294
+        ]
+      },
+      "ambience": {
+        "particles": "dust_motes"
+      },
+      "legend": {
+        ".": null
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          170
+        ],
+        [
+          0,
+          170,
+          88,
+          240
+        ],
+        [
+          474,
+          170,
+          102,
+          240
+        ],
+        [
+          0,
+          408,
+          576,
+          72
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/emerald_forest/glow_herbs.png",
+          "pos": [
+            288,
+            240
+          ],
+          "layer": "back"
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            156,
+            206
+          ],
+          "color": [
+            0.36,
+            0.95,
+            0.86
+          ],
+          "energy": 0.62,
+          "scale": 1.0,
+          "pulse": 0.14
+        },
+        {
+          "pos": [
+            424,
+            212
+          ],
+          "color": [
+            0.36,
+            0.95,
+            0.86
+          ],
+          "energy": 0.62,
+          "scale": 1.0,
+          "pulse": 0.14
+        },
+        {
+          "pos": [
+            288,
+            176
+          ],
+          "color": [
+            0.88,
+            0.96,
+            0.56
+          ],
+          "energy": 0.55,
+          "scale": 1.15,
+          "pulse": 0.12
+        }
+      ],
+      "interactables": [
+        {
+          "id": "herbs_root_plug",
+          "pos": [
+            288,
+            198
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            94,
+            56
+          ],
+          "trigger_offset": [
+            0,
+            10
+          ],
+          "indicator_offset": [
+            0,
+            -38
+          ]
+        },
+        {
+          "id": "herbs_glow_patch",
+          "pos": [
+            288,
+            344
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            86,
+            54
+          ],
+          "trigger_offset": [
+            0,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ]
+        }
+      ],
+      "npcs": [],
+      "portals": [
+        {
+          "id": "herbs_to_canopy",
+          "pos": [
+            108,
+            294
+          ],
+          "size": [
+            34,
+            62
+          ],
+          "target_room": "room_canopy_village",
+          "target_spawn": "from_herbs",
+          "label": "树冠村",
+          "show_label": true
+        },
+        {
+          "id": "herbs_to_marsh",
+          "pos": [
+            456,
+            294
+          ],
+          "size": [
+            34,
+            62
+          ],
+          "target_room": "room_marsh_boardwalk",
+          "target_spawn": "from_herbs",
+          "label": "沼泽栈道",
+          "show_label": true,
+          "requires_flag": "flag_ch4_vents_checked",
+          "blocked_dialogue": "dlg_forest_marsh_locked"
+        }
+      ],
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_ch4_plugs_pulled"
+          },
+          "text": "木塞拔开了！东去沼泽栈道直下巨树根巢"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch4_saen_rescued"
+          },
+          "text": "快去北坡树根洞，把堵死的木塞全撬出来"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch4_vents_checked"
+          },
+          "text": "沿着东口进沼泽栈道，查明树根吸气的源头"
+        },
+        {
+          "condition": {},
+          "text": "先查看北坡古树根洞的木塞"
+        }
+      ]
+    },
+    "room_marsh_boardwalk": {
+      "id": "room_marsh_boardwalk",
+      "name": "翠影古林 · 沼泽栈道",
+      "region": "emerald_forest",
+      "subtitle": "木栈纵横幽泽　北通巨树根巢　西归萤火药田",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        0.88,
+        0.96,
+        0.93
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        146,
+        294
+      ],
+      "spawn_points": {
+        "default": [
+          146,
+          294
+        ],
+        "from_herbs": [
+          146,
+          294
+        ],
+        "from_sanctum": [
+          288,
+          224
+        ]
+      },
+      "ambience": {
+        "particles": "dust_motes"
+      },
+      "legend": {
+        ".": null
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          166
+        ],
+        [
+          0,
+          166,
+          88,
+          244
+        ],
+        [
+          474,
+          166,
+          102,
+          244
+        ],
+        [
+          0,
+          410,
+          576,
+          70
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/emerald_forest/marsh_boardwalk.png",
+          "pos": [
+            288,
+            240
+          ],
+          "layer": "back"
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            150,
+            168
+          ],
+          "color": [
+            1.0,
+            0.78,
+            0.36
+          ],
+          "energy": 0.48,
+          "scale": 0.95,
+          "pulse": 0.1
+        },
+        {
+          "pos": [
+            426,
+            168
+          ],
+          "color": [
+            1.0,
+            0.78,
+            0.36
+          ],
+          "energy": 0.48,
+          "scale": 0.95,
+          "pulse": 0.1
+        },
+        {
+          "pos": [
+            288,
+            360
+          ],
+          "color": [
+            0.4,
+            0.95,
+            0.88
+          ],
+          "energy": 0.52,
+          "scale": 1.0,
+          "pulse": 0.12
+        }
+      ],
+      "interactables": [
+        {
+          "id": "marsh_vine_snare",
+          "pos": [
+            424,
+            344
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            66,
+            54
+          ],
+          "trigger_offset": [
+            -8,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ]
+        },
+        {
+          "id": "marsh_squirrel_sign",
+          "pos": [
+            168,
+            206
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            68,
+            52
+          ],
+          "trigger_offset": [
+            0,
+            8
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ]
+        }
+      ],
+      "npcs": [],
+      "portals": [
+        {
+          "id": "marsh_to_herbs",
+          "pos": [
+            108,
+            294
+          ],
+          "size": [
+            34,
+            62
+          ],
+          "target_room": "room_glow_herbs",
+          "target_spawn": "from_marsh",
+          "label": "萤火药田",
+          "show_label": true
+        },
+        {
+          "id": "marsh_to_sanctum",
+          "pos": [
+            288,
+            178
+          ],
+          "size": [
+            74,
+            28
+          ],
+          "target_room": "room_root_sanctum",
+          "target_spawn": "from_marsh",
+          "label": "巨树根巢",
+          "show_label": true,
+          "requires_flag": "flag_ch4_plugs_pulled",
+          "blocked_dialogue": "dlg_forest_sanctum_locked"
+        }
+      ],
+      "encounters": [
+        {
+          "id": "forest_patrol_marsh",
+          "pos": [
+            216,
+            346
+          ],
+          "size": [
+            46,
+            36
+          ],
+          "scale": 0.52,
+          "patrol": {
+            "speed": 38,
+            "points": [
+              [
+                174,
+                346
+              ],
+              [
+                268,
+                346
+              ],
+              [
+                220,
+                304
+              ]
+            ]
+          }
+        },
+        {
+          "id": "forest_patrol_vines",
+          "pos": [
+            388,
+            250
+          ],
+          "size": [
+            46,
+            36
+          ],
+          "scale": 0.52,
+          "patrol": {
+            "speed": 42,
+            "points": [
+              [
+                348,
+                250
+              ],
+              [
+                430,
+                250
+              ],
+              [
+                388,
+                296
+              ]
+            ]
+          }
+        }
+      ],
+      "arrival": {
+        "requires_flag": "flag_ch4_vents_checked",
+        "complete_flag": "flag_ch4_saen_rescued",
+        "dialogue": "dlg_forest_saen"
+      },
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_ch4_plugs_pulled"
+          },
+          "text": "北口风道打开了，进入巨树根巢取出森风之印"
+        },
+        {
+          "condition": {},
+          "text": "药水往上飘了！立刻回西侧萤火药田撬开木塞"
+        }
+      ]
+    },
+    "room_root_sanctum": {
+      "id": "room_root_sanctum",
+      "name": "翠影古林 · 巨树根巢",
+      "region": "emerald_forest",
+      "subtitle": "千年主根盘结　直面失眠古木守卫",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        0.89,
+        0.98,
+        0.91
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        288,
+        368
+      ],
+      "spawn_points": {
+        "default": [
+          288,
+          368
+        ],
+        "from_marsh": [
+          288,
+          368
+        ]
+      },
+      "ambience": {
+        "particles": "dust_motes"
+      },
+      "legend": {
+        ".": null
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          174
+        ],
+        [
+          0,
+          174,
+          88,
+          224
+        ],
+        [
+          466,
+          174,
+          110,
+          224
+        ],
+        [
+          0,
+          396,
+          246,
+          84
+        ],
+        [
+          330,
+          396,
+          246,
+          84
+        ],
+        [
+          246,
+          462,
+          84,
+          18
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/emerald_forest/root_sanctum.png",
+          "pos": [
+            288,
+            240
+          ],
+          "layer": "back"
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            288,
+            146
+          ],
+          "color": [
+            0.36,
+            0.98,
+            0.72
+          ],
+          "energy": 0.95,
+          "scale": 1.6,
+          "pulse": 0.14
+        },
+        {
+          "pos": [
+            150,
+            290
+          ],
+          "color": [
+            0.76,
+            0.98,
+            0.56
+          ],
+          "energy": 0.45,
+          "scale": 0.95,
+          "pulse": 0.1
+        },
+        {
+          "pos": [
+            426,
+            290
+          ],
+          "color": [
+            0.76,
+            0.98,
+            0.56
+          ],
+          "energy": 0.45,
+          "scale": 0.95,
+          "pulse": 0.1
+        }
+      ],
+      "interactables": [
+        {
+          "id": "root_air_vent",
+          "pos": [
+            150,
+            266
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            68,
+            56
+          ],
+          "trigger_offset": [
+            8,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -36
+          ]
+        },
+        {
+          "id": "root_breath_altar",
+          "pos": [
+            416,
+            266
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            68,
+            56
+          ],
+          "trigger_offset": [
+            -8,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -36
+          ]
+        }
+      ],
+      "npcs": [],
+      "portals": [
+        {
+          "id": "sanctum_to_marsh",
+          "pos": [
+            288,
+            432
+          ],
+          "size": [
+            78,
+            34
+          ],
+          "target_room": "room_marsh_boardwalk",
+          "target_spawn": "from_sanctum",
+          "label": "沼泽栈道",
+          "show_label": true
+        }
+      ],
+      "encounters": [
+        {
+          "id": "forest_root_boss",
+          "pos": [
+            288,
+            224
+          ],
+          "size": [
+            78,
+            62
+          ],
+          "scale": 0.62,
+          "requires_flag": "flag_ch4_airway_cleared"
+        }
+      ],
+      "resume_encounters": [
+        "forest_root_boss"
+      ],
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_ch4_completed"
+          },
+          "text": "巨树已安然入睡，阿木备好了南下白沙的路"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch4_airway_cleared"
+          },
+          "text": "风道稳住了！上前拦住失眠古木守卫"
+        },
+        {
+          "condition": {},
+          "text": "先去西侧主风道安抚松鼠群，腾开风口"
+        }
+      ]
+    }
+  }
+}

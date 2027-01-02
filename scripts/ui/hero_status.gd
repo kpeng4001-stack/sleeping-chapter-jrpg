@@ -45,10 +45,15 @@ func _reset() -> void:
 		_index = 0
 
 
+func _roster() -> Array[String]:
+	return GameState.recruited_ids if not GameState.recruited_ids.is_empty() else GameState.party_ids
+
+
 func _turn(step: int) -> void:
-	if GameState.party_ids.size() < 2:
+	var roster: Array[String] = _roster()
+	if roster.size() < 2:
 		return
-	_index = wrapi(_index + step, 0, GameState.party_ids.size())
+	_index = wrapi(_index + step, 0, roster.size())
 	refresh()
 
 
@@ -131,10 +136,11 @@ func handle_input(event: InputEvent) -> void:
 
 
 func refresh() -> void:
-	$Prev.visible = GameState.party_ids.size() > 1
+	var roster: Array[String] = _roster()
+	$Prev.visible = roster.size() > 1
 	$Next.visible = $Prev.visible
-	_index = mini(_index, GameState.party_ids.size() - 1)
-	var actor: String = GameState.party_ids[_index]
+	_index = mini(_index, roster.size() - 1)
+	var actor: String = roster[_index]
 	_hero = DataManager.get_character(actor)
 	_growth = GameState.progression(actor)
 	_remaining.clear()
@@ -234,7 +240,10 @@ func _draw() -> void:
 	draw_circle(Vector2(168, 220), 96, Color("5a341824"))
 	_text(_hero.name, 80, 365, 176, 30, INK, true, true)
 	_text(_hero.title, 31, 400, 274, 18, RED, true, true)
-	_text(_hero.role, 31, 425, 274, 17, MUTED, false, true)
+	var role_text: String = _hero.role
+	if _roster().size() > GameConstants.MAX_ACTIVE_PARTY:
+		role_text += " · " + ("出战中" if _hero.id in GameState.party_ids else "候补中")
+	_text(role_text, 31, 425, 274, 17, MUTED, false, true)
 	_text("%d 岁  ·  %s" % [_hero.age, _hero.region_name], 31, 448, 274, 16, MUTED, false, true)
 	draw_line(Vector2(54, 461), Vector2(282, 461), LINE, 1.2)
 	var hp: int = _vitals.get("hp", _stats.max_hp)
@@ -257,7 +266,7 @@ func _draw() -> void:
 	var guide: String = "←→ 换人  ·  Z 里程碑  ·  Q/E / Tab 切栏  ·  C 关闭"
 	if _page > 0:
 		guide = "↑↓ 选等级  ·  ←→ 换人  ·  Z 翻页  ·  Tab 切栏"
-	elif GameState.party_ids.size() <= 1:
+	elif _roster().size() <= 1:
 		guide = "←→ / Q E / Tab 切栏  ·  Z 里程碑  ·  C 关闭"
 	_text(guide, 360, 936, 456, 15, MUTED, false, true)
 

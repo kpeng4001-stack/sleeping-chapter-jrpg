@@ -389,6 +389,71 @@
       "subtitle": "第三章 Boss · 护盾 7 · 弱点：雷 / 弓 / 匕",
       "description": "巴尔多重金雇来的蒸汽机兵海盗船长，身披蓝呢船长袍，手抡百斤黄金巨锚，背后双烟囱可喷出滚烫逆潮水浪。",
       "roast_note": "灯塔光柱劈头照下来那刻，他墨镜似的绿眼罩闪得比金锚还慌。"
+    },
+    "codex_canopy_village": {
+      "id": "codex_canopy_village",
+      "category": "地标",
+      "title": "翠影古林 · 树冠村",
+      "subtitle": "悬在千年巨树枝桠间的安静药师村落",
+      "description": "藤桥连起数十座苔顶木屋，空气中弥漫着萤火菇与微苦安神草的清香。村人敬重草木时令，全村说话都轻手轻脚。",
+      "roast_note": "「希尔达刚踏上吊桥还没来得及大喊，脑门就已经先挨了松鼠一记松果罚单。」"
+    },
+    "codex_saen": {
+      "id": "codex_saen",
+      "category": "人物",
+      "title": "白瓷先遣员 · 塞恩",
+      "subtitle": "红烟堡撬岔救人，却在古林踩进藤套的哥哥",
+      "portrait": "saen",
+      "description": "极风教团外勤先遣员，实则心软重义。曾在赤铜峡谷悄悄撬开道岔救下七名矿工，又潜入古林偷根图替白沙同伴找风口，临行把联络绳结托付阿木带给妹妹科拉。",
+      "roast_note": "「临走红着耳根千叮万嘱，绝对不许对科拉提他倒挂在树藤上接药汤的事。」"
+    },
+    "codex_forest_squirrel": {
+      "id": "codex_forest_squirrel",
+      "category": "生物",
+      "title": "黑眼圈执法松鼠",
+      "subtitle": "陪巨树熬了三个月失眠的林间秩序员",
+      "description": "栖在树冠村枝头的尽职松鼠，谁敢高声喧哗便精准掷下松果开罚。唯独对微甜不放辣的松果蜜饼毫无抵抗力。",
+      "roast_note": "「巨树终于呼出那口闷气后，整排执法松鼠抱着松果齐刷刷栽进了睡乡。」"
+    },
+    "codex_sleeping_leaf": {
+      "id": "codex_sleeping_leaf",
+      "category": "奇闻",
+      "title": "借一片落叶的致歉信",
+      "subtitle": "迟到十年的古树新枝来信",
+      "description": "十年前莱恩父亲在树冠村借宿打呼噜吵醒了古树，临行写下致歉信寄往朝南第三枝。十年间枝桠长过整条街，终由阿木念给老树听完。",
+      "roast_note": "「老树听完不仅消了气，还让松鼠从土里刨出颗发芽松子回礼。」"
+    },
+    "codex_spore_toad": {
+      "id": "codex_spore_toad",
+      "category": "魔物",
+      "title": "孢子大蟾",
+      "subtitle": "Lv.11 · 护盾 3 · 弱点：火 / 冰 / 弓",
+      "description": "常蹲在沼泽浅滩的巨型苔绿蟾蜍，背上长满荧光菌伞，战时会喷吐孢雾并替同伴润泽回血。",
+      "roast_note": "阿木看一眼就喊别沾它背上的蓝蘑菇，沾上能让你把希尔达看成三个人。"
+    },
+    "codex_vine_mantis": {
+      "id": "codex_vine_mantis",
+      "category": "魔物",
+      "title": "藤镰螳螂",
+      "subtitle": "Lv.11 · 护盾 3 · 弱点：火 / 盾 / 冰",
+      "description": "身形轻盈的翠影螳螂，前肢演化出带倒刺的棘藤弯镰，连斩迅疾并能振翅鼓舞周边魔物。",
+      "roast_note": "菲娜嫌它挥镰太吵，差点先替执法松鼠给它开一张松果罚单。"
+    },
+    "codex_glow_moth": {
+      "id": "codex_glow_moth",
+      "category": "魔物",
+      "title": "萤尘飞蛾",
+      "subtitle": "Lv.12 · 护盾 3 · 弱点：弓 / 火 / 匕",
+      "description": "在古林深处幽谷振翼的月尾大蛾，双翅流转翡翠金辉，会主动扑到同伴身前挡下重击。",
+      "roast_note": "翅粉在暗处亮得像盏灯笼，诺亚拿本子追着记轨迹差点又掉进水洼。"
+    },
+    "codex_ancient_tree_guard": {
+      "id": "codex_ancient_tree_guard",
+      "category": "魔物",
+      "title": "失眠古木守卫",
+      "subtitle": "第四章 Boss · 护盾 8 · 弱点：火 / 风 / 匕",
+      "description": "由千年铁木与主根凝成的树心守卫，因担忧森风之印滑伤树心而硬扛三个月不眠不休。",
+      "roast_note": "卸下森风之印后，它靠着苔藓石壁秒睡，打出的呼噜震落了一地松果。"
     }
   }
 }

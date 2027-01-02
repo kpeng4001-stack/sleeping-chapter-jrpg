@@ -211,6 +211,14 @@ func fast_travel_sites() -> Array[String]:
 		sites.append("room_tide_auction")
 	if has_flag("flag_ch3_beacon_turned"):
 		sites.append("room_coral_lighthouse")
+	if has_flag("flag_ch4_arrived"):
+		sites.append("room_canopy_village")
+	if has_flag("flag_ch4_vents_checked"):
+		sites.append("room_glow_herbs")
+	if has_flag("flag_ch4_saen_rescued"):
+		sites.append("room_marsh_boardwalk")
+	if has_flag("flag_ch4_plugs_pulled"):
+		sites.append("room_root_sanctum")
 	return sites
 
 
@@ -294,10 +302,30 @@ func set_active_party(ids: Array[String]) -> bool:
 	return true
 
 
+func toggle_active_member(actor_id: String) -> bool:
+	if actor_id not in recruited_ids or actor_id == get_leader_id() or _active_battle != null or _applying_actions or _emitting_state_changed:
+		return false
+	if actor_id in party_ids:
+		if party_ids.size() <= 1:
+			return false
+		party_ids.erase(actor_id)
+	else:
+		if party_ids.size() >= GameConstants.MAX_ACTIVE_PARTY:
+			party_ids[party_ids.size() - 1] = actor_id
+		else:
+			party_ids.append(actor_id)
+	EventBus.sfx_requested.emit("equip", -6.0)
+	_emit_state_changed()
+	return true
+
+
 func _join_party_actor(actor_id: String) -> bool:
 	if not DataManager.characters.has(actor_id) or actor_id in recruited_ids:
 		return false
 	recruited_ids.append(actor_id)
+	if not vitals.has(actor_id):
+		var stats: Dictionary = progression(actor_id).stats
+		vitals[actor_id] = {"hp": int(stats.max_hp), "sp": int(stats.max_sp)}
 	var active: bool = party_ids.size() < GameConstants.MAX_ACTIVE_PARTY and actor_id not in party_ids
 	if active:
 		party_ids.append(actor_id)
@@ -922,7 +950,7 @@ func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wa
 			else:
 				cue = "heal"
 				_camp_event("trade", "rest")
-				for actor: String in party_ids:
+				for actor: String in recruited_ids:
 					var stats: Dictionary = progression(actor).stats
 					vitals[actor] = {"hp": int(stats.max_hp), "sp": int(stats.max_sp)}
 		GameConstants.ShopAction.SERVICE, GameConstants.ShopAction.ALCHEMY, GameConstants.ShopAction.REFORGE:
@@ -980,13 +1008,13 @@ func progression(actor: String, additional_exp: int = 0) -> Dictionary:
 
 
 func study_plan(actor: String) -> Dictionary:
-	if actor not in party_ids:
+	if actor not in recruited_ids:
 		return {}
 	return HeroGrowth.plan(DataManager.get_character(actor), DataManager.skills, DataManager.battle_rules.growth, progression(actor), training.get(actor, {}))
 
 
 func set_study(actor: String, ranks: Dictionary, worn: Array, selections: Dictionary = {}) -> bool:
-	if actor not in party_ids or ui_mode not in [GameConstants.UIMode.JOURNAL, GameConstants.UIMode.EXPLORE]:
+	if actor not in recruited_ids or ui_mode not in [GameConstants.UIMode.JOURNAL, GameConstants.UIMode.EXPLORE]:
 		return false
 	var growth: Dictionary = progression(actor)
 	if not growth.unlocked:
@@ -1099,7 +1127,7 @@ func _improves_meal(effect: Dictionary) -> bool:
 
 
 func meal_preview(id: String, actor: String) -> Dictionary:
-	if actor not in party_ids or get_item_count(id) <= 0:
+	if actor not in recruited_ids or get_item_count(id) <= 0:
 		return {}
 	var effect: Dictionary = DataManager.get_item(id).get("meal_effect", {})
 	if effect.is_empty():
@@ -1842,6 +1870,8 @@ func from_save_dict(data: Dictionary, keep_menu: bool = false) -> void:
 		_restore_position(data)
 	party_ids = SaveRecord.party(data, DataManager.characters, party_ids)
 	recruited_ids = _filter_valid_ids(data.get("recruited_ids", []), DataManager.characters)
+	if party_ids.size() == 1 and recruited_ids.size() <= 2:
+		recruited_ids = party_ids.duplicate()
 	for member_id: String in party_ids:
 		if member_id not in recruited_ids:
 			recruited_ids.append(member_id)
@@ -1867,7 +1897,7 @@ func from_save_dict(data: Dictionary, keep_menu: bool = false) -> void:
 	if version >= GameConstants.BATTLE_SAVE_VERSION:
 		_restore_battle_data(data)
 	if version >= GameConstants.SAVE_SCHEMA_VERSION and data.get("training") is Dictionary:
-		for actor: String in party_ids:
+		for actor: String in recruited_ids:
 			if data.training.get(actor) is Dictionary:
 				var build: Dictionary = HeroGrowth.plan(DataManager.get_character(actor), DataManager.skills, DataManager.battle_rules.growth, progression(actor), data.training[actor])
 				training[actor] = _training_record(build)
@@ -1911,7 +1941,7 @@ func from_save_dict(data: Dictionary, keep_menu: bool = false) -> void:
 	var second: Array = data.secondary if version >= GameConstants.SAVE_SCHEMA_VERSION and data.get("secondary") is Array else []
 	var third: Array = data.tertiary if version >= GameConstants.SAVE_SCHEMA_VERSION and data.get("tertiary") is Array else []
 	if version >= GameConstants.SAVE_SCHEMA_VERSION and data.get("keepsakes") is Dictionary:
-		for actor: String in party_ids:
+		for actor: String in recruited_ids:
 			var id: Variant = data.keepsakes.get(actor)
 			if id is String and DataManager.characters[actor].keepsakes.has(id):
 				_keepsakes[actor] = id
@@ -2074,7 +2104,7 @@ func _slot_index(value: Variant) -> int:
 
 
 func _fits(actor: String, passive: Dictionary, index: int) -> bool:
-	if actor not in party_ids or passive.is_empty() or index < 0 or index >= GameConstants.ACCESSORY_NUMERALS.size():
+	if actor not in recruited_ids or passive.is_empty() or index < 0 or index >= GameConstants.ACCESSORY_NUMERALS.size():
 		return false
 	if index > 0 and passive.slot != GameConstants.SLOT_ACCESSORY:
 		return false
@@ -2100,7 +2130,7 @@ func prefers_secondary(actor: String, item_id: String) -> bool:
 
 
 func preferred_accessory_index(actor: String, item_id: String) -> int:
-	if actor not in party_ids or DataManager.items.get(item_id, {}).get("passive", {}).get("slot") != GameConstants.SLOT_ACCESSORY:
+	if actor not in recruited_ids or DataManager.items.get(item_id, {}).get("passive", {}).get("slot") != GameConstants.SLOT_ACCESSORY:
 		return 0
 	if equipped.get(item_id) == actor:
 		return accessory_index(item_id)
@@ -2113,7 +2143,7 @@ func preferred_accessory_index(actor: String, item_id: String) -> int:
 
 
 func set_keepsake(actor: String, id: String) -> bool:
-	if actor not in party_ids or ui_mode not in [GameConstants.UIMode.JOURNAL, GameConstants.UIMode.EXPLORE]:
+	if actor not in recruited_ids or ui_mode not in [GameConstants.UIMode.JOURNAL, GameConstants.UIMode.EXPLORE]:
 		return false
 	if id == _keepsakes.get(actor, ""):
 		return false
@@ -2176,13 +2206,13 @@ func _combat(outfit: Dictionary) -> Dictionary:
 
 
 func combat_stats(actor: String) -> Dictionary:
-	if actor not in party_ids:
+	if actor not in recruited_ids:
 		return {}
 	return _combat(_outfit(progression(actor), _worn(actor)))
 
 
 func equipped_stats(actor: String) -> Dictionary:
-	if actor not in party_ids:
+	if actor not in recruited_ids:
 		return {}
 	return _outfit(progression(actor), _worn(actor)).stats
 
@@ -2279,7 +2309,7 @@ func _restore_position(data: Dictionary) -> void:
 func _restore_battle_data(data: Dictionary) -> void:
 	party_exp = SaveRecord.experience(data)
 	if data.get("vitals") is Dictionary:
-		for hero_id: String in party_ids:
+		for hero_id: String in recruited_ids:
 			var raw: Variant = data.vitals.get(hero_id)
 			if not raw is Dictionary:
 				continue
