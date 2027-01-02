@@ -203,6 +203,14 @@ func fast_travel_sites() -> Array[String]:
 		sites.append("room_ice_corridor")
 	if has_flag("flag_ch2_ice_thawed"):
 		sites.append("room_frost_sanctum")
+	if has_flag("flag_ch3_arrived"):
+		sites.append("room_coral_harbor")
+	if has_flag("flag_ch3_chalice_checked"):
+		sites.append("room_halfmoon_shop")
+	if has_flag("flag_ch3_auction_exposed"):
+		sites.append("room_tide_auction")
+	if has_flag("flag_ch3_beacon_turned"):
+		sites.append("room_coral_lighthouse")
 	return sites
 
 
@@ -883,10 +891,13 @@ func shop_quote(keeper: String, item_id: String, action: GameConstants.ShopActio
 			reason = "行囊里没有这件东西。"
 		elif equipped.has(item_id):
 			reason = "有人正用着。先去行囊里卸下。"
-	elif item.has("passive") and get_item_count(item_id) > 0:
-		reason = "行囊里已经有这件装备了。"
-	elif gold < price:
-		reason = "还差 %d G。" % (price - gold)
+	else:
+		if "fina" in party_ids and price > 1:
+			price = maxi(1, floori(price * 0.85))
+		if item.has("passive") and get_item_count(item_id) > 0:
+			reason = "行囊里已经有这件装备了。"
+		elif gold < price:
+			reason = "还差 %d G。" % (price - gold)
 	return {"price": price, "reason": reason}
 
 

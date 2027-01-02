@@ -1,0 +1,700 @@
+{
+  "interactables": {
+    "coral_current_rope": {
+      "id": "coral_current_rope",
+      "display_name": "逆绷的测流绳",
+      "room": "room_coral_harbor",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_ch3_seal_obtained"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "测流绳梢已稳稳掉头指向外港，水面浮标轻晃。"
+            },
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "happy",
+              "text": "延迟正好七分钟。新潮表已经记进莱恩的手账了。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "涨落潮牌写着退潮，船尾粗麻绳却绷得笔直指向港内。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "serious",
+              "text": "水线倒灌了。先去西边半月堂，听菲娜拆穿那尊圣杯。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "绳结上的海藻全往里倒，内外港水压差至少高出两尺。"
+            },
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "serious",
+              "text": "这正是报潮器被拆走后的典型回流，记进图册。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_map_progress",
+              "region": "coral_port",
+              "amount": 10
+            }
+          ]
+        },
+        "research": {
+          "actor": "noah",
+          "lines": [
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "neutral",
+              "text": "对照七桥近十年潮差，十年前外海风墙收紧后潮时就乱了。"
+            },
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "诺亚从港务告示栏抄回一份海运失落年表。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "unlock_book",
+              "id": "book_coral_trade"
+            }
+          ]
+        }
+      }
+    },
+    "coral_parrot": {
+      "id": "coral_parrot",
+      "display_name": "报市价的码头鹦鹉",
+      "room": "room_coral_harbor",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_fed_coral_parrot"
+          },
+          "lines": [
+            {
+              "speaker": "码头鹦鹉",
+              "portrait": "",
+              "mood": "happy",
+              "text": "杏仁酥真脆！青蟹十铜币！熟客打折！"
+            },
+            {
+              "speaker": "菲娜",
+              "portrait": "fina",
+              "mood": "happy",
+              "text": "听见没，连鸟都晓得给老主顾让两文钱。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "码头鹦鹉",
+              "portrait": "",
+              "mood": "happy",
+              "text": "青蟹十二铜币！外行算错账！青蟹十二铜币！"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "嘴真灵。要是塞块盐焗杏仁酥，没准能套出好话。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "treat": {
+          "actor": "hilda",
+          "cost_item": "salted_almond_cake",
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "鹦鹉叼住杏仁酥咔嚓嚼完，从栖木缝里叼出枚亮晶晶的旧铜币。"
+            },
+            {
+              "speaker": "码头鹦鹉",
+              "portrait": "",
+              "mood": "happy",
+              "text": "巴尔多扣假章！三号浮标捞新铜！杏仁酥再来块！"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "嘿，一块酥饼换来大实话，外加三十枚赏钱！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_fed_coral_parrot",
+              "value": true
+            },
+            {
+              "type": "add_gold",
+              "amount": 30
+            },
+            {
+              "type": "unlock_codex",
+              "id": "codex_coral_parrot"
+            }
+          ]
+        }
+      }
+    },
+    "coral_grain_ship": {
+      "id": "coral_grain_ship",
+      "display_name": "北境冬粮货船",
+      "room": "room_coral_harbor",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_ch3_completed"
+          },
+          "lines": [
+            {
+              "speaker": "港务员",
+              "portrait": "",
+              "mood": "happy",
+              "text": "三艘粮船都挂上新村名牌启航啦，这趟稳当！"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "happy",
+              "text": "这下热泉棚那七个村子，今年冬粮着落了。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "港务员",
+              "portrait": "",
+              "mood": "sad",
+              "text": "七张新村地址我都盖了章，可逆潮顶着船头，死活出不了港。"
+            },
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "serious",
+              "text": "得把港口的潮风之印找回来，粮船才开得出去。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "halfmoon_counter": {
+      "id": "halfmoon_counter",
+      "display_name": "半月堂鉴宝台",
+      "room": "room_halfmoon_shop",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_ch3_chalice_checked"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "绒布上摆着刮下的新金屑，还有半月堂那枚缺了尾巴的鱼印。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "证据都在手里了，该去北边潮汐拍卖阁了。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "菲娜拎出红木工具箱，拿起水晶镜细看货箱上的白盐痕。"
+            },
+            {
+              "speaker": "菲娜",
+              "portrait": "fina",
+              "mood": "serious",
+              "text": "装什么深海古物？这盐晶昨夜才从内港三号浮标捞上来。"
+            },
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "surprise",
+              "text": "我刮开底座新漆了！里头刻着古代报潮铭文，焊着潮风之印！"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "angry",
+              "text": "拆了镇港的报潮器套金壳当圣杯卖，难怪全港逆潮！"
+            },
+            {
+              "speaker": "菲娜",
+              "portrait": "fina",
+              "mood": "serious",
+              "text": "巴尔多拿老铺房契逼我签字。走，上拍卖阁主台拆他的台！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_ch3_chalice_checked",
+              "value": true
+            },
+            {
+              "type": "unlock_book",
+              "id": "book_coral_auction"
+            },
+            {
+              "type": "add_map_progress",
+              "region": "coral_port",
+              "amount": 15
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "halfmoon_tide_mark": {
+      "id": "halfmoon_tide_mark",
+      "display_name": "门框潮位线",
+      "room": "room_halfmoon_shop",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_joe_letter_04_done"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "门框最底端那条孩童刻的小鱼旁，多了一道崭新的本年潮位线。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_joe_letter_04_started"
+          },
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "乔大叔托我送这封寄给半月堂旧址的《绝版海图估价单》。"
+            },
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "估价单鉴定费一栏盖着歪扭的小鱼，附注：孩子头回盖印，免收。"
+            },
+            {
+              "speaker": "菲娜",
+              "portrait": "fina",
+              "mood": "sad",
+              "text": "……我把鱼印转了半圈，跟腰间这枚缺尾鱼印正好合上。"
+            },
+            {
+              "speaker": "菲娜",
+              "portrait": "fina",
+              "mood": "happy",
+              "text": "你爹十年前来估过海图啊。这枚珊瑚胸针留给你们，算回礼！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_joe_letter_04_done",
+              "value": true
+            },
+            {
+              "type": "add_item",
+              "id": "coral_brooch",
+              "qty": 1
+            },
+            {
+              "type": "add_gold",
+              "amount": 65
+            },
+            {
+              "type": "unlock_codex",
+              "id": "codex_halfmoon_fish"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "木门框刻着历年潮位，最底下有条孩童踮脚刻下的小鱼。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "刻得歪歪扭扭的，准是菲娜小时候拿刻刀偷练的。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "halfmoon_anvil": {
+      "id": "halfmoon_anvil",
+      "display_name": "珊瑚锻台与补给架",
+      "room": "room_halfmoon_shop",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "维奥拉",
+              "portrait": "viola",
+              "mood": "neutral",
+              "text": "半月堂旁借了炉火，珊瑚工艺重铸与海味补给都在这儿。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "halfmoon_bellows": {
+      "id": "halfmoon_bellows",
+      "display_name": "珊瑚淬火匣",
+      "room": "room_halfmoon_shop",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "盐水淬火匣旁压着海港铁匠手记：先用盐雾退火，再镶细珊瑚骨。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "这法子真耐海风蚀！回锻台就能试试珊瑚商都的重铸手艺。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "halfmoon_rest_tea": {
+      "id": "halfmoon_rest_tea",
+      "display_name": "海风茶席歇脚处",
+      "room": "room_halfmoon_shop",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "维奥拉",
+              "portrait": "viola",
+              "mood": "neutral",
+              "text": "茶壶刚烧开。进拍卖阁或上灯塔前，先坐这儿喘口气。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "npc_viola": {
+      "id": "npc_viola",
+      "display_name": "维奥拉",
+      "room": "room_halfmoon_shop",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_ch3_completed"
+          },
+          "lines": [
+            {
+              "speaker": "维奥拉",
+              "portrait": "viola",
+              "mood": "happy",
+              "text": "利息划去一半，旧账两把钥匙合封。菲娜的招牌总算保住了。"
+            },
+            {
+              "speaker": "菲娜",
+              "portrait": "fina",
+              "mood": "happy",
+              "text": "维奥拉掌柜放心，古林的退单跑完我就回来对账。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "维奥拉",
+              "portrait": "viola",
+              "mood": "serious",
+              "text": "十七号拍品若成交，房契归菲娜；若流拍，三船运费照契约算。"
+            },
+            {
+              "speaker": "维奥拉",
+              "portrait": "viola",
+              "mood": "neutral",
+              "text": "话只说一遍。账本不认眼泪，只认白纸黑字。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "auction_podium": {
+      "id": "auction_podium",
+      "display_name": "十七号拍品高台",
+      "room": "room_tide_auction",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "天鹅绒台上留着两道指节敲出的浅痕，还有那张退回的赎契。"
+            },
+            {
+              "speaker": "菲娜",
+              "portrait": "fina",
+              "mood": "neutral",
+              "text": "铺子没了能一笔笔挣，签过假字的手洗不净。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "bargain": {
+          "actor": "fina",
+          "lines": [
+            {
+              "speaker": "菲娜",
+              "portrait": "fina",
+              "mood": "happy",
+              "text": "台下那箱海鲜香料单流拍了？我出底价收走，顺手抄本图鉴！"
+            },
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "菲娜三言两语砍下零头，顺带讨来一本七桥海味图鉴和两份烤青蟹。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "unlock_book",
+              "id": "book_coral_spice"
+            },
+            {
+              "type": "add_item",
+              "id": "fried_blue_crab",
+              "qty": 2
+            }
+          ]
+        }
+      }
+    },
+    "auction_ledger": {
+      "id": "auction_ledger",
+      "display_name": "七桥商会担保簿",
+      "room": "room_tide_auction",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "担保簿末页签着维奥拉的私账划拨，旁边盖着缺尾小鱼印。"
+            },
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "happy",
+              "text": "北境七村的新地址一字不差，商会已经盖章放行了。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "担保簿里夹着七桥水深简图，正好补全商都海岸线。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_map_progress",
+              "region": "coral_port",
+              "amount": 10
+            }
+          ]
+        }
+      }
+    },
+    "lighthouse_prism": {
+      "id": "lighthouse_prism",
+      "display_name": "百年灯塔转镜",
+      "room": "room_coral_lighthouse",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_ch3_beacon_turned"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "金色光柱稳稳照向内港水面，每一处暗礁与真水线都清清楚楚。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "维奥拉",
+              "portrait": "viola",
+              "mood": "serious",
+              "text": "百年来这盏灯只照外海。今天头一回，让它往港里照！"
+            },
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "齿盘轰隆咬合，璀璨光束劈开海雾，正正罩住前方扛金锚的机兵！"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "照得真准！前面扛金锚的，别跑，你的假圣杯掉漆啦！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_ch3_beacon_turned",
+              "value": true
+            },
+            {
+              "type": "add_map_progress",
+              "region": "coral_port",
+              "amount": 15
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "lighthouse_anchor_post": {
+      "id": "lighthouse_anchor_post",
+      "display_name": "拆船坞旧铁桩",
+      "room": "room_coral_lighthouse",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "铁桩上缠着沉甸甸的铜链，旁边堆着刚拆下的旧商船龙骨。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "bargain": {
+          "actor": "fina",
+          "lines": [
+            {
+              "speaker": "菲娜",
+              "portrait": "fina",
+              "mood": "happy",
+              "text": "这几块老铜铆钉当废铁卖太亏了，拆船师傅按行价分我一份吧！"
+            },
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "菲娜挑出两枚品相极佳的古代齿轮和一袋工钱。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_item",
+              "id": "old_gear",
+              "qty": 2
+            },
+            {
+              "type": "add_gold",
+              "amount": 45
+            }
+          ]
+        }
+      }
+    }
+  }
+}

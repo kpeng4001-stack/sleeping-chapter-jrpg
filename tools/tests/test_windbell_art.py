@@ -157,7 +157,7 @@ class WindbellArtTest(unittest.TestCase):
                                                f"windbell/faces/{actor}_{mood}.png"))
         faces = list((sprites / "windbell/faces").glob("*.png"))
         portraits = [p for p in (sprites / "portraits").glob("*.png")
-                     if p.stem not in ("young_raine", "father", "narrator", "august")]
+                     if p.stem not in ("young_raine", "father", "narrator", "august", "bardo")]
         self.assertCountEqual(rendered, faces + portraits)
 
     def test_every_battle_actor_has_eight_source_poses(self):

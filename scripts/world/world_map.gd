@@ -622,7 +622,7 @@ func _clear_dynamic_nodes() -> void:
 	_convoy = null
 	for layer: Node2D in [entities_layer, portals_layer, decor_back_layer, decor_front_layer, collision_bodies, lights_layer]:
 		for child: Node in layer.get_children():
-			if child == player or child == follower or child in _extra_followers:
+			if child == player or child == follower or (child is Follower and child in _extra_followers):
 				continue
 			layer.remove_child(child)
 			child.queue_free()

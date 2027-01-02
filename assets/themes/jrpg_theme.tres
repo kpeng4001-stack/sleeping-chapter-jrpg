@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=362 format=3]
+[gd_resource type="Theme" load_steps=376 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_keepsakes.svg" id="keepsakes"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/quest_seals.svg" id="sealing_wax"]
@@ -42,6 +42,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/frost_field.png" id="frost_field"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/frost_medals.png" id="frost_medals"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/chapter_gear.png" id="chapter_gear"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/coral_field.png" id="coral_field"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/coral_medals.png" id="coral_medals"]
 
 [sub_resource type="AtlasTexture" id="wax_active"]
 atlas = ExtResource("sealing_wax")
@@ -2052,6 +2054,66 @@ atlas = ExtResource("chapter_gear")
 region = Rect2(384, 0, 96, 96)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="cm_pincer_snap"]
+atlas = ExtResource("coral_medals")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cm_tide_pulse"]
+atlas = ExtResource("coral_medals")
+region = Rect2(96, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cm_crate_chomp"]
+atlas = ExtResource("coral_medals")
+region = Rect2(192, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cm_anchor_smash"]
+atlas = ExtResource("coral_medals")
+region = Rect2(288, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cm_broadside_wave"]
+atlas = ExtResource("coral_medals")
+region = Rect2(0, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cm_fried_blue_crab"]
+atlas = ExtResource("coral_medals")
+region = Rect2(96, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cm_salted_almond_cake"]
+atlas = ExtResource("coral_medals")
+region = Rect2(192, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cg_tide_wind_seal"]
+atlas = ExtResource("chapter_gear")
+region = Rect2(0, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cg_coral_brooch"]
+atlas = ExtResource("chapter_gear")
+region = Rect2(96, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cg_anchor_charm"]
+atlas = ExtResource("chapter_gear")
+region = Rect2(192, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cg_tide_bow"]
+atlas = ExtResource("chapter_gear")
+region = Rect2(288, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cg_tide_shield"]
+atlas = ExtResource("chapter_gear")
+region = Rect2(384, 96, 96, 96)
+filter_clip = true
+
 [resource]
 VScrollBar/styles/scroll = SubResource("scroll_track")
 VScrollBar/styles/grabber = SubResource("scroll_key")
@@ -2072,6 +2134,13 @@ Item/icons/hot_spring_egg = SubResource("fm_hot_spring_egg")
 Item/icons/abbey_lamb_stew = SubResource("fm_abbey_lamb_stew")
 Item/icons/snow_bow = SubResource("fm_snow_bow")
 Item/icons/frost_shield = SubResource("fm_frost_shield")
+Item/icons/tide_wind_seal = SubResource("cg_tide_wind_seal")
+Item/icons/coral_brooch = SubResource("cg_coral_brooch")
+Item/icons/anchor_charm = SubResource("cg_anchor_charm")
+Item/icons/tide_bow = SubResource("cg_tide_bow")
+Item/icons/tide_shield = SubResource("cg_tide_shield")
+Item/icons/fried_blue_crab = SubResource("cm_fried_blue_crab")
+Item/icons/salted_almond_cake = SubResource("cm_salted_almond_cake")
 Item/icons/ember_stew = SubResource("ember_stew")
 Item/icons/iron_wrist = SubResource("gear_iron_wrist")
 Item/icons/quilt_band = SubResource("gear_quilt_band")
@@ -2119,6 +2188,7 @@ Battlefield/icons/room_old_windmill_ruin = ExtResource("ruin")
 Battlefield/icons/room_wind_cellar = ExtResource("cellar")
 Battlefield/icons/room_ice_corridor = ExtResource("frost_field")
 Battlefield/icons/room_frost_sanctum = ExtResource("frost_field")
+Battlefield/icons/room_coral_lighthouse = ExtResource("coral_field")
 Element/icons/empty = SubResource("pendant_empty")
 Element/icons/light = SubResource("pendant_light")
 Element/icons/dark = SubResource("pendant_dark")
@@ -2262,6 +2332,11 @@ Technique/icons/snow_kick = SubResource("fm_snow_kick")
 Technique/icons/bell_toll = SubResource("fm_bell_toll")
 Technique/icons/mirror_chill = SubResource("fm_mirror_chill")
 Technique/icons/winter_bell = SubResource("fm_winter_bell")
+Technique/icons/pincer_snap = SubResource("cm_pincer_snap")
+Technique/icons/tide_pulse = SubResource("cm_tide_pulse")
+Technique/icons/crate_chomp = SubResource("cm_crate_chomp")
+Technique/icons/anchor_smash = SubResource("cm_anchor_smash")
+Technique/icons/broadside_wave = SubResource("cm_broadside_wave")
 Item/icons/reed_whistle = SubResource("reed_whistle")
 Item/icons/antler_bell = SubResource("antler_bell")
 Item/icons/kiln_scale = SubResource("kiln_scale")

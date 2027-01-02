@@ -2302,6 +2302,58 @@
         },
         {
           "condition": {
+            "flag": "flag_joe_letter_04_done"
+          },
+          "lines": [
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "happy",
+              "text": "半月堂的估价单送到啦？菲娜那丫头嘴硬心软，准把旧印收好了。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_joe_letter_04_started"
+          },
+          "lines": [
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "neutral",
+              "text": "那张《绝版海图估价单》可得送到佩尔拉港半月堂的门框潮位线边。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_ch3_completed"
+          },
+          "lines": [
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "happy",
+              "text": "又翻出一封旧信，寄给珊瑚商都半月堂旧掌柜的《绝版海图估价单》。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "surprise",
+              "text": "半月堂？那不就是菲娜父母的老铺子！我这就送回门框边交给她。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_joe_letter_04_started",
+              "value": true
+            }
+          ]
+        },
+        {
+          "condition": {
             "flag": "flag_joe_letter_03_done"
           },
           "lines": [

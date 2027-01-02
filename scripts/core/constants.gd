@@ -92,6 +92,7 @@ const TALENT_EXTRA := "extra"
 const PASSIVE_BREAK_PRIORITY := "break_priority"
 const PASSIVE_BOOST_BLAZE := "boost_blaze"
 const PASSIVE_FROST_WARD := "frost_ward"
+const PASSIVE_TIDE_FLOW := "tide_flow"
 enum ShopAction { BUY, SELL, REST, SERVICE, ALCHEMY, TRANSFER, REFORGE }
 const PASSIVE_SWIFT_START := "swift_start"
 const PASSIVE_OPENING_SURVEY := "opening_survey"

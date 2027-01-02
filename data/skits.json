@@ -1104,6 +1104,102 @@
           "text": "他们只是不知道，七座牧村早就搬到热泉棚避寒去了。"
         }
       ]
+    },
+    "skit_coin_ring": {
+      "id": "skit_coin_ring",
+      "title": "论一枚铜币的三种听声辨伪法",
+      "lines": [
+        {
+          "speaker": "菲娜",
+          "portrait": "fina",
+          "mood": "happy",
+          "text": "听好啦莱恩，铜币贴指尖轻弹：清响是真铜，闷响必掺铅。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "happy",
+          "text": "听懂了！那希尔达这面秘银大盾敲起来算什么成色？"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "莱恩顺手拿铜币在盾边叮当敲了两下，菲娜凑近细听半晌。"
+        },
+        {
+          "speaker": "菲娜",
+          "portrait": "fina",
+          "mood": "neutral",
+          "text": "底子货真价实，就是边沿沾了昨晚没擦净的辣油，折价两铜币。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "angry",
+          "text": "那是锅气！不准拿你那破铜币给我的饭盾估价，站住！"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "sweat",
+          "text": "两位别在甲板上追……船晃得我又要晕了！"
+        }
+      ],
+      "participants": [
+        "raine",
+        "hilda",
+        "noah",
+        "fina"
+      ],
+      "unlock": {
+        "flag": "flag_party_fina_joined"
+      }
+    },
+    "skit_lamb_stew": {
+      "id": "skit_lamb_stew",
+      "title": "今天炖羊肉吗",
+      "lines": [
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "neutral",
+          "text": "佩尔拉港天天吹咸海风，我倒有点想念修道院饭堂的热羊汤了。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "好说！等靠了古林渡口，借口大锅炖羊肉配烤青蟹！"
+        },
+        {
+          "speaker": "菲娜",
+          "portrait": "fina",
+          "mood": "serious",
+          "text": "停停停！先算账：青蟹十二铜币一斤，羊肉还得单买香料。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "happy",
+          "text": "放心，有半月堂大掌柜帮忙砍价，少说省下三成饭钱。"
+        },
+        {
+          "speaker": "菲娜",
+          "portrait": "fina",
+          "mood": "happy",
+          "text": "……算你会说话。行，今晚的羊肉算旅团公账！"
+        }
+      ],
+      "participants": [
+        "raine",
+        "hilda",
+        "noah",
+        "fina"
+      ],
+      "unlock": {
+        "flag": "flag_ch3_seal_obtained"
+      }
     }
   }
 }

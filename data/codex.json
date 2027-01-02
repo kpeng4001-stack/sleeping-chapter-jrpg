@@ -324,6 +324,71 @@
       "category": "地标",
       "description": "立在雪崖之上的石砌修道院，饭堂窗台立着十二根测雪木尺，第十三扇暗窗后藏着三百年真实账册与假天书投影玻璃片。",
       "roast_note": "修灶菜单往玻璃片上一按，全大陆沸沸扬扬的八字神谕瞬间露了底。"
+    },
+    "codex_coral_harbor": {
+      "id": "codex_coral_harbor",
+      "category": "地标",
+      "title": "珊瑚商都 · 佩尔拉港",
+      "subtitle": "七桥连灯、凡事明码标价的海风商港",
+      "description": "苍环东南最大的海运枢纽。七座石桥下灯笼连成河，码头终日飘着咸风与炸鱼香，维系着北境冬粮与古林草药的跨海商路。",
+      "roast_note": "「连码头鹦鹉都能精准报出青蟹市价，莱恩刚掏钱包就被菲娜按了回去。」"
+    },
+    "codex_bardo": {
+      "id": "codex_bardo",
+      "category": "人物",
+      "title": "赝品商 · 巴尔多",
+      "subtitle": "曾教菲娜听声辨伪，却卷款离去的旧师父",
+      "portrait": "bardo",
+      "description": "两年前卷走三万铜币令半月堂背上巨债。今夜将内港报潮器镀上新金冒充帝国圣杯，企图用老铺房契逼迫菲娜当众背书，最终在拍卖阁败露落网。",
+      "roast_note": "「他那枚假鱼印雕得太工整了，反倒忘了真印鱼尾当年摔缺的一角。」"
+    },
+    "codex_coral_parrot": {
+      "id": "codex_coral_parrot",
+      "category": "生物",
+      "title": "报市价的码头鹦鹉",
+      "subtitle": "吃过盐焗杏仁酥就会给熟客报底价的灵鸟",
+      "description": "栖在佩尔拉港炸鱼摊旁的大嘴彩羽鹦鹉，终日复读鱼市行价，偶尔也会不小心抖出走私商人的漏嘴话。",
+      "roast_note": "「希尔达喂了块杏仁酥，它立刻把青蟹从十二铜币喊成了十铜币。」"
+    },
+    "codex_halfmoon_fish": {
+      "id": "codex_halfmoon_fish",
+      "category": "奇闻",
+      "title": "半月堂的缺尾鱼印",
+      "subtitle": "免收鉴定费的绝版海图估价单",
+      "description": "十年前莱恩父亲携外海海图到访半月堂，幼年菲娜头一回试印手滑摔缺鱼尾。父母在估价单上写下免收二字，留成两代人迟到十年的重逢。",
+      "roast_note": "「菲娜嘴上说铺子只认白纸黑字，收起估价单时眼眶却红了一圈。」"
+    },
+    "codex_coral_crab": {
+      "id": "codex_coral_crab",
+      "category": "魔物",
+      "title": "珊瑚钳蟹",
+      "subtitle": "Lv.8 · 护盾 3 · 弱点：雷 / 盾 / 冰",
+      "description": "背甲上长满粉红珊瑚枝与藤壶的巨钳海蟹，常游荡在拆船坞暗礁间，遇袭时会替同伴架住正面攻势。",
+      "roast_note": "希尔达盯着它的大钳子问能不能下锅，菲娜赶紧拦住说这壳能磕崩锅铲。"
+    },
+    "codex_tide_jelly": {
+      "id": "codex_tide_jelly",
+      "category": "魔物",
+      "title": "铜罩潮母",
+      "subtitle": "Lv.8 · 护盾 3 · 弱点：弓 / 风 / 火",
+      "description": "钻进旧浮标黄铜灯罩的发光水母，随逆潮漂入港内，能释放微弱电流并替同伴滋润回血。",
+      "roast_note": "诺亚称赞它顶灯罩颇有力学美感，下一秒就被电得头发竖了起来。"
+    },
+    "codex_anchor_mimic": {
+      "id": "codex_anchor_mimic",
+      "category": "魔物",
+      "title": "伪装货匣",
+      "subtitle": "Lv.9 · 护盾 3 · 弱点：火 / 匕 / 雷",
+      "description": "混在走私货堆里的机械噬金木箱，铁链上挂着小锚，咬人前还会吱嘎作响替周围魔物鼓劲。",
+      "roast_note": "菲娜敲一眼铜锁就识破了假箱，反手还顺走了两枚古代齿轮。"
+    },
+    "codex_captain_barbosa": {
+      "id": "codex_captain_barbosa",
+      "category": "魔物",
+      "title": "黄金锚·巴博萨",
+      "subtitle": "第三章 Boss · 护盾 7 · 弱点：雷 / 弓 / 匕",
+      "description": "巴尔多重金雇来的蒸汽机兵海盗船长，身披蓝呢船长袍，手抡百斤黄金巨锚，背后双烟囱可喷出滚烫逆潮水浪。",
+      "roast_note": "灯塔光柱劈头照下来那刻，他墨镜似的绿眼罩闪得比金锚还慌。"
     }
   }
 }

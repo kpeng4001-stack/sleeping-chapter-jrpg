@@ -2039,6 +2039,30 @@
             "journal": "画背留着十年前父亲与奥古斯特并肩看云的笔迹，修道院回赠了霜纹星饰。"
           }
         ]
+      },
+      "letter_coral": {
+        "title": "迟到的第四封信",
+        "unlock_flag": "flag_ch3_completed",
+        "note": "乔在旧邮袋里翻出一封十年前寄给半月堂旧掌柜的《绝版海图估价单》，请莱恩转交给菲娜。",
+        "reward": "珊瑚鉴宝胸针、65 G、缺尾鱼印见闻、全员技艺点 +1",
+        "reward_icons": [
+          "coral_brooch",
+          "gold",
+          "codex",
+          "point"
+        ],
+        "steps": [
+          {
+            "flag": "flag_joe_letter_04_started",
+            "goal": "回麦穗镇找老邮差乔取半月堂旧估价单",
+            "journal": "估价单鉴定费栏盖着歪扭小鱼印，乔嘱咐送到佩尔拉港半月堂门框边。"
+          },
+          {
+            "flag": "flag_joe_letter_04_done",
+            "goal": "把绝版海图估价单送到半月堂门框潮位线前",
+            "journal": "菲娜认出儿时自己盖歪的小鱼印与父亲十年前的笔迹，回赠了珊瑚鉴宝胸针。"
+          }
+        ]
       }
     },
     "route": [
@@ -2344,6 +2368,81 @@
                 "title": "划掉敕令的通行证",
                 "note": "红笔划掉「奉敕登岛」，旁注「佩尔拉港，核对粮船」。",
                 "waiting": "三张车票就绪，下一站珊瑚商都。"
+              }
+            ]
+          }
+        ]
+      },
+      "convoy": {
+        "title": "第三章 · 佩尔拉港",
+        "start": "乘邮橇南下珊瑚商都佩尔拉港，帮北境三艘冬粮船查明逆潮。",
+        "on_arrival": true,
+        "steps": [
+          {
+            "flag": "flag_ch3_arrived",
+            "goal": "往西去旧书街半月堂，随菲娜验明假圣杯底细。",
+            "papers": [
+              {
+                "id": "coral_rope",
+                "title": "逆绷的测流绳",
+                "note": "退潮时刻绳梢却笔直指向港内。菲娜一弹铜币敲出假圣杯里的闷响。",
+                "waiting": "三艘北境冬粮船仍被逆潮顶死在岸边。"
+              }
+            ]
+          },
+          {
+            "flag": "flag_ch3_chalice_checked",
+            "goal": "过北桥进潮汐拍卖阁，当众拆穿十七号拍品。",
+            "papers": []
+          },
+          {
+            "flag": "flag_ch3_auction_exposed",
+            "goal": "追往东侧佩尔拉灯塔，先转灯塔转镜照亮内港水线。",
+            "papers": [
+              {
+                "id": "halfmoon_guarantee",
+                "title": "缺尾鱼印与私账担保",
+                "note": "菲娜在高台掀翻假圣杯，维奥拉当场挪灯替三艘粮船签下私账担保。",
+                "waiting": "巴博萨抢走了焊着潮风之印的底座，逃向灯塔。"
+              }
+            ]
+          },
+          {
+            "flag": "flag_ch3_beacon_turned",
+            "goal": "灯塔照亮暗礁了！迎击北门的黄金锚·巴博萨。",
+            "papers": []
+          },
+          {
+            "flag": "flag_ch3_boss_intro",
+            "goal": "击败黄金锚·巴博萨，夺回潮风之印。",
+            "papers": []
+          },
+          {
+            "flag": "flag_ch3_boss_defeated",
+            "goal": "拆回潮风之印，送三艘北境冬粮船顺潮出港。",
+            "papers": []
+          },
+          {
+            "flag": "flag_ch3_seal_obtained",
+            "goal": "查验返航船带来的古林退单，与菲娜同行北上。",
+            "papers": [
+              {
+                "id": "tide_convoy_log",
+                "title": "七分钟后的顺流单",
+                "note": "报潮器归位七分钟后测流绳掉头，三艘冬粮船载着七座新村地址顺利启航。",
+                "waiting": "引水船却带回翠影古林的三张退货单与满袋发光树籽。"
+              }
+            ]
+          },
+          {
+            "flag": "flag_ch3_completed",
+            "goal": "菲娜入列风信旅团。整备行装，准备溯流前往翠影古林。",
+            "papers": [
+              {
+                "id": "halfmoon_sign",
+                "title": "半月堂歇业木牌",
+                "note": "「外出鉴货，归期视潮水另议。」菲娜带上收据与放大镜，成为旅团第四位伙伴。",
+                "waiting": "树冠村为什么连退三批安神草？"
               }
             ]
           }

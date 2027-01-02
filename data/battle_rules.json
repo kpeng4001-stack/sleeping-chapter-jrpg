@@ -266,6 +266,16 @@
         "accessory": "frost_star_charm",
         "stat": "def",
         "value": 2
+      },
+      "tide_bow": {
+        "accessory": "coral_brooch",
+        "stat": "spd",
+        "value": 2
+      },
+      "tide_shield": {
+        "accessory": "anchor_charm",
+        "stat": "def",
+        "value": 2
       }
     },
     "growth": {
@@ -393,12 +403,14 @@
         "flag_prologue_seal_obtained": 122,
         "flag_meadow_home": 100,
         "flag_returned_roland_kerchief": 30,
-        "flag_ch2_completed": 140
+        "flag_ch2_completed": 140,
+        "flag_ch3_completed": 180
       },
       "point_flags": [
         "flag_joe_letter_01_done",
         "flag_prologue_completed",
-        "flag_joe_letter_03_done"
+        "flag_joe_letter_03_done",
+        "flag_joe_letter_04_done"
       ],
       "rank_levels": [
         1,

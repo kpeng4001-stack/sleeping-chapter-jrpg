@@ -233,6 +233,15 @@
       "portrait": "res://assets/sprites/portraits/mia.png",
       "default_facing": "down",
       "interactable_id": "npc_mia"
+    },
+    "npc_viola": {
+      "id": "npc_viola",
+      "name": "维奥拉",
+      "title": "七桥商会担保人",
+      "sprite_frames": "res://assets/sprites/windbell/field/viola.tres",
+      "portrait": "res://assets/sprites/portraits/viola.png",
+      "default_facing": "down",
+      "interactable_id": "npc_viola"
     }
   }
 }

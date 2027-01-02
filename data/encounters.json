@@ -1050,6 +1050,99 @@
         "outro_flag": "flag_ch2_completed",
         "first_break": "冰镜翼面裂开了！趁现在压上去！"
       }
+    },
+    "coral_patrol_dock": {
+      "id": "coral_patrol_dock",
+      "can_escape": true,
+      "enemies": [
+        "coral_crab",
+        "tide_jelly"
+      ],
+      "respawn_minutes": 360,
+      "rotation": {
+        "day": [
+          [
+            "coral_crab",
+            "coral_crab"
+          ],
+          [
+            "tide_jelly",
+            "coral_crab",
+            "tide_jelly"
+          ]
+        ],
+        "night": [
+          [
+            "anchor_mimic",
+            "tide_jelly"
+          ],
+          [
+            "coral_crab",
+            "anchor_mimic"
+          ],
+          [
+            "tide_jelly",
+            "anchor_mimic",
+            "coral_crab"
+          ]
+        ]
+      }
+    },
+    "coral_patrol_reef": {
+      "id": "coral_patrol_reef",
+      "can_escape": true,
+      "enemies": [
+        "anchor_mimic",
+        "coral_crab"
+      ],
+      "respawn_minutes": 360,
+      "rotation": {
+        "day": [
+          [
+            "anchor_mimic",
+            "tide_jelly"
+          ],
+          [
+            "coral_crab",
+            "tide_jelly",
+            "anchor_mimic"
+          ]
+        ],
+        "night": [
+          [
+            "anchor_mimic",
+            "anchor_mimic"
+          ],
+          [
+            "coral_crab",
+            "coral_crab",
+            "tide_jelly"
+          ],
+          [
+            "tide_jelly",
+            "tide_jelly",
+            "anchor_mimic"
+          ]
+        ]
+      }
+    },
+    "coral_lighthouse_boss": {
+      "id": "coral_lighthouse_boss",
+      "can_escape": false,
+      "enemies": [
+        "captain_barbosa"
+      ],
+      "clear_flag": "flag_ch3_boss_defeated",
+      "story": {
+        "intro": "dlg_coral_boss_intro",
+        "intro_flag": "flag_ch3_boss_intro",
+        "outro": [
+          "dlg_coral_seal",
+          "dlg_coral_departure"
+        ],
+        "outro_flag": "flag_ch3_completed",
+        "first_break": "蒸汽炉盖震开了！快抢回圣杯底座！"
+      }
     }
   }
 }

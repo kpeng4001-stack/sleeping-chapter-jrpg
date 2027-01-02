@@ -22,6 +22,7 @@ const DATA_PATHS: Dictionary = {
 }
 
 const REGION_DIRS: Dictionary = {
+	"coral_port": "res://data/regions/coral_port",
 	"frost_mirror": "res://data/regions/frost_mirror",
 	"greenfield": "res://data/regions/greenfield",
 	"red_canyon": "res://data/regions/red_canyon",

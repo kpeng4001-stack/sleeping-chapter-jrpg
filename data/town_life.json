@@ -10,7 +10,9 @@
       "room_old_windmill_ruin",
       "room_west_border_gate",
       "room_frost_springs",
-      "room_frost_sanctum"
+      "room_frost_sanctum",
+      "room_coral_harbor",
+      "room_coral_lighthouse"
     ],
     "wake_times": [
       600,

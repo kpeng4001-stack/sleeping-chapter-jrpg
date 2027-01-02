@@ -1,0 +1,321 @@
+{
+  "dialogues": {
+    "dlg_coral_arrival": {
+      "id": "dlg_coral_arrival",
+      "title": "第三章 · 佩尔拉港",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "咸风卷着炸鱼香拂过七桥码头，三艘冬粮船却被逆流顶死岸边。"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "surprise",
+          "text": "不对。按潮汐年鉴此刻该是退潮，测流绳怎么朝港内绷紧？"
+        },
+        {
+          "speaker": "码头鹦鹉",
+          "portrait": "",
+          "mood": "happy",
+          "text": "青蟹十二铜币！外行算错账！青蟹十二铜币！"
+        },
+        {
+          "speaker": "菲娜",
+          "portrait": "fina",
+          "mood": "happy",
+          "text": "连鸟都听出来了。拿旧年鉴算今天潮水，粮船要倒进酒馆了。"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "紫辫姑娘指尖一弹铜币，轻叩路过工匠捧着的金圣杯：叮，咚。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "surprise",
+          "text": "后面那声发闷？那金杯子成色不对？"
+        },
+        {
+          "speaker": "菲娜",
+          "portrait": "fina",
+          "mood": "serious",
+          "text": "外镀新金，里头闷得像铁砖。先去西边半月堂取我的工具箱！"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch3_arrived",
+          "value": true
+        },
+        {
+          "type": "unlock_codex",
+          "id": "codex_coral_harbor"
+        },
+        {
+          "type": "add_map_progress",
+          "region": "coral_port",
+          "amount": 15
+        }
+      ]
+    },
+    "dlg_coral_auction_locked": {
+      "id": "dlg_coral_auction_locked",
+      "title": "暂未开拍",
+      "lines": [
+        {
+          "speaker": "菲娜",
+          "portrait": "fina",
+          "mood": "neutral",
+          "text": "空手闯拍卖阁会被轰出来。先去西边半月堂验清圣杯底座。"
+        }
+      ],
+      "actions": []
+    },
+    "dlg_coral_lighthouse_locked": {
+      "id": "dlg_coral_lighthouse_locked",
+      "title": "雾锁灯塔",
+      "lines": [
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "neutral",
+          "text": "灯塔栈道海雾太浓。先去北边潮汐拍卖阁处理十七号拍品。"
+        }
+      ],
+      "actions": []
+    },
+    "dlg_coral_auction": {
+      "id": "dlg_coral_auction",
+      "title": "第三章 · 两下叩桌",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "拍卖阁灯火通明。巴尔多面色沉下，屈指在桌沿轻叩两下。"
+        },
+        {
+          "speaker": "巴尔多",
+          "portrait": "bardo",
+          "mood": "neutral",
+          "text": "菲娜，别犯傻。签完字赎回半月堂，三船运费也全有着落。"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "菲娜等两声叩响落尽，反手把整尊金圣杯扣了个底朝天。"
+        },
+        {
+          "speaker": "菲娜",
+          "portrait": "fina",
+          "mood": "serious",
+          "text": "师父，我真印鱼尾摔缺了一角。您手里这枚假章工整得刺眼。"
+        },
+        {
+          "speaker": "菲娜",
+          "portrait": "fina",
+          "mood": "angry",
+          "text": "壳是新金，芯是内港报潮器！唯有焊在底下的潮风之印是真的！"
+        },
+        {
+          "speaker": "维奥拉",
+          "portrait": "viola",
+          "mood": "serious",
+          "text": "慢着，把灯挪过来。第二担保人是我签的，三船运费记我私账！"
+        },
+        {
+          "speaker": "巴尔多",
+          "portrait": "bardo",
+          "mood": "angry",
+          "text": "好个硬骨头！巴博萨，抢走底座冲出外港！"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "serious",
+          "text": "机械海盗扛着底座往东面灯塔跑了！快追去拆船坞！"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch3_auction_exposed",
+          "value": true
+        },
+        {
+          "type": "unlock_codex",
+          "id": "codex_bardo"
+        },
+        {
+          "type": "add_map_progress",
+          "region": "coral_port",
+          "amount": 15
+        }
+      ]
+    },
+    "dlg_coral_boss_intro": {
+      "id": "dlg_coral_boss_intro",
+      "title": "第三章 · 黄金锚船长",
+      "lines": [
+        {
+          "speaker": "巴博萨",
+          "portrait": "",
+          "mood": "angry",
+          "text": "灯塔晃眼！雇主付了双倍赏钱，谁敢拦老子的金锚，砸碎！"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "serious",
+          "text": "菲娜盯他左手底座，我射断缆绳，诺亚封住甲板！"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "雷电、箭矢配匕首！把这大铁罐头按在灯塔底下！"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch3_boss_intro",
+          "value": true
+        }
+      ]
+    },
+    "dlg_coral_seal": {
+      "id": "dlg_coral_seal",
+      "title": "第三章 · 七分钟后的顺流",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "金锚砸地熄火，码头工人截住巴尔多，菲娜拆出潮风之印。"
+        },
+        {
+          "speaker": "菲娜",
+          "portrait": "fina",
+          "mood": "happy",
+          "text": "潮风之印到手！"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "serious",
+          "text": "再等一下。看绳子。"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "七分钟后，绳梢掉头指向外港，三艘北境粮船齐鸣启航！"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "顺潮了！开船！"
+        },
+        {
+          "speaker": "维奥拉",
+          "portrait": "viola",
+          "mood": "happy",
+          "text": "收据收好。这招牌值三万铜币。"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch3_seal_obtained",
+          "value": true
+        },
+        {
+          "type": "add_item",
+          "id": "tide_wind_seal",
+          "qty": 1
+        },
+        {
+          "type": "unlock_codex",
+          "id": "codex_captain_barbosa"
+        },
+        {
+          "type": "add_map_progress",
+          "region": "coral_port",
+          "amount": 15
+        }
+      ]
+    },
+    "dlg_coral_departure": {
+      "id": "dlg_coral_departure",
+      "title": "第三章 · 歇业木牌与发光树籽",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "引水船返航捎来古林三张退单，舱底滚落满袋发光树籽。"
+        },
+        {
+          "speaker": "菲娜",
+          "portrait": "fina",
+          "mood": "serious",
+          "text": "半月堂的草药船连退三回？"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "happy",
+          "text": "搭船，还是入伙？"
+        },
+        {
+          "speaker": "菲娜",
+          "portrait": "fina",
+          "mood": "happy",
+          "text": "没人管账，你们迟早讨饭。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "成！砍价归你，烤蟹归我！"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "维奥拉抛来水晶放大镜。风信旅团第四位伙伴入列！"
+        }
+      ],
+      "actions": [
+        {
+          "type": "join_party",
+          "id": "fina"
+        },
+        {
+          "type": "set_flag",
+          "key": "flag_party_fina_joined",
+          "value": true
+        },
+        {
+          "type": "set_flag",
+          "key": "flag_ch3_completed",
+          "value": true
+        },
+        {
+          "type": "add_map_progress",
+          "region": "coral_port",
+          "amount": 5
+        }
+      ]
+    }
+  }
+}
