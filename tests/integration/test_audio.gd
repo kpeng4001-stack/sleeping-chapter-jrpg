@@ -565,7 +565,12 @@ func _check_score(sound: SfxPlayer) -> void:
 	var music: MusicDirector = sound.music
 	music._rng.seed = 117
 	for sample: Array in [["room_wheat_town", 600, "town", "birds"], ["room_wheat_town", 1200, "lamplight", "crickets"],
-			["room_windbell_road", 600, "road", "wind"], ["room_wind_cellar", 600, "ruin", "mill"], ["room_red_shift", 600, "canyon", "pipes"]]:
+			["room_windbell_road", 600, "road", "wind"], ["room_wind_cellar", 600, "ruin", "mill"], ["room_red_shift", 600, "canyon", "pipes"],
+			["room_frost_springs", 600, "frost_springs", "snow_wind"], ["room_cold_bell_abbey", 600, "frost_abbey", ""],
+			["room_coral_harbor", 600, "coral_harbor", "harbor_waves"], ["room_tide_auction", 600, "coral_auction", "harbor_waves"],
+			["room_canopy_village", 600, "forest_canopy", "forest_breeze"], ["room_marsh_boardwalk", 600, "forest_marsh", "forest_breeze"],
+			["room_sundial_oasis", 600, "sand_oasis", "desert_wind"], ["room_sunken_library", 600, "sand_library", "desert_wind"],
+			["room_star_pier", 600, "star_island", "star_aether"], ["room_wind_eye_tower", 600, "star_tower", "star_aether"]]:
 		sound.enter_room(sample[0], sample[1])
 		var lead: String = sample[2]
 		var score: Dictionary = DataManager.audio.score[lead]
@@ -608,8 +613,21 @@ func _check_battle_rooms(sound: SfxPlayer) -> void:
 		"room_old_windmill_ruin": "ridge_skirmish",
 		"room_wind_cellar": "cellar_skirmish",
 		"room_ember_hall": "forge_skirmish",
+		"room_ice_corridor": "frost_skirmish",
+		"room_frost_sanctum": "frost_skirmish",
+		"room_coral_lighthouse": "coral_skirmish",
+		"room_marsh_boardwalk": "forest_skirmish",
+		"room_root_sanctum": "forest_skirmish",
+		"room_dry_riverbed": "sand_skirmish",
+		"room_wind_eye_tower": "star_skirmish",
+		"room_astrolabe_summit": "star_skirmish",
 	}
-	var featured: Dictionary = {"windmill_guardian": "guardian", "ember_colossus": "colossus", "cellar_star": "star_chase"}
+	var featured: Dictionary = {
+		"windmill_guardian": "guardian", "ember_colossus": "colossus", "cellar_star": "star_chase",
+		"frost_sanctum_boss": "frost_boss", "coral_lighthouse_boss": "coral_boss",
+		"forest_root_boss": "forest_boss", "sand_riverbed_boss": "sand_boss",
+		"star_august_boss": "august_boss", "star_final_boss": "final_astrolabe",
+	}
 	for room: String in regional:
 		sound.enter_room(room, 1200)
 		var theme: String = sound.music.current_id
@@ -632,7 +650,13 @@ func _check_phases(sound: SfxPlayer) -> void:
 	for sample: Array in [["room_windbell_road", "windbell_slimes"], ["room_bell_meadow", "meadow_nest"],
 			["room_old_windmill_ruin", "ridge_watch"], ["room_old_windmill_ruin", "windmill_guardian"],
 			["room_wind_cellar", "cellar_lion"], ["room_wind_cellar", "cellar_star"],
-			["room_ember_hall", "canyon_kiln"], ["room_ember_hall", "ember_colossus"]]:
+			["room_ember_hall", "canyon_kiln"], ["room_ember_hall", "ember_colossus"],
+			["room_ice_corridor", "frost_patrol_west"], ["room_frost_sanctum", "frost_sanctum_boss"],
+			["room_coral_lighthouse", "coral_patrol_dock"], ["room_coral_lighthouse", "coral_lighthouse_boss"],
+			["room_marsh_boardwalk", "forest_patrol_marsh"], ["room_root_sanctum", "forest_root_boss"],
+			["room_dry_riverbed", "sand_patrol_dunes"], ["room_dry_riverbed", "sand_riverbed_boss"],
+			["room_wind_eye_tower", "star_patrol_west"], ["room_astrolabe_summit", "star_august_boss"],
+			["room_astrolabe_summit", "star_final_boss"]]:
 		sound.enter_room(sample[0], 600)
 		EventBus.battle_music_changed.emit(sample[1])
 		var id: String = music.current_id

@@ -110,6 +110,8 @@ The ten regional alternates, six percussion stems and two ambience loops (`mill`
 
 The [regional battle themes](docs/audio.md#地区战斗与首领) for the meadow, windmill ridge, cellar and foundry, the star hare theme and four boss percussion stems were generated with Sound and edited into metered loops. The road and windmill guardian retain the HydroGene tracks listed above. The colossus retains its original project theme.
 
+The Chapters 2–6 orchestral regional tracks, battle themes, adaptive stems and five regional ambience loops (`frost_*`, `coral_*`, `forest_*`, `sand_*`, `star_*`, `august_*`, `final_*`, `snow_wind`, `harbor_waves`, `forest_breeze`, `desert_wind`, `star_aether`) are original compositions rendered offline via FluidSynth with the `TimGM6mb.sf2` General MIDI SoundFont (GPL-2.0-or-later / Tim Brechbill) into metered 44.1 kHz stereo Ogg Vorbis loops.
+
 ## Opening artwork
 
 The star island title illustration (`star_isle.png`) and the overture paintings (`sol_palace.png`, `ice_fleet.png`, `star_chamber.png`, `moving_south.png`, `windbell_night.png`) were generated for this game with OpenAI image generation. The title lettering, light particles and menu are rendered by the game.

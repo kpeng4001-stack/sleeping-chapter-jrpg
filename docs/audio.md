@@ -54,6 +54,16 @@
 | 风铃驿道、牧场、关口和白雾温泉乡 `road` | `kites`、`ridge` | 130 BPM，3/4 | 跳动的拨弦与短笛，序章送别后加入快摇铃 `waltz` |
 | 旧风车岭与地窖 `ruin` | `dust`、`vault` | 103 BPM，4/4 | 空旷的低音与敲弦，获得青风之印后加入空心木击 `relic` |
 | 赤铜峡谷 `canyon` | `copper`、`sparks` | 88 BPM，4/4 | 低音拨弦与铜管，借得炽风之印后加入铜管敲击 `rivets` |
+| 霜镜温泉乡 `frost_springs` | `frost_snowfall` | 96 BPM，3/4 | 长笛、竖琴、钢片琴与大提琴，借得霜风之印后加入钟琴加奏 `frost_chime` |
+| 寒钟修道院与祭坛 `frost_abbey` | `frost_archive` | 84 BPM，4/4 | 管风琴、单簧管与羽管键琴，借得霜风之印后加入风琴管钟 `frost_organ` |
+| 珊瑚商都港湾 `coral_harbor` | `coral_breeze` | 108 BPM，3/4 | 手风琴、尼龙吉他与扬琴海港圆舞曲，借得潮风之印后加入马林巴与铃鼓 `coral_gulls` |
+| 潮汐拍卖阁与灯塔 `coral_auction` | `coral_vault` | 104 BPM，4/4 | 羽管键琴、单簧管与巴松管，揭破拍卖后加入木鱼与击槌节奏 `coral_gavel` |
+| 翠影古林树冠村 `forest_canopy` | `forest_moss` | 96 BPM，3/4 | 排箫、陶笛、竖琴与卡林巴，借得森风之印后加入萤孢手鼓 `forest_spores` |
+| 湿气栈道与巨树根巢 `forest_marsh` | `forest_roots` | 92 BPM，4/4 | 英国管、马林巴与低音弦乐，拔除树塞后加入林风手鼓 `forest_breath` |
+| 白沙日晷绿洲 `sand_oasis` | `sand_dunes` | 102 BPM，4/4 | 双簧管、西塔琴与扬琴，借得沙风之印后加入风铃与手鼓 `sand_chimes` |
+| 沉沙大图书馆与干河床 `sand_library` | `sand_scrolls` | 90 BPM，4/4 | 英国管、竖琴与低音提琴，查明旧诏后加入日晷管钟 `sand_sundial` |
+| 中央星岛靠泊台 `star_island` | `star_mist` | 88 BPM，4/4 | 利底亚调式长笛、圆号、竖琴与人声合唱，校准后加入星光钟琴 `star_chime` |
+| 逆转风眼塔与值夜室 `star_tower` | `star_vigil` | 116 BPM，4/4 | 圆号、羽管键琴与钢琴弦乐，通过星钟接力后加入行军鼓与灯塔号角 `star_lamps` |
 
 [MusicDirector](../scripts/systems/music_director.gd) 使用音频播放位置计时。轮播以四小节为一个乐句，最后一个完整乐句结束时对齐下一首的首个重拍。提前一小节加载下一首，用两拍做等功率交叉淡化，并将跨过切点的帧内余量计入新曲起点。切图跨组、昼夜交替、进战与剧情指定音乐按事件直接开始淡化。剧情标记在同曲播放中改变时，等到下一小节进出声部。读档重新读取标记，曲序和播放位置不写入存档。
 
@@ -73,6 +83,11 @@
 | 地窖北厅 · 星铃兔 | `star_chase`《追上那颗星》 | 156 | 跳动的高音铃奏与轻快拨弦 |
 | 锈蚀风车傀儡 | `guardian` | 148 | 破盾加入木轴低鼓 `rotor`，决战叠加棘轮连击 `escapement` |
 | 过热蒸汽巨像 | `colossus`《午钟之前》 | 144 | 破盾加入活塞重击 `piston`，决战叠加泄压节奏 `overheat` |
+| 霜镜高地巡逻战 / 寒镜星灵 | `frost_skirmish` / `frost_boss` | 144 / 148 | 弦乐与管风琴对峙，首领破盾叠 `frost_pulse`、决战叠 `frost_bells` |
+| 珊瑚灯塔巡逻战 / 黄金锚·巴博萨 | `coral_skirmish` / `coral_boss` | 152 / 154 | 提琴与手风琴海港铜管，首领破盾叠 `coral_anchor`、决战叠 `coral_shanty` |
+| 古林巡逻战 / 失眠古木守卫 | `forest_skirmish` / `forest_boss` | 146 / 144 | 排箫提琴与原始太鼓，首领破盾叠 `forest_drums`、决战叠 `forest_gale` |
+| 干河床巡逻战 / 沙海巨构体 | `sand_skirmish` / `sand_boss` | 150 / 156 | 西塔琴铜管与沙海急鼓，首领破盾叠 `sand_colossus`、决战叠 `sand_gale` |
+| 星岛巡逻战 / 奥古斯特 / 终末四季 | `star_skirmish` / `august_boss` / `final_astrolabe` | 152 / 152 / 164 | 弦乐管风琴与 32 小节全编交响终战，双首领分别叠 `august_oath/august_bells` 与 `final_pulse/final_choir` |
 
 战斗按画面已显示的敌方总 HP 占上限总和的比例加奏。开场只有主曲，首次破盾或降到 65% 时加第一声部，降到 30% 时再加第二声部。跨过两档可直接进入末段，恢复 HP 不回退。普通战与星铃兔按各自主曲速度加入低鼓 `drums` 和军鼓 `charge`，两个首领各有独立声部。声部在下一拍按主曲位置加入。进入结算取消待播声部并淡出节奏。加奏跟随音乐通道的音量、静音与对白衰减。
 
