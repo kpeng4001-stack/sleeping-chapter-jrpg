@@ -161,6 +161,14 @@ func blaze_boost(bp_spent: int) -> Dictionary:
 	return passive
 
 
+func frost_ward() -> Dictionary:
+	var passive: Dictionary = data.get("passives", {}).get(GameConstants.PASSIVE_FROST_WARD, {})
+	if passive.is_empty() or resonance_uses >= int(passive.limit):
+		return {}
+	resonance_uses += 1
+	return passive
+
+
 func restore(resource: String, amount: int) -> int:
 	if resource == GameConstants.HEAL_SP:
 		var gained_sp: int = mini(amount, int(stats.max_sp) - sp)

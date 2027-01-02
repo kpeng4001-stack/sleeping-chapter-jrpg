@@ -7,6 +7,7 @@ const FIELDS := {
 	GameConstants.EFFECT_ADD_GOLD: ["amount"],
 	GameConstants.EFFECT_ADD_MAP_PROGRESS: ["region", "amount"],
 	GameConstants.EFFECT_RECOVER_PARTY: [],
+	GameConstants.EFFECT_JOIN_PARTY: ["id"],
 	GameConstants.EFFECT_SET_FLAG: ["key", "value"],
 	GameConstants.EFFECT_TOAST: ["text"],
 	GameConstants.EFFECT_UNLOCK_BOOK: ["id"],
@@ -98,4 +99,6 @@ static func _valid_action(action: Dictionary, tables: Dictionary) -> bool:
 			return tables.skits.has(id)
 		GameConstants.EFFECT_RECOVER_PARTY:
 			return true
+		GameConstants.EFFECT_JOIN_PARTY:
+			return tables.characters.has(id)
 	return false

@@ -78,7 +78,7 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	check.call(not guide.visible and _world._stage != null and _world._stage.has_node("npc_noah"), "Noah leaves the curtain to sketch beside the lamb")
 	check.call("grass" in _read() and GameState.journey_progress().papers.back().id == "pasture_map", "Redraw on the reverse of the worksheet")
 	check.call(guide.visible and _world._stage == null, "Restore the guide after drawing")
-	check.call(GameState.quest_log().main.done and "codex_noah" in GameState.unlocked_codex and GameState.party_ids == ["raine", "hilda"], "Noah is a local guide, not a party member yet")
+	check.call(not GameState.quest_log().main.done and "codex_noah" in GameState.unlocked_codex and GameState.party_ids == ["raine", "hilda"], "Noah is a local guide before the abbey")
 	check.call(saves.read_slot(GameConstants.AUTO_SLOT).data.flags.get("flag_ch2_grass", false), "Keep the finished map")
 	await _approach("Npc_npc_noah")
 	check.call("测雪尺" in _read(), "No second map")
@@ -88,9 +88,68 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	check.call(GameState.current_room_id == "room_copper_forge" and _world.ambience_particles.amount == 24, "Back to the forge without snow")
 	await _move(Vector2(515, 305))
 	check.call(GameState.current_room_id == "room_frost_springs" and not _box.is_dialogue_active() and GameState.journey_progress().papers.size() == 14, "No repeated arrival or duplicate papers")
+	await _play_abbey_and_sanctum(saves)
 	_main.queue_free()
 	await _tree.process_frame
 	GameState.reset_new_game()
+
+
+func _play_abbey_and_sanctum(saves: SaveSystem) -> void:
+	await _move(Vector2(288, 186))
+	_check.call(GameState.current_room_id == "room_cold_bell_abbey" and _box.is_dialogue_active(), "Enter Cold Bell Abbey")
+	_read()
+	_check.call(GameState.has_flag("flag_ch2_abbey") and "codex_cold_bell_abbey" in GameState.unlocked_codex, "Abbey arrival records landmark")
+	await _approach("Obj_abbey_snow_rulers")
+	_read()
+	_check.call(GameState.has_flag("flag_ch2_rulers"), "Measure all twelve snow rulers")
+	await _approach("Obj_abbey_sealed_window")
+	_read()
+	_check.call(GameState.has_flag("flag_ch2_window"), "Pry open the thirteenth dark window")
+	await _approach("Obj_abbey_ledger_desk")
+	_check.call("崩口" in _read() and GameState.has_flag("flag_ch2_glass_revealed") and "book_star_errata" in GameState.unlocked_books, "Expose projection glass slide and unlock errata book")
+	await _move(Vector2(288, 174))
+	_check.call(GameState.current_room_id == "room_ice_corridor" and _box.is_dialogue_active(), "Enter Ice Corridor and meet zealots")
+	_read()
+	_check.call(GameState.has_flag("flag_ch2_zealots") and "book_mask_antifog" in GameState.unlocked_books, "Zealot scene unlocks antifog guide")
+	await _approach("Obj_ice_vent_west")
+	_read()
+	_check.call(GameState.has_flag("flag_ch2_steam_west"), "Open west geothermal steam vent")
+	await _approach("Obj_ice_mirror_center")
+	_read(1)
+	_check.call(not GameState.has_flag("flag_ch2_ice_thawed"), "Wrong prism aim leaves door frozen")
+	await _approach("Obj_ice_mirror_center")
+	_read(0)
+	_check.call(GameState.has_flag("flag_ch2_ice_thawed"), "Aim star prism north to thaw sanctum gate")
+	await _move(Vector2(288, 166))
+	_check.call(GameState.current_room_id == "room_frost_sanctum", "Enter Frost Mirror Sanctum")
+	_main._play_dialogue_by_id("dlg_frost_boss_intro", "frost_sanctum_boss")
+	_read()
+	_check.call(GameState.has_flag("flag_ch2_boss_intro") and _main.battle_ui.visible, "Boss intro launches Frost Mirror Spirit battle")
+	var boss_engine: BattleEngine = _main.battle_ui.battle
+	_check.call(boss_engine != null and boss_engine.result().encounter_id == "frost_sanctum_boss", "Active battle is Frost Mirror Spirit")
+	boss_engine.outcome = GameConstants.BattleOutcome.VICTORY
+	EventBus.battle_finished.emit(boss_engine)
+	await _tree.process_frame
+	_check.call(GameState.has_flag("flag_ch2_boss_defeated") and _box.is_dialogue_active(), "Victory triggers August confrontation")
+	var outro_text: String = _read()
+	_check.call("奉敕登岛" in outro_text and GameState.has_flag("flag_ch2_seal_obtained") and GameState.get_item_count("frost_wind_seal") == 1 and "codex_august" in GameState.unlocked_codex, "Receive Frost Wind Seal and proceed directly to crossing out the decree")
+	_check.call(GameState.has_flag("flag_party_noah_joined") and GameState.has_flag("flag_ch2_completed"), "Chapter 2 completes with Noah joining")
+	_check.call(GameState.party_ids == ["raine", "hilda", "noah"] and GameState.recruited_ids == ["raine", "hilda", "noah"], "Noah joins active party as third member")
+	_check.call(GameState.quest_log().main.done, "Chapter 2 main milestone completes cleanly")
+	_check.call(_world._extra_followers.size() >= 1 and _world._extra_followers[0].visible, "Third party member trails behind in multi-follower train")
+	_check.call(_main.hud.get_node("BottomBar/PartyPanel/Companion2Face").visible, "HUD displays third party member badge")
+	var noah_research: Dictionary = GameState.resolve_path_action("frost_altar_stone", "research")
+	_check.call(noah_research.success and not noah_research.actions.is_empty(), "Noah can immediately use Research path action")
+	var cleared_save: Dictionary = saves.read_slot(GameConstants.AUTO_SLOT).data
+	_check.call(cleared_save.party_ids == ["raine", "hilda", "noah"] and cleared_save.recruited_ids == ["raine", "hilda", "noah"], "Autosave persists three-hero party")
+	var three_setup: Dictionary = GameState.get_battle_setup("frost_patrol_west")
+	var three_engine: BattleEngine = BattleEngine.new(three_setup, 77)
+	_main.battle_ui.open(three_engine)
+	await _tree.process_frame
+	_check.call(_main.battle_ui._party_rows[2].portrait.visible and _main.battle_ui.cast._sprites.size() >= 3, "Battle UI renders three active heroes cleanly")
+	_main.battle_ui.hide()
+	_main.battle_ui.battle = null
+	GameState.set_ui_mode(GameConstants.UIMode.EXPLORE)
 
 
 func _move(point: Vector2) -> void:
@@ -118,7 +177,8 @@ func _read(choice: int = -1) -> String:
 			return seen
 		if _box._waiting_for_choice:
 			_check.call(choice >= 0, "Unexpected route choice")
-			_check.call(_world._stage != null and _box.choices_panel.get_rect().end.y < 450.0, "Keep the child, lamb and shore visible during route selection")
+			if _world._stage != null:
+				_check.call(_box.choices_panel.get_rect().end.y < 450.0, "Keep the child, lamb and shore visible during route selection")
 			_box._select_choice(choice if choice >= 0 else 2)
 		else:
 			seen += _box._lines[_box._line_index].text + _box._sketch

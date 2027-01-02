@@ -382,6 +382,7 @@ Python 按目录核对运行时登记，拒绝漏片、未登记文件、重复�
   "bestiary": {},
   "current_room_id": "room_raine_house",
   "party_ids": ["raine", "hilda"],
+  "recruited_ids": ["raine", "hilda"],
   "inspect_counts": { "raine_bookshelf": 1 },
   "path_action_used": { "raine_bookshelf::inspect": true },
   "flags": { "flag_prologue_wakeup_done": true },

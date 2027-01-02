@@ -6,6 +6,7 @@ var ui_revision: int = 0
 var gamepad_mode: bool = false
 
 var party_ids: Array[String] = []
+var recruited_ids: Array[String] = []
 var inspect_counts: Dictionary = {}
 var path_action_used: Dictionary = {}
 var flags: Dictionary = {}
@@ -100,6 +101,7 @@ func begin_journey() -> void:
 	_reset_state()
 	_morning = MorningRoute.new(DataManager.journey.morning, MorningRoute.STAGES.front())
 	party_ids.resize(1)
+	recruited_ids = party_ids.duplicate()
 	_emit_state_changed()
 
 
@@ -114,6 +116,7 @@ func _reset_state() -> void:
 	gamepad_mode = false
 	set_ui_mode(GameConstants.UIMode.EXPLORE)
 	party_ids = DataManager.get_initial_party_ids()
+	recruited_ids = party_ids.duplicate()
 	party_exp = 0
 	_enhancements.clear()
 	_grades.clear()
@@ -194,6 +197,12 @@ func fast_travel_sites() -> Array[String]:
 		sites.append("room_ember_hall")
 	if has_flag("flag_ch2_arrived"):
 		sites.append("room_frost_springs")
+	if has_flag("flag_ch2_abbey"):
+		sites.append("room_cold_bell_abbey")
+	if has_flag("flag_ch2_zealots"):
+		sites.append("room_ice_corridor")
+	if has_flag("flag_ch2_ice_thawed"):
+		sites.append("room_frost_sanctum")
 	return sites
 
 
@@ -244,6 +253,50 @@ func get_leader_id() -> String:
 
 func get_follower_id() -> String:
 	return party_ids[1] if party_ids.size() > 1 else ""
+
+
+func get_follower_ids() -> Array[String]:
+	var result: Array[String] = []
+	for i: int in range(1, party_ids.size()):
+		result.append(party_ids[i])
+	return result
+
+
+func join_party(actor_id: String) -> bool:
+	if not DataManager.characters.has(actor_id) or _active_battle != null or _applying_actions or _emitting_state_changed:
+		return false
+	if not _join_party_actor(actor_id):
+		return false
+	_emit_state_changed()
+	return true
+
+
+func set_active_party(ids: Array[String]) -> bool:
+	if ids.is_empty() or ids.size() > GameConstants.MAX_ACTIVE_PARTY or _active_battle != null or _applying_actions or _emitting_state_changed:
+		return false
+	var next: Array[String] = []
+	for id: String in ids:
+		if id not in recruited_ids or not DataManager.characters.has(id) or id in next:
+			return false
+		next.append(id)
+	if next == party_ids:
+		return false
+	party_ids = next
+	_emit_state_changed()
+	return true
+
+
+func _join_party_actor(actor_id: String) -> bool:
+	if not DataManager.characters.has(actor_id) or actor_id in recruited_ids:
+		return false
+	recruited_ids.append(actor_id)
+	var active: bool = party_ids.size() < GameConstants.MAX_ACTIVE_PARTY and actor_id not in party_ids
+	if active:
+		party_ids.append(actor_id)
+	var hero_name: String = String(DataManager.characters[actor_id].get("name", actor_id))
+	var suffix: String = "加入队伍！" if active else "加入旅团（可在手账整编）"
+	EventBus.toast_requested.emit("%s  %s" % [hero_name, suffix], GameConstants.TOAST_INFO)
+	return true
 
 
 func get_inspect_count(interactable_id: String) -> int:
@@ -536,7 +589,10 @@ func finish_morning_step(id: String, target: String) -> bool:
 	var next: String = _morning.next_stage()
 	var record: String = _morning.step().target
 	if next.is_empty():
-		party_ids.append(DataManager.journey.morning.friend.actor)
+		var friend_id: String = String(DataManager.journey.morning.friend.actor)
+		party_ids.append(friend_id)
+		if friend_id not in recruited_ids:
+			recruited_ids.append(friend_id)
 		_morning = null
 		if "skit_shield_egg" not in unlocked_skits:
 			unlocked_skits.append("skit_shield_egg")
@@ -1477,7 +1533,7 @@ func _record_inspection(interactable_id: String) -> void:
 func _valid_actions(actions: Variant) -> bool:
 	return InteractionRules.valid_actions(actions, {
 		"items": DataManager.items, "books": DataManager.books, "regions": DataManager.REGION_DIRS,
-		"codex": DataManager.codex_entries, "skits": DataManager.skits,
+		"codex": DataManager.codex_entries, "skits": DataManager.skits, "characters": DataManager.characters,
 	})
 
 
@@ -1548,6 +1604,8 @@ func _apply_single_action(action: Dictionary) -> void:
 			for actor: String in party_ids:
 				vitals.erase(actor)
 			EventBus.toast_requested.emit("全队 HP、SP 恢复", GameConstants.TOAST_INFO)
+		GameConstants.EFFECT_JOIN_PARTY:
+			_join_party_actor(action.id)
 		GameConstants.EFFECT_SET_FLAG:
 			_write_flag(action.key, action.get("value", true))
 		GameConstants.EFFECT_TOAST:
@@ -1694,6 +1752,7 @@ func to_save_dict() -> Dictionary:
 		"world_minutes": world_minutes,
 		"meal_until": _saved_meals(),
 		"party_ids": party_ids.duplicate(),
+		"recruited_ids": recruited_ids.duplicate(),
 		"inspect_counts": inspect_counts.duplicate(true),
 		"path_action_used": path_action_used.duplicate(true),
 		"flags": flags.duplicate(true),
@@ -1771,6 +1830,10 @@ func from_save_dict(data: Dictionary, keep_menu: bool = false) -> void:
 	if version >= GameConstants.POSITION_SAVE_VERSION and room_id == current_room_id:
 		_restore_position(data)
 	party_ids = SaveRecord.party(data, DataManager.characters, party_ids)
+	recruited_ids = _filter_valid_ids(data.get("recruited_ids", []), DataManager.characters)
+	for member_id: String in party_ids:
+		if member_id not in recruited_ids:
+			recruited_ids.append(member_id)
 
 	if data.get("inspect_counts") is Dictionary:
 		for k: String in (data["inspect_counts"] as Dictionary).keys():
@@ -1895,6 +1958,9 @@ func _restore_morning(data: Dictionary) -> void:
 	var town: Dictionary = DataManager.rooms[current_room_id]
 	if not id is String or id not in MorningRoute.STAGES or has_flag("flag_seen_pickle_seal") or town.region != GameConstants.DEFAULT_REGION_ID or town.has("encounters"):
 		party_ids = DataManager.get_initial_party_ids()
+		for member_id: String in party_ids:
+			if member_id not in recruited_ids:
+				recruited_ids.append(member_id)
 		return
 	if id == "attic" and current_room_id != GameConstants.DEFAULT_ROOM_ID:
 		id = "letter"

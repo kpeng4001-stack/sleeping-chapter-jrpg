@@ -2302,6 +2302,66 @@
         },
         {
           "condition": {
+            "flag": "flag_joe_letter_03_done"
+          },
+          "lines": [
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "happy",
+              "text": "那幅《晴空素描》原是寄给大司祭的？难怪那年他托我带厚围巾。"
+            },
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "neutral",
+              "text": "等你们去了佩尔拉港，再来我邮包里翻翻有没有旧信。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_joe_letter_03_started"
+          },
+          "lines": [
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "happy",
+              "text": "《晴空素描》别弄折了。上寒钟修道院，放饭堂代收木桌就行。",
+              "emphasis": "饭堂代收木桌"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_ch2_arrived"
+          },
+          "lines": [
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "happy",
+              "text": "听说你们都走到霜镜高地了？正好，夹层里翻出第三封旧信。"
+            },
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "neutral",
+              "text": "《晴空素描》，寄给寒钟修道院第十三扇窗的年轻修士，搁饭堂代收桌吧。",
+              "emphasis": "寒钟修道院"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_joe_letter_03_started",
+              "value": true
+            }
+          ]
+        },
+        {
+          "condition": {
             "flag": "flag_joe_letter_02_done"
           },
           "lines": [

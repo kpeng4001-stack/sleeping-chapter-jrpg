@@ -500,6 +500,200 @@ vertical_alignment = 1
 clip_text = true
 theme_override_font_sizes/font_size = 21
 
+[node name="Portrait2" type="TextureRect" parent="Status"]
+visible = false
+material = ExtResource("locket")
+offset_left = 26.0
+offset_top = 120.0
+offset_right = 70.0
+offset_bottom = 164.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name2" type="Label" parent="Status"]
+visible = false
+offset_left = 84.0
+offset_top = 120.0
+offset_right = 200.0
+offset_bottom = 146.0
+theme_type_variation = &"AccentLabel"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+theme_override_font_sizes/font_size = 18
+
+[node name="HP2" type="Label" parent="Status"]
+visible = false
+offset_left = 204.0
+offset_top = 120.0
+offset_right = 385.0
+offset_bottom = 146.0
+theme_type_variation = &"Label"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+theme_override_font_sizes/font_size = 17
+
+[node name="SP2" type="Label" parent="Status"]
+visible = false
+offset_left = 389.0
+offset_top = 120.0
+offset_right = 525.0
+offset_bottom = 146.0
+theme_type_variation = &"Label"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+theme_override_font_sizes/font_size = 17
+
+[node name="BP2" type="Label" parent="Status"]
+visible = false
+offset_left = 526.0
+offset_top = 120.0
+offset_right = 683.0
+offset_bottom = 146.0
+theme_type_variation = &"AccentLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+theme_override_font_sizes/font_size = 16
+
+[node name="Symbol" type="TextureRect" parent="Status/BP2"]
+offset_left = 17.0
+offset_top = 2.0
+offset_right = 39.0
+offset_bottom = 24.0
+mouse_filter = 2
+texture_filter = 2
+expand_mode = 1
+
+[node name="Health2" type="ProgressBar" parent="Status"]
+visible = false
+offset_left = 84.0
+offset_top = 149.0
+offset_right = 340.0
+offset_bottom = 160.0
+show_percentage = false
+theme_type_variation = &"HealthBar"
+
+[node name="Spirit2" type="ProgressBar" parent="Status"]
+visible = false
+offset_left = 356.0
+offset_top = 149.0
+offset_right = 505.0
+offset_bottom = 160.0
+show_percentage = false
+theme_type_variation = &"SpiritBar"
+
+[node name="Pips2" type="Label" parent="Status"]
+visible = false
+offset_left = 529.0
+offset_top = 143.0
+offset_right = 673.0
+offset_bottom = 170.0
+theme_type_variation = &"AccentLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+theme_override_font_sizes/font_size = 18
+
+[node name="Portrait3" type="TextureRect" parent="Status"]
+visible = false
+material = ExtResource("locket")
+offset_left = 26.0
+offset_top = 140.0
+offset_right = 62.0
+offset_bottom = 176.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name3" type="Label" parent="Status"]
+visible = false
+offset_left = 74.0
+offset_top = 140.0
+offset_right = 190.0
+offset_bottom = 164.0
+theme_type_variation = &"AccentLabel"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+theme_override_font_sizes/font_size = 16
+
+[node name="HP3" type="Label" parent="Status"]
+visible = false
+offset_left = 194.0
+offset_top = 140.0
+offset_right = 375.0
+offset_bottom = 164.0
+theme_type_variation = &"Label"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+theme_override_font_sizes/font_size = 16
+
+[node name="SP3" type="Label" parent="Status"]
+visible = false
+offset_left = 379.0
+offset_top = 140.0
+offset_right = 515.0
+offset_bottom = 164.0
+theme_type_variation = &"Label"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+theme_override_font_sizes/font_size = 16
+
+[node name="BP3" type="Label" parent="Status"]
+visible = false
+offset_left = 526.0
+offset_top = 140.0
+offset_right = 683.0
+offset_bottom = 164.0
+theme_type_variation = &"AccentLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+theme_override_font_sizes/font_size = 15
+
+[node name="Symbol" type="TextureRect" parent="Status/BP3"]
+offset_left = 17.0
+offset_top = 2.0
+offset_right = 37.0
+offset_bottom = 22.0
+mouse_filter = 2
+texture_filter = 2
+expand_mode = 1
+
+[node name="Health3" type="ProgressBar" parent="Status"]
+visible = false
+offset_left = 74.0
+offset_top = 165.0
+offset_right = 330.0
+offset_bottom = 175.0
+show_percentage = false
+theme_type_variation = &"HealthBar"
+
+[node name="Spirit3" type="ProgressBar" parent="Status"]
+visible = false
+offset_left = 346.0
+offset_top = 165.0
+offset_right = 505.0
+offset_bottom = 175.0
+show_percentage = false
+theme_type_variation = &"SpiritBar"
+
+[node name="Pips3" type="Label" parent="Status"]
+visible = false
+offset_left = 529.0
+offset_top = 159.0
+offset_right = 673.0
+offset_bottom = 183.0
+theme_type_variation = &"AccentLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+theme_override_font_sizes/font_size = 16
+
 [node name="Minus" type="Button" parent="Status"]
 offset_left = 24.0
 offset_top = 233.0

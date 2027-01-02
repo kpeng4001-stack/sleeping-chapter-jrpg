@@ -137,7 +137,7 @@ func _physics_process(delta: float) -> void:
 	if moved_dist >= GameConstants.FOLLOWER_STEP_DIST:
 		path_points.push_front(position)
 		_last_sample_pos = position
-		if path_points.size() > 80:
+		if path_points.size() > 120:
 			path_points.pop_back()
 
 	_update_sensor_position()

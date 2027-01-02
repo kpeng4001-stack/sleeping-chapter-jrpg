@@ -2,6 +2,7 @@ class_name WorldMap
 extends Node2D
 
 const INTERACTABLE_SCENE: PackedScene = preload("res://scenes/entities/interactable.tscn")
+const FOLLOWER_SCENE: PackedScene = preload("res://scenes/entities/follower.tscn")
 const ENEMY_SCENE: PackedScene = preload("res://scenes/entities/field_enemy.tscn")
 const PORTAL_SCENE: PackedScene = preload("res://scenes/entities/portal.tscn")
 const WIND_SWAY_SHADER: Shader = preload("res://assets/shaders/wind_sway.gdshader")
@@ -28,6 +29,8 @@ var _assets := RoomAssets.new()
 var _scenery: RoomScenery
 var _friend: Interactable
 var _follower_id: String
+var _extra_followers: Array[Follower] = []
+var _extra_follower_ids: Array[String] = []
 var _stored: Dictionary[String, RoomScenery] = {}
 var _window_views: Array[Sprite2D] = []
 var _street_lamps: Array[Dictionary] = []
@@ -138,6 +141,8 @@ func _stage_dialogue(payload: Dictionary) -> void:
 		_stage.board(config.railcar)
 	player.anim_sprite.hide()
 	follower.anim_sprite.hide()
+	for extra: Follower in _extra_followers:
+		extra.anim_sprite.hide()
 	_camera_home = player.camera.position
 	player.camera.position = MapGeometry.vector(config.focus, player.position) + offset - player.position
 	player.camera.reset_smoothing()
@@ -232,6 +237,8 @@ func _clear_stage(_meta: Dictionary) -> void:
 	_stage = null
 	player.anim_sprite.show()
 	follower.anim_sprite.show()
+	for extra: Follower in _extra_followers:
+		extra.anim_sprite.show()
 	player.camera.position = _camera_home
 	player.camera.reset_smoothing()
 
@@ -295,6 +302,9 @@ func _resolve_cue_actor(actor_id: String) -> Node2D:
 		return player
 	if actor_id == GameState.get_follower_id() and follower.visible:
 		return follower
+	for i: int in _extra_follower_ids.size():
+		if _extra_follower_ids[i] == actor_id and i < _extra_followers.size() and _extra_followers[i].visible:
+			return _extra_followers[i]
 	var npc: Node2D = entities_layer.get_node_or_null("Npc_" + actor_id) as Node2D
 	if npc != null and npc.visible:
 		return npc
@@ -440,12 +450,28 @@ func build_layout(cfg: Dictionary, spawn_key: String) -> void:
 func _set_follower() -> void:
 	_follower_id = GameState.get_follower_id()
 	follower.configure_character(_follower_id, player, GameConstants.FOLLOWER_TRAIL_SPACING)
+	var extras: Array[String] = GameState.get_follower_ids()
+	if not extras.is_empty():
+		extras.remove_at(0)
+	_extra_follower_ids = extras
+	while _extra_followers.size() < extras.size():
+		var slot: Follower = FOLLOWER_SCENE.instantiate() as Follower
+		slot.name = "ExtraFollower%d" % _extra_followers.size()
+		entities_layer.add_child(slot)
+		_extra_followers.append(slot)
+	for i: int in _extra_followers.size():
+		var slot: Follower = _extra_followers[i]
+		slot.follow_distance = GameConstants.FOLLOWER_FOLLOW_DIST + 34.0 * (i + 1)
+		slot.configure_character(extras[i] if i < extras.size() else "", player, GameConstants.FOLLOWER_TRAIL_SPACING)
 
 
 func _sync_company() -> void:
 	if GameState.current_room_id != _room_id:
 		return
-	if _follower_id != GameState.get_follower_id():
+	var current_extras: Array[String] = GameState.get_follower_ids()
+	if not current_extras.is_empty():
+		current_extras.remove_at(0)
+	if _follower_id != GameState.get_follower_id() or _extra_follower_ids != current_extras:
 		_set_follower()
 	if _room_id != GameConstants.TOWN_ROOM_ID:
 		return
@@ -596,7 +622,7 @@ func _clear_dynamic_nodes() -> void:
 	_convoy = null
 	for layer: Node2D in [entities_layer, portals_layer, decor_back_layer, decor_front_layer, collision_bodies, lights_layer]:
 		for child: Node in layer.get_children():
-			if child == player or child == follower:
+			if child == player or child == follower or child in _extra_followers:
 				continue
 			layer.remove_child(child)
 			child.queue_free()

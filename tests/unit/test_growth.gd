@@ -427,7 +427,7 @@ func _test_weapon_sets() -> void:
 		_check.call(preview.combat_after == combat and fight.unit(GameState.party_ids.find(actor)).combat == combat, "Derived equipment totals match after reload " + weapon)
 		_check.call(GameState.equip(pair.accessory, "") and GameState.equipped_stats(actor) == preview.before, "Removing accessory reverses bonus " + weapon)
 		_check.call(GameState.combat_stats(actor) == preview.combat_before, "Removing an accessory restores combat stats " + weapon)
-	_check.call(checked == 8, "All eight weapons tested")
+	_check.call(checked == DataManager.battle_rules.gear_pairs.size(), "All paired weapons tested")
 	GameState.reset_new_game()
 
 

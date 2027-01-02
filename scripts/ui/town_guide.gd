@@ -39,7 +39,10 @@ const SITES := {
 	"room_red_shift": ["换班房", Vector2(0.586, 0.166)],
 	"room_iron_pot": ["铁砧酒馆", Vector2(0.362, 0.088)],
 	"room_ember_hall": ["锻炉大厅", Vector2(0.165, 0.188)],
-	"room_frost_springs": ["白雾温泉乡", Vector2(0.858, 0.078)]
+	"room_frost_springs": ["白雾温泉乡", Vector2(0.858, 0.078)],
+	"room_cold_bell_abbey": ["寒钟修道院", Vector2(0.858, 0.168)],
+	"room_ice_corridor": ["冰晶回廊", Vector2(0.620, 0.078)],
+	"room_frost_sanctum": ["霜镜祭坛", Vector2(0.362, 0.246)]
 }
 
 enum Zoom { WORLD, REGION, TOWN }
@@ -332,7 +335,21 @@ func _draw_region() -> void:
 				draw_dashed_line(start, end, GOLD, 3, 7)
 	_site_rows.clear()
 	var last_land: String = ""
-	var y: int = 152
+	var visible_sites: Array[String] = []
+	for id: String in SITES:
+		if id == _site or id in _travel_sites or _travel_sites.is_empty():
+			visible_sites.append(id)
+	var groups: int = 0
+	var prev_group: String = ""
+	for id: String in visible_sites:
+		var g: String = DataManager.rooms[id].region
+		if g != prev_group:
+			groups += 1
+			prev_group = g
+	var avail_h: int = 620 - groups * 36 - maxi(0, groups - 1) * 6
+	var row_step: int = clampi(floori(float(avail_h) / float(maxi(1, visible_sites.size()))), 24, 38)
+	var row_font: int = 16 if row_step < 30 else 20
+	var y: int = 148
 	for id: String in SITES:
 		var site: Array = SITES[id]
 		var current: bool = id == _site
@@ -341,28 +358,31 @@ func _draw_region() -> void:
 		var point: Vector2 = area.position + area.size * Vector2(site[1])
 		var land: String = DataManager.rooms[id].region
 		var fill: Color = Color("28485e") if land == "frost_mirror" else (Color("4e2e24") if land == "red_canyon" else Color("273c37"))
-		_stamp(point, site[0], current, not current and not unlocked and not _travel_sites.is_empty(), fill, chosen)
+		if current or unlocked or _travel_sites.is_empty():
+			_stamp(point, site[0], current, not current and not unlocked and not _travel_sites.is_empty(), fill, chosen)
+		if id not in visible_sites:
+			continue
 		if land != last_land:
 			if not last_land.is_empty():
-				y += 10
+				y += 6
 			last_land = land
-			_write(Vector2(806, y), LANDS[land][0], 126, 24, INK, true)
-			_write(Vector2(918, y), "%d%%" % GameState.get_region_progress(land), 77, 20, TEAL, true, HORIZONTAL_ALIGNMENT_RIGHT)
-			draw_line(Vector2(806, y + 10), Vector2(996, y + 10), Color("ac7648"), 2)
-			y += 43
-		_site_rows[id] = Rect2(796, y - 27, 204, 36)
+			_write(Vector2(806, y), LANDS[land][0], 126, 22 if row_step < 30 else 24, INK, true)
+			_write(Vector2(918, y), "%d%%" % GameState.get_region_progress(land), 77, 19, TEAL, true, HORIZONTAL_ALIGNMENT_RIGHT)
+			draw_line(Vector2(806, y + 8), Vector2(996, y + 8), Color("ac7648"), 2)
+			y += 34 if row_step < 30 else 41
+		_site_rows[id] = Rect2(796, y - row_step + 10, 204, row_step - 2)
 		if current:
-			draw_texture_rect(BRUSH, Rect2(792, y - 30, 209, 41), false)
-			_write(Vector2(822, y), String(site[0]), 149, 20, CREAM, true, HORIZONTAL_ALIGNMENT_CENTER)
+			draw_texture_rect(BRUSH, Rect2(792, y - row_step + 8, 209, row_step + 2), false)
+			_write(Vector2(822, y), String(site[0]), 149, row_font, CREAM, true, HORIZONTAL_ALIGNMENT_CENTER)
 		elif chosen:
-			draw_rect(Rect2(798, y - 26, 200, 34), Color("7f2b18"))
-			draw_rect(Rect2(798, y - 26, 200, 34), GOLD, false, 1.5)
-			_write(Vector2(811, y), "✦  " + String(site[0]), 182, 20, GOLD, true)
+			draw_rect(Rect2(798, y - row_step + 10, 200, row_step - 3), Color("7f2b18"))
+			draw_rect(Rect2(798, y - row_step + 10, 200, row_step - 3), GOLD, false, 1.5)
+			_write(Vector2(811, y), "✦  " + String(site[0]), 182, row_font, GOLD, true)
 		elif unlocked:
-			_write(Vector2(811, y), "✦  " + String(site[0]), 182, 20, TEAL, false)
+			_write(Vector2(811, y), "✦  " + String(site[0]), 182, row_font, TEAL, false)
 		else:
-			_write(Vector2(811, y), "·   " + String(site[0]), 182, 20, Color("7d6552") if not _travel_sites.is_empty() else INK, false)
-		y += 38
+			_write(Vector2(811, y), "·   " + String(site[0]), 182, row_font, Color("7d6552") if not _travel_sites.is_empty() else INK, false)
+		y += row_step
 	_write(Vector2(798, 780), "◆  当前所在地", 205, 19, RUST, true, HORIZONTAL_ALIGNMENT_CENTER)
 	if not _travel_targets().is_empty():
 		var gp: bool = GameState.gamepad_mode

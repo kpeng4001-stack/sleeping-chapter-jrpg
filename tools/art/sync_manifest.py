@@ -27,6 +27,14 @@ def _infer_category(rel: str) -> str:
         return "ui"
     if rel.startswith("assets/sprites/enemies/"):
         return "enemy"
+    if rel.startswith("assets/sprites/gaits/"):
+        return "gait"
+    if rel.startswith("assets/sprites/windbell/battle/"):
+        return "windbell_battle"
+    if rel.startswith(("assets/sprites/frost_mirror/", "assets/sprites/coral_port/",
+                       "assets/sprites/emerald_forest/", "assets/sprites/white_sand/",
+                       "assets/sprites/star_island/")):
+        return "background"
     if rel.startswith("assets/sprites/effects/"):
         return "effect"
     if rel.startswith("assets/tilesets/") or "/tilesets/" in rel:
@@ -43,6 +51,9 @@ def _infer_category(rel: str) -> str:
 
 
 def _infer_region(rel: str) -> str:
+    for region in ("frost_mirror", "red_canyon", "coral_port", "emerald_forest", "white_sand", "star_island"):
+        if region in rel:
+            return region
     if "greenfield" in rel or "windmill" in rel or "pickle" in rel or "cat_dough" in rel:
         return "greenfield"
     if rel.startswith("assets/sprites/ui/") or rel.startswith("assets/audio/sfx/"):
@@ -64,6 +75,7 @@ def sync_manifest() -> dict:
         rel = str(p.relative_to(ROOT)).replace("\\", "/")
         cat = _infer_category(rel)
         key = f"{cat}_{p.stem}"
+        manifest_cat = "enemy" if cat == "gait" else ("battle" if cat == "windbell_battle" else cat)
         prev = existing_by_path.get(rel)
         if prev:
             key = prev[0]
@@ -71,7 +83,7 @@ def sync_manifest() -> dict:
         else:
             entry = {
                 "path": rel,
-                "category": cat,
+                "category": manifest_cat,
                 "region": _infer_region(rel),
                 "tier": "procedural",
                 "protected": False,

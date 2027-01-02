@@ -49,6 +49,7 @@ func setup(engine: BattleEngine) -> void:
 		child.queue_free()
 	var units: Array = engine.result().units
 	var count: int = _foe_count(units)
+	var hero_total: int = units.size() - count
 	var foe_index: int = 0
 	for unit: Dictionary in units:
 		if unit.enemy:
@@ -61,7 +62,7 @@ func setup(engine: BattleEngine) -> void:
 			var hero: AnimatedSprite2D = AnimatedSprite2D.new()
 			BattlePoses.configure(hero, unit.id)
 			hero.flip_h = true
-			hero.position = Vector2(193, 236) + Vector2(124, 153) * unit.slot
+			hero.position = _hero_position(unit.slot, hero_total)
 			var ground: Sprite2D = Sprite2D.new()
 			ground.texture = preload("res://assets/sprites/effects/light_radial_soft.png")
 			ground.position = hero.position + Vector2(0, 72)
@@ -183,6 +184,14 @@ func _foe_count(units: Array) -> int:
 	for unit: Dictionary in units:
 		count += int(unit.enemy)
 	return count
+
+
+func _hero_position(slot: int, total: int) -> Vector2:
+	if total <= 2:
+		return Vector2(193, 236) + Vector2(124, 153) * slot
+	if total == 3:
+		return [Vector2(168, 224), Vector2(260, 314), Vector2(344, 404)][clampi(slot, 0, 2)]
+	return [Vector2(148, 210), Vector2(222, 276), Vector2(292, 344), Vector2(360, 412)][clampi(slot, 0, 3)]
 
 
 func _spawn_foe(unit: Dictionary, point: Vector2, count: int) -> void:

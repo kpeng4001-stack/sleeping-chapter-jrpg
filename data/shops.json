@@ -537,6 +537,35 @@
           }
         }
       }
+    },
+    "abbey_steward": {
+      "name": "寒钟暖炉歇脚处",
+      "host": "npc_noah",
+      "caption": "外头雪大，在修道院暖炉边歇口气，回满体力再上冰廊吧。",
+      "goods": [],
+      "resale": 0.5,
+      "rest": true
+    },
+    "abbey_hearth_anvil": {
+      "name": "霜银锻炉与补给架",
+      "host": "npc_brann",
+      "forge": true,
+      "lesson": "abbey_hearth_bellows",
+      "goods": [
+        "snow_bow",
+        "frost_shield",
+        "iron_sand"
+      ],
+      "shelves": [
+        [
+          "hot_spring_egg",
+          "abbey_lamb_stew",
+          "charcoal"
+        ]
+      ],
+      "caption": "先拉炉旁冷风箱引旺松炭，就能用霜银工艺重铸旧武器，也备有温泉蛋与羊汤。",
+      "resale": 0.5,
+      "rest": false
     }
   }
 }

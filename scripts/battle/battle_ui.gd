@@ -76,7 +76,7 @@ var _finish_tween: Tween
 func _ready() -> void:
 	_forecast.name = "Forecast"
 	$Commands.add_child(_forecast)
-	for i: int in 2:
+	for i: int in GameConstants.MAX_ACTIVE_PARTY:
 		var row: PartyRow = PartyRow.new(status, i)
 		row.health.draw.connect(_draw_party_trail.bind(row))
 		_party_rows.append(row)
@@ -99,8 +99,8 @@ func _ready() -> void:
 		value.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		value.offset_right = -button.get_theme_stylebox("normal", "IconOrder").get_margin(SIDE_RIGHT)
 		_buttons.append(button)
-	$Status/BP0/Symbol.texture = get_theme_icon(&"bp", &"Combat")
-	$Status/BP1/Symbol.texture = get_theme_icon(&"bp", &"Combat")
+	for i: int in GameConstants.MAX_ACTIVE_PARTY:
+		status.get_node("BP%d/Symbol" % i).texture = get_theme_icon(&"bp", &"Combat")
 	$Status/Boost/Symbol.texture = get_theme_icon(&"boost", &"Combat")
 	_bind_command(plus, _change_boost.bind(1))
 	_bind_command(minus, _change_boost.bind(-1))
@@ -201,6 +201,7 @@ func open(engine: BattleEngine) -> void:
 	$Finish/Panel.scale = Vector2.ONE
 	$Finish/Panel.modulate = Color.WHITE
 	show()
+	_layout_party_rows(GameState.party_ids.size())
 	cast.setup(battle)
 	for i: int in _party_rows.size():
 		if i < GameState.party_ids.size():
@@ -347,8 +348,49 @@ func _update_status() -> void:
 	$Top/Next.text = "[color=#bfa17a]下轮[/color]  " + _order_text(battle.next_order(), false)
 	var active: int = battle.current_actor()
 	$Status/Active.visible = active >= 0 and not battle.unit(active).enemy
-	$Status/Active.position.y = 13 + maxi(active, 0) * 77
+	var layout: Dictionary = _party_layout(GameState.party_ids.size())
+	$Status/Active.position.y = float(layout.top) + maxi(active, 0) * float(layout.step)
+	$Status/Active.size.y = float(layout.height)
 	_update_party()
+
+
+func _party_layout(count: int) -> Dictionary:
+	if count <= 2:
+		return {"top": 13.0, "step": 77.0, "height": 77.0, "face": 69.0, "text_x": 111.0, "hp_x": 228.0, "sp_x": 411.0, "hp_w": 240.0, "sp_x_bar": 368.0, "sp_w": 137.0, "bar_y": 44.0, "bar_h": 13.0, "pip_y": 34.0, "font": 19, "pip_font": 21, "hint_y": 179.0}
+	if count == 3:
+		return {"top": 8.0, "step": 56.0, "height": 54.0, "face": 44.0, "text_x": 82.0, "hp_x": 200.0, "sp_x": 384.0, "hp_w": 258.0, "sp_x_bar": 356.0, "sp_w": 149.0, "bar_y": 32.0, "bar_h": 11.0, "pip_y": 24.0, "font": 17, "pip_font": 18, "hint_y": 180.0}
+	return {"top": 6.0, "step": 44.0, "height": 42.0, "face": 36.0, "text_x": 72.0, "hp_x": 188.0, "sp_x": 374.0, "hp_w": 268.0, "sp_x_bar": 354.0, "sp_w": 151.0, "bar_y": 25.0, "bar_h": 9.0, "pip_y": 18.0, "font": 15, "pip_font": 16, "hint_y": 184.0}
+
+
+func _layout_party_rows(count: int) -> void:
+	var lay: Dictionary = _party_layout(count)
+	hint.position.y = float(lay.hint_y)
+	hint.size.y = 228.0 - float(lay.hint_y)
+	for i: int in _party_rows.size():
+		var row: PartyRow = _party_rows[i]
+		var y: float = float(lay.top) + i * float(lay.step)
+		var face: float = float(lay.face)
+		row.portrait.position = Vector2(26.0, y + (float(lay.height) - face) * 0.5)
+		row.portrait.size = Vector2(face, face)
+		row.name.position = Vector2(float(lay.text_x), y + 4.0)
+		row.name.size = Vector2(float(lay.hp_x) - float(lay.text_x) - 6.0, 26.0)
+		row.name.add_theme_font_size_override("font_size", int(lay.font) + 1)
+		row.hp.position = Vector2(float(lay.hp_x), y + 4.0)
+		row.hp.size = Vector2(float(lay.sp_x) - float(lay.hp_x) - 4.0, 26.0)
+		row.hp.add_theme_font_size_override("font_size", int(lay.font))
+		row.sp.position = Vector2(float(lay.sp_x), y + 4.0)
+		row.sp.size = Vector2(140.0, 26.0)
+		row.sp.add_theme_font_size_override("font_size", int(lay.font))
+		row.bp.position = Vector2(526.0, y + 3.0)
+		row.bp.size = Vector2(157.0, 24.0)
+		row.bp.add_theme_font_size_override("font_size", int(lay.font) - 1)
+		row.health.position = Vector2(float(lay.text_x), y + float(lay.bar_y))
+		row.health.size = Vector2(float(lay.hp_w), float(lay.bar_h))
+		row.spirit.position = Vector2(float(lay.sp_x_bar), y + float(lay.bar_y))
+		row.spirit.size = Vector2(float(lay.sp_w), float(lay.bar_h))
+		row.pips.position = Vector2(529.0, y + float(lay.pip_y))
+		row.pips.size = Vector2(144.0, 26.0)
+		row.pips.add_theme_font_size_override("font_size", int(lay.pip_font))
 
 
 func _update_party() -> void:

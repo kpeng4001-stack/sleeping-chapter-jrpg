@@ -113,6 +113,8 @@ class _Campaign:
                 self.actions(act["rewards"], *gate)
             elif kind == "add_item":
                 self.allow("items." + act["id"], *conditions)
+            elif kind == "join_party":
+                self.allow("actors." + act["id"], *conditions)
             elif kind.startswith("unlock_"):
                 table = {"unlock_book": "books", "unlock_skit": "skits", "unlock_codex": "codex"}[kind]
                 self.allow(table + "." + act["id"], *conditions)
@@ -197,9 +199,8 @@ class _Campaign:
                 for branch in _branches(entries[i]):
                     self.actions(branch, source, *requires)
             for spec in obj.get("path_actions", {}).values():
-                if spec["actor"] in actors:
-                    cost = "items." + spec["cost_item"] if spec.get("cost_item") else None
-                    self.actions(spec.get("actions", []), source, cost)
+                cost = "items." + spec["cost_item"] if spec.get("cost_item") else None
+                self.actions(spec.get("actions", []), source, "actors." + spec["actor"], cost)
 
         for actor in actors:
             previous = tables["battle_rules"]["growth"]["unlock_flag"]
@@ -240,6 +241,8 @@ def check(data: dict, root: Path) -> list[str]:
     scenes = {s["flag"] for s in steps if "first_inspection" not in s}
     errors = []
     campaign = _Campaign(tables)
+    for actor in actors:
+        campaign.allow("actors." + actor)
     campaign.world(ids)
     campaign.shops()
     campaign.stories(actors, scenes, errors)

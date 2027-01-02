@@ -170,6 +170,50 @@
       "window": {
         "path": "res://assets/audio/bgm/window.ogg",
         "gain_db": -5
+      },
+      "frost_springs": {
+        "path": "res://assets/audio/bgm/frost_springs.ogg",
+        "gain_db": -5
+      },
+      "frost_snowfall": {
+        "path": "res://assets/audio/bgm/frost_snowfall.ogg",
+        "gain_db": -5
+      },
+      "frost_chime": {
+        "path": "res://assets/audio/bgm/frost_chime.ogg",
+        "gain_db": -10,
+        "bpm": 96
+      },
+      "frost_abbey": {
+        "path": "res://assets/audio/bgm/frost_abbey.ogg",
+        "gain_db": -5
+      },
+      "frost_archive": {
+        "path": "res://assets/audio/bgm/frost_archive.ogg",
+        "gain_db": -5
+      },
+      "frost_organ": {
+        "path": "res://assets/audio/bgm/frost_organ.ogg",
+        "gain_db": -10,
+        "bpm": 84
+      },
+      "frost_skirmish": {
+        "path": "res://assets/audio/bgm/frost_skirmish.ogg",
+        "gain_db": -5
+      },
+      "frost_boss": {
+        "path": "res://assets/audio/bgm/frost_boss.ogg",
+        "gain_db": -6
+      },
+      "frost_pulse": {
+        "path": "res://assets/audio/bgm/frost_pulse.ogg",
+        "gain_db": -10,
+        "bpm": 148
+      },
+      "frost_bells": {
+        "path": "res://assets/audio/bgm/frost_bells.ogg",
+        "gain_db": -10,
+        "bpm": 148
       }
     },
     "score": {
@@ -296,6 +340,44 @@
           "drums",
           "charge"
         ]
+      },
+      "frost_springs": {
+        "bpm": 96,
+        "bar": 3,
+        "alternates": [
+          "frost_snowfall"
+        ],
+        "flag": "flag_ch2_seal_obtained",
+        "parts": [
+          "frost_chime"
+        ]
+      },
+      "frost_abbey": {
+        "bpm": 84,
+        "bar": 4,
+        "alternates": [
+          "frost_archive"
+        ],
+        "flag": "flag_ch2_seal_obtained",
+        "parts": [
+          "frost_organ"
+        ]
+      },
+      "frost_skirmish": {
+        "bpm": 144,
+        "bar": 4,
+        "parts": [
+          "drums",
+          "charge"
+        ]
+      },
+      "frost_boss": {
+        "bpm": 148,
+        "bar": 4,
+        "parts": [
+          "frost_pulse",
+          "frost_bells"
+        ]
       }
     },
     "ambience": {
@@ -334,6 +416,10 @@
       "mill": {
         "path": "res://assets/audio/ambience/mill.ogg",
         "gain_db": -10
+      },
+      "snow_wind": {
+        "path": "res://assets/audio/ambience/snow_wind.ogg",
+        "gain_db": -9
       }
     },
     "sfx": {
@@ -478,6 +564,33 @@
           "step_wood_b"
         ],
         "indoor": true
+      },
+      "frost_springs": {
+        "music": "frost_springs",
+        "ambience": "snow_wind",
+        "steps": [
+          "step_stone",
+          "step_stone_b"
+        ],
+        "indoor": false
+      },
+      "frost_abbey": {
+        "music": "frost_abbey",
+        "ambience": "",
+        "steps": [
+          "step_stone",
+          "step_stone_b"
+        ],
+        "indoor": true
+      },
+      "frost_sanctum": {
+        "music": "frost_abbey",
+        "ambience": "snow_wind",
+        "steps": [
+          "step_stone",
+          "step_stone_b"
+        ],
+        "indoor": false
       }
     },
     "rooms": {
@@ -492,7 +605,7 @@
       "room_iron_pot": "shift",
       "room_ember_hall": "foundry",
       "room_copper_forge": "foundry",
-      "room_frost_springs": "road",
+      "room_frost_springs": "frost_springs",
       "room_red_anvil": "indoors",
       "room_field_goods": "indoors",
       "room_mint_leaf": "indoors",
@@ -505,7 +618,10 @@
       "room_home_post": "indoors",
       "room_home_fisher": "indoors",
       "room_home_farm": "indoors",
-      "room_home_bird": "indoors"
+      "room_home_bird": "indoors",
+      "room_cold_bell_abbey": "frost_abbey",
+      "room_ice_corridor": "frost_abbey",
+      "room_frost_sanctum": "frost_sanctum"
     },
     "battle_default": "battle",
     "battle_rooms": {
@@ -513,16 +629,20 @@
       "room_bell_meadow": "meadow_skirmish",
       "room_old_windmill_ruin": "ridge_skirmish",
       "room_wind_cellar": "cellar_skirmish",
-      "room_ember_hall": "forge_skirmish"
+      "room_ember_hall": "forge_skirmish",
+      "room_ice_corridor": "frost_skirmish",
+      "room_frost_sanctum": "frost_skirmish"
     },
     "encounters": {
       "ember_colossus": "colossus",
       "windmill_guardian": "guardian",
-      "cellar_star": "star_chase"
+      "cellar_star": "star_chase",
+      "frost_sanctum_boss": "frost_boss"
     },
     "story": {
       "dlg_borrow_seal": "seal",
-      "dlg_loan": "seal"
+      "dlg_loan": "seal",
+      "dlg_frost_august": "seal"
     },
     "weapons": {
       "bow": "bow",
@@ -630,7 +750,12 @@
       "skill_last_run": "gust",
       "skill_pounce": "swing",
       "skill_rebound": "bell_peck",
-      "skill_prowl": "swing"
+      "skill_prowl": "swing",
+      "frost_scale": "gust",
+      "snow_kick": "impact",
+      "bell_toll": "bell_peck",
+      "mirror_chill": "seal_resonance",
+      "winter_bell": "bell_peck"
     },
     "opening_track": "overture",
     "prelude_zone": "bridge_memory",
