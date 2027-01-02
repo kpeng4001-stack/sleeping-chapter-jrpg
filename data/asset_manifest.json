@@ -6576,6 +6576,17 @@
         447
       ]
     },
+    "ui_arsenal_weapons": {
+      "path": "assets/sprites/ui/arsenal_weapons.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        480,
+        384
+      ]
+    },
     "ui_atlas_action": {
       "path": "assets/sprites/ui/atlas_action.svg",
       "category": "ui",

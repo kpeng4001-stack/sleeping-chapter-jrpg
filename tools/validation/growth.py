@@ -368,6 +368,7 @@ def _weapon_trials(data: dict) -> list[str]:
 def _reforge(data: dict) -> list[str]:
     stages = data["battle_rules"]["battle_rules"].get("reforge")
     order = ["red_canyon", "frost_mirror", "coral_port", "emerald_forest", "white_sand"]
+    weapon_types = ("bow", "shield", "staff", "dagger", "sword", "axe")
     if not isinstance(stages, list) or len(stages) != len(order):
         return ["[Growth] Invalid reforge stages"]
     errors = []
@@ -375,11 +376,11 @@ def _reforge(data: dict) -> list[str]:
     rooms = data["rooms"]["rooms"]
     props = data["interactables"]["interactables"]
     shops = data["shops"]["shops"]
-    previous = {"bow": 4, "shield": 5, "price": 0}
+    previous = {"bow": 4, "shield": 5, "staff": 4, "dagger": 4, "sword": 5, "axe": 5, "price": 0}
     for region, row in zip(order, stages):
-        if (not isinstance(row, dict) or set(row) != {"region", "name", "bow", "shield", "price", "costs"}
+        if (not isinstance(row, dict) or set(row) != {"region", "name", "price", "costs", *weapon_types}
                 or row["region"] != region or not isinstance(row["name"], str) or not row["name"].strip()
-                or any(type(row[k]) is not int or row[k] <= previous[k] for k in ("bow", "shield", "price"))
+                or any(type(row[k]) is not int or row[k] <= previous[k] for k in (*weapon_types, "price"))
                 or row["shield"] != row["bow"] + 1
                 or not isinstance(row["costs"], dict) or not 1 <= len(row["costs"]) <= 2
                 or any(not items.get(k, {}).get("material") or type(qty) is not int or qty <= 0
@@ -389,17 +390,26 @@ def _reforge(data: dict) -> list[str]:
         previous = row
     if errors:
         return errors
+    expected_affix = {
+        "bow": ("opening",),
+        "shield": ("vent",),
+        "staff": ("opening", "pierce"),
+        "dagger": ("volley",),
+        "sword": ("opening",),
+        "axe": ("pierce",),
+    }
     for key, item in items.items():
         if "native" not in item:
             continue
         region = item["native"]
         passive = item.get("passive", {})
         kind = passive.get("weapon_type") if isinstance(passive, dict) else None
-        if (region not in order or kind not in ("bow", "shield") or passive.get("slot") != "weapon"
+        if (region not in order or kind not in weapon_types or passive.get("slot") != "weapon"
                 or passive.get("value") != stages[order.index(region)][kind] + 1
                 or not isinstance(item.get("affix"), dict)
-                or item["affix"].get("type") != ("opening" if kind == "bow" else "vent")
-                or not any(key in shop.get("goods", []) and rooms.get(props.get(owner, {}).get("room"), {}).get("region") == region
+                or item["affix"].get("type") not in expected_affix[kind]
+                or not any((key in shop.get("goods", []) or any(key in shelf for shelf in shop.get("shelves", [])))
+                           and rooms.get(props.get(owner, {}).get("room"), {}).get("region") == region
                            for owner, shop in shops.items() if isinstance(shop, dict) and "lesson" in shop)):
             errors.append(f"[Growth] Invalid native reforge weapon {key}")
     for key, shop in shops.items():

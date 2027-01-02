@@ -111,7 +111,7 @@ func _check_bindery(check: Callable) -> void:
 			regions[location] = true
 			check.call(cell.get_image().get_used_rect().has_area(), "Visible icon for " + id)
 			if group == &"Item":
-				var gear: bool = cell.atlas == preload("res://assets/sprites/ui/bindery_gear.png") or cell.atlas == preload("res://assets/sprites/ui/bindery_kit.png") or cell.atlas == preload("res://assets/sprites/ui/bindery_copper.svg") or cell.atlas == preload("res://assets/sprites/ui/chapter_gear.png")
+				var gear: bool = cell.atlas == preload("res://assets/sprites/ui/bindery_gear.png") or cell.atlas == preload("res://assets/sprites/ui/bindery_kit.png") or cell.atlas == preload("res://assets/sprites/ui/bindery_copper.svg") or cell.atlas == preload("res://assets/sprites/ui/chapter_gear.png") or cell.atlas == preload("res://assets/sprites/ui/arsenal_weapons.png")
 				check.call(DataManager.items.has(id) and gear == DataManager.get_item(id).has("passive"), "Item matches equipment or inventory sheet " + id)
 	for id: String in DataManager.items:
 		check.call(theme.has_icon(id, &"Item"), "Inventory illustration for " + id)

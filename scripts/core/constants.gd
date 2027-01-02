@@ -295,4 +295,8 @@ const TALENT_RESCUE := "rescue"
 const TEMPER_PATHS := {
 	"bow": [["legacy", "传承", "击倒红记目标时转移标记"], ["pursuit", "追风", "首次破盾回复 2 SP"]],
 	"shield": [["furnace", "炉心", "留火上限 +1"], ["refuge", "庇护", "代挡减伤提高至 50%"]],
+	"staff": [["pursuit", "明心", "首次破盾回复 2 SP"], ["patience", "蓄势", "首次攻击已破防目标得 1 BP"]],
+	"dagger": [["pursuit", "顺手", "首次破盾回复 2 SP"], ["patience", "趁虚", "首次攻击已破防目标得 1 BP"]],
+	"sword": [["pursuit", "破阵", "首次破盾回复 2 SP"], ["patience", "乘胜", "首次攻击已破防目标得 1 BP"]],
+	"axe": [["pursuit", "振声", "首次破盾回复 2 SP"], ["patience", "重锤", "首次攻击已破防目标得 1 BP"]],
 }

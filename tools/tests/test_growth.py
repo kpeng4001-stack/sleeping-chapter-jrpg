@@ -315,3 +315,7 @@ class GrowthContracts(unittest.TestCase):
             self.assertIn("reforge", str(validator.growth.check(self.data)))
         with patch.dict(self.data["items"]["items"]["cable_bow"], native="white_sand"):
             self.assertIn("reforge", str(validator.growth.check(self.data)))
+        with patch.dict(self.data["items"]["items"]["frost_staff"], native="white_sand"):
+            self.assertIn("reforge", str(validator.growth.check(self.data)))
+        with patch.dict(stage, staff=0):
+            self.assertIn("reforge", str(validator.growth.check(self.data)))

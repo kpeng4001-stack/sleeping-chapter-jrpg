@@ -1520,6 +1520,506 @@
         "stat": "atk",
         "value": 6
       }
+    },
+    "copper_staff": {
+      "id": "copper_staff",
+      "name": "赤铜观测杖",
+      "native": "red_canyon",
+      "category": "主武器",
+      "description": "以赤铜矿道黄铜齿轮与暖晶嵌合的测绘短杖，首轮导魔格外利落。",
+      "roast": "诺亚拿它量过三回升降台震幅，结果把米娅的扳手震进了茶碗。",
+      "price": 115,
+      "initial_qty": 0,
+      "affix": {
+        "type": "opening",
+        "values": [
+          12,
+          20
+        ],
+        "text": "第一轮攻击伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "staff",
+        "stat": "atk",
+        "value": 8
+      }
+    },
+    "frost_staff": {
+      "id": "frost_staff",
+      "name": "霜银星仪杖",
+      "native": "frost_mirror",
+      "category": "主武器",
+      "description": "按寒钟修道院星仪弧度冷锻的银杖，破盾后凝霜穿甲极深。",
+      "roast": "顶端的星环能顺手挂起温泉蛋网兜，诺亚坚称这是热力学附赠功能。",
+      "price": 185,
+      "initial_qty": 0,
+      "affix": {
+        "type": "pierce",
+        "values": [
+          12,
+          22
+        ],
+        "text": "攻击已破防目标伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "staff",
+        "stat": "atk",
+        "value": 13
+      }
+    },
+    "coral_staff": {
+      "id": "coral_staff",
+      "name": "海盐测流杖",
+      "native": "coral_port",
+      "category": "主武器",
+      "description": "缠着佩尔拉港测深绳与潮珠的珊瑚长杖，先手催风快如涨潮。",
+      "roast": "潮水一来杖头就发微光，半月堂伙计拿它当潮汐预报用。",
+      "price": 225,
+      "initial_qty": 0,
+      "affix": {
+        "type": "opening",
+        "values": [
+          14,
+          24
+        ],
+        "text": "第一轮攻击伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "staff",
+        "stat": "atk",
+        "value": 19
+      }
+    },
+    "forest_staff": {
+      "id": "forest_staff",
+      "name": "萤苔花枝杖",
+      "native": "emerald_forest",
+      "category": "主武器",
+      "description": "古林自然脱落的铁木枝缠上萤菇嫩藤，施法时带出淡淡草露香。",
+      "roast": "阿木每天睡前都要给杖头的蓝菇喷两滴露水，比照看自己还仔细。",
+      "price": 280,
+      "initial_qty": 0,
+      "affix": {
+        "type": "pierce",
+        "values": [
+          14,
+          24
+        ],
+        "text": "攻击已破防目标伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "staff",
+        "stat": "atk",
+        "value": 26
+      }
+    },
+    "sand_staff": {
+      "id": "sand_staff",
+      "name": "日晷黄铜杖",
+      "native": "white_sand",
+      "category": "主武器",
+      "description": "仿日晷绿洲铜盘铸就的烈日古杖，破防一击如正午灼光贯落。",
+      "roast": "塞恩拿它在沙地上插影看时辰，误差比怀表还小半刻。",
+      "price": 345,
+      "initial_qty": 0,
+      "affix": {
+        "type": "pierce",
+        "values": [
+          16,
+          26
+        ],
+        "text": "攻击已破防目标伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "staff",
+        "stat": "atk",
+        "value": 34
+      }
+    },
+    "copper_dagger": {
+      "id": "copper_dagger",
+      "name": "铆铜拆线刃",
+      "native": "red_canyon",
+      "category": "主武器",
+      "description": "用赤铜铆钉与旧皮带缠柄的轻快短刃，专挑护甲接缝连刺。",
+      "roast": "菲娜一上手就顺手撬开了三只卡死的饭盒扣。",
+      "price": 115,
+      "initial_qty": 0,
+      "affix": {
+        "type": "volley",
+        "values": [
+          8,
+          16
+        ],
+        "text": "连击末段伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "dagger",
+        "stat": "atk",
+        "value": 8
+      }
+    },
+    "frost_dagger": {
+      "id": "frost_dagger",
+      "name": "冰棱双刃",
+      "native": "frost_mirror",
+      "category": "主武器",
+      "description": "霜银冷淬而成的薄刃匕首，收手那一划寒气最盛。",
+      "roast": "在修道院外哈一口气，刃面立刻结出一层能照镜子的霜花。",
+      "price": 185,
+      "initial_qty": 0,
+      "affix": {
+        "type": "volley",
+        "values": [
+          10,
+          18
+        ],
+        "text": "连击末段伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "dagger",
+        "stat": "atk",
+        "value": 13
+      }
+    },
+    "coral_dagger": {
+      "id": "coral_dagger",
+      "name": "半月验宝刃",
+      "native": "coral_port",
+      "category": "主武器",
+      "description": "镶着红珊瑚与珍珠护手的拍卖行短刃，出招轻巧，尾刃极刁。",
+      "roast": "维奥拉说这把刃切开封蜡不留毛边，估价前先赢三分气势。",
+      "price": 225,
+      "initial_qty": 0,
+      "affix": {
+        "type": "volley",
+        "values": [
+          12,
+          20
+        ],
+        "text": "连击末段伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "dagger",
+        "stat": "atk",
+        "value": 19
+      }
+    },
+    "forest_dagger": {
+      "id": "forest_dagger",
+      "name": "藤刺短刃",
+      "native": "emerald_forest",
+      "category": "主武器",
+      "description": "以古林硬棘削磨成齿刃的猎匕，连斩收尾专破藤甲缝隙。",
+      "roast": "弥夜收刀快得连小白都只来得及扑到一片落叶。",
+      "price": 280,
+      "initial_qty": 0,
+      "affix": {
+        "type": "volley",
+        "values": [
+          12,
+          22
+        ],
+        "text": "连击末段伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "dagger",
+        "stat": "atk",
+        "value": 26
+      }
+    },
+    "sand_dagger": {
+      "id": "sand_dagger",
+      "name": "沙金弯匕",
+      "native": "white_sand",
+      "category": "主武器",
+      "description": "白沙古国赤砂回火锻成的弧形短匕，沙风里反手连击不减半分力道。",
+      "roast": "菲娜把柄尾绿松石擦得锃亮，说就算退役也能卖个好价钱。",
+      "price": 345,
+      "initial_qty": 0,
+      "affix": {
+        "type": "volley",
+        "values": [
+          14,
+          24
+        ],
+        "text": "连击末段伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "dagger",
+        "stat": "atk",
+        "value": 34
+      }
+    },
+    "copper_sword": {
+      "id": "copper_sword",
+      "name": "赤铜巡逻剑",
+      "native": "red_canyon",
+      "category": "主武器",
+      "description": "赤铜矿卫制式直剑，重心压在护手处，抢先拔剑最稳。",
+      "roast": "芬恩练完收剑礼，罗兰点评说剑尖抬高了半寸，还算体面。",
+      "price": 120,
+      "initial_qty": 0,
+      "affix": {
+        "type": "opening",
+        "values": [
+          12,
+          20
+        ],
+        "text": "第一轮攻击伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "sword",
+        "stat": "atk",
+        "value": 9
+      }
+    },
+    "frost_sword": {
+      "id": "frost_sword",
+      "name": "寒钟仪仗剑",
+      "native": "frost_mirror",
+      "category": "主武器",
+      "description": "霜银铸身、嵌着蓝晶血槽的长剑，出鞘清鸣像高塔铜钟。",
+      "roast": "罗兰对着剑身整理领巾花了整整一盏茶功夫。",
+      "price": 190,
+      "initial_qty": 0,
+      "affix": {
+        "type": "opening",
+        "values": [
+          14,
+          24
+        ],
+        "text": "第一轮攻击伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "sword",
+        "stat": "atk",
+        "value": 14
+      }
+    },
+    "coral_sword": {
+      "id": "coral_sword",
+      "name": "浪花水手刀",
+      "native": "coral_port",
+      "category": "主武器",
+      "description": "佩尔拉港远洋大副惯用的铜护手弯刀，甲板迎风抢攻顺手之极。",
+      "roast": "卡西姆拿它斩断过三根打死结的缆绳，也切过半筐海港甜瓜。",
+      "price": 235,
+      "initial_qty": 0,
+      "affix": {
+        "type": "opening",
+        "values": [
+          14,
+          24
+        ],
+        "text": "第一轮攻击伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "sword",
+        "stat": "atk",
+        "value": 20
+      }
+    },
+    "forest_sword": {
+      "id": "forest_sword",
+      "name": "铁木林卫剑",
+      "native": "emerald_forest",
+      "category": "主武器",
+      "description": "以浸油铁木刃脊合锻翠钢的叶形长剑，林间突进轻若无物。",
+      "roast": "挥剑带起一阵松针味，连爱躲树后的小松鼠都探头看热闹。",
+      "price": 290,
+      "initial_qty": 0,
+      "affix": {
+        "type": "opening",
+        "values": [
+          14,
+          24
+        ],
+        "text": "第一轮攻击伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "sword",
+        "stat": "atk",
+        "value": 27
+      }
+    },
+    "sand_sword": {
+      "id": "sand_sword",
+      "name": "沙舟弯刀",
+      "native": "white_sand",
+      "category": "主武器",
+      "description": "柄尾系着青铜风铃的白沙名刀，扬帆顺风第一斩势不可挡。",
+      "roast": "风铃一响，卡西姆就知道风向转北了，根本不用抬头看旗。",
+      "price": 355,
+      "initial_qty": 0,
+      "affix": {
+        "type": "opening",
+        "values": [
+          16,
+          26
+        ],
+        "text": "第一轮攻击伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "sword",
+        "stat": "atk",
+        "value": 35
+      }
+    },
+    "copper_axe": {
+      "id": "copper_axe",
+      "name": "红烟阀门斧",
+      "native": "red_canyon",
+      "category": "主武器",
+      "description": "红烟堡机修工改制的重型铜铆双刃斧，砸向破防铁壳寸寸开裂。",
+      "roast": "米娅平时拿斧背敲蒸汽管听响，敲顺手了顺带砸坏两只旧表盘。",
+      "price": 120,
+      "initial_qty": 0,
+      "affix": {
+        "type": "pierce",
+        "values": [
+          10,
+          20
+        ],
+        "text": "攻击已破防目标伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "axe",
+        "stat": "atk",
+        "value": 9
+      }
+    },
+    "frost_axe": {
+      "id": "frost_axe",
+      "name": "破冰重斧",
+      "native": "frost_mirror",
+      "category": "主武器",
+      "description": "专凿高地冻槽的霜银长须斧，趁敌失衡落下重劈威力惊人。",
+      "roast": "刃口抹过松脂不粘冰渣，一斧下去冰湖上能开出整条水道。",
+      "price": 190,
+      "initial_qty": 0,
+      "affix": {
+        "type": "pierce",
+        "values": [
+          12,
+          22
+        ],
+        "text": "攻击已破防目标伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "axe",
+        "stat": "atk",
+        "value": 14
+      }
+    },
+    "coral_axe": {
+      "id": "coral_axe",
+      "name": "斩缆船斧",
+      "native": "coral_port",
+      "category": "主武器",
+      "description": "船匠按锚爪弧度锻出的厚重海铜斧，绳柄浸盐防滑，破甲极狠。",
+      "roast": "米娅掂了掂分量，说这把斧子修闸门和拆海盗船都趁手。",
+      "price": 235,
+      "initial_qty": 0,
+      "affix": {
+        "type": "pierce",
+        "values": [
+          14,
+          24
+        ],
+        "text": "攻击已破防目标伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "axe",
+        "stat": "atk",
+        "value": 20
+      }
+    },
+    "forest_axe": {
+      "id": "forest_axe",
+      "name": "修枝铁木斧",
+      "native": "emerald_forest",
+      "category": "主武器",
+      "description": "古林工匠以翠钢嵌铁木制成的重斧，势大力沉，专克坚壳守卫。",
+      "roast": "阿木给它系了根绿藤防脱手，条件是绝不能拿来砍活树。",
+      "price": 290,
+      "initial_qty": 0,
+      "affix": {
+        "type": "pierce",
+        "values": [
+          14,
+          24
+        ],
+        "text": "攻击已破防目标伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "axe",
+        "stat": "atk",
+        "value": 27
+      }
+    },
+    "sand_axe": {
+      "id": "sand_axe",
+      "name": "古闸重斧",
+      "native": "white_sand",
+      "category": "主武器",
+      "description": "以白沙古泉闸同源赤铜铸就的战斧，破防重斩连巨构体都震颤。",
+      "roast": "斧脊刻着旧河道水尺，米娅一挥就听见铜环叮当乱响。",
+      "price": 355,
+      "initial_qty": 0,
+      "affix": {
+        "type": "pierce",
+        "values": [
+          16,
+          26
+        ],
+        "text": "攻击已破防目标伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "axe",
+        "stat": "atk",
+        "value": 35
+      }
     }
   }
 }
