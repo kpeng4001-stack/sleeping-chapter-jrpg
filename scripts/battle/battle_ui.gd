@@ -13,6 +13,8 @@ class PartyRow:
 	var spirit: ProgressBar
 	var pips: Label
 	var controls: Array[Control]
+	var trail: float = 0.0
+	var hold: float = 0.0
 
 	func _init(panel: Panel, index: int) -> void:
 		portrait = panel.get_node("Portrait%d" % index)
@@ -44,6 +46,7 @@ class PartyRow:
 
 var battle: BattleEngine
 var menu: GameConstants.BattleMenu
+var shake_enabled: bool = true
 var _party_rows: Array[PartyRow] = []
 var _buttons: Array[Button] = []
 var _options: Array[Dictionary] = []
@@ -63,13 +66,19 @@ var _cut_in: Control
 var _ex_event: Dictionary = {}
 var _ex_time: float = 0.0
 var _shine: float = 1.0
+var _shake_time: float = 0.0
+var _shake_duration: float = 0.0
+var _shake_power: float = 0.0
+var _finish_tween: Tween
 
 
 func _ready() -> void:
 	_forecast.name = "Forecast"
 	$Commands.add_child(_forecast)
 	for i: int in 2:
-		_party_rows.append(PartyRow.new(status, i))
+		var row: PartyRow = PartyRow.new(status, i)
+		row.health.draw.connect(_draw_party_trail.bind(row))
+		_party_rows.append(row)
 	$Finish/Panel/Rewards/Currency/Coin.texture = get_theme_icon(&"gold", &"Reward")
 	$Finish/Panel/Rewards/Experience/Book.texture = get_theme_icon(&"exp", &"Reward")
 	cast.impact.connect(_on_impact)
@@ -151,6 +160,9 @@ func _battlefield(encounter_id: String) -> Texture2D:
 func open(engine: BattleEngine) -> void:
 	if is_instance_valid(_cut_in):
 		_cut_in.queue_free()
+	if _finish_tween != null and _finish_tween.is_valid():
+		_finish_tween.kill()
+	_reset_shake()
 	_ex_event.clear()
 	battle = engine
 	_primer.begin(GameState.take_battle_lessons(battle))
@@ -160,8 +172,17 @@ func open(engine: BattleEngine) -> void:
 	feedback.reset()
 	_rare.hide()
 	$Finish.hide()
+	$Finish/Panel.scale = Vector2.ONE
+	$Finish/Panel.modulate = Color.WHITE
 	show()
 	cast.setup(battle)
+	for i: int in _party_rows.size():
+		if i < GameState.party_ids.size():
+			var initial_unit: Dictionary = battle.unit(i)
+			_party_rows[i].health.max_value = initial_unit.max_hp
+			_party_rows[i].health.value = initial_unit.hp
+			_party_rows[i].trail = float(initial_unit.hp)
+			_party_rows[i].hold = 0.0
 	log_text.text = "%s 先手" % cast.display_name(battle.current_actor())
 	if not battle.opening_reveal.is_empty():
 		log_text.text = "制图师护目镜　·　看破弱点「%s」" % GameConstants.BATTLE_TAGS.get(battle.opening_reveal, battle.opening_reveal)
@@ -171,6 +192,9 @@ func open(engine: BattleEngine) -> void:
 
 
 func _process(delta: float) -> void:
+	_tick_shake(delta)
+	_tick_party_trails(delta)
+	cast.tick_feedback(delta)
 	if _rare.visible and _shine < 1.0:
 		_shine = minf(1.0, _shine + delta / 0.65)
 		_rare.queue_redraw()
@@ -188,6 +212,61 @@ func _process(delta: float) -> void:
 		cast.motion.breathe(delta)
 	elif cast.advance(delta):
 		_next_turn()
+
+
+func _draw_party_trail(row: PartyRow) -> void:
+	if row.health.max_value <= 0.0 or row.trail <= row.health.value + 0.01:
+		return
+	var left: float = roundf(row.health.size.x * clampf(row.health.value / row.health.max_value, 0.0, 1.0))
+	var right: float = roundf(row.health.size.x * clampf(row.trail / row.health.max_value, 0.0, 1.0))
+	if right - left < 1.0:
+		return
+	row.health.draw_rect(Rect2(left, 1.0, right - left, maxf(1.0, row.health.size.y - 2.0)), Color("ffd97d", 0.92))
+	row.health.draw_rect(Rect2(right - 1.0, 1.0, 1.0, maxf(1.0, row.health.size.y - 2.0)), Color("fff7db", 0.95))
+
+
+func _tick_party_trails(delta: float) -> void:
+	for row: PartyRow in _party_rows:
+		if not row.health.visible or row.trail <= row.health.value:
+			continue
+		var wait: float = minf(row.hold, delta)
+		row.hold -= wait
+		var drain: float = delta - wait
+		if drain > 0.0:
+			var rate: float = maxf(row.health.max_value * 0.95, (row.trail - row.health.value) * 5.2)
+			row.trail = move_toward(row.trail, row.health.value, rate * drain)
+			row.health.queue_redraw()
+
+
+func _trigger_shake(power: float, duration: float) -> void:
+	if not shake_enabled or power <= 0.0:
+		return
+	if power >= _shake_power or _shake_time <= 0.0:
+		_shake_power = power
+		_shake_duration = duration
+		_shake_time = duration
+
+
+func _tick_shake(delta: float) -> void:
+	if _shake_time <= 0.0:
+		return
+	_shake_time = maxf(0.0, _shake_time - delta)
+	if _shake_time <= 0.0:
+		_reset_shake()
+		return
+	var decay: float = _shake_time / maxf(0.001, _shake_duration)
+	var phase: float = _shake_time * 92.0
+	var shift := Vector2(roundf(sin(phase) * _shake_power * decay), roundf(cos(phase * 1.27) * _shake_power * 0.65 * decay))
+	$Field.position = shift
+	cast.position = shift
+
+
+func _reset_shake() -> void:
+	_shake_time = 0.0
+	_shake_duration = 0.0
+	_shake_power = 0.0
+	$Field.position = Vector2.ZERO
+	cast.position = Vector2.ZERO
 
 
 func _next_turn() -> void:
@@ -257,8 +336,16 @@ func _update_party() -> void:
 		row.sp.theme_type_variation = &"WarningLabel" if unit.sp * 4 <= unit.max_sp else &"SpiritValue"
 		row.bp.text = "BP   %d" % unit.bp
 		row.pips.text = "◆".repeat(unit.bp) + "◇".repeat(int(DataManager.battle_rules.bp_cap) - unit.bp)
+		var hp_now: float = float(unit.hp)
+		if hp_now < row.health.value:
+			row.trail = maxf(row.trail, row.health.value)
+			row.hold = 0.14
+		elif hp_now > row.trail:
+			row.trail = hp_now
+			row.hold = 0.0
 		row.health.max_value = unit.max_hp
 		row.health.value = unit.hp
+		row.health.queue_redraw()
 		row.spirit.max_value = maxi(1, unit.max_sp)
 		row.spirit.value = unit.sp
 
@@ -797,21 +884,36 @@ func _on_impact(hits: Array) -> void:
 	_update_party()
 	var broken: bool = false
 	var can_pursue: bool = false
+	var shake_power: float = 0.0
+	var shake_duration: float = 0.0
 	var notes: PackedStringArray = []
 	for hit: Dictionary in hits:
 		if hit.has("damage"):
 			_damage[hit.target] = int(_damage.get(hit.target, 0)) + int(hit.damage)
 			if hit["break"]:
 				broken = true
+				shake_power = maxf(shake_power, 9.0)
+				shake_duration = maxf(shake_duration, 0.26)
 				if not _break_note.is_empty():
 					_last_action = _break_note
 					log_text.text = _break_note
 					_break_note = ""
 				can_pursue = can_pursue or battle.unit(hit.target).hp > 0
+			elif hit.critical:
+				shake_power = maxf(shake_power, 6.0)
+				shake_duration = maxf(shake_duration, 0.20)
 			elif hit.get("status") == "追击":
 				hint.text = "武器 EX · 追击"
-			elif hit.weak and hint.text.is_empty():
-				hint.text = "命中弱点"
+				shake_power = maxf(shake_power, 3.8)
+				shake_duration = maxf(shake_duration, 0.16)
+			elif hit.weak:
+				shake_power = maxf(shake_power, 3.8)
+				shake_duration = maxf(shake_duration, 0.16)
+				if hint.text.is_empty():
+					hint.text = "命中弱点"
+			elif not battle.unit(hit.target).defending:
+				shake_power = maxf(shake_power, 2.0)
+				shake_duration = maxf(shake_duration, 0.12)
 		elif hit.has("status"):
 			notes.append("%s  ·  %s" % [cast.display_name(hit.target), hit.status])
 		elif hit.has("revealed"):
@@ -819,6 +921,8 @@ func _on_impact(hits: Array) -> void:
 		else:
 			var hp: bool = hit.has(GameConstants.HEAL_HP)
 			notes.append("%s  +%d %s" % [cast.display_name(hit.target), hit.heal_hp if hp else hit.heal_sp, "HP" if hp else "SP"])
+	if shake_power > 0.0:
+		_trigger_shake(shake_power, shake_duration)
 	if broken:
 		hint.text = "◆  破防　·　趁现在追击，伤害更高" if can_pursue else "◆  破防　·　护盾已击碎"
 	for slot: int in _damage:
@@ -906,11 +1010,19 @@ func _show_loot(rewards: Dictionary) -> void:
 
 func _finish() -> void:
 	_primer.begin({})
+	_reset_shake()
 	pressure_changed.emit(0.0, false)
 	menu = GameConstants.BattleMenu.RESULT
 	feedback.reset()
 	cast.refresh(-1, [], 0)
 	$Finish.show()
+	var card: Panel = $Finish/Panel
+	card.pivot_offset = card.size * 0.5
+	if _finish_tween != null and _finish_tween.is_valid():
+		_finish_tween.kill()
+	_finish_tween = create_tween().set_parallel(true)
+	_finish_tween.tween_property(card, "scale", Vector2.ONE, 0.18).from(Vector2.ONE * 0.94).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_finish_tween.tween_property(card, "modulate:a", 1.0, 0.14).from(0.0)
 	$Finish/Panel/Close.text = _continue_caption
 	var report: Dictionary = battle.result()
 	_show_loot(report.rewards if battle.outcome == GameConstants.BattleOutcome.VICTORY else {})
@@ -968,6 +1080,9 @@ func _finish() -> void:
 func _close() -> void:
 	if menu != GameConstants.BattleMenu.RESULT or battle == null:
 		return
+	if _finish_tween != null and _finish_tween.is_valid():
+		_finish_tween.kill()
+	_reset_shake()
 	set_process(false)
 	_rare.hide()
 	hide()

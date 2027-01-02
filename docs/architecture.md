@@ -137,7 +137,8 @@ Main (scripts/main.gd)
         ├── TitleScreen（标题、序幕重温与退出）
         ├── SaveMenu（继续旅程、槽位卡片、二次确认）
         ├── AudioMenu（系统设置与音量）
-        └── Prelude（开场时由 Main 挂入）
+        ├── Prelude（开场时由 Main 挂入）
+        └── ScreenCurtain（切图、读档与进出战斗的非阻塞过渡幕布，由 Main 挂入）
 ```
 
 ---
@@ -150,7 +151,7 @@ Main (scripts/main.gd)
 
 [BookLeaf](../scripts/ui/book_leaf.gd) 只服务双页书架。换书时按需在禁用输入的 `SubViewport` 中绘制旧跨页及新纸背面，单次更新后直接使用视口纹理。沿中缝分条投影，不回读屏幕，不单独维护书目、页码或输入状态。标签、档案与导览使用各自的书签或高光。
 
-战斗单独使用 [CommandFeedback](../scripts/battle/command_feedback.gd) 画指令和蓄力。`BattleEngine` 仍负责即时结算。[BattleMotion](../scripts/battle/battle_motion.gd) 按目标的命中序号将 `effects` 分组，同段并行。`BattleUI` 每帧只推进一个动作时钟。[BattleFootwork](../scripts/battle/battle_footwork.gd) 根据武器、施法风格或敌招安排步法、出手帧与命中时间。弓的离弦帧与弹道共用飞行时间。双方按槽位错开呼吸，接入动作、受击时在 60 毫秒内淡出待机偏移，收招后用 180 毫秒恢复。守势和施法保留原脚点，飞行和腾跃时影子随离地高度收缩。[BattleWarning](../scripts/battle/battle_warning.gd) 从首段伤害记录取得实际目标，首击时收起。掉帧时依次补齐跨过的命中，`BattleCast.displayed_unit` 用本段 HP、盾数覆盖展示快照，动作完毕后恢复权威读数。[BattleInk](../scripts/battle/battle_ink.gd) 绘制弹道和命中特效。`BattleCast.impact(hits)` 只通知 `BattleUI` 更新显示，不能再扣资源、发奖或推进回合。时间与中断规则见[界面规范](ui_ux_spec.md#41-操作与动画时序)。
+战斗单独使用 [CommandFeedback](../scripts/battle/command_feedback.gd) 画指令和蓄力。`BattleEngine` 仍负责即时结算。[BattleMotion](../scripts/battle/battle_motion.gd) 按目标的命中序号将 `effects` 分组，同段并行。`BattleUI` 每帧只推进一个动作时钟。[BattleFootwork](../scripts/battle/battle_footwork.gd) 根据武器、施法风格或敌招安排步法、出手帧与命中时间。弓的离弦帧与弹道共用飞行时间。双方按槽位错开呼吸，接入动作、受击时在 60 毫秒内淡出待机偏移，收招后用 180 毫秒恢复。守势和施法保留原脚点，飞行和腾跃时影子随离地高度收缩。[BattleWarning](../scripts/battle/battle_warning.gd) 从首段伤害记录取得实际目标，首击时收起。掉帧时依次补齐跨过的命中，`BattleCast.displayed_unit` 用本段 HP、盾数覆盖展示快照，动作完毕后恢复权威读数。[BattleInk](../scripts/battle/battle_ink.gd) 绘制弹道、主题字体破防字样与命中特效。[BattleCast](../scripts/battle/battle_cast.gd) 与 `BattleUI` 同步维护受击血条金色残影、名牌受击微震与可开关的战场冲击震动，不延长行动窗口。`BattleCast.impact(hits)` 只通知 `BattleUI` 更新显示，不能再扣资源、发奖或推进回合。时间与中断规则见[界面规范](ui_ux_spec.md#41-操作与动画时序)。
 
 ## 3. Autoload 与核心模块契约
 

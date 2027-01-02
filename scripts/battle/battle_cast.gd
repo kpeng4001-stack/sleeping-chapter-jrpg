@@ -14,6 +14,9 @@ var _sprites: Array[Node2D] = []
 var _areas: Array[Control] = []
 var _arrows: Array[TextureRect] = []
 var _cards: Dictionary = {}
+var _card_home: Dictionary[int, Vector2] = {}
+var _hp_trails: Dictionary[int, Dictionary] = {}
+var _card_hits: Dictionary[int, Dictionary] = {}
 var _shadows: Dictionary = {}
 var _tags: Dictionary = {}
 var _battle: BattleEngine
@@ -36,6 +39,9 @@ func setup(engine: BattleEngine) -> void:
 	_areas.clear()
 	_arrows.clear()
 	_cards.clear()
+	_card_home.clear()
+	_hp_trails.clear()
+	_card_hits.clear()
 	_shadows.clear()
 	_tags.clear()
 	_stop_bounces()
@@ -197,6 +203,8 @@ func _spawn_foe(unit: Dictionary, point: Vector2, count: int) -> void:
 	card.size = Vector2(width, 116)
 	add_child(card)
 	_cards[unit.slot] = card
+	_card_home[unit.slot] = card.position
+	_hp_trails[unit.slot] = {"value": float(unit.hp), "hold": 0.0}
 	_shadows[unit.slot] = shadow
 	var title: Label = _label(card, "", 8, 4, width - 16, 28)
 	title.name = "Name"
@@ -211,6 +219,7 @@ func _spawn_foe(unit: Dictionary, point: Vector2, count: int) -> void:
 	hp.position = Vector2(14 if compact else 20, 35)
 	hp.size = Vector2(width - (28 if compact else 40), 10)
 	card.add_child(hp)
+	hp.draw.connect(_draw_hp_trail.bind(hp, unit.slot))
 	_shield_row(card, unit.slot, unit.shield if unit.shield > 0 else data.max_shield, width, compact)
 	var mark: AnimatedSprite2D = AnimatedSprite2D.new()
 	mark.name = "Mark"
@@ -290,7 +299,18 @@ func _update_card(unit: Dictionary) -> void:
 	if card.has_node("Assist"):
 		card.get_node("Assist").visible = unit.shield > 0 and unit.guard_round != _battle.round_number and _has_companion(slot)
 	title.text = "%s   %d/%d" % [display_name(slot), unit.hp, unit.max_hp]
-	(card.get_node("HP") as ProgressBar).value = unit.hp
+	var bar: ProgressBar = card.get_node("HP") as ProgressBar
+	var hp_now: float = float(unit.hp)
+	var state: Dictionary = _hp_trails.get(slot, {"value": hp_now, "hold": 0.0})
+	if hp_now < bar.value:
+		state.value = maxf(float(state.value), bar.value)
+		state.hold = 0.14
+	elif hp_now > float(state.value):
+		state.value = hp_now
+		state.hold = 0.0
+	_hp_trails[slot] = state
+	bar.value = unit.hp
+	bar.queue_redraw()
 	var shield: Label = card.get_node("Shield") as Label
 	var mark: AnimatedSprite2D = card.get_node("Mark") as AnimatedSprite2D
 	if unit.marked and not mark.visible:
@@ -309,10 +329,58 @@ func _has_companion(slot: int) -> bool:
 	return false
 
 
+func _draw_hp_trail(bar: ProgressBar, slot: int) -> void:
+	var state: Dictionary = _hp_trails.get(slot, {})
+	if state.is_empty() or bar.max_value <= 0.0:
+		return
+	var trail: float = float(state.value)
+	if trail <= bar.value + 0.01:
+		return
+	var left: float = roundf(bar.size.x * clampf(bar.value / bar.max_value, 0.0, 1.0))
+	var right: float = roundf(bar.size.x * clampf(trail / bar.max_value, 0.0, 1.0))
+	if right - left < 1.0:
+		return
+	bar.draw_rect(Rect2(left, 1.0, right - left, maxf(1.0, bar.size.y - 2.0)), Color("ffd97d", 0.92))
+	bar.draw_rect(Rect2(right - 1.0, 1.0, 1.0, maxf(1.0, bar.size.y - 2.0)), Color("fff7db", 0.95))
+
+
+func tick_feedback(delta: float) -> void:
+	for slot: int in _cards:
+		var card: Panel = _cards[slot]
+		var bar: ProgressBar = card.get_node("HP") as ProgressBar
+		var state: Dictionary = _hp_trails.get(slot, {})
+		if not state.is_empty() and float(state.value) > bar.value:
+			var wait: float = minf(float(state.hold), delta)
+			state.hold = float(state.hold) - wait
+			var drain: float = delta - wait
+			if drain > 0.0:
+				var rate: float = maxf(bar.max_value * 0.95, (float(state.value) - bar.value) * 5.2)
+				state.value = move_toward(float(state.value), bar.value, rate * drain)
+				bar.queue_redraw()
+		if _card_hits.has(slot):
+			var info: Dictionary = _card_hits[slot]
+			info.time = float(info.time) + delta
+			var duration: float = 0.22 if info.broken else 0.16
+			if float(info.time) >= duration:
+				card.position = _card_home[slot]
+				card.modulate = Color.WHITE
+				_card_hits.erase(slot)
+			else:
+				var decay: float = 1.0 - float(info.time) / duration
+				var phase: float = float(info.time) * 86.0
+				var power: float = float(info.power) * decay
+				card.position = _card_home[slot] + Vector2(roundf(sin(phase) * power), roundf(cos(phase * 1.2) * power * 0.45))
+				if info.broken:
+					card.modulate = Color(1.48, 1.26, 0.96).lerp(Color.WHITE, 1.0 - decay)
+
+
 func _impact(hits: Array) -> void:
 	for hit: Dictionary in hits:
 		if hit.has("damage"):
 			_shown[hit.target] = hit
+			if _cards.has(hit.target):
+				var power: float = 7.0 if hit["break"] else (5.0 if hit.critical else (3.5 if hit.weak else 2.2))
+				_card_hits[hit.target] = {"time": 0.0, "power": power, "broken": hit["break"]}
 			if hit["break"] and _cards.has(hit.target):
 				BattlePoses.rest(_sprites[hit.target], displayed_unit(hit.target), GameConstants.BattleOutcome.ACTIVE)
 	var report: Dictionary = _battle.result()
@@ -456,8 +524,18 @@ func clear_targets() -> void:
 	_clear_losses()
 
 
+func _reset_card_hits() -> void:
+	for slot: int in _card_hits:
+		if _cards.has(slot):
+			var card: Panel = _cards[slot]
+			card.position = _card_home[slot]
+			card.modulate = Color.WHITE
+	_card_hits.clear()
+
+
 func animate_action(event: Dictionary) -> void:
 	clear_targets()
+	_reset_card_hits()
 	_shown.clear()
 	for slot: int in _cards:
 		_cards[slot].get_node("Intent").hide()

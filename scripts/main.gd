@@ -16,6 +16,7 @@ extends Node
 @onready var save_menu: SaveMenu = $UILayer/UIRoot/SaveMenu
 
 var prelude: Prelude
+var curtain: ScreenCurtain
 var audio_path: String = GameConstants.AUDIO_SETTINGS_PATH
 var save_system: SaveSystem = SaveSystem.new()
 var _preferences: TravelPreferences = TravelPreferences.new()
@@ -39,6 +40,8 @@ func _ready() -> void:
 	prelude.hide()
 	$UILayer/UIRoot.add_child(prelude)
 	prelude.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	curtain = ScreenCurtain.new()
+	$UILayer/UIRoot.add_child(curtain)
 	prelude.starfall.connect(sound.set_opening)
 	prelude.crossing.connect(sound.set_prelude.bind(true))
 	prelude.finished.connect(_wake)
@@ -107,6 +110,7 @@ func _return_to_title() -> void:
 		sound.set_opening()
 		world_map.player.restore_facing(GameState.player_facing)
 		world_map.load_room(GameState.current_room_id)
+		curtain.play_room()
 
 
 func _quit_from_title() -> void:
@@ -243,6 +247,7 @@ func _load_slot(slot: int) -> void:
 		title_screen.hide()
 		sound.set_prelude(false)
 	save_menu.close()
+	curtain.play_room()
 	var note: String = "已从备份恢复" if entry.get("recovered", false) else "已读取存档"
 	if not positioned:
 		note += "，已回到地图起点"
@@ -272,6 +277,7 @@ func _resume_room_story() -> void:
 
 
 func _begin_prelude(replay: bool) -> void:
+	curtain.clear()
 	title_screen.hide()
 	GameState.set_ui_mode(GameConstants.UIMode.REPLAY if replay else GameConstants.UIMode.PRELUDE)
 	if DataManager.journey.get("prelude", {}).is_empty():
@@ -303,6 +309,7 @@ func _on_room_transition_requested(target_room: String, target_spawn: String) ->
 	var rooms: Dictionary = DataManager.audio.rooms
 	if zones[rooms[target_room]].indoor != zones[rooms[GameState.current_room_id]].indoor:
 		EventBus.sfx_requested.emit("door", -8.0)
+	curtain.play_room()
 	world_map.call_deferred("load_room", target_room, target_spawn)
 
 
@@ -425,6 +432,7 @@ func _on_battle_requested(encounter_id: String) -> void:
 	world_viewport_container.hide()
 	EventBus.battle_music_changed.emit(encounter_id)
 	battle_ui.open(battle)
+	curtain.play_battle_in()
 
 
 func _on_battle_finished(battle: BattleEngine) -> void:
@@ -438,6 +446,7 @@ func _on_battle_finished(battle: BattleEngine) -> void:
 	EventBus.battle_music_changed.emit("")
 	world_viewport_container.show()
 	hud.show()
+	curtain.play_battle_out()
 	if battle.outcome == GameConstants.BattleOutcome.VICTORY:
 		_resume_room_story()
 
