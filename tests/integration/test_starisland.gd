@@ -87,6 +87,12 @@ func run(parent: Node, check: Callable, saves: SaveSystem) -> void:
 	GameState.apply_actions_batch(joe_reply.entry.actions)
 	_check.call(GameState.has_flag("flag_game_cleared") and "codex_outer_sea_reply" in GameState.unlocked_codex, "Reading Father's reply completes campaign and opens post-game free roam")
 	_check.call(GameState.can_fast_travel("room_astrolabe_summit") and GameState.can_fast_travel("room_sundial_oasis"), "Post-game preserves full seven-region fast travel")
+	for scene_id: String in ["dlg_star_arrival", "dlg_star_vigil", "dlg_star_august_intro", "dlg_star_phase2_bridge", "dlg_star_final_intro", "dlg_star_recalibrate"]:
+		var scene: Dictionary = DataManager.get_dialogue(scene_id)
+		_check.call(scene.has("staging") and (scene.staging.actors as Array).size() == 6, "Finale cutscene stages all six main heroes: " + scene_id)
+	for hero_id: String in DataManager.characters:
+		var hero: Dictionary = DataManager.get_character(hero_id)
+		_check.call(not hero.get("bio_updates", []).is_empty(), "Character archive has milestone bio updates: " + hero_id)
 	_main.queue_free()
 	await _tree.process_frame
 	GameState.reset_new_game()

@@ -8,43 +8,101 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "小船刚靠树冠渡口，啪啪四颗松果不偏不倚砸中四人脑门。"
+          "text": "小船刚靠树冠渡口，啪啪四颗松果不偏不倚砸中四人脑门。",
+          "sfx": "knock",
+          "sfx_at": "啪啪",
+          "sfx_db": -6,
+          "shake": 2.2,
+          "emote": {
+            "raine": "!",
+            "hilda": "!"
+          }
         },
         {
           "speaker": "阿木",
           "portrait": "amu",
           "mood": "angry",
-          "text": "嗓门收一收！全村陪老树熬了三个月失眠，再吵砸松塔！"
+          "text": "嗓门收一收！全村陪老树熬了三个月失眠，再吵砸松塔！",
+          "motion": {
+            "amu": [
+              288,
+              272
+            ]
+          },
+          "emote": {
+            "amu": "angry"
+          }
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "surprise",
-          "text": "小弟弟，你家松鼠连喘大气都开罚单？"
+          "text": "小弟弟，你家松鼠连喘大气都开罚单？",
+          "emote": {
+            "hilda": "?"
+          },
+          "motion": {
+            "hilda": [
+              242,
+              324
+            ]
+          }
         },
         {
           "speaker": "阿木",
           "portrait": "amu",
           "mood": "angry",
-          "text": "谁是你小弟弟？按岁数我能当你爷爷！"
+          "text": "谁是你小弟弟？按岁数我能当你爷爷！",
+          "emote": {
+            "amu": "angry"
+          },
+          "shake": 1.6
         },
         {
           "speaker": "菲娜",
           "portrait": "fina",
           "mood": "serious",
-          "text": "三张退单在这儿。半月堂担保的草药船，凭什么连退三回？"
+          "text": "三张退单在这儿。半月堂担保的草药船，凭什么连退三回？",
+          "motion": {
+            "fina": [
+              342,
+              316
+            ]
+          },
+          "sfx": "page_turn",
+          "sfx_db": -7,
+          "emphasis": "三张退单"
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "脚下木板闷响一声，学徒摊手低声嘀咕：拔下的木塞里头全是干的。"
+          "text": "脚下木板闷响一声，学徒摊手低声嘀咕：拔下的木塞里头全是干的。",
+          "sfx": "bridge",
+          "sfx_db": -9,
+          "pause": 0.18,
+          "face": {
+            "raine": "down",
+            "amu": "down"
+          }
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "serious",
-          "text": "先去东边萤火药田瞧瞧那些嗡嗡响的树根洞！"
+          "text": "先去东边萤火药田瞧瞧那些嗡嗡响的树根洞！",
+          "motion": {
+            "raine": [
+              280,
+              316
+            ]
+          },
+          "face": {
+            "raine": "right",
+            "hilda": "right",
+            "noah": "right"
+          },
+          "emphasis": "萤火药田"
         }
       ],
       "actions": [
@@ -62,7 +120,55 @@
           "region": "emerald_forest",
           "amount": 10
         }
-      ]
+      ],
+      "staging": {
+        "focus": [
+          288,
+          284
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              276,
+              344
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              232,
+              350
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "noah",
+            "pos": [
+              322,
+              350
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "fina",
+            "pos": [
+              364,
+              344
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "amu",
+            "pos": [
+              288,
+              248
+            ],
+            "facing": "down"
+          }
+        ]
+      }
     },
     "dlg_forest_marsh_locked": {
       "id": "dlg_forest_marsh_locked",
@@ -98,49 +204,102 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "栈道藤蔓下倒挂着个白瓷面具，正拿靴子接滴漏的药汤。"
+          "text": "栈道藤蔓下倒挂着个白瓷面具，正拿靴子接滴漏的药汤。",
+          "sfx": "latch",
+          "sfx_db": -8,
+          "emote": {
+            "npc_saen": "sweat"
+          }
         },
         {
           "speaker": "塞恩",
           "portrait": "saen",
           "mood": "embarrassed",
-          "text": "别笑！我只是替白沙同伴寻风口，脚滑踩进了藤套！"
+          "text": "别笑！我只是替白沙同伴寻风口，脚滑踩进了藤套！",
+          "emote": {
+            "npc_saen": "sweat"
+          }
         },
         {
           "speaker": "阿木",
           "portrait": "amu",
           "mood": "neutral",
-          "text": "少乱动，替你正骨。等等……都闭嘴！"
+          "text": "少乱动，替你正骨。等等……都闭嘴！",
+          "motion": {
+            "amu": [
+              310,
+              292
+            ]
+          },
+          "pause": 0.25,
+          "emote": {
+            "amu": "!"
+          }
         },
         {
           "speaker": "阿木",
           "portrait": "amu",
           "mood": "surprise",
-          "text": "刚才第三滴药水，落地了吗？"
+          "text": "刚才第三滴药水，落地了吗？",
+          "pause": 0.22,
+          "face": {
+            "raine": "up",
+            "hilda": "up",
+            "noah": "up",
+            "amu": "up"
+          },
+          "emphasis": "第三滴"
         },
         {
           "speaker": "诺亚",
           "portrait": "noah",
           "mood": "surprise",
-          "text": "前两滴落了。第三滴……反倒往上飘了！"
+          "text": "前两滴落了。第三滴……反倒往上飘了！",
+          "emote": {
+            "noah": "!"
+          },
+          "sfx": "wind_dial",
+          "sfx_db": -7
         },
         {
           "speaker": "阿木",
           "portrait": "amu",
           "mood": "serious",
-          "text": "糟了！树不是发燥，是在拼命吸气！白沙南风断流了！"
+          "text": "糟了！树不是发燥，是在拼命吸气！白沙南风断流了！",
+          "emote": {
+            "amu": "!"
+          },
+          "shake": 2.4,
+          "emphasis": "白沙南风"
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "surprise",
-          "text": "那你今早堵死的树根洞……"
+          "text": "那你今早堵死的树根洞……",
+          "emote": {
+            "hilda": "!"
+          },
+          "face": {
+            "hilda": "right"
+          }
         },
         {
           "speaker": "阿木",
           "portrait": "amu",
           "mood": "angry",
-          "text": "跟我冲回药田全撬开！快！"
+          "text": "跟我冲回药田全撬开！快！",
+          "motion": {
+            "amu": [
+              248,
+              300
+            ]
+          },
+          "face": {
+            "amu": "left"
+          },
+          "sfx": "boost_up",
+          "sfx_db": -7
         }
       ],
       "actions": [
@@ -158,7 +317,55 @@
           "region": "emerald_forest",
           "amount": 10
         }
-      ]
+      ],
+      "staging": {
+        "focus": [
+          288,
+          270
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              220,
+              304
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              184,
+              316
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "noah",
+            "pos": [
+              234,
+              268
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "amu",
+            "pos": [
+              284,
+              296
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "npc_saen",
+            "pos": [
+              346,
+              290
+            ],
+            "facing": "left"
+          }
+        ]
+      }
     },
     "dlg_forest_boss_intro": {
       "id": "dlg_forest_boss_intro",
@@ -168,19 +375,44 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "铁木双肩顶死窄风口，古木守卫红着疲惫金眼发出沉闷低吼。"
+          "text": "铁木双肩顶死窄风口，古木守卫红着疲惫金眼发出沉闷低吼。",
+          "sfx": "golem",
+          "sfx_db": -5,
+          "shake": 3.6
         },
         {
           "speaker": "阿木",
           "portrait": "amu",
           "mood": "serious",
-          "text": "它生怕森风之印滑伤树心才硬撑着。火、风配匕首，快打停它！"
+          "text": "它生怕森风之印滑伤树心才硬撑着。火、风配匕首，快打停它！",
+          "motion": {
+            "amu": [
+              206,
+              314
+            ],
+            "raine": [
+              274,
+              318
+            ]
+          },
+          "emote": {
+            "amu": "!"
+          },
+          "emphasis": "森风之印"
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "happy",
-          "text": "放心！放倒了给它垫块软苔藓，让老树睡个好觉！"
+          "text": "放心！放倒了给它垫块软苔藓，让老树睡个好觉！",
+          "sfx": "guard",
+          "sfx_db": -7,
+          "motion": {
+            "hilda": [
+              236,
+              314
+            ]
+          }
         }
       ],
       "actions": [
@@ -189,7 +421,55 @@
           "key": "flag_ch4_boss_intro",
           "value": true
         }
-      ]
+      ],
+      "staging": {
+        "focus": [
+          288,
+          264
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              274,
+              342
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              226,
+              348
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "noah",
+            "pos": [
+              324,
+              348
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "fina",
+            "pos": [
+              368,
+              342
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "amu",
+            "pos": [
+              186,
+              336
+            ],
+            "facing": "up"
+          }
+        ]
+      }
     },
     "dlg_forest_seal": {
       "id": "dlg_forest_seal",
@@ -199,31 +479,68 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "守卫退步沉睡。阿木取出森风之印，希尔达把秘银盾斜撑进根缝。"
+          "text": "守卫退步沉睡。阿木取出森风之印，希尔达把秘银盾斜撑进根缝。",
+          "sfx": "seal_resonance",
+          "sfx_db": -6,
+          "motion": {
+            "hilda": [
+              248,
+              288
+            ]
+          },
+          "emphasis": "森风之印"
         },
         {
           "speaker": "阿木",
           "portrait": "amu",
           "mood": "happy",
-          "text": "通气了！听见没？"
+          "text": "通气了！听见没？",
+          "emote": {
+            "amu": "!"
+          }
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "第一缕新风穿过根系，千年巨树长吐一口闷气，松鼠抱着松果睡着了。"
+          "text": "第一缕新风穿过根系，千年巨树长吐一口闷气，松鼠抱着松果睡着了。",
+          "sfx": "gust",
+          "sfx_db": -7,
+          "pause": 0.25
         },
         {
           "speaker": "塞恩",
           "portrait": "saen",
           "mood": "embarrassed",
-          "text": "联络绳结给你。见了我妹妹科拉，别提我倒挂在树上！"
+          "text": "联络绳结给你。见了我妹妹科拉，别提我倒挂在树上！",
+          "motion": {
+            "npc_saen": [
+              338,
+              310
+            ]
+          },
+          "emote": {
+            "npc_saen": "sweat"
+          },
+          "face": {
+            "raine": "right"
+          }
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "serious",
-          "text": "白沙有人要强抢沙风之印。我们得立刻南下日晷绿洲。"
+          "text": "白沙有人要强抢沙风之印。我们得立刻南下日晷绿洲。",
+          "motion": {
+            "raine": [
+              288,
+              314
+            ]
+          },
+          "face": {
+            "amu": "down"
+          },
+          "emphasis": "日晷绿洲"
         }
       ],
       "actions": [
@@ -246,7 +563,47 @@
           "region": "emerald_forest",
           "amount": 15
         }
-      ]
+      ],
+      "staging": {
+        "focus": [
+          288,
+          276
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              274,
+              326
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              224,
+              302
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "amu",
+            "pos": [
+              306,
+              286
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "npc_saen",
+            "pos": [
+              366,
+              312
+            ],
+            "facing": "left"
+          }
+        ]
+      }
     },
     "dlg_forest_departure": {
       "id": "dlg_forest_departure",
@@ -256,37 +613,66 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "阿木把旧药杵交给学徒，在药簿「塞干，无水」旁签下自己名字。"
+          "text": "阿木把旧药杵交给学徒，在药簿「塞干，无水」旁签下自己名字。",
+          "sfx": "quill",
+          "sfx_db": -6
         },
         {
           "speaker": "阿木",
           "portrait": "amu",
           "mood": "neutral",
-          "text": "三张退单我都盖了清账印。手挪开，这截长根还没画到头！"
+          "text": "三张退单我都盖了清账印。手挪开，这截长根还没画到头！",
+          "motion": {
+            "amu": [
+              312,
+              314
+            ]
+          }
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "happy",
-          "text": "那得接张长纸。标树冠村，还是日晷绿洲？"
+          "text": "那得接张长纸。标树冠村，还是日晷绿洲？",
+          "motion": {
+            "raine": [
+              274,
+              316
+            ]
+          }
         },
         {
           "speaker": "阿木",
           "portrait": "amu",
           "mood": "happy",
-          "text": "都写！臭画图的，我这么签字，算正式入伙了吧？"
+          "text": "都写！臭画图的，我这么签字，算正式入伙了吧？",
+          "emote": {
+            "amu": "!"
+          }
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "happy",
-          "text": "欢迎老前辈！回头烤不放辣的蜜饼，小酸也有份！"
+          "text": "欢迎老前辈！回头烤不放辣的蜜饼，小酸也有份！",
+          "motion": {
+            "hilda": [
+              232,
+              320
+            ]
+          },
+          "emote": {
+            "hilda": "!"
+          }
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "风信旅团第五位伙伴入列！随时可在手账整编四名出战队员。"
+          "text": "风信旅团第五位伙伴入列！随时可在手账整编四名出战队员。",
+          "sfx": "toast",
+          "sfx_db": -6,
+          "emphasis": "第五位伙伴"
         }
       ],
       "actions": [
@@ -309,7 +695,55 @@
           "region": "emerald_forest",
           "amount": 5
         }
-      ]
+      ],
+      "staging": {
+        "focus": [
+          288,
+          286
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              254,
+              316
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              208,
+              324
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "noah",
+            "pos": [
+              250,
+              278
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "fina",
+            "pos": [
+              210,
+              282
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "amu",
+            "pos": [
+              338,
+              314
+            ],
+            "facing": "left"
+          }
+        ]
+      }
     }
   }
 }

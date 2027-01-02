@@ -8,37 +8,80 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "日晷绿洲热浪扑面，诺亚摘下眼镜猛扇，莱恩摊开父亲的旧图册。"
+          "text": "日晷绿洲热浪扑面，诺亚摘下眼镜猛扇，莱恩摊开父亲的旧图册。",
+          "motion": {
+            "raine": [
+              268,
+              310
+            ],
+            "noah": [
+              316,
+              318
+            ]
+          },
+          "emote": {
+            "noah": "sweat"
+          }
         },
         {
           "speaker": "卡西姆",
           "portrait": "kasim",
           "mood": "happy",
-          "text": "纸角这圈淡褐茶印我认得。十年前，是我请他喝的冰薄荷茶。"
+          "text": "纸角这圈淡褐茶印我认得。十年前，是我请他喝的冰薄荷茶。",
+          "sfx": "page_turn",
+          "sfx_db": -7,
+          "motion": {
+            "kasim": [
+              284,
+              276
+            ]
+          },
+          "emphasis": "冰薄荷茶"
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "surprise",
-          "text": "您认识我爹？您就是卡西姆船长？"
+          "text": "您认识我爹？您就是卡西姆船长？",
+          "emote": {
+            "raine": "!"
+          },
+          "motion": {
+            "raine": [
+              272,
+              298
+            ]
+          }
         },
         {
           "speaker": "卡西姆",
           "portrait": "kasim",
           "mood": "neutral",
-          "text": "曾经是。先喝口冰茶。"
+          "text": "曾经是。先喝口冰茶。",
+          "pause": 0.18
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "老瞭望手把双人长凳搬回舵边：船长，这回我坐你旁边。"
+          "text": "老瞭望手把双人长凳搬回舵边：船长，这回我坐你旁边。",
+          "face": {
+            "raine": "right",
+            "kasim": "right"
+          }
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "serious",
-          "text": "先随卡西姆去西边沉沙图书馆，查明五百年前永春之祸的真相！"
+          "text": "先随卡西姆去西边沉沙图书馆，查明五百年前永春之祸的真相！",
+          "face": {
+            "raine": "left",
+            "hilda": "left",
+            "noah": "left",
+            "amu": "left"
+          },
+          "emphasis": "沉沙图书馆"
         }
       ],
       "actions": [
@@ -56,7 +99,55 @@
           "region": "white_sand",
           "amount": 15
         }
-      ]
+      ],
+      "staging": {
+        "focus": [
+          288,
+          286
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              266,
+              344
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              222,
+              350
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "noah",
+            "pos": [
+              314,
+              350
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "amu",
+            "pos": [
+              356,
+              344
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "kasim",
+            "pos": [
+              288,
+              256
+            ],
+            "facing": "down"
+          }
+        ]
+      }
     },
     "dlg_sand_riverbed_locked": {
       "id": "dlg_sand_riverbed_locked",
@@ -79,37 +170,81 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "地底书厅翻出《索尔末代帝王悔过书》，末页竟写着令北方还暖。"
+          "text": "地底书厅翻出《索尔末代帝王悔过书》，末页竟写着令北方还暖。",
+          "sfx": "page_turn",
+          "sfx_db": -6,
+          "emphasis": "悔过书"
         },
         {
           "speaker": "阿木",
           "portrait": "amu",
           "mood": "angry",
-          "text": "翻过纸背看。白沙第三年只剩四个字：驮水骆驼。"
+          "text": "翻过纸背看。白沙第三年只剩四个字：驮水骆驼。",
+          "motion": {
+            "amu": [
+              246,
+              304
+            ]
+          },
+          "emote": {
+            "amu": "angry"
+          },
+          "pause": 0.18
         },
         {
           "speaker": "诺亚",
           "portrait": "noah",
           "mood": "serious",
-          "text": "这才是永春之祸的真相。六印本该归位六域，是末代皇帝贪心锁死。"
+          "text": "这才是永春之祸的真相。六印本该归位六域，是末代皇帝贪心锁死。",
+          "pause": 0.22,
+          "emote": {
+            "noah": "!"
+          },
+          "emphasis": "永春之祸"
         },
         {
           "speaker": "菲娜",
           "portrait": "fina",
           "mood": "angry",
-          "text": "好笔黑心账。拿五片土地的命，去换一座宫苑三季桃花。"
+          "text": "好笔黑心账。拿五片土地的命，去换一座宫苑三季桃花。",
+          "emote": {
+            "fina": "angry"
+          }
         },
         {
           "speaker": "卡西姆",
           "portrait": "kasim",
           "mood": "surprise",
-          "text": "外面起沙暴了。有人正去干河床强开旧泉闸。"
+          "text": "外面起沙暴了。有人正去干河床强开旧泉闸。",
+          "sfx": "gust",
+          "sfx_db": -6,
+          "shake": 2.4,
+          "emote": {
+            "kasim": "!"
+          },
+          "face": {
+            "raine": "up",
+            "noah": "up",
+            "amu": "up",
+            "fina": "up"
+          }
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "serious",
-          "text": "过沙舟港，去干河床拦住他们！"
+          "text": "过沙舟港，去干河床拦住他们！",
+          "motion": {
+            "raine": [
+              276,
+              294
+            ],
+            "kasim": [
+              288,
+              286
+            ]
+          },
+          "emphasis": "干河床"
         }
       ],
       "actions": [
@@ -127,7 +262,55 @@
           "region": "white_sand",
           "amount": 15
         }
-      ]
+      ],
+      "staging": {
+        "focus": [
+          288,
+          272
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              268,
+              316
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "noah",
+            "pos": [
+              312,
+              312
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "amu",
+            "pos": [
+              226,
+              312
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "fina",
+            "pos": [
+              354,
+              316
+            ],
+            "facing": "left"
+          },
+          {
+            "id": "kasim",
+            "pos": [
+              288,
+              268
+            ],
+            "facing": "down"
+          }
+        ]
+      }
     },
     "dlg_sand_boss_intro": {
       "id": "dlg_sand_boss_intro",
@@ -137,19 +320,48 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "干河床震裂，沙海巨构体亮起青光砂漏核心，挥起铜犁掘向绿洲！"
+          "text": "干河床震裂，沙海巨构体亮起青光砂漏核心，挥起铜犁掘向绿洲！",
+          "sfx": "golem",
+          "sfx_db": -5,
+          "shake": 4.0,
+          "emphasis": "砂漏核心"
         },
         {
           "speaker": "卡西姆",
           "portrait": "kasim",
           "mood": "serious",
-          "text": "它只认五百年前的死河道！寒冰、疾风配利剑，打碎它的砂漏护甲！"
+          "text": "它只认五百年前的死河道！寒冰、疾风配利剑，打碎它的砂漏护甲！",
+          "motion": {
+            "kasim": [
+              204,
+              312
+            ],
+            "raine": [
+              272,
+              318
+            ]
+          },
+          "emote": {
+            "kasim": "!"
+          }
         },
         {
           "speaker": "希尔达",
           "portrait": "hilda",
           "mood": "happy",
-          "text": "别动泉水，全员上！"
+          "text": "别动泉水，全员上！",
+          "sfx": "boost_up",
+          "sfx_db": -6,
+          "motion": {
+            "hilda": [
+              236,
+              314
+            ],
+            "noah": [
+              318,
+              320
+            ]
+          }
         }
       ],
       "actions": [
@@ -158,7 +370,55 @@
           "key": "flag_ch5_boss_intro",
           "value": true
         }
-      ]
+      ],
+      "staging": {
+        "focus": [
+          288,
+          264
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              272,
+              344
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              224,
+              348
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "noah",
+            "pos": [
+              322,
+              348
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "amu",
+            "pos": [
+              368,
+              342
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "kasim",
+            "pos": [
+              182,
+              336
+            ],
+            "facing": "up"
+          }
+        ]
+      }
     },
     "dlg_sand_seal": {
       "id": "dlg_sand_seal",
@@ -168,31 +428,61 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "巨构体轰然停转。沙暴里后方少了一艘运水船，卡西姆往凳旁让出半个身位。"
+          "text": "巨构体轰然停转。沙暴里后方少了一艘运水船，卡西姆往凳旁让出半个身位。",
+          "sfx": "shield_break",
+          "sfx_db": -6,
+          "shake": 2.4
         },
         {
           "speaker": "卡西姆",
           "portrait": "kasim",
           "mood": "serious",
-          "text": "这回我听见了。收帆，掉头。"
+          "text": "这回我听见了。收帆，掉头。",
+          "pause": 0.22,
+          "motion": {
+            "kasim": [
+              288,
+              272
+            ]
+          },
+          "emphasis": "收帆，掉头"
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "黄沙深处挑起红头巾，两艘沙舟并舵合力拉停旧泉闸。"
+          "text": "黄沙深处挑起红头巾，两艘沙舟并舵合力拉停旧泉闸。",
+          "sfx": "gust",
+          "sfx_db": -7,
+          "face": {
+            "raine": "right",
+            "kasim": "right"
+          }
         },
         {
           "speaker": "科拉",
           "portrait": "cora",
           "mood": "sad",
-          "text": "沙风之印交给你，去校准风路。"
+          "text": "沙风之印交给你，去校准风路。",
+          "sfx": "seal_resonance",
+          "sfx_db": -6,
+          "face": {
+            "raine": "up",
+            "kasim": "down"
+          },
+          "emphasis": "沙风之印"
         },
         {
           "speaker": "莱恩",
           "portrait": "raine",
           "mood": "happy",
-          "text": "六枚风信印，全齐了。"
+          "text": "六枚风信印，全齐了。",
+          "emote": {
+            "raine": "!"
+          },
+          "sfx": "toast",
+          "sfx_db": -6,
+          "emphasis": "全齐了"
         }
       ],
       "actions": [
@@ -215,7 +505,47 @@
           "region": "white_sand",
           "amount": 15
         }
-      ]
+      ],
+      "staging": {
+        "focus": [
+          288,
+          276
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              268,
+              324
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              220,
+              330
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "noah",
+            "pos": [
+              326,
+              328
+            ],
+            "facing": "up"
+          },
+          {
+            "id": "kasim",
+            "pos": [
+              288,
+              288
+            ],
+            "facing": "up"
+          }
+        ]
+      }
     },
     "dlg_sand_departure": {
       "id": "dlg_sand_departure",
@@ -225,31 +555,57 @@
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "六域代表签下停闸公约，奥古斯特沉默良久，终于亲口念出七座新村名。"
+          "text": "六域代表签下停闸公约，奥古斯特沉默良久，终于亲口念出七座新村名。",
+          "sfx": "quill",
+          "sfx_db": -7,
+          "emphasis": "停闸公约"
         },
         {
           "speaker": "卡西姆",
           "portrait": "kasim",
           "mood": "sad",
-          "text": "十年前他借我黄蜡笔又描了一遍二楼黄窗，等到潮退第三格才走。"
+          "text": "十年前他借我黄蜡笔又描了一遍二楼黄窗，等到潮退第三格才走。",
+          "pause": 0.24
         },
         {
           "speaker": "卡西姆",
           "portrait": "kasim",
           "mood": "happy",
-          "text": "莱恩，这回你肯等到第二格，我就掌舵陪你闯进星镜海！"
+          "text": "莱恩，这回你肯等到第二格，我就掌舵陪你闯进星镜海！",
+          "motion": {
+            "kasim": [
+              316,
+              314
+            ]
+          },
+          "emote": {
+            "raine": "!"
+          }
         },
         {
           "speaker": "旁白",
           "portrait": "narrator",
           "mood": "neutral",
-          "text": "次日破晓潮退第二格，卡西姆掀开小碟，两杯薄荷茶还热着。"
+          "text": "次日破晓潮退第二格，卡西姆掀开小碟，两杯薄荷茶还热着。",
+          "pause": 0.2,
+          "motion": {
+            "raine": [
+              276,
+              316
+            ]
+          }
         },
         {
           "speaker": "卡西姆",
           "portrait": "kasim",
           "mood": "happy",
-          "text": "第六人归位。满帆，向星岛！"
+          "text": "第六人归位。满帆，向星岛！",
+          "sfx": "boost_up",
+          "sfx_db": -6,
+          "emote": {
+            "kasim": "!"
+          },
+          "emphasis": "第六人归位"
         }
       ],
       "actions": [
@@ -272,7 +628,63 @@
           "region": "white_sand",
           "amount": 10
         }
-      ]
+      ],
+      "staging": {
+        "focus": [
+          288,
+          286
+        ],
+        "actors": [
+          {
+            "id": "raine",
+            "pos": [
+              256,
+              316
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "hilda",
+            "pos": [
+              210,
+              324
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "noah",
+            "pos": [
+              244,
+              278
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "fina",
+            "pos": [
+              202,
+              280
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "amu",
+            "pos": [
+              278,
+              272
+            ],
+            "facing": "right"
+          },
+          {
+            "id": "kasim",
+            "pos": [
+              346,
+              314
+            ],
+            "facing": "left"
+          }
+        ]
+      }
     }
   }
 }
