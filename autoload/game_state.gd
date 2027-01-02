@@ -3,6 +3,7 @@ extends Node
 var current_room_id: String = GameConstants.DEFAULT_ROOM_ID
 var ui_mode: GameConstants.UIMode = GameConstants.UIMode.EXPLORE
 var ui_revision: int = 0
+var gamepad_mode: bool = false
 
 var party_ids: Array[String] = []
 var inspect_counts: Dictionary = {}
@@ -110,6 +111,7 @@ func _reset_state() -> void:
 	player_position = []
 	player_facing = GameConstants.DIRECTION_DOWN
 	current_room_id = GameConstants.DEFAULT_ROOM_ID
+	gamepad_mode = false
 	set_ui_mode(GameConstants.UIMode.EXPLORE)
 	party_ids = DataManager.get_initial_party_ids()
 	party_exp = 0
@@ -157,6 +159,55 @@ func _reset_state() -> void:
 
 func can_player_move() -> bool:
 	return ui_mode == GameConstants.UIMode.EXPLORE
+
+
+func set_gamepad_mode(active: bool) -> void:
+	if gamepad_mode == active:
+		return
+	gamepad_mode = active
+	EventBus.input_device_changed.emit(active)
+
+
+func fast_travel_sites() -> Array[String]:
+	if not has_flag("flag_seen_pickle_seal"):
+		return []
+	if has_flag("flag_boss_windmill_defeated") and not has_flag("flag_bridge_redrawn"):
+		return []
+	if has_flag("flag_ch1_giant") and not has_flag("flag_ch1_seal_obtained"):
+		return []
+	var sites: Array[String] = [
+		"room_wheat_town",
+		"room_windbell_road",
+		"room_bell_meadow",
+		"room_old_windmill_ruin",
+	]
+	if has_flag("flag_prologue_seal_obtained"):
+		sites.append("room_wind_cellar")
+		sites.append("room_west_border_gate")
+	if has_flag(GameConstants.SIGNED_PASS):
+		sites.append("room_copper_forge")
+	if has_flag("flag_ch1_arrived"):
+		sites.append("room_red_shift")
+	if has_flag("flag_ch1_boxes"):
+		sites.append("room_iron_pot")
+	if has_flag("flag_ch1_track"):
+		sites.append("room_ember_hall")
+	if has_flag("flag_ch2_arrived"):
+		sites.append("room_frost_springs")
+	return sites
+
+
+func can_fast_travel(room_id: String) -> bool:
+	return room_id != current_room_id and room_id in fast_travel_sites()
+
+
+func unspent_study_points() -> int:
+	var total: int = 0
+	for actor: String in party_ids:
+		var growth: Dictionary = progression(actor)
+		if growth.get("unlocked", false):
+			total += int(study_plan(actor).get("left", 0))
+	return total
 
 
 func set_ui_mode(mode: GameConstants.UIMode) -> void:

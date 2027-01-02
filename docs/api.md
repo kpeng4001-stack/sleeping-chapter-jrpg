@@ -70,6 +70,7 @@ func at_commission_board() -> bool
 func begin_battle(encounter_id: String, battle_seed: int) -> BattleEngine
 func begin_journey() -> void
 func bestiary_entry(id: String) -> Dictionary
+func can_fast_travel(room_id: String) -> bool
 func can_play_skit(id: String) -> bool
 func can_player_move() -> bool
 func capture_save(position: Vector2, facing: String) -> Dictionary
@@ -89,6 +90,7 @@ func equipment_preview(actor: String, item_id: String, index: Variant = 0) -> Di
 func equipped_item(actor: String, slot: String, index: Variant = 0) -> String
 func equipped_stats(actor: String) -> Dictionary
 func evaluate_condition(condition: Dictionary, interactable_id: String) -> bool
+func fast_travel_sites() -> Array[String]
 func field_lesson() -> Dictionary
 func finish_battle(battle: BattleEngine) -> bool
 func finish_morning_step(id: String, target: String) -> bool
@@ -129,6 +131,7 @@ func room_guidance() -> Dictionary
 func room_hint() -> String
 func set_current_room(room_id: String) -> void
 func set_flag(flag_name: String, value: bool = true) -> void
+func set_gamepad_mode(active: bool) -> void
 func set_keepsake(actor: String, id: String) -> bool
 func set_study(actor: String, ranks: Dictionary, worn: Array, selections: Dictionary = {}) -> bool
 func set_ui_mode(mode: GameConstants.UIMode) -> void
@@ -145,6 +148,7 @@ func tracked_goal() -> String
 func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wake_index: int = 0, forge_target: int = 0, wake_offset: int = 0) -> bool
 func transfer_forge(keeper: String, quote: Dictionary) -> bool
 func turn_wind_dial(dial_id: String) -> bool
+func unspent_study_points() -> int
 func visit_shop_page(keeper: String, action: GameConstants.ShopAction) -> void
 func waiting_friend() -> Dictionary
 func wake_label(index: int, offset: int = 0) -> String
@@ -152,6 +156,7 @@ func wind_direction(dial_id: String) -> int
 var current_room_id: String
 var equipped: Dictionary
 var flags: Dictionary
+var gamepad_mode: bool
 var gold: int
 var inspect_counts: Dictionary
 var inventory: Dictionary
@@ -188,6 +193,7 @@ signal dialogue_id_requested(dialogue_id: String)
 signal dialogue_requested(payload: Dictionary)
 signal dialogue_started(payload: Dictionary)
 signal footstep()
+signal input_device_changed(gamepad: bool)
 signal interaction_target_changed(target_info: Dictionary)
 signal item_received(id: String, quantity: int)
 signal journal_toggle_requested(default_tab: int)
@@ -245,6 +251,13 @@ static func plan(hero: Dictionary, skills: Dictionary, rules: Dictionary, growth
 static func prerequisite(hero: Dictionary, id: String) -> String
 static func progress(hero: Dictionary, rules: Dictionary, exp_total: int, flags: Dictionary, implied: Dictionary = {}) -> Dictionary
 static func upgraded(skill: Dictionary, rank: int, rules: Dictionary, alternate: bool = false) -> Dictionary
+```
+
+## [InputPrompts](../scripts/core/input_prompts.gd)
+
+```gdscript
+static func bracket(action: String, gamepad: bool) -> String
+static func key(action: String, gamepad: bool) -> String
 ```
 
 ## [InteractionRules](../scripts/core/interaction_rules.gd)

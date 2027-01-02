@@ -63,8 +63,10 @@ func _ready() -> void:
 	EventBus.toast_requested.connect(show_toast)
 	EventBus.party_leveled.connect(_queue_levels)
 	EventBus.item_received.connect(_receive_item)
+	EventBus.input_device_changed.connect(_refresh_prompts.unbind(1))
 	visibility_changed.connect(_on_visibility_changed)
 
+	_refresh_prompts()
 	_refresh_all()
 
 
@@ -202,21 +204,37 @@ func _on_skit_button_pressed() -> void:
 		EventBus.skit_play_requested.emit(unwatched[0])
 
 
+func _refresh_prompts() -> void:
+	var gp: bool = GameState.gamepad_mode
+	journal_btn.text = "菜单  " + InputPrompts.key(GameConstants.ACTION_OPEN_JOURNAL, gp)
+	skit_btn.text = ("剧场 " + InputPrompts.key(GameConstants.ACTION_OPEN_SKIT, true)) if gp else (InputPrompts.bracket(GameConstants.ACTION_OPEN_SKIT, false) + " 剧场")
+	$BottomBar/PartyPanel/Guide.text = ("地图 " if gp else "地图  ") + InputPrompts.key(GameConstants.ACTION_TOWN_GUIDE, gp)
+	$BottomBar/PartyPanel/Settings.text = "设置 " + InputPrompts.key(GameConstants.ACTION_AUDIO_MENU, gp)
+	$TrailGuide/Fold.text = "收起 " + InputPrompts.key(GameConstants.ACTION_CANCEL, gp)
+	if not _current_target.is_empty():
+		_update_target_buttons(_current_target)
+
+
+func _update_target_buttons(target_info: Dictionary) -> void:
+	var gp: bool = GameState.gamepad_mode
+	var id: String = target_info.id
+	var verb: String = "交谈" if DataManager.npcs.has(id) or target_info.get("person", false) else "调查"
+	if DataManager.interactables.get(id, {}).has("wind_dial"):
+		verb = "转动"
+	_inspect.text = "%s %s   %s" % [InputPrompts.bracket(GameConstants.ACTION_INTERACT, gp), verb, target_info.display_name]
+	var actions: Array = target_info.path_action_names
+	_path.visible = not actions.is_empty()
+	_split.visible = _path.visible
+	_path.text = InputPrompts.bracket(GameConstants.ACTION_PATH_ACTION, gp) + " " + " · ".join(actions)
+
+
 func _on_target_changed(target_info: Dictionary) -> void:
 	if _current_target.get("id") != target_info.get("id"):
 		_pressed_target = ""
 	_current_target = target_info
 	trail.update_target(target_info.get("id", ""))
 	if not target_info.is_empty():
-		var id: String = target_info.id
-		var verb: String = "交谈" if DataManager.npcs.has(id) or target_info.get("person", false) else "调查"
-		if DataManager.interactables.get(id, {}).has("wind_dial"):
-			verb = "转动"
-		_inspect.text = "[Z] %s   %s" % [verb, target_info.display_name]
-		var actions: Array = target_info.path_action_names
-		_path.visible = not actions.is_empty()
-		_split.visible = _path.visible
-		_path.text = "[Tab] " + " · ".join(actions)
+		_update_target_buttons(target_info)
 	_refresh_prompt_visibility()
 
 

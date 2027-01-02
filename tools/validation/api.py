@@ -13,6 +13,7 @@ MODULES = {
     "CommissionBoard": "scripts/core/commission_board.gd",
     "FieldStride": "scripts/core/field_stride.gd",
     "HeroGrowth": "scripts/core/hero_growth.gd",
+    "InputPrompts": "scripts/core/input_prompts.gd",
     "InteractionRules": "scripts/core/interaction_rules.gd",
     "LessonBook": "scripts/core/lesson_book.gd",
     "MorningRoute": "scripts/core/morning_route.gd",

@@ -218,7 +218,7 @@ func _window_halo() -> void:
 	var pulse: float = 0.5 + 0.5 * sin(_time * 4.2)
 	_c.draw_circle(WINDOW_CENTER, 46.0 + 10.0 * pulse, Color("ffe58f", 0.12 + 0.08 * pulse))
 	_c.draw_rect(WINDOW_HIT, Color("ffdf69", 0.55 + 0.32 * pulse), false, 3.0)
-	TrailMark.paint(_c, WINDOW_CENTER + Vector2(0, -48), "Z", _time, Vector2.DOWN)
+	TrailMark.paint(_c, WINDOW_CENTER + Vector2(0, -48), InputPrompts.key(GameConstants.ACTION_INTERACT, GameState.gamepad_mode), _time, Vector2.DOWN)
 
 
 func _lit_glow() -> void:

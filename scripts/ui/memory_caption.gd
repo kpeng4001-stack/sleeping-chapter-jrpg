@@ -30,6 +30,10 @@ var _advance: bool = true
 var _hover: Rect2
 
 
+func _ready() -> void:
+	EventBus.input_device_changed.connect(queue_redraw.unbind(1))
+
+
 func present(beat: int, skipping: bool, advance: bool = true) -> void:
 	_beat = beat
 	_skip = skipping
@@ -104,30 +108,34 @@ func _draw() -> void:
 		var dawn: bool = _beat == Beat.FLASH
 		_label(Vector2(124, 50), "麦穗镇 · 破晓前" if dawn else "麦穗镇 · 旧桥", 22, Color("ffe5a8"), -1, true)
 		_label(Vector2(124, 79), "十年后　青白强光" if dawn else "十年前　十一岁的莱恩", 17, CREAM)
+	var gp: bool = GameState.gamepad_mode
+	var ok_b: String = InputPrompts.bracket(GameConstants.ACTION_INTERACT, gp)
+	var cancel_b: String = InputPrompts.bracket(GameConstants.ACTION_CANCEL, gp)
 	if _skip:
 		draw_rect(get_rect(), Color("26120780"))
 		draw_style_box(get_theme_stylebox("panel", "Postcard"), CARD)
 		_label(Vector2(0, 784), "结束重温？" if replaying else "跳过序幕？", 30, RED, 1080, true)
-		_choice(SKIP, "[Z]  返回标题" if replaying else "[Z]  直接从二楼阁楼醒来")
-		_choice(RESUME, "[X]  继续梦境")
+		_choice(SKIP, ok_b + ("  返回标题" if replaying else "  直接从二楼阁楼醒来"))
+		_choice(RESUME, cancel_b + "  继续梦境")
 		return
 	draw_style_box(get_theme_stylebox("panel", "PromptPanel" if _hover == ACTION else "HudRibbonRight"), ACTION)
-	_label(ACTION.position + Vector2(0, 36), "[X] 结束重温" if replaying else "[X] 跳过序幕", 20, CREAM, int(ACTION.size.x))
+	_label(ACTION.position + Vector2(0, 36), cancel_b + (" 结束重温" if replaying else " 跳过序幕"), 20, CREAM, int(ACTION.size.x))
 	if not _advance:
 		return
+	var tap: String = "[A]" if gp else "[Z / 点击]"
 	if dark_title:
 		_outlined(Vector2(70, 466), _lines[0], 22, GOLD, 940)
 		_outlined(Vector2(70, 536), _lines[1], 36, IVORY, 940)
-		_outlined(Vector2(720, 888), "▼  [Z / 点击] 继续", 20, Color(GOLD, 0.92), 300)
+		_outlined(Vector2(720, 888), "▼  %s 继续" % tap, 20, Color(GOLD, 0.92), 300)
 		return
 	if _beat == Beat.WINDOW:
 		draw_style_box(get_theme_stylebox("panel", "Postcard"), PROMPT)
 		_label(Vector2(0, 816), _lines[1], 23, Color("3c2419"), 1080, true)
-		_choice(LIGHT_BTN, "[Z / 点击]  " + _lines[0], _hover == LIGHT_BTN)
+		_choice(LIGHT_BTN, "%s  %s" % [tap, _lines[0]], _hover == LIGHT_BTN)
 		return
 	draw_style_box(get_theme_stylebox("panel", "Postcard"), CARD)
 	if not bust.visible:
 		draw_texture_rect(COMPASS, Rect2(92, CARD.get_center().y - 56.4, 94, 112.8), false)
 		_label(Vector2(body.position.x, CARD.position.y + 50), _lines[0], 23, RED, -1, true)
 	var x: int = 508 if bust.texture == FATHER else 775
-	_label(Vector2(x, 904), "▼  [Z / 点击] 继续", 18, RED, 232)
+	_label(Vector2(x, 904), "▼  %s 继续" % tap, 18, RED, 232)

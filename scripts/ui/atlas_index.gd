@@ -17,6 +17,8 @@ func _ready() -> void:
 		var entry: Button = child as Button
 		entry.pressed.connect(_open.bind(_entries.size()))
 		entry.gui_input.connect(_hover.bind(_entries.size()))
+		if int(entry.get_meta("page", -1)) in [3, 5]:
+			entry.draw.connect(_draw_entry_badge.bind(entry))
 		_entries.append(entry)
 	visibility_changed.connect(_stop_marker)
 	$Close.pressed.connect(closed.emit)
@@ -24,6 +26,19 @@ func _ready() -> void:
 	$Audio.pressed.connect(func() -> void: EventBus.audio_menu_requested.emit())
 	$Save.pressed.connect(func() -> void: EventBus.save_menu_requested.emit(false))
 	_footer = [$Lessons, $Audio, $Save, $Close]
+	EventBus.input_device_changed.connect(_refresh_prompts.unbind(1))
+	_refresh_prompts()
+
+
+func _refresh_prompts() -> void:
+	var gp: bool = GameState.gamepad_mode
+	$Audio.text = "系统设置  " + InputPrompts.key(GameConstants.ACTION_AUDIO_MENU, gp)
+	$Close.text = "合上  " + InputPrompts.key(GameConstants.ACTION_OPEN_JOURNAL, gp)
+	var ok: String = InputPrompts.key(GameConstants.ACTION_INTERACT, gp)
+	var tab_key: String = InputPrompts.key(GameConstants.ACTION_PATH_ACTION, gp)
+	var cancel: String = InputPrompts.key(GameConstants.ACTION_CANCEL, gp)
+	var close_key: String = InputPrompts.key(GameConstants.ACTION_OPEN_JOURNAL, gp)
+	$GuideHint.text = "↑↓ 选栏  %s / → 进入\n← 底栏  %s 切页  %s / %s 关闭" % [ok, tab_key, cancel, close_key]
 
 
 func _stop_marker() -> void:
@@ -113,6 +128,9 @@ func refresh() -> void:
 	var lessons: Dictionary = GameState.lesson_index()
 	$Lessons.visible = not lessons.entries.is_empty()
 	$Lessons.text = "◆ 教学  F1" if lessons.read.size() < lessons.entries.size() else "旅途教学  F1"
+	for entry: Button in _entries:
+		if int(entry.get_meta("page", -1)) in [3, 5]:
+			entry.queue_redraw()
 	_select(_selected)
 	var room: Dictionary = DataManager.get_room(GameState.current_room_id)
 	$Location.text = room.name
@@ -138,3 +156,19 @@ func refresh() -> void:
 				var action: Dictionary = DataManager.get_path_action(hero.path_action_id)
 				$Solo/Title.text = hero.title
 				$Solo/Ability.text = "%s / %s属性　　地图指令 · %s" % [GameConstants.BATTLE_TAGS[hero.weapon_type], GameConstants.BATTLE_TAGS[hero.element], action.name]
+
+
+func _draw_entry_badge(entry: Button) -> void:
+	var page: int = int(entry.get_meta("page", -1))
+	var count: int = GameState.unspent_study_points() if page == 5 else GameState.get_unwatched_skits().size()
+	if count <= 0:
+		return
+	var chosen: bool = entry.theme_type_variation == &"IndexChosen"
+	var center := Vector2(entry.size.x - 36.0, entry.size.y * 0.5)
+	var badge := Rect2(center - Vector2(18.0, 10.0), Vector2(36.0, 20.0))
+	entry.draw_rect(badge, Color("ffe28a") if chosen else Color("922e14"))
+	entry.draw_rect(badge, Color("4a2011") if chosen else Color("e5b96d"), false, 1.2)
+	var label: String = "+%d" % count if page == 5 else "新"
+	var font: Font = entry.get_theme_font("font")
+	var ink: Color = Color("3a190d") if chosen else Color("fff2cd")
+	entry.draw_string(font, Vector2(badge.position.x, badge.position.y + 15.0), label, HORIZONTAL_ALIGNMENT_CENTER, badge.size.x, 14, ink)

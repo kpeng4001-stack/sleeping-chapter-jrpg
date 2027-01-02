@@ -37,6 +37,17 @@ func _ready() -> void:
 	_commands.bind_button(_action, _activate)
 	_commands.bind_button($Confirm/Box/No, _cancel)
 	_commands.bind_button($Confirm/Box/Yes, _accept)
+	EventBus.input_device_changed.connect(_refresh_prompts.unbind(1))
+	_refresh_prompts()
+
+
+func _refresh_prompts() -> void:
+	var gp: bool = GameState.gamepad_mode
+	var cancel_key: String = InputPrompts.key(GameConstants.ACTION_CANCEL, gp)
+	$Board/Settings.text = "设置  " + InputPrompts.key(GameConstants.ACTION_AUDIO_MENU, gp)
+	$Board/Close.text = ("回到标题  " if startup else "返回  ") + cancel_key
+	if visible and not _entries.is_empty():
+		_select(selected)
 
 
 func open(entries: Array[Dictionary], load_mode: bool, on_start: bool = false) -> void:
@@ -54,7 +65,7 @@ func open(entries: Array[Dictionary], load_mode: bool, on_start: bool = false) -
 	$Title.text = "继续旅程" if startup else "旅途存档"
 	$Board/Save.visible = not startup
 	$Board/Load.visible = not startup
-	$Board/Close.text = "回到标题  X" if startup else "返回  X"
+	_refresh_prompts()
 	_entries = entries
 	_render_cards()
 	_switch(load_mode)
@@ -194,12 +205,13 @@ func _select(slot: int) -> void:
 		_cards[i].get_node("Stamp").visible = i == slot
 		_cards[i].theme_type_variation = &"SaveCardSelected" if i == slot else &"SaveCardNormal"
 	var entry: Dictionary = _entries[selected]
+	var ok_key: String = InputPrompts.key(GameConstants.ACTION_INTERACT, GameState.gamepad_mode)
 	if loading:
 		_action.disabled = entry.status != GameConstants.SlotStatus.READY
-		_action.text = "继续旅程  Z" if startup else "读取存档  Z"
+		_action.text = ("继续旅程  " if startup else "读取存档  ") + ok_key
 	else:
 		_action.disabled = slot == GameConstants.AUTO_SLOT or SaveRecord.write_protected(entry)
-		_action.text = "保存旅程  Z" if entry.status == GameConstants.SlotStatus.EMPTY else "覆盖存档  Z"
+		_action.text = ("保存旅程  " if entry.status == GameConstants.SlotStatus.EMPTY else "覆盖存档  ") + ok_key
 	if _action.disabled:
 		_action.text = "无法读取" if loading else "无法写入"
 	_hint.text = _selection_hint(entry)
@@ -222,6 +234,8 @@ func _selection_hint(entry: Dictionary) -> String:
 		return "原存档无法读取，目前显示的是上一份备份。"
 	if entry.get("legacy_directory", false):
 		return "存档来自旧目录。再次保存时会保留原文件。"
+	if GameState.gamepad_mode:
+		return "↑↓ 选槽  ·  A 读取  ·  B 返回" if startup else "↑↓ 选槽  ·  ←→ 存/读  ·  A 确认  ·  B 返回"
 	return "↑↓ 选槽  ·  Z 读取  ·  N 新旅程  ·  X 返回" if startup else "↑↓ 选槽  ·  ←→ 存/读  ·  Z 确认  ·  T 标题  ·  X 返回"
 
 

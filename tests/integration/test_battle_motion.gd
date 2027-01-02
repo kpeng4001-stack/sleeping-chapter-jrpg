@@ -337,11 +337,23 @@ func _test_impact_polish() -> void:
 	_check.call("弱点" in callout.text and callout.get_theme_color("font_color") == Color("ffe678"), "Weak hit callout shows distinct gold emphasis")
 	_ui._process(0.11)
 	_check.call(_ui._shake_power >= 9.0 and cast._card_hits[2].broken, "Shield break escalates battlefield shake and plaque flash")
+	_check.call(cast._cards[2].get_node("BrokenTag").visible and not cast._cards[2].get_node("ShieldBar").visible, "Broken enemy plaque swaps empty shield bar for explicit break badge")
 	_ui._process(0.55)
 	_check.call(_ui.get_node("Field").position == Vector2.ZERO and cast.position == Vector2.ZERO, "Battlefield shake settles cleanly at zero offset")
 	_check.call(cast._cards[2].position == cast._card_home[2] and cast._cards[2].modulate == Color.WHITE, "Enemy plaque returns cleanly to home position")
 	_ui._process(0.6)
 	_check.call(is_equal_approx(float(cast._hp_trails[2].value), foe_bar.value), "Enemy HP trail drains smoothly to actual HP")
+	var normal_fight: BattleEngine = _start("windbell_slimes")
+	_ui.fast_forward = false
+	_ui._resolve(normal_fight.act(GameConstants.BattleAction.DEFEND))
+	_ui._process(0.52)
+	_check.call(_ui.menu == GameConstants.BattleMenu.RESOLVING, "Normal playback speed is still resolving mid-animation")
+	var fast_fight: BattleEngine = _start("windbell_slimes")
+	_ui.fast_forward = true
+	_ui._resolve(fast_fight.act(GameConstants.BattleAction.DEFEND))
+	_ui._process(0.52)
+	_check.call(_ui.menu == GameConstants.BattleMenu.COMMAND, "Fast-forward mode completes action playback in fewer frames")
+	_ui.fast_forward = false
 	var guarded_fight: BattleEngine = _start("windmill_guardian")
 	_ui.shake_enabled = false
 	_ui._resolve(guarded_fight.act(GameConstants.BattleAction.DEFEND))

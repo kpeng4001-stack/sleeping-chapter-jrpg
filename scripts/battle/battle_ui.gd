@@ -47,6 +47,7 @@ class PartyRow:
 var battle: BattleEngine
 var menu: GameConstants.BattleMenu
 var shake_enabled: bool = true
+var fast_forward: bool = false
 var _party_rows: Array[PartyRow] = []
 var _buttons: Array[Button] = []
 var _options: Array[Dictionary] = []
@@ -109,7 +110,32 @@ func _ready() -> void:
 	_bind_command($Commands/Next, _page.bind(1))
 	$Finish/Panel/Close.pressed.connect(_close)
 	_rare.draw.connect(_draw_shine)
+	EventBus.input_device_changed.connect(_refresh_prompts.unbind(1))
+	_refresh_prompts()
 	set_process(false)
+
+
+func _refresh_prompts() -> void:
+	var gp: bool = GameState.gamepad_mode
+	minus.text = "%s  −" % InputPrompts.key(GameConstants.ACTION_BOOST_DEC, gp)
+	plus.text = "%s  +" % InputPrompts.key(GameConstants.ACTION_BOOST_INC, gp)
+	back.text = "返回 " + InputPrompts.bracket(GameConstants.ACTION_CANCEL, gp)
+	$Primer/Fold.text = "收起\n" + InputPrompts.key(GameConstants.ACTION_PATH_ACTION, gp)
+	if not visible or battle == null:
+		return
+	if menu < GameConstants.BattleMenu.RESOLVING and not _options.is_empty():
+		_preview()
+	elif menu == GameConstants.BattleMenu.RESULT:
+		_update_finish_close_label()
+
+
+func _update_finish_close_label() -> void:
+	var key: String = InputPrompts.key(GameConstants.ACTION_INTERACT, GameState.gamepad_mode)
+	if battle != null and battle.outcome == GameConstants.BattleOutcome.DEFEAT:
+		var destination: String = DataManager.get_room(DataManager.battle_rules.defeat.room).name
+		$Finish/Panel/Close.text = "%s   返回%s" % [key, destination]
+	else:
+		$Finish/Panel/Close.text = "%s   继续旅程" % key if GameState.gamepad_mode else _continue_caption
 
 
 func _bind_command(button: Button, action: Callable) -> void:
@@ -191,6 +217,12 @@ func open(engine: BattleEngine) -> void:
 	_next_turn()
 
 
+func _playback_scale() -> float:
+	if fast_forward or Input.is_action_pressed(GameConstants.ACTION_SPRINT):
+		return 1.75
+	return 1.0
+
+
 func _process(delta: float) -> void:
 	_tick_shake(delta)
 	_tick_party_trails(delta)
@@ -198,8 +230,9 @@ func _process(delta: float) -> void:
 	if _rare.visible and _shine < 1.0:
 		_shine = minf(1.0, _shine + delta / 0.65)
 		_rare.queue_redraw()
+	var speed: float = _playback_scale()
 	if not _ex_event.is_empty():
-		_ex_time += delta
+		_ex_time += delta * speed
 		var banner: Control = _cut_in.get_node("Banner") as Control
 		banner.position.x = 24.0 - 110.0 * pow(1.0 - minf(1.0, _ex_time * 5.2), 3)
 		_cut_in.modulate.a = clampf(minf(_ex_time * 8.0, (1.3 - _ex_time) * 6.0), 0.0, 1.0)
@@ -210,8 +243,13 @@ func _process(delta: float) -> void:
 		return
 	if menu != GameConstants.BattleMenu.RESOLVING:
 		cast.motion.breathe(delta)
-	elif cast.advance(delta):
-		_next_turn()
+	else:
+		if speed > 1.0 and hint.text.is_empty():
+			hint.text = "▶▶ 加速中"
+		elif is_equal_approx(speed, 1.0) and hint.text == "▶▶ 加速中":
+			hint.text = ""
+		if cast.advance(delta * speed):
+			_next_turn()
 
 
 func _draw_party_trail(row: PartyRow) -> void:
@@ -667,7 +705,7 @@ func _show_controls(command: GameConstants.BattleAction, locked: bool, can_boost
 				verb = "立即防御"
 			GameConstants.BattleAction.ESCAPE:
 				verb = "尝试撤退"
-	_proceed.text = verb + "  [Z]"
+	_proceed.text = "%s  %s" % [verb, InputPrompts.bracket(GameConstants.ACTION_INTERACT, GameState.gamepad_mode)]
 
 
 func _change_boost(delta: int) -> void:
@@ -1023,7 +1061,7 @@ func _finish() -> void:
 	_finish_tween = create_tween().set_parallel(true)
 	_finish_tween.tween_property(card, "scale", Vector2.ONE, 0.18).from(Vector2.ONE * 0.94).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_finish_tween.tween_property(card, "modulate:a", 1.0, 0.14).from(0.0)
-	$Finish/Panel/Close.text = _continue_caption
+	_update_finish_close_label()
 	var report: Dictionary = battle.result()
 	_show_loot(report.rewards if battle.outcome == GameConstants.BattleOutcome.VICTORY else {})
 	var details: String
@@ -1070,7 +1108,7 @@ func _finish() -> void:
 			if DataManager.get_encounter(report.encounter_id).has("story"):
 				retry = GameState.journey_progress().goal
 			details = "救援费 %d G    ·    剩余 %d G\n回到%s后，队伍的 HP 和 SP 会回满。\n已发现的弱点会保留，用过的补给不会退回。\n\n%s" % [fee, GameState.gold - fee, destination, retry]
-			$Finish/Panel/Close.text = "Z   返回" + destination
+			_update_finish_close_label()
 		GameConstants.BattleOutcome.ESCAPED:
 			$Finish/Panel/Title.text = "成功撤退"
 			details = "先拉开距离，再靠近就能重新挑战。"

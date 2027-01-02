@@ -125,6 +125,15 @@ func _check_cues(sound: SfxPlayer) -> void:
 		index = sound._next_idx
 		EventBus.footstep.emit()
 		_check.call(sound._players[index].stream.resource_path == DataManager.audio.sfx[cue], "Alternate wood footsteps")
+	var step_pitches: Array[float] = []
+	for step_i: int in 3:
+		var slot_idx: int = sound._next_idx
+		EventBus.footstep.emit()
+		step_pitches.append(sound._players[slot_idx].pitch_scale)
+	_check.call(not is_equal_approx(step_pitches[0], step_pitches[1]) and step_pitches[1] >= 0.95 and step_pitches[1] <= 1.05, "Footsteps apply subtle organic pitch variation")
+	var ui_slot: int = sound._next_idx
+	sound.play_sfx("confirm")
+	_check.call(is_equal_approx(sound._players[ui_slot].pitch_scale, 1.0), "UI confirmation chimes keep exact pitch")
 	sound.set_level("dialogue", 0)
 	index = sound._next_idx
 	sound.play_sfx("type_raine")

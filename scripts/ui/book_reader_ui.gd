@@ -79,6 +79,8 @@ func _ready() -> void:
 	for tab: Button in _tabs.get_children():
 		tab.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		tab.pressed.connect(_open_tab.bind(tab.get_index()))
+		if tab.get_index() in [3, 5]:
+			tab.draw.connect(_draw_tab_badge.bind(tab))
 	_commands.bind_button(prev_page_btn, _on_prev_spread)
 	_commands.bind_button(next_page_btn, _on_next_spread)
 	_commands.bind_button(action_btn, _on_detail_action)
@@ -89,6 +91,7 @@ func _ready() -> void:
 
 	EventBus.journal_toggle_requested.connect(toggle_journal)
 	EventBus.state_changed.connect(_on_state_changed)
+	EventBus.input_device_changed.connect(_refresh_prompts.unbind(1))
 
 
 func is_journal_open() -> bool:
@@ -120,7 +123,7 @@ func open_journal(tab_idx: int = -1, lesson_id: String = "") -> void:
 	var board: bool = GameState.at_commission_board()
 	_tab_row.visible = not board
 	_heading.text = "麦穗镇委托 · 第 %d 日" % (GameState.commission_day() + 1) if board else _journal_title
-	close_btn.text = "离开 [X]" if board else "返回 [X]"
+	_refresh_prompts()
 	_selected_task = ""
 	_bag_filter = 0
 	_switch_tab(tab_idx, lesson_id)
@@ -213,23 +216,40 @@ func _cycle_tab(step: int) -> void:
 		_switch_tab(PAGE_CYCLE[posmod(index + step, PAGE_CYCLE.size())])
 
 
+func _refresh_prompts() -> void:
+	var board: bool = GameState.at_commission_board()
+	close_btn.text = ("离开 " if board else "返回 ") + InputPrompts.bracket(GameConstants.ACTION_CANCEL, GameState.gamepad_mode)
+	_refresh_guide_bar()
+	if _is_open and _active_tab in [2, 3, GameConstants.QUEST_TAB]:
+		_render_current_tab()
+
+
 func _refresh_guide_bar() -> void:
+	var gp: bool = GameState.gamepad_mode
+	var ok: String = InputPrompts.key(GameConstants.ACTION_INTERACT, gp)
+	var cancel: String = InputPrompts.key(GameConstants.ACTION_CANCEL, gp)
+	var tab_key: String = InputPrompts.key(GameConstants.ACTION_PATH_ACTION, gp)
+	var close_key: String = InputPrompts.key(GameConstants.ACTION_OPEN_JOURNAL, gp)
+	var dec: String = InputPrompts.key(GameConstants.ACTION_BOOST_DEC, gp)
+	var inc: String = InputPrompts.key(GameConstants.ACTION_BOOST_INC, gp)
+	var skit: String = InputPrompts.key(GameConstants.ACTION_OPEN_SKIT, gp)
+	var map_key: String = InputPrompts.key(GameConstants.ACTION_TOWN_GUIDE, gp)
 	if GameState.at_commission_board():
-		_guide_bar.text = "↑↓ 选委托   ·   Z 接取 / 领奖   ·   X 离开"
+		_guide_bar.text = "↑↓ 选委托   ·   %s 接取 / 领奖   ·   %s 离开" % [ok, cancel]
 		return
 	match _active_tab:
 		0:
-			_guide_bar.text = "↑↓ 选书   ·   ←→ 翻页 / 切栏   ·   Tab 切栏目   ·   X 目录   ·   C 关闭"
+			_guide_bar.text = "↑↓ 选书   ·   ←→ 翻页 / 切栏   ·   %s 切栏目   ·   %s 目录   ·   %s 关闭" % [tab_key, cancel, close_key]
 		2:
 			var diner_multi: bool = _diner.visible and GameState.party_ids.size() > 1
-			_guide_bar.text = "↑↓ 选物   ·   ←→ 换用餐人   ·   Q/E 切分类   ·   Z 食用   ·   Tab 切栏目   ·   X 目录" if diner_multi else "↑↓ 选物   ·   ←→ / Q E 切分类   ·   Z 使用   ·   Tab 切栏目   ·   X 目录"
+			_guide_bar.text = "↑↓ 选物   ·   ←→ 换用餐人   ·   %s/%s 切分类   ·   %s 食用   ·   %s 切栏目   ·   %s 目录" % [dec, inc, ok, tab_key, cancel] if diner_multi else "↑↓ 选物   ·   ←→ / %s %s 切分类   ·   %s 使用   ·   %s 切栏目   ·   %s 目录" % [dec, inc, ok, tab_key, cancel]
 		4:
 			var switch_text: String = "←→ 换人" if GameState.party_ids.size() > 1 else "←→ 切栏目"
-			_guide_bar.text = "↑↓ 选栏位   ·   %s   ·   Z 换装   ·   Q 卸下   ·   H 锻法   ·   Tab 切栏目   ·   X 返回" % switch_text
+			_guide_bar.text = "↑↓ 选栏位   ·   %s   ·   %s 换装   ·   %s 卸下   ·   %s 锻法   ·   %s 切栏目   ·   %s 返回" % [switch_text, ok, dec, skit, tab_key, cancel]
 		5:
-			_guide_bar.text = "方向键 选招式   ·   Z 研习   ·   Q 退阶   ·   H 装卸   ·   E 换人   ·   M 翻页   ·   R 重置   ·   Tab 切栏目"
+			_guide_bar.text = "方向键 选招式   ·   %s 研习   ·   %s 退阶   ·   %s 装卸   ·   %s 换人   ·   %s 翻页   ·   R 重置   ·   %s 切栏目" % [ok, dec, skit, inc, map_key, tab_key]
 		_:
-			_guide_bar.text = "↑↓ 选条目   ·   ←→ / Q E / Tab 切栏目   ·   Z 确认   ·   X 目录   ·   C 关闭"
+			_guide_bar.text = "↑↓ 选条目   ·   ←→ / %s %s / %s 切栏目   ·   %s 确认   ·   %s 目录   ·   %s 关闭" % [dec, inc, tab_key, ok, cancel, close_key]
 
 
 func handle_input(event: InputEvent) -> void:
@@ -344,8 +364,8 @@ func _render_current_tab(lesson_id: String = "") -> void:
 	_clear_list()
 	var paper: bool = _paper_page()
 	_bag_filters.visible = _active_tab == 2
-	_illustration.custom_minimum_size = Vector2(96, 96) if _active_tab in [1, 2] else Vector2(66, 66)
-	detail_body.add_theme_constant_override("line_separation", 1 if _active_tab == GameConstants.QUEST_TAB else 4)
+	_illustration.custom_minimum_size = Vector2(96, 96) if _active_tab == 1 else (Vector2(82, 82) if _active_tab == 2 else Vector2(66, 66))
+	detail_body.add_theme_constant_override("line_separation", 1 if _active_tab in [2, GameConstants.QUEST_TAB] else 4)
 	_illustration.hide()
 	$CenterContainer/ModalPanel/MainVBox/BodyHBox/DetailPanel.theme_type_variation = &"Folio" if paper else &"SubPanel"
 	detail_title.theme_type_variation = &"ItemTitle" if paper else &"AccentLabel"
@@ -375,6 +395,7 @@ func _render_current_tab(lesson_id: String = "") -> void:
 
 	for tab: Button in _tabs.get_children():
 		tab.theme_type_variation = &"SelectedButton" if tab.get_index() == _active_tab else &""
+	_refresh_tab_badges()
 	$CenterContainer/ModalPanel/MainVBox/BodyHBox.visible = _active_tab not in [4, 5]
 	party_panel.visible = _active_tab in [4, 5]
 	if party_panel.visible:
@@ -400,6 +421,35 @@ func _render_current_tab(lesson_id: String = "") -> void:
 		GameConstants.QUEST_TAB:
 			_render_tasks()
 	_refresh_guide_bar()
+
+
+func _refresh_tab_badges() -> void:
+	var skits_tab: Button = _tabs.get_child(3) as Button
+	var study_tab: Button = _tabs.get_child(5) as Button
+	var unwatched: int = GameState.get_unwatched_skits().size()
+	var unspent: int = GameState.unspent_study_points()
+	skits_tab.tooltip_text = "有 %d 段未看营火剧场" % unwatched if unwatched > 0 else ""
+	study_tab.tooltip_text = "有 %d 点未分配技艺点" % unspent if unspent > 0 else ""
+	skits_tab.queue_redraw()
+	study_tab.queue_redraw()
+
+
+func _draw_tab_badge(tab: Button) -> void:
+	var idx: int = tab.get_index()
+	var active: bool = (idx == 3 and not GameState.get_unwatched_skits().is_empty()) or (idx == 5 and GameState.unspent_study_points() > 0)
+	if not active:
+		return
+	var center := Vector2(tab.size.x - 10.0, 9.0)
+	var outer: float = 5.5
+	var inner: float = 3.6
+	tab.draw_colored_polygon(PackedVector2Array([
+		center + Vector2(0.0, -outer), center + Vector2(outer, 0.0),
+		center + Vector2(0.0, outer), center + Vector2(-outer, 0.0),
+	]), Color("451b0e"))
+	tab.draw_colored_polygon(PackedVector2Array([
+		center + Vector2(0.0, -inner), center + Vector2(inner, 0.0),
+		center + Vector2(0.0, inner), center + Vector2(-inner, 0.0),
+	]), Color("ffe38a"))
 
 
 func _render_tasks() -> void:
@@ -467,7 +517,7 @@ func _show_task(id: String, task: Dictionary) -> void:
 		label = "接取委托"
 	elif task.get("ready", false) and GameState.at_commission_board():
 		label = "交付物品并领取报酬" if task.delivery else "领取报酬"
-	action_btn.text = label + "  [Z]"
+	action_btn.text = "%s  %s" % [label, InputPrompts.bracket(GameConstants.ACTION_INTERACT, GameState.gamepad_mode)]
 
 
 func _add_objective(goal: String, done: bool = false) -> void:
@@ -791,7 +841,7 @@ func _show_item_detail(item_id: String) -> void:
 			detail_meta.text = "%s   ·   %s" % [item.category, PartyPanel.missing_wearer(item.passive.weapon_type)]
 			action_btn.hide()
 		else:
-			action_btn.text = _equip_label(item, next, index) + "  [Z]"
+			action_btn.text = "%s  %s" % [_equip_label(item, next, index), InputPrompts.bracket(GameConstants.ACTION_INTERACT, GameState.gamepad_mode)]
 		_equipment_notes(item, wearer_id, next, index)
 	else:
 		if item.has("meal_effect"):
@@ -819,7 +869,7 @@ func _show_meal(item: Dictionary) -> void:
 	action_btn.show()
 	action_btn.disabled = not preview.usable
 	var resource: String = String(preview.resource).to_upper()
-	action_btn.text = "给%s吃一份　[Z]" % diner if preview.usable else "%s 已满，加成也不会提升" % resource
+	action_btn.text = "给%s吃一份　%s" % [diner, InputPrompts.bracket(GameConstants.ACTION_INTERACT, GameState.gamepad_mode)] if preview.usable else "%s 已满，加成也不会提升" % resource
 	var effect: Dictionary = item.meal_effect
 	detail_body.append_text("[color=#84351a][font_size=23][b]战前食用　回复 %d %s[/b][/font_size][/color]\n" % [effect.value, resource])
 	detail_body.append_text("[color=#1b5949]%s　%s　%d → %d / %d[/color]\n" % [diner, resource, preview.before, preview.after, preview.limit])
@@ -905,7 +955,8 @@ func _show_skit_detail(skit_id: String) -> void:
 	detail_body.clear()
 	_add_section(opening.speaker, "“%s”" % opening.text)
 	detail_body.scroll_to_line(0)
-	action_btn.text = "重温闲聊  [Z]" if skit_id in GameState.watched_skits else "听听闲聊  [Z]"
+	var ok: String = InputPrompts.bracket(GameConstants.ACTION_INTERACT, GameState.gamepad_mode)
+	action_btn.text = ("重温闲聊  " if skit_id in GameState.watched_skits else "听听闲聊  ") + ok
 	action_btn.visible = true
 
 

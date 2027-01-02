@@ -150,6 +150,12 @@ func _shield_row(card: Panel, slot: int, layers: int, width: int, compact: bool)
 		divider.size = Vector2(4, gauge.size.y)
 		divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		gauge.add_child(divider)
+	var broken: Label = _label(card, "破防 1.5×" if compact else "◆ 破防 1.5×", int(gauge.position.x), 46, int(gauge.size.x), 26)
+	broken.name = "BrokenTag"
+	broken.theme_type_variation = &"TurnLabel"
+	broken.add_theme_font_size_override("font_size", 15 if compact else 16)
+	broken.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	broken.visible = false
 
 
 func _draw_loss(gauge: ProgressBar, slot: int) -> void:
@@ -318,7 +324,11 @@ func _update_card(unit: Dictionary) -> void:
 	mark.visible = unit.marked
 	shield.get_node("Symbol").texture = get_theme_icon(&"guard" if unit.shield > 0 else &"broken", &"Combat")
 	shield.text = str(unit.shield)
-	card.get_node("ShieldBar").value = unit.shield
+	var broken_state: bool = unit.shield == 0 and unit.hp > 0
+	var shield_bar: ProgressBar = card.get_node("ShieldBar") as ProgressBar
+	shield_bar.value = unit.shield
+	shield_bar.visible = not broken_state
+	card.get_node("BrokenTag").visible = broken_state
 	shield.theme_type_variation = &"Label" if unit.shield > 0 else &"AccentLabel"
 
 
