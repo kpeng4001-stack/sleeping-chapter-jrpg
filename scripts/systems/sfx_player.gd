@@ -3,6 +3,13 @@ extends Node
 
 enum Passage { WORLD, OPENING, BRIDGE }
 
+const PITCH_STEPS: Array[float] = [1.0, 0.968, 1.032, 0.984, 1.022, 0.974, 1.016]
+const VARIED_CUES: Array[String] = [
+	"step_grass", "step_grass_b", "step_stone", "step_stone_b", "step_wood", "step_wood_b",
+	"impact", "shield_hit", "swing", "bow", "flame", "gust", "skillet_bash", "slime",
+	"golem", "bell_peck", "vent", "rail",
+]
+
 @onready var music: MusicDirector = MusicDirector.new()
 @onready var ambience: AudioLayer = AudioLayer.new()
 var levels: Dictionary = {}
@@ -28,6 +35,7 @@ var _passage: Passage = Passage.WORLD
 var _night: bool = false
 var _tap_wait: float = 0.0
 var _pending_taps: Array[Dictionary] = []
+var _pitch_idx: int = 0
 
 
 func _ready() -> void:
@@ -318,6 +326,14 @@ func play_sfx(sfx_key: String, volume_db: float = -4.0) -> void:
 		_on_voice_finished(voice)
 	_next_idx = (chosen + 1) % _players.size()
 	voice.stream = _stream_cache[sfx_key]
+	if sfx_key in VARIED_CUES:
+		voice.pitch_scale = PITCH_STEPS[_pitch_idx]
+		_pitch_idx = (_pitch_idx + 1) % PITCH_STEPS.size()
+	elif sfx_key.begins_with("type_"):
+		voice.pitch_scale = 0.985 + 0.015 * float(_pitch_idx % 3)
+		_pitch_idx = (_pitch_idx + 1) % PITCH_STEPS.size()
+	else:
+		voice.pitch_scale = 1.0
 	voice.set_meta("channel", channel)
 	voice.set_meta("gain", db_to_linear(volume_db))
 	voice.volume_linear = db_to_linear(volume_db) * levels[channel] / 100.0

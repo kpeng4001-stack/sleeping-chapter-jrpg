@@ -47,6 +47,7 @@ class PartyRow:
 var battle: BattleEngine
 var menu: GameConstants.BattleMenu
 var shake_enabled: bool = true
+var fast_forward: bool = false
 var _party_rows: Array[PartyRow] = []
 var _buttons: Array[Button] = []
 var _options: Array[Dictionary] = []
@@ -216,6 +217,12 @@ func open(engine: BattleEngine) -> void:
 	_next_turn()
 
 
+func _playback_scale() -> float:
+	if fast_forward or Input.is_action_pressed(GameConstants.ACTION_SPRINT):
+		return 1.75
+	return 1.0
+
+
 func _process(delta: float) -> void:
 	_tick_shake(delta)
 	_tick_party_trails(delta)
@@ -223,8 +230,9 @@ func _process(delta: float) -> void:
 	if _rare.visible and _shine < 1.0:
 		_shine = minf(1.0, _shine + delta / 0.65)
 		_rare.queue_redraw()
+	var speed: float = _playback_scale()
 	if not _ex_event.is_empty():
-		_ex_time += delta
+		_ex_time += delta * speed
 		var banner: Control = _cut_in.get_node("Banner") as Control
 		banner.position.x = 24.0 - 110.0 * pow(1.0 - minf(1.0, _ex_time * 5.2), 3)
 		_cut_in.modulate.a = clampf(minf(_ex_time * 8.0, (1.3 - _ex_time) * 6.0), 0.0, 1.0)
@@ -235,8 +243,13 @@ func _process(delta: float) -> void:
 		return
 	if menu != GameConstants.BattleMenu.RESOLVING:
 		cast.motion.breathe(delta)
-	elif cast.advance(delta):
-		_next_turn()
+	else:
+		if speed > 1.0 and hint.text.is_empty():
+			hint.text = "▶▶ 加速中"
+		elif is_equal_approx(speed, 1.0) and hint.text == "▶▶ 加速中":
+			hint.text = ""
+		if cast.advance(delta * speed):
+			_next_turn()
 
 
 func _draw_party_trail(row: PartyRow) -> void:

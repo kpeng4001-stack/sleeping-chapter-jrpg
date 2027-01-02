@@ -317,9 +317,10 @@ func _show_current_line() -> void:
 		_play_line_cue(0)
 	_pause_remaining = float(line.get("pause", 0.0))
 	_type_elapsed = 0.0
-	if portrait_key == "raine":
+	var voice_id: String = portrait_key.get_file().get_basename()
+	if voice_id in ["raine", "noah", "finn", "tov", "amu"]:
 		_current_speaker_sfx = "type_raine"
-	elif portrait_key == "hilda":
+	elif voice_id in ["hilda", "mia", "lina", "mira", "fina"]:
 		_current_speaker_sfx = "type_hilda"
 	else:
 		_current_speaker_sfx = "type_narrator"
