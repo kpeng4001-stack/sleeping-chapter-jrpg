@@ -3,8 +3,10 @@ extends HBoxContainer
 
 const SIGILS: Texture2D = preload("res://assets/sprites/ui/atlas_gear.svg")
 const SLOTS: Array[String] = [GameConstants.SLOT_WEAPON, GameConstants.SLOT_ACCESSORY, GameConstants.SLOT_ACCESSORY, GameConstants.SLOT_ACCESSORY, GameConstants.SLOT_RESONANCE, GameConstants.SLOT_KEEPSAKE]
+const DUAL_SLOTS: Array[String] = [GameConstants.SLOT_WEAPON, GameConstants.SLOT_ACCESSORY, GameConstants.SLOT_ACCESSORY, GameConstants.SLOT_ACCESSORY, GameConstants.SLOT_RESONANCE, GameConstants.SLOT_RESONANCE, GameConstants.SLOT_KEEPSAKE]
 const STATS := {"atk": "攻", "def": "防", "spd": "速"}
 const LABELS: Array[String] = ["主武器", "饰品 Ⅰ", "饰品 Ⅱ", "饰品 Ⅲ", "共鸣印", "信物"]
+const DUAL_LABELS: Array[String] = ["主武器", "饰品 Ⅰ", "饰品 Ⅱ", "饰品 Ⅲ", "共鸣印 Ⅰ", "共鸣印 Ⅱ", "信物"]
 
 @onready var _tree: StudyTree = $Build/Column/Tree
 @onready var _profile: VBoxContainer = $Profile/Column
@@ -188,13 +190,16 @@ func _hover_row(event: InputEvent, index: int) -> void:
 
 
 func _slot_icon(row: int) -> Texture2D:
-	if SLOTS[row] == GameConstants.SLOT_WEAPON:
+	var slots: Array[String] = active_slots()
+	var slot: String = slots[row]
+	if slot == GameConstants.SLOT_WEAPON:
 		var weapon: String = DataManager.get_character(_roster()[_member]).weapon_type
 		if has_theme_icon(weapon, &"Combat"):
 			return get_theme_icon(weapon, &"Combat")
+	var sigil: int = 3 if slot == GameConstants.SLOT_RESONANCE else (2 if slot_index(row) == 1 else 1)
 	var icon := AtlasTexture.new()
 	icon.atlas = SIGILS
-	icon.region = Rect2([0, 1, 2, 1, 3][row] * 44, 0, 44, 44)
+	icon.region = Rect2(sigil * 44, 0, 44, 44)
 	return icon
 
 
@@ -203,9 +208,10 @@ func _button(parent: Control, label: String, selected: bool, action: Callable, g
 	button.focus_mode = Control.FOCUS_NONE
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var slots: Array[String] = active_slots()
 	if parent == _rows:
 		button.gui_input.connect(_hover_row.bind(_rows.get_child_count()))
-		button.custom_minimum_size.y = 44 if _picking >= 0 and SLOTS[_picking] == GameConstants.SLOT_KEEPSAKE else 50
+		button.custom_minimum_size.y = 44 if _picking >= 0 and slots[_picking] == GameConstants.SLOT_KEEPSAKE else (44 if slots.size() > 6 else 50)
 		button.expand_icon = true
 		button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -214,7 +220,7 @@ func _button(parent: Control, label: String, selected: bool, action: Callable, g
 		button.add_theme_font_size_override("font_size", 21)
 		if gear and has_theme_icon(gear, &"Item"):
 			button.icon = get_theme_icon(gear, &"Item")
-		elif SLOTS[_rows.get_child_count() if _picking < 0 else _picking] == GameConstants.SLOT_KEEPSAKE:
+		elif slots[_rows.get_child_count() if _picking < 0 else _picking] == GameConstants.SLOT_KEEPSAKE:
 			var id: String = _ids[_rows.get_child_count()] if _picking >= 0 else gear
 			var token: Dictionary = DataManager.characters[_roster()[_member]].keepsakes.get(id, {})
 			button.icon = get_theme_icon(token.get("element", "empty"), &"Element")
@@ -319,8 +325,21 @@ func _show_actions() -> void:
 		button.mouse_default_cursor_shape = Control.CURSOR_ARROW if button.disabled else Control.CURSOR_POINTING_HAND
 
 
+static func active_slots() -> Array[String]:
+	return DUAL_SLOTS if GameState.dual_resonance_unlocked() else SLOTS
+
+
+static func active_labels() -> Array[String]:
+	return DUAL_LABELS if GameState.dual_resonance_unlocked() else LABELS
+
+
 static func slot_index(row: int) -> int:
-	return row - 1 if SLOTS[row] == GameConstants.SLOT_ACCESSORY else 0
+	var slots: Array[String] = active_slots()
+	if slots[row] == GameConstants.SLOT_ACCESSORY:
+		return row - 1
+	if slots[row] == GameConstants.SLOT_RESONANCE:
+		return row - 4
+	return 0
 
 
 static func missing_wearer(weapon: String) -> String:
@@ -328,7 +347,7 @@ static func missing_wearer(weapon: String) -> String:
 
 
 func _slot(actor: String, row: int) -> String:
-	var slot: String = SLOTS[row]
+	var slot: String = active_slots()[row]
 	var id: String = _equipped_id(actor, row)
 	if slot == GameConstants.SLOT_KEEPSAKE:
 		return keepsake_label(actor, id) if id else "选择专属信物"
@@ -366,7 +385,7 @@ func _show_profile(hero: Dictionary, growth: Dictionary, build: Dictionary) -> v
 
 
 func _equipped_id(actor: String, index: int) -> String:
-	return GameState.equipped_item(actor, SLOTS[index], slot_index(index))
+	return GameState.equipped_item(actor, active_slots()[index], slot_index(index))
 
 
 static func frame_item(button: Button, id: String, tier: int = -1) -> void:
@@ -509,11 +528,13 @@ func _show_gear(hero: Dictionary) -> void:
 		_show_candidates(hero)
 		return
 	_column.get_node("Title").text = "随身装备"
-	_ids = LABELS.duplicate()
-	_cursor = clampi(_cursor, 0, SLOTS.size() - 1)
-	for i: int in SLOTS.size():
+	var labels: Array[String] = active_labels()
+	var slots: Array[String] = active_slots()
+	_ids = labels.duplicate()
+	_cursor = clampi(_cursor, 0, slots.size() - 1)
+	for i: int in slots.size():
 		var item: String = _slot(hero.id, i)
-		_button(_rows, item, i == _cursor, _select.bind(i), _equipped_id(hero.id, i), LABELS[i])
+		_button(_rows, item, i == _cursor, _select.bind(i), _equipped_id(hero.id, i), labels[i])
 	_describe_slot(hero.id)
 
 
@@ -533,10 +554,11 @@ func _describe_keepsake(actor: String, id: String) -> String:
 
 
 func _slot_hint(actor: String, row: int) -> String:
-	if SLOTS[row] == GameConstants.SLOT_WEAPON:
+	var slot: String = active_slots()[row]
+	if slot == GameConstants.SLOT_WEAPON:
 		var hero: Dictionary = DataManager.get_character(actor)
 		return "%s惯用%s。红砧铁匠铺能预览换装后的属性。" % [hero.name, GameConstants.BATTLE_TAGS[hero.weapon_type]]
-	if SLOTS[row] == GameConstants.SLOT_ACCESSORY:
+	if slot == GameConstants.SLOT_ACCESSORY:
 		return "每人能戴三件饰品。红砧铁匠铺有腕扣，蓝线裁缝铺有护带。"
 	return "拿到风信印后，选一人佩戴，就能在战斗中触发共鸣。"
 
@@ -552,7 +574,7 @@ func _describe_slot(actor: String) -> void:
 	_other.visible = not current.is_empty()
 	_other.text = "卸下  Q"
 	var text: Label = _column.get_node("Text")
-	if SLOTS[_cursor] == GameConstants.SLOT_KEEPSAKE:
+	if active_slots()[_cursor] == GameConstants.SLOT_KEEPSAKE:
 		text.text = _describe_keepsake(actor, current)
 		return
 	if not current:
@@ -578,9 +600,11 @@ func _matches_worn(actor: String, id: String) -> bool:
 
 func _show_candidates(hero: Dictionary) -> void:
 	var current: String = _equipped_id(hero.id, _picking)
-	_column.get_node("Title").text = "%s    /    现用  %s" % [LABELS[_picking], _slot(hero.id, _picking)]
+	var slots: Array[String] = active_slots()
+	var labels: Array[String] = active_labels()
+	_column.get_node("Title").text = "%s    /    现用  %s" % [labels[_picking], _slot(hero.id, _picking)]
 	_ids = []
-	if SLOTS[_picking] == GameConstants.SLOT_KEEPSAKE:
+	if slots[_picking] == GameConstants.SLOT_KEEPSAKE:
 		if not current:
 			_column.get_node("Title").text = hero.name + "的专属信物"
 		for id: String in hero.keepsakes:
@@ -598,7 +622,7 @@ func _show_candidates(hero: Dictionary) -> void:
 	for id: String in GameState.inventory:
 		var item: Dictionary = DataManager.items[id]
 		var passive: Dictionary = item.get("passive", {})
-		if passive.get("slot") != SLOTS[_picking] or id == current:
+		if passive.get("slot") != slots[_picking] or id == current:
 			continue
 		if passive.slot == GameConstants.SLOT_WEAPON and passive.weapon_type != hero.weapon_type:
 			continue
@@ -614,7 +638,7 @@ func _show_candidates(hero: Dictionary) -> void:
 		var status: String = "行囊" if wearer_id.is_empty() else DataManager.get_character(wearer_id).name
 		if i < matched:
 			status = "可搭配"
-		if wearer_id and SLOTS[_picking] == GameConstants.SLOT_ACCESSORY:
+		if wearer_id and slots[_picking] in [GameConstants.SLOT_ACCESSORY, GameConstants.SLOT_RESONANCE]:
 			status += " " + GameConstants.ACCESSORY_NUMERALS[GameState.accessory_index(id)]
 		_button(_rows, gear_label(id), i == _cursor, _select.bind(i), id, status)
 	_other.text = "返回  X"
@@ -643,7 +667,7 @@ func _combat_changes(change: Dictionary) -> String:
 
 func _describe_pick(actor: String) -> void:
 	var pick: String = _ids[_cursor]
-	if SLOTS[_picking] == GameConstants.SLOT_KEEPSAKE:
+	if active_slots()[_picking] == GameConstants.SLOT_KEEPSAKE:
 		_accept.text = "装备信物"
 		_column.get_node("Text").text = _describe_keepsake(actor, pick)
 		return
@@ -670,12 +694,13 @@ func _describe_pick(actor: String) -> void:
 
 func _gear_action(delta: int) -> void:
 	var actor: String = _roster()[_member]
+	var slots: Array[String] = active_slots()
 	if _picking < 0:
 		if delta == 0:
 			if GameState.switch_temper(_equipped_id(actor, _cursor)):
 				AtlasMotion.on(_rows.get_child(_cursor) as Button).play(AtlasMotion.Cue.EQUIP)
 		elif delta < 0:
-			var removed: bool = GameState.set_keepsake(actor, "") if SLOTS[_cursor] == GameConstants.SLOT_KEEPSAKE else GameState.equip(_equipped_id(actor, _cursor), "")
+			var removed: bool = GameState.set_keepsake(actor, "") if slots[_cursor] == GameConstants.SLOT_KEEPSAKE else GameState.equip(_equipped_id(actor, _cursor), "")
 			if removed:
 				AtlasMotion.on(_rows.get_child(_cursor) as Button).play(AtlasMotion.Cue.REMOVE)
 		else:
@@ -688,7 +713,7 @@ func _gear_action(delta: int) -> void:
 		var id: String = _ids[_cursor]
 		_cursor = _picking
 		_picking = -1
-		var applied: bool = GameState.set_keepsake(actor, id) if SLOTS[_cursor] == GameConstants.SLOT_KEEPSAKE else GameState.equip(id, actor, slot_index(_cursor))
+		var applied: bool = GameState.set_keepsake(actor, id) if slots[_cursor] == GameConstants.SLOT_KEEPSAKE else GameState.equip(id, actor, slot_index(_cursor))
 		if applied:
 			AtlasMotion.on(_rows.get_child(_cursor) as Button).play(AtlasMotion.Cue.EQUIP)
 		else:

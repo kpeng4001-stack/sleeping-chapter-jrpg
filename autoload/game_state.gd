@@ -2131,9 +2131,15 @@ func _slot_index(value: Variant) -> int:
 	return int(value) if value is int or value is bool else -1
 
 
+func dual_resonance_unlocked() -> bool:
+	return has_flag("flag_ch3_seal_obtained")
+
+
 func _fits(actor: String, passive: Dictionary, index: int) -> bool:
 	if actor not in recruited_ids or passive.is_empty() or index < 0 or index >= GameConstants.ACCESSORY_NUMERALS.size():
 		return false
+	if index == 1 and passive.slot == GameConstants.SLOT_RESONANCE:
+		return dual_resonance_unlocked()
 	if index > 0 and passive.slot != GameConstants.SLOT_ACCESSORY:
 		return false
 	return passive.slot != GameConstants.SLOT_WEAPON or passive.weapon_type == DataManager.characters[actor].weapon_type

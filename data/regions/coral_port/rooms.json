@@ -1163,7 +1163,35 @@
           ]
         }
       ],
-      "npcs": [],
+      "npcs": [
+        {
+          "npc_id": "npc_miye",
+          "pos": [
+            214,
+            366
+          ],
+          "collider_size": [
+            18,
+            12
+          ],
+          "collider_offset": [
+            0,
+            -4
+          ],
+          "trigger_size": [
+            70,
+            72
+          ],
+          "trigger_offset": [
+            0,
+            10
+          ],
+          "indicator_offset": [
+            0,
+            -56
+          ]
+        }
+      ],
       "portals": [
         {
           "id": "lighthouse_to_harbor",

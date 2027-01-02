@@ -42,7 +42,26 @@
           ]
         }
       ],
-      "path_actions": {}
+      "path_actions": {
+        "identify": {
+          "actor": "moss",
+          "lines": [
+            {
+              "speaker": "苔婆婆",
+              "portrait": "moss",
+              "mood": "happy",
+              "text": "一闻药臼底的残渣就辨出上等草露，顺手装了两瓶带走。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_item",
+              "id": "calming_herb_soup",
+              "qty": 2
+            }
+          ]
+        }
+      }
     },
     "forest_rest_hammock": {
       "id": "forest_rest_hammock",
@@ -219,6 +238,19 @@
       "default": [
         {
           "condition": {
+            "flag": "flag_recruit_moss"
+          },
+          "lines": [
+            {
+              "speaker": "苔婆婆",
+              "portrait": "moss",
+              "mood": "happy",
+              "text": "晒好的安神草带着呢，手账里随时叫我上场。"
+            }
+          ]
+        },
+        {
+          "condition": {
             "flag": "flag_ch4_completed"
           },
           "lines": [
@@ -226,13 +258,48 @@
               "speaker": "苔婆婆",
               "portrait": "moss",
               "mood": "happy",
-              "text": "阿木那小子终于肯下树啦！他小时候还一头栽进过薄荷药缸呢。"
+              "text": "老树终于睡踏实了。阿木那小子出门我不放心，老婆子也跟去照应！"
+            }
+          ],
+          "choices": [
+            {
+              "label": "邀苔婆婆加入风信旅团",
+              "lines": [
+                {
+                  "speaker": "苔婆婆",
+                  "portrait": "moss",
+                  "mood": "happy",
+                  "text": "药篓背好咯。路上抓药配茶包在老婆子身上。"
+                },
+                {
+                  "speaker": "莱恩",
+                  "portrait": "raine",
+                  "mood": "happy",
+                  "text": "欢迎加入风信旅团，苔婆婆。"
+                }
+              ],
+              "actions": [
+                {
+                  "type": "set_flag",
+                  "key": "flag_recruit_moss",
+                  "value": true
+                },
+                {
+                  "type": "join_party",
+                  "id": "moss"
+                }
+              ]
             },
             {
-              "speaker": "阿木",
-              "portrait": "amu",
-              "mood": "angry",
-              "text": "苔婆婆！别当着外乡人的面揭我老底！"
+              "label": "先照看药铺",
+              "lines": [
+                {
+                  "speaker": "苔婆婆",
+                  "portrait": "moss",
+                  "mood": "neutral",
+                  "text": "药锅温着，想带我出门随时回树冠村喊一声。"
+                }
+              ]
             }
           ]
         },
@@ -409,6 +476,24 @@
               "type": "add_map_progress",
               "region": "emerald_forest",
               "amount": 10
+            }
+          ]
+        },
+        "pollinate": {
+          "actor": "mira",
+          "lines": [
+            {
+              "speaker": "米拉",
+              "portrait": "mira",
+              "mood": "happy",
+              "text": "小蜂采下荧光草坡的夜露花粉，酿出两份香甜的松果蜜饼料。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_item",
+              "id": "pine_honey_cake",
+              "qty": 2
             }
           ]
         }

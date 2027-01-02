@@ -1657,6 +1657,73 @@
       "default": [
         {
           "condition": {
+            "flag": "flag_recruit_roland"
+          },
+          "lines": [
+            {
+              "speaker": "罗兰",
+              "portrait": "roland",
+              "mood": "happy",
+              "text": "披风折得板正，随时能在手账编入前排。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_ch2_completed"
+          },
+          "lines": [
+            {
+              "speaker": "罗兰",
+              "portrait": "roland",
+              "mood": "happy",
+              "text": "北境的粮船平安靠岸了。披风洗净了，要我随风信旅团走一趟吗？"
+            }
+          ],
+          "choices": [
+            {
+              "label": "邀罗兰加入风信旅团",
+              "lines": [
+                {
+                  "speaker": "罗兰",
+                  "portrait": "roland",
+                  "mood": "happy",
+                  "text": "白风骑士团罗兰，即刻报到。路上绝不迷路。"
+                },
+                {
+                  "speaker": "莱恩",
+                  "portrait": "raine",
+                  "mood": "happy",
+                  "text": "欢迎加入风信旅团，罗兰。"
+                }
+              ],
+              "actions": [
+                {
+                  "type": "set_flag",
+                  "key": "flag_recruit_roland",
+                  "value": true
+                },
+                {
+                  "type": "join_party",
+                  "id": "roland"
+                }
+              ]
+            },
+            {
+              "label": "先守好麦穗镇",
+              "lines": [
+                {
+                  "speaker": "罗兰",
+                  "portrait": "roland",
+                  "mood": "neutral",
+                  "text": "好，镇口和驿道有我盯着，随时来唤我。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "condition": {
             "flag": "flag_returned_roland_kerchief"
           },
           "lines": [
@@ -2254,6 +2321,23 @@
               "amount": 5
             }
           ]
+        },
+        "postmark": {
+          "actor": "postman_joe",
+          "lines": [
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "happy",
+              "text": "细验邮筒底层的旧邮戳，摸出一枚早年绝版纪念铜徽！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_gold",
+              "amount": 60
+            }
+          ]
         }
       }
     },
@@ -2302,6 +2386,19 @@
         },
         {
           "condition": {
+            "flag": "flag_recruit_postman_joe"
+          },
+          "lines": [
+            {
+              "speaker": "乔",
+              "portrait": "postman_joe",
+              "mood": "happy",
+              "text": "六域邮戳全收齐了，老邮差随时随队出征！"
+            }
+          ]
+        },
+        {
+          "condition": {
             "flag": "flag_game_cleared"
           },
           "lines": [
@@ -2309,7 +2406,48 @@
               "speaker": "乔",
               "portrait": "postman_joe",
               "mood": "happy",
-              "text": "圆信纸贴了双倍邮票发往外海，开春准接回你爹。"
+              "text": "圆信纸发往外海啦！老伙计走完一辈子邮路，也想跟你们出海看看。"
+            }
+          ],
+          "choices": [
+            {
+              "label": "邀老邮差乔加入旅团",
+              "lines": [
+                {
+                  "speaker": "乔",
+                  "portrait": "postman_joe",
+                  "mood": "happy",
+                  "text": "邮包背牢了！路上投递急救包可全靠我。"
+                },
+                {
+                  "speaker": "莱恩",
+                  "portrait": "raine",
+                  "mood": "happy",
+                  "text": "欢迎加入风信旅团，乔。"
+                }
+              ],
+              "actions": [
+                {
+                  "type": "set_flag",
+                  "key": "flag_recruit_postman_joe",
+                  "value": true
+                },
+                {
+                  "type": "join_party",
+                  "id": "postman_joe"
+                }
+              ]
+            },
+            {
+              "label": "先在镇上歇歇脚",
+              "lines": [
+                {
+                  "speaker": "乔",
+                  "portrait": "postman_joe",
+                  "mood": "neutral",
+                  "text": "好嘞，邮筒边随时留着我的位子。"
+                }
+              ]
             }
           ]
         },
@@ -3028,6 +3166,23 @@
               "amount": 3
             }
           ]
+        },
+        "patrol_round": {
+          "actor": "finn",
+          "lines": [
+            {
+              "speaker": "芬恩",
+              "portrait": "finn",
+              "mood": "serious",
+              "text": "沿驿道吹哨巡查一圈，顺手清理出商队遗落的零钱袋。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_gold",
+              "amount": 35
+            }
+          ]
         }
       }
     },
@@ -3657,6 +3812,73 @@
         },
         {
           "condition": {
+            "flag": "flag_recruit_tov"
+          },
+          "lines": [
+            {
+              "speaker": "托夫",
+              "portrait": "tov",
+              "mood": "happy",
+              "text": "各地铜铃音色各有门道，随时能随队出发。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_ch2_completed"
+          },
+          "lines": [
+            {
+              "speaker": "托夫",
+              "portrait": "tov",
+              "mood": "happy",
+              "text": "七枚铃都调准了音。老家伙也想出去听听六域的风铃声，带上我吧？"
+            }
+          ],
+          "choices": [
+            {
+              "label": "邀托夫加入风信旅团",
+              "lines": [
+                {
+                  "speaker": "托夫",
+                  "portrait": "tov",
+                  "mood": "happy",
+                  "text": "好嘞，铜锤和小音叉我都收进行囊了。"
+                },
+                {
+                  "speaker": "莱恩",
+                  "portrait": "raine",
+                  "mood": "happy",
+                  "text": "欢迎加入风信旅团，托夫。"
+                }
+              ],
+              "actions": [
+                {
+                  "type": "set_flag",
+                  "key": "flag_recruit_tov",
+                  "value": true
+                },
+                {
+                  "type": "join_party",
+                  "id": "tov"
+                }
+              ]
+            },
+            {
+              "label": "先留守铃坊",
+              "lines": [
+                {
+                  "speaker": "托夫",
+                  "portrait": "tov",
+                  "mood": "neutral",
+                  "text": "炉火不断，哪回路过牧场再找我。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "condition": {
             "flag": "flag_meadow_high",
             "equals": true
           },
@@ -3807,6 +4029,73 @@
               "type": "add_item",
               "id": "wind_pickle",
               "qty": 2
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_recruit_mira"
+          },
+          "lines": [
+            {
+              "speaker": "米拉",
+              "portrait": "mira",
+              "mood": "happy",
+              "text": "蜜罐盖紧了，随时能在手账把我调进出战。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_ch2_completed"
+          },
+          "lines": [
+            {
+              "speaker": "米拉",
+              "portrait": "mira",
+              "mood": "happy",
+              "text": "蜂箱今年花蜜满得冒尖。我也想带着小蜂采采别域的奇花呢！"
+            }
+          ],
+          "choices": [
+            {
+              "label": "邀米拉加入风信旅团",
+              "lines": [
+                {
+                  "speaker": "米拉",
+                  "portrait": "mira",
+                  "mood": "happy",
+                  "text": "太好了，新蜜罐正好给大伙路上补补身子。"
+                },
+                {
+                  "speaker": "莱恩",
+                  "portrait": "raine",
+                  "mood": "happy",
+                  "text": "欢迎加入风信旅团，米拉。"
+                }
+              ],
+              "actions": [
+                {
+                  "type": "set_flag",
+                  "key": "flag_recruit_mira",
+                  "value": true
+                },
+                {
+                  "type": "join_party",
+                  "id": "mira"
+                }
+              ]
+            },
+            {
+              "label": "先照料蜂场",
+              "lines": [
+                {
+                  "speaker": "米拉",
+                  "portrait": "mira",
+                  "mood": "neutral",
+                  "text": "蜜蜂会记住你们的气味，想出门再叫我。"
+                }
+              ]
             }
           ]
         },
@@ -3976,6 +4265,73 @@
             {
               "type": "unlock_skit",
               "id": "skit_hoof_print"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_recruit_finn"
+          },
+          "lines": [
+            {
+              "speaker": "芬恩",
+              "portrait": "finn",
+              "mood": "happy",
+              "text": "哨笛挂在胸口，想换我上场就按手账编队。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_ch2_completed"
+          },
+          "lines": [
+            {
+              "speaker": "芬恩",
+              "portrait": "finn",
+              "mood": "happy",
+              "text": "牧场巡哨都排稳当了。外面风路还远，缺个替你们探哨的哨兵吗？"
+            }
+          ],
+          "choices": [
+            {
+              "label": "邀芬恩加入风信旅团",
+              "lines": [
+                {
+                  "speaker": "芬恩",
+                  "portrait": "finn",
+                  "mood": "happy",
+                  "text": "哨笛擦亮了。前头暗哨交给我点名。"
+                },
+                {
+                  "speaker": "莱恩",
+                  "portrait": "raine",
+                  "mood": "happy",
+                  "text": "欢迎加入风信旅团，芬恩。"
+                }
+              ],
+              "actions": [
+                {
+                  "type": "set_flag",
+                  "key": "flag_recruit_finn",
+                  "value": true
+                },
+                {
+                  "type": "join_party",
+                  "id": "finn"
+                }
+              ]
+            },
+            {
+              "label": "继续照看牧场",
+              "lines": [
+                {
+                  "speaker": "芬恩",
+                  "portrait": "finn",
+                  "mood": "neutral",
+                  "text": "行，羊群和谷道我都替你们看着。"
+                }
+              ]
             }
           ]
         },
@@ -4324,7 +4680,25 @@
           ]
         }
       ],
-      "path_actions": {}
+      "path_actions": {
+        "salute_flag": {
+          "actor": "roland",
+          "lines": [
+            {
+              "speaker": "罗兰",
+              "portrait": "roland",
+              "mood": "happy",
+              "text": "向西境旧界碑致以白风敬礼！碑座暗槽竟藏着骑士团旧补给。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_gold",
+              "amount": 40
+            }
+          ]
+        }
+      }
     },
     "town_market_sign": {
       "id": "town_market_sign",

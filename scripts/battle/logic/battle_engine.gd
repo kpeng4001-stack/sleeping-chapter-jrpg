@@ -375,10 +375,9 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 			actor.barrier = maxi(actor.barrier, roundi(float(actor.stats.max_hp) * float(ward.barrier_percent) / 100.0))
 			event["resonance"] = true
 			event["resonance_name"] = "霜风共鸣"
-		else:
-			var bloom: Dictionary = actor.forest_bloom()
-			if not bloom.is_empty():
-				_apply_forest_bloom(actor, bloom, event, effects)
+		var bloom: Dictionary = actor.forest_bloom()
+		if not bloom.is_empty():
+			_apply_forest_bloom(actor, bloom, event, effects)
 	var blaze: Dictionary = actor.blaze_boost(boost) if not actor.enemy and (action == GameConstants.BattleAction.ATTACK or skill.get("hits", 0) > 0) else {}
 	var blaze_bonus: float = float(blaze.damage_percent) / 100.0 if not blaze.is_empty() else 0.0
 	if skill.has("line"):
@@ -446,27 +445,24 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 			if actor.on_break(round_number, _rules):
 				event["resonance"] = true
 				event["resonance_name"] = "青风共鸣"
-			else:
-				var ward: Dictionary = actor.frost_ward()
-				if not ward.is_empty():
-					_recover(actor, GameConstants.HEAL_SP, int(ward.sp_gain), effects)
-					actor.barrier = maxi(actor.barrier, roundi(float(actor.stats.max_hp) * float(ward.barrier_percent) / 100.0))
-					event["resonance"] = true
-					event["resonance_name"] = "霜风共鸣"
-				else:
-					var tide: Dictionary = actor.tide_flow()
-					if not tide.is_empty():
-						_recover(actor, GameConstants.HEAL_SP, int(tide.sp_gain), effects)
-						actor.bp = mini(int(_rules.bp_cap), actor.bp + int(tide.bp_gain))
-						event["resonance"] = true
-						event["resonance_name"] = "潮风共鸣"
-					else:
-						var gale: Dictionary = actor.sand_gale()
-						if not gale.is_empty():
-							_recover(actor, GameConstants.HEAL_SP, int(gale.sp_gain), effects)
-							actor.barrier = maxi(actor.barrier, roundi(float(actor.stats.max_hp) * float(gale.barrier_percent) / 100.0))
-							event["resonance"] = true
-							event["resonance_name"] = "沙风共鸣"
+			var ward: Dictionary = actor.frost_ward()
+			if not ward.is_empty():
+				_recover(actor, GameConstants.HEAL_SP, int(ward.sp_gain), effects)
+				actor.barrier = maxi(actor.barrier, roundi(float(actor.stats.max_hp) * float(ward.barrier_percent) / 100.0))
+				event["resonance"] = true
+				event["resonance_name"] = "霜风共鸣"
+			var tide: Dictionary = actor.tide_flow()
+			if not tide.is_empty():
+				_recover(actor, GameConstants.HEAL_SP, int(tide.sp_gain), effects)
+				actor.bp = mini(int(_rules.bp_cap), actor.bp + int(tide.bp_gain))
+				event["resonance"] = true
+				event["resonance_name"] = "潮风共鸣"
+			var gale: Dictionary = actor.sand_gale()
+			if not gale.is_empty():
+				_recover(actor, GameConstants.HEAL_SP, int(gale.sp_gain), effects)
+				actor.barrier = maxi(actor.barrier, roundi(float(actor.stats.max_hp) * float(gale.barrier_percent) / 100.0))
+				event["resonance"] = true
+				event["resonance_name"] = "沙风共鸣"
 	for foe: BattleUnit in _living(true):
 		if foe.marked_by == actor.slot:
 			foe.marked_by = -1

@@ -549,6 +549,24 @@
               "amount": 5
             }
           ]
+        },
+        "listen_bell": {
+          "actor": "tov",
+          "lines": [
+            {
+              "speaker": "托夫",
+              "portrait": "tov",
+              "mood": "happy",
+              "text": "轻敲冰尺听清回振，夹缝里滑落一包修道院备用的鼠尾草茶。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_item",
+              "id": "sage_tea",
+              "qty": 2
+            }
+          ]
         }
       }
     },
@@ -1071,7 +1089,25 @@
           ]
         }
       ],
-      "path_actions": {}
+      "path_actions": {
+        "trail_sign": {
+          "actor": "eve",
+          "lines": [
+            {
+              "speaker": "伊芙",
+              "portrait": "eve",
+              "mood": "happy",
+              "text": "雪团嗅着冰棱下的足迹，刨出一袋前人落下的行旅赏钱。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_gold",
+              "amount": 50
+            }
+          ]
+        }
+      }
     },
     "frost_altar_stone": {
       "id": "frost_altar_stone",
@@ -1134,6 +1170,92 @@
           ]
         }
       }
+    },
+    "npc_eve": {
+      "id": "npc_eve",
+      "display_name": "驯犬师·伊芙",
+      "room": "room_frost_springs",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_recruit_eve"
+          },
+          "lines": [
+            {
+              "speaker": "伊芙",
+              "portrait": "eve",
+              "mood": "happy",
+              "text": "雪团脚垫擦干了，随时能在手账编入出战。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_ch2_completed"
+          },
+          "lines": [
+            {
+              "speaker": "伊芙",
+              "portrait": "eve",
+              "mood": "happy",
+              "text": "霜镜风口松开了，雪团闻出你们正要去远方。带上我俩寻路吧？"
+            }
+          ],
+          "choices": [
+            {
+              "label": "邀伊芙加入风信旅团",
+              "lines": [
+                {
+                  "speaker": "伊芙",
+                  "portrait": "eve",
+                  "mood": "happy",
+                  "text": "雪团，摇尾巴！冰原以外的雪迹也包在我俩身上。"
+                },
+                {
+                  "speaker": "莱恩",
+                  "portrait": "raine",
+                  "mood": "happy",
+                  "text": "欢迎加入风信旅团，伊芙。"
+                }
+              ],
+              "actions": [
+                {
+                  "type": "set_flag",
+                  "key": "flag_recruit_eve",
+                  "value": true
+                },
+                {
+                  "type": "join_party",
+                  "id": "eve"
+                }
+              ]
+            },
+            {
+              "label": "先在温泉乡休整",
+              "lines": [
+                {
+                  "speaker": "伊芙",
+                  "portrait": "eve",
+                  "mood": "neutral",
+                  "text": "暖泉旁边最舒服，哪天出发随时叫我和雪团。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "伊芙",
+              "portrait": "eve",
+              "mood": "neutral",
+              "text": "风雪封着北路，等修道院那头风稳了我再带雪团出远门。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
     }
   }
 }
