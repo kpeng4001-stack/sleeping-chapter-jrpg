@@ -7148,6 +7148,17 @@
         288
       ]
     },
+    "ui_hero_ex_medals": {
+      "path": "assets/sprites/ui/hero_ex_medals.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        384,
+        96
+      ]
+    },
     "ui_ice_fleet": {
       "path": "assets/sprites/ui/ice_fleet.png",
       "category": "ui",

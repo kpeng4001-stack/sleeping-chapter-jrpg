@@ -319,3 +319,13 @@ class GrowthContracts(unittest.TestCase):
             self.assertIn("reforge", str(validator.growth.check(self.data)))
         with patch.dict(stage, staff=0):
             self.assertIn("reforge", str(validator.growth.check(self.data)))
+
+    def test_companion_ex_skills(self):
+        heroes = self.data["characters"]["characters"]
+        self.assertEqual(validator.growth.check(self.data), [])
+        for bad in ([], ["missing_ex"], ["skill_arc_spark"]):
+            with self.subTest(bad=bad), patch.dict(heroes["noah"], ex_skills=bad):
+                self.assertIn("noah.ex_skills", str(validator.growth.check(self.data)))
+        theme = (ROOT / "assets/themes/jrpg_theme.tres").read_text(encoding="utf8")
+        self.assertEqual(validator.growth.check_medals(self.data, theme), [])
+        self.assertIn("ex_polar_stars", str(validator.growth.check_medals(self.data, theme.replace("Technique/icons/ex_polar_stars", "Technique/icons/missing_ex"))))

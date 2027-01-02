@@ -107,7 +107,10 @@ func begin(engine: BattleEngine, event: Dictionary) -> void:
 			var origin: Vector2 = _home[_actor] + _path.reach
 			if i == 0 and weapon == "shield" and not _enemy:
 				stroke.rush_from = _home[_actor]
-			stroke.prepare(origin, _home[slot], hit, weapon, element, _boost, guard, i, _path.beat(i), _path.flight(i))
+			var hit_element: String = element
+			if skill.get("technique") == "polar_stars":
+				hit_element = "ice" if i % 2 == 0 else "lightning"
+			stroke.prepare(origin, _home[slot], hit, weapon, hit_element, _boost, guard, i, _path.beat(i), _path.flight(i))
 	if event.action == GameConstants.BattleAction.DEFEND:
 		var ward: BattleInk = BattleInk.new()
 		add_child(ward)

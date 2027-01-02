@@ -42,6 +42,7 @@ func run(check: Callable) -> void:
 	_test_forest_bloom_and_tree_guard()
 	_test_sand_gale_and_construct()
 	_test_star_island_final_bosses()
+	_test_boss_mechanics_and_companion_ex()
 	var equipped: Dictionary = _slimes.duplicate(true)
 	equipped.heroes[1].passives = {GameConstants.PASSIVE_SWIFT_START: DataManager.get_item("windmill_badge").passive}
 	var badge: BattleEngine = BattleEngine.new(equipped, 9, true)
@@ -1247,3 +1248,129 @@ func _test_star_island_final_bosses() -> void:
 		if sim.outcome == GameConstants.BattleOutcome.VICTORY:
 			final_wins += 1
 	_check.call(final_setup.foes[0].id == "final_astrolabe" and final_wins >= 56, "Final Astrolabe 64-seed balance (%d/64 wins)" % final_wins)
+
+
+func _test_boss_mechanics_and_companion_ex() -> void:
+	var p2_setup: Dictionary = DataManager.get_battle_setup("frost_sanctum_boss", ["raine", "hilda"])
+	p2_setup.heroes[0].stats.atk = 220
+	p2_setup.heroes[0].stats.spd = 90
+	p2_setup.foes[0].max_hp = 540
+	var p2_fight: BattleEngine = BattleEngine.new(p2_setup, 11, true)
+	_check.call(p2_fight.unit(2).boss_phase == 1 and p2_fight.unit(2).max_shield == 6, "Frost Mirror Spirit opens in phase 1 with 6 shields")
+	var p2_ev: Dictionary = p2_fight.act(GameConstants.BattleAction.ATTACK, 2)
+	_check.call(p2_ev.has("phase_line") and p2_fight.unit(2).boss_phase == 2 and p2_fight.unit(2).max_shield == 7 and p2_fight.unit(2).barrier == 65, "Crossing 50% HP triggers phase 2, bonus shield and barrier")
+	var ch_setup: Dictionary = DataManager.get_battle_setup("frost_sanctum_boss", ["raine", "hilda"])
+	ch_setup.foes[0].max_hp = 9999
+	ch_setup.foes[0].spd = 99
+	ch_setup.heroes[0].stats.max_hp = 999
+	ch_setup.heroes[1].stats.max_hp = 999
+	ch_setup.heroes[0].vitals = {"hp": 999, "sp": 50}
+	ch_setup.heroes[1].vitals = {"hp": 999, "sp": 50}
+	var ch_fight: BattleEngine = BattleEngine.new(ch_setup, 12, true)
+	var normal_winter_dmg: int = 0
+	var charge_ev: Dictionary = {}
+	for _step: int in 12:
+		if ch_fight.current_actor() == 2:
+			var step_ev: Dictionary = ch_fight.enemy_step()
+			if step_ev.get("skill") == "winter_bell" and not step_ev.get("charging_prep", false):
+				normal_winter_dmg = int(step_ev.effects[0].damage)
+			if step_ev.get("charging_prep", false):
+				charge_ev = step_ev
+				break
+		else:
+			ch_fight.act(GameConstants.BattleAction.DEFEND)
+	_check.call(charge_ev.get("charging_prep", false) and not String(charge_ev.get("charge_line", "")).is_empty() and ch_fight.unit(2).charging, "Boss telegraphs charge on interval turn")
+	var release_fight: BattleEngine = BattleEngine.new(ch_setup, 12, true)
+	var charged_dmg: int = 0
+	for _step: int in 18:
+		if release_fight.current_actor() == 2:
+			var was_charging: bool = release_fight.unit(2).charging
+			var step_ev: Dictionary = release_fight.enemy_step()
+			if was_charging and not step_ev.get("charging_prep", false):
+				charged_dmg = int(step_ev.effects[0].damage)
+				break
+		else:
+			release_fight.act(GameConstants.BattleAction.DEFEND)
+	_check.call(charged_dmg > normal_winter_dmg and not release_fight.unit(2).charging, "Unbroken charged boss skill deals amplified damage and clears charge")
+	ch_fight._units[2].shield = 1
+	ch_fight._units[0].bp = 0
+	ch_fight._order.assign([0, 1, 2])
+	var cancel_ev: Dictionary = ch_fight.act(GameConstants.BattleAction.ATTACK, 2)
+	var interrupted: bool = cancel_ev.effects.any(func(e: Dictionary) -> bool: return e.get("status") == "蓄力打断！")
+	_check.call(interrupted and not ch_fight.unit(2).charging and ch_fight.unit(0).bp == 1, "Breaking a charging boss cancels charge and awards +1 BP")
+	var astro_setup: Dictionary = DataManager.get_battle_setup("star_final_boss", ["raine", "hilda", "noah", "amu"])
+	astro_setup.heroes[0].stats.atk = 520
+	astro_setup.heroes[0].stats.spd = 95
+	var astro: BattleEngine = BattleEngine.new(astro_setup, 13, true)
+	_check.call(astro.unit(4).stance_name == "春·生风" and astro.unit(4).weaknesses == ["bow", "lightning", "wind"], "Final Astrolabe opens in Spring stance")
+	var shift_ev: Dictionary = astro.act(GameConstants.BattleAction.ATTACK, 4)
+	_check.call(shift_ev.has("phase_line") and astro.unit(4).boss_phase == 2 and astro.unit(4).stance_name == "夏·烈阳" and astro.unit(4).weaknesses == ["ice", "bow", "sword"], "Phase 2 rotates Astrolabe into Summer stance")
+	astro._known["final_astrolabe"] = ["bow", "ice", "sword"]
+	astro._units[4].shield = 0
+	astro._units[4].broken_until = astro.round_number
+	astro._order.assign([3])
+	var rec_ev: Dictionary = astro.act(GameConstants.BattleAction.DEFEND)
+	_check.call(astro.unit(4).stance_name == "秋·霜露" and astro.unit(4).weaknesses == ["fire", "wind", "dagger"] and rec_ev.effects.any(func(e: Dictionary) -> bool: return e.get("status") == "律动·秋·霜露"), "Break recovery rotates Astrolabe into Autumn stance")
+	astro._units[4].shield = 0
+	astro._units[4].broken_until = astro.round_number
+	astro._order.assign([3])
+	astro.act(GameConstants.BattleAction.DEFEND)
+	_check.call(astro.unit(4).stance_name == "冬·封冰" and astro.unit(4).weaknesses == ["fire", "lightning", "shield"], "Next break recovery rotates Astrolabe into Winter stance")
+	astro._units[4].hp = 1
+	astro._units[4].barrier = 0
+	astro._order.assign([0])
+	astro.act(GameConstants.BattleAction.ATTACK, 4)
+	_check.call(astro.outcome == GameConstants.BattleOutcome.VICTORY and astro.result().known_weaknesses.final_astrolabe == ["bow"], "Victory cleans transient stance weaknesses from bestiary export")
+	var flags_all: Dictionary = {"flag_prologue_seal_obtained": true, "flag_ch2_completed": true, "flag_ch3_completed": true, "flag_ch4_completed": true, "flag_ch5_completed": true}
+	for check_pair: Array in [["noah", "ex_polar_stars"], ["fina", "ex_halfmoon_gavel"], ["amu", "ex_canopy_bloom"], ["kasim", "ex_sandship_gale"]]:
+		var hero_cfg: Dictionary = DataManager.get_character(String(check_pair[0]))
+		var unlocked: Dictionary = HeroGrowth.progress(hero_cfg, DataManager.battle_rules.growth, 6000, flags_all)
+		var plan: Dictionary = HeroGrowth.plan(hero_cfg, DataManager.skills, DataManager.battle_rules.growth, unlocked, {})
+		_check.call(plan.ex == String(check_pair[1]) and String(check_pair[1]) in plan.available, String(check_pair[0]) + " unlocks EX " + String(check_pair[1]))
+	var ex_setup: Dictionary = DataManager.get_battle_setup("windbell_slimes", ["noah", "fina", "amu", "kasim"])
+	ex_setup.rules.bp_initial = 3
+	for h: Dictionary in ex_setup.heroes:
+		var cid: String = String(h.id)
+		var ex_id: String = String(DataManager.get_character(cid).ex_skills[0])
+		h.skills.append(ex_id)
+		ex_setup.skills[ex_id] = DataManager.get_skill(ex_id)
+		h.stats.max_hp = 200
+		h.stats.max_sp = 60
+		h.stats.atk = 60
+		h.vitals = {"hp": 90, "sp": 40}
+	ex_setup.heroes[0].stats.spd = 90
+	ex_setup.heroes[1].stats.spd = 85
+	ex_setup.heroes[2].stats.spd = 80
+	ex_setup.heroes[3].stats.spd = 75
+	ex_setup.foes[0].max_hp = 2000
+	ex_setup.foes[0].max_shield = 4
+	ex_setup.foes[0].def = 40
+	ex_setup.foes[0].weaknesses = ["ice"]
+	ex_setup.foes[1].max_hp = 2000
+	ex_setup.foes[1].max_shield = 4
+	ex_setup.foes[1].def = 40
+	ex_setup.foes[1].weaknesses = ["lightning"]
+	ex_setup.known_weaknesses = {ex_setup.foes[0].id: ["ice", "lightning"]}
+	var ex_fight: BattleEngine = BattleEngine.new(ex_setup, 14, true)
+	_check.call(ex_fight.shield_preview(4, "ex_polar_stars", 3).points == 1 and ex_fight.shield_preview(5, "ex_polar_stars", 3).points == 1, "Polar Stars preview scores ice and lightning independently")
+	var noah_ev: Dictionary = ex_fight.act(GameConstants.BattleAction.SKILL, -1, "ex_polar_stars", 3)
+	var foe0_hits: Array = noah_ev.effects.filter(func(e: Dictionary) -> bool: return e.get("target") == 4 and e.has("damage"))
+	var foe1_hits: Array = noah_ev.effects.filter(func(e: Dictionary) -> bool: return e.get("target") == 5 and e.has("damage"))
+	_check.call(foe0_hits.size() == 2 and foe0_hits[0].weak and not foe0_hits[1].weak, "Polar Stars hits ice on strike 1 only")
+	_check.call(foe1_hits.size() == 2 and not foe1_hits[0].weak and foe1_hits[1].weak, "Polar Stars hits lightning on strike 2 only")
+	var no_tag_fight: BattleEngine = BattleEngine.new(ex_setup, 14, true)
+	no_tag_fight._order.assign([1, 2, 3, 4, 5])
+	var gavel_plain: Dictionary = no_tag_fight.act(GameConstants.BattleAction.SKILL, 4, "ex_halfmoon_gavel", 3)
+	ex_fight._units[4].price_tag = "iron_sand"
+	var gavel_tagged: Dictionary = ex_fight.act(GameConstants.BattleAction.SKILL, 4, "ex_halfmoon_gavel", 3)
+	var plain_hits: Array = gavel_plain.effects.filter(func(e: Dictionary) -> bool: return e.has("damage"))
+	var tagged_hits: Array = gavel_tagged.effects.filter(func(e: Dictionary) -> bool: return e.has("damage"))
+	_check.call(tagged_hits.size() == 3 and plain_hits.size() == 3 and int(tagged_hits[0].damage) > int(plain_hits[0].damage) and ex_fight._units[4].claimed == "iron_sand", "Halfmoon Gavel claims price tag for +25% bonus and ignores 25% DEF")
+	ex_fight._units[0].burn_ticks = 2
+	ex_fight._units[0].sp = 10
+	ex_fight._units[1].sp = 10
+	var amu_ev: Dictionary = ex_fight.act(GameConstants.BattleAction.SKILL, -1, "ex_canopy_bloom", 3)
+	_check.call(amu_ev.effects.size() > 0 and ex_fight.unit(0).hp > 90 and ex_fight.unit(0).burn_ticks == 0 and ex_fight.unit(0).barrier == 40 and ex_fight.unit(0).sp == 14, "Canopy Bloom heals, cleanses burn, grants 20% barrier and +4 SP")
+	ex_fight._units[0].bp = 0
+	var kasim_ev: Dictionary = ex_fight.act(GameConstants.BattleAction.SKILL, -1, "ex_sandship_gale", 3)
+	_check.call(kasim_ev.effects.any(func(e: Dictionary) -> bool: return e.get("status") == "战歌") and ex_fight._units[0].song_until >= 3 and ex_fight.unit(0).bp == 1, "Sandship Gale deals wind sword AoE, grants War Song and transfers +1 BP")

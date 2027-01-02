@@ -153,9 +153,10 @@ def check(data: dict) -> list[str]:
         "raine": ["redirect", "ambush", "delay", "promise", "path", "tailwind", "skyline", "route"],
         "hilda": ["cover", "share", "flare", "soup", "counter", "stoke", "banquet", "bulwark"],
     }
-    targets = {"single_enemy": {"redirect", "ambush", "delay", "bash", "tailwind", "stoke"},
-               "all_enemies": {"flare", "skyline"}, "single_ally": {"promise", "path", "share", "soup", "cover"},
-               "all_allies": {"counter", "route", "bulwark", "banquet", "meal"}}
+    targets = {"single_enemy": {"redirect", "ambush", "delay", "bash", "tailwind", "stoke", "halfmoon_gavel"},
+               "all_enemies": {"flare", "skyline", "polar_stars", "sandship_gale"},
+               "single_ally": {"promise", "path", "share", "soup", "cover"},
+               "all_allies": {"counter", "route", "bulwark", "banquet", "meal", "canopy_bloom"}}
     for move, group in (("pocket_check", "single_enemy"), ("lullaby_spore", "all_enemies"), ("captain_shanty", "all_allies")):
         targets[group].add(move)
         if skills.get("skill_" + move, {}).get("technique") != move:
@@ -166,11 +167,12 @@ def check(data: dict) -> list[str]:
     for _, moves, _ in signatures.values():
         targets["single_enemy"].update(set(moves.split()) - targets["single_ally"] - targets["all_allies"])
     cooking = ("meal", "share", "soup", "banquet")
+    healing_techniques = (*cooking, "canopy_bloom")
     for sid, skill in skills.items():
         kind = skill.get("technique")
         if kind is not None and (not isinstance(kind, str) or kind not in targets.get(skill.get("target"), set())
                                  or bool(skill["hits"]) != (kind not in supports and skill["target"] in {"single_enemy", "all_enemies"})
-                                 or ("heal_hp" in skill) != (kind in cooking)):
+                                 or ("heal_hp" in skill) != (kind in healing_techniques)):
             errors.append(f"[Growth] Invalid technique {sid}")
         if ("line" in skill) != sid.startswith("ex_") or ("line" in skill and not str(skill["line"] or "").strip()):
             errors.append(f"[Growth] Invalid EX line {sid}")
@@ -220,9 +222,23 @@ def check(data: dict) -> list[str]:
                 ids = entries if isinstance(entries, list) else [entries]
                 if any(skills.get(s, {}).get("technique") in cooking for s in ids if isinstance(s, str)):
                     errors.append(f"[Growth] Only Hilda can learn cooking skills: {key}.{field}")
-        if key in companion_courses and (hero.get("study_skill") != companion_courses[key]
-                                          or "advanced" in hero or "ex_skills" in hero):
-            errors.append(f"[Growth] Invalid {key}.study_skill or unsupported additional pages")
+        companion_ex = {
+            "noah": (["ex_polar_stars"], "polar_stars", "flag_ch2_completed"),
+            "fina": (["ex_halfmoon_gavel"], "halfmoon_gavel", "flag_ch3_completed"),
+            "amu": (["ex_canopy_bloom"], "canopy_bloom", "flag_ch4_completed"),
+            "kasim": (["ex_sandship_gale"], "sandship_gale", "flag_ch5_completed"),
+        }
+        if key in companion_courses:
+            expected_ex = companion_ex.get(key)
+            if (hero.get("study_skill") != companion_courses[key] or "advanced" in hero
+                    or (expected_ex is None and "ex_skills" in hero)):
+                errors.append(f"[Growth] Invalid {key}.study_skill or unsupported additional pages")
+            elif expected_ex is not None:
+                ex_ids, ex_tech, ex_flag = expected_ex
+                if (hero.get("ex_skills") != ex_ids or any(s not in skills for s in ex_ids)
+                        or skills[ex_ids[0]].get("technique") != ex_tech
+                        or skills[ex_ids[0]].get("unlock_flag") != ex_flag):
+                    errors.append(f"[Growth] Invalid {key}.ex_skills")
         if "study_skill" in hero or hero.get("initial_in_party"):
             sid = hero.get("study_skill")
             skill = skills.get(sid, {}) if isinstance(sid, str) else {}

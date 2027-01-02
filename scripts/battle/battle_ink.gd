@@ -266,6 +266,53 @@ func _impact() -> void:
 			glint(self, tip, 19 * flash, -PI * 0.5, flash)
 	if _hit.weak:
 		draw_arc(center, (28 + 46 * (1 - alpha * alpha)) * force, 0, TAU, 44, Color(GOLD, alpha), 3 * alpha, true)
+	_elemental_burst(center, t, alpha, force)
+
+
+func _elemental_burst(center: Vector2, t: float, alpha: float, force: float) -> void:
+	match _element:
+		"ice":
+			var radius: float = (26.0 + 52.0 * (1.0 - alpha * alpha)) * force
+			for i: int in 6:
+				var axis: Vector2 = Vector2.from_angle(i * TAU / 6.0 + 0.25)
+				var tip: Vector2 = center + axis * radius
+				var side: Vector2 = axis.orthogonal() * (7.0 * alpha)
+				draw_colored_polygon(PackedVector2Array([center + axis * (radius * 0.35), center + axis * (radius * 0.68) + side, tip, center + axis * (radius * 0.68) - side]), Color("c8fbff", alpha * 0.85))
+				draw_line(center + axis * (radius * 0.35), tip, Color(CORE, alpha * 0.9), 1.8, true)
+		"lightning":
+			if t < 0.72:
+				var bolt_alpha: float = (1.0 - t / 0.72)
+				var zigzag := PackedVector2Array([
+					center + Vector2(-24.0, -96.0 * force),
+					center + Vector2(12.0, -52.0 * force),
+					center + Vector2(-14.0, -18.0 * force),
+					center + Vector2(8.0, 14.0 * force),
+				])
+				draw_polyline(zigzag, Color("b9a8ff", bolt_alpha * 0.85), 6.5 * bolt_alpha, true)
+				draw_polyline(zigzag, Color(CORE, bolt_alpha), 2.4 * bolt_alpha, true)
+		"fire":
+			var ring: float = (20.0 + 44.0 * t) * force
+			draw_arc(center, ring, 0.0, TAU, 36, Color("ff6424", alpha * 0.72), 4.5 * alpha, true)
+			for i: int in 6:
+				var angle: float = i * TAU / 6.0 + t * 2.2
+				var ember: Vector2 = center + Vector2(cos(angle) * ring * 0.9, sin(angle) * ring * 0.5 - t * 48.0)
+				_ray(ember, ember + Vector2(0.0, -14.0 * alpha), 3.6 * alpha, Color("ffd26a", alpha))
+		"dark":
+			var arc_r: float = (34.0 + 38.0 * t) * force
+			draw_arc(center + Vector2(-8.0, 0.0), arc_r, -1.1, 1.1, 24, Color("c45cff", alpha * 0.85), 5.5 * alpha, true)
+			draw_arc(center + Vector2(8.0, 0.0), arc_r, PI - 1.1, PI + 1.1, 24, Color("5a1e7a", alpha * 0.9), 4.5 * alpha, true)
+		"wind":
+			var swirl: float = (24.0 + 50.0 * t) * force
+			var spin: float = t * 5.2
+			draw_arc(center, swirl, spin, spin + 2.3, 24, Color("8fffba", alpha * 0.82), 3.6 * alpha, true)
+			draw_arc(center, swirl * 0.72, spin + PI, spin + PI + 2.1, 20, Color(CORE, alpha * 0.75), 2.2 * alpha, true)
+		"leaf":
+			for i: int in 5:
+				var theta: float = i * TAU / 5.0 + t * 2.8
+				var p: Vector2 = center + Vector2.from_angle(theta) * (24.0 + 42.0 * t) * force
+				var blade: Vector2 = Vector2.from_angle(theta + 0.6) * (12.0 * alpha)
+				var vein: Vector2 = blade.orthogonal() * 0.42
+				draw_colored_polygon(PackedVector2Array([p - blade, p - vein, p + blade, p + vein]), Color("a8f058", alpha * 0.85))
 
 
 func _break() -> void:

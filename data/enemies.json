@@ -1375,6 +1375,16 @@
         "mirror_chill",
         "winter_bell"
       ],
+      "boss_mechanics": {
+        "phase2_hp_ratio": 0.5,
+        "phase2_shield_bonus": 1,
+        "phase2_barrier": 65,
+        "phase2_line": "冰镜折射星辉，寒钟共鸣开始！",
+        "charge_interval": 3,
+        "charge_skill": "winter_bell",
+        "charge_multiplier": 1.3,
+        "charge_line": "星钟蓄力中！击破护盾可打断寒雷！"
+      },
       "sprite_path": "res://assets/sprites/enemies/boss_frost_mirror_spirit.png",
       "faces_left": true,
       "field_walk": {
@@ -1547,6 +1557,16 @@
         "anchor_smash",
         "broadside_wave"
       ],
+      "boss_mechanics": {
+        "phase2_hp_ratio": 0.5,
+        "phase2_shield_bonus": 1,
+        "phase2_barrier": 80,
+        "phase2_line": "蒸汽双炉全开！接住老子的黄金巨锚！",
+        "charge_interval": 3,
+        "charge_skill": "broadside_wave",
+        "charge_multiplier": 1.32,
+        "charge_line": "锅炉蓄压！快破盾打断逆潮齐射！"
+      },
       "sprite_path": "res://assets/sprites/enemies/boss_captain_barbosa.png",
       "faces_left": true,
       "field_walk": {
@@ -1719,6 +1739,16 @@
         "root_slam",
         "pollen_gale"
       ],
+      "boss_mechanics": {
+        "phase2_hp_ratio": 0.5,
+        "phase2_shield_bonus": 1,
+        "phase2_regen": 38,
+        "phase2_line": "古根苏醒，眠风正在替守卫回春！",
+        "charge_interval": 3,
+        "charge_skill": "pollen_gale",
+        "charge_multiplier": 1.3,
+        "charge_line": "古木蓄风！击破护盾阻止眠风震荡！"
+      },
       "sprite_path": "res://assets/sprites/enemies/boss_ancient_tree_guard.png",
       "faces_left": true,
       "field_walk": {
@@ -1891,6 +1921,16 @@
         "river_dredge",
         "sand_vortex"
       ],
+      "boss_mechanics": {
+        "phase2_hp_ratio": 0.5,
+        "phase2_shield_bonus": 1,
+        "phase2_barrier": 110,
+        "phase2_line": "砂漏核心逆转，古代清淤协议启动！",
+        "charge_interval": 3,
+        "charge_skill": "sand_vortex",
+        "charge_multiplier": 1.35,
+        "charge_line": "沙涡聚能！破盾可打断古河沙暴！"
+      },
       "sprite_path": "res://assets/sprites/enemies/boss_sand_construct.png",
       "faces_left": true,
       "field_walk": {
@@ -2016,6 +2056,34 @@
         "decree_judgment",
         "solstice_gale"
       ],
+      "boss_mechanics": {
+        "phase2_hp_ratio": 0.55,
+        "phase2_shield_bonus": 1,
+        "phase2_barrier": 120,
+        "phase2_line": "三十七盏灯容不得迟疑，星环阵起！",
+        "charge_interval": 3,
+        "charge_skill": "solstice_gale",
+        "charge_multiplier": 1.35,
+        "charge_line": "权杖凝聚冬霜！破盾打断寒冬回潮！",
+        "stances": [
+          {
+            "name": "冬至阵",
+            "weaknesses": [
+              "bow",
+              "fire",
+              "dagger"
+            ]
+          },
+          {
+            "name": "星环阵",
+            "weaknesses": [
+              "sword",
+              "fire",
+              "lightning"
+            ]
+          }
+        ]
+      },
       "sprite_path": "res://assets/sprites/enemies/boss_august_guard.png",
       "faces_left": true,
       "field_walk": {
@@ -2056,6 +2124,51 @@
         "four_seasons_shift",
         "eternal_spring_lock"
       ],
+      "boss_mechanics": {
+        "phase2_hp_ratio": 0.55,
+        "phase2_shield_bonus": 2,
+        "phase2_barrier": 150,
+        "phase2_regen": 45,
+        "phase2_line": "五百年永春旧诏激活，四季轮转失衡！",
+        "charge_interval": 3,
+        "charge_skill": "four_seasons_shift",
+        "charge_multiplier": 1.38,
+        "charge_line": "四色光翼蓄能！破盾打断终末四季！",
+        "stances": [
+          {
+            "name": "春·生风",
+            "weaknesses": [
+              "bow",
+              "lightning",
+              "wind"
+            ]
+          },
+          {
+            "name": "夏·烈阳",
+            "weaknesses": [
+              "ice",
+              "bow",
+              "sword"
+            ]
+          },
+          {
+            "name": "秋·霜露",
+            "weaknesses": [
+              "fire",
+              "wind",
+              "dagger"
+            ]
+          },
+          {
+            "name": "冬·封冰",
+            "weaknesses": [
+              "fire",
+              "lightning",
+              "shield"
+            ]
+          }
+        ]
+      },
       "sprite_path": "res://assets/sprites/enemies/boss_final_astrolabe.png",
       "faces_left": true,
       "field_walk": {

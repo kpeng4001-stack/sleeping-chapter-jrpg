@@ -88,10 +88,17 @@ func _toggle_roster() -> void:
 		render(_study)
 
 
+func _study_pages(hero: Dictionary) -> int:
+	if hero.has("advanced"):
+		return 3
+	return 2 if hero.has("ex_skills") else 1
+
+
 func _turn_page(step: int = 1) -> void:
 	if not _turn.visible:
 		return
-	_page = posmod(_page + step, 3)
+	var hero: Dictionary = DataManager.get_character(_roster()[_member])
+	_page = posmod(_page + step, _study_pages(hero))
 	_cursor = 0
 	render(true)
 
@@ -727,7 +734,7 @@ func _course_name(hero: Dictionary, id: String) -> String:
 func _show_study(hero: Dictionary, growth: Dictionary, build: Dictionary) -> void:
 	var rules: Dictionary = DataManager.battle_rules.growth
 	_ids = []
-	var pages: int = 3 if hero.has("advanced") else 1
+	var pages: int = _study_pages(hero)
 	_turn.visible = pages > 1
 	if _page >= pages:
 		_page = 0
@@ -736,7 +743,7 @@ func _show_study(hero: Dictionary, growth: Dictionary, build: Dictionary) -> voi
 			for key: String in branch:
 				if key not in _ids:
 					_ids.append(key)
-	elif _page == 1:
+	elif _page == 1 and hero.has("advanced"):
 		_ids = hero.advanced.duplicate()
 	else:
 		_ids = hero.ex_skills.duplicate()
@@ -746,7 +753,7 @@ func _show_study(hero: Dictionary, growth: Dictionary, build: Dictionary) -> voi
 	if _ids.is_empty():
 		return
 	_cursor = clampi(_cursor, 0, _ids.size() - 1)
-	var tab: String = ["基础", "进阶", "EX 与被动"][_page]
+	var tab: String = "基础" if _page == 0 else ("进阶" if _page == 1 and hero.has("advanced") else ("EX 与被动" if hero.has("advanced") else "EX 绝技"))
 	_column.get_node("Title").text = tab
 	$Build/Column/Title/Selected.text = _course_name(hero, _ids[_cursor])
 	_tree.present(hero, build, _ids[_cursor], growth, _ids if _page else [])
@@ -754,7 +761,9 @@ func _show_study(hero: Dictionary, growth: Dictionary, build: Dictionary) -> voi
 	var skill: Dictionary = DataManager.get_skill(id)
 	var trait_label: Label = _column.get_node("Trait")
 	trait_label.show()
-	var hint: String = hero.quest_title + " · " + growth.objective.get("goal", "已完成") if _page else ""
+	var hint: String = ""
+	if _page:
+		hint = hero.quest_title + " · " + growth.objective.get("goal", "已完成") if hero.has("quest_title") else "旅团绝技 · 随入队章节解锁"
 	var trait_text: String = trait_summary(hero, growth.stats.level)
 	trait_label.text = (hint if _page else trait_text) if growth.unlocked else "拿到青风之印，就能研习招式、接取 EX 任务。"
 	_accept.visible = growth.unlocked
@@ -764,9 +773,9 @@ func _show_study(hero: Dictionary, growth: Dictionary, build: Dictionary) -> voi
 		_other.hide()
 		_wear.hide()
 		_accept.disabled = id not in build.available or id == build.ex
-		_accept.text = "已装备" if id == build.ex else ("装备 EX" if id in build.available else "先完成任务")
-		var awaken: String = "找出三种弱点，额外削盾" if hero.trait == GameConstants.TRAIT_MARK else "代挡两次，全队获得护盾"
-		_column.get_node("Text").text = "%s\n3 BP　%d SP　每战一次\n觉醒　%s" % [skill.description, skill.sp_cost, awaken]
+		_accept.text = "已装备" if id == build.ex else ("装备 EX" if id in build.available else "先完成章节")
+		var awaken: String = "找出三种弱点，额外削盾" if hero.get("trait") == GameConstants.TRAIT_MARK else ("代挡两次，全队获得护盾" if hero.get("trait") == GameConstants.TRAIT_EMBERS else "满 3 BP 即可施展")
+		_column.get_node("Text").text = "%s\n3 BP　%d SP　每战一次\n%s" % [skill.description, skill.sp_cost, ("觉醒　" + awaken) if hero.has("ex_quest") else awaken]
 		return
 	var rank: int = build.ranks.get(id, int(id in hero.skills))
 	var talent: Dictionary = hero.talents.get(id, {})

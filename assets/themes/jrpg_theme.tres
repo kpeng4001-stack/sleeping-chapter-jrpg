@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=435 format=3]
+[gd_resource type="Theme" load_steps=440 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_keepsakes.svg" id="keepsakes"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/quest_seals.svg" id="sealing_wax"]
@@ -50,6 +50,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/sand_field.png" id="sand_field"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/sand_star_medals.png" id="sand_star_medals"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/star_field.png" id="star_field"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/hero_ex_medals.png" id="hero_ex_medals"]
 
 [sub_resource type="AtlasTexture" id="wax_active"]
 atlas = ExtResource("sealing_wax")
@@ -2280,6 +2281,26 @@ atlas = ExtResource("sand_star_medals")
 region = Rect2(96, 192, 96, 96)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="ex_polar_stars_medal"]
+atlas = ExtResource("hero_ex_medals")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="ex_halfmoon_gavel_medal"]
+atlas = ExtResource("hero_ex_medals")
+region = Rect2(96, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="ex_canopy_bloom_medal"]
+atlas = ExtResource("hero_ex_medals")
+region = Rect2(192, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="ex_sandship_gale_medal"]
+atlas = ExtResource("hero_ex_medals")
+region = Rect2(288, 0, 96, 96)
+filter_clip = true
+
 [sub_resource type="AtlasTexture" id="cg_star_crest"]
 atlas = ExtResource("chapter_gear")
 region = Rect2(480, 288, 96, 96)
@@ -2698,6 +2719,10 @@ Technique/icons/wall = SubResource("technique_wall")
 Technique/icons/rescue = SubResource("technique_rescue")
 Technique/icons/ex_banquet = SubResource("technique_ex_banquet")
 Technique/icons/ex_bulwark = SubResource("technique_ex_bulwark")
+Technique/icons/ex_polar_stars = SubResource("ex_polar_stars_medal")
+Technique/icons/ex_halfmoon_gavel = SubResource("ex_halfmoon_gavel_medal")
+Technique/icons/ex_canopy_bloom = SubResource("ex_canopy_bloom_medal")
+Technique/icons/ex_sandship_gale = SubResource("ex_sandship_gale_medal")
 Quality/icons/tier_0 = SubResource("quality_tier_0")
 Quality/icons/tier_1 = SubResource("quality_tier_1")
 Quality/icons/tier_2 = SubResource("quality_tier_2")

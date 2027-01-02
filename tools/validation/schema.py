@@ -17,7 +17,7 @@ RECORDS = {
     "dialogues": ("id lines actions", "staging title"),
     "encounters": ("id can_escape enemies", "clear_flag story respawn_minutes gear_drop lure rotation"),
     "enemies": ("id name level max_hp atk def spd max_shield weaknesses exp_reward gold_reward drops skills "
-                "sprite_path family trail_name trace codex_note field_walk", "codex_id faces_left assist"),
+                "sprite_path family trail_name trace codex_note field_walk", "codex_id faces_left assist boss_mechanics"),
     "interactables": ("id default display_name room path_actions", "sprite_path sprite_variant wind_dial quest"),
     "items": ("id name category description roast price initial_qty", "battle_effect meal_effect passive material catalyst_rate source affix awakening native"),
     "npcs": ("id name title sprite_frames portrait default_facing interactable_id", ""),
@@ -750,6 +750,8 @@ class Schema:
             for drop, where in self.children(obj, f"enemies.{key}", "drops", ("id chance", "")):
                 if not isinstance(drop["id"], str):
                     self.fail(where + ".id", "expected item ID")
+            if "boss_mechanics" in obj:
+                self._boss_mechanics(obj, f"enemies.{key}.boss_mechanics", tables)
         for key, obj in tables["books"].items():
             for page, where in self.children(obj, f"books.{key}", "pages", ("body", "footnotes image")):
                 if "image" in page:
@@ -757,6 +759,57 @@ class Schema:
                 notes = page.get("footnotes", [])
                 if not isinstance(notes, list) or not all(isinstance(note, str) for note in notes):
                     self.fail(where + ".footnotes", "expected array of strings")
+
+    def _boss_mechanics(self, foe: dict, path: str, tables: dict) -> None:
+        mech = foe["boss_mechanics"]
+        optional = ("phase2_hp_ratio phase2_shield_bonus phase2_barrier phase2_regen phase2_line "
+                    "charge_interval charge_skill charge_multiplier charge_line stances")
+        if not self.fields(mech, path, "", optional) or not mech:
+            if isinstance(mech, dict) and not mech:
+                self.fail(path, "expected at least one boss mechanic")
+            return
+        if "phase2_hp_ratio" in mech:
+            ratio = mech["phase2_hp_ratio"]
+            if type(ratio) not in (int, float) or not math.isfinite(ratio) or not 0 < ratio < 1:
+                self.fail(path + ".phase2_hp_ratio", "expected ratio in (0, 1)")
+        for key in ("phase2_shield_bonus", "phase2_barrier", "phase2_regen"):
+            if key in mech and (type(mech[key]) is not int or mech[key] < 0):
+                self.fail(f"{path}.{key}", "expected nonnegative integer")
+        for key in ("phase2_line", "charge_line"):
+            if key in mech:
+                line = mech[key]
+                if not isinstance(line, str) or not 1 <= len(line.strip()) <= 36 or "——" in line:
+                    self.fail(f"{path}.{key}", "expected concise callout line without em-dash")
+        if "charge_interval" in mech or "charge_skill" in mech or "charge_multiplier" in mech:
+            interval = mech.get("charge_interval")
+            skill_id = mech.get("charge_skill")
+            mult = mech.get("charge_multiplier", 1.3)
+            if type(interval) is not int or not 2 <= interval <= 8:
+                self.fail(path + ".charge_interval", "expected integer in 2..8")
+            if not isinstance(skill_id, str) or skill_id not in foe.get("skills", []) or skill_id not in tables["skills"]:
+                self.fail(path + ".charge_skill", "charge_skill must be one of this boss's skills")
+            if type(mult) not in (int, float) or not math.isfinite(mult) or not 1.0 < mult <= 2.5:
+                self.fail(path + ".charge_multiplier", "expected multiplier in (1.0, 2.5]")
+        if "stances" in mech:
+            stances = mech["stances"]
+            valid_tags = {"bow", "shield", "staff", "dagger", "sword", "axe",
+                          "wind", "fire", "ice", "lightning", "leaf", "light", "dark"}
+            if not isinstance(stances, list) or len(stances) < 2:
+                self.fail(path + ".stances", "expected at least two stances")
+            else:
+                for i, stance in enumerate(stances):
+                    where = f"{path}.stances[{i}]"
+                    if not self.fields(stance, where, "name weaknesses"):
+                        continue
+                    if not isinstance(stance["name"], str) or not 1 <= len(stance["name"].strip()) <= 8:
+                        self.fail(where + ".name", "expected short stance label")
+                    tags = stance["weaknesses"]
+                    if (not isinstance(tags, list) or not 1 <= len(tags) <= 4
+                            or len(set(tags)) != len(tags)
+                            or any(not isinstance(t, str) or t not in valid_tags for t in tags)):
+                        self.fail(where + ".weaknesses", "expected 1..4 distinct valid weakness tags")
+                if (isinstance(stances[0], dict) and stances[0].get("weaknesses") != foe.get("weaknesses")):
+                    self.fail(path + ".stances[0].weaknesses", "first stance must match base enemy weaknesses")
 
     def field_tracks(self, source: str, path: str, party: bool) -> None:
         names = re.findall(r'"frames"\s*:\s*\[([^\]]*)\]\s*,\s*"loop"\s*:\s*(true|false)\s*,\s*"name"\s*:\s*&?"(\w+)"', source)

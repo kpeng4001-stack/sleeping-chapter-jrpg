@@ -58,7 +58,7 @@ func _survey(battle_seed: int) -> void:
 	var hidden: Dictionary = {}
 	for foe: BattleUnit in _living(true):
 		var unknown: Array = []
-		for tag: String in foe.data.weaknesses:
+		for tag: String in foe.active_weaknesses:
 			if tag not in _known.get(foe.data.id, []):
 				unknown.append(tag)
 		if not unknown.is_empty():
@@ -101,6 +101,27 @@ func next_order() -> Array[int]:
 	return _initiative(round_number + 1)
 
 
+func _exported_known() -> Dictionary:
+	if outcome == GameConstants.BattleOutcome.ACTIVE:
+		return _known.duplicate(true)
+	var cleaned: Dictionary = {}
+	var base_by_id: Dictionary = {}
+	for actor: BattleUnit in _units:
+		if actor.enemy:
+			base_by_id[actor.data.id] = actor.data.weaknesses
+	for key: String in _known:
+		if not base_by_id.has(key):
+			cleaned[key] = _known[key].duplicate()
+			continue
+		var kept: Array = []
+		for tag: String in _known[key]:
+			if tag in base_by_id[key]:
+				kept.append(tag)
+		if not kept.is_empty():
+			cleaned[key] = kept
+	return cleaned
+
+
 func result() -> Dictionary:
 	var units: Array[Dictionary] = []
 	for actor: BattleUnit in _units:
@@ -108,7 +129,7 @@ func result() -> Dictionary:
 	return {
 		"encounter_id": _encounter_id, "units": units,
 		"outcome": outcome, "round": round_number, "rewards": _rewards.duplicate(true),
-		"inventory": _inventory.duplicate(true), "reserved": _partners.reserved() if outcome == GameConstants.BattleOutcome.ACTIVE else "", "known_weaknesses": _known.duplicate(true),
+		"inventory": _inventory.duplicate(true), "reserved": _partners.reserved() if outcome == GameConstants.BattleOutcome.ACTIVE else "", "known_weaknesses": _exported_known(),
 	}
 
 
@@ -237,6 +258,8 @@ func _mend_companion(actor: BattleUnit, effects: Array[Dictionary]) -> void:
 
 func _attack_tags(actor: BattleUnit, skill: Dictionary) -> Array:
 	if not skill.is_empty():
+		if skill.get("technique") == "polar_stars":
+			return [skill.weapon_type, "ice", "lightning"]
 		return [skill.weapon_type, skill.element]
 	var tags: Array = [actor.data.weapon_type]
 	var element: String = actor.data.get("basic_element", "")
@@ -267,7 +290,11 @@ func shield_preview(slot: int, id: String = "", boost: int = 0) -> Dictionary:
 	var rivet: bool = marked and not weak and _rivet_ready(actor)
 	var mastery: bool = _armor_mastery(skill, weak)
 	var points: int = actor.route + int(actor.charged) + int(mastery) + int(marked and (weak or rivet))
-	if weak:
+	if skill.get("technique") == "polar_stars":
+		for element_tag: String in ["ice", "lightning"]:
+			if _known_match(victim, [skill.weapon_type, element_tag], _known) or path:
+				points += 1
+	elif weak:
 		points += int(skill.get("hits", 1 + boost))
 	if skill.get("technique") == "skyline" and actor.awakened():
 		points += 1
@@ -336,8 +363,21 @@ func enemy_intent(slot: int) -> String:
 	if slot not in _order or not _units[slot].enemy or _units[slot].asleep:
 		return ""
 	var actor: BattleUnit = _units[slot]
+	if not actor.charging_skill.is_empty():
+		return actor.charging_skill
 	var choices: Array = actor.data.skills
 	return choices[actor.actions_taken % choices.size()]
+
+
+func _should_charge(actor: BattleUnit) -> bool:
+	var mech: Dictionary = actor.data.get("boss_mechanics", {})
+	var interval: int = int(mech.get("charge_interval", 0))
+	var charge_id: String = String(mech.get("charge_skill", ""))
+	if interval < 2 or charge_id.is_empty() or not actor.charging_skill.is_empty():
+		return false
+	if actor.data.skills.size() < 2 or actor.actions_taken <= 0:
+		return false
+	return (actor.actions_taken + 1) % interval == 0
 
 
 func enemy_step() -> Dictionary:
@@ -345,6 +385,24 @@ func enemy_step() -> Dictionary:
 	if id.is_empty():
 		return {}
 	var actor: BattleUnit = _units[current_actor()]
+	if _should_charge(actor):
+		var mech: Dictionary = actor.data.boss_mechanics
+		actor.charging_skill = String(mech.charge_skill)
+		actor.actions_taken += 1
+		var effects: Array[Dictionary] = [{"target": actor.slot, "status": "蓄力警告！"}]
+		var event: Dictionary = {
+			"round": round_number, "actor": actor.slot, "action": GameConstants.BattleAction.SKILL,
+			"id": actor.charging_skill, "boost": 0, "effects": effects,
+			"charging_prep": true, "charge_line": String(mech.get("charge_line", "")),
+		}
+		if actor.burn_ticks > 0 and actor.hp > 0:
+			actor.burn_ticks -= 1
+			effects.append(_hit(actor, actor.burn, false, false))
+		_advance(effects)
+		if outcome == GameConstants.BattleOutcome.ACTIVE:
+			_partners.deliver(current_actor(), _inventory, effects, true)
+		event["outcome"] = outcome
+		return event
 	var skill: Dictionary = _skills[id]
 	var target: int = -1
 	if skill.target == GameConstants.TARGET_SINGLE_ALLY:
@@ -438,6 +496,11 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 			event["mark"] = hit.target
 		if hit.get("break", false):
 			actor.record("break")
+			if hit.get("charge_broken", false):
+				effects.append({"target": hit.target, "status": "蓄力打断！"})
+				if not actor.enemy:
+					actor.bp = mini(int(_rules.bp_cap), actor.bp + 1)
+					effects.append({"target": actor.slot, "status": "破招 +1 BP"})
 			_restore_percent(actor, actor.talent(GameConstants.TALENT_TRAIL), effects)
 			if actor.affix("pursuit") and not actor.triggers.has("pursuit"):
 				actor.triggers["pursuit"] = true
@@ -476,11 +539,35 @@ func _execute(actor: BattleUnit, action: GameConstants.BattleAction, target: int
 				break
 	if not actor.enemy and actor.data.get("keepsake_trait", ""):
 		_keepsake(actor, event, skill, target)
+	_check_boss_phases(event, effects)
 	_advance(effects)
 	if outcome == GameConstants.BattleOutcome.ACTIVE:
 		_partners.deliver(current_actor(), _inventory, effects, actor.enemy)
 	event["outcome"] = outcome
 	return event
+
+
+func _check_boss_phases(event: Dictionary, effects: Array[Dictionary]) -> void:
+	for foe: BattleUnit in _living(true):
+		var mech: Dictionary = foe.data.get("boss_mechanics", {})
+		if mech.is_empty() or foe.boss_phase >= 2 or not mech.has("phase2_hp_ratio"):
+			continue
+		if foe.hp > floori(float(foe.stats.max_hp) * float(mech.phase2_hp_ratio)):
+			continue
+		foe.boss_phase = 2
+		foe.stats.max_shield = int(foe.stats.max_shield) + int(mech.get("phase2_shield_bonus", 0))
+		var shield_hp: int = int(mech.get("phase2_barrier", 0))
+		if shield_hp > 0:
+			foe.barrier = maxi(foe.barrier, shield_hp)
+		effects.append({"target": foe.slot, "status": "二阶段觉醒！"})
+		if mech.has("stances"):
+			var next_stance: String = foe.shift_stance()
+			if not next_stance.is_empty():
+				effects.append({"target": foe.slot, "status": "律动·" + next_stance})
+		var callout: String = String(mech.get("phase2_line", ""))
+		if not callout.is_empty():
+			event["phase_line"] = callout
+			event["phase_actor"] = foe.slot
 
 
 func _apply_forest_bloom(actor: BattleUnit, bloom: Dictionary, event: Dictionary, effects: Array[Dictionary]) -> void:
@@ -614,9 +701,13 @@ func _support_rank(recipient: BattleUnit, skill: Dictionary, effects: Array[Dict
 func _cast(actor: BattleUnit, skill: Dictionary, target: int, boost: int, effects: Array[Dictionary], extra_bonus: float = 0.0) -> void:
 	var kind: String = skill.get("technique", "")
 	if actor.enemy:
+		var charge_mult: float = 1.0
+		if not actor.charging_skill.is_empty() and actor.charging_skill == skill.id:
+			charge_mult = float(actor.data.get("boss_mechanics", {}).get("charge_multiplier", 1.3))
+			actor.charging_skill = ""
 		for ally: BattleUnit in (_living(false) if skill.target == GameConstants.TARGET_ALL_ALLIES else [_units[target]]):
 			if actor.hp > 0:
-				_hostile(actor, ally, skill, effects)
+				_hostile(actor, ally, skill, effects, charge_mult)
 		_mend_companion(actor, effects)
 		return
 	var recipient: BattleUnit = _units[target] if skill.target == GameConstants.TARGET_SINGLE_ALLY else actor
@@ -670,6 +761,22 @@ func _cast(actor: BattleUnit, skill: Dictionary, target: int, boost: int, effect
 				if hit.target == focus.slot and hit.has("damage"):
 					hit["can_mark"] = true
 					break
+		if kind == "sandship_gale":
+			for ally: BattleUnit in _living(false):
+				ally.song_until = maxi(ally.song_until, round_number + 2)
+				effects.append({"target": ally.slot, "status": "战歌"})
+			var receiver: BattleUnit = null
+			for slot_id: int in _order:
+				var member: BattleUnit = _units[slot_id]
+				if not member.enemy and member != actor and member.hp > 0:
+					receiver = member
+			if receiver == null:
+				for ally: BattleUnit in _living(false):
+					if ally != actor and (receiver == null or ally.bp < receiver.bp):
+						receiver = ally
+			if receiver != null and receiver.bp < int(_rules.bp_cap):
+				receiver.bp += 1
+				effects.append({"target": receiver.slot, "status": "接力 +1 BP"})
 		if kind == "tailwind":
 			_tailwind(actor, effects)
 		elif kind == "stoke":
@@ -697,11 +804,15 @@ func _spend_heat(actor: BattleUnit, effects: Array[Dictionary]) -> void:
 
 
 func _reveal(actor: BattleUnit, foe: BattleUnit, effects: Array[Dictionary]) -> void:
-	for tag: String in foe.data.weaknesses:
+	var ordered: Array = foe.active_weaknesses.duplicate()
+	for tag: String in _known.get(foe.data.id, []):
+		if tag not in ordered:
+			ordered.append(tag)
+	_known[foe.data.id] = ordered
+	for tag: String in foe.active_weaknesses:
 		if tag not in actor.discoveries:
 			actor.discoveries.append(tag)
-	_known[foe.data.id] = foe.data.weaknesses.duplicate()
-	effects.append({"target": foe.slot, "revealed": foe.data.weaknesses.duplicate(), "can_mark": actor.data.get("trait") == GameConstants.TRAIT_MARK and foe.shield > 0})
+	effects.append({"target": foe.slot, "revealed": foe.active_weaknesses.duplicate(), "can_mark": actor.data.get("trait") == GameConstants.TRAIT_MARK and foe.shield > 0})
 	_recover(actor, GameConstants.HEAL_SP, actor.bonus(GameConstants.TALENT_FOCUS), effects)
 
 
@@ -768,6 +879,10 @@ func _cook(actor: BattleUnit, skill: Dictionary, recipient: BattleUnit, party: A
 			continue
 		if kind == "banquet":
 			ally.banquet_until = round_number + 1
+		if kind == "canopy_bloom":
+			ally.burn_ticks = 0
+			ally.barrier = maxi(ally.barrier, floori(float(ally.stats.max_hp) * 0.2))
+			_recover(ally, GameConstants.HEAL_SP, 4, effects)
 		var restored: int = ally.restore(GameConstants.HEAL_HP, healing if ally != second else healing >> 1)
 		effects.append({"target": ally.slot, GameConstants.HEAL_HP: restored})
 		if kind == "meal" and healing > restored:
@@ -780,9 +895,9 @@ func _cook(actor: BattleUnit, skill: Dictionary, recipient: BattleUnit, party: A
 			_restore_percent(actor, actor.bonus(GameConstants.TALENT_EXTRA, round_number), effects)
 
 
-func _hostile(actor: BattleUnit, target: BattleUnit, skill: Dictionary, effects: Array[Dictionary]) -> void:
+func _hostile(actor: BattleUnit, target: BattleUnit, skill: Dictionary, effects: Array[Dictionary], charge_mult: float = 1.0) -> void:
 	var victim: BattleUnit = target
-	var mitigation: float = 1.0
+	var mitigation: float = charge_mult
 	if skill.target == GameConstants.TARGET_SINGLE_ALLY:
 		for guard: BattleUnit in _living(false):
 			if guard != target and (guard.bulwark or guard.cover == target.slot):
@@ -828,8 +943,9 @@ func _recover(unit_ref: BattleUnit, kind: String, amount: int, effects: Array[Di
 
 
 func _known_match(victim: BattleUnit, tags: Array, known: Dictionary) -> bool:
+	var known_tags: Array = known.get(victim.data.id, [])
 	for tag: String in tags:
-		if tag in known.get(victim.data.id, []):
+		if tag in known_tags and tag in victim.active_weaknesses:
 			return true
 	return false
 
@@ -870,7 +986,7 @@ func _discover(victim: BattleUnit, tags: Array) -> bool:
 		return false
 	var weak: bool = false
 	for tag: String in tags:
-		if tag in victim.data.weaknesses:
+		if tag in victim.active_weaknesses:
 			weak = true
 			var known: Array = _known.get_or_add(victim.data.id, [])
 			if tag not in known:
@@ -882,6 +998,8 @@ func _base_damage(actor: BattleUnit, victim: BattleUnit, skill: Dictionary) -> f
 	var elemental: bool = skill.get("element", "none") != "none"
 	var attack: int = actor.combat.spell if elemental and not actor.enemy else actor.stats.atk
 	var defense: int = victim.combat.ward if elemental and not victim.enemy else victim.stats.def
+	if skill.get("technique") == "halfmoon_gavel":
+		defense = floori(float(defense) * 0.75)
 	defense = maxi(0, defense - int(actor.combat.get("penetration", 0)))
 	return maxf(0.0, attack * float(_rules.attack_factor) - defense * float(_rules.defense_factor))
 
@@ -904,15 +1022,19 @@ func _strike(actor: BattleUnit, victim: BattleUnit, skill: Dictionary, boost: in
 	var tags: Array = _attack_tags(actor, skill)
 	var mark: bool = not basic and actor.data.get("trait") == GameConstants.TRAIT_MARK and _known_match(victim, tags, _known)
 	var kind: String = skill.get("technique", "")
-	var weak: bool = _discover(victim, tags)
+	var dual_elements: Array = ["ice", "lightning"] if kind == "polar_stars" else []
+	var weak: bool = _discover(victim, tags) if dual_elements.is_empty() else false
 	var already_broken: bool = victim.broken_until > 0
 	if victim.asleep:
 		victim.asleep = false
 		effects.append({"target": victim.slot, "status": "惊醒"})
-	if kind == "pocket_check" and victim.price_tag:
+	var gavel_bonus: float = 0.0
+	if kind in ["pocket_check", "halfmoon_gavel"] and victim.price_tag:
 		victim.claimed = victim.price_tag
 		victim.price_tag = ""
 		effects.append({"target": victim.slot, "status": "取签"})
+		if kind == "halfmoon_gavel":
+			gavel_bonus = 0.25
 	var follow: bool = actor.follow_up
 	actor.follow_up = false
 	if victim.enemy:
@@ -925,9 +1047,9 @@ func _strike(actor: BattleUnit, victim: BattleUnit, skill: Dictionary, boost: in
 			actor.record("marked_gale")
 			follow = follow or actor.affix("messenger") > 0
 		for tag: String in tags:
-			if tag in victim.data.weaknesses and tag not in actor.discoveries:
+			if tag in victim.active_weaknesses and tag not in actor.discoveries:
 				actor.discoveries.append(tag)
-		if actor.path and not _known.get(victim.data.id, []).is_empty():
+		if dual_elements.is_empty() and actor.path and not _known.get(victim.data.id, []).is_empty():
 			weak = true
 		if actor.advanced(25) and weak and not basic and actor.data.get("trait") == GameConstants.TRAIT_MARK:
 			mark = true
@@ -951,6 +1073,7 @@ func _strike(actor: BattleUnit, victim: BattleUnit, skill: Dictionary, boost: in
 		bonus += 0.4
 	if kind == "flare":
 		bonus += actor.heat * 0.2
+	bonus += gavel_bonus
 	if rank == 5 and skill.alternate and victim.broken_until > 0:
 		hits += 1
 	var damage: float = base * power * roll * mitigation * (1.0 - victim.talent(GameConstants.TALENT_WALL) / 100.0)
@@ -962,14 +1085,22 @@ func _strike(actor: BattleUnit, victim: BattleUnit, skill: Dictionary, boost: in
 		damage *= float(_rules.defend_multiplier)
 	if critical:
 		damage *= float(_rules.critical_multiplier) if actor.enemy else actor.combat.crit_power / 100.0
+	var base_damage: float = damage
 	for _hit_index: int in range(hits):
+		var hit_weak: bool = weak
+		var hit_damage: float = base_damage
+		if not dual_elements.is_empty():
+			var hit_tags: Array = [skill.weapon_type, dual_elements[_hit_index % dual_elements.size()]]
+			hit_weak = _discover(victim, hit_tags) or (actor.path and not _known.get(victim.data.id, []).is_empty())
+			if hit_weak:
+				hit_damage = base_damage * float(_rules.weakness_multiplier)
 		var multiplier: float = float(_rules.break_multiplier) if victim.broken_until > 0 else 1.0
 		var extra: float = bonus
 		if hits > 1 and _hit_index == hits - 1:
 			extra += actor.affix("volley") / 100.0
 		if victim.broken_until > 0:
 			extra += (actor.affix("pierce") + int(actor.combat.get("break_bonus", 0))) / 100.0
-		if _hit_index == hits - 1 and rank >= 3 and weak:
+		if _hit_index == hits - 1 and rank >= 3 and hit_weak:
 			extra += 0.1
 		var scale: float = 1.0 + minf(extra, 0.45)
 		if not basic and _hit_index == divisor:
@@ -977,17 +1108,18 @@ func _strike(actor: BattleUnit, victim: BattleUnit, skill: Dictionary, boost: in
 		if _hit_index > 0 and victim.affix("vent"):
 			scale *= 1.0 - victim.affix("vent") / 100.0
 		var block: int = victim.combat.block if victim.defending else 0
-		var amount: int = maxi(1, floori(damage * multiplier * scale / divisor) - block)
-		var hit: Dictionary = _hit(victim, amount, weak, critical)
+		var amount: int = maxi(1, floori(hit_damage * multiplier * scale / divisor) - block)
+		var hit: Dictionary = _hit(victim, amount, hit_weak, critical)
 		if _hit_index == 0:
 			if already_broken:
 				hit["already_broken"] = true
 			var shave: int = actor.route + int(actor.charged)
-			if _armor_mastery(skill, weak):
+			if _armor_mastery(skill, hit_weak):
 				shave += 1
 			_shave(victim, hit, shave)
 		effects.append(hit)
 		_after_strike(actor, victim, hit, effects)
+		weak = weak or hit_weak
 		if victim.hp == 0:
 			break
 		if mark and victim.shield > 0 and _hit_index == hits - 1:
@@ -1012,6 +1144,9 @@ func _shave(victim: BattleUnit, hit: Dictionary, points: int) -> void:
 	if victim.shield == 0:
 		victim.broken_until = round_number + 1
 		hit["break"] = true
+		if not victim.charging_skill.is_empty():
+			victim.charging_skill = ""
+			hit["charge_broken"] = true
 		if not victim.triggers.has("tag") and _units.any(func(hero: BattleUnit) -> bool: return not hero.enemy and "skill_pocket_check" in hero.data.skills):
 			victim.triggers["tag"] = true
 			for drop: Dictionary in victim.data.drops:
@@ -1058,7 +1193,16 @@ func _advance(effects: Array[Dictionary]) -> void:
 			return
 		round_number += 1
 		for actor: BattleUnit in _units:
+			var recovered: bool = actor.enemy and actor.hp > 0 and actor.broken_until > 0 and actor.broken_until < round_number
 			actor.begin_round(round_number, _rules)
+			if recovered and actor.data.get("boss_mechanics", {}).has("stances"):
+				var next_stance: String = actor.shift_stance()
+				if not next_stance.is_empty():
+					effects.append({"target": actor.slot, "status": "律动·" + next_stance})
+			if actor.enemy and actor.hp > 0 and actor.broken_until == 0 and actor.boss_phase >= 2:
+				var regen: int = int(actor.data.get("boss_mechanics", {}).get("phase2_regen", 0))
+				if regen > 0:
+					_recover(actor, GameConstants.HEAL_HP, regen, effects)
 			if actor.soup_turns > 0 and actor.hp > 0:
 				actor.soup_turns -= 1
 				_recover(actor, GameConstants.HEAL_HP, actor.soup, effects)

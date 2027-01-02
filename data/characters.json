@@ -589,6 +589,9 @@
           "mood": "serious",
           "text": "亲手把错账与七张新门牌贴上修道院大门后，划掉敕令随旅团南下佩尔拉港护粮。"
         }
+      ],
+      "ex_skills": [
+        "ex_polar_stars"
       ]
     },
     "fina": {
@@ -696,7 +699,10 @@
           ],
           "description": "每战首次直接击倒敌人，回复 %d SP。"
         }
-      }
+      },
+      "ex_skills": [
+        "ex_halfmoon_gavel"
+      ]
     },
     "amu": {
       "id": "amu",
@@ -803,7 +809,10 @@
           ],
           "description": "每战首次用清露实际治疗同伴，自己回复 %d SP。"
         }
-      }
+      },
+      "ex_skills": [
+        "ex_canopy_bloom"
+      ]
     },
     "kasim": {
       "id": "kasim",
@@ -910,7 +919,10 @@
           ],
           "description": "自身 HP 不高于一半时，攻击增伤 %d%%。"
         }
-      }
+      },
+      "ex_skills": [
+        "ex_sandship_gale"
+      ]
     },
     "mia": {
       "id": "mia",

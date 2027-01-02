@@ -291,20 +291,28 @@ func _spawn_foe(unit: Dictionary, point: Vector2, count: int) -> void:
 
 func _show_intent(card: Panel, slot: int) -> void:
 	var banner: TextureRect = card.get_node("Intent")
-	if _battle.unit(slot).asleep:
+	var unit: Dictionary = _battle.unit(slot)
+	if unit.asleep:
 		banner.visible = true
+		banner.self_modulate = Color.WHITE
 		banner.get_node("Medal").texture = get_theme_icon(&"skill_lullaby_spore", &"Technique")
 		(banner.get_node("Move") as Label).text = "睡眠　·　受击惊醒"
 		return
 	var id: String = _battle.enemy_intent(slot)
+	if id.is_empty() and unit.hp > 0 and unit.shield > 0:
+		id = String(unit.get("charging_skill", ""))
 	banner.visible = not id.is_empty()
+	banner.self_modulate = Color(1.28, 0.78, 0.62) if unit.get("charging", false) else Color.WHITE
 	banner.get_node("Medal").texture = get_theme_icon(id, &"Technique") if banner.visible and has_theme_icon(id, &"Technique") else null
 	if banner.visible:
 		var move: Dictionary = _battle.skill_info(id)
 		var scope: String = "全体" if move.target == GameConstants.TARGET_ALL_ALLIES else "单体"
 		var compact: bool = _cards.size() == 3
 		var hits: String = ("×%d" if compact else " ×%d") % move.hits if move.hits > 1 else ""
-		(banner.get_node("Move") as Label).text = ("%s·%s%s" if compact else "%s   ·   %s%s") % [scope, move.name, hits]
+		if unit.get("charging", false):
+			(banner.get_node("Move") as Label).text = "⚡ 蓄力 · %s" % move.name
+		else:
+			(banner.get_node("Move") as Label).text = ("%s·%s%s" if compact else "%s   ·   %s%s") % [scope, move.name, hits]
 
 
 func _update_card(unit: Dictionary) -> void:
@@ -313,7 +321,16 @@ func _update_card(unit: Dictionary) -> void:
 	var title: Label = card.get_node("Name") as Label
 	if card.has_node("Assist"):
 		card.get_node("Assist").visible = unit.shield > 0 and unit.guard_round != _battle.round_number and _has_companion(slot)
-	title.text = "%s   %d/%d" % [display_name(slot), unit.hp, unit.max_hp]
+	var heading: String = display_name(slot)
+	var stance: String = String(unit.get("stance_name", ""))
+	if not stance.is_empty():
+		heading += "·" + stance
+	elif int(unit.get("boss_phase", 1)) >= 2:
+		heading += " Ⅱ"
+	var hp_text: String = "%d/%d" % [unit.hp, unit.max_hp]
+	if int(unit.get("barrier", 0)) > 0:
+		hp_text += " 罩%d" % int(unit.barrier)
+	title.text = "%s   %s" % [heading, hp_text]
 	var bar: ProgressBar = card.get_node("HP") as ProgressBar
 	var hp_now: float = float(unit.hp)
 	var state: Dictionary = _hp_trails.get(slot, {"value": hp_now, "hold": 0.0})
@@ -335,6 +352,9 @@ func _update_card(unit: Dictionary) -> void:
 	shield.text = str(unit.shield)
 	var broken_state: bool = unit.shield == 0 and unit.hp > 0
 	var shield_bar: ProgressBar = card.get_node("ShieldBar") as ProgressBar
+	var max_layers: int = int(unit.get("max_shield", int(shield_bar.max_value)))
+	if max_layers > 0 and int(shield_bar.max_value) != max_layers:
+		shield_bar.max_value = max_layers
 	shield_bar.value = unit.shield
 	shield_bar.visible = not broken_state
 	card.get_node("BrokenTag").visible = broken_state
@@ -406,10 +426,10 @@ func _impact(hits: Array) -> void:
 	for slot: int in _cards:
 		var unit: Dictionary = displayed_unit(slot)
 		_update_card(unit)
-		var tags: Array = DataManager.get_enemy(unit.id).weaknesses
-		for i: int in tags.size():
-			if tags[i] in report.known_weaknesses.get(unit.id, []):
-				_weakness(_tags[slot][i], tags[i], true)
+		var tags: Array = unit.get("weaknesses", DataManager.get_enemy(unit.id).weaknesses)
+		for i: int in mini(tags.size(), _tags[slot].size()):
+			var tag: String = tags[i]
+			_weakness(_tags[slot][i], tag, tag in report.known_weaknesses.get(unit.id, []))
 	impact.emit(hits)
 
 
@@ -485,8 +505,8 @@ func refresh(target: int, attack_tags: Array, hits: int, group: String = "", mov
 			card.get_node("ShieldBar").queue_redraw()
 		var known: Array = report.known_weaknesses.get(unit.id, [])
 		var details: PackedStringArray = []
-		var tags: Array = DataManager.get_enemy(unit.id).weaknesses
-		for index: int in range(tags.size()):
+		var tags: Array = unit.get("weaknesses", DataManager.get_enemy(unit.id).weaknesses)
+		for index: int in range(mini(tags.size(), _tags[slot].size())):
 			var tag: String = tags[index]
 			var icon: TextureRect = _tags[slot][index]
 			var match_tag: bool = receiving and tag in known and tag in attack_tags
@@ -563,6 +583,8 @@ func animate_action(event: Dictionary) -> void:
 
 
 func _action_sound(event: Dictionary) -> String:
+	if event.get("charging_prep", false):
+		return "boost_up"
 	match event.action:
 		GameConstants.BattleAction.ATTACK:
 			var actor: Dictionary = DataManager.get_character(_battle.unit(event.actor).id)
