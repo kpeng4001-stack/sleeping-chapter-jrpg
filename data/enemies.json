@@ -1559,6 +1559,178 @@
       "trail_name": "深凹锚印",
       "trace": "佩尔拉灯塔石坪北口留着被重锚拖出的金色擦痕。",
       "codex_note": "巴尔多重金雇来的蒸汽机兵海盗船长，背后双炉怕雷电与精巧点射。"
+    },
+    "spore_toad": {
+      "id": "spore_toad",
+      "name": "孢子大蟾",
+      "family": "两栖",
+      "level": 11,
+      "max_hp": 270,
+      "atk": 32,
+      "def": 17,
+      "spd": 12,
+      "max_shield": 3,
+      "weaknesses": [
+        "fire",
+        "ice",
+        "bow"
+      ],
+      "exp_reward": 108,
+      "gold_reward": 54,
+      "drops": [
+        {
+          "id": "mint_leaf",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "spore_puff"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/spore_toad.png",
+      "faces_left": true,
+      "assist": {
+        "type": "mend",
+        "value": 30
+      },
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/spore_toad.png",
+        "gait": "hop",
+        "period_ms": 1120,
+        "stride": 64
+      },
+      "codex_id": "codex_spore_toad",
+      "trail_name": "发亮蛙印",
+      "trace": "沼泽栈道湿木板上总留着几点淡青萤光蘑菇粉。",
+      "codex_note": "背上长满荧光毒菌的巨型沼泽蛤蟆，会用湿润菌露替同伴回血。"
+    },
+    "vine_mantis": {
+      "id": "vine_mantis",
+      "name": "藤镰螳螂",
+      "family": "甲虫",
+      "level": 11,
+      "max_hp": 255,
+      "atk": 35,
+      "def": 15,
+      "spd": 19,
+      "max_shield": 3,
+      "weaknesses": [
+        "fire",
+        "shield",
+        "ice"
+      ],
+      "exp_reward": 114,
+      "gold_reward": 58,
+      "drops": [
+        {
+          "id": "tough_fiber",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "vine_slash"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/vine_mantis.png",
+      "faces_left": true,
+      "assist": {
+        "type": "rally",
+        "value": 15
+      },
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/vine_mantis.png",
+        "gait": "step",
+        "period_ms": 940,
+        "stride": 56
+      },
+      "codex_id": "codex_vine_mantis",
+      "trail_name": "斜削藤叶",
+      "trace": "栈道边栏杆常被削出整齐斜口，断面还带着鲜草汁。",
+      "codex_note": "潜伏在垂藤间的翠绿螳螂，双镰快得像裁缝剪，还会震翅鼓舞同伴。"
+    },
+    "glow_moth": {
+      "id": "glow_moth",
+      "name": "萤尘飞蛾",
+      "family": "鳞翅",
+      "level": 12,
+      "max_hp": 240,
+      "atk": 33,
+      "def": 14,
+      "spd": 21,
+      "max_shield": 3,
+      "weaknesses": [
+        "bow",
+        "fire",
+        "dagger"
+      ],
+      "exp_reward": 118,
+      "gold_reward": 56,
+      "drops": [
+        {
+          "id": "wind_dust",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "glow_flutter"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/glow_moth.png",
+      "faces_left": true,
+      "assist": {
+        "type": "guard"
+      },
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/glow_moth.png",
+        "gait": "fly",
+        "period_ms": 880,
+        "stride": 0
+      },
+      "codex_id": "codex_glow_moth",
+      "trail_name": "金绿磷粉",
+      "trace": "林间灯笼罩上粘着一圈细腻的翠金色翅粉。",
+      "codex_note": "栖在千年古树幽谷里的大型月尾蛾，常扑翼替林中魔物挡下正面袭击。"
+    },
+    "ancient_tree_guard": {
+      "id": "ancient_tree_guard",
+      "name": "失眠古木守卫",
+      "family": "守卫",
+      "level": 13,
+      "max_hp": 960,
+      "atk": 34,
+      "def": 17,
+      "spd": 14,
+      "max_shield": 8,
+      "weaknesses": [
+        "fire",
+        "wind",
+        "dagger"
+      ],
+      "exp_reward": 320,
+      "gold_reward": 400,
+      "drops": [
+        {
+          "id": "canopy_brooch",
+          "chance": 1.0
+        },
+        {
+          "id": "tough_fiber",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "root_slam",
+        "pollen_gale"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/boss_ancient_tree_guard.png",
+      "faces_left": true,
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/ancient_tree_guard.png",
+        "gait": "step",
+        "period_ms": 1320,
+        "stride": 62
+      },
+      "codex_id": "codex_ancient_tree_guard",
+      "trail_name": "震颤根印",
+      "trace": "巨树根巢石台每隔几息就传来沉重脚步与落叶沙沙声。",
+      "codex_note": "忠心守着主根风口的千年铁木守卫，连熬三个月未曾合眼，击停后才肯放手歇息。"
     }
   }
 }

@@ -242,6 +242,15 @@
       "portrait": "res://assets/sprites/portraits/viola.png",
       "default_facing": "down",
       "interactable_id": "npc_viola"
+    },
+    "npc_moss": {
+      "id": "npc_moss",
+      "name": "苔婆婆",
+      "title": "树冠村老药师",
+      "sprite_frames": "res://assets/sprites/windbell/field/moss.tres",
+      "portrait": "res://assets/sprites/portraits/moss.png",
+      "default_facing": "down",
+      "interactable_id": "npc_moss"
     }
   }
 }

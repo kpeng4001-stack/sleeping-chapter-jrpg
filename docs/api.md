@@ -146,6 +146,7 @@ func study_plan(actor: String) -> Dictionary
 func switch_temper(item_id: String) -> bool
 func take_battle_lessons(engine: BattleEngine) -> Dictionary
 func to_save_dict() -> Dictionary
+func toggle_active_member(actor_id: String) -> bool
 func track_quest(id: String) -> bool
 func tracked_goal() -> String
 func trade(keeper: String, item_id: String, action: GameConstants.ShopAction, wake_index: int = 0, forge_target: int = 0, wake_offset: int = 0) -> bool

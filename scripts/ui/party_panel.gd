@@ -21,6 +21,7 @@ const LABELS: Array[String] = ["主武器", "饰品 Ⅰ", "饰品 Ⅱ", "饰品 
 var _study: bool = false
 var _page: int = 0
 @onready var _turn: Button = Button.new()
+var _roster_btn: Button
 var _member: int = 0
 var _cursor: int = 0
 var _ids: Array = []
@@ -50,6 +51,11 @@ func _ready() -> void:
 	_commands.bind_button(_turn, _turn_page)
 	_reset.get_parent().add_child(_turn)
 	_turn.text = "翻页 M"
+	_roster_btn = Button.new()
+	_roster_btn.focus_mode = Control.FOCUS_NONE
+	_roster_btn.visible = false
+	_commands.bind_button(_roster_btn, _toggle_roster)
+	_reset.get_parent().add_child(_roster_btn)
 	_reset.get_parent().move_child(_reset, -1)
 	_commands.bind_button($Build/Column/Actions/Cancel, _cancel_refund)
 	visibility_changed.connect(_cancel_refund)
@@ -64,6 +70,20 @@ func _ready() -> void:
 
 func cancel_press() -> void:
 	_commands.invalidate()
+
+
+func _roster() -> Array[String]:
+	return GameState.recruited_ids if not GameState.recruited_ids.is_empty() else GameState.party_ids
+
+
+func _toggle_roster() -> void:
+	if _roster_btn == null or not _roster_btn.visible or _roster_btn.disabled:
+		return
+	var roster: Array[String] = _roster()
+	if _member < 0 or _member >= roster.size():
+		return
+	if GameState.toggle_active_member(roster[_member]):
+		render(_study)
 
 
 func _turn_page(step: int = 1) -> void:
@@ -90,6 +110,8 @@ func handle_input(event: InputEvent) -> void:
 		_refund()
 	elif _study and event.is_action_pressed(GameConstants.ACTION_TOWN_GUIDE):
 		_turn_page()
+	elif not _study and event.is_action_pressed(GameConstants.ACTION_TOWN_GUIDE):
+		_toggle_roster()
 	elif axis != Vector2.ZERO:
 		if _study:
 			_select(_ids.find(_tree.neighbor(axis)))
@@ -120,7 +142,8 @@ func back() -> bool:
 
 
 func _choose(index: int) -> void:
-	var next: int = wrapi(index, 0, GameState.party_ids.size())
+	var roster: Array[String] = _roster()
+	var next: int = wrapi(index, 0, roster.size())
 	if next == _member:
 		return
 	_picking = -1
@@ -139,7 +162,7 @@ func _select(index: int) -> void:
 		return
 	var previous: int = _cursor
 	_cursor = next
-	var actor: String = GameState.party_ids[_member]
+	var actor: String = _roster()[_member]
 	if _study:
 		_cancel_refund()
 		_show_study(DataManager.get_character(actor), GameState.progression(actor), GameState.study_plan(actor))
@@ -166,7 +189,7 @@ func _hover_row(event: InputEvent, index: int) -> void:
 
 func _slot_icon(row: int) -> Texture2D:
 	if SLOTS[row] == GameConstants.SLOT_WEAPON:
-		var weapon: String = DataManager.get_character(GameState.party_ids[_member]).weapon_type
+		var weapon: String = DataManager.get_character(_roster()[_member]).weapon_type
 		if has_theme_icon(weapon, &"Combat"):
 			return get_theme_icon(weapon, &"Combat")
 	var icon := AtlasTexture.new()
@@ -193,7 +216,7 @@ func _button(parent: Control, label: String, selected: bool, action: Callable, g
 			button.icon = get_theme_icon(gear, &"Item")
 		elif SLOTS[_rows.get_child_count() if _picking < 0 else _picking] == GameConstants.SLOT_KEEPSAKE:
 			var id: String = _ids[_rows.get_child_count()] if _picking >= 0 else gear
-			var token: Dictionary = DataManager.characters[GameState.party_ids[_member]].keepsakes.get(id, {})
+			var token: Dictionary = DataManager.characters[_roster()[_member]].keepsakes.get(id, {})
 			button.icon = get_theme_icon(token.get("element", "empty"), &"Element")
 		elif _picking < 0 or gear:
 			button.icon = _slot_icon(_rows.get_child_count() if _picking < 0 else _picking)
@@ -231,7 +254,8 @@ func _scroll_to() -> void:
 
 func render(study: bool) -> void:
 	_cancel_refund()
-	_member = mini(_member, GameState.party_ids.size() - 1)
+	var roster: Array[String] = _roster()
+	_member = mini(_member, roster.size() - 1)
 	if study != _study:
 		_picking = -1
 		_cursor = 0
@@ -242,13 +266,23 @@ func render(study: bool) -> void:
 	_column.get_node("Scroll").visible = not study
 	_empty.hide()
 	_study = study
-	for group: Node in [_profile.get_node("Members"), _rows]:
+	var members_box: Control = _profile.get_node("Members")
+	if members_box is GridContainer:
+		(members_box as GridContainer).columns = 2 if roster.size() <= 4 else (3 if roster.size() <= 9 else 4)
+	for group: Node in [members_box, _rows]:
 		for child: Node in group.get_children():
 			group.remove_child(child)
 			child.queue_free()
-	for i: int in GameState.party_ids.size():
-		_button(_profile.get_node("Members"), DataManager.get_character(GameState.party_ids[i]).name, i == _member, _choose.bind(i))
-	var actor: String = GameState.party_ids[_member]
+	var show_badge: bool = roster.size() > GameConstants.MAX_ACTIVE_PARTY
+	for i: int in roster.size():
+		var member_id: String = roster[i]
+		var member_name: String = DataManager.get_character(member_id).name
+		if show_badge and member_id in GameState.party_ids:
+			member_name = "★" + member_name
+		_button(members_box, member_name, i == _member, _choose.bind(i))
+		if roster.size() > 6:
+			(members_box.get_child(i) as Button).add_theme_font_size_override("font_size", 14)
+	var actor: String = roster[_member]
 	var hero: Dictionary = DataManager.get_character(actor)
 	var growth: Dictionary = GameState.progression(actor)
 	var build: Dictionary = GameState.study_plan(actor)
@@ -261,6 +295,11 @@ func render(study: bool) -> void:
 		_show_study(hero, growth, build)
 	else:
 		_show_gear(hero)
+	if _roster_btn != null:
+		_roster_btn.visible = not study and _picking < 0 and not _confirm and roster.size() > 2 and actor != GameState.get_leader_id()
+		if _roster_btn.visible:
+			_roster_btn.text = "移出编队 M" if actor in GameState.party_ids else "编入出战 M"
+			_roster_btn.disabled = false
 	_show_actions()
 
 
@@ -273,7 +312,10 @@ func _show_actions() -> void:
 			_other.text += " Q"
 		if _wear.visible and not _wear.disabled:
 			_wear.text += " H"
-	for button: Button in [_accept, _other, _wear, _turn, _reset]:
+	var buttons: Array[Button] = [_accept, _other, _wear, _turn, _reset]
+	if _roster_btn != null:
+		buttons.append(_roster_btn)
+	for button: Button in buttons:
 		button.mouse_default_cursor_shape = Control.CURSOR_ARROW if button.disabled else Control.CURSOR_POINTING_HAND
 
 
@@ -627,7 +669,7 @@ func _describe_pick(actor: String) -> void:
 
 
 func _gear_action(delta: int) -> void:
-	var actor: String = GameState.party_ids[_member]
+	var actor: String = _roster()[_member]
 	if _picking < 0:
 		if delta == 0:
 			if GameState.switch_temper(_equipped_id(actor, _cursor)):
@@ -761,7 +803,7 @@ func _act(delta: int) -> void:
 		_gear_action(delta)
 		return
 	var id: String = _ids[_cursor]
-	var actor: String = GameState.party_ids[_member]
+	var actor: String = _roster()[_member]
 	var hero: Dictionary = DataManager.get_character(actor)
 	var build: Dictionary = GameState.study_plan(actor)
 	if id in hero.get("ex_skills", []):
@@ -806,7 +848,7 @@ func _cancel_refund() -> void:
 		$Build/Column/Actions/Cancel.hide()
 		_accept.show()
 		_turn.show()
-		var actor: String = GameState.party_ids[_member]
+		var actor: String = _roster()[_member]
 		_show_study(DataManager.get_character(actor), GameState.progression(actor), GameState.study_plan(actor))
 		_show_actions()
 	_reset.text = "重置 R"
@@ -815,13 +857,16 @@ func _cancel_refund() -> void:
 
 func _refund() -> void:
 	_commands.invalidate()
+	var actor: String = _roster()[_member]
 	if _confirm:
-		if GameState.set_study(GameState.party_ids[_member], {}, [], {"active": DataManager.get_character(GameState.party_ids[_member]).skills}):
+		if GameState.set_study(actor, {}, [], {"active": DataManager.get_character(actor).skills}):
 			_tree.accent(AtlasMotion.Cue.REFUND)
 	else:
 		_confirm = true
 		for button: Button in [_accept, _other, _wear, _turn]:
 			button.hide()
+		if _roster_btn != null:
+			_roster_btn.hide()
 		$Build/Column/Actions/Cancel.show()
-		_reset.text = "重置%s的技艺点  R" % DataManager.get_character(GameState.party_ids[_member]).name
+		_reset.text = "重置%s的技艺点  R" % DataManager.get_character(actor).name
 		_reset.theme_type_variation = &"PrimaryAction"

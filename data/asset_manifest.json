@@ -15,6 +15,13 @@
       "tier": "ai_processed",
       "protected": true
     },
+    "ambience_forest_breeze": {
+      "path": "assets/audio/ambience/forest_breeze.ogg",
+      "category": "ambience",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
     "ambience_furnace": {
       "path": "assets/audio/ambience/furnace.ogg",
       "category": "ambience",
@@ -71,6 +78,17 @@
       "tier": "final",
       "protected": true
     },
+    "background_canopy_village": {
+      "path": "assets/sprites/emerald_forest/canopy_village.png",
+      "category": "background",
+      "region": "emerald_forest",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
     "background_cold_bell_abbey": {
       "path": "assets/sprites/frost_mirror/cold_bell_abbey.png",
       "category": "background",
@@ -115,6 +133,17 @@
         480
       ]
     },
+    "background_glow_herbs": {
+      "path": "assets/sprites/emerald_forest/glow_herbs.png",
+      "category": "background",
+      "region": "emerald_forest",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
     "background_halfmoon_shop": {
       "path": "assets/sprites/coral_port/halfmoon_shop.png",
       "category": "background",
@@ -137,6 +166,17 @@
         480
       ]
     },
+    "background_marsh_boardwalk": {
+      "path": "assets/sprites/emerald_forest/marsh_boardwalk.png",
+      "category": "background",
+      "region": "emerald_forest",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
     "background_mist_springs": {
       "path": "assets/sprites/frost_mirror/mist_springs.png",
       "category": "background",
@@ -146,6 +186,17 @@
       "expected_size": [
         1374,
         1145
+      ]
+    },
+    "background_root_sanctum": {
+      "path": "assets/sprites/emerald_forest/root_sanctum.png",
+      "category": "background",
+      "region": "emerald_forest",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
       ]
     },
     "background_tide_auction": {
@@ -298,6 +349,76 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "protected": true
+    },
+    "bgm_forest_boss": {
+      "path": "assets/audio/bgm/forest_boss.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_forest_breath": {
+      "path": "assets/audio/bgm/forest_breath.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_forest_canopy": {
+      "path": "assets/audio/bgm/forest_canopy.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_forest_drums": {
+      "path": "assets/audio/bgm/forest_drums.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_forest_gale": {
+      "path": "assets/audio/bgm/forest_gale.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_forest_marsh": {
+      "path": "assets/audio/bgm/forest_marsh.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_forest_moss": {
+      "path": "assets/audio/bgm/forest_moss.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_forest_roots": {
+      "path": "assets/audio/bgm/forest_roots.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_forest_skirmish": {
+      "path": "assets/audio/bgm/forest_skirmish.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_forest_spores": {
+      "path": "assets/audio/bgm/forest_spores.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
     },
     "bgm_forge_skirmish": {
       "path": "assets/audio/bgm/forge_skirmish.ogg",
@@ -1123,6 +1244,17 @@
       ],
       "protected": true
     },
+    "enemy_boss_ancient_tree_guard": {
+      "path": "assets/sprites/enemies/boss_ancient_tree_guard.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        320,
+        320
+      ]
+    },
     "enemy_boss_captain_barbosa": {
       "path": "assets/sprites/enemies/boss_captain_barbosa.png",
       "category": "enemy",
@@ -1254,6 +1386,17 @@
         240
       ],
       "protected": true
+    },
+    "enemy_glow_moth": {
+      "path": "assets/sprites/enemies/glow_moth.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        240,
+        240
+      ]
     },
     "enemy_ice_hare": {
       "path": "assets/sprites/enemies/ice_hare.png",
@@ -1387,6 +1530,17 @@
       ],
       "protected": true
     },
+    "enemy_spore_toad": {
+      "path": "assets/sprites/enemies/spore_toad.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
     "enemy_star_hare": {
       "path": "assets/sprites/enemies/star_hare.png",
       "category": "enemy",
@@ -1400,6 +1554,17 @@
     },
     "enemy_tide_jelly": {
       "path": "assets/sprites/enemies/tide_jelly.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
+    "enemy_vine_mantis": {
+      "path": "assets/sprites/enemies/vine_mantis.png",
       "category": "enemy",
       "region": "greenfield",
       "tier": "procedural",
@@ -1618,6 +1783,17 @@
         512
       ]
     },
+    "gait_ancient_tree_guard": {
+      "path": "assets/sprites/gaits/ancient_tree_guard.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        3072,
+        768
+      ]
+    },
     "gait_basalt_tortoise": {
       "path": "assets/sprites/gaits/basalt_tortoise.png",
       "category": "enemy",
@@ -1771,6 +1947,17 @@
         512
       ],
       "protected": true
+    },
+    "gait_glow_moth": {
+      "path": "assets/sprites/gaits/glow_moth.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        2048,
+        256
+      ]
     },
     "gait_grumpy_scarecrow": {
       "path": "assets/sprites/gaits/grumpy_scarecrow.png",
@@ -1948,6 +2135,17 @@
       ],
       "protected": true
     },
+    "gait_spore_toad": {
+      "path": "assets/sprites/gaits/spore_toad.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        2048,
+        512
+      ]
+    },
     "gait_star_hare": {
       "path": "assets/sprites/gaits/star_hare.png",
       "category": "enemy",
@@ -1979,6 +2177,17 @@
       "expected_size": [
         2048,
         256
+      ]
+    },
+    "gait_vine_mantis": {
+      "path": "assets/sprites/gaits/vine_mantis.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        2048,
+        512
       ]
     },
     "gait_wheat_boar": {
@@ -6368,6 +6577,28 @@
       ],
       "protected": true
     },
+    "ui_forest_field": {
+      "path": "assets/sprites/ui/forest_field.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1672,
+        941
+      ]
+    },
+    "ui_forest_medals": {
+      "path": "assets/sprites/ui/forest_medals.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        384,
+        384
+      ]
+    },
     "ui_frost_field": {
       "path": "assets/sprites/ui/frost_field.png",
       "category": "ui",
@@ -6610,6 +6841,17 @@
         240
       ]
     },
+    "windbell_battle_ancient_tree_guard": {
+      "path": "assets/sprites/windbell/battle/ancient_tree_guard.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        960,
+        320
+      ]
+    },
     "windbell_battle_basalt_tortoise": {
       "path": "assets/sprites/windbell/battle/basalt_tortoise.png",
       "category": "battle",
@@ -6796,6 +7038,17 @@
         240
       ],
       "protected": true
+    },
+    "windbell_battle_glow_moth": {
+      "path": "assets/sprites/windbell/battle/glow_moth.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        720,
+        240
+      ]
     },
     "windbell_battle_grumpy_scarecrow": {
       "path": "assets/sprites/windbell/battle/grumpy_scarecrow.png",
@@ -7127,6 +7380,17 @@
       ],
       "protected": true
     },
+    "windbell_battle_spore_toad": {
+      "path": "assets/sprites/windbell/battle/spore_toad.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        720,
+        240
+      ]
+    },
     "windbell_battle_star_hare": {
       "path": "assets/sprites/windbell/battle/star_hare.png",
       "category": "battle",
@@ -7181,6 +7445,17 @@
         384
       ],
       "protected": true
+    },
+    "windbell_battle_vine_mantis": {
+      "path": "assets/sprites/windbell/battle/vine_mantis.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        720,
+        240
+      ]
     },
     "windbell_battle_viola": {
       "path": "assets/sprites/windbell/battle/viola.png",

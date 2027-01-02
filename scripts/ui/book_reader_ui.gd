@@ -265,7 +265,7 @@ func handle_input(event: InputEvent) -> void:
 			_cycle_tab(-1)
 		elif event.is_action_pressed(GameConstants.ACTION_BOOST_INC):
 			_cycle_tab(1)
-		elif GameState.party_ids.size() <= 1 and (event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT) or event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT)):
+		elif GameState.recruited_ids.size() <= 1 and (event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT) or event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT)):
 			_cycle_tab(-1 if event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT) else 1)
 		else:
 			_status.handle_input(event)
@@ -284,7 +284,7 @@ func handle_input(event: InputEvent) -> void:
 		else:
 			atlas.handle_input(event)
 	elif _active_tab in [4, 5]:
-		if _active_tab == 4 and GameState.party_ids.size() <= 1 and party_panel._picking < 0 and (event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT) or event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT)):
+		if _active_tab == 4 and GameState.recruited_ids.size() <= 1 and party_panel._picking < 0 and (event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT) or event.is_action_pressed(GameConstants.ACTION_MOVE_RIGHT)):
 			_cycle_tab(-1 if event.is_action_pressed(GameConstants.ACTION_MOVE_LEFT) else 1)
 		else:
 			party_panel.handle_input(event)

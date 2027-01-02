@@ -1241,6 +1241,138 @@
           "spd": 2
         }
       }
+    },
+    "forest_wind_seal": {
+      "id": "forest_wind_seal",
+      "name": "森风之印",
+      "category": "关键",
+      "description": "从眠风巨树主根深处取回的风信印。防守或施展恢复招式时滋润回血 14% 并回复 3 点 SP（每战 2 次）。",
+      "roast": "贴近耳边能听见老树安稳的鼾声，阿木每次擦完都要检查有没有潮气。",
+      "price": 0,
+      "initial_qty": 0,
+      "passive": {
+        "slot": "resonance",
+        "type": "forest_bloom",
+        "heal_percent": 14,
+        "sp_gain": 3,
+        "limit": 2
+      }
+    },
+    "canopy_brooch": {
+      "id": "canopy_brooch",
+      "name": "萤菇别针",
+      "category": "饰品",
+      "description": "嵌着干制萤火菇孢子的木雕胸针，夜行照路，配古林铁木弓格外顺手。",
+      "roast": "菲娜估过价后改口说，这枚别针留着当夜灯比卖铜币划算。",
+      "price": 215,
+      "initial_qty": 0,
+      "passive": {
+        "slot": "accessory",
+        "type": "town_craft",
+        "stat": "atk",
+        "value": 4
+      }
+    },
+    "root_charm": {
+      "id": "root_charm",
+      "name": "安神香囊",
+      "category": "饰品",
+      "description": "装满树冠村晒干安神草与松子壳的小香囊，配翠影藤盾固若磐石。",
+      "roast": "闻着格外安神，诺亚戴着它连坐三天船都没晕过一次。",
+      "price": 225,
+      "initial_qty": 0,
+      "passive": {
+        "slot": "accessory",
+        "type": "town_craft",
+        "stat": "def",
+        "value": 4
+      }
+    },
+    "forest_bow": {
+      "id": "forest_bow",
+      "name": "古林铁木弓",
+      "native": "emerald_forest",
+      "category": "主武器",
+      "description": "取眠风古树落枝阴干十载雕成的长弓，箭出自带林风呼啸。",
+      "roast": "阿木反复叮嘱这根弓臂是风吹断的枯枝，绝对没活砍老树。",
+      "price": 275,
+      "initial_qty": 0,
+      "affix": {
+        "type": "opening",
+        "values": [
+          14,
+          24
+        ],
+        "text": "第一轮攻击伤害 +%d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "bow",
+        "stat": "atk",
+        "value": 26
+      }
+    },
+    "forest_shield": {
+      "id": "forest_shield",
+      "name": "翠影藤纹盾",
+      "native": "emerald_forest",
+      "category": "主武器",
+      "description": "以双层风藤绞合铁木板制成的轻巧大盾，卸力极佳。",
+      "roast": "希尔达试拍两下，感叹这回终于能单手颠勺不酸胳膊了。",
+      "price": 285,
+      "initial_qty": 0,
+      "affix": {
+        "type": "vent",
+        "values": [
+          22,
+          38
+        ],
+        "text": "连挨数下时，从第二击起减伤 %d%%"
+      },
+      "passive": {
+        "slot": "weapon",
+        "type": "weapon",
+        "weapon_type": "shield",
+        "stat": "def",
+        "value": 27
+      }
+    },
+    "pine_honey_cake": {
+      "id": "pine_honey_cake",
+      "name": "松果蜜饼",
+      "category": "料理",
+      "description": "微甜不放辣椒的烤松果蜜饼，行旅食用回复 135 点 HP 并提升攻防，连执法松鼠也抵挡不住。",
+      "roast": "阿木专门叮嘱烤焦算违医嘱，希尔达把火候盯得比锻炉还紧。",
+      "price": 32,
+      "initial_qty": 0,
+      "meal_effect": {
+        "type": "heal_hp",
+        "value": 135,
+        "duration_minutes": 720,
+        "bonuses": {
+          "atk": 4,
+          "def": 3
+        }
+      }
+    },
+    "calming_herb_soup": {
+      "id": "calming_herb_soup",
+      "name": "安神草露汤",
+      "category": "料理",
+      "description": "树冠村慢煎的甘苦安神汤，行旅食用回复 44 点 SP 并提振身手。",
+      "roast": "头一口微苦，咽下去后连熬夜画图留下的眼酸都散了。",
+      "price": 30,
+      "initial_qty": 0,
+      "meal_effect": {
+        "type": "heal_sp",
+        "value": 44,
+        "duration_minutes": 720,
+        "bonuses": {
+          "def": 3,
+          "spd": 3
+        }
+      }
     }
   }
 }

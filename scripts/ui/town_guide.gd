@@ -46,7 +46,11 @@ const SITES := {
 	"room_coral_harbor": ["佩尔拉港", Vector2(0.163, 0.782)],
 	"room_halfmoon_shop": ["半月堂", Vector2(0.163, 0.878)],
 	"room_tide_auction": ["潮汐拍卖阁", Vector2(0.844, 0.818)],
-	"room_coral_lighthouse": ["佩尔拉灯塔", Vector2(0.844, 0.912)]
+	"room_coral_lighthouse": ["佩尔拉灯塔", Vector2(0.844, 0.912)],
+	"room_canopy_village": ["树冠村", Vector2(0.163, 0.340)],
+	"room_glow_herbs": ["荧光草坡", Vector2(0.163, 0.425)],
+	"room_marsh_boardwalk": ["湿气栈道", Vector2(0.163, 0.510)],
+	"room_root_sanctum": ["巨树主根殿", Vector2(0.844, 0.425)]
 }
 
 enum Zoom { WORLD, REGION, TOWN }
@@ -253,7 +257,7 @@ func _draw() -> void:
 	draw_rect(get_rect(), Color("20170dcc"))
 	draw_style_box(get_theme_stylebox("panel", "Folio"), Rect2(25, 18, 1030, 924))
 	var titles: PackedStringArray = ["镇内导览", "居民行踪", "街坊人家"]
-	var title: String = ["苍环大陆", "绿野 · 赤铜 · 霜镜", "麦穗镇 · " + titles[_page]][_zoom]
+	var title: String = ["苍环大陆", "苍环各地", "麦穗镇 · " + titles[_page]][_zoom]
 	_write(Vector2(88, 92), title, 440, 34, INK, true)
 	for i: int in Zoom.size():
 		var tab: Rect2 = _map_tab(i)
@@ -361,7 +365,7 @@ func _draw_region() -> void:
 		var chosen: bool = not current and id == _selected_site and GameState.can_fast_travel(id)
 		var point: Vector2 = area.position + area.size * Vector2(site[1])
 		var land: String = DataManager.rooms[id].region
-		var fill: Color = Color("28485e") if land == "frost_mirror" else (Color("4e2e24") if land == "red_canyon" else (Color("1e545c") if land == "coral_port" else Color("273c37")))
+		var fill: Color = Color("28485e") if land == "frost_mirror" else (Color("4e2e24") if land == "red_canyon" else (Color("1e545c") if land == "coral_port" else (Color("235234") if land == "emerald_forest" else Color("273c37"))))
 		if current or unlocked or _travel_sites.is_empty():
 			_stamp(point, site[0], current, not current and not unlocked and not _travel_sites.is_empty(), fill, chosen)
 		if id not in visible_sites:

@@ -1,0 +1,315 @@
+{
+  "dialogues": {
+    "dlg_forest_arrival": {
+      "id": "dlg_forest_arrival",
+      "title": "第四章 · 四颗松果",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "小船刚靠树冠渡口，啪啪四颗松果不偏不倚砸中四人脑门。"
+        },
+        {
+          "speaker": "阿木",
+          "portrait": "amu",
+          "mood": "angry",
+          "text": "嗓门收一收！全村陪老树熬了三个月失眠，再吵砸松塔！"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "surprise",
+          "text": "小弟弟，你家松鼠连喘大气都开罚单？"
+        },
+        {
+          "speaker": "阿木",
+          "portrait": "amu",
+          "mood": "angry",
+          "text": "谁是你小弟弟？按岁数我能当你爷爷！"
+        },
+        {
+          "speaker": "菲娜",
+          "portrait": "fina",
+          "mood": "serious",
+          "text": "三张退单在这儿。半月堂担保的草药船，凭什么连退三回？"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "脚下木板闷响一声，学徒摊手低声嘀咕：拔下的木塞里头全是干的。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "serious",
+          "text": "先去东边萤火药田瞧瞧那些嗡嗡响的树根洞！"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch4_arrived",
+          "value": true
+        },
+        {
+          "type": "unlock_codex",
+          "id": "codex_canopy_village"
+        },
+        {
+          "type": "add_map_progress",
+          "region": "emerald_forest",
+          "amount": 10
+        }
+      ]
+    },
+    "dlg_forest_marsh_locked": {
+      "id": "dlg_forest_marsh_locked",
+      "title": "先查根洞",
+      "lines": [
+        {
+          "speaker": "阿木",
+          "portrait": "amu",
+          "mood": "neutral",
+          "text": "别急着踩烂药田。先去北坡看看那些嗡嗡响的树根木塞。"
+        }
+      ],
+      "actions": []
+    },
+    "dlg_forest_sanctum_locked": {
+      "id": "dlg_forest_sanctum_locked",
+      "title": "风道憋闷",
+      "lines": [
+        {
+          "speaker": "阿木",
+          "portrait": "amu",
+          "mood": "serious",
+          "text": "根巢气口还被我堵着呢！先回西边萤火药田撬开木塞！"
+        }
+      ],
+      "actions": []
+    },
+    "dlg_forest_saen": {
+      "id": "dlg_forest_saen",
+      "title": "第四章 · 往上飘的第三滴",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "栈道藤蔓下倒挂着个白瓷面具，正拿靴子接滴漏的药汤。"
+        },
+        {
+          "speaker": "塞恩",
+          "portrait": "saen",
+          "mood": "embarrassed",
+          "text": "别笑！我只是替白沙同伴寻风口，脚滑踩进了藤套！"
+        },
+        {
+          "speaker": "阿木",
+          "portrait": "amu",
+          "mood": "neutral",
+          "text": "少乱动，替你正骨。等等……都闭嘴！"
+        },
+        {
+          "speaker": "阿木",
+          "portrait": "amu",
+          "mood": "surprise",
+          "text": "刚才第三滴药水，落地了吗？"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "surprise",
+          "text": "前两滴落了。第三滴……反倒往上飘了！"
+        },
+        {
+          "speaker": "阿木",
+          "portrait": "amu",
+          "mood": "serious",
+          "text": "糟了！树不是发燥，是在拼命吸气！白沙南风断流了！"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "surprise",
+          "text": "那你今早堵死的树根洞……"
+        },
+        {
+          "speaker": "阿木",
+          "portrait": "amu",
+          "mood": "angry",
+          "text": "跟我冲回药田全撬开！快！"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch4_saen_rescued",
+          "value": true
+        },
+        {
+          "type": "unlock_codex",
+          "id": "codex_saen"
+        },
+        {
+          "type": "add_map_progress",
+          "region": "emerald_forest",
+          "amount": 10
+        }
+      ]
+    },
+    "dlg_forest_boss_intro": {
+      "id": "dlg_forest_boss_intro",
+      "title": "第四章 · 失眠古木守卫",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "铁木双肩顶死窄风口，古木守卫红着疲惫金眼发出沉闷低吼。"
+        },
+        {
+          "speaker": "阿木",
+          "portrait": "amu",
+          "mood": "serious",
+          "text": "它生怕森风之印滑伤树心才硬撑着。火、风配匕首，快打停它！"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "放心！放倒了给它垫块软苔藓，让老树睡个好觉！"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch4_boss_intro",
+          "value": true
+        }
+      ]
+    },
+    "dlg_forest_seal": {
+      "id": "dlg_forest_seal",
+      "title": "第四章 · 撑开一口气",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "守卫退步沉睡。阿木取出森风之印，希尔达把秘银盾斜撑进根缝。"
+        },
+        {
+          "speaker": "阿木",
+          "portrait": "amu",
+          "mood": "happy",
+          "text": "通气了！听见没？"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "第一缕新风穿过根系，千年巨树长吐一口闷气，松鼠抱着松果睡着了。"
+        },
+        {
+          "speaker": "塞恩",
+          "portrait": "saen",
+          "mood": "embarrassed",
+          "text": "联络绳结给你。见了我妹妹科拉，别提我倒挂在树上！"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "serious",
+          "text": "白沙有人要强抢沙风之印。我们得立刻南下日晷绿洲。"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch4_seal_obtained",
+          "value": true
+        },
+        {
+          "type": "add_item",
+          "id": "forest_wind_seal",
+          "qty": 1
+        },
+        {
+          "type": "unlock_codex",
+          "id": "codex_ancient_tree_guard"
+        },
+        {
+          "type": "add_map_progress",
+          "region": "emerald_forest",
+          "amount": 15
+        }
+      ]
+    },
+    "dlg_forest_departure": {
+      "id": "dlg_forest_departure",
+      "title": "第四章 · 把药杵留给村里",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "阿木把旧药杵交给学徒，在药簿「塞干，无水」旁签下自己名字。"
+        },
+        {
+          "speaker": "阿木",
+          "portrait": "amu",
+          "mood": "neutral",
+          "text": "三张退单我都盖了清账印。手挪开，这截长根还没画到头！"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "happy",
+          "text": "那得接张长纸。标树冠村，还是日晷绿洲？"
+        },
+        {
+          "speaker": "阿木",
+          "portrait": "amu",
+          "mood": "happy",
+          "text": "都写！臭画图的，我这么签字，算正式入伙了吧？"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "欢迎老前辈！回头烤不放辣的蜜饼，小酸也有份！"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "风信旅团第五位伙伴入列！随时可在手账整编四名出战队员。"
+        }
+      ],
+      "actions": [
+        {
+          "type": "join_party",
+          "id": "amu"
+        },
+        {
+          "type": "set_flag",
+          "key": "flag_party_amu_joined",
+          "value": true
+        },
+        {
+          "type": "set_flag",
+          "key": "flag_ch4_completed",
+          "value": true
+        },
+        {
+          "type": "add_map_progress",
+          "region": "emerald_forest",
+          "amount": 5
+        }
+      ]
+    }
+  }
+}

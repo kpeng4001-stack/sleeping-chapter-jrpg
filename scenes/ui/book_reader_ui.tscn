@@ -451,8 +451,9 @@ size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Members" type="HBoxContainer" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column"]
+[node name="Members" type="GridContainer" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column"]
 layout_mode = 2
+columns = 2
 
 
 [node name="Portrait" type="TextureRect" parent="CenterContainer/ModalPanel/MainVBox/Party/Profile/Column"]

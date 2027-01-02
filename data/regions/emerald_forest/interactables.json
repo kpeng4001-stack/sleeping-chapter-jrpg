@@ -1,0 +1,586 @@
+{
+  "interactables": {
+    "forest_apothecary": {
+      "id": "forest_apothecary",
+      "display_name": "树冠药铺与林木锻台",
+      "room": "room_canopy_village",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "苔婆婆",
+              "portrait": "moss",
+              "mood": "happy",
+              "text": "轻点声！林木弓盾和安神草药都在这儿，先看药臼手记再重铸。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "forest_mortar": {
+      "id": "forest_mortar",
+      "display_name": "古林铁木药臼",
+      "room": "room_canopy_village",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "石臼旁压着翠影古林制器法：以松脂浸润铁木，再缠坚韧风藤。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "又轻又韧！回树冠药铺就能用古林手法重铸武器了。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "forest_rest_hammock": {
+      "id": "forest_rest_hammock",
+      "display_name": "树屋吊床歇脚处",
+      "room": "room_canopy_village",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "苔婆婆",
+              "portrait": "moss",
+              "mood": "neutral",
+              "text": "进沼泽前躺吊床歇一会儿，喝口温草药汤再动身。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "forest_squirrel": {
+      "id": "forest_squirrel",
+      "display_name": "黑眼圈执法松鼠",
+      "room": "room_canopy_village",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_fed_forest_squirrel"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "松鼠抱着半块松果蜜饼打着呼噜，把罚单本垫在了脑袋底下。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "枝头顶着黑眼圈的松鼠叉腰瞪眼，爪里攥着两颗硬松果。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "嘘！递一块不放辣椒的松果蜜饼，保准立刻息怒。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "treat": {
+          "actor": "hilda",
+          "cost_item": "pine_honey_cake",
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "松鼠两爪捧住蜜饼啃得腮帮鼓鼓，顺爪推来一只藏钱的小树洞罐。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "瞧这黑眼圈都淡了！还回礼了三十五枚铜币！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_fed_forest_squirrel",
+              "value": true
+            },
+            {
+              "type": "add_gold",
+              "amount": 35
+            },
+            {
+              "type": "unlock_codex",
+              "id": "codex_forest_squirrel"
+            }
+          ]
+        }
+      }
+    },
+    "forest_south_branch": {
+      "id": "forest_south_branch",
+      "display_name": "朝南第三根长枝",
+      "room": "room_canopy_village",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_joe_letter_05_done"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "新枝底下那颗发芽的小松子已经冒出两片嫩绿芽尖。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_joe_letter_05_started"
+          },
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "乔大叔这封《向眠风巨树借落叶的致歉信》，终于找对长枝了。"
+            },
+            {
+              "speaker": "阿木",
+              "portrait": "amu",
+              "mood": "happy",
+              "text": "我替老家伙念完啦。信里说当年罚你爹打呼噜，老树早原谅他了。"
+            },
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "松鼠从枝下刨出颗发芽松子与一只翠绿香囊，滚进莱恩手心。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_joe_letter_05_done",
+              "value": true
+            },
+            {
+              "type": "add_item",
+              "id": "root_charm",
+              "qty": 1
+            },
+            {
+              "type": "add_gold",
+              "amount": 75
+            },
+            {
+              "type": "unlock_codex",
+              "id": "codex_sleeping_leaf"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "这根朝南的长枝十年间越过整条树街，风过时沙沙低鸣。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "npc_moss": {
+      "id": "npc_moss",
+      "display_name": "苔婆婆",
+      "room": "room_canopy_village",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_ch4_completed"
+          },
+          "lines": [
+            {
+              "speaker": "苔婆婆",
+              "portrait": "moss",
+              "mood": "happy",
+              "text": "阿木那小子终于肯下树啦！他小时候还一头栽进过薄荷药缸呢。"
+            },
+            {
+              "speaker": "阿木",
+              "portrait": "amu",
+              "mood": "angry",
+              "text": "苔婆婆！别当着外乡人的面揭我老底！"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "苔婆婆",
+              "portrait": "moss",
+              "mood": "neutral",
+              "text": "老树三个月没合眼，阿木嘴上硬，心里比谁都急。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "herbs_root_plug": {
+      "id": "herbs_root_plug",
+      "display_name": "树根呼吸洞与木塞",
+      "room": "room_glow_herbs",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_ch4_plugs_pulled"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "撬开的树根洞口吹出潮润青气，阿木把那根干木塞揣进了药篓。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_ch4_saen_rescued"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "撬出第一根木塞，阿木盯着塞身上匀称圆润的削痕钉在原地。"
+            },
+            {
+              "speaker": "菲娜",
+              "portrait": "fina",
+              "mood": "surprise",
+              "text": "……尖耳朵，这木塞是你削的？"
+            },
+            {
+              "speaker": "阿木",
+              "portrait": "amu",
+              "mood": "sad",
+              "text": "全村只有我把木边修得这么圆。三个月来，是我捂住了老伙计的嘴。"
+            },
+            {
+              "speaker": "阿木",
+              "portrait": "amu",
+              "mood": "serious",
+              "text": "全拆了！塞恩补回的半张根图拼上去，长根一直扎进了白沙绿洲！"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "serious",
+              "text": "风道通了！回沼泽栈道北口，直下巨树根巢！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_ch4_plugs_pulled",
+              "value": true
+            },
+            {
+              "type": "unlock_book",
+              "id": "book_forest_tree"
+            },
+            {
+              "type": "add_map_progress",
+              "region": "emerald_forest",
+              "amount": 15
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_ch4_vents_checked"
+          },
+          "lines": [
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "neutral",
+              "text": "森风之印的脉动在东面沼泽深处，先去栈道看看。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "松鼠抢走希尔达的松果蜜饼塞进根洞，片刻后远处药田竟飘出蜜香。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "surprise",
+              "text": "连线通着！这不是漏水病洞，是巨树探出地面的呼吸根！"
+            },
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "serious",
+              "text": "星盘指针直指东边沼泽。森风之印卡在主根深处！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_ch4_vents_checked",
+              "value": true
+            },
+            {
+              "type": "add_map_progress",
+              "region": "emerald_forest",
+              "amount": 15
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "herbs_glow_patch": {
+      "id": "herbs_glow_patch",
+      "display_name": "萤火菌药畦",
+      "room": "room_glow_herbs",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "浅蓝荧光菇在湿润苔藓上微微发亮，旁边插着阿木手写的忌口木牌。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "research": {
+          "actor": "noah",
+          "lines": [
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "happy",
+              "text": "照牌上菌褶间距记清了！我顺手整理了阿木批注的菌菇鉴别册。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "unlock_book",
+              "id": "book_forest_shrooms"
+            },
+            {
+              "type": "add_map_progress",
+              "region": "emerald_forest",
+              "amount": 10
+            }
+          ]
+        }
+      }
+    },
+    "marsh_vine_snare": {
+      "id": "marsh_vine_snare",
+      "display_name": "藤蔓旧陷阱",
+      "room": "room_marsh_boardwalk",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "断藤下还留着塞恩滴洒的一圈药渍，风一过草尖全朝根巢倒去。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "草茎倒伏方向全指向北口，把沼泽暗水线标进手绘图了。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_map_progress",
+              "region": "emerald_forest",
+              "amount": 10
+            }
+          ]
+        }
+      }
+    },
+    "marsh_squirrel_sign": {
+      "id": "marsh_squirrel_sign",
+      "display_name": "松鼠森林礼仪牌",
+      "room": "room_marsh_boardwalk",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "木牌画满松果罚款价目：大声吵闹罚一颗，踩翻菇畦罚两颗。"
+            },
+            {
+              "speaker": "菲娜",
+              "portrait": "fina",
+              "mood": "happy",
+              "text": "明码标价，挺对佩尔拉港脾气。记进书架啦！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "unlock_book",
+              "id": "book_forest_squirrel"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "root_air_vent": {
+      "id": "root_air_vent",
+      "display_name": "树心主风道",
+      "room": "room_root_sanctum",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_ch4_airway_cleared"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "受惊的松鼠群已安静蹲回高枝，树心风道平稳吐纳。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "阿木",
+              "portrait": "amu",
+              "mood": "neutral",
+              "text": "别动刀剑。小家伙们吓坏了，让我用薄荷笛声先安抚它们。"
+            },
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "柔和药香散开，堵在风道的松鼠群散去，前方巨木守卫沉重起身！"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "serious",
+              "text": "它拿铁木双肩顶住风口了！得先让这大家伙停下来歇口气！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_ch4_airway_cleared",
+              "value": true
+            },
+            {
+              "type": "add_map_progress",
+              "region": "emerald_forest",
+              "amount": 15
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "root_breath_altar": {
+      "id": "root_breath_altar",
+      "display_name": "眠风树心根坛",
+      "room": "room_root_sanctum",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "翠绿脉纹在千年主根间明暗呼吸，风道缝隙还留着希尔达大盾的压痕。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "soothe": {
+          "actor": "amu",
+          "lines": [
+            {
+              "speaker": "阿木",
+              "portrait": "amu",
+              "mood": "happy",
+              "text": "脉搏稳多了。老伙计谢我送来两碗新酿的安神草露！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_item",
+              "id": "calming_herb_soup",
+              "qty": 2
+            },
+            {
+              "type": "add_map_progress",
+              "region": "emerald_forest",
+              "amount": 10
+            }
+          ]
+        }
+      }
+    }
+  }
+}
