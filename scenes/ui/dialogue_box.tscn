@@ -117,11 +117,22 @@ scroll_active = false
 
 [node name="FooterRow" type="HBoxContainer" parent="BoxPanel/ContentHBox/TextVBox"]
 layout_mode = 2
+theme_override_constants/separation = 14
 
 [node name="Page" type="Label" parent="BoxPanel/ContentHBox/TextVBox/FooterRow"]
 layout_mode = 2
 theme_type_variation = &"PostHint"
 mouse_filter = 2
+
+[node name="HistoryButton" type="Button" parent="BoxPanel/ContentHBox/TextVBox/FooterRow"]
+visible = false
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+tooltip_text = "查看近期对白记录  L / 滚轮向上"
+theme_type_variation = &"Order"
+theme_override_font_sizes/font_size = 15
+text = "记录 [L]"
 
 [node name="Spacer" type="Control" parent="BoxPanel/ContentHBox/TextVBox/FooterRow"]
 layout_mode = 2

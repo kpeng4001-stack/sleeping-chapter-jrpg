@@ -158,6 +158,8 @@ const ACTION_PATH_ACTION := "path_action"
 const ACTION_TOWN_GUIDE := "town_guide"
 const ACTION_OPEN_JOURNAL := "open_journal"
 const ACTION_OPEN_SKIT := "open_skit"
+const ACTION_DIALOGUE_LOG := "dialogue_log"
+const ACTION_FULLSCREEN := "toggle_fullscreen"
 
 const EFFECT_HANDOVER := "handover"
 const EFFECT_ADD_ITEM := "add_item"

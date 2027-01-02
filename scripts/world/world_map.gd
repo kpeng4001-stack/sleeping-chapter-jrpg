@@ -52,6 +52,7 @@ var _staged_locals: Array[Interactable] = []
 var _staged_props: Array[Interactable] = []
 var _stage_moves: Array[Tween] = []
 var _arrival_facing: Dictionary[AnimatedSprite2D, String] = {}
+var shake_enabled: bool = true
 var _bubbles: Array[Node2D] = []
 var _shake_time: float = 0.0
 var _shake_power: float = 0.0
@@ -250,7 +251,7 @@ func _apply_stage_cue(cue: Dictionary) -> void:
 		for actor_id: Variant in emotes:
 			_spawn_bubble(String(actor_id), String(emotes[actor_id]))
 	var shake: Variant = cue.get("shake")
-	if shake is int or shake is float:
+	if shake_enabled and (shake is int or shake is float):
 		_shake_power = clampf(float(shake), 0.5, 6.0)
 		_shake_time = 0.28
 

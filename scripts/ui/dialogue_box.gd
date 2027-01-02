@@ -2,6 +2,7 @@ class_name DialogueBox
 extends Control
 
 @onready var register: Passbook = Passbook.new()
+@onready var log_overlay: DialogueLog = DialogueLog.new()
 var text_speed: int = GameConstants.NORMAL_TEXT_SPEED
 
 @onready var survey: BridgeSurvey = $BridgeSurvey
@@ -17,6 +18,7 @@ var text_speed: int = GameConstants.NORMAL_TEXT_SPEED
 @onready var _body: Control = $BoxPanel/ContentHBox/TextVBox/Body
 @onready var text_label: RichTextLabel = $BoxPanel/ContentHBox/TextVBox/Body/DialogueText
 @onready var _page_label: Label = $BoxPanel/ContentHBox/TextVBox/FooterRow/Page
+@onready var _history_btn: Button = $BoxPanel/ContentHBox/TextVBox/FooterRow/HistoryButton
 @onready var continue_label: Label = $BoxPanel/ContentHBox/TextVBox/FooterRow/ContinueHint
 @onready var choice_detail: PanelContainer = $ChoiceDetail
 @onready var close_up: TextureRect = $ChoiceDetail/CloseUp
@@ -45,16 +47,22 @@ var _waiting_for_choice: bool = false
 var _choice_buttons: Array[Button] = []
 var _selected_choice_idx: int = 0
 var _blink_time: float = 0.0
+var _last_portrait_key: String = ""
+var _portrait_base_y: float = 0.0
+var _portrait_tween: Tween
 
 
 func _ready() -> void:
 	visible = false
+	_portrait_base_y = portrait_rect.position.y
 	_body.resized.connect(_balance_lines)
 	choices_panel.visible = false
+	_history_btn.pressed.connect(open_log)
 	add_child(register)
 	register.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	register.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	register.turned.connect(_advance_line)
+	add_child(log_overlay)
 	survey.located.connect(_advance_line)
 	exhibit.completed.connect(_advance_line)
 	EventBus.dialogue_requested.connect(start_dialogue)
@@ -62,6 +70,33 @@ func _ready() -> void:
 
 func is_dialogue_active() -> bool:
 	return _active
+
+
+func is_log_open() -> bool:
+	return log_overlay != null and log_overlay.is_open()
+
+
+func can_open_log() -> bool:
+	return _active and log_overlay != null and log_overlay.count() > 0 and not register.visible and not exhibit.visible and not survey.selecting
+
+
+func open_log() -> void:
+	if can_open_log():
+		log_overlay.open()
+
+
+func close_log() -> void:
+	if is_log_open():
+		log_overlay.close()
+
+
+func clear_history() -> void:
+	if log_overlay != null:
+		log_overlay.clear()
+
+
+func over_history_button(point: Vector2) -> bool:
+	return _history_btn.is_visible_in_tree() and _history_btn.get_global_rect().has_point(point)
 
 
 func start_dialogue(payload: Dictionary) -> void:
@@ -82,6 +117,8 @@ func start_dialogue(payload: Dictionary) -> void:
 	survey.fold()
 	exhibit.dismiss()
 	register.dismiss()
+	close_log()
+	_last_portrait_key = ""
 	close_up.texture = payload.get("choice_detail")
 	choice_detail.visible = false
 	_lines = selected.duplicate(true)
@@ -156,6 +193,20 @@ func _show_portrait(key: String, mood: String, speaker: String, alias_name: Stri
 	portrait_rect.visible = person
 	portrait_rect.texture = face if person else null
 	portrait_rect.flip_h = person and not ally
+	if person and key != _last_portrait_key:
+		if _portrait_tween != null and _portrait_tween.is_valid():
+			_portrait_tween.kill()
+		portrait_rect.position.y = _portrait_base_y
+		portrait_rect.modulate.a = 1.0
+		_portrait_tween = portrait_rect.create_tween().set_parallel(true)
+		_portrait_tween.tween_property(portrait_rect, "position:y", _portrait_base_y, 0.13).from(_portrait_base_y + 8.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_portrait_tween.tween_property(portrait_rect, "modulate:a", 1.0, 0.11).from(0.72)
+	elif not person:
+		if _portrait_tween != null and _portrait_tween.is_valid():
+			_portrait_tween.kill()
+		portrait_rect.position.y = _portrait_base_y
+		portrait_rect.modulate.a = 1.0
+	_last_portrait_key = key if person else ""
 	text_label.theme_type_variation = &"NarrationBodyText" if narration else &"DialogueBodyText"
 	text_label.offset_top = 0.0
 	if person:
@@ -232,6 +283,10 @@ func _show_current_line() -> void:
 	_visible_chars_float = 0.0
 	_plain_text = text_label.get_parsed_text()
 	_balance_lines()
+	var logged_speaker: String = alias_name if not alias_name.is_empty() else ("" if speaker == "旁白" else speaker)
+	var logged_party: bool = portrait_key.get_file().get_basename() in GameState.party_ids
+	log_overlay.record(stage_badge.text, logged_speaker, _plain_text, logged_party)
+	_history_btn.visible = not line.has("register") and not line.has("exhibit") and not line.has("bridge_survey") and log_overlay.count() > 0
 	_cue_position = -1
 	if line.has("sfx"):
 		_cue_position = _plain_text.find(line.sfx_at) + 1 if line.has("sfx_at") else 0
@@ -286,7 +341,7 @@ func _balance_lines() -> void:
 
 
 func _process(delta: float) -> void:
-	if not _active:
+	if not _active or is_log_open():
 		return
 	if not _sketch.is_empty() and _sketch_age < 0.32:
 		_sketch_age += delta
@@ -458,6 +513,8 @@ func _select_choice(idx: int) -> void:
 
 
 func click_text() -> void:
+	if is_log_open():
+		return
 	if register.visible:
 		register.confirm()
 		return
@@ -474,6 +531,9 @@ func handle_input(event: InputEvent) -> bool:
 	if not _active:
 		return false
 
+	if is_log_open():
+		return log_overlay.handle_input(event)
+
 	if register.visible:
 		if event.is_action_pressed(GameConstants.ACTION_INTERACT):
 			register.confirm()
@@ -489,6 +549,9 @@ func handle_input(event: InputEvent) -> bool:
 		return true
 	if survey.selecting:
 		survey.handle_input(event)
+		return true
+	if event.is_action_pressed(GameConstants.ACTION_DIALOGUE_LOG):
+		open_log()
 		return true
 
 	if _waiting_for_choice:
@@ -534,6 +597,12 @@ func _close_dialogue() -> void:
 		return
 	_active = false
 	_waiting_for_choice = false
+	close_log()
+	if _portrait_tween != null and _portrait_tween.is_valid():
+		_portrait_tween.kill()
+	portrait_rect.position.y = _portrait_base_y
+	portrait_rect.modulate.a = 1.0
+	_last_portrait_key = ""
 	visible = false
 	choices_panel.visible = false
 

@@ -255,6 +255,9 @@ func _pages() -> void:
 	mayor.interact()
 	await _frames(16)
 	await _photo("resident")
+	await _press(GameConstants.ACTION_DIALOGUE_LOG, 12)
+	await _photo("dialogue_log")
+	await _press(GameConstants.ACTION_CANCEL, 8)
 	await _finish_replay(_main)
 
 

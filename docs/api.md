@@ -384,6 +384,7 @@ func build_layout(cfg: Dictionary, spawn_key: String) -> void
 func landing_error(point: Vector2, check_enemies: bool) -> String
 func load_room(room_id: String, spawn_key: String = GameConstants.DEFAULT_SPAWN_KEY) -> void
 func restore_player(xy: Array, direction: String) -> bool
+var shake_enabled: bool
 ```
 
 ## [BattleEngine](../scripts/battle/logic/battle_engine.gd)
@@ -427,8 +428,11 @@ func write(values: Dictionary, changed: bool = true) -> Error
 
 ```gdscript
 func read(path: String) -> void
-func update(speed: int, run_mode: bool) -> Error
+func set_fullscreen(enabled: bool) -> Error
+func update(speed: int, run_mode: bool, full_mode: bool = false, shake_mode: bool = true) -> Error
+var fullscreen: bool
 var running: bool
+var screen_shake: bool
 var text_speed: int
 ```
 

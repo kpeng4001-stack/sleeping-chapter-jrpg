@@ -181,7 +181,7 @@ Main (scripts/main.gd)
 | `audio_menu_requested` | `()` | `AtlasIndex`, `BookReaderUI`, `HudOverlay`, `SaveMenu`, `TitleScreen` | `Main` |
 | `footstep` | `()` | `Player` | `SfxPlayer` |
 | `battle_music_changed` | `(encounter_id: String)` | `Main` | `SfxPlayer`，空串表示结算成功 |
-| `sfx_requested` | `(sfx_key: String, volume_db: float)` | `Main`, `GameState`, `DialogueBox`, `Prelude`, `Passbook`, `BridgeSurvey`, `AtticExhibit`, `AtlasIndex`, `BookReaderUI`, `PathActionMenu`, `AudioMenu`, `SaveMenu`, `BattleUI`, `BattleCast`, `BattleMotion`, `TitleScreen`, `TrailGuide`, `BattlePrimer` | `SfxPlayer` |
+| `sfx_requested` | `(sfx_key: String, volume_db: float)` | `Main`, `GameState`, `DialogueBox`, `DialogueLog`, `Prelude`, `Passbook`, `BridgeSurvey`, `AtticExhibit`, `AtlasIndex`, `BookReaderUI`, `PathActionMenu`, `AudioMenu`, `SaveMenu`, `BattleUI`, `BattleCast`, `BattleMotion`, `TitleScreen`, `TrailGuide`, `BattlePrimer` | `SfxPlayer` |
 | `town_minute_changed` | `(minute: int)` | `GameState` | `WorldMap`, `HudOverlay`, `SfxPlayer` |
 | `commission_changed` | `()` | `GameState` | `Main` 自动保存 |
 | `shop_transaction_completed` | `()` | `GameState` | `Main` 自动保存 |
@@ -268,7 +268,7 @@ Main (scripts/main.gd)
 
 `equipment_preview` 允许试穿未购买的商品，返回目标角色换装前后的属性、被替换的物品以及搭配变化，不兼容时返回空字典。返回值的 `actor` 标识目标角色。跨角色转交时，`source` 为原佩戴者的 `actor / before / after / replaced / pair / lost_pair`，按卸下转出物计算。同角色移栏或无人佩戴时 `source` 为空字典。预览只读，不写入存档。商店、手账与开战共用同一套装备计算。`equipped_stats` 和试穿结果含铜徽速度，开战时速度和先手由 BattleUnit 一起应用一次。`training`、`secondary`、`tertiary` 与 `keepsakes` 随 v6 保存。交印经验、送别和交信点数从剧情事实推导。
 
-`AtlasIndex` 管目录，`PartyPanel` 管角色、装备部位与候选物，`StudyTree` 绘制 `study_paths` 并处理焦点。`Main` 用 `TravelPreferences` 加载 `user://travel.cfg` 中的默认移动和文字速度。声音通道另存，均独立于旅程槽位。计时和截图见[回放说明](prologue_playtest.md)。
+`AtlasIndex` 管目录，`PartyPanel` 管角色、装备部位与候选物，`StudyTree` 绘制 `study_paths` 并处理焦点。`Main` 用 `TravelPreferences` 加载 `user://travel.cfg` 中的默认移动、文字速度、全屏显示与画面震动偏好，并在 `DialogueBox` 中挂载 [DialogueLog](../scripts/ui/dialogue_log.gd) 维护最多 64 句的对白回看记录。声音通道另存，均独立于旅程槽位。计时和截图见[回放说明](prologue_playtest.md)。
 
 两类设置各自持有 [PreferenceFile](../scripts/systems/preference_file.gd)。先 `read(path, section)` 绑定文件并读取指定段的布尔和有限数字，读取失败返回空字典。每次开新配置都从默认值开始。关闭设置时调用 `write(values, changed)`，值未变且无待重试的写入时跳过。向同目录临时文件写入并核对内容后替换。界面通过设置服务操作，`ConfigFile` 与文件读写遵循相同分层。
 

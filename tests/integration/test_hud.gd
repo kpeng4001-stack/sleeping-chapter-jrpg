@@ -51,6 +51,7 @@ func _dialogue_lines() -> void:
 		{"speaker": "莱恩", "portrait": "raine", "text": "路".repeat(54) + "。"},
 		{"text": "我记得。"},
 	]
+	box.clear_history()
 	box.start_dialogue({"lines": words})
 	var label: RichTextLabel = box.text_label
 	for index: int in words.size():
@@ -68,8 +69,17 @@ func _dialogue_lines() -> void:
 			_check.call(before >= 2 and label.get_character_line(length - 1) == label.get_character_line(length - 5), "Avoid a stranded word at the end of dialogue " + str(index))
 		else:
 			_check.call(before == 1 and is_zero_approx(label.offset_right), "The next short reply recovers the full width")
+		if index == 2:
+			_press(GameConstants.ACTION_DIALOGUE_LOG)
+			_check.call(box.is_log_open() and box.log_overlay.count() == 3, "L opens dialogue backlog with spoken entries")
+			_press(GameConstants.ACTION_INTERACT)
+			_check.call(box.is_log_open() and box._line_index == 2, "Confirm inside backlog never advances the underlying dialogue")
+			_press(GameConstants.ACTION_CANCEL)
+			_check.call(not box.is_log_open() and box._line_index == 2, "Cancel closes backlog back to the exact paused line")
 		_press(GameConstants.ACTION_INTERACT)
 	_check.call(GameState.can_player_move(), "No extra input after dialogue reflow")
+	box.clear_history()
+	_check.call(box.log_overlay.count() == 0, "Clearing history empties the backlog")
 
 
 func _repeat_path_action() -> void:

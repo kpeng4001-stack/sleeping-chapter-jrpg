@@ -105,6 +105,7 @@ func _return_to_title() -> void:
 	elif GameState.ui_mode == GameConstants.UIMode.SAVE_MENU and save_menu.leaving_journey() and not _restoring:
 		save_menu.close()
 		hud.clear_notifications()
+		dialogue_box.clear_history()
 		GameState.reset_new_game()
 		_show_title(false)
 		sound.set_opening()
@@ -153,6 +154,7 @@ func _accept_new_game() -> void:
 
 
 func _start_new_game() -> void:
+	dialogue_box.clear_history()
 	GameState.begin_journey()
 	_begin_prelude(false)
 
@@ -160,6 +162,29 @@ func _start_new_game() -> void:
 func _apply_preferences() -> void:
 	dialogue_box.text_speed = _preferences.text_speed
 	world_map.player.run_by_default = _preferences.running
+	battle_ui.shake_enabled = _preferences.screen_shake
+	world_map.shake_enabled = _preferences.screen_shake
+	prelude.shake_enabled = _preferences.screen_shake
+	_apply_window_mode()
+
+
+func _apply_window_mode() -> void:
+	if DisplayServer.get_name() == "headless" or get_tree().current_scene != self:
+		return
+	var desired: DisplayServer.WindowMode = DisplayServer.WINDOW_MODE_FULLSCREEN if _preferences.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
+	if DisplayServer.window_get_mode() != desired:
+		DisplayServer.window_set_mode(desired)
+
+
+func _is_alt_enter(event: InputEvent) -> bool:
+	return event is InputEventKey and event.pressed and not event.echo and event.alt_pressed and event.physical_keycode in [KEY_ENTER, KEY_KP_ENTER]
+
+
+func _toggle_fullscreen() -> void:
+	if _preferences.set_fullscreen(not _preferences.fullscreen) != OK:
+		EventBus.toast_requested.emit("显示设置只在本次游戏生效，未能保存。", GameConstants.TOAST_INFO)
+	_apply_window_mode()
+	audio_menu.sync_fullscreen(_preferences.fullscreen)
 
 
 func _open_audio() -> void:
@@ -170,7 +195,7 @@ func _open_audio() -> void:
 	if save_menu.visible and (save_menu.busy or save_menu.get_node("Confirm").visible):
 		return
 	GameState.set_ui_mode(GameConstants.UIMode.AUDIO)
-	audio_menu.open(sound.levels.duplicate(), DataManager.audio.levels.duplicate(), _preferences.text_speed, _preferences.running)
+	audio_menu.open(sound.levels.duplicate(), DataManager.audio.levels.duplicate(), _preferences.text_speed, _preferences.running, _preferences.fullscreen, _preferences.screen_shake)
 
 
 func _on_audio_closed(changed: bool) -> void:
@@ -180,7 +205,7 @@ func _on_audio_closed(changed: bool) -> void:
 		GameState.set_ui_mode(GameConstants.UIMode.TITLE)
 	else:
 		GameState.set_ui_mode(GameConstants.UIMode.JOURNAL if book_reader_ui.is_journal_open() else GameConstants.UIMode.EXPLORE)
-	if _preferences.update(audio_menu.text_speed, audio_menu.running) != OK:
+	if _preferences.update(audio_menu.text_speed, audio_menu.running, audio_menu.fullscreen, audio_menu.screen_shake) != OK:
 		EventBus.toast_requested.emit("操作设置只在本次游戏生效，未能保存。", GameConstants.TOAST_INFO)
 	_apply_preferences()
 	if sound.save_levels(changed) != OK:
@@ -235,6 +260,7 @@ func _load_slot(slot: int) -> void:
 		return
 	_restoring = true
 	hud.clear_notifications()
+	dialogue_box.clear_history()
 	GameState.from_save_dict(entry.data, true)
 	world_map.load_room(GameState.current_room_id)
 	await get_tree().physics_frame
@@ -477,9 +503,18 @@ func _pointer_action(action: String) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event.is_action_pressed(GameConstants.ACTION_FULLSCREEN) or _is_alt_enter(event):
+		_toggle_fullscreen()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 		world_map.player.stop_pointer()
 	if prelude.visible:
+		return
+	if dialogue_box.is_log_open():
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+			dialogue_box.close_log()
+			get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouse and (dialogue_box.exhibit.visible or dialogue_box.survey.selecting or dialogue_box.register.visible):
 		dialogue_box.handle_input(event)
@@ -497,6 +532,10 @@ func _input(event: InputEvent) -> void:
 		var down: bool = event.button_index == MOUSE_BUTTON_WHEEL_DOWN
 		if audio_menu.visible and audio_menu.over_slider(event.position):
 			return
+		if not down and dialogue_box.can_open_log() and not dialogue_box.choices_panel.visible:
+			dialogue_box.open_log()
+			get_viewport().set_input_as_handled()
+			return
 		if town_guide.visible:
 			_pointer_action(GameConstants.ACTION_MOVE_RIGHT if down else GameConstants.ACTION_MOVE_LEFT)
 		elif not audio_menu.visible and not save_menu.visible and book_reader_ui.is_journal_open() and book_reader_ui.scroll_page(event):
@@ -504,7 +543,10 @@ func _input(event: InputEvent) -> void:
 		else:
 			_pointer_action(GameConstants.ACTION_MOVE_DOWN if down else GameConstants.ACTION_MOVE_UP)
 	elif event.button_index == MOUSE_BUTTON_LEFT and dialogue_box.is_dialogue_active() and not dialogue_box.choices_panel.visible:
-		dialogue_box.click_text()
+		if dialogue_box.over_history_button(event.position):
+			dialogue_box.open_log()
+		else:
+			dialogue_box.click_text()
 		get_viewport().set_input_as_handled()
 	elif event.button_index == MOUSE_BUTTON_LEFT and town_guide.visible:
 		town_guide.click_at(event.position)
