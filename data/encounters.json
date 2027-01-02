@@ -1329,6 +1329,116 @@
         "outro_flag": "flag_ch5_completed",
         "first_break": "胸口砂漏卡住了！快把旧泉闸拉停！"
       }
+    },
+    "star_patrol_west": {
+      "id": "star_patrol_west",
+      "can_escape": true,
+      "respawn_minutes": 360,
+      "enemies": [
+        "star_sentinel",
+        "season_wisp"
+      ],
+      "rotation": {
+        "day": [
+          [
+            "star_sentinel",
+            "star_sentinel"
+          ],
+          [
+            "season_wisp",
+            "star_sentinel",
+            "season_wisp"
+          ]
+        ],
+        "night": [
+          [
+            "season_wisp",
+            "season_wisp"
+          ],
+          [
+            "star_sentinel",
+            "star_sentinel",
+            "season_wisp"
+          ],
+          [
+            "star_sentinel",
+            "star_sentinel",
+            "star_sentinel"
+          ]
+        ]
+      }
+    },
+    "star_patrol_east": {
+      "id": "star_patrol_east",
+      "can_escape": true,
+      "respawn_minutes": 360,
+      "enemies": [
+        "season_wisp",
+        "star_sentinel"
+      ],
+      "rotation": {
+        "day": [
+          [
+            "season_wisp",
+            "season_wisp"
+          ],
+          [
+            "star_sentinel",
+            "star_sentinel",
+            "season_wisp"
+          ]
+        ],
+        "night": [
+          [
+            "star_sentinel",
+            "star_sentinel"
+          ],
+          [
+            "season_wisp",
+            "star_sentinel",
+            "season_wisp"
+          ],
+          [
+            "season_wisp",
+            "season_wisp",
+            "season_wisp"
+          ]
+        ]
+      }
+    },
+    "star_august_boss": {
+      "id": "star_august_boss",
+      "can_escape": false,
+      "enemies": [
+        "august_guard"
+      ],
+      "clear_flag": "flag_ch6_august_defeated",
+      "story": {
+        "intro": "dlg_star_august_intro",
+        "intro_flag": "flag_ch6_august_intro",
+        "outro": [
+          "dlg_star_phase2_bridge"
+        ],
+        "outro_flag": "flag_ch6_phase2_ready",
+        "first_break": "星环散开了！快拦住那道暖流铜闸！"
+      }
+    },
+    "star_final_boss": {
+      "id": "star_final_boss",
+      "can_escape": false,
+      "enemies": [
+        "final_astrolabe"
+      ],
+      "clear_flag": "flag_ch6_final_defeated",
+      "story": {
+        "intro": "dlg_star_final_intro",
+        "intro_flag": "flag_ch6_final_intro",
+        "outro": [
+          "dlg_star_recalibrate"
+        ],
+        "outro_flag": "flag_compass_recalibrated",
+        "first_break": "旧指令核心露出来了！六人合力砸碎它！"
+      }
     }
   }
 }

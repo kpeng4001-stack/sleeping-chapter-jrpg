@@ -346,6 +346,64 @@
         "path": "res://assets/audio/bgm/sand_gale.ogg",
         "gain_db": -10,
         "bpm": 156
+      },
+      "star_island": {
+        "path": "res://assets/audio/bgm/star_island.ogg",
+        "gain_db": -5
+      },
+      "star_mist": {
+        "path": "res://assets/audio/bgm/star_mist.ogg",
+        "gain_db": -5
+      },
+      "star_chime": {
+        "path": "res://assets/audio/bgm/star_chime.ogg",
+        "gain_db": -10,
+        "bpm": 88
+      },
+      "star_tower": {
+        "path": "res://assets/audio/bgm/star_tower.ogg",
+        "gain_db": -5
+      },
+      "star_vigil": {
+        "path": "res://assets/audio/bgm/star_vigil.ogg",
+        "gain_db": -5
+      },
+      "star_lamps": {
+        "path": "res://assets/audio/bgm/star_lamps.ogg",
+        "gain_db": -10,
+        "bpm": 116
+      },
+      "star_skirmish": {
+        "path": "res://assets/audio/bgm/star_skirmish.ogg",
+        "gain_db": -5
+      },
+      "august_boss": {
+        "path": "res://assets/audio/bgm/august_boss.ogg",
+        "gain_db": -4
+      },
+      "august_oath": {
+        "path": "res://assets/audio/bgm/august_oath.ogg",
+        "gain_db": -10,
+        "bpm": 152
+      },
+      "august_bells": {
+        "path": "res://assets/audio/bgm/august_bells.ogg",
+        "gain_db": -10,
+        "bpm": 152
+      },
+      "final_astrolabe": {
+        "path": "res://assets/audio/bgm/final_astrolabe.ogg",
+        "gain_db": -4
+      },
+      "final_pulse": {
+        "path": "res://assets/audio/bgm/final_pulse.ogg",
+        "gain_db": -10,
+        "bpm": 164
+      },
+      "final_choir": {
+        "path": "res://assets/audio/bgm/final_choir.ogg",
+        "gain_db": -10,
+        "bpm": 164
       }
     },
     "score": {
@@ -624,6 +682,52 @@
           "sand_colossus",
           "sand_gale"
         ]
+      },
+      "star_island": {
+        "bpm": 88,
+        "bar": 4,
+        "alternates": [
+          "star_mist"
+        ],
+        "flag": "flag_compass_recalibrated",
+        "parts": [
+          "star_chime"
+        ]
+      },
+      "star_tower": {
+        "bpm": 116,
+        "bar": 4,
+        "alternates": [
+          "star_vigil"
+        ],
+        "flag": "flag_ch6_relay_solved",
+        "parts": [
+          "star_lamps"
+        ]
+      },
+      "star_skirmish": {
+        "bpm": 152,
+        "bar": 4,
+        "parts": [
+          "drums",
+          "charge"
+        ]
+      },
+      "august_boss": {
+        "bpm": 152,
+        "bar": 4,
+        "parts": [
+          "august_oath",
+          "august_bells"
+        ]
+      },
+      "final_astrolabe": {
+        "bpm": 164,
+        "bar": 4,
+        "parts": [
+          "final_pulse",
+          "final_choir"
+        ]
       }
     },
     "ambience": {
@@ -677,6 +781,10 @@
       },
       "desert_wind": {
         "path": "res://assets/audio/ambience/desert_wind.ogg",
+        "gain_db": -9
+      },
+      "star_aether": {
+        "path": "res://assets/audio/ambience/star_aether.ogg",
         "gain_db": -9
       }
     },
@@ -930,6 +1038,33 @@
           "step_stone_b"
         ],
         "indoor": false
+      },
+      "star_pier": {
+        "music": "star_island",
+        "ambience": "star_aether",
+        "steps": [
+          "step_stone",
+          "step_stone_b"
+        ],
+        "indoor": false
+      },
+      "star_tower": {
+        "music": "star_tower",
+        "ambience": "star_aether",
+        "steps": [
+          "step_stone",
+          "step_stone_b"
+        ],
+        "indoor": true
+      },
+      "star_summit": {
+        "music": "star_tower",
+        "ambience": "star_aether",
+        "steps": [
+          "step_stone",
+          "step_stone_b"
+        ],
+        "indoor": false
       }
     },
     "rooms": {
@@ -972,7 +1107,11 @@
       "room_sundial_oasis": "sand_oasis",
       "room_sandship_port": "sand_oasis",
       "room_sunken_library": "sand_library",
-      "room_dry_riverbed": "sand_riverbed"
+      "room_dry_riverbed": "sand_riverbed",
+      "room_star_pier": "star_pier",
+      "room_wind_eye_tower": "star_tower",
+      "room_nightwatch_hall": "star_tower",
+      "room_astrolabe_summit": "star_summit"
     },
     "battle_default": "battle",
     "battle_rooms": {
@@ -986,7 +1125,9 @@
       "room_coral_lighthouse": "coral_skirmish",
       "room_marsh_boardwalk": "forest_skirmish",
       "room_root_sanctum": "forest_skirmish",
-      "room_dry_riverbed": "sand_skirmish"
+      "room_dry_riverbed": "sand_skirmish",
+      "room_wind_eye_tower": "star_skirmish",
+      "room_astrolabe_summit": "star_skirmish"
     },
     "encounters": {
       "ember_colossus": "colossus",
@@ -995,7 +1136,9 @@
       "frost_sanctum_boss": "frost_boss",
       "coral_lighthouse_boss": "coral_boss",
       "forest_root_boss": "forest_boss",
-      "sand_riverbed_boss": "sand_boss"
+      "sand_riverbed_boss": "sand_boss",
+      "star_august_boss": "august_boss",
+      "star_final_boss": "final_astrolabe"
     },
     "story": {
       "dlg_borrow_seal": "seal",
@@ -1003,7 +1146,8 @@
       "dlg_frost_august": "seal",
       "dlg_coral_seal": "seal",
       "dlg_forest_seal": "seal",
-      "dlg_sand_seal": "seal"
+      "dlg_sand_seal": "seal",
+      "dlg_star_recalibrate": "seal"
     },
     "weapons": {
       "bow": "bow",
@@ -1131,7 +1275,13 @@
       "mirage_sting": "gust",
       "dune_grind": "impact",
       "river_dredge": "bell_peck",
-      "sand_vortex": "seal_resonance"
+      "sand_vortex": "seal_resonance",
+      "halberd_star": "impact",
+      "season_swirl": "gust",
+      "decree_judgment": "bell_peck",
+      "solstice_gale": "gust",
+      "four_seasons_shift": "seal_resonance",
+      "eternal_spring_lock": "bell_peck"
     },
     "opening_track": "overture",
     "prelude_zone": "bridge_memory",

@@ -1,0 +1,1155 @@
+{
+  "rooms": {
+    "room_star_pier": {
+      "id": "room_star_pier",
+      "name": "中央星岛 · 天枢靠泊台",
+      "region": "star_island",
+      "subtitle": "北登逆转风眼塔　南返白沙沙舟港",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        0.86,
+        0.9,
+        1.0
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        288,
+        368
+      ],
+      "spawn_points": {
+        "default": [
+          288,
+          368
+        ],
+        "from_sand": [
+          288,
+          368
+        ],
+        "from_tower": [
+          288,
+          224
+        ]
+      },
+      "ambience": {
+        "particles": "dust_motes"
+      },
+      "legend": {
+        ".": null
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          166
+        ],
+        [
+          0,
+          166,
+          204,
+          240
+        ],
+        [
+          372,
+          166,
+          204,
+          240
+        ],
+        [
+          0,
+          404,
+          244,
+          76
+        ],
+        [
+          332,
+          404,
+          244,
+          76
+        ],
+        [
+          244,
+          464,
+          88,
+          16
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/star_island/star_pier.png",
+          "pos": [
+            288,
+            240
+          ],
+          "layer": "back"
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            216,
+            210
+          ],
+          "color": [
+            1.0,
+            0.86,
+            0.48
+          ],
+          "energy": 0.62,
+          "scale": 1.0,
+          "pulse": 0.1
+        },
+        {
+          "pos": [
+            360,
+            210
+          ],
+          "color": [
+            1.0,
+            0.86,
+            0.48
+          ],
+          "energy": 0.62,
+          "scale": 1.0,
+          "pulse": 0.1
+        },
+        {
+          "pos": [
+            216,
+            366
+          ],
+          "color": [
+            1.0,
+            0.86,
+            0.48
+          ],
+          "energy": 0.56,
+          "scale": 0.95,
+          "pulse": 0.1
+        },
+        {
+          "pos": [
+            360,
+            366
+          ],
+          "color": [
+            1.0,
+            0.86,
+            0.48
+          ],
+          "energy": 0.56,
+          "scale": 0.95,
+          "pulse": 0.1
+        }
+      ],
+      "interactables": [
+        {
+          "id": "star_driftwood_mast",
+          "pos": [
+            232,
+            344
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            68,
+            54
+          ],
+          "trigger_offset": [
+            4,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ]
+        },
+        {
+          "id": "star_pier_beacon",
+          "pos": [
+            344,
+            286
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            64,
+            54
+          ],
+          "trigger_offset": [
+            -4,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ]
+        }
+      ],
+      "npcs": [],
+      "portals": [
+        {
+          "id": "star_to_sand",
+          "pos": [
+            288,
+            434
+          ],
+          "size": [
+            78,
+            34
+          ],
+          "target_room": "room_sandship_port",
+          "target_spawn": "from_star",
+          "label": "沙舟港",
+          "show_label": true
+        },
+        {
+          "id": "pier_to_tower",
+          "pos": [
+            288,
+            178
+          ],
+          "size": [
+            74,
+            28
+          ],
+          "target_room": "room_wind_eye_tower",
+          "target_spawn": "from_pier",
+          "label": "逆转风眼塔",
+          "show_label": true
+        }
+      ],
+      "arrival": {
+        "requires_flag": "flag_ch5_completed",
+        "complete_flag": "flag_ch6_arrived",
+        "dialogue": "dlg_star_arrival"
+      },
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_game_cleared"
+          },
+          "text": "新风已通六域与外海，欢迎自由游历全大陆"
+        },
+        {
+          "condition": {
+            "flag": "flag_compass_recalibrated"
+          },
+          "text": "星盘已按新图校准！回麦穗镇广场听乔大叔送来的外海来信"
+        },
+        {
+          "condition": {},
+          "text": "北登白石台阶，闯入逆转风眼塔"
+        }
+      ]
+    },
+    "room_wind_eye_tower": {
+      "id": "room_wind_eye_tower",
+      "name": "中央星岛 · 逆转风眼塔",
+      "region": "star_island",
+      "subtitle": "四季乱风回廊　六人接力破局　北登观星师值夜室",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        0.92,
+        0.94,
+        1.0
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        288,
+        368
+      ],
+      "spawn_points": {
+        "default": [
+          288,
+          368
+        ],
+        "from_pier": [
+          288,
+          368
+        ],
+        "from_vigil": [
+          288,
+          224
+        ]
+      },
+      "ambience": {
+        "particles": "dust_motes"
+      },
+      "legend": {
+        ".": null
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          174
+        ],
+        [
+          0,
+          174,
+          88,
+          226
+        ],
+        [
+          474,
+          174,
+          102,
+          226
+        ],
+        [
+          0,
+          400,
+          244,
+          80
+        ],
+        [
+          332,
+          400,
+          244,
+          80
+        ],
+        [
+          244,
+          462,
+          88,
+          18
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/star_island/wind_eye_tower.png",
+          "pos": [
+            288,
+            240
+          ],
+          "layer": "back"
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            188,
+            152
+          ],
+          "color": [
+            1.0,
+            0.84,
+            0.44
+          ],
+          "energy": 0.65,
+          "scale": 1.1,
+          "pulse": 0.1
+        },
+        {
+          "pos": [
+            336,
+            152
+          ],
+          "color": [
+            0.48,
+            0.88,
+            1.0
+          ],
+          "energy": 0.68,
+          "scale": 1.1,
+          "pulse": 0.12
+        },
+        {
+          "pos": [
+            288,
+            276
+          ],
+          "color": [
+            1.0,
+            0.9,
+            0.62
+          ],
+          "energy": 0.52,
+          "scale": 1.3,
+          "pulse": 0.08
+        }
+      ],
+      "interactables": [
+        {
+          "id": "tower_star_clock",
+          "pos": [
+            186,
+            206
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            74,
+            54
+          ],
+          "trigger_offset": [
+            0,
+            8
+          ],
+          "indicator_offset": [
+            0,
+            -36
+          ]
+        },
+        {
+          "id": "tower_gilded_plaque",
+          "pos": [
+            406,
+            206
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            74,
+            54
+          ],
+          "trigger_offset": [
+            0,
+            8
+          ],
+          "indicator_offset": [
+            0,
+            -36
+          ]
+        }
+      ],
+      "npcs": [],
+      "portals": [
+        {
+          "id": "tower_to_pier",
+          "pos": [
+            288,
+            432
+          ],
+          "size": [
+            78,
+            34
+          ],
+          "target_room": "room_star_pier",
+          "target_spawn": "from_tower",
+          "label": "天枢靠泊台",
+          "show_label": true
+        },
+        {
+          "id": "tower_to_vigil",
+          "pos": [
+            288,
+            178
+          ],
+          "size": [
+            74,
+            28
+          ],
+          "target_room": "room_nightwatch_hall",
+          "target_spawn": "from_tower",
+          "label": "观星师值夜室",
+          "show_label": true,
+          "requires_flag": "flag_ch6_relay_solved",
+          "blocked_dialogue": "dlg_star_tower_locked"
+        }
+      ],
+      "encounters": [
+        {
+          "id": "star_patrol_west",
+          "pos": [
+            168,
+            318
+          ],
+          "size": [
+            46,
+            36
+          ],
+          "scale": 0.52,
+          "patrol": {
+            "speed": 42,
+            "points": [
+              [
+                134,
+                318
+              ],
+              [
+                220,
+                318
+              ],
+              [
+                176,
+                274
+              ]
+            ]
+          }
+        },
+        {
+          "id": "star_patrol_east",
+          "pos": [
+            392,
+            318
+          ],
+          "size": [
+            46,
+            36
+          ],
+          "scale": 0.52,
+          "patrol": {
+            "speed": 44,
+            "points": [
+              [
+                352,
+                318
+              ],
+              [
+                434,
+                318
+              ],
+              [
+                392,
+                274
+              ]
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_ch6_relay_solved"
+          },
+          "text": "六人接力破局成功！北门通往观星师值夜室"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch6_clock_synced"
+          },
+          "text": "再往东侧去撬开镀金「永驻」铭牌"
+        },
+        {
+          "condition": {},
+          "text": "先去西北侧校准古代星钟并融开冻住的热井"
+        }
+      ]
+    },
+    "room_nightwatch_hall": {
+      "id": "room_nightwatch_hall",
+      "name": "中央星岛 · 观星师值夜室",
+      "region": "star_island",
+      "subtitle": "六只旧碗与暖炉火盆　北登塔顶星盘",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        0.97,
+        0.92,
+        0.88
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        288,
+        368
+      ],
+      "spawn_points": {
+        "default": [
+          288,
+          368
+        ],
+        "from_tower": [
+          288,
+          368
+        ],
+        "from_summit": [
+          288,
+          224
+        ]
+      },
+      "ambience": {
+        "particles": "dust_motes"
+      },
+      "legend": {
+        ".": null
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          174
+        ],
+        [
+          0,
+          174,
+          88,
+          226
+        ],
+        [
+          474,
+          174,
+          102,
+          226
+        ],
+        [
+          0,
+          400,
+          244,
+          80
+        ],
+        [
+          332,
+          400,
+          244,
+          80
+        ],
+        [
+          244,
+          462,
+          88,
+          18
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/star_island/nightwatch_hall.png",
+          "pos": [
+            288,
+            240
+          ],
+          "layer": "back"
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            224,
+            244
+          ],
+          "color": [
+            1.0,
+            0.62,
+            0.24
+          ],
+          "energy": 0.95,
+          "scale": 1.35,
+          "pulse": 0.14
+        },
+        {
+          "pos": [
+            424,
+            250
+          ],
+          "color": [
+            0.44,
+            0.92,
+            1.0
+          ],
+          "energy": 0.56,
+          "scale": 1.0,
+          "pulse": 0.1
+        }
+      ],
+      "interactables": [
+        {
+          "id": "vigil_six_bowls",
+          "pos": [
+            254,
+            290
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            78,
+            56
+          ],
+          "trigger_offset": [
+            0,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -36
+          ]
+        },
+        {
+          "id": "vigil_speaking_tube",
+          "pos": [
+            416,
+            260
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            72,
+            56
+          ],
+          "trigger_offset": [
+            -8,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -36
+          ]
+        },
+        {
+          "id": "vigil_astronomer_desk",
+          "pos": [
+            146,
+            228
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            68,
+            54
+          ],
+          "trigger_offset": [
+            8,
+            4
+          ],
+          "indicator_offset": [
+            0,
+            -34
+          ]
+        }
+      ],
+      "npcs": [],
+      "portals": [
+        {
+          "id": "vigil_to_tower",
+          "pos": [
+            288,
+            432
+          ],
+          "size": [
+            78,
+            34
+          ],
+          "target_room": "room_wind_eye_tower",
+          "target_spawn": "from_vigil",
+          "label": "逆转风眼塔",
+          "show_label": true
+        },
+        {
+          "id": "vigil_to_summit",
+          "pos": [
+            288,
+            178
+          ],
+          "size": [
+            74,
+            28
+          ],
+          "target_room": "room_astrolabe_summit",
+          "target_spawn": "from_vigil",
+          "label": "塔顶星盘",
+          "show_label": true,
+          "requires_flag": "flag_ch6_vigil_done",
+          "blocked_dialogue": "dlg_star_vigil_locked"
+        }
+      ],
+      "arrival": {
+        "requires_flag": "flag_ch6_relay_solved",
+        "complete_flag": "flag_ch6_vigil_done",
+        "dialogue": "dlg_star_vigil"
+      },
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_compass_recalibrated"
+          },
+          "text": "六只碗暖炉还在，回麦穗镇广场迎接外海回信"
+        },
+        {
+          "condition": {},
+          "text": "休整完毕便登北门，直赴塔顶大司南仪星盘"
+        }
+      ]
+    },
+    "room_astrolabe_summit": {
+      "id": "room_astrolabe_summit",
+      "name": "中央星岛 · 塔顶星盘",
+      "region": "star_island",
+      "subtitle": "大司南仪主盘　以新图，定新风",
+      "tileset": "res://assets/third_party/lpc/tilesets/greenfield_lpc_tileset.tres",
+      "tile_size": 32,
+      "width_tiles": 18,
+      "height_tiles": 15,
+      "origin": [
+        0,
+        0
+      ],
+      "ambient_color": [
+        0.92,
+        0.94,
+        1.0
+      ],
+      "cloud_shadows": false,
+      "player_spawn": [
+        288,
+        368
+      ],
+      "spawn_points": {
+        "default": [
+          288,
+          368
+        ],
+        "from_vigil": [
+          288,
+          368
+        ]
+      },
+      "ambience": {
+        "particles": "dust_motes"
+      },
+      "legend": {
+        ".": null
+      },
+      "ground_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "wall_grid": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      "overhead_grid": [],
+      "collision_rects": [
+        [
+          0,
+          0,
+          576,
+          174
+        ],
+        [
+          0,
+          174,
+          88,
+          224
+        ],
+        [
+          466,
+          174,
+          110,
+          224
+        ],
+        [
+          0,
+          396,
+          246,
+          84
+        ],
+        [
+          330,
+          396,
+          246,
+          84
+        ],
+        [
+          246,
+          462,
+          84,
+          18
+        ]
+      ],
+      "decorations": [
+        {
+          "sprite_path": "res://assets/sprites/star_island/astrolabe_summit.png",
+          "pos": [
+            288,
+            240
+          ],
+          "layer": "back"
+        }
+      ],
+      "lights": [
+        {
+          "pos": [
+            288,
+            128
+          ],
+          "color": [
+            1.0,
+            0.9,
+            0.56
+          ],
+          "energy": 1.0,
+          "scale": 1.8,
+          "pulse": 0.14
+        },
+        {
+          "pos": [
+            150,
+            210
+          ],
+          "color": [
+            0.4,
+            0.96,
+            0.92
+          ],
+          "energy": 0.65,
+          "scale": 1.1,
+          "pulse": 0.1
+        },
+        {
+          "pos": [
+            426,
+            210
+          ],
+          "color": [
+            0.4,
+            0.96,
+            0.92
+          ],
+          "energy": 0.65,
+          "scale": 1.1,
+          "pulse": 0.1
+        }
+      ],
+      "interactables": [
+        {
+          "id": "summit_copper_plates",
+          "pos": [
+            414,
+            290
+          ],
+          "solid": false,
+          "hotspot_only": true,
+          "trigger_size": [
+            68,
+            56
+          ],
+          "trigger_offset": [
+            -8,
+            0
+          ],
+          "indicator_offset": [
+            0,
+            -36
+          ]
+        }
+      ],
+      "npcs": [],
+      "portals": [
+        {
+          "id": "summit_to_vigil",
+          "pos": [
+            288,
+            432
+          ],
+          "size": [
+            78,
+            34
+          ],
+          "target_room": "room_nightwatch_hall",
+          "target_spawn": "from_summit",
+          "label": "观星师值夜室",
+          "show_label": true
+        }
+      ],
+      "encounters": [
+        {
+          "id": "star_august_boss",
+          "pos": [
+            288,
+            238
+          ],
+          "size": [
+            74,
+            58
+          ],
+          "scale": 0.6,
+          "requires_flag": "flag_ch6_vigil_done"
+        },
+        {
+          "id": "star_final_boss",
+          "pos": [
+            288,
+            206
+          ],
+          "size": [
+            82,
+            64
+          ],
+          "scale": 0.68,
+          "requires_flag": "flag_ch6_august_defeated"
+        }
+      ],
+      "resume_encounters": [
+        "star_august_boss",
+        "star_final_boss"
+      ],
+      "hints": [
+        {
+          "condition": {
+            "flag": "flag_game_cleared"
+          },
+          "text": "苍环六域新风永续，外海已向你们敞开"
+        },
+        {
+          "condition": {
+            "flag": "flag_compass_recalibrated"
+          },
+          "text": "新风已吹向六域！快传回麦穗镇，听老邮差乔送来的外海来信"
+        },
+        {
+          "condition": {
+            "flag": "flag_ch6_august_defeated"
+          },
+          "text": "死闸反噬了！迎击失衡星仪·终末四季！"
+        },
+        {
+          "condition": {},
+          "text": "上前拦住失控推闸的大司祭·奥古斯特"
+        }
+      ]
+    }
+  }
+}

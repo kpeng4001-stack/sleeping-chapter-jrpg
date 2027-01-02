@@ -608,6 +608,10 @@
         "from_riverbed": [
           288,
           356
+        ],
+        "from_star": [
+          416,
+          294
         ]
       },
       "ambience": {
@@ -847,6 +851,23 @@
           "label": "干河床古泉闸",
           "show_label": true,
           "requires_flag": "flag_ch5_library_truth",
+          "blocked_dialogue": "dlg_sand_riverbed_locked"
+        },
+        {
+          "id": "port_to_star",
+          "pos": [
+            456,
+            294
+          ],
+          "size": [
+            34,
+            62
+          ],
+          "target_room": "room_star_pier",
+          "target_spawn": "from_sand",
+          "label": "中央星岛",
+          "show_label": true,
+          "requires_flag": "flag_ch5_completed",
           "blocked_dialogue": "dlg_sand_riverbed_locked"
         }
       ],

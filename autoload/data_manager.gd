@@ -27,6 +27,7 @@ const REGION_DIRS: Dictionary = {
 	"frost_mirror": "res://data/regions/frost_mirror",
 	"greenfield": "res://data/regions/greenfield",
 	"red_canyon": "res://data/regions/red_canyon",
+	"star_island": "res://data/regions/star_island",
 	"white_sand": "res://data/regions/white_sand",
 }
 

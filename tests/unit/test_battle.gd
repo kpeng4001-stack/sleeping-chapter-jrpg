@@ -41,6 +41,7 @@ func run(check: Callable) -> void:
 	_test_tide_flow_and_barbosa()
 	_test_forest_bloom_and_tree_guard()
 	_test_sand_gale_and_construct()
+	_test_star_island_final_bosses()
 	var equipped: Dictionary = _slimes.duplicate(true)
 	equipped.heroes[1].passives = {GameConstants.PASSIVE_SWIFT_START: DataManager.get_item("windmill_badge").passive}
 	var badge: BattleEngine = BattleEngine.new(equipped, 9, true)
@@ -1181,3 +1182,68 @@ func _test_sand_gale_and_construct() -> void:
 		if sim.outcome == GameConstants.BattleOutcome.VICTORY:
 			wins += 1
 	_check.call(tuned.foes[0].id == "sand_construct" and wins >= 56, "Sand Construct 64-seed balance (%d/64 wins)" % wins)
+
+
+func _test_star_island_final_bosses() -> void:
+	var g_state: Dictionary = GameState.to_save_dict()
+	var sim_save: Dictionary = g_state.duplicate(true)
+	sim_save.party_exp = 18500
+	sim_save.party_ids = ["raine", "hilda", "noah", "amu"]
+	sim_save.recruited_ids = ["raine", "hilda", "noah", "fina", "amu", "kasim"]
+	sim_save.flags["flag_prologue_seal_obtained"] = true
+	sim_save.inventory = {"sun_bow": 1, "sun_shield": 1, "sand_wind_seal": 1, "herb_broth": 4, "sage_tea": 2}
+	GameState.from_save_dict(sim_save)
+	GameState.equip("sun_bow", "raine")
+	GameState.equip("sun_shield", "hilda")
+	GameState.equip("sand_wind_seal", "raine")
+	var august_setup: Dictionary = GameState.get_battle_setup("star_august_boss")
+	var final_setup: Dictionary = GameState.get_battle_setup("star_final_boss")
+	GameState.from_save_dict(g_state)
+	var august_wins: int = 0
+	for seed_idx: int in 64:
+		var sim: BattleEngine = BattleEngine.new(august_setup, 700 + seed_idx)
+		var guard_rounds: int = 0
+		while sim.outcome == GameConstants.BattleOutcome.ACTIVE and guard_rounds < 80:
+			guard_rounds += 1
+			var slot: int = sim.current_actor()
+			var u: Dictionary = sim.unit(slot)
+			if u.enemy:
+				sim.enemy_step()
+			elif u.id == "amu" and (sim.unit(0).hp * 2 <= sim.unit(0).max_hp or sim.unit(1).hp * 2 <= sim.unit(1).max_hp) and u.sp >= 8:
+				sim.act(GameConstants.BattleAction.SKILL, -1, "skill_herb_mist", mini(1, u.bp))
+			elif u.hp * 2 <= u.max_hp and sim.result().inventory.get("herb_broth", 0) > 0:
+				sim.act(GameConstants.BattleAction.ITEM, slot, "herb_broth")
+			elif u.id == "hilda" and u.sp >= 7:
+				sim.act(GameConstants.BattleAction.SKILL, 4, "skill_iron_bash", mini(1, u.bp))
+			elif u.id == "raine" and u.sp >= 6:
+				sim.act(GameConstants.BattleAction.SKILL, 4, "skill_gale_shot", mini(1, u.bp))
+			else:
+				var spend: int = u.bp if sim.unit(4).shield == 0 else mini(1, u.bp)
+				sim.act(GameConstants.BattleAction.ATTACK, 4, "", spend)
+		if sim.outcome == GameConstants.BattleOutcome.VICTORY:
+			august_wins += 1
+	_check.call(august_setup.foes[0].id == "august_guard" and august_wins >= 56, "High Priest August 64-seed balance (%d/64 wins)" % august_wins)
+	var final_wins: int = 0
+	for seed_idx: int in 64:
+		var sim: BattleEngine = BattleEngine.new(final_setup, 800 + seed_idx)
+		var guard_rounds: int = 0
+		while sim.outcome == GameConstants.BattleOutcome.ACTIVE and guard_rounds < 80:
+			guard_rounds += 1
+			var slot: int = sim.current_actor()
+			var u: Dictionary = sim.unit(slot)
+			if u.enemy:
+				sim.enemy_step()
+			elif u.id == "amu" and (sim.unit(0).hp * 2 <= sim.unit(0).max_hp or sim.unit(1).hp * 2 <= sim.unit(1).max_hp) and u.sp >= 8:
+				sim.act(GameConstants.BattleAction.SKILL, -1, "skill_herb_mist", mini(1, u.bp))
+			elif u.hp * 2 <= u.max_hp and sim.result().inventory.get("herb_broth", 0) > 0:
+				sim.act(GameConstants.BattleAction.ITEM, slot, "herb_broth")
+			elif u.id == "noah" and u.sp >= 8:
+				sim.act(GameConstants.BattleAction.SKILL, 4, "skill_arc_spark", mini(1, u.bp))
+			elif u.id == "raine" and u.sp >= 6:
+				sim.act(GameConstants.BattleAction.SKILL, 4, "skill_gale_shot", mini(1, u.bp))
+			else:
+				var spend: int = u.bp if sim.unit(4).shield == 0 else mini(1, u.bp)
+				sim.act(GameConstants.BattleAction.ATTACK, 4, "", spend)
+		if sim.outcome == GameConstants.BattleOutcome.VICTORY:
+			final_wins += 1
+	_check.call(final_setup.foes[0].id == "final_astrolabe" and final_wins >= 56, "Final Astrolabe 64-seed balance (%d/64 wins)" % final_wins)

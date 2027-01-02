@@ -1,0 +1,342 @@
+{
+  "interactables": {
+    "star_driftwood_mast": {
+      "id": "star_driftwood_mast",
+      "display_name": "刻着红三角的断桅",
+      "room": "room_star_pier",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "礁石旁斜插着一截断桅，顶上刻着父亲独有的红三角，嵌着一片新木楔。"
+            },
+            {
+              "speaker": "阿木",
+              "portrait": "amu",
+              "mood": "surprise",
+              "text": "这木屑的味道我从没闻过。六域全境都不长这种外海轻木。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "happy",
+              "text": "我把木屑折进油纸揣好了。说不定，真能问爹要回下半本图册。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {
+        "inspect": {
+          "actor": "raine",
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "neutral",
+              "text": "从断口藤壶厚薄看，这截新楔是近几年才补上去的。爹还在外海！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "add_map_progress",
+              "region": "star_island",
+              "amount": 15
+            }
+          ]
+        }
+      }
+    },
+    "star_pier_beacon": {
+      "id": "star_pier_beacon",
+      "display_name": "雾海领航灯柱",
+      "room": "room_star_pier",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "卡西姆",
+              "portrait": "kasim",
+              "mood": "happy",
+              "text": "六域船队尾灯一盏不落全泊稳了。罗兰那条白披风当风旗还挺显眼。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "tower_star_clock": {
+      "id": "tower_star_clock",
+      "display_name": "古代星钟与冻封热井",
+      "room": "room_wind_eye_tower",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_ch6_clock_synced"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "星钟已按七座新村实测日照走准，冻封热井也留出了平稳泄压口。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "serious",
+              "text": "铜向导只认五百年前断廊！我把今天的新路当场画在它掌心。"
+            },
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "热井口交给我！用红烟堡学来的法子拿大盾引热融冰、留泄压口！"
+            },
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "serious",
+              "text": "两面星钟都按迁村后的实测日照校对完毕。实测数据压过假汇编！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_ch6_clock_synced",
+              "value": true
+            },
+            {
+              "type": "add_map_progress",
+              "region": "star_island",
+              "amount": 15
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "tower_gilded_plaque": {
+      "id": "tower_gilded_plaque",
+      "display_name": "镀金「永驻」铭牌",
+      "room": "room_wind_eye_tower",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_ch6_relay_solved"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "撬去镀金片后，石壁露出五百年前原本的刻字：六印暂置，百年复核。"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "flag": "flag_ch6_clock_synced"
+          },
+          "lines": [
+            {
+              "speaker": "菲娜",
+              "portrait": "fina",
+              "mood": "angry",
+              "text": "又是外镀新金的把戏！我撬掉铆钉，底下原字明明是「暂置」！"
+            },
+            {
+              "speaker": "阿木",
+              "portrait": "amu",
+              "mood": "neutral",
+              "text": "别急着冲，风道正在倒吸。等它像古树那样回摆半息……就是现在！"
+            },
+            {
+              "speaker": "卡西姆",
+              "portrait": "kasim",
+              "mood": "happy",
+              "text": "六个人一人过一关！上楼去观星师值夜室，离星盘只差最后一道门！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "set_flag",
+              "key": "flag_ch6_relay_solved",
+              "value": true
+            },
+            {
+              "type": "add_map_progress",
+              "region": "star_island",
+              "amount": 15
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "菲娜",
+              "portrait": "fina",
+              "mood": "serious",
+              "text": "乱风太急，先去西侧让诺亚和希尔达稳住星钟与热井再撬这块假金片！"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "vigil_six_bowls": {
+      "id": "vigil_six_bowls",
+      "display_name": "火盆与六只旧碗（休整）",
+      "room": "room_nightwatch_hall",
+      "default": [
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "希尔达",
+              "portrait": "hilda",
+              "mood": "happy",
+              "text": "火盆热着麦饼，薄荷茶也温着。上塔顶前先吃饱歇满力气！"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "vigil_speaking_tube": {
+      "id": "vigil_speaking_tube",
+      "display_name": "六域传声铜管",
+      "room": "room_nightwatch_hall",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_compass_recalibrated"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "三十七盏粮船灯与六域值夜灯全数亮着暖光，听筒里满是欢呼。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "听筒里传来七座牧村值夜人与三十七艘粮船的报号，边灯逐盏亮起。"
+            },
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "serious",
+              "text": "三十七艘粮船还卡在冰缝外。我们得立刻登顶校准星盘！"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "vigil_astronomer_desk": {
+      "id": "vigil_astronomer_desk",
+      "display_name": "初代观星师夜记桌",
+      "room": "room_nightwatch_hall",
+      "default": [
+        {
+          "condition": {
+            "inspect_count_eq": 0
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "石桌上压着五百年前初代首席观星师留下的最后一班值夜手记。"
+            },
+            {
+              "speaker": "诺亚",
+              "portrait": "noah",
+              "mood": "happy",
+              "text": "里面记着星盘终末四季的破防节律！快收进风物书架细读！"
+            }
+          ],
+          "actions": [
+            {
+              "type": "unlock_book",
+              "id": "book_chief_astronomer"
+            },
+            {
+              "type": "add_map_progress",
+              "region": "star_island",
+              "amount": 15
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "初代首席观星师的最后一班夜记已收入风物书架，随时可按 B 翻阅。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    },
+    "summit_copper_plates": {
+      "id": "summit_copper_plates",
+      "display_name": "六域年修铜版",
+      "room": "room_astrolabe_summit",
+      "default": [
+        {
+          "condition": {
+            "flag": "flag_compass_recalibrated"
+          },
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "六枚风信印化作流光飞回六域，塔顶留下六块供每年增订新图的铜版。"
+            },
+            {
+              "speaker": "莱恩",
+              "portrait": "raine",
+              "mood": "happy",
+              "text": "往后哪座桥断了、哪座村搬了，每年都能把新线刻上去。"
+            }
+          ]
+        },
+        {
+          "condition": {},
+          "lines": [
+            {
+              "speaker": "旁白",
+              "portrait": "narrator",
+              "mood": "neutral",
+              "text": "大司南仪边缘的六道空白铜版尚未落笔，正待今人刻上实测新图。"
+            }
+          ]
+        }
+      ],
+      "path_actions": {}
+    }
+  }
+}

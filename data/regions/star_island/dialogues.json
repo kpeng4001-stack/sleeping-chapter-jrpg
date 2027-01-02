@@ -1,0 +1,322 @@
+{
+  "dialogues": {
+    "dlg_star_arrival": {
+      "id": "dlg_star_arrival",
+      "title": "终章 · 雾里的尾灯",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "六域船队尾灯连成一线破开星镜海浓雾，靠上空了五百年的天枢孤屿。"
+        },
+        {
+          "speaker": "卡西姆",
+          "portrait": "kasim",
+          "mood": "serious",
+          "text": "全船齐聚！北境急旗刚报，冰层外推三里，三十七艘粮船顶不过今夜！"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "serious",
+          "text": "那还等什么？上逆转风眼塔，把这五百年的旧机器按回正轨！"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "serious",
+          "text": "六个人都在。走吧，登塔！"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch6_arrived",
+          "value": true
+        },
+        {
+          "type": "unlock_codex",
+          "id": "codex_star_island"
+        },
+        {
+          "type": "add_map_progress",
+          "region": "star_island",
+          "amount": 10
+        }
+      ]
+    },
+    "dlg_star_tower_locked": {
+      "id": "dlg_star_tower_locked",
+      "title": "四季乱风",
+      "lines": [
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "serious",
+          "text": "塔廊乱风封门。先合力校好星钟、撬掉假金铭牌再登楼！"
+        }
+      ],
+      "actions": []
+    },
+    "dlg_star_vigil_locked": {
+      "id": "dlg_star_vigil_locked",
+      "title": "塔顶闭锁",
+      "lines": [
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "neutral",
+          "text": "先在值夜室听完六域报号，再一起登上塔顶星盘。"
+        }
+      ],
+      "actions": []
+    },
+    "dlg_star_vigil": {
+      "id": "dlg_star_vigil",
+      "title": "终章 · 值夜室的六只碗",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "火盆烤着麦饼，桌上摆着五百年前留下的六只旧碗。"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "happy",
+          "text": "完事后第一顿，我想喝修道院炖羊肉。"
+        },
+        {
+          "speaker": "菲娜",
+          "portrait": "fina",
+          "mood": "happy",
+          "text": "我要佩尔拉港炸青蟹！"
+        },
+        {
+          "speaker": "阿木",
+          "portrait": "amu",
+          "mood": "neutral",
+          "text": "吃这么油腻，回头全得找我抓药。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "neutral",
+          "text": "最后一只碗给您，大司祭。我掀自己那只瘪角饭盒就够了。"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "奥古斯特从袍角摸出诺亚幼年画的旧雪花纸。突然，铜管炸响北境急钟！"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "serious",
+          "text": "船队发急讯了！快上北门塔顶星盘！"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch6_vigil_done",
+          "value": true
+        },
+        {
+          "type": "add_map_progress",
+          "region": "star_island",
+          "amount": 10
+        }
+      ]
+    },
+    "dlg_star_august_intro": {
+      "id": "dlg_star_august_intro",
+      "title": "终章 · 第十七盏灯灭掉时",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "十七、十八、十九号粮船灯接连熄灭。奥古斯特把霜风之印猛压到底。"
+        },
+        {
+          "speaker": "奥古斯特",
+          "portrait": "august",
+          "mood": "angry",
+          "text": "给我一刻钟。三十七条船上千号人就能活。"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "angry",
+          "text": "冰下暗流有多快？热泉棚会被融水淹掉的！"
+        },
+        {
+          "speaker": "奥古斯特",
+          "portrait": "august",
+          "mood": "serious",
+          "text": "要拦我，就替十七号船给个说法。护卫，布阵！"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch6_august_intro",
+          "value": true
+        }
+      ]
+    },
+    "dlg_star_phase2_bridge": {
+      "id": "dlg_star_phase2_bridge",
+      "title": "终章 · 五百年前的死闸",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "热泉棚急喊停闸。奥古斯特松开颤抖双手，滚烫铜闸却自行滑到底端。"
+        },
+        {
+          "speaker": "奥古斯特",
+          "portrait": "august",
+          "mood": "surprise",
+          "text": "我已经松手了。它不听使唤了！"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "serious",
+          "text": "大司南仪并非兵器。五百年前的死锁从不认谁掌舵。"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "四季狂风炸开塔顶。奥古斯特扑身替诺亚挡下灼浪，希尔达砸盾护住两人。"
+        },
+        {
+          "speaker": "希尔达",
+          "portrait": "hilda",
+          "mood": "happy",
+          "text": "老头子结实着呢。把这臭脾气按回去！"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch6_phase2_ready",
+          "value": true
+        }
+      ]
+    },
+    "dlg_star_final_intro": {
+      "id": "dlg_star_final_intro",
+      "title": "终战 · 失衡星仪·终末四季",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "大司南仪巨环张开四色光翼，锁定五百年前的旧图轰鸣旋转。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "serious",
+          "text": "卡西姆压风口，阿木护大伙，砸碎核心。"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "serious",
+          "text": "以今人的新图，定今人的新风！全员，上！"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_ch6_final_intro",
+          "value": true
+        }
+      ]
+    },
+    "dlg_star_recalibrate": {
+      "id": "dlg_star_recalibrate",
+      "title": "终章 · 把空白留给明天的大海",
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "双闸齐压，旧指令核心粉碎。莱恩铺开六人走遍六域画出的全境新图。"
+        },
+        {
+          "speaker": "菲娜",
+          "portrait": "fina",
+          "mood": "neutral",
+          "text": "到这儿我敢签字担保。再往外海，连灯塔测绳都够不着。"
+        },
+        {
+          "speaker": "卡西姆",
+          "portrait": "kasim",
+          "mood": "happy",
+          "text": "洋流倒是能推，可你得先告诉我那截断桅是昨天落的水，还是十年前。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "happy",
+          "text": "哈哈，擦掉！写上：「新风纪五百年秋，苍环外海，尚未踏勘。」"
+        },
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "mood": "neutral",
+          "text": "诺亚按下校准。北境封冰裂开航道，六枚风信印化作流光飞回六域。"
+        },
+        {
+          "speaker": "诺亚",
+          "portrait": "noah",
+          "mood": "happy",
+          "text": "老师，三十七艘粮船灯全亮着，热泉棚四十六户一个没少。"
+        },
+        {
+          "speaker": "奥古斯特",
+          "portrait": "august",
+          "mood": "sad",
+          "text": "……好。假汇编与底片全交给你。往后新风，交由你们守护了。"
+        },
+        {
+          "speaker": "莱恩",
+          "portrait": "raine",
+          "mood": "happy",
+          "text": "走吧大伙儿，回麦穗镇广场！听说乔大叔正喘着气找咱们呢！"
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "flag_compass_recalibrated",
+          "value": true
+        },
+        {
+          "type": "add_item",
+          "id": "star_crest",
+          "qty": 1
+        },
+        {
+          "type": "unlock_codex",
+          "id": "codex_final_astrolabe"
+        },
+        {
+          "type": "add_map_progress",
+          "region": "star_island",
+          "amount": 20
+        }
+      ]
+    }
+  }
+}

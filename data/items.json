@@ -1505,6 +1505,21 @@
           "def": 4
         }
       }
+    },
+    "star_crest": {
+      "id": "star_crest",
+      "name": "星仪纹章",
+      "category": "饰品",
+      "description": "六域新图校准大司南仪后由塔顶铜版拓印的纪念纹章，大幅提升攻击（攻击 +6）。",
+      "roast": "背面刻着「新风纪五百年秋，苍环外海，尚未踏勘」，留着给明天补笔。",
+      "price": 0,
+      "initial_qty": 0,
+      "passive": {
+        "slot": "accessory",
+        "type": "town_craft",
+        "stat": "atk",
+        "value": 6
+      }
     }
   }
 }

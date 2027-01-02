@@ -71,6 +71,13 @@
       "tier": "procedural",
       "protected": false
     },
+    "ambience_star_aether": {
+      "path": "assets/audio/ambience/star_aether.ogg",
+      "category": "ambience",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
     "ambience_water": {
       "path": "assets/audio/ambience/water.ogg",
       "category": "ambience",
@@ -84,6 +91,17 @@
       "region": "greenfield",
       "tier": "final",
       "protected": true
+    },
+    "background_astrolabe_summit": {
+      "path": "assets/sprites/star_island/astrolabe_summit.png",
+      "category": "background",
+      "region": "star_island",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
     },
     "background_canopy_village": {
       "path": "assets/sprites/emerald_forest/canopy_village.png",
@@ -206,6 +224,17 @@
         1145
       ]
     },
+    "background_nightwatch_hall": {
+      "path": "assets/sprites/star_island/nightwatch_hall.png",
+      "category": "background",
+      "region": "star_island",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
     "background_root_sanctum": {
       "path": "assets/sprites/emerald_forest/root_sanctum.png",
       "category": "background",
@@ -221,6 +250,17 @@
       "path": "assets/sprites/white_sand/sandship_port.png",
       "category": "background",
       "region": "white_sand",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "background_star_pier": {
+      "path": "assets/sprites/star_island/star_pier.png",
+      "category": "background",
+      "region": "star_island",
       "tier": "procedural",
       "protected": false,
       "expected_size": [
@@ -260,6 +300,38 @@
         576,
         480
       ]
+    },
+    "background_wind_eye_tower": {
+      "path": "assets/sprites/star_island/wind_eye_tower.png",
+      "category": "background",
+      "region": "star_island",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        576,
+        480
+      ]
+    },
+    "bgm_august_bells": {
+      "path": "assets/audio/bgm/august_bells.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_august_boss": {
+      "path": "assets/audio/bgm/august_boss.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_august_oath": {
+      "path": "assets/audio/bgm/august_oath.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
     },
     "bgm_battle": {
       "path": "assets/audio/bgm/battle.ogg",
@@ -400,6 +472,27 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "protected": true
+    },
+    "bgm_final_astrolabe": {
+      "path": "assets/audio/bgm/final_astrolabe.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_final_choir": {
+      "path": "assets/audio/bgm/final_choir.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_final_pulse": {
+      "path": "assets/audio/bgm/final_pulse.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
     },
     "bgm_forest_boss": {
       "path": "assets/audio/bgm/forest_boss.ogg",
@@ -764,6 +857,55 @@
       "region": "greenfield",
       "tier": "ai_processed",
       "protected": true
+    },
+    "bgm_star_chime": {
+      "path": "assets/audio/bgm/star_chime.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_star_island": {
+      "path": "assets/audio/bgm/star_island.ogg",
+      "category": "bgm",
+      "region": "star_island",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_star_lamps": {
+      "path": "assets/audio/bgm/star_lamps.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_star_mist": {
+      "path": "assets/audio/bgm/star_mist.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_star_skirmish": {
+      "path": "assets/audio/bgm/star_skirmish.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_star_tower": {
+      "path": "assets/audio/bgm/star_tower.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
+    },
+    "bgm_star_vigil": {
+      "path": "assets/audio/bgm/star_vigil.ogg",
+      "category": "bgm",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false
     },
     "bgm_town": {
       "path": "assets/audio/bgm/town.ogg",
@@ -1376,8 +1518,30 @@
         320
       ]
     },
+    "enemy_boss_august_guard": {
+      "path": "assets/sprites/enemies/boss_august_guard.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        320,
+        320
+      ]
+    },
     "enemy_boss_captain_barbosa": {
       "path": "assets/sprites/enemies/boss_captain_barbosa.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        320,
+        320
+      ]
+    },
+    "enemy_boss_final_astrolabe": {
+      "path": "assets/sprites/enemies/boss_final_astrolabe.png",
       "category": "enemy",
       "region": "greenfield",
       "tier": "procedural",
@@ -1673,6 +1837,17 @@
         240
       ]
     },
+    "enemy_season_wisp": {
+      "path": "assets/sprites/enemies/season_wisp.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        240,
+        240
+      ]
+    },
     "enemy_slag_slime": {
       "path": "assets/sprites/enemies/slag_slime.png",
       "category": "enemy",
@@ -1716,6 +1891,17 @@
         240
       ],
       "protected": true
+    },
+    "enemy_star_sentinel": {
+      "path": "assets/sprites/enemies/star_sentinel.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        240,
+        240
+      ]
     },
     "enemy_tide_jelly": {
       "path": "assets/sprites/enemies/tide_jelly.png",
@@ -1959,6 +2145,17 @@
         768
       ]
     },
+    "gait_august_guard": {
+      "path": "assets/sprites/gaits/august_guard.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        3072,
+        768
+      ]
+    },
     "gait_basalt_tortoise": {
       "path": "assets/sprites/gaits/basalt_tortoise.png",
       "category": "enemy",
@@ -2078,6 +2275,17 @@
       "expected_size": [
         2048,
         512
+      ]
+    },
+    "gait_final_astrolabe": {
+      "path": "assets/sprites/gaits/final_astrolabe.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        3072,
+        384
       ]
     },
     "gait_frost_mirror_spirit": {
@@ -2322,6 +2530,17 @@
         256
       ]
     },
+    "gait_season_wisp": {
+      "path": "assets/sprites/gaits/season_wisp.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        2048,
+        256
+      ]
+    },
     "gait_slag_slime": {
       "path": "assets/sprites/gaits/slag_slime.png",
       "category": "enemy",
@@ -2365,6 +2584,17 @@
         512
       ],
       "protected": true
+    },
+    "gait_star_sentinel": {
+      "path": "assets/sprites/gaits/star_sentinel.png",
+      "category": "enemy",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        2048,
+        512
+      ]
     },
     "gait_steam_colossus": {
       "path": "assets/sprites/gaits/steam_colossus.png",
@@ -7028,6 +7258,17 @@
         1182
       ]
     },
+    "ui_star_field": {
+      "path": "assets/sprites/ui/star_field.png",
+      "category": "ui",
+      "region": "common",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        1672,
+        941
+      ]
+    },
     "ui_star_isle": {
       "path": "assets/sprites/ui/star_isle.png",
       "category": "ui",
@@ -7085,6 +7326,17 @@
     },
     "windbell_battle_ancient_tree_guard": {
       "path": "assets/sprites/windbell/battle/ancient_tree_guard.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        960,
+        320
+      ]
+    },
+    "windbell_battle_august_guard": {
+      "path": "assets/sprites/windbell/battle/august_guard.png",
       "category": "battle",
       "region": "greenfield",
       "tier": "procedural",
@@ -7236,6 +7488,17 @@
         384
       ],
       "protected": true
+    },
+    "windbell_battle_final_astrolabe": {
+      "path": "assets/sprites/windbell/battle/final_astrolabe.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        960,
+        320
+      ]
     },
     "windbell_battle_finn": {
       "path": "assets/sprites/windbell/battle/finn.png",
@@ -7644,6 +7907,17 @@
         240
       ]
     },
+    "windbell_battle_season_wisp": {
+      "path": "assets/sprites/windbell/battle/season_wisp.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        720,
+        240
+      ]
+    },
     "windbell_battle_slag_slime": {
       "path": "assets/sprites/windbell/battle/slag_slime.png",
       "category": "battle",
@@ -7687,6 +7961,17 @@
         240
       ],
       "protected": true
+    },
+    "windbell_battle_star_sentinel": {
+      "path": "assets/sprites/windbell/battle/star_sentinel.png",
+      "category": "battle",
+      "region": "greenfield",
+      "tier": "procedural",
+      "protected": false,
+      "expected_size": [
+        720,
+        240
+      ]
     },
     "windbell_battle_steam_colossus": {
       "path": "assets/sprites/windbell/battle/steam_colossus.png",

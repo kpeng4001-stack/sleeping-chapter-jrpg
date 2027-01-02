@@ -1903,6 +1903,171 @@
       "trail_name": "古河铜沟",
       "trace": "干河床石阶正中留着被巨型青铜犁臂铲出的双道深沟。",
       "codex_note": "沉睡在白沙古泉闸下的古代清淤巨兵，只认五百年前的旧河图，险些将今日绿洲掘回荒漠。"
+    },
+    "star_sentinel": {
+      "id": "star_sentinel",
+      "name": "星仪卫兵",
+      "family": "守卫",
+      "level": 17,
+      "max_hp": 390,
+      "atk": 42,
+      "def": 23,
+      "spd": 17,
+      "max_shield": 4,
+      "weaknesses": [
+        "lightning",
+        "shield",
+        "sword"
+      ],
+      "exp_reward": 185,
+      "gold_reward": 88,
+      "drops": [
+        {
+          "id": "old_gear",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "halberd_star"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/star_sentinel.png",
+      "faces_left": true,
+      "assist": {
+        "type": "guard"
+      },
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/star_sentinel.png",
+        "gait": "step",
+        "period_ms": 1060,
+        "stride": 58
+      },
+      "codex_id": "codex_star_sentinel",
+      "trail_name": "星芒铠印",
+      "trace": "逆转风眼塔白石廊道回荡着整齐划一的甲靴声。",
+      "codex_note": "守卫风眼塔五百年的白石黄铜机甲骑士，会举戟替同伴架住攻势。"
+    },
+    "season_wisp": {
+      "id": "season_wisp",
+      "name": "四季乱风灵",
+      "family": "花灵",
+      "level": 17,
+      "max_hp": 340,
+      "atk": 43,
+      "def": 18,
+      "spd": 24,
+      "max_shield": 3,
+      "weaknesses": [
+        "bow",
+        "fire",
+        "ice"
+      ],
+      "exp_reward": 180,
+      "gold_reward": 84,
+      "drops": [
+        {
+          "id": "wind_dust",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "season_swirl"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/season_wisp.png",
+      "faces_left": true,
+      "assist": {
+        "type": "mend",
+        "value": 42
+      },
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/season_wisp.png",
+        "gait": "fly",
+        "period_ms": 920,
+        "stride": 0
+      },
+      "codex_id": "codex_season_wisp",
+      "trail_name": "错季花霜",
+      "trace": "同一块石砖上同时落着樱花瓣、红枫叶与冰碴。",
+      "codex_note": "被失衡星盘搅碎的四季风灵，能以回风替周边机甲回复耐久。"
+    },
+    "august_guard": {
+      "id": "august_guard",
+      "name": "大司祭·奥古斯特",
+      "family": "守卫",
+      "level": 18,
+      "max_hp": 1350,
+      "atk": 42,
+      "def": 20,
+      "spd": 18,
+      "max_shield": 9,
+      "weaknesses": [
+        "bow",
+        "fire",
+        "dagger"
+      ],
+      "exp_reward": 500,
+      "gold_reward": 600,
+      "drops": [
+        {
+          "id": "old_gear",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "decree_judgment",
+        "solstice_gale"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/boss_august_guard.png",
+      "faces_left": true,
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/august_guard.png",
+        "gait": "step",
+        "period_ms": 1220,
+        "stride": 54
+      },
+      "codex_id": "codex_august_guard",
+      "trail_name": "星环余辉",
+      "trace": "塔顶星盘闸柄前留着老人焦急踱步的浅灰雪印。",
+      "codex_note": "因三十七艘北境粮船接连熄灯而孤注一掷强推暖闸的老人，手执星盘权杖寸步不让。"
+    },
+    "final_astrolabe": {
+      "id": "final_astrolabe",
+      "name": "失衡星仪·终末四季",
+      "family": "守卫",
+      "level": 20,
+      "max_hp": 1750,
+      "atk": 45,
+      "def": 21,
+      "spd": 17,
+      "max_shield": 10,
+      "weaknesses": [
+        "bow",
+        "lightning",
+        "wind"
+      ],
+      "exp_reward": 800,
+      "gold_reward": 1000,
+      "drops": [
+        {
+          "id": "old_gear",
+          "chance": 1.0
+        }
+      ],
+      "skills": [
+        "four_seasons_shift",
+        "eternal_spring_lock"
+      ],
+      "sprite_path": "res://assets/sprites/enemies/boss_final_astrolabe.png",
+      "faces_left": true,
+      "field_walk": {
+        "sheet": "res://assets/sprites/gaits/final_astrolabe.png",
+        "gait": "fly",
+        "period_ms": 1300,
+        "stride": 0
+      },
+      "codex_id": "codex_final_astrolabe",
+      "trail_name": "四色极光环",
+      "trace": "天枢孤屿极巅上空，春夏秋冬四色极光交织轰鸣。",
+      "codex_note": "被五百年前末代皇帝旧诏锁死的大司南仪失控形态。唯有击碎旧指令核心，方能以今人新图重定苍环风脉。"
     }
   }
 }

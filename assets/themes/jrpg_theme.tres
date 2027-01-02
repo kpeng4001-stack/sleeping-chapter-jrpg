@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=404 format=3]
+[gd_resource type="Theme" load_steps=412 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/atlas_keepsakes.svg" id="keepsakes"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/quest_seals.svg" id="sealing_wax"]
@@ -48,6 +48,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/forest_medals.png" id="forest_medals"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/sand_field.png" id="sand_field"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/sand_star_medals.png" id="sand_star_medals"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/star_field.png" id="star_field"]
 
 [sub_resource type="AtlasTexture" id="wax_active"]
 atlas = ExtResource("sealing_wax")
@@ -2248,6 +2249,41 @@ atlas = ExtResource("chapter_gear")
 region = Rect2(384, 288, 96, 96)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="si_halberd_star"]
+atlas = ExtResource("sand_star_medals")
+region = Rect2(0, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="si_season_swirl"]
+atlas = ExtResource("sand_star_medals")
+region = Rect2(96, 384, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="si_decree_judgment"]
+atlas = ExtResource("sand_star_medals")
+region = Rect2(192, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="si_solstice_gale"]
+atlas = ExtResource("sand_star_medals")
+region = Rect2(288, 96, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="si_four_seasons_shift"]
+atlas = ExtResource("sand_star_medals")
+region = Rect2(0, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="si_eternal_spring_lock"]
+atlas = ExtResource("sand_star_medals")
+region = Rect2(96, 192, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="cg_star_crest"]
+atlas = ExtResource("chapter_gear")
+region = Rect2(480, 288, 96, 96)
+filter_clip = true
+
 [resource]
 VScrollBar/styles/scroll = SubResource("scroll_track")
 VScrollBar/styles/grabber = SubResource("scroll_key")
@@ -2289,6 +2325,7 @@ Item/icons/sun_bow = SubResource("cg_sun_bow")
 Item/icons/sun_shield = SubResource("cg_sun_shield")
 Item/icons/iced_mint_tea = SubResource("ws_iced_mint_tea")
 Item/icons/dune_flatbread = SubResource("ws_dune_flatbread")
+Item/icons/star_crest = SubResource("cg_star_crest")
 Item/icons/ember_stew = SubResource("ember_stew")
 Item/icons/iron_wrist = SubResource("gear_iron_wrist")
 Item/icons/quilt_band = SubResource("gear_quilt_band")
@@ -2340,6 +2377,8 @@ Battlefield/icons/room_coral_lighthouse = ExtResource("coral_field")
 Battlefield/icons/room_marsh_boardwalk = ExtResource("forest_field")
 Battlefield/icons/room_root_sanctum = ExtResource("forest_field")
 Battlefield/icons/room_dry_riverbed = ExtResource("sand_field")
+Battlefield/icons/room_wind_eye_tower = ExtResource("star_field")
+Battlefield/icons/room_astrolabe_summit = ExtResource("star_field")
 Element/icons/empty = SubResource("pendant_empty")
 Element/icons/light = SubResource("pendant_light")
 Element/icons/dark = SubResource("pendant_dark")
@@ -2500,6 +2539,12 @@ Technique/icons/mirage_sting = SubResource("ws_mirage_sting")
 Technique/icons/dune_grind = SubResource("ws_dune_grind")
 Technique/icons/river_dredge = SubResource("ws_river_dredge")
 Technique/icons/sand_vortex = SubResource("ws_sand_vortex")
+Technique/icons/halberd_star = SubResource("si_halberd_star")
+Technique/icons/season_swirl = SubResource("si_season_swirl")
+Technique/icons/decree_judgment = SubResource("si_decree_judgment")
+Technique/icons/solstice_gale = SubResource("si_solstice_gale")
+Technique/icons/four_seasons_shift = SubResource("si_four_seasons_shift")
+Technique/icons/eternal_spring_lock = SubResource("si_eternal_spring_lock")
 Item/icons/reed_whistle = SubResource("reed_whistle")
 Item/icons/antler_bell = SubResource("antler_bell")
 Item/icons/kiln_scale = SubResource("kiln_scale")
